@@ -14,3 +14,16 @@
 .page-projects .filter-search input::placeholder{color:hsl(0 0% 45%)!important}
 .page-projects .svc-chip.is-active,.page-projects .svc-strip-cta{background:hsl(0 0% 10%)!important;color:hsl(0 0% 100%)!important}
 .page-projects .svc-chip:not(.is-active):hover{background:hsl(0 0% 94%)}
+
+/* Keep the artwork grid and hover treatment; add two compact editorial lines. */
+.page-projects { --discover-caption: 0 0% 100%; }
+.page-projects .work-card-details{display:flex;flex-direction:column;gap:3px;font-size:11px;line-height:1.35;color:hsl(var(--discover-caption));letter-spacing:0;margin-top:4px}
+.page-projects .work-card-details span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.page-projects .work-card:focus-visible .work-body{opacity:1;transform:translateY(0)}
+.page-projects .work-body h3,.page-projects .work-body p{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+@media(max-width:860px){
+  .page-projects .projects-grid .work-body{opacity:1;transform:none;padding:8px;gap:2px}
+  .page-projects .projects-grid .work-body p{display:block;font-size:10px;line-height:1.2;color:hsl(var(--discover-caption));margin:0}
+  .page-projects .work-card-details{font-size:9px;gap:2px;margin-top:2px}
+  .page-projects .work-card-details span{white-space:normal;overflow-wrap:anywhere}
+}

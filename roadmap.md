@@ -186,6 +186,7 @@
 - [ ] Verify signed-in save and profile readback with the requesting account — no matching account exists for session minting; needs preview sign-in.
 
 ## Discover coin badges
+- [x] Add factual type, creator, category, progress and collaboration metadata to existing Discover cards; verify mirrored pages and phone/desktop layouts.
 - [x] Show supported public attachments inside archive/release pages and Flow; verified YouTube/Spotify viewer surfaces, media switching, Instagram embed URL, phone fit and source fallbacks. Full third-party playback remains provider-dependent; True North has a channel URL, not an embeddable video.
 - [x] Compact release covers to 360×203px and unify owner navigation; verified all eight sections signed in, one menu, public cover sizing, tablet overflow, runtime and navigation tests without saving changes.
 - [x] Integrate Exclusive into the release Board; verified legacy redirect, Support/tab navigation, locked public previews, desktop/phone layout and navigation tests. Real holder signing remains wallet-dependent.

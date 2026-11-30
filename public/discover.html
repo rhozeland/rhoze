@@ -963,9 +963,11 @@
   };
   </script>
   <script type="module">
+  import { applyProjectCardMeta } from '/discover-card-meta.js';
   import { indexCreatorProfiles } from '/creator-profile-links.js';
   import { indexCoinPairs, applyCoinBadges, matchesCoinFilter } from '/coin-badges.js';
   window.__rzMatchesCoinFilter = matchesCoinFilter;
+  applyProjectCardMeta(document.getElementById('projectsGrid'));
   /* Discover: prepend published community projects (open project pop-up) and link names to real profiles. */
   (function () {
     var API = 'https://hdlpvcsxyxirywjkhsui.supabase.co/rest/v1/';
@@ -1010,7 +1012,10 @@
           grid.insertBefore(a, first);
         });
       }
-      if (grid) applyCoinBadges(grid, indexCoinPairs(rels.concat(archive)));
+      if (grid) {
+        applyProjectCardMeta(grid, rels);
+        applyCoinBadges(grid, indexCoinPairs(rels.concat(archive)));
+      }
       start();
       window.dispatchEvent(new CustomEvent('rz-discover-coins-ready'));
     });

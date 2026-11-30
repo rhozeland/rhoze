@@ -17,4 +17,4 @@
 - ProjectMedia imports its own viewer stylesheet so the independent Discover entry has the same media controls as release and archive pages.
 - ProjectMedia leads with available artwork and treats unreliable Instagram embeds as original source links, so provider error screens cannot replace the first project visual.
 - Read reward conversion rates shown in public rewards copy from the database at render time instead of hardcoding them, because the team retunes those settings and stale copy would mislead holders.
-- Enrich Discover artwork cards through discover-card-meta using only their public records; distinguish unknown status/credits and unfilled roles so publication and hiring never imply completion or joined collaborators.
+- Enrich Discover artwork cards through discover-card-meta using only their public records; omit unknown category/status/credits entirely (no placeholder labels) and keep unfilled roles distinct, so publication and hiring never imply completion or joined collaborators.

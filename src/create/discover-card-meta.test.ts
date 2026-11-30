@@ -6,10 +6,10 @@ describe('Discover public project metadata', () => {
     expect(projectCardMeta({ tag: 'Music Video', date: 'Jul 2026', categories: 'visual,audio', artist: 'Cozal' }, true).status).toBe('Completed');
     expect(projectCardMeta({ tag: 'Web Series', date: 'Jun 2024 — Present' }, true).status).toBe('Ongoing');
   });
-  it('does not confuse publication with completion or invent a solo credit', () => {
+  it('leaves unknown status and credits empty instead of showing a placeholder', () => {
     const result = projectCardMeta({ status: 'published', creator_name: 'Creator', answers: {} });
-    expect(result.status).toBe('Status not listed');
-    expect(result.collaboration).toBe('Credits not listed');
+    expect(result.status).toBe('');
+    expect(result.collaboration).toBe('');
   });
   it('distinguishes recorded collaborators from unfilled roles', () => {
     expect(projectCardMeta({ artist: 'Straightdizzy,MARV' }, true).collaboration).toBe('Collaborative');
@@ -17,6 +17,6 @@ describe('Discover public project metadata', () => {
     expect(projectCardMeta({ answers: { makers: ['open_roles'], roles: [{ name: 'Designer' }] } }).collaboration).toBe('Seeking collaborators');
   });
   it('never discloses hidden team selections', () => {
-    expect(projectCardMeta({ answers: { makers: ['rhozeland'], public_sections: { team: false } } }).collaboration).toBe('Credits not listed');
+    expect(projectCardMeta({ answers: { makers: ['rhozeland'], public_sections: { team: false } } }).collaboration).toBe('');
   });
 });

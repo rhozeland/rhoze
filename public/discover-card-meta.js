@@ -6,12 +6,12 @@ export function projectCardMeta(record = {}, archive = false) {
   const answers = record.answers || {};
   const type = text(record.tag) || text(answers.category) || 'Project';
   const categories = text(record.categories).split(',').map(s => s.trim()).filter(Boolean);
-  const category = categories.map(s => s.charAt(0).toUpperCase() + s.slice(1)).join(' / ') || 'Category not listed';
+  const category = categories.map(s => s.charAt(0).toUpperCase() + s.slice(1)).join(' / ') || '';
   const explicit = text(answers.project_status || record.project_status).toLowerCase();
   const date = text(record.date);
   const status = ['completed', 'complete', 'finished'].includes(explicit) ? 'Completed'
     : ['ongoing', 'in_progress', 'in progress'].includes(explicit) || /present|ongoing/i.test(date) ? 'Ongoing'
-    : archive && !!date && deliveredTypes.has(type.toLowerCase()) ? 'Completed' : 'Status not listed';
+    : archive && !!date && deliveredTypes.has(type.toLowerCase()) ? 'Completed' : '';
   const artists = text(record.artist || record.creator_name).split(',').map(s => s.trim()).filter(Boolean);
   const makers = Array.isArray(answers.makers) ? answers.makers : [];
   // An open role is a request, not evidence that a collaborator has joined.
@@ -20,7 +20,7 @@ export function projectCardMeta(record = {}, archive = false) {
   const collaboration = artists.length > 1 ? 'Collaborative'
     : openRoles ? 'Seeking collaborators'
     : teamPublic && makers.includes('rhozeland') ? 'With Rhozeland'
-    : teamPublic && makers.includes('own_team') ? 'Collaborative' : 'Credits not listed';
+    : teamPublic && makers.includes('own_team') ? 'Collaborative' : '';
   return { type, category, status, collaboration };
 }
 
@@ -41,11 +41,14 @@ export function applyProjectCardMeta(root, records = []) {
     let details = body.querySelector('.work-card-details');
     if (!details) { details = document.createElement('div'); details.className = 'work-card-details'; body.appendChild(details); }
     details.replaceChildren();
-    for (const [className, value] of [['work-card-kind', meta.type + ' · ' + meta.category], ['work-card-progress', meta.status + ' · ' + meta.collaboration]]) {
+    // Unknown details are omitted entirely; a card never shows a blank or placeholder label.
+    for (const [className, parts] of [['work-card-kind', [meta.type, meta.category]], ['work-card-progress', [meta.status, meta.collaboration]]]) {
+      const value = parts.filter(Boolean).join(' · ');
+      if (!value) continue;
       const line = document.createElement('span'); line.className = className; line.textContent = value; line.title = value; details.appendChild(line);
     }
-    card.dataset.projectStatus = meta.status;
-    card.dataset.collaboration = meta.collaboration;
+    if (meta.status) card.dataset.projectStatus = meta.status; else delete card.dataset.projectStatus;
+    if (meta.collaboration) card.dataset.collaboration = meta.collaboration; else delete card.dataset.collaboration;
     body.querySelectorAll('h3, p').forEach(el => { el.title = el.textContent || ''; });
   });
 }

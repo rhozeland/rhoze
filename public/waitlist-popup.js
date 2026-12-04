@@ -2,8 +2,8 @@
 (function(){
   if (window.__rzWaitlistPopup) return; window.__rzWaitlistPopup = true;
   var KEY = 'rz-waitlist-popup', p = location.pathname;
-  if (/^\/(waitlist|team|admin|deck|submissions)/.test(p) || /team\.html|deck/.test(p) || window.self !== window.top && /[?&]embed=/.test(location.search)) return;
-  try { var seen = JSON.parse(localStorage.getItem(KEY) || 'null'); if (seen && (seen.joined || Date.now() - seen.at < 14*864e5)) return; } catch(e) {}
+  var autoAllowed = !(/^\/(waitlist|team|admin|deck|submissions)/.test(p) || /team\.html|deck/.test(p) || window.self !== window.top && /[?&]embed=/.test(location.search));
+  try { var seen = JSON.parse(localStorage.getItem(KEY) || 'null'); if (seen && (seen.joined || Date.now() - seen.at < 14*864e5)) autoAllowed = false; } catch(e) {}
   var URL_ = 'https://hdlpvcsxyxirywjkhsui.supabase.co/rest/v1/rpc/waitlist_join';
   var ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhkbHB2Y3N4eXhpcnl3amtoc3VpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc0MTAwMzQsImV4cCI6MjA5Mjk4NjAzNH0.mfI7RcFIMUEH3QzxhtYI7Z2gkm-V2VdKAcGaF6p523w';
   var FEATURES = [
@@ -32,22 +32,31 @@
    + '.rzwl-err{color:#b3261e;font-size:12px;margin:8px 0 0}html.dark .rzwl-err,html.release-mode .rzwl-err{color:#ff9b93}.rzwl-later{display:block;margin:10px auto 0;border:0;background:none;color:inherit;opacity:.65;font:inherit;font-size:12px;cursor:pointer;text-decoration:underline}'
    + '@keyframes rzwl-in{from{opacity:0}to{opacity:1}}@media (prefers-reduced-motion:reduce){.rzwl-back{animation:none}}';
   function el(tag, attrs, text){ var n = document.createElement(tag); for (var k in attrs||{}) n.setAttribute(k, attrs[k]); if (text) n.textContent = text; return n; }
-  function open(){
+  function open(app){
     if (document.querySelector('.rzwl-back')) return;
-    var st = el('style'); st.textContent = css; document.head.appendChild(st);
+    if (!document.getElementById('rzwl-style')) { var st = el('style', { id: 'rzwl-style' }); st.textContent = css; document.head.appendChild(st); }
+    var previousFocus = document.activeElement;
     var back = el('div', { 'class': 'rzwl-back' }), box = el('div', { 'class': 'rzwl', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'rzwl-t' });
     var x = el('button', { 'class': 'rzwl-x', type: 'button', 'aria-label': 'Close' }, '×');
-    function close(){ remember(false); back.remove(); document.removeEventListener('keydown', esc); }
-    function esc(e){ if (e.key === 'Escape') close(); }
+    function close(){ if (!app) remember(false); back.remove(); document.removeEventListener('keydown', esc); if (previousFocus && previousFocus.isConnected) previousFocus.focus(); }
+    function esc(e){
+      if (e.key === 'Escape') close();
+      if (e.key === 'Tab') {
+        var focusable = box.querySelectorAll('button:not(:disabled), input, a[href]'), first = focusable[0], last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    }
     x.onclick = close; back.addEventListener('click', function(e){ if (e.target === back) close(); }); document.addEventListener('keydown', esc);
-    box.appendChild(x); box.appendChild(el('div', { 'class': 'rzwl-eye' }, 'Early access'));
-    box.appendChild(el('h2', { id: 'rzwl-t' }, 'Where creators and brands build together.'));
-    box.appendChild(el('p', {}, 'These features are coming next. Join the list to get in first.'));
-    var ul = el('ul'); FEATURES.forEach(function(f){ var li = el('li'), d = el('div'); d.appendChild(el('b', {}, f[0])); d.appendChild(el('span', {}, f[1])); li.appendChild(d); li.appendChild(el('i', {}, 'Soon')); ul.appendChild(li); }); box.appendChild(ul);
+    box.appendChild(x); box.appendChild(el('div', { 'class': 'rzwl-eye' }, app ? 'Our app · Coming soon' : 'Early access'));
+    box.appendChild(el('h2', { id: 'rzwl-t' }, app ? 'Rhozeland Project Atlas' : 'Where creators and brands build together.'));
+    box.appendChild(el('p', {}, app ? 'A creative network for artists, brands and collaborators. Showcase your work, discover project opportunities and connect directly with the people who can help bring your ideas to life.' : 'These features are coming next. Join the list to get in first.'));
+    if (!app) { var ul = el('ul'); FEATURES.forEach(function(f){ var li = el('li'), d = el('div'); d.appendChild(el('b', {}, f[0])); d.appendChild(el('span', {}, f[1])); li.appendChild(d); li.appendChild(el('i', {}, 'Soon')); ul.appendChild(li); }); box.appendChild(ul); }
+    else { var note = el('p', {}, 'Join the app waitlist for early access.'); note.style.margin = '16px 0'; box.appendChild(note); }
     var form = el('form', { novalidate: '' }), email = el('input', { type: 'email', placeholder: 'you@example.com', autocomplete: 'email', maxlength: '254', 'aria-label': 'Email' });
     var roles = el('div', { 'class': 'rzwl-roles', role: 'group', 'aria-label': 'I’m a...' }), role = '';
     ROLES.forEach(function(r){ var b = el('button', { type: 'button', 'aria-pressed': 'false' }, r[1]); b.onclick = function(){ role = r[0]; roles.querySelectorAll('button').forEach(function(o){ o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); }); }; roles.appendChild(b); });
-    var go = el('button', { 'class': 'rzwl-go', type: 'submit' }, 'Join the waitlist'), err = el('p', { 'class': 'rzwl-err', role: 'alert' });
+    var go = el('button', { 'class': 'rzwl-go', type: 'submit' }, app ? 'Join the app waitlist' : 'Join the waitlist'), err = el('p', { 'class': 'rzwl-err', role: 'alert' });
     var later = el('button', { 'class': 'rzwl-later', type: 'button' }, 'Maybe later'); later.onclick = close;
     form.appendChild(email); form.appendChild(roles); form.appendChild(go); form.appendChild(err); form.appendChild(later);
     form.onsubmit = function(e){
@@ -57,7 +66,7 @@
       if (!role) { err.textContent = 'Choose how you create.'; return; }
       var ref = (new URLSearchParams(location.search).get('ref') || '').replace(/[^a-zA-Z0-9]/g, '').slice(0, 64);
       go.disabled = true; go.textContent = 'Joining…';
-      fetch(URL_, { method: 'POST', headers: { apikey: ANON, Authorization: 'Bearer ' + ANON, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_email: v, p_role: role, p_project_line: '', p_referrer: ref }) })
+      fetch(URL_, { method: 'POST', headers: { apikey: ANON, Authorization: 'Bearer ' + ANON, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_email: v, p_role: role, p_project_line: app ? 'Rhozeland Project Atlas app early access' : '', p_referrer: ref }) })
         .then(function(r){ return r.ok ? r.json() : Promise.reject(); })
         .then(function(d){
           if (d && d.status === 'duplicate') { err.textContent = 'You’re already on the list.'; remember(true); return; }
@@ -66,13 +75,20 @@
           var link = location.origin + '/waitlist?ref=' + d.share_code;
           form.appendChild(el('h2', {}, 'You’re on the list.')); form.appendChild(el('p', {}, 'Invite creators you’d want to work with.'));
           var inp = el('input', { readonly: '', 'aria-label': 'Your share link' }); inp.value = link; inp.style.marginTop = '12px'; inp.onfocus = function(){ inp.select(); }; form.appendChild(inp);
-          var done = el('button', { 'class': 'rzwl-later', type: 'button' }, 'Close'); done.onclick = function(){ back.remove(); }; form.appendChild(done);
+          var done = el('button', { 'class': 'rzwl-later', type: 'button' }, 'Close'); done.onclick = close; form.appendChild(done);
         })
         .catch(function(){ err.textContent = 'We couldn’t add you right now. Please try again.'; })
-        .finally(function(){ go.disabled = false; go.textContent = 'Join the waitlist'; });
+        .finally(function(){ go.disabled = false; go.textContent = app ? 'Join the app waitlist' : 'Join the waitlist'; });
     };
     box.appendChild(form); back.appendChild(box); document.body.appendChild(back); setTimeout(function(){ email.focus(); }, 50);
   }
-  window.rzOpenWaitlist = open;
-  setTimeout(open, 6000);
+  window.rzOpenWaitlist = function(){ open(false); };
+  window.rzOpenAppWaitlist = function(){ open(true); };
+  document.addEventListener('click', function(e){
+    var target = e.target instanceof Element ? e.target.closest('[data-rz-app-waitlist]') : null;
+    if (!target || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault(); open(true);
+  });
+  if (new URLSearchParams(location.search).get('app') === 'atlas') open(true);
+  else if (autoAllowed) setTimeout(function(){ open(false); }, 6000);
 })();

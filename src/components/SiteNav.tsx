@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import AuthModal from "@/create/AuthModal";
 import { Button } from "@/components/ui/button";
-import { Menu, X, MessageSquare, Plus, Compass, Gift } from "lucide-react";
+import { Menu, X, MessageSquare, Plus, Compass, Gift, Smartphone } from "lucide-react";
 import { hasTeamAccess } from "@/team/lib/adminRules";
 
 type Props = { extra?: ReactNode; signIn?: () => void; signedIn?: boolean };
@@ -10,6 +10,7 @@ const links = [
   { href: "/discover.html", label: "Discover", icon: Compass },
   { href: "/create.html", label: "Create", icon: Plus },
   { href: "/rewards", label: "Rewards", icon: Gift },
+  { href: "/waitlist?app=atlas", label: "Our app", icon: Smartphone },
 ];
 export default function SiteNav({ extra, signIn, signedIn = false }: Props) {
   const [open, setOpen] = useState(false);
@@ -45,6 +46,12 @@ export default function SiteNav({ extra, signIn, signedIn = false }: Props) {
     return () => document.removeEventListener("click", close);
   }, [menuOpen]);
   useEffect(() => {
+    if (!document.querySelector('script[data-rz-waitlist]')) {
+      const script = document.createElement("script");
+      script.src = "/waitlist-popup.js";
+      script.setAttribute("data-rz-waitlist", "");
+      document.head.appendChild(script);
+    }
     if (!document.querySelector('script[src="/project-view.js"]')) {
       const script = document.createElement("script");
       script.src = "/project-view.js";
@@ -65,6 +72,7 @@ export default function SiteNav({ extra, signIn, signedIn = false }: Props) {
   const items = links.map(({ href, label, icon: Icon }) => {
     const target = new URL(href, window.location.origin);
     const isActive = active === target.pathname && activeView === target.searchParams.get("view");
+    if (label === "Our app") return <Button asChild variant="ghost" key={href}><a href={href} data-rz-app-waitlist="" aria-haspopup="dialog"><Icon size={15} aria-hidden="true" />{label}</a></Button>;
     return <a key={href} href={href} aria-current={isActive ? "page" : undefined}><Icon size={15} aria-hidden="true" />{label}</a>;
   });
   const account = signIn

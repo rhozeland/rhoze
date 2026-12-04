@@ -1,3 +1,7 @@
+## Project Atlas app navigation
+- [x] Add Our app to shared desktop/mobile navigation and open a brief app waitlist instead of redirecting to the app.
+- [x] Verify app waitlist opening, real signup confirmation and dismissal on static and React pages; remove the test signup.
+
 - [x] Add an approved public creator listing source with one labeled sample profile.
 - [x] Build the reference-inspired Community directory, search, filters, profiles, and contact/booking links.
 - [x] Link the homepage Community card and navigation; mirror booking navigation.

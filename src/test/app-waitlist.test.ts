@@ -1,0 +1,44 @@
+import { readFileSync } from "node:fs";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const script = readFileSync("public/waitlist-popup.js", "utf8");
+type WaitlistWindow = Window & { __rzWaitlistPopup?: boolean; rzOpenAppWaitlist?: () => void };
+const waitlistWindow = window as WaitlistWindow;
+
+describe("app waitlist", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    localStorage.setItem("rz-waitlist-popup", JSON.stringify({ at: Date.now(), joined: true }));
+    document.body.innerHTML = "";
+    delete waitlistWindow.__rzWaitlistPopup;
+    window.eval(script);
+  });
+  afterEach(() => {
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+  it("allows requested app access even after the automatic popup was dismissed or joined", () => {
+    waitlistWindow.rzOpenAppWaitlist?.();
+    expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+    waitlistWindow.rzOpenAppWaitlist?.();
+    expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+  });
+  it("identifies app signups in the existing waitlist", () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ status: "duplicate" }) });
+    vi.stubGlobal("fetch", fetchMock);
+    waitlistWindow.rzOpenAppWaitlist?.();
+    const email = document.querySelector<HTMLInputElement>('input[type="email"]');
+    if (!email) throw new Error("Missing email input");
+    email.value = "app-waitlist-test@example.com";
+    document.querySelector<HTMLButtonElement>('.rzwl-roles button')?.click();
+    document.querySelector("form")?.dispatchEvent(new Event("submit", { cancelable: true }));
+    expect(fetchMock).toHaveBeenCalledOnce();
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
+      p_email: "app-waitlist-test@example.com", p_role: "artist",
+      p_project_line: "Rhozeland Project Atlas app early access", p_referrer: "",
+    });
+  });
+});

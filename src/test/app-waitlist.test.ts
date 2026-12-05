@@ -52,9 +52,16 @@ describe("app waitlist", () => {
     expect(document.querySelector('[role="dialog"]')).toBeNull();
     vi.advanceTimersByTime(1);
     expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+    expect(document.querySelector('#rzwl-t')?.textContent).toBe('Rhozeland Project Atlas');
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect(JSON.parse(localStorage.getItem('rz-waitlist-popup') || '{}').joined).toBe(false);
     window.dispatchEvent(new Event("scroll"));
     vi.advanceTimersByTime(15000);
     expect(document.querySelector('[role="dialog"]')).toBeNull();
+  });
+  it('keeps joined visitors permanently opted out after closing the app popup', () => {
+    waitlistWindow.rzOpenAppWaitlist?.();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(JSON.parse(localStorage.getItem('rz-waitlist-popup') || '{}').joined).toBe(true);
   });
 });

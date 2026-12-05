@@ -38,7 +38,7 @@
     var previousFocus = document.activeElement;
     var back = el('div', { 'class': 'rzwl-back' }), box = el('div', { 'class': 'rzwl', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'rzwl-t' });
     var x = el('button', { 'class': 'rzwl-x', type: 'button', 'aria-label': 'Close' }, '×');
-    function close(){ if (!app) remember(false); back.remove(); document.removeEventListener('keydown', esc); if (previousFocus && previousFocus.isConnected) previousFocus.focus(); }
+    function close(){ try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!saved || !saved.joined) remember(false); } catch(e) { remember(false); } back.remove(); document.removeEventListener('keydown', esc); if (previousFocus && previousFocus.isConnected) previousFocus.focus(); }
     function esc(e){
       if (e.key === 'Escape') close();
       if (e.key === 'Tab') {
@@ -87,7 +87,7 @@
   if (new URLSearchParams(location.search).get('app') === 'atlas') open(true);
   else if (autoAllowed) {
     window.addEventListener('scroll', function(){
-      setTimeout(function(){ open(false); }, 15000);
+      setTimeout(function(){ open(true); }, 15000);
     }, { once: true, passive: true });
   }
 })();

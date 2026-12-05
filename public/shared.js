@@ -507,7 +507,7 @@ setupHoverVideos();
         if(location.pathname===href) a.setAttribute('aria-current','page');
         menu.insertBefore(a,menu.children[i] || null);
       });
-      var app=document.createElement('a'); app.href='/waitlist?app=atlas'; app.setAttribute('data-rz-app-waitlist',''); app.setAttribute('aria-haspopup','dialog');
+      var app=document.createElement('a'); app.href='https://rhozeland-project-atlas.lovable.app';
       app.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg><span>Our app</span>';
       menu.insertBefore(app,menu.children[3] || null);
     });

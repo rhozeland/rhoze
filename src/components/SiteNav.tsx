@@ -10,7 +10,7 @@ const links = [
   { href: "/discover.html", label: "Discover", icon: Compass },
   { href: "/create.html", label: "Create", icon: Plus },
   { href: "/rewards", label: "Rewards", icon: Gift },
-  { href: "/waitlist?app=atlas", label: "Our app", icon: Smartphone },
+  { href: "https://rhozeland-project-atlas.lovable.app", label: "Our app", icon: Smartphone },
 ];
 export default function SiteNav({ extra, signIn, signedIn = false }: Props) {
   const [open, setOpen] = useState(false);
@@ -72,7 +72,7 @@ export default function SiteNav({ extra, signIn, signedIn = false }: Props) {
   const items = links.map(({ href, label, icon: Icon }) => {
     const target = new URL(href, window.location.origin);
     const isActive = active === target.pathname && activeView === target.searchParams.get("view");
-    if (label === "Our app") return <Button asChild variant="ghost" key={href}><a href={href} data-rz-app-waitlist="" aria-haspopup="dialog"><Icon size={15} aria-hidden="true" />{label}</a></Button>;
+    if (label === "Our app") return <Button asChild variant="ghost" key={href}><a href={href}><Icon size={15} aria-hidden="true" />{label}</a></Button>;
     return <a key={href} href={href} aria-current={isActive ? "page" : undefined}><Icon size={15} aria-hidden="true" />{label}</a>;
   });
   const account = signIn

@@ -41,4 +41,20 @@ describe("app waitlist", () => {
       p_project_line: "Rhozeland Project Atlas app early access", p_referrer: "",
     });
   });
+  it("waits for scrolling and then delays the automatic popup by 15 seconds", () => {
+    localStorage.removeItem("rz-waitlist-popup");
+    delete waitlistWindow.__rzWaitlistPopup;
+    window.eval(script);
+    vi.advanceTimersByTime(20000);
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+    window.dispatchEvent(new Event("scroll"));
+    vi.advanceTimersByTime(14999);
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+    vi.advanceTimersByTime(1);
+    expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    window.dispatchEvent(new Event("scroll"));
+    vi.advanceTimersByTime(15000);
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+  });
 });

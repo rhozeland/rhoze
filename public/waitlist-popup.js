@@ -84,11 +84,10 @@
   }
   window.rzOpenWaitlist = function(){ open(false); };
   window.rzOpenAppWaitlist = function(){ open(true); };
-  document.addEventListener('click', function(e){
-    var target = e.target instanceof Element ? e.target.closest('[data-rz-app-waitlist]') : null;
-    if (!target || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-    e.preventDefault(); open(true);
-  });
   if (new URLSearchParams(location.search).get('app') === 'atlas') open(true);
-  else if (autoAllowed) setTimeout(function(){ open(false); }, 6000);
+  else if (autoAllowed) {
+    window.addEventListener('scroll', function(){
+      setTimeout(function(){ open(false); }, 15000);
+    }, { once: true, passive: true });
+  }
 })();

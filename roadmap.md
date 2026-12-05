@@ -1,5 +1,7 @@
 ## Project Atlas app navigation
-- [x] Add Our app to shared desktop/mobile navigation and open a brief app waitlist instead of redirecting to the app.
+- [x] Link Our app directly to https://rhozeland-project-atlas.lovable.app in shared desktop/mobile navigation.
+- [x] Show this website's automatic waitlist 15 seconds after the visitor first scrolls, preserving dismissal preferences.
+- [ ] Add the popup inside Project Atlas if requested — edits to that project require its own chat.
 - [x] Verify app waitlist opening, real signup confirmation and dismissal on static and React pages; remove the test signup.
 
 - [x] Add an approved public creator listing source with one labeled sample profile.

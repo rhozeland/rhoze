@@ -1,3 +1,7 @@
+## Creative-network design refresh
+- [x] Strengthen the homepage around real work, artist/brand/collaborator paths and the upcoming Atlas network; preserve existing features and keep private briefing details off the website.
+- [x] Verify artwork, project links, app waitlist, phone/desktop layouts and both themes.
+
 ## Project Atlas app navigation
 - [x] Link Our app directly to https://rhozeland-project-atlas.lovable.app in shared desktop/mobile navigation.
 - [x] Promote Project Atlas in this website's waitlist 15 seconds after the visitor first scrolls, preserving dismissal preferences.

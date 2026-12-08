@@ -1,0 +1,29 @@
+// Rules for handing a finished project to RhozeOS distribution. No payments, no external calls.
+export const RHOZEOS_PITCH_BASE = "https://app.rhozeland.com/pitch/";
+export const pitchUrl = (projectId: string) => `${RHOZEOS_PITCH_BASE}${encodeURIComponent(projectId)}`;
+export const PITCH_MAX = 140;
+const SOLANA_ADDRESS = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+
+export type HandoffForm = { pitch: string; goal: string; openForBackers: boolean; tokenOn: boolean; tokenAddress: string };
+export const defaultHandoffForm = (pitch = ""): HandoffForm => ({ pitch: pitch.slice(0, PITCH_MAX), goal: "", openForBackers: true, tokenOn: false, tokenAddress: "" });
+
+export type HandoffRow = { project_id: string; pitch: string; goal_cad: number | null; open_for_backers: boolean; token_address: string | null; status: "sent" };
+
+/** Returns the row to save, or a plain-language error. The goal and the token link are both optional. */
+export function buildHandoff(projectId: string, f: HandoffForm): { row?: HandoffRow; error?: string } {
+  const pitch = f.pitch.trim();
+  if (!pitch) return { error: "Add a one-line pitch." };
+  if (pitch.length > PITCH_MAX) return { error: `Keep the pitch under ${PITCH_MAX} characters.` };
+  let goal: number | null = null;
+  if (f.goal.trim()) {
+    goal = Number(f.goal.replace(/[,$\s]/g, ""));
+    if (!Number.isFinite(goal) || goal <= 0) return { error: "Enter the funding goal as a number, or leave it empty." };
+    goal = Math.round(goal * 100) / 100;
+  }
+  let token: string | null = null;
+  if (f.tokenOn) {
+    token = f.tokenAddress.trim();
+    if (!SOLANA_ADDRESS.test(token)) return { error: "That token address doesn't look right. Paste it again or switch the token link off." };
+  }
+  return { row: { project_id: projectId, pitch, goal_cad: goal, open_for_backers: f.openForBackers, token_address: token, status: "sent" } };
+}

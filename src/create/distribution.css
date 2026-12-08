@@ -1,0 +1,54 @@
+.rz-dist-card{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:1.25rem 1.4rem;margin:0 0 1.2rem;border-radius:22px;background:hsl(var(--card));border:1px solid hsl(var(--line));color:hsl(var(--ink));box-shadow:0 18px 40px -28px hsl(0 0% 0%/.35)}
+.rz-dist-card>*{position:relative}
+.rz-dist-glow{position:absolute!important;inset:-40% -10% auto auto;width:60%;height:180%;background:radial-gradient(closest-side,#E852FF55,transparent 70%),radial-gradient(closest-side at 70% 60%,#7AFFF766,transparent 70%),radial-gradient(closest-side at 30% 80%,#FAF50355,transparent 70%);filter:blur(18px);animation:rz-dist-drift 9s ease-in-out infinite alternate;pointer-events:none}
+.rz-dist-card h2{margin:.2rem 0 .3rem;font-size:clamp(1.25rem,2.6vw,1.7rem);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.rz-dist-card p{margin:0;max-width:52ch;font-size:.88rem;line-height:1.45;color:hsl(var(--mut))}
+.rz-dist-eyebrow{display:inline-flex;align-items:center;gap:.35rem;font-size:.66rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:hsl(var(--mut))}
+.rz-dist-card.is-sent{flex-direction:column;align-items:stretch}
+.rz-dist-actions{display:flex;gap:.5rem;flex-wrap:wrap}
+.rz-dist-pitch{display:flex;gap:.9rem;align-items:center;padding:.8rem;border-radius:16px;border:1px solid hsl(var(--line));background:linear-gradient(120deg,#E852FF14,#7AFFF71f 55%,#FAF5031a)}
+.rz-dist-pitch img{width:72px;height:72px;border-radius:12px;object-fit:cover;flex:none}
+.rz-dist-pitch b{display:block;font-size:1rem;margin-top:.15rem}
+.rz-dist-pitch p{margin:.15rem 0 0;font-size:.84rem;color:hsl(var(--ink)/.8)}
+.rz-dist-tags{display:flex;gap:.35rem;flex-wrap:wrap;margin-top:.45rem}
+.rz-dist-tags span,.rz-dist-test{font-size:.66rem;font-weight:700;padding:.2rem .5rem;border-radius:999px;border:1px solid hsl(var(--line));background:hsl(var(--card));color:hsl(var(--ink))}
+.rz-dist-badge{display:inline-flex;align-items:center;gap:.25rem;font-size:.66rem;font-weight:800;padding:.2rem .55rem;border-radius:999px;background:#0B0B0C;color:#fff;white-space:nowrap;vertical-align:middle}
+.dark .rz-dist-badge{background:#fff;color:#0B0B0C}
+.rz-dist-modal{z-index:80;backdrop-filter:blur(6px);animation:rz-dist-fade .2s ease}
+.rz-dist-sheet{width:min(520px,100%);max-height:calc(100dvh - 2rem);overflow-y:auto;display:flex;flex-direction:column;gap:1rem;padding:1.2rem;border-radius:24px;background:hsl(var(--card));color:hsl(var(--ink));border:1px solid hsl(var(--line));box-shadow:0 30px 80px -30px hsl(0 0% 0%/.5);animation:rz-dist-up .32s cubic-bezier(.2,.8,.2,1)}
+.rz-dist-sheet header{display:flex;align-items:center;gap:.6rem}
+.rz-dist-steps{display:flex;gap:.3rem;flex:1}
+.rz-dist-steps span{flex:1;font-size:.64rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:hsl(var(--mut));padding-top:.45rem;border-top:3px solid hsl(var(--line));transition:border-color .3s,color .3s}
+.rz-dist-steps span.on{color:hsl(var(--ink));border-image:linear-gradient(90deg,#E852FF,#FF8700) 1}
+.rz-dist-step{display:flex;flex-direction:column;gap:.8rem;animation:rz-dist-up .32s cubic-bezier(.2,.8,.2,1)}
+.rz-dist-step h3{margin:0;font-size:1.35rem;font-weight:800;letter-spacing:-.02em}
+.rz-dist-review{display:flex;gap:.8rem;align-items:flex-start;padding:.7rem;border-radius:16px;border:1px solid hsl(var(--line))}
+.rz-dist-review img,.rz-dist-nocover{width:84px;height:84px;border-radius:12px;object-fit:cover;flex:none}
+.rz-dist-nocover{display:grid;place-items:center;font-weight:800;font-size:1.6rem;background:linear-gradient(135deg,#7AFFF7,#FAF503);color:#0B0B0C}
+.rz-dist-review b{display:block}.rz-dist-review small{display:block;color:hsl(var(--mut));font-size:.76rem}
+.rz-dist-review p{margin:.3rem 0 0;font-size:.8rem;line-height:1.4;color:hsl(var(--mut));display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.rz-dist-field{display:flex;flex-direction:column;gap:.3rem;font-size:.8rem;font-weight:700}
+.rz-dist-field>span{display:flex;justify-content:space-between;gap:.5rem}
+.rz-dist-field small,.rz-dist-toggle small{font-weight:500;color:hsl(var(--mut))}
+.rz-dist-toggle{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.8rem .9rem;border-radius:14px;border:1px solid hsl(var(--line));cursor:pointer}
+.rz-dist-toggle b{display:block;font-size:.9rem}.rz-dist-toggle small{font-size:.76rem}
+.rz-dist-reveal{animation:rz-dist-up .25s ease}
+.rz-dist-sending{align-items:center;text-align:center;padding:1.6rem 0}
+.rz-dist-sending p{margin:0;color:hsl(var(--mut));font-size:.86rem}
+.rz-dist-orb{display:grid;place-items:center;width:84px;height:84px;border-radius:50%;color:#0B0B0C;background:conic-gradient(from 0deg,#E852FF,#7AFFF7,#FAF503,#FF8700,#E852FF);animation:rz-dist-spin 1.6s linear infinite,rz-dist-pulse 1.2s ease-in-out infinite alternate}
+.rz-dist-orb svg{animation:rz-dist-spin 1.6s linear infinite reverse}
+.rz-dist-bar{width:min(260px,80%);height:5px;border-radius:99px;background:hsl(var(--line));overflow:hidden}
+.rz-dist-bar i{display:block;height:100%;width:100%;transform-origin:left;background:linear-gradient(90deg,#E852FF,#FF8700);animation:rz-dist-fill 1.9s ease-out forwards}
+.rz-dist-done{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#49A667;color:#fff;animation:rz-dist-pop .4s cubic-bezier(.2,1.4,.4,1)}
+.rz-dist-fine{margin:0;font-size:.74rem;color:hsl(var(--mut))}
+.rz-dist-err{margin:0;font-size:.8rem;color:hsl(var(--bad))}
+.rz-dist-sheet footer{display:flex;justify-content:flex-end;gap:.5rem;flex-wrap:wrap}
+@keyframes rz-dist-up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes rz-dist-fade{from{opacity:0}to{opacity:1}}
+@keyframes rz-dist-spin{to{transform:rotate(360deg)}}
+@keyframes rz-dist-pulse{to{box-shadow:0 0 0 14px #E852FF22}}
+@keyframes rz-dist-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes rz-dist-pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+@keyframes rz-dist-drift{to{transform:translate(-8%,6%) rotate(8deg)}}
+@media(max-width:560px){.rz-dist-modal{place-items:end center;padding:0}.rz-dist-sheet{width:100%;border-radius:24px 24px 0 0;max-height:92dvh}.rz-dist-card .rz-btn{width:100%}}
+@media(prefers-reduced-motion:reduce){.rz-dist-glow,.rz-dist-orb,.rz-dist-orb svg,.rz-dist-step,.rz-dist-sheet,.rz-dist-modal,.rz-dist-done,.rz-dist-reveal{animation:none}.rz-dist-bar i{animation-duration:.01s}}

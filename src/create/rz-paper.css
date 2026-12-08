@@ -3,28 +3,22 @@
 :root:not(.dark) .rz-flow{--surface:60 17% 98%;--card:0 0% 100%;--alt:60 9% 96%;--ink:240 4% 5%;--mut:240 2% 40%;--line:60 5% 89%;--strong:240 3% 34%}
 .rz-flow{font-family:var(--rz-body,'Inter',system-ui,sans-serif)}
 .rz-flow :is(h1,h2,h3,.rz-h2,.rz-ws-title){font-family:var(--rz-display,'Inter Tight','Inter',system-ui,sans-serif)!important;letter-spacing:-.02em}
-.rz-flow .rz-card{border-radius:24px}
+.rz-flow .rz-card{border-radius:var(--rz-r-card)}
 :root:not(.dark) .rz-flow .rz-card{border-color:hsl(var(--line));box-shadow:0 1px 2px hsl(240 4% 5%/.04),0 18px 40px -24px hsl(240 4% 5%/.2)}
 :root:not(.dark) .rz-flow :is([data-button-variant="outline"],.rz-btn,.rz-ws-tab):not(.pri):not([aria-selected="true"]):not(:disabled){border-color:hsl(240 4% 5%/.16)}
 :root:not(.dark) .rz-flow :is(.rz-in,input,textarea,select):not([type="checkbox"]):not([type="radio"]):not([type="range"]){border-color:hsl(240 4% 5%/.16)}
 
 /* Project workspace: white dashboard panels on paper instead of the page-only dark theme. */
-:root:not(.dark) .rz-ws.rz-ws-dark{--wsb:60 17% 98%;--wsp:0 0% 100%;--wsl:60 5% 89%;--wst:240 4% 5%;--wsm:240 2% 40%;--wsy:240 4% 5%;border:1px solid hsl(var(--wsl));border-radius:24px}
+:root:not(.dark) .rz-ws.rz-ws-dark{--wsb:60 17% 98%;--wsp:0 0% 100%;--wsl:60 5% 89%;--wst:240 4% 5%;--wsm:240 2% 40%;--wsy:240 4% 5%;border:1px solid hsl(var(--wsl));border-radius:var(--rz-r-card)}
 .rz-ws.rz-ws-dark .rz-ws-title{font-weight:700;letter-spacing:-.025em}
 
 /* Profiles: white card, soft Rhoze-accent header. */
 :root:not(.dark) .rz-profile-glass.rz-card{background:#fff!important;backdrop-filter:none;border-color:hsl(60 5% 89%)}
-:root:not(.dark) .rz-pf-top{border-color:hsl(60 5% 89%);border-radius:20px;background:radial-gradient(60% 90% at 8% 10%,#E852FF24,transparent 70%),radial-gradient(55% 85% at 92% 14%,#7AFFF752,transparent 70%),radial-gradient(60% 90% at 72% 100%,#FAF50340,transparent 70%),radial-gradient(50% 80% at 18% 100%,#FF870024,transparent 70%),#FAFAF8;background-size:auto;animation:none;box-shadow:none}
 :root:not(.dark) .rz-pf-top::after{display:none}
 
 /* Slide-up arrival for cards and panels (CSS only, so content never stays hidden). */
-@keyframes rz-paper-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-.rz-flow :is(.rz-card,.rz-ws.rz-ws-dark,.rz-pf-sec,.rz-ws-panel){animation:rz-paper-in .5s cubic-bezier(.2,.7,.2,1) both}
-.rz-flow .rz-pf-sec{animation-delay:80ms}
-@media(prefers-reduced-motion:reduce){.rz-flow :is(.rz-card,.rz-ws.rz-ws-dark,.rz-pf-sec,.rz-ws-panel){animation:none}}
 
 /* Workspace action bar and profile hand-off badge */
-:root:not(.dark) .rz-private-head{background:#fff;border:1px solid hsl(60 5% 89%);border-radius:20px}
+:root:not(.dark) .rz-private-head{background:#fff;border:1px solid hsl(60 5% 89%);border-radius:var(--rz-r-card)}
 :root:not(.dark) .rz-private-head .rz-actions>*{background:#fff!important;color:#0B0B0C!important;border:1px solid hsl(240 4% 5%/.16)!important}
 :root:not(.dark) .rz-private-head .rz-actions>*:hover{background:#F3F3EF!important;color:#0B0B0C!important;border-color:hsl(240 4% 5%/.3)!important}
-.rz-feed-meta .rz-dist-badge{white-space:normal;max-width:100%;font-size:.6rem;line-height:1.25;border-radius:10px}

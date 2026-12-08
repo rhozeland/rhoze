@@ -332,7 +332,7 @@ function Inner({ slug, connErr, setConnErr, embedded = false, project, owner = f
             {unlocked && <HolderBoard items={board} />}
             {!unlocked && (
               <div className="rz-lock">
-                <b>🔒 Holders only</b>
+                <b className="rz-ico-line"><LockKeyhole size={16} aria-hidden /> Holders only</b>
                 {!r.coin_mint ? (
                   <p>This project hasn't attached a coin yet. Follow along and check back soon.</p>
                 ) : (

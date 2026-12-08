@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Settings, MapPin } from "lucide-react";
+import { Settings, MapPin, Star as StarIcon, Music as MusicIcon, Play as PlayIcon, ArrowUpRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Shell } from "./shared";
 import AuthModal from "./AuthModal";
@@ -219,7 +219,7 @@ export function CreatorProfile({ slug }: { slug: string }) {
                 {c.bio?.trim() && <p className="rz-pf-bio rz-profile-intro">{c.bio}</p>}
                 {c.user_id && <ProfileProgress userId={c.user_id} />}
                 {!!c.disciplines?.length && <div className="rz-pf-tags">{c.disciplines.map((d) => <span key={d}>{d}</span>)}</div>}
-                {(!fan || c.rating != null) && <p className="rz-pf-meta">{!fan && <b>{rate}</b>}{!fan && c.rating != null && " · "}{c.rating != null && <>{Number(c.rating).toFixed(1)} ★</>}</p>}
+                {(!fan || c.rating != null) && <p className="rz-pf-meta">{!fan && <b>{rate}</b>}{!fan && c.rating != null && " · "}{c.rating != null && <>{Number(c.rating).toFixed(1)}<StarIcon size={12} aria-hidden style={{ display: "inline", verticalAlign: "-1px", marginLeft: 3 }} /></>}</p>}
                 {(c.city || c.country) && (
                   <p className="rz-pf-meta rz-pf-loc" style={{ opacity: .65, display: "flex", alignItems: "center", gap: 4, fontSize: ".8rem" }}>
                     <MapPin size={13} aria-hidden="true" />
@@ -247,11 +247,11 @@ export function CreatorProfile({ slug }: { slug: string }) {
                     <button key={i} type="button" className="rz-pf-tile" onClick={() => setView(s)} aria-label={`Open ${s.title || `work sample ${i + 1}`}`}><BlobImg src={s.url} alt={s.title || `Work sample ${i + 1}`} /></button>
                   ) : embedUrl(s.url) ? (
                     <button key={i} type="button" className="rz-pf-tile rz-pf-link" onClick={() => setView(s)}>
-                      <span>{s.kind === "audio" ? "♪" : "▶"}</span><b>{s.title || host(s.url)}</b><small>{s.kind === "audio" ? "Listen" : "Play"}</small>
+                      <span>{s.kind === "audio" ? <MusicIcon size={16} aria-hidden /> : <PlayIcon size={16} aria-hidden />}</span><b>{s.title || host(s.url)}</b><small>{s.kind === "audio" ? "Listen" : "Play"}</small>
                     </button>
                   ) : (
                     <a key={i} className="rz-pf-tile rz-pf-link" href={s.url} target="_blank" rel="noopener noreferrer">
-                      <span>{s.kind === "audio" ? "♪" : "▶"}</span><b>{s.title || host(s.url)}</b><small>{s.kind === "audio" ? "Listen" : "Watch"} ↗</small>
+                      <span>{s.kind === "audio" ? <MusicIcon size={16} aria-hidden /> : <PlayIcon size={16} aria-hidden />}</span><b>{s.title || host(s.url)}</b><small>{s.kind === "audio" ? "Listen" : "Watch"} <ArrowUpRight size={12} aria-hidden /></small>
                     </a>
                   ))}
                 </div>

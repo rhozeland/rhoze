@@ -2,7 +2,7 @@
 // from /home-projects.json (the same public registry Discover uses). No invented titles, stats or badges.
 (function(){
   document.documentElement.classList.add('rz-home-page');
-  var FEATURED = ['/project/just-call-me-ess-b', 'Songwriting Camp Documentary', 'Mansa Musa', 'Welcome to Toronto Academy of EMC', 'Angry Mortgage Podcast'];
+  var FEATURED = ['/project/just-call-me-ess-b', 'Songwriting Camp Documentary', 'Mansa Musa', 'The Mask', 'Angry Mortgage Podcast'];
   function esc(s){ return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
   function who(artist){ var a = String(artist || '').split(',').map(function(x){ return x.trim(); }).filter(Boolean); return a.length > 2 ? a[0] + ' +' + (a.length - 1) : a.join(', '); }
   function cap(e){ return '<span class="rz-cap"><span>' + esc(e.title) + (e.artist ? ' \u2014 ' + esc(who(e.artist)) : '') + '</span><span>' + esc(e.tag || '') + '</span></span>'; }
@@ -24,7 +24,7 @@
     addEventListener('scroll', queue, { passive: true }); addEventListener('resize', queue); update();
   }
   function build(entries){
-    var real = entries.filter(function(e){ return e && e.image && e.title && e.href; });
+    var real = entries.filter(function(e){ return e && e.image && e.title && e.href && !/Toronto Academy of EMC/i.test(e.title); });
     var featured = FEATURED.map(function(k){ return real.find(function(e){ return e.href === k || e.title === k; }); }).filter(Boolean);
     var rest = real.filter(function(e){ return featured.indexOf(e) < 0; });
     var peek = document.getElementById('rzPeek'), stack = document.getElementById('rzStack'), grid = document.getElementById('rzGrid');

@@ -1,5 +1,6 @@
 import "./create.css";
 import "./rz-paper.css";
+import "./rz-spec.css";
 import SiteNav from "@/components/SiteNav";
 import SiteFooter from '@/components/SiteFooter';
 

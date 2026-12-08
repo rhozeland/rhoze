@@ -1,0 +1,55 @@
+/* Shared spec layer for Create, project workspace, profile and Rewards: three radii, two shadows,
+   pill controls, 48px inputs, neutral icon tiles, stat tiles and chips. Colour-neutral, so each page's
+   light and dark tokens keep working. Loaded after create.css and rz-paper.css. */
+.rz-flow svg.lucide{stroke-width:1.75}
+
+/* Cards */
+.rz-flow .rz-card,.rz-flow .rz-ws.rz-ws-dark,.rz-flow .rz-private-head,.rz-flow .rz-rewards-gate{border-radius:var(--rz-r-card)!important;border:1px solid var(--rz-line)!important;box-shadow:var(--rz-shadow)!important}
+.rz-flow .rz-rewards-gate{padding:24px;background:hsl(var(--card))}
+
+/* Buttons: pill, 48px (44 on phones). Compact contextual variants keep their own size. */
+:where(.rz-flow) .rz-btn{min-height:48px;padding:0 22px;gap:8px;font-size:.875rem;font-weight:500;border-radius:var(--rz-r-ctrl);transition:transform .15s var(--rz-ease,ease),box-shadow .15s var(--rz-ease,ease)}
+:where(.rz-flow) .rz-btn:not(:disabled):hover{transform:translateY(-1px);box-shadow:var(--rz-shadow)}
+@media(max-width:640px){:where(.rz-flow) .rz-btn{min-height:44px;padding:0 18px}}
+
+/* Inputs */
+:where(.rz-flow) .rz-in{min-height:48px;padding:0 18px;font-size:.9375rem;border-radius:var(--rz-r-ctrl)}
+:where(.rz-flow) textarea.rz-in{padding:12px 16px;border-radius:var(--rz-r-sm);min-height:96px}
+.rz-flow .rz-in:focus,.rz-flow .rz-in:focus-visible{outline:none;border-color:hsl(var(--ink)/.4);box-shadow:0 0 0 2px color-mix(in srgb,var(--rz-focus) 40%,transparent)}
+
+/* Chips: 28px, hairline, meta text */
+:where(.rz-flow) :is(.rz-chip,.rz-pill){min-height:28px;align-items:center;border-color:var(--rz-line);font-size:.75rem;font-weight:500;letter-spacing:0;text-transform:none;color:hsl(var(--mut))}
+
+/* Neutral 44px icon tile and stat tile */
+.rz-tile{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:var(--rz-r-sm);background:var(--rz-paper);border:1px solid var(--rz-line);color:hsl(var(--ink))}
+.rz-stat,.rz-flow .rz-rewards-balance{display:flex;flex-direction:column;gap:2px;padding:14px 16px;border-radius:var(--rz-r-sm);background:var(--rz-paper);border:0}
+.rz-stat strong,.rz-flow .rz-rewards-balance strong{font-family:var(--rz-display);font-size:2rem;font-weight:600;line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.rz-stat small,.rz-flow .rz-rewards-balance-label{font-size:.75rem;letter-spacing:.09em;text-transform:uppercase;color:hsl(var(--mut))}
+.rz-flow .rz-rewards-list li{border-radius:var(--rz-r-sm);padding:12px 14px;background:var(--rz-paper)}
+.rz-ico-line{display:inline-flex;align-items:center;gap:6px}
+
+/* Tabs: icon + short word, pill */
+.rz-flow :is(.rz-ws-tab,.rz-profile-tabs [data-button-variant],.rz-rewards-tabs [role="tab"]){display:inline-flex;align-items:center;gap:8px;min-height:44px;height:auto;padding:0 16px!important;border-radius:var(--rz-r-ctrl)!important;font-size:.875rem!important;font-weight:500;white-space:nowrap}
+.rz-flow :is(.rz-ws-tab,.rz-profile-tabs [data-button-variant],.rz-rewards-tabs [role="tab"]) svg{flex:none}
+.rz-flow .rz-ws-tabs{gap:4px}
+.rz-flow .rz-profile-tabs{gap:4px;border-bottom:1px solid var(--rz-line);padding-bottom:12px}
+.rz-flow .rz-profile-tabs [aria-pressed="true"]{background:hsl(var(--ink))!important;color:hsl(var(--card))!important}
+.rz-flow .rz-rewards-tabs{gap:8px;border-bottom:0;padding-bottom:0;margin-bottom:24px}
+.rz-flow .rz-ico-btn{width:40px;height:40px;border-color:var(--rz-line)}
+@media(max-width:640px){.rz-flow :is(.rz-ws-tabs,.rz-profile-tabs,.rz-rewards-tabs){flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}.rz-flow :is(.rz-ws-tabs,.rz-profile-tabs,.rz-rewards-tabs)::-webkit-scrollbar{display:none}}
+
+/* Profiles: plain card and paper header in both themes. The Spectrum field is the only gradient. */
+.rz-flow .rz-profile-glass.rz-card{background:var(--rz-card)!important;backdrop-filter:none!important}
+.rz-flow .rz-pf-top{background:var(--rz-paper)!important;border:1px solid var(--rz-line)!important;border-radius:var(--rz-r-card)!important;box-shadow:none!important;animation:none!important}
+.rz-flow .rz-pf-top::after{display:none}
+
+/* Slide-up arrival (CSS only, so content never stays hidden) */
+@keyframes rz-spec-in{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.rz-flow :is(.rz-card,.rz-ws.rz-ws-dark,.rz-pf-sec,.rz-ws-panel,.rz-rw-intro header,.rz-rw-item,.rz-dist-card){animation:rz-spec-in .6s var(--rz-ease,cubic-bezier(.2,.8,.2,1)) both}
+.rz-flow .rz-rw-item:nth-child(2){animation-delay:60ms}.rz-flow .rz-rw-item:nth-child(3){animation-delay:120ms}.rz-flow .rz-rw-item:nth-child(4){animation-delay:180ms}.rz-flow .rz-rw-item:nth-child(5){animation-delay:240ms}.rz-flow .rz-rw-item:nth-child(6){animation-delay:300ms}
+@media(prefers-reduced-motion:reduce){.rz-flow :is(.rz-card,.rz-ws.rz-ws-dark,.rz-pf-sec,.rz-ws-panel,.rz-rw-intro header,.rz-rw-item,.rz-dist-card){animation:none}.rz-flow .rz-btn{transition:none}.rz-flow .rz-btn:hover{transform:none}}
+
+/* Icon-only buttons stay round, and the Create panel uses the card radius */
+.rz-flow .rz-btn.rz-ico{width:44px;min-width:44px;min-height:44px;padding:0}
+.rz-flow .rz-btn svg{flex:none}
+.rz-flow .rz-create-panel{border-radius:var(--rz-r-card)}

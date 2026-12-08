@@ -33,6 +33,9 @@ const MAKERS_OPTIONS: { value: string; label: string }[] = [
 
 /** Owner-only workspace: Overview, Plan, Team & chat, Money tabs, each with a public-visibility switch.
  *  Saves through the existing owner-checked release_save(p_token, p_id, p_data) function. */
+import { Newspaper as WsNews, FileText as WsFile, Map as WsMap, Users as WsUsers, Wallet as WsWallet, Eye as WsEye, LockKeyhole as WsLock } from "lucide-react";
+const WS_TAB_ICON: Record<string, any> = { content: WsNews, overview: WsFile, plan: WsMap, team: WsUsers, money: WsWallet, publicPage: WsEye, exclusive: WsLock, people: WsUsers };
+
 export default function ProjectWorkspace({ r, onSaved, activeTab, onTabChange, extraTabs = [] }: { r: any; onSaved: (next: any) => void; activeTab?: string; onTabChange?: (tab: string) => void; extraTabs?: [string, string][] }) {
   const [localTab, setLocalTab] = useState<string>(() => (new URLSearchParams(location.search).get("paid") ? "payments" : "overview"));
   const tab = activeTab ?? localTab;
@@ -138,8 +141,8 @@ export default function ProjectWorkspace({ r, onSaved, activeTab, onTabChange, e
       <div className="rz-ws-top"><div><div className="rz-ws-eyebrow">{r.status === "published" ? "Public project" : "Private space"} · {milestones.length} {milestones.length === 1 ? "phase" : "phases"}</div><h1 className="rz-ws-title">{title || "Untitled project"}</h1></div>
       {coinLaunchRequested({ coin_mint: mint, answers: r.answers }) && <div className="rz-split" role="status" style={{ marginBottom: ".9rem" }}><div className="rz-split-row" style={{ gridTemplateColumns: "1fr" }}><b>Coin launch requested</b></div></div>}
       <div className="rz-ws-tabs" role="tablist" aria-label="Project workspace">
-        {([...[["content", "Content"], ["overview", "Details"], ["plan", "Roadmap"], ["team", "People"], ["money", "Budget & payments"]], ...extraTabs] as [string, string][]).map(([k, label]) => (
-          <Button variant="outline" key={k} type="button" className="rz-ws-tab" role="tab" aria-selected={tab === k || (k === "content" && tab === "board") || (k === "money" && tab === "payments")} onClick={() => setTab(k)}>{label}</Button>
+        {([...[["content", "Content"], ["overview", "Details"], ["plan", "Roadmap"], ["team", "People"], ["money", "Money"]], ...extraTabs] as [string, string][]).map(([k, label]) => (
+          <Button variant="outline" key={k} type="button" className="rz-ws-tab" role="tab" aria-selected={tab === k || (k === "content" && tab === "board") || (k === "money" && tab === "payments")} onClick={() => setTab(k)}>{WS_TAB_ICON[k] && (() => { const I = WS_TAB_ICON[k]; return <I size={16} aria-hidden />; })()}{label}</Button>
         ))}
       </div></div>
       <ProjectCall releaseId={r.id} />

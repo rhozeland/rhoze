@@ -12,7 +12,9 @@ import ProjectWorkspace, { DEFAULT_PUBLIC_SECTIONS } from "./ProjectWorkspace";
 import { ProjectMetricsBadges } from "./ProjectMetrics";
 import { Button } from "@/components/ui/button";
 import SendToDistribution, { HandoffBadge } from "./SendToDistribution";
-import { X, Share2, Fingerprint, MoreHorizontal, Pencil, Archive, Trash2, Users } from "lucide-react";
+import { X, Share2, Fingerprint, MoreHorizontal, Pencil, Archive, Trash2, Users, LayoutGrid, FileText, Map as MapIcon, HandCoins, LockKeyhole, ArrowRight, Play as PlayIcon, Image as ImageIcon, Music, Paperclip } from "lucide-react";
+const RD_TAB_ICON: Record<string, any> = { board: LayoutGrid, overview: FileText, roadmap: MapIcon, people: Users, budget: HandCoins, exclusive: LockKeyhole };
+const kindIcon = (k: string) => k === "image" ? <ImageIcon size={14} aria-hidden /> : k === "video" ? <PlayIcon size={14} aria-hidden /> : k === "audio" ? <Music size={14} aria-hidden /> : <Paperclip size={14} aria-hidden />;
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import ProjectDiscussion from "./ProjectDiscussion";
 import ProjectStory from "./ProjectStory";
@@ -314,12 +316,12 @@ function ReleaseInner({ slug, connErr, setConnErr }: { slug: string; connErr: bo
             {(() => {
               if (merged) return null;
               const roleCount = Array.isArray(r.answers?.roles) ? r.answers.roles.length : 0;
-              const list: [typeof tab, string][] = [["board", "All details"], ["overview", "Overview"]];
+              const list: [typeof tab, string][] = [["board", "All"], ["overview", "Overview"]];
               if (pubs.plan) list.push(["roadmap", "Roadmap"]);
-              if (rolesVisible && roleCount > 0) list.push(["people", "Open roles"]);
+              if (rolesVisible && roleCount > 0) list.push(["people", "Roles"]);
               if (pubs.money || r.coin_mint) list.push(["budget", "Funding"]);
                list.push(["exclusive", "Exclusive"]);
-              return <nav className="rz-ws-tabs rz-rd-tabs" role="tablist" aria-label="Project sections">{list.map(([k, l]) => <Button variant="ghost" key={k} role="tab" type="button" className="rz-ws-tab" aria-selected={tab === k} onClick={() => { setTab(k); const url = new URL(location.href); url.searchParams.set('tab', k); url.hash = k === 'exclusive' ? 'exclusive' : ''; history.replaceState(null, '', url); }}>{l}</Button>)}</nav>;
+              return <nav className="rz-ws-tabs rz-rd-tabs" role="tablist" aria-label="Project sections">{list.map(([k, l]) => <Button variant="ghost" key={k} role="tab" type="button" className="rz-ws-tab" aria-selected={tab === k} onClick={() => { setTab(k); const url = new URL(location.href); url.searchParams.set('tab', k); url.hash = k === 'exclusive' ? 'exclusive' : ''; history.replaceState(null, '', url); }}>{(() => { const I = RD_TAB_ICON[k]; return I ? <I size={16} aria-hidden /> : null; })()}{l}</Button>)}</nav>;
             })()}
             <div className="rz-board-layout rz-rd-layout"><div className="rz-rd-main"><PublicProjectCanvas>
             {tab === 'exclusive' && <section id="exclusive"><ExclusiveFeed slug={slug} project={r} owner={isOwner} /></section>}
@@ -432,11 +434,11 @@ function ReleaseInner({ slug, connErr, setConnErr }: { slug: string; connErr: bo
             <h2 className="rz-h2" ref={unlockRef}>Unlocks</h2>
             <div className="rz-inv">
               <div className="rz-unlock">
-                <span className="rz-ico-btn" aria-label="Play">▶</span>
+                <span className="rz-ico-btn" aria-hidden><PlayIcon size={16} /></span>
                 <div><b>Behind the scenes update</b><small>Unlocked for everyone</small></div>
               </div>
               <Button variant="ghost" className={`rz-unlock ${holds ? "ok" : ""}`} onClick={openExclusive}>
-                <span className="rz-ico-btn" aria-hidden>{holds ? "→" : "🔒"}</span>
+                <span className="rz-ico-btn" aria-hidden>{holds ? <ArrowRight size={16} /> : <LockKeyhole size={16} />}</span>
                 <div><b>Holder feed</b><small>{holds ? "Unlocked with your wallet. Open the feed" : `Stems, files and updates for ${ticker ? "$" + ticker : "coin"} holders`}</small></div>
               </Button>
             </div>
@@ -503,7 +505,7 @@ function ReleaseInner({ slug, connErr, setConnErr }: { slug: string; connErr: bo
                     <div style={{ display: "flex", flexWrap: "wrap", gap: ".4rem", marginTop: ".4rem" }}>
                       {applyFiles.map((f, i) => (
                         <span key={i} className="rz-chipbtn" style={{ display: "inline-flex", alignItems: "center", gap: ".35rem" }}>
-                          {f.kind === "image" ? "🖼" : f.kind === "video" ? "▶" : f.kind === "audio" ? "♪" : "📎"} {f.name.length > 24 ? f.name.slice(0, 22) + "…" : f.name}
+                          {kindIcon(f.kind)} {f.name.length > 24 ? f.name.slice(0, 22) + "…" : f.name}
                           <button type="button" aria-label={`Remove ${f.name}`} onClick={() => setApplyFiles((x) => x.filter((_, j) => j !== i))} style={{ background: "none", border: 0, cursor: "pointer", color: "inherit", padding: 0 }}>×</button>
                         </span>
                       ))}
@@ -557,7 +559,7 @@ function ReleaseInner({ slug, connErr, setConnErr }: { slug: string; connErr: bo
                               <div style={{ display: "flex", flexWrap: "wrap", gap: ".3rem", marginTop: ".3rem" }}>
                                 {a.files.map((f: any, fi: number) => (
                                   <a key={fi} className="rz-textlink" href={f.url} target="_blank" rel="noopener noreferrer nofollow" style={{ fontSize: ".72rem" }}>
-                                    {f.kind === "image" ? "🖼" : f.kind === "video" ? "▶" : f.kind === "audio" ? "♪" : "📎"} {f.name || `File ${fi + 1}`}
+                                    {kindIcon(f.kind)} {f.name || `File ${fi + 1}`}
                                   </a>
                                 ))}
                               </div>

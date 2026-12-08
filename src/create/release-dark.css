@@ -18,7 +18,7 @@
 .rz-release-dark .rz-textlink{color:hsl(var(--wst))}
 .rz-release-dark .rz-release-share,.rz-release-dark [data-button-variant]{color:hsl(var(--wst));border-color:hsl(var(--wsl));background:hsl(var(--wsp))}
 @media(max-width:900px){.rz-rd-layout{grid-template-columns:1fr}.rz-rd-layout .rz-board-side{order:-1}}
-.rz-release-dark.rz-card{padding:1.5rem!important;border-radius:16px!important;max-width:1180px;margin-inline:auto}
+.rz-release-dark.rz-card{padding:1.5rem!important;border-radius:var(--rz-r-sm)!important;max-width:1180px;margin-inline:auto}
 .rz-release-dark .rz-head h1.rz-ws-title{font-family:var(--rz-display);font-size:clamp(2.2rem,4.5vw,3.4rem);font-weight:400;line-height:1;margin:.3rem 0 .4rem}
 @media(max-width:640px){.rz-release-dark.rz-card{padding:1rem!important}.rz-release-dark .rz-release-header{flex-direction:column;align-items:flex-start;text-align:left}.rz-release-dark .rz-release-header .rz-head{text-align:left;width:100%}}
 .rz-release-merged.rz-card{max-width:1440px;margin-top:-1.2rem!important;border-top:0!important;border-radius:0 0 16px 16px!important;padding-top:.5rem!important}
@@ -28,8 +28,8 @@
 .rz-release-merged.rz-card{max-width:1440px!important;width:100%!important;box-sizing:border-box;margin-inline:auto!important;padding-inline:1.5rem!important}
 /* Apply modal: role details block + scrollable card when details are long */
 .rz-apply-card{max-height:calc(100dvh - 2rem);overflow-y:auto}
-.rz-apply-card .rz-role-detail-display{margin:0 0 14px;padding:10px 12px;border:1px solid hsl(var(--line));border-radius:10px;font-size:12px}
-.rz-release-dark .rz-public-canvas-content>.rz-cover{width:min(100%,360px);aspect-ratio:16/9;margin:0 0 16px;border-radius:8px}
+.rz-apply-card .rz-role-detail-display{margin:0 0 14px;padding:10px 12px;border:1px solid hsl(var(--line));border-radius:var(--rz-r-sm);font-size:12px}
+.rz-release-dark .rz-public-canvas-content>.rz-cover{width:min(100%,360px);aspect-ratio:16/9;margin:0 0 16px;border-radius:var(--rz-r-sm)}
 .rz-release-dark .rz-public-canvas-content>.rz-cover img{object-fit:contain;background:hsl(var(--wsp))}
 .rz-release-dark .rz-public-canvas-content>.rz-media{max-width:480px}
 .rz-release-dark .rz-media-stage.img{max-height:240px;min-height:0}

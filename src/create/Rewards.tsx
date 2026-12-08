@@ -109,10 +109,11 @@ export function RewardsCard({ userId, hideEmpty = false }: { userId: string; hid
       <div className="rz-sup-block">
         <h3>How to earn</h3>
         <ul className="rz-rewards-list rz-rewards-earn">
-          <li><span>Complete and publish a project</span><b>+{formatRhoze(REWARD_AMOUNTS.release_published)}</b></li>
+          <li><span>Publish a project</span><b>+{formatRhoze(REWARD_AMOUNTS.release_published)}</b></li>
           <li><span>Like a project</span><b>+{formatRhoze(REWARD_AMOUNTS.project_like)}</b></li>
           <li><span>Apply to collaborate on a project</span><b>+{formatRhoze(REWARD_AMOUNTS.role_application)}</b></li>
-          <li><span>Pay toward a project (per $1)</span><b>+{formatRhoze(REWARD_AMOUNTS.project_payment_per_dollar)}</b></li>
+          <li><span>Pay toward your project (per $1)</span><b>+{formatRhoze(REWARD_AMOUNTS.project_payment_per_dollar)}</b></li>
+          <li><span>Refer people</span><b>Coming soon</b></li>
         </ul>
       </div>
 

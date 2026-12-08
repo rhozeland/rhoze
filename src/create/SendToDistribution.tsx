@@ -31,10 +31,10 @@ export function useHandoffs(projectIds: string[]) {
   return map;
 }
 
-export function HandoffBadge({ projectId, sent }: { projectId?: string; sent?: boolean }) {
+export function HandoffBadge({ projectId, sent, network }: { projectId?: string; sent?: boolean; network?: boolean }) {
   const map = useHandoffs(projectId && sent === undefined ? [projectId] : []);
   if (!(sent ?? (projectId && map[projectId]))) return null;
-  return <span className="rz-dist-badge" title="Sent to distribution on RhozeOS (test network)"><Rocket size={11} /> Pitch on RhozeOS</span>;
+  return <span className="rz-dist-badge" title="Sent to distribution on RhozeOS (test network)"><Rocket size={11} /> Pitch on RhozeOS{network ? " · Test network" : ""}</span>;
 }
 
 export default function SendToDistribution({ project, isOwner }: { project: any; isOwner: boolean }) {

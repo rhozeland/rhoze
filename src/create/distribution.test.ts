@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildHandoff, defaultHandoffForm, pitchUrl } from "./distribution";
+import { buildHandoff, defaultHandoffForm, pitchUrl, RHOZEOS_APP_BASE } from "./distribution";
 
 describe("send to distribution", () => {
   it("defaults to open for backers with the token link off", () => {
@@ -25,6 +25,7 @@ describe("send to distribution", () => {
     expect(buildHandoff("p1", defaultHandoffForm("  ")).error).toBeTruthy();
   });
   it("links to the RhozeOS pitch for the project", () => {
-    expect(pitchUrl("abc")).toBe("https://app.rhozeland.com/pitch/abc");
+    expect(RHOZEOS_APP_BASE).toMatch(/^https:\/\/[^/]+$/);
+    expect(pitchUrl("abc")).toBe(`${RHOZEOS_APP_BASE}/pitch/abc`);
   });
 });

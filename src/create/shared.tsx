@@ -1,4 +1,5 @@
 import "./create.css";
+import "./rz-paper.css";
 import SiteNav from "@/components/SiteNav";
 import ThemeToggle from '@/components/ThemeToggle';
 

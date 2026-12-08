@@ -1,6 +1,7 @@
 // Rules for handing a finished project to RhozeOS distribution. No payments, no external calls.
-export const RHOZEOS_PITCH_BASE = "https://app.rhozeland.com/pitch/";
-export const pitchUrl = (projectId: string) => `${RHOZEOS_PITCH_BASE}${encodeURIComponent(projectId)}`;
+/** The one place the RhozeOS app address lives. Override with VITE_RHOZEOS_APP_BASE. */
+export const RHOZEOS_APP_BASE = String((import.meta as any).env?.VITE_RHOZEOS_APP_BASE || "https://app.rhozeland.com").replace(/\/+$/, "");
+export const pitchUrl = (projectId: string) => `${RHOZEOS_APP_BASE}/pitch/${encodeURIComponent(projectId)}`;
 export const PITCH_MAX = 140;
 const SOLANA_ADDRESS = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 

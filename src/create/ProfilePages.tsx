@@ -11,6 +11,7 @@ import "./supporter.css";
 import { ProfileProgress } from "./CreatorPass";
 import { ProfileDepth } from "./ProfileDepth";
 import ProfileSections from "./ProfileSections";
+import { useHandoffs, HandoffBadge } from "./SendToDistribution";
 
 export const slugify = (t: string) => (t || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 const db = supabase as any;
@@ -58,6 +59,8 @@ function ProfileProjects({ projects, owner }: { projects: any[]; owner: boolean 
 
 function ProjectGrid({ rels }: { rels: any[] }) {
   const from = fromSlug();
+  // One batched lookup for every card on the profile; the badge shows only where a hand-off row exists.
+  const handoffs = useHandoffs(rels.map((r) => r.id));
   useEffect(() => { if (from) document.getElementById(`rz-proj-${from}`)?.scrollIntoView({ block: "nearest" }); }, [from, rels.length]);
   if (!rels.length) return null;
   return (
@@ -65,7 +68,7 @@ function ProjectGrid({ rels }: { rels: any[] }) {
       {rels.map((r) => (
         <div key={r.id} className="rz-like-card"><a id={`rz-proj-${r.slug}`} className={`rz-feed-card${r.slug === from ? " rz-came" : ""}`} href={`/release/${r.slug}`}>
           <span className="rz-feed-cover">{r.cover_url || r.coin_image ? <BlobImg src={r.cover_url || r.coin_image} alt={`${r.title} artwork`} /> : <i>{r.title}</i>}</span>
-          <span className="rz-feed-meta">{r.slug === from && <em className="rz-came-tag">You came from here</em>}<small>{r.answers?.project_type === "brand" ? "Brand project" : "Artist project"}</small><b>{r.title}</b></span>
+          <span className="rz-feed-meta">{r.slug === from && <em className="rz-came-tag">You came from here</em>}<small>{r.answers?.project_type === "brand" ? "Brand project" : "Artist project"}</small><b>{r.title}</b><HandoffBadge sent={!!handoffs[r.id]} network /></span>
         </a><ProjectHeart releaseId={r.id} /></div>
       ))}
     </div>

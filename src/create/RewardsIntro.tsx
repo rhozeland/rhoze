@@ -1,11 +1,17 @@
 // Plain-language explainer: $RHOZE is a loyalty/rewards coin only. No prices, no investing.
-import { Handshake, CheckCircle2, UserPlus, Mic2, Shirt, CalendarCheck } from "lucide-react";
+import { Handshake, CheckCircle2, UserPlus, Mic2, Shirt, CalendarCheck, Heart, CreditCard, Gift } from "lucide-react";
+import { REWARD_AMOUNTS } from "./Rewards";
 import "./rewards.css";
 
+// Only the ways that award $RHOZE today. Amounts mirror the database rules (rz_reward_amount and the payment trigger).
+const n = (v: number) => v.toLocaleString("en-US");
 const EARN = [
-  [Handshake, "Collaborate", "Join a project, apply for a role or bring your skills to someone's work."],
-  [CheckCircle2, "Complete projects", "Publish a release and hit the milestones you planned."],
-  [UserPlus, "Refer people", "Invite artists, brands and collaborators who go on to take part."],
+  [CheckCircle2, "Publish a project", `+${n(REWARD_AMOUNTS.release_published)} $RHOZE when your project goes public.`],
+  [Handshake, "Apply to collaborate", `+${n(REWARD_AMOUNTS.role_application)} $RHOZE for each open role you apply to.`],
+  [Heart, "Like a project", `+${n(REWARD_AMOUNTS.project_like)} $RHOZE the first time you like a project.`],
+  [CreditCard, "Pay toward your project", `+${n(REWARD_AMOUNTS.project_payment_per_dollar)} $RHOZE for every $1 paid toward your project.`],
+  [Gift, "Team bonuses", "The Rhozeland team can add rewards to a project. No set amount."],
+  [UserPlus, "Refer people — coming soon", "Referral rewards aren't live yet."],
 ] as const;
 const REDEEM = [
   [Mic2, "Studio time", "Put rewards toward sessions with the Rhozeland team."],

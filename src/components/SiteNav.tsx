@@ -2,15 +2,16 @@ import { useEffect, useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import AuthModal from "@/create/AuthModal";
 import { Button } from "@/components/ui/button";
-import { Menu, X, MessageSquare, Plus, Compass, Gift, Smartphone } from "lucide-react";
+import { Menu, X, MessageSquare, Plus, Compass, Gift, FolderOpen, Users, Info } from "lucide-react";
 import { hasTeamAccess } from "@/team/lib/adminRules";
 
 type Props = { extra?: ReactNode; signIn?: () => void; signedIn?: boolean };
 const links = [
-  { href: "/discover.html", label: "Discover", icon: Compass },
-  { href: "/create.html", label: "Create", icon: Plus },
+  { href: "/discover.html", label: "Work", icon: Compass },
+  { href: "/discover.html?view=open-calls", label: "Projects", icon: FolderOpen },
+  { href: "/discover.html?view=people", label: "People", icon: Users },
   { href: "/rewards", label: "Rewards", icon: Gift },
-  { href: "https://rhozeland-project-atlas.lovable.app", label: "Our app", icon: Smartphone },
+  { href: "/about.html", label: "About", icon: Info },
 ];
 export default function SiteNav({ extra, signIn, signedIn = false }: Props) {
   const [open, setOpen] = useState(false);
@@ -52,6 +53,12 @@ export default function SiteNav({ extra, signIn, signedIn = false }: Props) {
       script.setAttribute("data-rz-waitlist", "");
       document.head.appendChild(script);
     }
+    if (!document.querySelector('script[data-rz-fx]')) {
+      const script = document.createElement("script");
+      script.src = "/rz-fx.js";
+      script.setAttribute("data-rz-fx", "");
+      document.head.appendChild(script);
+    }
     if (!document.querySelector('script[src="/project-view.js"]')) {
       const script = document.createElement("script");
       script.src = "/project-view.js";
@@ -72,9 +79,9 @@ export default function SiteNav({ extra, signIn, signedIn = false }: Props) {
   const items = links.map(({ href, label, icon: Icon }) => {
     const target = new URL(href, window.location.origin);
     const isActive = active === target.pathname && activeView === target.searchParams.get("view");
-    if (label === "Our app") return <Button asChild variant="ghost" key={href}><a href={href}><Icon size={15} aria-hidden="true" />{label}</a></Button>;
     return <a key={href} href={href} aria-current={isActive ? "page" : undefined}><Icon size={15} aria-hidden="true" />{label}</a>;
   });
+  const create = <a className="sn-create" href="/create.html?new=1"><Plus size={14} aria-hidden="true" />Create a project</a>;
   const account = signIn
     ? !signedIn && <Button type="button" variant="outline" className="sn-signin" onClick={signIn}>Sign in</Button>
     : hasSession
@@ -99,11 +106,11 @@ export default function SiteNav({ extra, signIn, signedIn = false }: Props) {
     <nav className="site-nav" aria-label="Primary">
       <a className="sn-brand" href="/" aria-label="Rhozeland home"><img src="/images/logo-white.webp" alt="" /><span>Rhozeland</span></a>
       <div className="sn-links">{items}</div>
-      <div className="sn-extra">{extra}{account}</div>
+      <div className="sn-extra">{extra}{account}{create}</div>
       <Button type="button" variant="ghost" size="icon" className="sn-toggle" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X size={20} /> : <Menu size={20} />}</Button>
     </nav>
     <div className={`sn-mobile${open ? " open" : ""}`} aria-hidden={!open}>
-      {open && <>{items}{account}</>}
+      {open && <>{items}{account}{create}</>}
     </div>
     {authOpen && <AuthModal action="" intro="Sign in to save creators, message them and manage your projects." redirectTo={`${window.location.origin}/me`} onClose={() => setAuthOpen(false)} onDone={() => { setAuthOpen(false); window.location.href = "/me"; }} />}
   </>;

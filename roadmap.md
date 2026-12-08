@@ -1,3 +1,12 @@
+## Collaboration-only direction (Dec 8 2026)
+- [x] Remove investment content (Invest tab, price/market stats, charts, contract addresses, buy links) from public pages.
+- [x] Reframe $RHOZE as loyalty rewards with a clear Rewards explainer and footer small print.
+- [x] Send to distribution: owner/team 3-step hand-off to RhozeOS with badge on project and project list.
+- [x] Design layer: WebGL gradient hero, Inter Tight/Inter, reveals, list transitions, new header.
+- [ ] Team portal still has an internal "Investor pledges" page and the pitch deck still carries older token slides: needs the owner's call on whether to remove them.
+- [ ] Extend the near-white dashboard-card restyle to Create, workspace and profile pages (only the homepage hero, Rewards and shared type were restyled).
+- [ ] Show the "Pitch on RhozeOS" badge on profile project cards too.
+
 ## Creative-network design refresh
 - [x] Strengthen the homepage around real work, artist/brand/collaborator paths and the upcoming Atlas network; preserve existing features and keep private briefing details off the website.
 - [x] Verify artwork, project links, app waitlist, phone/desktop layouts and both themes.

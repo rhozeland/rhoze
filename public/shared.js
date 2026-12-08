@@ -480,7 +480,7 @@ setupHoverVideos();
   function normalize(){
     if (/^\/projects\/?$/.test(location.pathname)) { location.replace('/discover.html' + location.search); return; }
     document.querySelectorAll('.footer-links').forEach(function(menu){
-      menu.innerHTML='<h3 class="footer-heading">Explore</h3><a href="/discover.html">Discover</a><a href="/create.html">Create</a><a href="/rewards">Rewards</a><a href="/about.html">Our story</a><a href="/waitlist">Join the waitlist</a>';
+      menu.innerHTML='<h3 class="footer-heading">Explore</h3><a href="/discover.html">Discover</a><a href="/create.html">Create</a><a href="/rewards">Rewards</a><a href="/about.html">Our story</a><a href="/waitlist">Join the waitlist</a><a href="https://rhozeland-project-atlas.lovable.app">Our app</a>';
     });
     document.querySelectorAll('.footer-contact').forEach(function(menu){
       menu.innerHTML='<h3 class="footer-heading">Project inquiries</h3><a href="mailto:collab@rhozeland.com">collab@rhozeland.com</a>';
@@ -503,22 +503,29 @@ setupHoverVideos();
       (footer.querySelector('.footer-bottom')||footer).appendChild(button);sync();
       new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
     });
-    var paths=['<circle cx="12" cy="12" r="9"/><path d="m16 8-3 5-5 3 3-5z"/>','<path d="M12 5v14M5 12h14"/>','<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13"/><path d="M12 8H8a3 3 0 1 1 3-3l1 3Zm0 0h4a3 3 0 1 0-3-3l-1 3Z"/>'];
+    var navLinks=[
+      ['/discover.html','Work','<circle cx="12" cy="12" r="9"/><path d="m16 8-3 5-5 3 3-5z"/>'],
+      ['/discover.html?view=open-calls','Projects','<path d="M3 7a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'],
+      ['/discover.html?view=people','People','<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.5a6 6 0 0 1 3.5 5.5"/>'],
+      ['/rewards','Rewards','<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13"/><path d="M12 8H8a3 3 0 1 1 3-3l1 3Zm0 0h4a3 3 0 1 0-3-3l-1 3Z"/>'],
+      ['/about.html','About','<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>']
+    ];
+    var here=location.pathname+location.search;
     document.querySelectorAll('.site-nav .sn-links, .site-nav .nav-links, .site-nav .figma-nav-links, #mobileMenu').forEach(function(menu){
       Array.from(menu.children).forEach(function(el){if(!el.classList.contains('nav-auth-wrap') && !/sign in/i.test(el.textContent)) el.remove();});
-      ['/discover.html','/create.html','/rewards'].forEach(function(href,i){
-        var a=document.createElement('a'); a.href=href;
-        a.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths[i]+'</svg><span>'+['Discover','Create','Rewards'][i]+'</span>';
-        if(location.pathname===href) a.setAttribute('aria-current','page');
+      navLinks.forEach(function(link,i){
+        var a=document.createElement('a'); a.href=link[0];
+        a.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+link[2]+'</svg><span>'+link[1]+'</span>';
+        if(here===link[0] || (location.pathname===link[0] && !/view=/.test(location.search))) a.setAttribute('aria-current','page');
         menu.insertBefore(a,menu.children[i] || null);
       });
-      var app=document.createElement('a'); app.href='https://rhozeland-project-atlas.lovable.app';
-      app.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg><span>Our app</span>';
-      menu.insertBefore(app,menu.children[3] || null);
+      var cta=document.createElement('a'); cta.href='/create.html?new=1'; cta.className='sn-create'; cta.textContent='Create a project';
+      menu.appendChild(cta);
     });
     document.querySelectorAll('a[href="/projects.html"]').forEach(function(a){ a.href='/discover.html'; if (/^(Featured Projects|Projects|Work)$/.test(a.textContent.trim())) a.textContent='Discover'; });
     document.querySelectorAll('a').forEach(function(a){ if (/^Book a project$/i.test(a.textContent.trim())) { a.href='/create.html?new=1'; a.textContent='Create a Project'; } });
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',normalize); else normalize();
 })();
+(function(){ if (document.querySelector('script[data-rz-fx]')) return; var s = document.createElement('script'); s.src = '/rz-fx.js'; s.defer = true; s.setAttribute('data-rz-fx', ''); document.head.appendChild(s); })();
 (function(){ if (document.querySelector('script[data-rz-waitlist]')) return; var s = document.createElement('script'); s.src = '/waitlist-popup.js'; s.defer = true; s.setAttribute('data-rz-waitlist', ''); document.head.appendChild(s); })();

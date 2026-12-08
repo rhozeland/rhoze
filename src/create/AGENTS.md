@@ -18,3 +18,5 @@
 - ProjectMedia leads with available artwork and treats unreliable Instagram embeds as original source links, so provider error screens cannot replace the first project visual.
 - Read reward conversion rates shown in public rewards copy from the database at render time instead of hardcoding them, because the team retunes those settings and stale copy would mislead holders.
 - Enrich Discover artwork cards through discover-card-meta using only their public records; omit unknown category/status/credits entirely (no placeholder labels) and keep unfilled roles distinct, so publication and hiring never imply completion or joined collaborators.
+- Record RhozeOS hand-offs only in `distribution_handoffs` (owner/team insert and select, no updates) through `buildHandoff`; no payments or external calls, because this site only passes pitches to RhozeOS.
+- Never show token price, market stats, charts, contract addresses or buy links on project pages; coin pairing only gates holder content, because investing lives on RhozeOS. This supersedes the earlier `ReleasePrice` chart rules above.

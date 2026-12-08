@@ -7,7 +7,6 @@ import { Shell, money } from "./shared";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { useWalletModal } from "@solana/wallet-adapter-react-ui";
 import { SolanaWalletProvider, fetchTokenBalance } from "./SolanaWallet";
-import ReleasePrice from "./ReleasePrice";
 import { ProjectHeart } from "./ProjectLikes";
 import ProjectWorkspace, { DEFAULT_PUBLIC_SECTIONS } from "./ProjectWorkspace";
 import { ProjectMetricsBadges } from "./ProjectMetrics";
@@ -328,7 +327,7 @@ function ReleaseInner({ slug, connErr, setConnErr }: { slug: string; connErr: bo
             {show("overview") && <SendToDistribution project={r} isOwner={isOwner} />}
             {show("overview") && <>
             <ProjectRewards releaseId={r.id} />
-            <ProjectMetricsBadges slug={slug} milestones={r.milestones} openRoles={Array.isArray(r.answers?.roles) ? r.answers.roles.reduce((a: number, x: any) => a + (Number(x.count) || 1), 0) : 0} mcap={mcap} />
+            <ProjectMetricsBadges slug={slug} milestones={r.milestones} openRoles={Array.isArray(r.answers?.roles) ? r.answers.roles.reduce((a: number, x: any) => a + (Number(x.count) || 1), 0) : 0} />
             {parseMediaLinks([...(r.answers?.media_links || []), r.answers?.source_url].filter(Boolean)).length ? (
               <ProjectMedia links={[...(r.answers?.media_links || []), r.answers?.source_url].filter(Boolean)} cover={r.cover_url || r.coin_image} title={r.title} />
             ) : (

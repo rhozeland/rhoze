@@ -1,8 +1,9 @@
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+const core = readFileSync("public/rz-waitlist.js", "utf8");
 const script = readFileSync("public/waitlist-popup.js", "utf8");
-type WaitlistWindow = Window & { __rzWaitlistPopup?: boolean; rzOpenAppWaitlist?: () => void };
+type WaitlistWindow = Window & { __rzWaitlistPopup?: boolean; rzWaitlist?: unknown; rzOpenAppWaitlist?: () => void };
 const waitlistWindow = window as WaitlistWindow;
 
 describe("app waitlist", () => {
@@ -11,6 +12,8 @@ describe("app waitlist", () => {
     localStorage.setItem("rz-waitlist-popup", JSON.stringify({ at: Date.now(), joined: true }));
     document.body.innerHTML = "";
     delete waitlistWindow.__rzWaitlistPopup;
+    delete waitlistWindow.rzWaitlist;
+    window.eval(core);
     window.eval(script);
   });
   afterEach(() => {
@@ -18,7 +21,7 @@ describe("app waitlist", () => {
     vi.useRealTimers();
     vi.unstubAllGlobals();
   });
-  it("allows requested app access even after the automatic popup was dismissed or joined", () => {
+  it("opens on request even after an earlier dismissal or signup", () => {
     waitlistWindow.rzOpenAppWaitlist?.();
     expect(document.querySelector('[role="dialog"]')).not.toBeNull();
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
@@ -38,26 +41,19 @@ describe("app waitlist", () => {
     expect(fetchMock).toHaveBeenCalledOnce();
     expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
       p_email: "app-waitlist-test@example.com", p_role: "artist",
-      p_project_line: "Rhozeland Project Atlas app early access", p_referrer: "",
+      p_project_line: "RhozeOS early access", p_referrer: "",
     });
   });
-  it("waits for scrolling and then delays the automatic popup by 15 seconds", () => {
+  it("never opens by itself, and names the popup RhozeOS early access", () => {
     localStorage.removeItem("rz-waitlist-popup");
     delete waitlistWindow.__rzWaitlistPopup;
     window.eval(script);
-    vi.advanceTimersByTime(20000);
-    expect(document.querySelector('[role="dialog"]')).toBeNull();
     window.dispatchEvent(new Event("scroll"));
-    vi.advanceTimersByTime(14999);
+    vi.advanceTimersByTime(60000);
     expect(document.querySelector('[role="dialog"]')).toBeNull();
-    vi.advanceTimersByTime(1);
-    expect(document.querySelector('[role="dialog"]')).not.toBeNull();
-    expect(document.querySelector('#rzwl-t')?.textContent).toBe('Rhozeland Project Atlas');
-    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
-    expect(JSON.parse(localStorage.getItem('rz-waitlist-popup') || '{}').joined).toBe(false);
-    window.dispatchEvent(new Event("scroll"));
-    vi.advanceTimersByTime(15000);
-    expect(document.querySelector('[role="dialog"]')).toBeNull();
+    waitlistWindow.rzOpenAppWaitlist?.();
+    expect(document.querySelector('#rzwl-t')?.textContent).toBe('RhozeOS early access');
+    expect(script).not.toMatch(/Atlas|School|into a coin/);
   });
   it('keeps joined visitors permanently opted out after closing the app popup', () => {
     waitlistWindow.rzOpenAppWaitlist?.();

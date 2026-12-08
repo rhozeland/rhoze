@@ -1,16 +1,12 @@
-// Early access popup: shown once to new visitors, lists upcoming features, joins via waitlist_join.
+// Early access popup: opens only when a visitor clicks (window.rzOpenWaitlist / rzOpenAppWaitlist), never by itself.
+// Joining goes through the shared helper in /rz-waitlist.js.
 (function(){
   if (window.__rzWaitlistPopup) return; window.__rzWaitlistPopup = true;
-  var KEY = 'rz-waitlist-popup', p = location.pathname;
-  var autoAllowed = !(/^\/(waitlist|team|admin|deck|submissions)/.test(p) || /team\.html|deck/.test(p) || window.self !== window.top && /[?&]embed=/.test(location.search));
-  try { var seen = JSON.parse(localStorage.getItem(KEY) || 'null'); if (seen && (seen.joined || Date.now() - seen.at < 14*864e5)) autoAllowed = false; } catch(e) {}
-  var URL_ = 'https://hdlpvcsxyxirywjkhsui.supabase.co/rest/v1/rpc/waitlist_join';
-  var ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhkbHB2Y3N4eXhpcnl3amtoc3VpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc0MTAwMzQsImV4cCI6MjA5Mjk4NjAzNH0.mfI7RcFIMUEH3QzxhtYI7Z2gkm-V2VdKAcGaF6p523w';
+  var KEY = 'rz-waitlist-popup', LINE = 'RhozeOS early access';
+  if (!window.rzWaitlist && !document.querySelector('script[data-rz-waitlist-core]')) { var core = document.createElement('script'); core.src = '/rz-waitlist.js'; core.setAttribute('data-rz-waitlist-core', ''); document.head.appendChild(core); }
   var FEATURES = [
     ['Find Work', 'Open calls and creator listings.'],
-    ['School', 'Learn the craft, project by project.'],
-    ['Database', 'Find collaborators in the network.'],
-    ['Turn your project into a coin', 'Launch a coin connected to your project.']
+    ['Database', 'Find collaborators in the network.']
   ];
   var ROLES = [['artist','Artist'],['brand','Brand'],['creative','Creative for hire'],['fan','Fan']];
   function remember(joined){ try { localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), joined: !!joined })); } catch(e) {} }
@@ -48,46 +44,31 @@
       }
     }
     x.onclick = close; back.addEventListener('click', function(e){ if (e.target === back) close(); }); document.addEventListener('keydown', esc);
-    box.appendChild(x); box.appendChild(el('div', { 'class': 'rzwl-eye' }, app ? 'Our app · Coming soon' : 'Early access'));
-    box.appendChild(el('h2', { id: 'rzwl-t' }, app ? 'Rhozeland Project Atlas' : 'Where creators and brands build together.'));
+    box.appendChild(x); box.appendChild(el('div', { 'class': 'rzwl-eye' }, app ? 'Coming soon' : 'Early access'));
+    box.appendChild(el('h2', { id: 'rzwl-t' }, app ? 'RhozeOS early access' : 'Where creators and brands build together.'));
     box.appendChild(el('p', {}, app ? 'A creative network for artists, brands and collaborators. Showcase your work, discover project opportunities and connect directly with the people who can help bring your ideas to life.' : 'These features are coming next. Join the list to get in first.'));
     if (!app) { var ul = el('ul'); FEATURES.forEach(function(f){ var li = el('li'), d = el('div'); d.appendChild(el('b', {}, f[0])); d.appendChild(el('span', {}, f[1])); li.appendChild(d); li.appendChild(el('i', {}, 'Soon')); ul.appendChild(li); }); box.appendChild(ul); }
-    else { var note = el('p', {}, 'Join the app waitlist for early access.'); note.style.margin = '16px 0'; box.appendChild(note); }
+    else { var note = el('p', {}, 'See what’s coming to RhozeOS. Join the list to hear first.'); note.style.margin = '16px 0'; box.appendChild(note); }
     var form = el('form', { novalidate: '' }), email = el('input', { type: 'email', placeholder: 'you@example.com', autocomplete: 'email', maxlength: '254', 'aria-label': 'Email' });
     var roles = el('div', { 'class': 'rzwl-roles', role: 'group', 'aria-label': 'I’m a...' }), role = '';
     ROLES.forEach(function(r){ var b = el('button', { type: 'button', 'aria-pressed': 'false' }, r[1]); b.onclick = function(){ role = r[0]; roles.querySelectorAll('button').forEach(function(o){ o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); }); }; roles.appendChild(b); });
-    var go = el('button', { 'class': 'rzwl-go', type: 'submit' }, app ? 'Join the app waitlist' : 'Join the waitlist'), err = el('p', { 'class': 'rzwl-err', role: 'alert' });
+    var go = el('button', { 'class': 'rzwl-go', type: 'submit' }, 'Join waitlist'), err = el('p', { 'class': 'rzwl-err', role: 'alert' });
     var later = el('button', { 'class': 'rzwl-later', type: 'button' }, 'Maybe later'); later.onclick = close;
     form.appendChild(email); form.appendChild(roles); form.appendChild(go); form.appendChild(err); form.appendChild(later);
     form.onsubmit = function(e){
       e.preventDefault(); err.textContent = '';
-      var v = email.value.trim().toLowerCase();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || v.length > 254) { err.textContent = 'Enter a valid email address.'; return; }
-      if (!role) { err.textContent = 'Choose how you create.'; return; }
-      var ref = (new URLSearchParams(location.search).get('ref') || '').replace(/[^a-zA-Z0-9]/g, '').slice(0, 64);
+      if (!window.rzWaitlist) { err.textContent = 'Please try again in a moment.'; return; }
       go.disabled = true; go.textContent = 'Joining…';
-      fetch(URL_, { method: 'POST', headers: { apikey: ANON, Authorization: 'Bearer ' + ANON, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_email: v, p_role: role, p_project_line: app ? 'Rhozeland Project Atlas app early access' : '', p_referrer: ref }) })
-        .then(function(r){ return r.ok ? r.json() : Promise.reject(); })
-        .then(function(d){
-          if (d && d.status === 'duplicate') { err.textContent = 'You’re already on the list.'; remember(true); return; }
-          if (!d || !d.share_code) { err.textContent = 'Please try again in a moment.'; return; }
-          remember(true); form.innerHTML = '';
-          var link = location.origin + '/waitlist?ref=' + d.share_code;
-          form.appendChild(el('h2', {}, 'You’re on the list.')); form.appendChild(el('p', {}, 'Invite creators you’d want to work with.'));
-          var inp = el('input', { readonly: '', 'aria-label': 'Your share link' }); inp.value = link; inp.style.marginTop = '12px'; inp.onfocus = function(){ inp.select(); }; form.appendChild(inp);
-          var done = el('button', { 'class': 'rzwl-later', type: 'button' }, 'Close'); done.onclick = close; form.appendChild(done);
-        })
-        .catch(function(){ err.textContent = 'We couldn’t add you right now. Please try again.'; })
-        .finally(function(){ go.disabled = false; go.textContent = app ? 'Join the app waitlist' : 'Join the waitlist'; });
+      window.rzWaitlist.join(email.value, role, app ? LINE : '').then(function(res){
+        if (res.status === 'duplicate') { err.textContent = 'You’re already on the list.'; return; }
+        form.innerHTML = '';
+        form.appendChild(el('h2', {}, 'You’re on the list.')); form.appendChild(el('p', {}, 'Invite creators you’d want to work with.'));
+        var inp = el('input', { readonly: '', 'aria-label': 'Your share link' }); inp.value = res.link; inp.style.marginTop = '12px'; inp.onfocus = function(){ inp.select(); }; form.appendChild(inp);
+        var done = el('button', { 'class': 'rzwl-later', type: 'button' }, 'Close'); done.onclick = close; form.appendChild(done);
+      }, function(e2){ err.textContent = e2.message; }).then(function(){ go.disabled = false; go.textContent = 'Join waitlist'; });
     };
     box.appendChild(form); back.appendChild(box); document.body.appendChild(back); setTimeout(function(){ email.focus(); }, 50);
   }
   window.rzOpenWaitlist = function(){ open(false); };
   window.rzOpenAppWaitlist = function(){ open(true); };
-  if (new URLSearchParams(location.search).get('app') === 'atlas') open(true);
-  else if (autoAllowed) {
-    window.addEventListener('scroll', function(){
-      setTimeout(function(){ open(true); }, 15000);
-    }, { once: true, passive: true });
-  }
 })();

@@ -53,6 +53,8 @@ header.site-nav.rz-hd.is-stuck{background:color-mix(in srgb,var(--rz-paper) 80%,
 .rz-hd-right{margin-left:auto;display:flex;align-items:center;gap:.25rem}
 .rz-hd-extra{display:flex;align-items:center;gap:.5rem}
 .rz-hd-signin{display:inline-flex;align-items:center;height:40px;padding:0 .9rem;border:0;border-radius:var(--rz-r-ctrl);background:transparent;color:var(--rz-ink)!important;font:500 .875rem/1 var(--rz-body);cursor:pointer;text-decoration:none!important}
+.rz-hd-wl{gap:.4rem}
+@media(max-width:1279.98px){.rz-hd-wl{width:40px;padding:0;justify-content:center}.rz-hd-wl span{display:none}}
 .rz-hd-signin:hover{background:color-mix(in srgb,var(--rz-ink) 7%,transparent)}
 .rz-cta{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;height:40px;margin-left:.35rem;padding:0 1.1rem 0 .85rem;flex:none;border:0;border-radius:var(--rz-r-ctrl);background:var(--rz-ink);color:var(--rz-paper)!important;font:600 .875rem/1 var(--rz-body);text-decoration:none!important;transition:transform .15s ease}
 .rz-cta:hover{transform:translateY(-1px)}

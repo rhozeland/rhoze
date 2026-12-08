@@ -2,7 +2,7 @@ import { Fragment, useEffect, useState, type CSSProperties, type ReactNode } fro
 import { supabase } from "@/integrations/supabase/client";
 import AuthModal from "@/create/AuthModal";
 import { RHOZEOS_APP_BASE } from "@/create/distribution";
-import { Menu, X, MessageCircle, Plus, LayoutGrid, Gift, FolderKanban, Users, Info, Orbit, Search, SunMoon, CircleUser, LogOut } from "lucide-react";
+import { BellPlus, Menu, X, MessageCircle, Plus, LayoutGrid, Gift, FolderKanban, Users, Info, Orbit, Search, SunMoon, CircleUser, LogOut } from "lucide-react";
 import { hasTeamAccess } from "@/team/lib/adminRules";
 
 // Shared header (design spec section 5). public/shared.js builds the same markup for static pages.
@@ -125,6 +125,7 @@ export default function SiteNav({ extra, signIn, signedIn = false }: Props) {
     : <button type="button" className="rz-hd-signin" onClick={startSignIn}>Sign in</button>;
   const sheetRows: { key: string; node: (i: number) => ReactNode }[] = [
     ...links.map(({ href, label, icon: Icon }) => ({ key: href, node: (i: number) => <a className="rz-sheet-row" style={{ "--i": i } as CSSProperties} href={href} aria-current={current(href)} onClick={() => setOpen(false)}><Icon size={24} strokeWidth={1.75} aria-hidden="true" />{label}</a> })),
+    { key: "waitlist", node: (i) => <a className="rz-sheet-row" style={{ "--i": i } as CSSProperties} href="/#rhozeos-waitlist" onClick={() => setOpen(false)}><BellPlus size={24} strokeWidth={1.75} aria-hidden="true" />Join waitlist</a> },
     { key: "rhozeos", node: (i) => <a className="rz-sheet-row" style={{ "--i": i } as CSSProperties} href={RHOZEOS_APP_BASE} target="_blank" rel="noopener"><Orbit size={24} strokeWidth={1.75} aria-hidden="true" />RhozeOS</a> },
     { key: "search", node: (i) => <a className="rz-sheet-row" style={{ "--i": i } as CSSProperties} href={SEARCH}><Search size={24} strokeWidth={1.75} aria-hidden="true" />Search</a> },
     ...(isSignedIn ? [
@@ -157,6 +158,7 @@ export default function SiteNav({ extra, signIn, signedIn = false }: Props) {
         <a className="rz-ib" href={SEARCH} aria-label="Search" data-tip="Search"><Search {...ICON} /></a>
         <button type="button" className="rz-ib" aria-label="Switch theme" data-tip="Theme" onClick={switchTheme}><SunMoon {...ICON} /></button>
         {account}
+        <a className="rz-hd-signin rz-hd-wl" href="/#rhozeos-waitlist" aria-label="Join waitlist"><BellPlus size={16} strokeWidth={1.75} aria-hidden="true" /><span>Join waitlist</span></a>
         <a className="rz-cta" href={CREATE} aria-label="Create a project"><Plus {...ICON} /><span>Create</span></a>
         <button type="button" className="rz-ib rz-hd-menu" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(true)}><Menu {...ICON} /></button>
       </div>

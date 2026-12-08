@@ -1,3 +1,6 @@
+## RhozeOS early access — draft only
+- [x] Home waitlist section, header Join waitlist link, click-only popup renamed to RhozeOS early access.
+
 ## Essentials round — draft only
 - [x] Remove unapproved dance footage; restore featured-project covers while keeping hero loops.
 - [x] Add metadata-rich RhozeOS links and click-only opening, including hand-off save failure.
@@ -20,7 +23,7 @@
 ## Project Atlas app navigation
 - [x] Link Our app directly to https://rhozeland-project-atlas.lovable.app in shared desktop/mobile navigation.
 - [x] Promote Project Atlas in this website's waitlist 15 seconds after the visitor first scrolls, preserving dismissal preferences.
-- [ ] Add the same delayed app waitlist inside Project Atlas — requested for both sites, but edits to that project require its own chat.
+- [x] Delayed app popup retired: the popup is now click-only and named RhozeOS early access.
 - [x] Verify app waitlist opening, real signup confirmation and dismissal on static and React pages; remove the test signup.
 
 - [x] Add an approved public creator listing source with one labeled sample profile.

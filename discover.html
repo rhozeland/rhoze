@@ -23,6 +23,7 @@
 </script>
   <link rel="stylesheet" href="/site-nav.css" />
   <link rel="stylesheet" href="/discover-toolbar.css" />
+  <link rel="stylesheet" href="/rz-discover.css" />
 </head>
 <body class="page-projects">
   <div class="gradient-canvas" aria-hidden="true"></div>
@@ -976,9 +977,9 @@
   };
   </script>
   <script type="module">
-  import { applyProjectCardMeta } from '/discover-card-meta.js';
-  import { indexCreatorProfiles } from '/creator-profile-links.js';
-  import { indexCoinPairs, applyCoinBadges, matchesCoinFilter } from '/coin-badges.js';
+  /* Plain scripts in public/ are loaded at runtime (not bundled), so the page works the same in preview and when built. */
+  const rzLoad = (path) => import(/* @vite-ignore */ path);
+  const [{ applyProjectCardMeta }, { indexCreatorProfiles }, { indexCoinPairs, applyCoinBadges, matchesCoinFilter }] = await Promise.all([rzLoad('/discover-card-meta.js'), rzLoad('/creator-profile-links.js'), rzLoad('/coin-badges.js')]);
   window.__rzMatchesCoinFilter = matchesCoinFilter;
   applyProjectCardMeta(document.getElementById('projectsGrid'));
   /* Discover: prepend published community projects (open project pop-up) and link names to real profiles. */

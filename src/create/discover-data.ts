@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+import { isHiddenPublic } from '@/lib/hidden-public';
 export type DiscoveryWork = { id: string; title: string; artist: string; image: string | null; href: string; categories: string; source?: string; mediaLinks?: unknown; releaseId?: string; creatorHref?: string; video?: string };
 export async function loadDiscovery() {
  const [archive, releases, creators] = await Promise.all([
@@ -13,5 +14,6 @@ export async function loadDiscovery() {
  for (const r of archive) works.push({id:r.slug,title:r.title,artist:r.artist,image:r.image,href:'/project/'+r.slug,categories:r.categories||r.tag||'Project',source:r.source_url,creatorHref:resolve(r.artist)});
  // Reuse committed hover clips; do not autoplay external media or disclose private attachments.
  if (typeof document!=='undefined') for (const w of works) { const card=Array.from(document.querySelectorAll<HTMLAnchorElement>('.work-card')).find(a=>a.getAttribute('href')===w.href); w.video=card?.querySelector<HTMLVideoElement>('video source')?.getAttribute('src')||undefined; }
- return { works, profiles, releases: releases.data || [] };
+ // Shared public exclusion list: filtered at render time, records untouched.
+ return { works: works.filter(w => !isHiddenPublic(w)), profiles: profiles.filter(p => !isHiddenPublic(p.display_name, p.slug)), releases: (releases.data || []).filter(r => !isHiddenPublic(r)) };
 }

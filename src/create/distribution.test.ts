@@ -26,6 +26,6 @@ describe("send to distribution", () => {
   });
   it("links to the RhozeOS pitch for the project", () => {
     expect(RHOZEOS_APP_BASE).toMatch(/^https:\/\/[^/]+$/);
-    expect(pitchUrl("abc")).toBe(`${RHOZEOS_APP_BASE}/pitch/abc`);
+    expect(pitchUrl("abc")).toBe(`${RHOZEOS_APP_BASE}/pitch/abc?from=rhozeland`);
   });
 });

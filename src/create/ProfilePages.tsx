@@ -1,3 +1,4 @@
+import { visiblePublic } from "@/lib/hidden-public";
 import { useEffect, useState } from "react";
 import { Settings, MapPin, Star as StarIcon, Music as MusicIcon, Play as PlayIcon, ArrowUpRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -407,7 +408,7 @@ export function BrandProfile({ slug }: { slug: string }) {
 
   useEffect(() => {
     if (slug !== "rhozeland") { setCollabs([]); return; }
-    fetch("/portfolio-projects.json").then((r) => r.json()).then((d) => setCollabs(Array.isArray(d) ? d : [])).catch(() => setCollabs([]));
+    fetch("/portfolio-projects.json").then((r) => r.json()).then((d) => setCollabs(visiblePublic(Array.isArray(d) ? d : []))).catch(() => setCollabs([]));
   }, [slug]);
 
   const load = async () => {

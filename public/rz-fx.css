@@ -41,8 +41,8 @@ html.rz-spectrum :is(.page-shell,.rz-flow:not(.rz-release-view),.rz-flow:not(.rz
 .page-container{width:100%;max-width:1200px;margin-inline:auto;padding:150px 40px 0;box-sizing:border-box}
 .art-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:56px;row-gap:72px;align-items:end}
 .art-grid figure{min-width:0;margin:0}
-.art-grid img{display:block;width:100%;height:auto;border-radius:var(--rz-r-card);box-shadow:0 40px 120px rgba(0,0,0,.12);transition:transform .5s var(--rz-ease)}
-.art-grid a:hover img{transform:translateY(-6px)}
+.art-grid img{display:block;width:100%;height:auto;border-radius:var(--rz-r-card);box-shadow:var(--rz-shadow);transition:transform .5s var(--rz-ease),box-shadow .5s var(--rz-ease)}
+.art-grid a:hover img,.art-grid a:focus-visible img{transform:translateY(-2px) scale(1.02);box-shadow:var(--rz-shadow-lift)}
 .dark .art-grid img{box-shadow:none;border:1px solid var(--rz-line)}
 /* Captions replace badges: small uppercase meta, split left/right */
 .rz-cap{display:flex;justify-content:space-between;gap:1rem;margin-top:14px;color:var(--rz-mute);font:400 .75rem/1.4 var(--rz-body);letter-spacing:.09em;text-transform:uppercase}
@@ -51,3 +51,15 @@ html.rz-spectrum :is(.page-shell,.rz-flow:not(.rz-release-view),.rz-flow:not(.rz
 @media(max-width:900px){.gallery-container{padding-inline:24px}.page-container{padding:120px 24px 0}.art-grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;row-gap:48px}}
 @media(max-width:520px){.art-grid{column-gap:18px;row-gap:40px}.art-grid .rz-cap{flex-direction:column;gap:2px}.art-grid .rz-cap>:last-child{text-align:left}}
 @media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.link-quiet::after,.art-grid img{transition:none}.art-grid a:hover img{transform:none}}
+
+/* Shared hover polish: cards lift 2px onto the lift shadow, media eases to 1.02. All off under reduced motion. */
+.rz-related-card{transition:transform .35s var(--rz-ease)}
+.rz-related-card:hover,.rz-related-card:focus-visible{transform:translateY(-2px)}
+.rz-related-art{border-radius:var(--rz-r-sm)!important;transition:box-shadow .35s var(--rz-ease)}
+.rz-related-card:hover .rz-related-art{box-shadow:var(--rz-shadow-lift)}
+.rz-related-art img{transition:transform .6s var(--rz-ease)!important}
+.rz-related-card:hover .rz-related-art img{transform:scale(1.02)!important}
+@media(prefers-reduced-motion:reduce){
+  .rz-related-card,.rz-related-art,.rz-related-art img,.rz-work-media>*,.rz-hero-card{transition:none!important;transform:none!important}
+  .work-card,.rz-person-card,.rz-call-card,.rz-collab-card{animation:none!important}
+}

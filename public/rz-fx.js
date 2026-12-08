@@ -172,7 +172,72 @@
       rio.observe(el);
     });
   }
-  function scan(){ background(); watchSections(); reveal(); }
+  // Loops: the one shared helper for the Rhozeland clips in /media. Markup comes from rzLoopHTML() (or the React
+  // LoopVideo component); playback is lazy (starts in view, pauses off-screen). mode "hover" plays only while its
+  // card is hovered or focused. Under reduced motion nothing plays: the poster is the picture. Clips start at
+  // preload="none" and switch to "metadata" when they first come into view, so hidden pages never fetch video.
+  function rzLoopHTML(name, opts){
+    opts = opts || {};
+    var hover = opts.mode === 'hover';
+    return '<video class="rz-loop' + (opts.className ? ' ' + opts.className : '') + '" data-rz-loop="' + (hover ? 'hover' : 'view') + '"' + (hover || reduce ? '' : ' autoplay') +
+      ' muted loop playsinline preload="none" poster="/media/' + name + '-poster.jpg" src="/media/' + name + '.mp4"' +
+      (opts.label ? ' aria-label="' + String(opts.label).replace(/"/g, '&quot;') + '"' : ' aria-hidden="true"') + ' tabindex="-1" disablepictureinpicture></video>';
+  }
+  window.rzLoopHTML = rzLoopHTML;
+  function play(v){ if (reduce) return; v.muted = true; var p = v.play(); if (p && p.catch) p.catch(function(){}); }
+  var vio = null;
+  function loops(){
+    document.querySelectorAll('video[data-rz-loop]').forEach(function(v){
+      if (v.__rzLoop) return; v.__rzLoop = true;
+      v.muted = true; v.defaultMuted = true; v.setAttribute('playsinline', '');
+      if (reduce) { v.removeAttribute('autoplay'); v.pause(); v.preload = 'none'; return; }
+      if (v.getAttribute('data-rz-loop') === 'hover') {
+        var host = v.closest('a,[data-rz-loop-host]') || v.parentElement;
+        var on = function(){ host.classList.add('is-playing'); play(v); };
+        var off = function(){ host.classList.remove('is-playing'); v.pause(); };
+        host.addEventListener('pointerenter', on); host.addEventListener('pointerleave', off);
+        host.addEventListener('focusin', on); host.addEventListener('focusout', off);
+        return;
+      }
+      v.setAttribute('autoplay', '');
+      if (!('IntersectionObserver' in window)) { play(v); return; }
+      if (!vio) vio = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting) { e.target.preload = 'metadata'; play(e.target); } else e.target.pause(); }); }, { threshold: .2 });
+      vio.observe(v);
+    });
+  }
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) document.querySelectorAll('video[data-rz-loop]').forEach(function(v){ v.pause(); }); else document.querySelectorAll('video[data-rz-loop="view"]').forEach(function(v){ var r = v.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) play(v); }); });
+
+  // Parallax: [data-rz-parallax="0.12"] drifts with scroll. Off under reduced motion.
+  var plx = [], plxTick = false;
+  function plxUpdate(){ plxTick = false; plx.forEach(function(el){ if (!el.isConnected) return; var r = el.parentElement.getBoundingClientRect(); var k = parseFloat(el.getAttribute('data-rz-parallax')) || .1; el.style.transform = 'translate3d(0,' + ((r.top + r.height / 2 - innerHeight / 2) * k).toFixed(1) + 'px,0)'; }); }
+  function parallax(){
+    if (reduce) return;
+    document.querySelectorAll('[data-rz-parallax]').forEach(function(el){ if (!el.__rzPlx) { el.__rzPlx = true; plx.push(el); } });
+    if (plx.length && !parallax.on) { parallax.on = true; addEventListener('scroll', function(){ if (!plxTick) { plxTick = true; requestAnimationFrame(plxUpdate); } }, { passive: true }); addEventListener('resize', plxUpdate); }
+    if (plx.length) plxUpdate();
+  }
+
+  // Page transitions. Browsers with cross-document View Transitions use the @view-transition rule in rz-tokens.css;
+  // everywhere else same-origin links get a 220ms fade/translate out, and the next page fades in.
+  (function(){
+    if (reduce || root.classList.contains('site-embedded')) return;
+    if ('CSSViewTransitionRule' in window) return;
+    root.classList.add('rz-enter');
+    setTimeout(function(){ root.classList.remove('rz-enter'); }, 400);
+    addEventListener('pageshow', function(){ root.classList.remove('rz-leaving'); });
+    addEventListener('click', function(e){
+      if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var a = e.target.closest && e.target.closest('a[href]');
+      if (!a || a.target || a.hasAttribute('download') || a.origin !== location.origin) return;
+      if (a.pathname === location.pathname && a.search === location.search) return; // in-page anchors
+      if (/^\/(team|pitch)/.test(a.pathname)) return;
+      e.preventDefault(); root.classList.add('rz-leaving');
+      setTimeout(function(){ location.href = a.href; }, 220);
+    });
+  })();
+
+  function scan(){ background(); watchSections(); reveal(); loops(); parallax(); }
+  if ('MutationObserver' in window) { var mt = 0; new MutationObserver(function(){ clearTimeout(mt); mt = setTimeout(function(){ loops(); parallax(); }, 120); }).observe(root, { childList: true, subtree: true }); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scan); else scan();
   [400, 1200, 2600].forEach(function(ms){ setTimeout(scan, ms); });
   window.rzFxScan = scan;

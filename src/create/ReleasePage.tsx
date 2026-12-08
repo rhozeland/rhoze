@@ -27,6 +27,8 @@ import { hasOpenRoles } from './project-flow';
 import { openRoleTarget } from './release-navigation';
 import RoleDetails from './RoleDetails';
 import PublicProjectCanvas from './PublicProjectCanvas';
+import { ProjectHeroMedia, ProjectPills } from './ProjectHero';
+import { Tag, CircleCheck } from 'lucide-react';
 import { ExclusiveFeed } from './ExclusivePage';
 
 type Status = "Upcoming" | "Funded" | "Delivered";
@@ -260,6 +262,7 @@ function ReleaseInner({ slug, connErr, setConnErr }: { slug: string; connErr: bo
   const pubs = { ...DEFAULT_PUBLIC_SECTIONS, ...(r?.answers?.public_sections || {}) };
   const manageMode = new URLSearchParams(location.search).get("manage") === "1";
   const merged = !!(r && isOwner && manageMode && new URLSearchParams(location.search).get("projectView") !== "1");
+  const openRoleCount = rolesVisible && Array.isArray(r?.answers?.roles) ? r.answers.roles.reduce((a: number, x: any) => a + (Number(x.count) || 1), 0) : 0;
   const show = (k: typeof tab) => tab !== 'exclusive' && ((merged && workspaceTab === 'publicPage') || tab === 'board' || tab === k);
   const publicVisible = !merged || ['publicPage', 'people', 'exclusive'].includes(workspaceTab);
   const openExclusive = () => {
@@ -292,18 +295,19 @@ function ReleaseInner({ slug, connErr, setConnErr }: { slug: string; connErr: bo
         )}
         {r && (
           <>
+            {!merged && <ProjectHeroMedia cover={r.cover_url || r.coin_image} title={r.title} loopKey={r.id} />}
             {!merged && <header className="rz-release-header">
             <div className="rz-head">
               <div className="rz-ws-eyebrow">Public project · {(r.milestones || []).length} {(r.milestones || []).length === 1 ? "phase" : "phases"}</div>
               <h1 className="rz-ws-title">{new URLSearchParams(location.search).get("projectView") === "1" ? <a href={`/release/${encodeURIComponent(slug)}`} target="_top" style={{ color: "inherit", textDecoration: "none" }}>{r.title}</a> : r.title}</h1>
               <p>by {profileHref ? <a href={profileHref} className="rz-bylink"><b>{r.creator_name}</b></a> : <b>{r.creator_name || "Rhozeland artist"}</b>}</p>
+              <ProjectPills pills={[[Tag, String(r.answers?.category || "").trim()], [Users, openRoleCount > 0 && `${openRoleCount} open ${openRoleCount === 1 ? "role" : "roles"}`], [CircleCheck, (r.milestones || []).length > 0 && `${statuses.filter((x) => x === "Delivered").length}/${(r.milestones || []).length} phases delivered`]]} />
               {r.fingerprint && <details className="rz-note" style={{ marginTop: 6 }}><summary style={{ cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6 }}><Fingerprint size={14} /> Fingerprinted{r.chain_signature ? " · on Solana" : ""}</summary><p style={{ margin: "6px 0 0", fontSize: 12 }}>SHA-256 of this project as published{r.fingerprinted_at ? ` on ${new Date(r.fingerprinted_at).toLocaleDateString()}` : ""}:<br /><code style={{ wordBreak: "break-all" }}>{r.fingerprint}</code><br />{r.chain_signature ? <a href={`https://solscan.io/tx/${r.chain_signature}`} target="_blank" rel="noopener noreferrer">View on-chain record</a> : "Solana stamp pending."}</p></details>}
             </div>
             <div className="rz-release-tools">
               <HandoffBadge projectId={r.id} />
               <ProjectHeart releaseId={r.id} />
               <Button variant="outline" size="icon" className="rz-release-share" title="Share project" aria-label="Share project" onClick={() => setShareOpen(true)}><Share2 size={16} /></Button>
-              <Button className="rz-btn pri" onClick={openExclusive}>Support</Button>
               {isOwner && <DropdownMenu><DropdownMenuTrigger asChild><Button variant="outline" size="icon" className="rz-release-share" aria-label="Manage your project" title="Manage your project"><MoreHorizontal size={16} /></Button></DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                   <DropdownMenuItem asChild><a href={`/workspace/${r.id}`}><Pencil size={14} /> Edit project</a></DropdownMenuItem>
@@ -332,7 +336,7 @@ function ReleaseInner({ slug, connErr, setConnErr }: { slug: string; connErr: bo
             <ProjectMetricsBadges slug={slug} milestones={r.milestones} openRoles={Array.isArray(r.answers?.roles) ? r.answers.roles.reduce((a: number, x: any) => a + (Number(x.count) || 1), 0) : 0} />
             {parseMediaLinks([...(r.answers?.media_links || []), r.answers?.source_url].filter(Boolean)).length ? (
               <ProjectMedia links={[...(r.answers?.media_links || []), r.answers?.source_url].filter(Boolean)} cover={r.cover_url || r.coin_image} title={r.title} />
-            ) : (
+            ) : merged && (
             <div className="rz-cover">
               {r.cover_url || r.coin_image ? <img src={r.cover_url || r.coin_image} alt={`${r.title} cover art`} /> : <span>{r.title}</span>}
             </div>)}
@@ -356,7 +360,7 @@ function ReleaseInner({ slug, connErr, setConnErr }: { slug: string; connErr: bo
              {pubs.money && <p className="rz-note">Planning budget: {r.answers?.need_quote ? "estimate requested" : budget ? money(budget) : "not set yet"} · payment status is tracked in the private workspace.</p>}
 
             <div className="rz-actions" style={{ marginTop: "1rem", marginBottom: "1.4rem" }}>
-              <Button className="rz-btn pri" onClick={openExclusive}>Support this project</Button>
+              <Button variant="outline" className="rz-btn" onClick={openExclusive}>Open workspace</Button>
               {!walletAddr && <button className="rz-btn" onClick={openConnect} disabled={connecting}>{connecting ? "Connecting…" : "Connect wallet"}</button>}
               <button className="rz-textlink" onClick={copyLink}>{copied ? "Link copied" : "Copy link"}</button>
               <button className="rz-textlink" onClick={() => setShareOpen(true)}>Share</button>
@@ -373,7 +377,7 @@ function ReleaseInner({ slug, connErr, setConnErr }: { slug: string; connErr: bo
               return <section className="rz-funding" aria-label="Funding">
                 <h2 className="rz-h2">How you can back this</h2>
                 <div className="rz-funding-ways">
-                  <div className="rz-funding-way"><b>Follow the journey</b><p>See updates, behind-the-scenes and progress in the project's workspace.</p><Button size="sm" className="rz-btn pri" onClick={openExclusive}>Open workspace</Button></div>
+                  <div className="rz-funding-way"><b>Follow the journey</b><p>See updates, behind-the-scenes and progress in the project's workspace.</p><Button size="sm" variant="outline" className="rz-btn" onClick={openExclusive}>Open workspace</Button></div>
                   {r.coin_mint && <div className="rz-funding-way"><b>Coin holders</b><p>Already hold {ticker ? `$${ticker}` : "the project coin"}? Holders unlock exclusive posts and files.</p><Button size="sm" variant="outline" onClick={openExclusive}>Verify holder access</Button></div>}
                   <div className="rz-funding-way"><b>Backers (via RhozeOS)</b><p>Backing moves to RhozeOS, our distribution platform. Coming soon.</p><Button size="sm" variant="outline" asChild><a href="/about.html#rhozeos">How it works</a></Button></div>
                 </div>
@@ -463,9 +467,13 @@ function ReleaseInner({ slug, connErr, setConnErr }: { slug: string; connErr: bo
                 <div className="rz-side-big">{statuses.filter((x) => x === "Delivered").length}/{(r.milestones || []).length}</div>
                 {(r.milestones || []).slice(0, 4).map((m: any, i: number) => <div className="rz-side-row" key={i}><span>{m.title}</span><small>{statuses[i] || "Upcoming"}</small></div>)}
               </button>}
-              <div className="rz-side-card"><h4>{r.coin_mint ? "Holder access" : "Holder access"}</h4>
-                <p>{r.coin_mint ? <>Paired with <b>{ticker ? `$${ticker}` : "a coin"}</b>.</> : "No coin attached yet."}</p>
+              <div className="rz-side-card rz-pp-side"><h4>Collaborators</h4>
+                <ul className="rz-pp-people">
+                  <li><i aria-hidden="true">{String(r.creator_name || "R").charAt(0).toUpperCase()}</i><span>{profileHref ? <a href={profileHref}>{r.creator_name}</a> : (r.creator_name || "Rhozeland artist")}<small>Creator</small></span></li>
+                  {openRoleCount > 0 && <li><i aria-hidden="true"><Users size={16} strokeWidth={1.75} /></i><span>{openRoleCount} open {openRoleCount === 1 ? "role" : "roles"}<small>Looking for collaborators</small></span></li>}
+                </ul>
                 <Button className="rz-btn pri" onClick={openExclusive}>Support</Button>
+                <p>{r.coin_mint ? <>Holders of <b>{ticker ? `$${ticker}` : "the project coin"}</b> unlock exclusive posts.</> : "Follow updates in the project's workspace."}</p>
               </div>
               {rolesVisible && Array.isArray(r.answers?.roles) && r.answers.roles.length > 0 && <button type="button" className="rz-side-card rz-rd-side" onClick={() => setTab("people")}><h4>Open roles</h4>
                 {r.answers.roles.slice(0, 4).map((role: any, i: number) => <div className="rz-side-row" key={i}><span>{role.name}</span><small>{role.rate || `${role.count || 1} spot`}</small></div>)}

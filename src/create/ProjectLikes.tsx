@@ -1,3 +1,4 @@
+import { visiblePublic } from "@/lib/hidden-public";
 import { useEffect, useState } from "react";
 import { Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -82,7 +83,7 @@ export function LikedProjects({ userId }: { userId: string }) {
       if (!alive) return;
       setOwn(session?.user.id === userId); setPublic(prefs.data?.is_public === true);
       if (prefs.error || likes.error) setError("Couldn’t load liked projects. Please refresh to try again.");
-      const entries = new Map((archive as any[]).map((e: any) => [e.slug, e]));
+      const entries = new Map(visiblePublic(archive as any[]).map((e: any) => [e.slug, e]));
       const merged = [
         ...(likes.data ?? []).flatMap(l => l.releases ? [{ key: l.releases.id, href: `/release/${l.releases.slug}`, cover: l.releases.cover_url || l.releases.coin_image, creator: l.releases.creator_name, title: l.releases.title, at: l.created_at }] : []),
         ...(archiveLikes.data ?? []).flatMap((l: any) => { const e = entries.get(l.slug); return e ? [{ key: `a-${l.slug}`, href: `/project/${l.slug}`, cover: e.image, creator: e.artist, title: e.title, at: l.created_at }] : []; }),

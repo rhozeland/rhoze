@@ -1,4 +1,23 @@
 // Shared JS for all Rhozeland pages
+// One shared exclusion list for every public list on static pages (mirrored for React in src/lib/hidden-public.ts).
+// Records and JSON stay untouched; matching entries are filtered at render time, case-insensitively, by name or slug.
+window.RZ_HIDDEN_PUBLIC = ["toronto academy of emc", "toronto-academy-of-emc"];
+window.rzIsHiddenPublic = function(){
+  var text = Array.prototype.slice.call(arguments).map(function(v){ return v && typeof v === 'object' ? [v.title, v.name, v.slug, v.href, v.artist].join(' ') : String(v == null ? '' : v); }).join(' ').toLowerCase();
+  return window.RZ_HIDDEN_PUBLIC.some(function(k){ return text.indexOf(k) >= 0; });
+};
+(function(){
+  function sweep(){
+    document.querySelectorAll('a[href],.work-card,[data-project-title]').forEach(function(el){
+      var probe = (el.getAttribute('href') || '') + ' ' + (el.getAttribute('data-project-title') || '') + ' ' + (el.classList.contains('work-card') ? el.textContent : '');
+      if (!window.rzIsHiddenPublic(probe)) return;
+      var card = el.closest('.work-card,figure,li') || el; card.remove();
+    });
+  }
+  sweep();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sweep);
+  window.rzSweepHidden = sweep;
+})();
 (function(){var s=document.createElement('script');s.src='/project-view.js';document.head.appendChild(s);})();
 // Embedded sections inherit the outer homepage frame instead of adding a second gutter.
 (function(){

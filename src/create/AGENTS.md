@@ -24,3 +24,5 @@
 - Build RhozeOS links only from `RHOZEOS_APP_BASE` in `src/create/distribution.ts` (env `VITE_RHOZEOS_APP_BASE`), so the app address changes in one place.
 - Keep shared shape rules (three radii, two shadows, pill controls, 48px inputs, `.rz-tile`, `.rz-stat`, icon tabs) in `src/create/rz-spec.css`, colour-neutral and loaded after `rz-paper.css`, so every page theme inherits one spec without per-page overrides.
 - Portal the Send to distribution sheet into the `.rz-flow` shell, because scaled project canvases trap fixed-position children.
+- Public project pages (archive and release) take their look from `src/create/project-paper.css` by re-pointing colour variables, and share `ProjectHero` for the media header and pills, so both stay in the white system without touching page logic.
+- Public-account perk redemption has no backend yet: `src/create/redeem.ts` perks are labelled samples that read the real balance and never deduct points.

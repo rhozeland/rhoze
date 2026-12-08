@@ -64,3 +64,5 @@
 @media(prefers-reduced-motion:reduce){.rz-dist-modal,.rz-dist-sheet,.rz-dist-step,.rz-dist-reveal,.rz-dist-orb,.rz-dist-bar i{animation:rz-dist-fade .15s both}.rz-dist-bar i{transform:none}}
 .rz-dist-card .rz-tile,.rz-dist-sheet .rz-tile{background:hsl(var(--ink)/.04);border-color:hsl(var(--ink)/.08)}
 .rz-dist-card,.rz-dist-sheet,.rz-dist-tags span,.rz-dist-test,.rz-dist-badge{border-color:hsl(var(--ink)/.1)}
+.rz-dist-confirm{margin:-4px 0 4px;font-size:.9375rem;line-height:1.5;color:hsl(var(--mut))}
+.rz-dist-bar i{animation-duration:1.5s}

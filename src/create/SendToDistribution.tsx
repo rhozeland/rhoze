@@ -5,7 +5,7 @@ import { ArrowRight, ArrowUpRight, Check, Megaphone, Send, X } from "lucide-reac
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { buildHandoff, defaultHandoffForm, pitchUrl, PITCH_MAX, type HandoffForm } from "./distribution";
+import { buildHandoff, defaultHandoffForm, pitchUrl, PITCH_MAX, HANDOFF_CONFIRM, type HandoffForm } from "./distribution";
 import "./distribution.css";
 
 const db = supabase as any;
@@ -69,10 +69,13 @@ export default function SendToDistribution({ project, isOwner }: { project: any;
     const { row, error } = buildHandoff(project.id, form);
     if (!row) return setErr(error || "");
     setStep(2);
-    const [res] = await Promise.all([db.from("distribution_handoffs").insert(row), wait(1900)]);
+    const [res] = await Promise.all([db.from("distribution_handoffs").insert(row), wait(1500)]);
     if (res.error) { setErr("Couldn't send this to distribution. Please try again."); return setStep(1); }
     window.dispatchEvent(new Event(EVENT));
     setStep(3);
+    // Let the success state land, then open the pitch on RhozeOS in a new tab. The button below stays as the fallback.
+    await wait(matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 600);
+    window.open(pitchUrl(project.id), "_blank", "noopener");
   };
 
   const pitchCard = (h: { pitch: string; goal_cad: number | null; open_for_backers: boolean; token_address: string | null }) => (
@@ -122,7 +125,8 @@ export default function SendToDistribution({ project, isOwner }: { project: any;
           </header>
 
           {step === 0 && <div className="rz-dist-step" key="s0">
-            <h3>Review your pitch</h3>
+            <h3>Send to RhozeOS</h3>
+            <p className="rz-dist-confirm">{HANDOFF_CONFIRM}</p>
             <div className="rz-dist-review">
               {project.cover_url ? <img src={project.cover_url} alt="" /> : <div className="rz-dist-nocover" aria-hidden="true">{String(project.title || "R").slice(0, 1)}</div>}
               <div><b>{project.title}</b>{project.creator_name && <small>By {project.creator_name}</small>}{summary && <p>{summary}</p>}</div>
@@ -135,6 +139,7 @@ export default function SendToDistribution({ project, isOwner }: { project: any;
 
           {step === 1 && <div className="rz-dist-step" key="s1">
             <h3>Choose how it goes out</h3>
+            <p className="rz-dist-confirm">{HANDOFF_CONFIRM}</p>
             <label className="rz-dist-toggle"><div><b>Open for backers</b><small>People on RhozeOS can back this pitch.</small></div><Switch checked={form.openForBackers} onCheckedChange={(v) => set({ openForBackers: v })} aria-label="Open for backers" /></label>
             <label className="rz-dist-toggle"><div><b>Optional token link</b><small>Off by default. Most projects don't need one.</small></div><Switch checked={form.tokenOn} onCheckedChange={(v) => set({ tokenOn: v })} aria-label="Optional token link" /></label>
             {form.tokenOn && <label className="rz-dist-field rz-dist-reveal"><span>pump.fun token address <small>Optional. Test network only</small></span>
@@ -152,7 +157,7 @@ export default function SendToDistribution({ project, isOwner }: { project: any;
             <div className="rz-tile rz-dist-done"><Check size={24} /></div>
             <h3>Sent to distribution</h3>
             {pitchCard({ pitch: form.pitch.trim(), goal_cad: buildHandoff(project.id, form).row?.goal_cad ?? null, open_for_backers: form.openForBackers, token_address: form.tokenOn ? form.tokenAddress : null })}
-            <p className="rz-dist-fine">This is a test hand-off. No payment was taken and nothing is live to the public yet.</p>
+            <p className="rz-dist-fine">RhozeOS opens in a new tab. If it doesn't, use the button below. This is a test hand-off: no payment was taken and nothing is live to the public yet.</p>
           </div>}
 
           {err && <p className="rz-dist-err" role="alert">{err}</p>}

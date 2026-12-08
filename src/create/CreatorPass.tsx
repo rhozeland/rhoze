@@ -45,7 +45,7 @@ export function CreatorPass({ userId }: { userId: string }) {
   </section>;
 }
 const PASS_BENEFITS = [
-  { icon: Banknote, label: "Cash out", copy: "Send your $RHOZE to a Solana wallet.", href: "/rewards?tab=balance" },
+  { icon: Banknote, label: "Send to wallet", copy: "Move your $RHOZE to a Solana wallet.", href: "/rewards?tab=balance" },
   { icon: ShoppingBag, label: "Rhozeland merch", copy: "Objects and apparel in the Shop.", href: "/rewards?tab=shop" },
   { icon: CalendarClock, label: "Book sessions", copy: "Credits cover a 20-minute call with the team.", href: "/create.html" },
   { icon: Rocket, label: "Fund your project", copy: "Put rewards toward your own project’s budget.", href: "/create.html" },
@@ -63,7 +63,7 @@ export function PassBenefits() {
   return <section className="rz-pass-benefits" aria-label="What your Creator Pass is for">
     <h3>What it’s for</h3>
     <p className="rz-standings-note">Everything you earn comes from work you actually did. Here’s what it turns into.</p>
-    <ul>{PASS_BENEFITS.map(b => <li key={b.label}><a href={b.href}><span className="rz-pass-benefit-icon"><b.icon size={14}/></span><span><b>{b.label}</b><small>{b.copy}</small></span><ArrowUpRight size={13}/></a></li>)}</ul>
+    <ul>{PASS_BENEFITS.map(b => <li key={b.label}><a href={b.href}><span className="rz-pass-benefit-icon"><b.icon size={18} strokeWidth={1.75}/></span><span><b>{b.label}</b><small>{b.copy}</small></span><ArrowUpRight size={13}/></a></li>)}</ul>
     <p className="rz-standings-note">{perCredit ? `${perCredit.toLocaleString()} $RHOZE = 1 credit. ` : ""}Shop checkout is card payment for now — reward redemption is coming.</p>
   </section>;
 }

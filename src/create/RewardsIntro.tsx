@@ -1,5 +1,6 @@
 // Plain-language explainer: $RHOZE is a loyalty/rewards coin only. No prices, no investing.
-import { Handshake, CheckCircle2, UserPlus, Mic2, Shirt, CalendarCheck, Heart, CreditCard, Gift, Sparkles } from "lucide-react";
+import { Handshake, CheckCircle2, UserPlus, Heart, CreditCard, Gift, Sparkles } from "lucide-react";
+import RedeemPerks from "./RedeemPerks";
 import { REWARD_AMOUNTS } from "./Rewards";
 import "./rewards.css";
 
@@ -12,11 +13,6 @@ const EARN = [
   [CreditCard, "Pay toward your project", `+${n(REWARD_AMOUNTS.project_payment_per_dollar)} per $1`, "For every dollar paid toward your project."],
   [Gift, "Team bonuses", "", "The Rhozeland team can add rewards. No set amount."],
   [UserPlus, "Refer people", "", "Coming soon. Referral rewards aren't live yet."],
-] as const;
-const REDEEM = [
-  [Mic2, "Studio time", "", "Sessions with the Rhozeland team."],
-  [Shirt, "Merch discounts", "", "Money off drops in the Rhozeland shop."],
-  [CalendarCheck, "Booking credits", "", "Credits when you book a project call."],
 ] as const;
 
 type Row = readonly [typeof Gift, string, string, string];
@@ -36,7 +32,7 @@ const Grid = ({ id, title, Icon, rows }: { id: string; title: string; Icon: type
   </section>
 );
 
-export default function RewardsIntro() {
+export default function RewardsIntro({ userId }: { userId?: string | null }) {
   return (
     <div className="rz-rw-intro">
       <header>
@@ -44,11 +40,11 @@ export default function RewardsIntro() {
         <p>$RHOZE is Rhozeland's loyalty coin. Earn it by taking part, spend it on perks and credits.</p>
       </header>
       <Grid id="rz-rw-earn" title="Earn" Icon={Sparkles} rows={EARN} />
-      <Grid id="rz-rw-redeem" title="Redeem" Icon={Gift} rows={REDEEM} />
+      <RedeemPerks userId={userId} />
     </div>
   );
 }
 
 export function RewardsSmallPrint() {
-  return <p className="rz-rw-small"><b>Not an investment.</b> $RHOZE rewards have no promised cash value and no price here. They can't be bought on this site, and perks may change. Backing projects happens separately on RhozeOS. <a href="/about.html#rhozeos">Backers (via RhozeOS)</a></p>;
+  return <p className="rz-rw-small"><b>Not an investment.</b> $RHOZE rewards and perks have no cash value and no price here. They can't be bought on this site, and perks may change. Backing projects happens separately on RhozeOS. <a href="/about.html#rhozeos">Backers (via RhozeOS)</a></p>;
 }

@@ -24,3 +24,46 @@
 @media(max-width:900px){.rz-rw-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.rz-rw-cards{grid-template-columns:1fr}.rz-rw-intro{gap:32px}}
 @media(prefers-reduced-motion:reduce){.rz-rw-item{transition:none}.rz-rw-item:hover{transform:none}}
+/* White cards with hairline separators: no tinted rows, no dark bands. */
+.rz-rewards-balance{background:transparent;padding:0 0 16px;border-radius:0;border-bottom:1px solid var(--rz-line)}
+.rz-rewards-list{gap:0}
+.rz-rewards-list li{background:transparent;border-radius:0;padding:12px 0;border-top:1px solid var(--rz-line)}
+.rz-rewards-list li:first-child{border-top:0}
+.rz-rewards-page .rz-pass-benefits{border:1px solid var(--rz-line);border-radius:var(--rz-r-card);background:hsl(var(--card));box-shadow:var(--rz-shadow);padding:24px}
+.rz-rewards-page .rz-pass-benefits ul{gap:0}
+.rz-rewards-page .rz-pass-benefits li a,.rz-rewards-page .rz-pass-benefits li a:hover,.rz-rewards-page .rz-pass-benefits li a:focus-visible{background:transparent;border:0;border-top:1px solid var(--rz-line);border-radius:0;padding:14px 0;transform:none}
+.rz-rewards-page .rz-pass-benefits li:first-child a{border-top:0}
+.rz-rewards-page .rz-pass-benefits li a b{font-size:.9375rem}
+.rz-rewards-page .rz-pass-benefits li a small{font-size:.8125rem}
+.rz-rewards-page .rz-pass-benefit-icon{background:transparent!important;color:hsl(var(--ink))}
+.rz-rewards-page .rz-pf-sec.rz-rewards-card{background:hsl(var(--card));border:1px solid var(--rz-line);border-radius:var(--rz-r-card);box-shadow:var(--rz-shadow);padding:24px}
+.rz-rewards-keep{display:flex;align-items:center;gap:24px;margin:16px 0}
+/* Redeem */
+.rz-rw-redeem-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:8px}
+.rz-rw-redeem-head .rz-rw-h{margin:0}
+.rz-rw-sample{margin:0 0 16px;font-size:.875rem;line-height:1.5;color:hsl(var(--mut));max-width:60ch}
+.rz-rw-sample b{color:hsl(var(--ink));font-weight:600}
+.rz-rw-perk{position:relative}
+.rz-rw-perk b{padding-right:72px}
+.rz-rw-tag{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:var(--rz-r-ctrl);border:1px solid var(--rz-line);font:500 .6875rem/1 var(--rz-body);text-transform:uppercase;letter-spacing:.1em;color:hsl(var(--mut));background:hsl(var(--card))}
+.rz-rw-perk>.rz-rw-tag{position:absolute;top:22px;right:22px}
+.rz-rw-redeem-btn{position:relative;display:block;margin-top:16px;border-radius:var(--rz-r-ctrl)}
+.rz-rw-redeem-btn .rz-btn{width:100%;height:44px}
+.rz-rw-redeem-btn .rz-btn:disabled{opacity:.32!important;cursor:not-allowed;pointer-events:none}
+.rz-rw-redeem-btn[data-tip]::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 8px);transform:translate(-50%,4px);padding:8px 12px;border-radius:var(--rz-r-sm);background:var(--rz-ink);color:var(--rz-paper);font:500 .75rem/1.3 var(--rz-body);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s var(--rz-ease,ease);z-index:3}
+.rz-rw-redeem-btn[data-tip]:hover::after,.rz-rw-redeem-btn[data-tip]:focus-visible::after{opacity:1;transform:translate(-50%,0)}
+.rz-rw-redeem-btn:focus-visible{outline:2px solid var(--rz-focus);outline-offset:3px}
+.rz-rw-sheet-copy{margin:0;font-size:.9375rem;line-height:1.5;color:hsl(var(--mut))}
+.rz-rw-sum{margin:8px 0 0;border-top:1px solid var(--rz-line)}
+.rz-rw-sum div{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--rz-line);font-size:.9375rem}
+.rz-rw-sum dt{color:hsl(var(--mut))}
+.rz-rw-sum dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+/* Stronger than the shared tile rules: balance and activity rows are plain rows with hairlines. */
+.rz-flow .rz-rewards-page .rz-rewards-balance{background:transparent!important;padding:0 0 16px!important;border-radius:0!important;border-bottom:1px solid var(--rz-line)!important}
+.rz-flow .rz-rewards-page .rz-rewards-list{gap:0}
+.rz-flow .rz-rewards-page .rz-rewards-list li{background:transparent!important;border-radius:0!important;padding:12px 0!important;border-top:1px solid var(--rz-line)}
+.rz-flow .rz-rewards-page .rz-rewards-list li:first-child{border-top:0}
+/* Leaders: the same white card as the rest of the page, not a dark band. Dark mode keeps its dark card. */
+:root:not(.dark) .rz-rewards-page .rz-ledger{--ledger-surface:0 0% 100%;--ledger-ink:240 4% 5%;--ledger-muted:240 2% 40%;--ledger-line:60 5% 89%}
+.rz-rewards-page .rz-ledger{border-radius:var(--rz-r-card);box-shadow:var(--rz-shadow)}
+:root:not(.dark) .rz-rewards-page .rz-ledger{--ledger-accent:240 4% 5%;--ledger-confirm:138 39% 35%}

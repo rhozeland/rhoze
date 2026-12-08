@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowUpRight, Search, Shuffle, Coins } from 'lucide-react';
+import { ArrowUpRight, Search, Shuffle, Coins, LayoutGrid, Eye, AudioLines, Code2 } from 'lucide-react';
+import { isHiddenPublic } from '@/lib/hidden-public';
+const CHIP_ICON: Record<string, typeof Eye> = { All: LayoutGrid, Visual: Eye, Audio: AudioLines, Development: Code2 };
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { supabase } from '@/integrations/supabase/client';
@@ -30,8 +32,8 @@ export default function DiscoverDirectory() {
         supabase.from('releases').select('slug,title,creator_name,answers').eq('status', 'published').order('published_at', { ascending: false }),
       ]);
       if (p.error || c.error) throw Error();
-      setPeople((p.data || []).filter(p => p.slug) as Person[]);
-      setCalls((c.data || []).filter(c => c.slug && hasOpenRoles(c.answers as Call['answers'])) as Call[]);
+      setPeople((p.data || []).filter(p => p.slug && !isHiddenPublic(p.display_name, p.slug)) as Person[]);
+      setCalls((c.data || []).filter(c => c.slug && !isHiddenPublic(c) && hasOpenRoles(c.answers as Call['answers'])) as Call[]);
     } catch { setError('People and open calls could not load. Please try again.'); }
     finally { setLoading(false); }
   };
@@ -54,7 +56,7 @@ export default function DiscoverDirectory() {
     <div className="rz-discovery-top"><h1>Discover</h1><Button asChild><a href="/create.html?new=1">Create a project<ArrowUpRight size={15}/></a></Button></div>
     <nav aria-label="Discover sections" className="rz-discovery-switch">{views.map(v => <Button key={v.id} variant="ghost" aria-pressed={view === v.id} onClick={() => changeView(v.id)}>{v.label}</Button>)}</nav>
     <div className="rz-discovery-search-row"><label className="rz-discovery-search"><Search size={17}/><input type="search" aria-label="Search Discover" placeholder={view === 'work' ? 'Search projects…' : view === 'people' ? 'Search people or skills…' : 'Search projects or roles…'} value={query} onChange={e => { setQuery(e.target.value); setPage(1); }}/></label>{view === 'work' ? <Button variant="outline" size="icon" aria-label="Shuffle projects" title="Shuffle projects" onClick={() => document.getElementById('shuffleToggle')?.click()}><Shuffle size={16}/></Button> : <Select value={category} onValueChange={value => { setCategory(value); setPage(1); }}><SelectTrigger className="rz-discovery-role-filter" aria-label="Filter by role"><SelectValue/></SelectTrigger><SelectContent className="rz-discovery-role-menu">{chips.map(c => <SelectItem key={c} value={c}>{c === 'All' ? 'All roles' : c}</SelectItem>)}</SelectContent></Select>}</div>
-    {view === 'work' && <div className="rz-discovery-chips" role="group" aria-label="Work categories">{chips.map(c => <Button key={c} variant="outline" aria-pressed={category === c} onClick={() => { setCategory(c); setPage(1); }}>{c === 'All' ? 'All work' : c}</Button>)}<Button className="rz-discovery-coin-filter" variant="outline" aria-pressed={connectedOnly} onClick={() => setConnectedOnly(value => !value)}><Coins size={14}/>Connected coin</Button></div>}
+    {view === 'work' && <div className="rz-discovery-chips" role="group" aria-label="Work categories">{chips.map(c => <Button key={c} variant="outline" aria-pressed={category === c} onClick={() => { setCategory(c); setPage(1); }}>{(() => { const I = CHIP_ICON[c]; return I ? <I size={18} strokeWidth={1.75} aria-hidden /> : null; })()}{c === 'All' ? 'All work' : c}</Button>)}<Button className="rz-discovery-coin-filter" variant="outline" aria-pressed={connectedOnly} onClick={() => setConnectedOnly(value => !value)}><Coins size={18} strokeWidth={1.75}/>Connected coin</Button></div>}
     {view === 'work' ? <details className="rz-discovery-explore"><summary>Globe & Flow</summary><DiscoverExplorer/></details> : <>
       {loading ? <p role="status" className="rz-directory-status">Loading {view === 'people' ? 'people' : 'open calls'}…</p> : error ? <div role="alert" className="rz-directory-status">{error}<Button variant="outline" onClick={load}>Retry</Button></div> : <>
       <p role="status" className="rz-directory-status">{view === 'people' ? `${filteredPeople.length} people` : `${filteredCalls.length} open calls`}</p>

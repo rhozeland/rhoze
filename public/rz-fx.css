@@ -1,10 +1,8 @@
 /* Rhoze design layer: accents, type, gradient hero fallback, reveals and list transitions. */
-@import url('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap');
-:root{--rz-magenta:#E852FF;--rz-aqua:#7AFFF7;--rz-orange:#FF8700;--rz-green:#49A667;--rz-yellow:#FAF503;--rz-paper:#FAFAF8;--rz-ink:#0B0B0C;--rz-display:'Neue Haas Grotesk Display Pro','Inter Tight','Inter',system-ui,sans-serif;--rz-body:'Inter',system-ui,sans-serif}
 :root:not(.dark){--network-paper:60 17% 98%}
 :root:not(.dark) .rz-flow{--surface:60 17% 98%}
 .figma-home.fh-network,.rz-flow{font-family:var(--rz-body)}
-.figma-home.fh-network :is(h1,h2,h3),.rz-flow :is(h1,h2,.rz-h2),.story-section :is(h2,h3){font-family:var(--rz-display);letter-spacing:-.02em}
+.figma-home.fh-network :is(h1,h2,h3),.rz-flow :is(h1,h2,.rz-h2),.story-section :is(h2,h3){font-family:var(--rz-display);letter-spacing:-.035em}
 .fh-network .fh-house-intro h1{font-weight:800;letter-spacing:-.022em;line-height:1.06;padding-bottom:.12em}
 
 /* WebGL gradient host: static fallback first, canvas fades in over it */
@@ -23,9 +21,4 @@
 .work-card:nth-child(3n+2),.rz-person-card:nth-child(3n+2),.rz-call-card:nth-child(3n+2){animation-delay:50ms}
 .work-card:nth-child(3n),.rz-person-card:nth-child(3n),.rz-call-card:nth-child(3n){animation-delay:100ms}
 
-/* Primary header action */
-.site-nav a.sn-create.sn-create,.sn-mobile a.sn-create.sn-create,.site-nav + .mobile-menu a.sn-create.sn-create{width:auto!important;height:auto!important;flex:none;display:inline-flex!important;align-items:center;justify-content:center;gap:.35rem;min-height:36px;padding:.5rem 1rem!important;border-radius:999px;border:0!important;background:#fff!important;color:#0B0B0C!important;font-size:.78rem!important;font-weight:700!important;opacity:1!important;text-decoration:none!important;white-space:nowrap;transition:transform .2s ease,box-shadow .2s ease}
-.site-nav a.sn-create.sn-create:hover,.site-nav a.sn-create.sn-create:focus-visible{transform:translateY(-1px);box-shadow:0 0 0 3px #7AFFF766;text-decoration:none!important}
-.sn-mobile a.sn-create.sn-create,.site-nav + .mobile-menu a.sn-create.sn-create{margin-top:.75rem;min-height:42px;border-bottom:0!important}
-@media(max-width:900px){.site-nav .sn-extra a.sn-create.sn-create,.site-nav .figma-nav-links a.sn-create.sn-create{display:none!important}}
 @media(prefers-reduced-motion:reduce){.rz-reveal{opacity:1;transform:none;transition:none}.work-card,.rz-person-card,.rz-call-card,.rz-collab-card{animation:none}.rz-gradient-host>canvas.rz-gradient{transition:none}}

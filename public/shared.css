@@ -4,23 +4,23 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-  --page-bg: 220 12% 86%;
-  --surface: 0 0% 98%;
-  --surface-alt: 240 20% 96%;
+  --page-bg: 60 17% 98%;
+  --surface: 60 17% 98%;
+  --surface-alt: 60 9% 95%;
   --surface-card: 0 0% 100%;
-  --ink: 255 18% 10%;
-  --muted: 240 8% 40%;
-  --line: 240 12% 84%;
-  --line-strong: 240 11% 74%;
+  --ink: 240 4% 5%;
+  --muted: 240 2% 46%;
+  --line: 60 4% 90%;
+  --line-strong: 60 3% 82%;
   --accent-green: 160 88% 56%;
   --accent-blue: 205 94% 58%;
   --accent-purple: 264 92% 63%;
   --accent-pink: 332 92% 66%;
   --accent-gold: 40 96% 61%;
   --shadow: 248 18% 12%;
-  --radius-xl: 30px;
-  --radius-lg: 24px;
-  --radius-md: 18px;
+  --radius-xl: 28px;
+  --radius-lg: 28px;
+  --radius-md: 14px;
   --page-blob-1a: 204 86% 60%;
   --page-blob-1b: 172 72% 56%;
   --page-blob-2a: 18 92% 62%;
@@ -34,13 +34,13 @@
 /* Dark mode overrides */
 .dark {
   --page-bg: 240 10% 6%;
-  --surface: 240 10% 9%;
-  --surface-alt: 240 10% 12%;
-  --surface-card: 240 10% 11%;
-  --ink: 0 0% 92%;
-  --muted: 0 0% 55%;
-  --line: 240 8% 20%;
-  --line-strong: 240 8% 30%;
+  --surface: 240 10% 6%;
+  --surface-alt: 240 6% 12%;
+  --surface-card: 240 9% 9%;
+  --ink: 240 5% 96%;
+  --muted: 240 3% 62%;
+  --line: 240 5% 16%;
+  --line-strong: 240 5% 24%;
   --shadow: 0 0% 0%;
   --page-blob-1a: 192 48% 34%;
   --page-blob-1b: 168 34% 28%;
@@ -99,7 +99,7 @@ html { scroll-behavior: smooth; }
 body {
   background: hsl(var(--page-bg));
   color: hsl(var(--ink));
-  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  font-family: var(--rz-body);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   padding: 1.5rem;
@@ -191,7 +191,7 @@ button { background: none; border: 0; cursor: pointer; }
 }
 
 .brand-text {
-  font-family: 'Neue Haas Grotesk Display Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-family: var(--rz-display);
   font-size: 1.55rem;
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -382,7 +382,7 @@ button { background: none; border: 0; cursor: pointer; }
 }
 
 .page-hero-title {
-  font-family: 'Neue Haas Grotesk Display Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-family: var(--rz-display);
   font-size: clamp(2.65rem, 6vw, 4.4rem);
   font-weight: 600;
   line-height: 0.95;
@@ -449,7 +449,7 @@ button { background: none; border: 0; cursor: pointer; }
 }
 
 .section-head h2 {
-  font-family: 'Neue Haas Grotesk Display Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-family: var(--rz-display);
   font-size: clamp(2rem, 4vw, 3.3rem);
   font-weight: 600;
   line-height: 0.98;
@@ -518,7 +518,7 @@ button { background: none; border: 0; cursor: pointer; }
 }
 
 .card h3 {
-  font-family: 'Neue Haas Grotesk Display Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-family: var(--rz-display);
   font-size: 1.35rem;
   font-weight: 500;
   line-height: 1.05;
@@ -851,7 +851,7 @@ button { background: none; border: 0; cursor: pointer; }
 
 .work-card h3,
 .project-card h4 {
-  font-family: "Neue Haas Grotesk Display Pro", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-family: var(--rz-display);
   font-size: 1.3rem;
   font-weight: 600;
   line-height: 1.1;
@@ -996,7 +996,7 @@ button { background: none; border: 0; cursor: pointer; }
 
 .event-card h3,
 .event-card h4 {
-  font-family: "Neue Haas Grotesk Display Pro", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-family: var(--rz-display);
   font-size: 1.2rem;
   font-weight: 500;
   line-height: 1.15;
@@ -1044,7 +1044,7 @@ button { background: none; border: 0; cursor: pointer; }
 }
 
 .team-card h4 {
-  font-family: "Neue Haas Grotesk Display Pro", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-family: var(--rz-display);
   font-size: 0.95rem;
   font-weight: 500;
 }
@@ -1115,7 +1115,7 @@ button { background: none; border: 0; cursor: pointer; }
 }
 
 .timeline-year {
-  font-family: "Neue Haas Grotesk Display Pro", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-family: var(--rz-display);
   font-size: clamp(2.5rem, 5vw, 4rem);
   font-weight: 600;
   letter-spacing: -0.02em;
@@ -1123,7 +1123,7 @@ button { background: none; border: 0; cursor: pointer; }
 }
 
 .timeline-content h3 {
-  font-family: "Neue Haas Grotesk Display Pro", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-family: var(--rz-display);
   font-size: 1.2rem;
   font-weight: 500;
   margin-bottom: 0.75rem;
@@ -1157,14 +1157,14 @@ button { background: none; border: 0; cursor: pointer; }
 }
 
 .token-card h3 {
-  font-family: "Neue Haas Grotesk Display Pro", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-family: var(--rz-display);
   font-size: 1.1rem;
   font-weight: 500;
   margin-bottom: 0.5rem;
 }
 
 .token-card .pct {
-  font-family: "Neue Haas Grotesk Display Pro", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-family: var(--rz-display);
   font-size: 2rem;
   font-weight: 500;
   color: hsl(var(--accent-green));
@@ -1201,7 +1201,7 @@ button { background: none; border: 0; cursor: pointer; }
 .address-box code {
   font-size: 0.7rem;
   color: hsl(var(--muted));
-  font-family: monospace;
+  font-family: var(--rz-body);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1225,7 +1225,7 @@ button { background: none; border: 0; cursor: pointer; }
 }
 
 .flywheel-heading {
-  font-family: "Neue Haas Grotesk Display Pro", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-family: var(--rz-display);
   font-size: clamp(2.2rem, 4vw, 3.2rem);
   font-weight: 600;
   letter-spacing: -0.02em;
@@ -1309,7 +1309,7 @@ button { background: none; border: 0; cursor: pointer; }
 }
 
 .marquee-track span {
-  font-family: "Neue Haas Grotesk Display Pro", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-family: var(--rz-display);
   font-size: 1.15rem;
   font-weight: 500;
   letter-spacing: -0.02em;
@@ -1390,7 +1390,7 @@ button { background: none; border: 0; cursor: pointer; }
 }
 
 .support-cta h2 {
-  font-family: "Neue Haas Grotesk Display Pro", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-family: var(--rz-display);
   font-size: clamp(1.8rem, 3.5vw, 2.6rem);
   font-weight: 600;
   letter-spacing: -0.02em;
@@ -1428,7 +1428,7 @@ button { background: none; border: 0; cursor: pointer; }
 }
 
 .contract-btn:hover { border-color: hsl(var(--line-strong)); }
-.contract-btn code { font-size: 0.75rem; font-family: monospace; word-break: break-all; color: hsl(var(--ink)); }
+.contract-btn code { font-size: 0.75rem; font-family: var(--rz-body); word-break: break-all; color: hsl(var(--ink)); }
 .contract-btn .copy-icon { flex-shrink: 0; color: hsl(var(--muted)); transition: color 0.2s; }
 .contract-btn:hover .copy-icon { color: hsl(var(--ink)); }
 
@@ -1667,7 +1667,7 @@ button { background: none; border: 0; cursor: pointer; }
 .filter-results {
   display: none;
   align-self: center;
-  font-family: 'Space Mono', ui-monospace, SFMono-Regular, monospace;
+  font-family: var(--rz-body);
   font-size: 9px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -1798,7 +1798,7 @@ button { background: none; border: 0; cursor: pointer; }
 }
 
 .artist-modal h2 {
-  font-family: 'Neue Haas Grotesk Display Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-family: var(--rz-display);
   font-size: 1.8rem;
   font-weight: 600;
   line-height: 1.05;
@@ -2011,7 +2011,7 @@ button { background: none; border: 0; cursor: pointer; }
 }
 
 .newsletter-card h2 {
-  font-family: "Neue Haas Grotesk Display Pro", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-family: var(--rz-display);
   font-size: clamp(1.5rem, 3vw, 2rem);
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -2130,7 +2130,7 @@ button { background: none; border: 0; cursor: pointer; }
   font-weight: 500;
   text-align: left;
   color: hsl(var(--ink));
-  font-family: "Neue Haas Grotesk Display Pro", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-family: var(--rz-display);
 }
 
 .faq-icon {
@@ -2189,7 +2189,7 @@ button { background: none; border: 0; cursor: pointer; }
 }
 
 .footer-brand-header span {
-  font-family: "Neue Haas Grotesk Display Pro", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-family: var(--rz-display);
   font-size: 1.35rem;
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -2235,7 +2235,7 @@ button { background: none; border: 0; cursor: pointer; }
 }
 
 .footer-heading {
-  font-family: "Neue Haas Grotesk Display Pro", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-family: var(--rz-display);
   font-size: 1.1rem;
   font-weight: 500;
   letter-spacing: -0.01em;
@@ -2512,7 +2512,7 @@ button { background: none; border: 0; cursor: pointer; }
 }
 .create-modal__title {
   margin: 0 0 clamp(1.25rem, 3vw, 1.75rem);
-  font-family: 'Neue Haas Grotesk Display Pro','Helvetica Neue',Helvetica,Arial,sans-serif;
+  font-family: var(--rz-display);
   font-weight: 800;
   font-size: clamp(1.15rem, 3.2vw, 1.85rem);
   line-height: 1.02;
@@ -2571,7 +2571,7 @@ button { background: none; border: 0; cursor: pointer; }
 }
 .create-card__title {
   margin: 0;
-  font-family: 'Neue Haas Grotesk Display Pro','Helvetica Neue',Helvetica,Arial,sans-serif;
+  font-family: var(--rz-display);
   font-size: 1.4rem;
   font-weight: 700;
   letter-spacing: -0.01em;

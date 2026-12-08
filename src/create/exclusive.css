@@ -72,7 +72,7 @@
 @media(max-width:600px){.rz-board-page{padding-bottom:4.2rem}}
 .rz-exclusive-integrated .rz-board-page{width:100%;padding:0;border-radius:0;background:none;color:hsl(var(--wst))}
 .rz-exclusive-integrated .rz-board-head{margin:0 0 1rem}
-.rz-exclusive-integrated .rz-board-head h1{font-family:"Instrument Serif",Georgia,serif;font-size:1.8rem;font-weight:400;color:hsl(var(--wst))}
+.rz-exclusive-integrated .rz-board-head h1{font-family:var(--rz-display);font-size:1.8rem;font-weight:400;color:hsl(var(--wst))}
 .rz-exclusive-integrated .rz-board-head p,.rz-exclusive-integrated .rz-board-caption small{color:hsl(var(--wsm))}
 .rz-exclusive-integrated .rz-board-grid{columns:2;column-gap:.8rem}
 .rz-exclusive-integrated .rz-board-tile{background:hsl(var(--wsp));border-color:hsl(var(--wsl));color:hsl(var(--wst));margin-bottom:.8rem}

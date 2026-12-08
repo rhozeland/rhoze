@@ -402,75 +402,129 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 setupHoverVideos();
-// Same account controls as the React menu: Sign in, or My profile + Sign out.
+// Shared header, mobile sheet, tab bar and footer for static pages (design spec sections 4-6).
+// Mirrors src/components/SiteNav.tsx and SiteFooter.tsx: same classes, labels, icons and order.
 (function(){
   var KEY = 'sb-hdlpvcsxyxirywjkhsui-auth-token';
+  var API = 'https://hdlpvcsxyxirywjkhsui.supabase.co/rest/v1/';
+  var ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhkbHB2Y3N4eXhpcnl3amtoc3VpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc0MTAwMzQsImV4cCI6MjA5Mjk4NjAzNH0.mfI7RcFIMUEH3QzxhtYI7Z2gkm-V2VdKAcGaF6p523w';
+  // Same address as RHOZEOS_APP_BASE in src/create/distribution.ts.
+  var RHOZEOS = String(window.RHOZEOS_APP_BASE || 'https://app.rhozeland.com').replace(/\/+$/, '');
+  var APP = 'https://rhozeland-project-atlas.lovable.app';
+  var LEGAL = 'Nothing on this site is an offer to sell securities or a promise of returns. Token and backing features are experimental, run on Solana DevNet during development, and are subject to legal review before launch.';
+  // Lucide icon paths (stroke 1.75 is set in site-nav.css).
+  var I = {"work":"<rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"/>","projects":"<path d=\"M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z\"/><path d=\"M8 10v4\"/><path d=\"M12 10v2\"/><path d=\"M16 10v6\"/>","people":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><path d=\"M16 3.13a4 4 0 0 1 0 7.75\"/>","rewards":"<rect x=\"3\" y=\"8\" width=\"18\" height=\"4\" rx=\"1\"/><path d=\"M12 8v13\"/><path d=\"M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7\"/><path d=\"M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5\"/>","about":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/>","create":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","search":"<circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/>","messages":"<path d=\"M7.9 20A9 9 0 1 0 4 16.1L2 22Z\"/>","profile":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/><path d=\"M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662\"/>","rhozeos":"<circle cx=\"12\" cy=\"12\" r=\"3\"/><circle cx=\"19\" cy=\"5\" r=\"2\"/><circle cx=\"5\" cy=\"19\" r=\"2\"/><path d=\"M10.4 21.9a10 10 0 0 0 9.941-15.416\"/><path d=\"M13.5 2.1a10 10 0 0 0-9.841 15.416\"/>","theme":"<path d=\"M12 8a2.83 2.83 0 0 0 4 4 4 4 0 1 1-4-4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.9 4.9 1.4 1.4\"/><path d=\"m17.7 17.7 1.4 1.4\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.3 17.7-1.4 1.4\"/><path d=\"m19.1 4.9-1.4 1.4\"/>","external":"<path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/>","menu":"<line x1=\"4\" x2=\"20\" y1=\"12\" y2=\"12\"/><line x1=\"4\" x2=\"20\" y1=\"6\" y2=\"6\"/><line x1=\"4\" x2=\"20\" y1=\"18\" y2=\"18\"/>","close":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","instagram":"<rect width=\"20\" height=\"20\" x=\"2\" y=\"2\" rx=\"5\" ry=\"5\"/><path d=\"M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z\"/><line x1=\"17.5\" x2=\"17.51\" y1=\"6.5\" y2=\"6.5\"/>","youtube":"<path d=\"M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17\"/><path d=\"m10 15 5-3-5-3z\"/>","music":"<path d=\"M9 18V5l12-2v13\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><circle cx=\"18\" cy=\"16\" r=\"3\"/>","signout":"<path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/><polyline points=\"16 17 21 12 16 7\"/><line x1=\"21\" x2=\"9\" y1=\"12\" y2=\"12\"/>"};
+  function ic(name, size){ return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" aria-hidden="true">' + I[name] + '</svg>'; }
+  function esc(s){ return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+  var NAV = [
+    ['work', 'Work', '/discover.html'],
+    ['projects', 'Projects', '/discover.html?view=open-calls'],
+    ['people', 'People', '/discover.html?view=people'],
+    ['rewards', 'Rewards', '/rewards'],
+    ['about', 'About', '/about.html']
+  ];
+  function isActive(href){
+    var t = new URL(href, location.origin), p = location.pathname.replace(/\/index\.html$/, '').replace(/\/$/, '').replace(/\.html$/, '');
+    var view = new URLSearchParams(location.search).get('view');
+    return p === t.pathname.replace(/\.html$/, '') && (view || null) === t.searchParams.get('view');
+  }
+  function cur(href){ return isActive(href) ? ' aria-current="page"' : ''; }
   function session(){ try { var s = JSON.parse(localStorage.getItem(KEY) || 'null'); return s && s.access_token ? s : null; } catch(e) { return null; } }
-  function signOut(e){ e.preventDefault(); localStorage.removeItem(KEY); location.reload(); }
+  function get(path, sess){ return fetch(API + path, { headers: { apikey: ANON, Authorization: 'Bearer ' + sess.access_token } }).then(function(r){ return r.ok ? r.json() : []; }); }
+
+  function header(sess){
+    var old = document.querySelector('nav.site-nav:not(.rz-hd)');
+    if (!old || document.querySelector('header.rz-hd')) return;
+    var pill = NAV.map(function(n){ return '<a class="rz-ib" href="' + n[2] + '" aria-label="' + n[1] + '" data-tip="' + n[1] + '"' + cur(n[2]) + '>' + ic(n[0], 20) + '</a>'; }).join('')
+      + '<span class="rz-hd-div" aria-hidden="true"></span>'
+      + '<a class="rz-ib" href="' + RHOZEOS + '" target="_blank" rel="noopener" aria-label="RhozeOS" data-tip="RhozeOS">' + ic('rhozeos', 20) + '</a>';
+    var account = sess
+      ? '<div class="rz-acct"><a class="rz-ib" href="/me" aria-label="Profile" data-rz-avatar>' + ic('profile', 20) + '</a>'
+        + '<div class="rz-acct-menu"><div data-rz-acct-menu><a href="/me">' + ic('profile', 16) + 'My profile</a><a href="/messages">' + ic('messages', 16) + 'Messages</a><a href="/submissions">' + ic('projects', 16) + 'My submissions</a><button type="button" data-rz-signout>' + ic('signout', 16) + 'Sign out</button></div></div></div>'
+      : '<a class="rz-hd-signin" href="/me">Sign in</a>';
+    var h = document.createElement('header');
+    h.className = 'site-nav rz-hd';
+    h.innerHTML = '<a class="rz-brand" href="/" aria-label="Rhozeland home"><img class="rz-logo-l" src="/images/logo-black.webp" alt="" /><img class="rz-logo-d" src="/images/logo-white.webp" alt="" /><span>Rhozeland</span></a>'
+      + '<nav class="rz-hd-pill" aria-label="Primary">' + pill + '</nav>'
+      + '<div class="rz-hd-right"><a class="rz-ib" href="/discover.html?focus=search" aria-label="Search" data-tip="Search">' + ic('search', 20) + '</a>'
+      + '<button type="button" class="rz-ib" aria-label="Switch theme" data-tip="Theme" data-rz-theme>' + ic('theme', 20) + '</button>'
+      + account
+      + '<a class="rz-cta" href="/create.html?new=1" aria-label="Create a project">' + ic('create', 20) + '<span>Create</span></a>'
+      + '<button type="button" class="rz-ib rz-hd-menu" aria-label="Open menu" aria-expanded="false" data-rz-menu>' + ic('menu', 20) + '</button></div>';
+    old.parentNode.insertBefore(h, old);
+    old.classList.remove('site-nav'); old.classList.add('rz-legacy-nav'); old.setAttribute('aria-hidden', 'true');
+
+    var rows = NAV.map(function(n){ return [n[0], n[1], n[2], false]; });
+    rows.push(['rhozeos', 'RhozeOS', RHOZEOS, true], ['search', 'Search', '/discover.html?focus=search', false]);
+    if (sess) rows.push(['messages', 'Messages', '/messages', false], ['profile', 'Profile', '/me', false]);
+    var sheet = document.createElement('div');
+    sheet.className = 'rz-sheet'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-label', 'Menu');
+    var i = 0;
+    sheet.innerHTML = '<button type="button" class="rz-sheet-bg" aria-label="Close menu" data-rz-close></button><div class="rz-sheet-panel">'
+      + '<div class="rz-sheet-top"><a class="rz-brand" href="/"><img class="rz-logo-l" src="/images/logo-black.webp" alt="" /><img class="rz-logo-d" src="/images/logo-white.webp" alt="" /><span>Rhozeland</span></a><button type="button" class="rz-ib" aria-label="Close menu" data-rz-close>' + ic('close', 20) + '</button></div>'
+      + rows.map(function(r){ return '<a class="rz-sheet-row" style="--i:' + (i++) + '" href="' + r[2] + '"' + (r[3] ? ' target="_blank" rel="noopener"' : cur(r[2])) + '>' + ic(r[0], 24) + r[1] + '</a>'; }).join('')
+      + '<button type="button" class="rz-sheet-row" style="--i:' + (i++) + '" data-rz-theme>' + ic('theme', 24) + 'Theme</button>'
+      + (sess ? '<button type="button" class="rz-sheet-row" style="--i:' + (i++) + '" data-rz-signout>' + ic('signout', 24) + 'Sign out</button>'
+              : '<a class="rz-sheet-row" style="--i:' + (i++) + '" href="/me">' + ic('profile', 24) + 'Sign in</a>')
+      + '</div>';
+    document.body.appendChild(sheet); // fixed layers sit on the body so page frames cannot contain them
+    var menuBtn = h.querySelector('[data-rz-menu]');
+    function setOpen(open){ sheet.classList.toggle('open', open); menuBtn.setAttribute('aria-expanded', String(open)); document.documentElement.style.overflow = open ? 'hidden' : ''; }
+    menuBtn.addEventListener('click', function(){ setOpen(true); });
+    sheet.addEventListener('click', function(e){ if (e.target.closest('[data-rz-close], a')) setOpen(false); });
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape') setOpen(false); });
+    document.addEventListener('click', function(e){
+      if (e.target.closest('[data-rz-theme]')) { toggleTheme(); window.dispatchEvent(new Event('theme-changed')); }
+      if (e.target.closest('[data-rz-signout]')) { localStorage.removeItem(KEY); location.reload(); }
+    });
+    function stuck(){ h.classList.toggle('is-stuck', window.scrollY > 24); }
+    window.addEventListener('scroll', stuck, { passive: true }); stuck();
+
+    if (!sess) return;
+    var tabs = [['work', 'Work', '/discover.html'], ['projects', 'Projects', '/discover.html?view=open-calls'], ['create', 'Create', '/create.html?new=1'], ['messages', 'Messages', '/messages'], ['profile', 'Profile', '/me']];
+    var bar = document.createElement('nav');
+    bar.className = 'rz-tabbar'; bar.setAttribute('aria-label', 'Quick navigation');
+    bar.innerHTML = tabs.map(function(t){ return '<a href="' + t[2] + '"' + cur(t[2]) + '>' + ic(t[0], 20) + '<span>' + t[1] + '</span></a>'; }).join('');
+    document.body.appendChild(bar);
+    document.documentElement.classList.add('rz-has-tabbar');
+    // Team members get the portal link; the portal itself re-checks access.
+    get('user_roles?select=role&user_id=eq.' + encodeURIComponent(sess.user.id), sess).then(function(rows){
+      var roles = (rows || []).map(function(x){ return x.role; });
+      if (roles.indexOf('admin') < 0 && roles.indexOf('employee') < 0 && roles.indexOf('marketing') < 0) return;
+      var t = document.createElement('a'); t.href = '/team.html#/'; t.innerHTML = ic('people', 16) + (roles.indexOf('admin') >= 0 ? 'Admin' : 'Team portal');
+      var menu = h.querySelector('[data-rz-acct-menu]'); menu.insertBefore(t, menu.lastChild);
+    }).catch(function(){});
+    get('creator_directory?select=photo_url&user_id=eq.' + encodeURIComponent(sess.user.id), sess).then(function(rows){
+      var row = rows && rows[0]; if (!row || !row.photo_url) return;
+      h.querySelector('[data-rz-avatar]').innerHTML = '<img src="' + esc(row.photo_url) + '" alt="" />';
+    }).catch(function(){});
+  }
+
+  function footer(){
+    document.querySelectorAll('footer.footer').forEach(function(old){
+      var f = document.createElement('footer');
+      f.className = 'rz-ft';
+      f.innerHTML = '<div class="rz-ft-cols">'
+        + '<div><a class="rz-brand" href="/" aria-label="Rhozeland home"><img class="rz-logo-l" src="/images/logo-black.webp" alt="" /><img class="rz-logo-d" src="/images/logo-white.webp" alt="" /><span>Rhozeland</span></a><p class="rz-ft-mission">Toronto creative house for independent artists and brands.</p></div>'
+        + '<nav class="rz-ft-links" aria-label="Footer">' + NAV.map(function(n){ return '<a href="' + n[2] + '">' + ic(n[0], 20) + n[1] + '</a>'; }).join('')
+        + '<a href="' + APP + '" target="_blank" rel="noopener">' + ic('external', 20) + 'Our app</a></nav>'
+        + '<div class="rz-ft-contact"><div class="rz-ft-social"><a class="rz-ib" href="https://www.instagram.com/rhozeland/" target="_blank" rel="noopener" aria-label="Instagram">' + ic('instagram', 20) + '</a><a class="rz-ib" href="https://www.youtube.com/@Rhozeland" target="_blank" rel="noopener" aria-label="YouTube">' + ic('youtube', 20) + '</a><a class="rz-ib" href="https://www.tiktok.com/@rhozeland" target="_blank" rel="noopener" aria-label="TikTok">' + ic('music', 20) + '</a></div>'
+        + '<a class="rz-ft-mail" href="mailto:collab@rhozeland.com">collab@rhozeland.com</a></div></div>'
+        + '<div class="rz-ft-bottom"><a class="rz-room" href="' + RHOZEOS + '" target="_blank" rel="noopener">Rhozeland \u2192 RhozeOS</a><span class="rz-ft-copy">\u00a9 2026 Rhozeland</span><p class="rz-ft-legal">' + LEGAL + '</p></div>';
+      old.replaceWith(f);
+    });
+  }
+  function focusSearch(){
+    if (new URLSearchParams(location.search).get('focus') !== 'search') return;
+    var tries = 0;
+    (function look(){
+      var el = document.querySelector('input[type="search"], input[placeholder*="Search" i]');
+      if (el) { el.focus(); el.scrollIntoView({ block: 'center' }); } else if (tries++ < 20) setTimeout(look, 250);
+    })();
+  }
   function mount(){
-    var nav = document.querySelector('.site-nav');
-    if (!nav || nav.querySelector('.sn-brand')) return;
-    var legacyHud = document.getElementById('rSignedInHUD');
-    if (legacyHud) legacyHud.remove();
-    var cta = nav.querySelector('.nav-cta');
-    var menu = document.getElementById('mobileMenu');
-    var mCta = menu && Array.prototype.find.call(menu.querySelectorAll('a'), function(a){ return /sign in/i.test(a.textContent); });
-    var sess = session();
-    var signedIn = !!sess;
-    function build(cls){
-      var wrap = document.createDocumentFragment();
-      if (!signedIn) { var a = document.createElement('a'); a.className = cls; a.href = '/me'; a.textContent = 'Sign in'; wrap.appendChild(a); return wrap; }
-      // Same gray account cluster as the landing page: profile identity + Messages.
-      var w = document.createElement('div'); w.className = 'nav-auth-wrap';
-      var cluster = document.createElement('div'); cluster.className = 'nav-auth'; cluster.setAttribute('role', 'group'); cluster.setAttribute('aria-label', 'Your Rhozeland account');
-      var b = document.createElement('a'); b.href = '/me'; b.className = 'nav-auth-identity'; b.setAttribute('aria-label', 'My profile'); b.title = 'Your profile';
-      var meta = (sess.user && sess.user.user_metadata) || {};
-      var fullName = meta.display_name || meta.full_name || (sess.user && sess.user.email) || 'You';
-      var firstName = String(fullName).split(/\s|@/)[0] || 'You';
-      b.innerHTML = '<span class="nav-auth-avatar" aria-hidden="true">' + (firstName.charAt(0) || 'R').toUpperCase() + '</span><span class="nav-auth-name">' + firstName.replace(/</g, '&lt;') + '</span>';
-      var mm = document.createElement('a'); mm.href = '/messages'; mm.className = 'nav-auth-chip'; mm.setAttribute('aria-label', 'Messages');
-      mm.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
-      cluster.appendChild(mm); cluster.appendChild(b);
-      var m = document.createElement('div'); m.className = 'sn-menu'; m.style.display = 'none';
-      var o = document.createElement('button'); o.type = 'button'; o.textContent = 'Sign out'; o.addEventListener('click', signOut);
-      var profile=document.createElement('a'); profile.href='/me'; profile.textContent='My profile';
-      var subs=document.createElement('a'); subs.href='/submissions'; subs.textContent='My submissions';
-      m.appendChild(profile); m.appendChild(subs); m.appendChild(o);
-      // Match existing team roles; the portal itself re-checks access.
-      try {
-        fetch('https://hdlpvcsxyxirywjkhsui.supabase.co/rest/v1/user_roles?select=role&user_id=eq.' + encodeURIComponent(sess.user.id), {
-          headers: { apikey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhkbHB2Y3N4eXhpcnl3amtoc3VpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc0MTAwMzQsImV4cCI6MjA5Mjk4NjAzNH0.mfI7RcFIMUEH3QzxhtYI7Z2gkm-V2VdKAcGaF6p523w', Authorization: 'Bearer ' + sess.access_token }
-        }).then(function(r){ return r.ok ? r.json() : []; }).then(function(rows){
-          var roles = (rows || []).map(function(x){ return x.role; });
-          if (roles.indexOf('admin') < 0 && roles.indexOf('employee') < 0 && roles.indexOf('marketing') < 0) return;
-          var t = document.createElement('a'); t.href = '/team.html#/'; t.textContent = roles.indexOf('admin') >= 0 ? 'Admin' : 'Team portal';
-          m.insertBefore(t, o);
-        }).catch(function(){});
-      } catch(e) {}
-      function showMenu(){ m.style.display = 'flex'; b.setAttribute('aria-expanded', 'true'); }
-      function hideMenu(){ m.style.display = 'none'; b.setAttribute('aria-expanded', 'false'); }
-      w.addEventListener('mouseenter', showMenu);
-      w.addEventListener('mouseleave', hideMenu);
-      w.addEventListener('focusin', showMenu);
-      w.addEventListener('focusout', function(e){ if (!w.contains(e.relatedTarget)) hideMenu(); });
-      w.appendChild(cluster); w.appendChild(m); wrap.appendChild(w);
-      // Fill in the profile photo and display name when available.
-      try {
-        fetch('https://hdlpvcsxyxirywjkhsui.supabase.co/rest/v1/creator_directory?select=photo_url,display_name&user_id=eq.' + encodeURIComponent(sess.user.id), {
-          headers: { apikey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhkbHB2Y3N4eXhpcnl3amtoc3VpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc0MTAwMzQsImV4cCI6MjA5Mjk4NjAzNH0.mfI7RcFIMUEH3QzxhtYI7Z2gkm-V2VdKAcGaF6p523w', Authorization: 'Bearer ' + sess.access_token }
-        }).then(function(r){ return r.json(); }).then(function(rows){
-          var row = rows && rows[0]; if (!row) return;
-          var av = b.querySelector('.nav-auth-avatar'), nm = b.querySelector('.nav-auth-name');
-          if (row.photo_url && av) av.innerHTML = '<img src="' + row.photo_url + '" alt="" />';
-          if (row.display_name && nm) { var fn = String(row.display_name).split(/\s|@/)[0]; nm.textContent = fn; if (av && !row.photo_url) av.textContent = (fn.charAt(0) || 'R').toUpperCase(); }
-        }).catch(function(){});
-      } catch(e) {}
-      return wrap;
-    }
-    if (cta) cta.replaceWith(build('nav-cta sn-signin'));
-    else nav.insertBefore(build('nav-cta sn-signin'), nav.querySelector('.menu-toggle'));
-    if (mCta) mCta.replaceWith(build('sn-signin'));
-    else if (menu) menu.appendChild(build('sn-signin'));
+    if (!document.querySelector('link[href="/site-nav.css"]')) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/site-nav.css'; document.head.appendChild(l); }
+    header(session()); footer(); focusSearch();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
 })();
@@ -479,49 +533,6 @@ setupHoverVideos();
 (function(){
   function normalize(){
     if (/^\/projects\/?$/.test(location.pathname)) { location.replace('/discover.html' + location.search); return; }
-    document.querySelectorAll('.footer-links').forEach(function(menu){
-      menu.innerHTML='<h3 class="footer-heading">Explore</h3><a href="/discover.html">Discover</a><a href="/create.html">Create</a><a href="/rewards">Rewards</a><a href="/about.html">Our story</a><a href="/waitlist">Join the waitlist</a><a href="https://rhozeland-project-atlas.lovable.app">Our app</a>';
-    });
-    document.querySelectorAll('.footer-contact').forEach(function(menu){
-      menu.innerHTML='<h3 class="footer-heading">Project inquiries</h3><a href="mailto:collab@rhozeland.com">collab@rhozeland.com</a>';
-    });
-    document.querySelectorAll('footer.footer').forEach(function(footer){
-      if (!footer.querySelector('[data-rz-legal]')) {
-        var legal=document.createElement('p'); legal.className='footer-copy'; legal.setAttribute('data-rz-legal','');
-        legal.textContent='Nothing on this site is an offer to sell securities or a promise of returns. Token and backing features are experimental, run on Solana DevNet during development, and are subject to legal review before launch.';
-        var bottom=footer.querySelector('.footer-bottom'); if(bottom) footer.insertBefore(legal,bottom); else footer.appendChild(legal);
-      }
-      if (footer.querySelector('.theme-toggle')) return;
-      var button=document.createElement('button');
-      button.type='button'; button.className='theme-toggle';
-      function sync(){
-        var dark=document.documentElement.classList.contains('dark');
-        button.setAttribute('aria-label',dark?'Switch to light mode':'Switch to dark mode');
-        button.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">'+(dark?'<circle cx="12" cy="12" r="5"/>':'<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>')+'</svg><span>'+(dark?'Light':'Dark')+'</span>';
-      }
-      button.addEventListener('click',function(){toggleTheme();window.dispatchEvent(new Event('theme-changed'));sync();});
-      (footer.querySelector('.footer-bottom')||footer).appendChild(button);sync();
-      new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
-    });
-    var navLinks=[
-      ['/discover.html','Work','<circle cx="12" cy="12" r="9"/><path d="m16 8-3 5-5 3 3-5z"/>'],
-      ['/discover.html?view=open-calls','Projects','<path d="M3 7a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'],
-      ['/discover.html?view=people','People','<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.5a6 6 0 0 1 3.5 5.5"/>'],
-      ['/rewards','Rewards','<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13"/><path d="M12 8H8a3 3 0 1 1 3-3l1 3Zm0 0h4a3 3 0 1 0-3-3l-1 3Z"/>'],
-      ['/about.html','About','<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>']
-    ];
-    var here=location.pathname+location.search;
-    document.querySelectorAll('.site-nav .sn-links, .site-nav .nav-links, .site-nav .figma-nav-links, #mobileMenu').forEach(function(menu){
-      Array.from(menu.children).forEach(function(el){if(!el.classList.contains('nav-auth-wrap') && !/sign in/i.test(el.textContent)) el.remove();});
-      navLinks.forEach(function(link,i){
-        var a=document.createElement('a'); a.href=link[0];
-        a.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+link[2]+'</svg><span>'+link[1]+'</span>';
-        if(here===link[0] || (location.pathname===link[0] && !/view=/.test(location.search))) a.setAttribute('aria-current','page');
-        menu.insertBefore(a,menu.children[i] || null);
-      });
-      var cta=document.createElement('a'); cta.href='/create.html?new=1'; cta.className='sn-create'; cta.textContent='Create a project';
-      menu.appendChild(cta);
-    });
     document.querySelectorAll('a[href="/projects.html"]').forEach(function(a){ a.href='/discover.html'; if (/^(Featured Projects|Projects|Work)$/.test(a.textContent.trim())) a.textContent='Discover'; });
     document.querySelectorAll('a').forEach(function(a){ if (/^Book a project$/i.test(a.textContent.trim())) { a.href='/create.html?new=1'; a.textContent='Create a Project'; } });
   }

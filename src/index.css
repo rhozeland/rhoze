@@ -1,4 +1,4 @@
-
+@import "../public/rz-tokens.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -19,35 +19,35 @@
 
 @layer base {
   :root {
-    --background: 0 0% 99%;
-    --foreground: 0 0% 8%;
+    --background: 60 17% 98%;
+    --foreground: 240 4% 5%;
 
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 8%;
+    --card-foreground: 240 4% 5%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 8%;
+    --popover-foreground: 240 4% 5%;
 
-    --primary: 0 0% 10%;
-    --primary-foreground: 0 0% 100%;
+    --primary: 240 4% 5%;
+    --primary-foreground: 60 17% 98%;
 
-    --secondary: 300 40% 90%;
-    --secondary-foreground: 0 0% 8%;
+    --secondary: 60 9% 94%;
+    --secondary-foreground: 240 4% 5%;
 
-    --muted: 260 20% 96%;
-    --muted-foreground: 0 0% 40%;
+    --muted: 60 9% 95%;
+    --muted-foreground: 240 2% 46%;
 
-    --accent: 170 60% 60%;
-    --accent-foreground: 0 0% 8%;
+    --accent: 60 9% 94%;
+    --accent-foreground: 240 4% 5%;
 
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 0 0% 90%;
-    --input: 0 0% 90%;
-    --ring: 170 60% 60%;
+    --border: 60 4% 90%;
+    --input: 60 4% 90%;
+    --ring: 293 100% 66%;
 
-    --radius: 0.75rem;
+    --radius: 14px;
 
     --ledger-surface:0 0% 10%;
     --ledger-ink:0 0% 96%;
@@ -64,13 +64,13 @@
     --rhoze-surface: 0 0% 97%;
     --rhoze-surface-hover: 0 0% 94%;
 
-    --font-display: 'Neue Haas Grotesk Display Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-    --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-display: var(--rz-display);
+    --font-body: var(--rz-body);
 
     --gradient-pastel: linear-gradient(135deg, hsl(170 60% 90%), hsl(300 60% 92%), hsl(260 40% 94%));
     --gradient-mint: linear-gradient(135deg, hsl(170 60% 55%), hsl(170 80% 65%));
-    --shadow-soft: 0 4px 24px -4px hsl(0 0% 0% / 0.06);
-    --shadow-lift: 0 8px 40px -8px hsl(0 0% 0% / 0.08);
+    --shadow-soft: var(--rz-shadow);
+    --shadow-lift: var(--rz-shadow-lift);
     --directory-surface: 0 0% 98%;
     --profile-glass: 0 0% 100%;
     --profile-ink: 0 0% 10%;
@@ -101,32 +101,32 @@
 
   .dark {
     --background: 240 10% 6%;
-    --foreground: 0 0% 95%;
+    --foreground: 240 5% 96%;
 
-    --card: 240 10% 9%;
-    --card-foreground: 0 0% 95%;
+    --card: 240 9% 9%;
+    --card-foreground: 240 5% 96%;
 
-    --popover: 240 10% 9%;
-    --popover-foreground: 0 0% 95%;
+    --popover: 240 9% 9%;
+    --popover-foreground: 240 5% 96%;
 
-    --primary: 0 0% 10%;
-    --primary-foreground: 0 0% 100%;
+    --primary: 240 5% 96%;
+    --primary-foreground: 240 10% 6%;
 
-    --secondary: 260 30% 20%;
-    --secondary-foreground: 0 0% 95%;
+    --secondary: 240 6% 14%;
+    --secondary-foreground: 240 5% 96%;
 
-    --muted: 240 10% 15%;
-    --muted-foreground: 0 0% 60%;
+    --muted: 240 6% 14%;
+    --muted-foreground: 240 3% 62%;
 
-    --accent: 170 60% 55%;
-    --accent-foreground: 0 0% 8%;
+    --accent: 240 6% 16%;
+    --accent-foreground: 240 5% 96%;
 
     --destructive: 0 62% 50%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 240 8% 18%;
-    --input: 240 8% 18%;
-    --ring: 170 60% 55%;
+    --border: 240 5% 16%;
+    --input: 240 5% 16%;
+    --ring: 293 100% 66%;
 
     --rhoze-mint: 170 60% 55%;
     --rhoze-pink: 300 40% 25%;
@@ -137,8 +137,8 @@
 
     --gradient-pastel: linear-gradient(135deg, hsl(170 40% 20%), hsl(300 30% 18%), hsl(260 30% 16%));
     --gradient-mint: linear-gradient(135deg, hsl(170 60% 40%), hsl(170 80% 50%));
-    --shadow-soft: 0 4px 24px -4px hsl(0 0% 0% / 0.3);
-    --shadow-lift: 0 8px 40px -8px hsl(0 0% 0% / 0.4);
+    --shadow-soft: none;
+    --shadow-lift: none;
     --directory-surface: 240 5% 12%;
     --profile-glass: 240 6% 14%;
     --profile-ink: 0 0% 95%;
@@ -172,7 +172,8 @@
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-body);
+    font-family: var(--font-display);
+    letter-spacing: -0.035em;
   }
 
   /* Logo visibility based on theme */

@@ -19,6 +19,9 @@ const Footer = () => {
           <ThemeToggle />
         </div>
       </div>
+      <p className="container mx-auto mt-5 max-w-6xl text-xs text-muted-foreground/70 font-body">
+        Nothing on this site is an offer to sell securities or a promise of returns. Token and backing features are experimental, run on Solana DevNet during development, and are subject to legal review before launch.
+      </p>
     </footer>
   );
 };

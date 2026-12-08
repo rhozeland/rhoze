@@ -485,7 +485,12 @@ setupHoverVideos();
     document.querySelectorAll('.footer-contact').forEach(function(menu){
       menu.innerHTML='<h3 class="footer-heading">Project inquiries</h3><a href="mailto:collab@rhozeland.com">collab@rhozeland.com</a>';
     });
-    document.querySelectorAll('footer').forEach(function(footer){
+    document.querySelectorAll('footer.footer').forEach(function(footer){
+      if (!footer.querySelector('[data-rz-legal]')) {
+        var legal=document.createElement('p'); legal.className='footer-copy'; legal.setAttribute('data-rz-legal','');
+        legal.textContent='Nothing on this site is an offer to sell securities or a promise of returns. Token and backing features are experimental, run on Solana DevNet during development, and are subject to legal review before launch.';
+        var bottom=footer.querySelector('.footer-bottom'); if(bottom) footer.insertBefore(legal,bottom); else footer.appendChild(legal);
+      }
       if (footer.querySelector('.theme-toggle')) return;
       var button=document.createElement('button');
       button.type='button'; button.className='theme-toggle';

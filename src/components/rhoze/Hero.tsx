@@ -35,7 +35,7 @@ const pillars = [
 ];
 
 const eventArchive = [
-  { title: "Emote Temple 2.0", date: "Jul 22, 2026", tag: "Upcoming · Powered by $RHOZE", href: "https://luma.com/hiamge0p", featured: true },
+  { title: "Emote Temple 2.0", date: "Jul 22, 2026", tag: "Upcoming · Toronto", href: "https://luma.com/hiamge0p", featured: true },
   { title: "World IT Show 2026", date: "Apr 22–25, 2026", tag: "Exhibition · Seoul", href: "https://www.sourcefromontario.com/en/page/delegate/138483/rhozeland#attendees" },
   { title: "RHOZE Creative Social", date: "Mar 20, 2026", tag: "Social · Toronto", href: "https://luma.com/embed/event/evt-cLEaltiJY1AHWVY/simple" },
   { title: "Create The Future Summit", date: "Aug 14, 2025", tag: "Summit", href: "https://lu.ma/ea42t9n7" },

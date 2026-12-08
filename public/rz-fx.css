@@ -1,19 +1,9 @@
 /* Rhoze design layer: accents, type, gradient hero fallback, reveals and list transitions. */
-:root:not(.dark){--network-paper:60 17% 98%}
 :root:not(.dark) .rz-flow{--surface:60 17% 98%}
-.figma-home.fh-network,.rz-flow{font-family:var(--rz-body)}
-.figma-home.fh-network :is(h1,h2,h3),.rz-flow :is(h1,h2,.rz-h2),.story-section :is(h2,h3){font-family:var(--rz-display);letter-spacing:-.035em}
-.fh-network .fh-house-intro h1{font-weight:800;letter-spacing:-.022em;line-height:1.06;padding-bottom:.12em}
+.rz-flow{font-family:var(--rz-body)}
+.rz-flow :is(h1,h2,.rz-h2),.story-section :is(h2,h3){font-family:var(--rz-display);letter-spacing:-.035em}
 
-/* WebGL gradient host: static fallback first, canvas fades in over it */
-.rz-gradient-host{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(60% 80% at 12% 10%,#E852FF2e,transparent 70%),radial-gradient(55% 75% at 88% 18%,#7AFFF74d,transparent 70%),radial-gradient(60% 80% at 70% 95%,#FAF50340,transparent 70%),radial-gradient(50% 70% at 20% 95%,#FF870026,transparent 70%),var(--rz-paper)!important}
-.dark .rz-gradient-host{background:radial-gradient(60% 80% at 12% 10%,#E852FF24,transparent 70%),radial-gradient(55% 75% at 88% 18%,#7AFFF71f,transparent 70%),radial-gradient(60% 80% at 70% 95%,#FF87001a,transparent 70%),#111113!important}
-.rz-gradient-host>canvas.rz-gradient{position:absolute;inset:0;width:100%;height:100%;z-index:-1;opacity:0;transition:opacity .9s ease;pointer-events:none}
-.rz-gradient-host>canvas.rz-gradient.is-on{opacity:1}
 
-/* Slide-up scroll reveals (class is only added by script, so content never hides without it) */
-.rz-reveal{opacity:0;transform:translateY(22px);transition:opacity .6s cubic-bezier(.2,.7,.2,1),transform .6s cubic-bezier(.2,.7,.2,1);transition-delay:var(--rz-delay,0ms)}
-.rz-reveal.rz-in-view{opacity:1;transform:none}
 
 /* Discover and directory lists: cards ease in whenever a filter shows them */
 @keyframes rz-card-in{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
@@ -21,4 +11,43 @@
 .work-card:nth-child(3n+2),.rz-person-card:nth-child(3n+2),.rz-call-card:nth-child(3n+2){animation-delay:50ms}
 .work-card:nth-child(3n),.rz-person-card:nth-child(3n),.rz-call-card:nth-child(3n){animation-delay:100ms}
 
-@media(prefers-reduced-motion:reduce){.rz-reveal{opacity:1;transform:none;transition:none}.work-card,.rz-person-card,.rz-call-card,.rz-collab-card{animation:none}.rz-gradient-host>canvas.rz-gradient{transition:none}}
+
+/* Motion tokens (spec section 8) */
+:root{--rz-ease:cubic-bezier(.2,.8,.2,1);--rz-ease-io:cubic-bezier(.65,0,.35,1)}
+
+/* Spectrum background: the only gradient on the site. Fixed behind every page with a paper veil on top. */
+html.rz-spectrum{background:var(--rz-paper)}
+html.rz-spectrum body{background:transparent!important}
+.spectrum-bg{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;display:block;pointer-events:none;background:radial-gradient(60% 50% at 40% 45%,#F6E3FB 0%,#FAFAF8 70%)}
+.dark .spectrum-bg{background:radial-gradient(60% 50% at 40% 45%,#2F1B36 0%,#0D0D10 70%)}
+.spectrum-veil{position:fixed;inset:0;z-index:-1;pointer-events:none;background:color-mix(in srgb,var(--rz-paper) 80%,transparent)}
+html.rz-home-page .spectrum-veil{background:color-mix(in srgb,var(--rz-paper) 55%,transparent)}
+html.rz-spectrum :is(.page-shell,.rz-flow:not(.rz-release-view),.rz-flow:not(.rz-release-view) .rz-stage){background:transparent!important}
+.gradient-canvas{display:none!important}
+
+/* Quiet link: underline grows on hover, 44px hit area */
+.link-quiet{position:relative;display:inline-block;color:var(--rz-ink);font:500 .9375rem/1.2 var(--rz-body);text-decoration:none}
+.link-quiet::before{content:"";position:absolute;left:-8px;right:-8px;top:50%;height:44px;transform:translateY(-50%)}
+.link-quiet::after{content:"";position:absolute;left:0;bottom:-3px;width:0;height:1px;background:currentColor;transition:width .35s cubic-bezier(.2,.8,.2,1)}
+.link-quiet:hover::after,.link-quiet:focus-visible::after{width:100%}
+.link-quiet:focus-visible{outline:2px solid var(--rz-focus);outline-offset:6px}
+
+/* Reveal */
+.rv{opacity:0;transform:translateY(24px);transition:opacity 1s ease,transform 1.1s cubic-bezier(.2,.8,.2,1)}
+.rv.in{opacity:1;transform:none}
+
+/* Grid */
+.gallery-container{width:100%;max-width:1600px;margin-inline:auto;padding-inline:40px;box-sizing:border-box}
+.page-container{width:100%;max-width:1200px;margin-inline:auto;padding:150px 40px 0;box-sizing:border-box}
+.art-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:56px;row-gap:72px;align-items:end}
+.art-grid figure{min-width:0;margin:0}
+.art-grid img{display:block;width:100%;height:auto;border-radius:var(--rz-r-card);box-shadow:0 40px 120px rgba(0,0,0,.12);transition:transform .5s var(--rz-ease)}
+.art-grid a:hover img{transform:translateY(-6px)}
+.dark .art-grid img{box-shadow:none;border:1px solid var(--rz-line)}
+/* Captions replace badges: small uppercase meta, split left/right */
+.rz-cap{display:flex;justify-content:space-between;gap:1rem;margin-top:14px;color:var(--rz-mute);font:400 .75rem/1.4 var(--rz-body);letter-spacing:.09em;text-transform:uppercase}
+.rz-cap>:first-child{color:var(--rz-ink)}
+.rz-cap>:last-child{text-align:right;flex:none}
+@media(max-width:900px){.gallery-container{padding-inline:24px}.page-container{padding:120px 24px 0}.art-grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;row-gap:48px}}
+@media(max-width:520px){.art-grid{column-gap:18px;row-gap:40px}.art-grid .rz-cap{flex-direction:column;gap:2px}.art-grid .rz-cap>:last-child{text-align:left}}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.link-quiet::after,.art-grid img{transition:none}.art-grid a:hover img{transform:none}}

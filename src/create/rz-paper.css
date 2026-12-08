@@ -3,7 +3,6 @@
 :root:not(.dark) .rz-flow{--surface:60 17% 98%;--card:0 0% 100%;--alt:60 9% 96%;--ink:240 4% 5%;--mut:240 2% 40%;--line:60 5% 89%;--strong:240 3% 34%}
 .rz-flow{font-family:var(--rz-body,'Inter',system-ui,sans-serif)}
 .rz-flow :is(h1,h2,h3,.rz-h2,.rz-ws-title){font-family:var(--rz-display,'Inter Tight','Inter',system-ui,sans-serif)!important;letter-spacing:-.02em}
-:root:not(.dark) .rz-flow .rz-stage:not(.rz-release-view .rz-stage){background:radial-gradient(38% 32% at 0% 100%,#E852FF14,transparent 70%),radial-gradient(40% 36% at 100% 92%,#7AFFF72e,transparent 70%),radial-gradient(34% 28% at 52% 100%,#FAF50324,transparent 70%),radial-gradient(30% 26% at 100% 0%,#FF870012,transparent 70%),#FAFAF8}
 .rz-flow .rz-card{border-radius:24px}
 :root:not(.dark) .rz-flow .rz-card{border-color:hsl(var(--line));box-shadow:0 1px 2px hsl(240 4% 5%/.04),0 18px 40px -24px hsl(240 4% 5%/.2)}
 :root:not(.dark) .rz-flow :is([data-button-variant="outline"],.rz-btn,.rz-ws-tab):not(.pri):not([aria-selected="true"]):not(:disabled){border-color:hsl(240 4% 5%/.16)}

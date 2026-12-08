@@ -28,7 +28,7 @@
     var featured = FEATURED.map(function(k){ return real.find(function(e){ return e.href === k || e.title === k; }); }).filter(Boolean);
     var rest = real.filter(function(e){ return featured.indexOf(e) < 0; });
     var peek = document.getElementById('rzPeek'), stack = document.getElementById('rzStack'), grid = document.getElementById('rzGrid');
-    if (peek) peek.innerHTML = rest.slice(0, 7).map(function(e){ return '<img src="' + esc(e.image) + '" alt="" />'; }).join('');
+    if (peek) peek.innerHTML = ['/images/rc4-thumb.webp', '/images/rc1-thumb.webp', '/images/carina-lucky-charm-thumb.webp', '/images/rhozeland-fus-thumb.webp'].map(function(image){ return '<img src="' + image + '" alt="" decoding="async" />'; }).join('');
     if (stack) {
       // Featured works show their own artwork, never unrelated studio footage.
       stack.innerHTML = featured.map(function(e){

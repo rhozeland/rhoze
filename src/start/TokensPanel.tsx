@@ -6,7 +6,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import type { Session } from "@supabase/supabase-js";
 import { Globe, Info, Palette, ShoppingBag, TrendingUp } from "lucide-react";
 import WalletSlot from "./WalletSlot";
-import InvestPage from "@/invest/InvestPage";
+import RewardsIntro from "@/create/RewardsIntro";
 
 type Entry = { id: string; delta: number; kind: string; reason: string | null; created_at: string };
 
@@ -92,10 +92,7 @@ export default function TokensPanel({ session }: { session: Session }) {
 
         <WalletSlot session={session} />
 
-        {/* Buying / investing lives here — no separate Invest page. */}
-        <section id="rhoze-buy">
-          <InvestPage embedded />
-        </section>
+        <RewardsIntro />
       </div>
     </TooltipProvider>
   );

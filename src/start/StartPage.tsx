@@ -14,7 +14,7 @@ import ClientDashboard from "@/start/ClientDashboard";
 import DashboardHome from "@/start/DashboardHome";
 import ProjectView from "@/start/ProjectView";
 import TokensPanel from "@/start/TokensPanel";
-import InvestPage from "@/invest/InvestPage";
+import RewardsIntro from "@/create/RewardsIntro";
 import ConciergeForm from "@/start/ConciergeForm";
 import SubscribeSection from "@/start/SubscribeSection";
 import {
@@ -165,13 +165,13 @@ export default function StartPage({ embedded = false }: { embedded?: boolean }) 
               <div className="min-h-[55vh] flex flex-col items-center justify-center text-center px-4">
                 <div className="text-[11px] tracking-[0.25em] uppercase text-muted-foreground">Creator workspace</div>
                 <h1 className="mt-2 text-2xl md:text-4xl tracking-tight">Your projects, credits and progress.</h1>
-                <p className="mt-2 max-w-md text-sm text-muted-foreground">Sign in to see your personal dashboard, or use Build and Invest without an account.</p>
+                <p className="mt-2 max-w-md text-sm text-muted-foreground">Sign in to see your personal dashboard, or start building without an account.</p>
                 <Button className="mt-5" onClick={() => setAuthOpen(true)}>Sign in to your dashboard</Button>
               </div>
             )}
             {tab === "build" && <BuildRedirect onOpen={goBuild} />}
             {tab === "project" && projectPane}
-            {tab === "tokens" && (session ? <TokensPanel session={session} /> : <InvestPage embedded />)}
+            {tab === "tokens" && (session ? <TokensPanel session={session} /> : <RewardsIntro />)}
             {tab === "community" && (
               <div className="rounded-2xl border border-border bg-card overflow-hidden">
                 <iframe src="/leaderboard.html" title="Community leaderboard" className="w-full block" style={{ height: "min(1400px, 160vh)", border: 0 }} loading="lazy" />
@@ -187,7 +187,7 @@ export default function StartPage({ embedded = false }: { embedded?: boolean }) 
                   {([
                     { id: "dashboard", label: "Dashboard", icon: LayoutGrid },
                     { id: "build", label: "Build", icon: PlusSquare },
-                    { id: "tokens", label: "Invest", icon: CoinsIcon },
+                    { id: "tokens", label: "Rewards", icon: CoinsIcon },
                     { id: "community", label: "Community board", icon: Trophy },
                   ] as const).map((t) => (
                     <button key={t.id} onClick={() => { setActiveProject(null); setTab(t.id); }}

@@ -108,13 +108,6 @@
 <div class="shell">
   <header class="hdr">
     <div class="brand"><div class="brand-mark" aria-hidden="true"><img src="/images/logo-white.webp" alt="" /></div><div class="brand-name">Rhozeland<span>/LIVE</span></div></div>
-    <div class="metrics">
-      <div class="metric"><span class="lbl">Price</span><span class="val gold" id="m-price">$—</span></div>
-      <div class="metric"><span class="lbl">24h</span><span class="val" id="m-change">—</span></div>
-      <div class="metric"><span class="lbl">Market Cap</span><span class="val" id="m-mcap">—</span></div>
-      <div class="metric"><span class="lbl">24h Vol</span><span class="val" id="m-vol">—</span></div>
-      <div class="metric"><span class="lbl">Contract</span><span class="val" id="m-ca" title="Click to copy" style="cursor:pointer;text-transform:none">7khG…pump</span></div>
-    </div>
     <div class="live-pill">Broadcast Live</div>
   </header>
 
@@ -125,13 +118,9 @@
     </section>
 
     <section class="center">
-      <div class="panel chart">
-        <div class="chart-tag"><span class="g">Chart · $RHOZE</span><span class="m">/ SOL</span><span class="g" id="chart-tag-change">—</span></div>
-        <iframe src="https://birdeye.so/tv-widget/7khGn21aGKKAPi1LZF5EsdECdtyDcnYHtMKELrZDpump?chain=solana&viewMode=pair&chartInterval=15&chartType=CANDLE&theme=dark" title="Birdeye $RHOZE chart" loading="lazy"></iframe>
-      </div>
       <a class="event-card" href="https://luma.com/hiamge0p" target="_blank" rel="noopener">
         <span class="event-poster"><img src="/live-media/emote-temple-2.webp" alt="Emote Temple 2.0 event poster" /></span>
-        <span class="event-info"><span class="ey">Rhozeland Featured Event · Powered by $RHOZE</span><span class="tt">Emote Temple 2.0</span><span class="mm">Toronto solarpunk techno rave for founders, builders, creators, and future-makers.</span><span class="event-chips"><span>Jul 22</span><span>Luma tickets</span><span>$RHOZE signal</span></span></span>
+        <span class="event-info"><span class="ey">Rhozeland Featured Event</span><span class="tt">Emote Temple 2.0</span><span class="mm">Toronto solarpunk techno rave for founders, builders, creators, and future-makers.</span><span class="event-chips"><span>Jul 22</span><span>Luma tickets</span><span>$RHOZE signal</span></span></span>
         <span class="event-go">↗</span>
       </a>
       <section class="panel social">
@@ -163,7 +152,7 @@
           <div class="os-title">A <em>quick</em> look.</div>
           <div class="os-bento">
             <div class="os-feat" style="animation-delay:0ms"><span class="os-ico">◈</span><b>Verified IP</b><i>SHA-256 fingerprint, anchored on-chain.</i></div>
-            <div class="os-feat" style="animation-delay:120ms"><span class="os-ico">◉</span><b>Attach Coin</b><i>Link a pump.fun token. Holders unlock drops.</i></div>
+            <div class="os-feat" style="animation-delay:120ms"><span class="os-ico">◉</span><b>Attach Coin</b><i>Optional, through RhozeOS. Coming soon.</i></div>
             <div class="os-feat" style="animation-delay:240ms"><span class="os-ico">✦</span><b>$RHOZE Rewards</b><i>Every action drips credits.</i></div>
             <div class="os-feat" style="animation-delay:360ms"><span class="os-ico">◇</span><b>Back Projects</b><i>Fund releases. Sign on-chain. No middlemen.</i></div>
           </div>
@@ -185,7 +174,6 @@
 </div>
 
 <script>
-var TOKEN='7khGn21aGKKAPi1LZF5EsdECdtyDcnYHtMKELrZDpump';
 var POOL='C4rRvr1GCNEeYHwA6MaSbgyckY7671Rq3X4yfeGm4rmF';
 var SUPABASE_URL='https://hdlpvcsxyxirywjkhsui.supabase.co';
 var SUPABASE_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhkbHB2Y3N4eXhpcnl3amtoc3VpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc0MTAwMzQsImV4cCI6MjA5Mjk4NjAzNH0.mfI7RcFIMUEH3QzxhtYI7Z2gkm-V2VdKAcGaF6p523w';
@@ -284,18 +272,14 @@ function applyLiveContent(){var spot=LIVE_CONTENT.project_spotlight;if(spot&&Arr
 function renderSchedule(items){var defaults=[{day:'SUN',title:'New Release · Video',time:'20:00 UTC'},{day:'MON',title:'89-32 Podcast · Live',time:'18:00 UTC'},{day:'TUE',title:'Artist Sessions',time:'19:00 UTC'},{day:'WED',title:'Studio Stream',time:'22:00 UTC'},{day:'THU',title:'Angry Mortgage',time:'20:00 UTC'},{day:'FRI',title:'Raid · $RHOZE',time:'17:00 UTC'}];var list=(items&&items.length?items:defaults).slice(0,8);document.getElementById('sched-list').innerHTML=list.map(function(s){return '<div class="sched-item"><span class="day">'+esc(s.day||'')+'</span><div><span class="what">'+esc(s.title||'')+'</span><span class="when">'+esc(s.time||'')+'</span></div></div>'}).join('')}
 renderSchedule();
 
-document.getElementById('m-ca').addEventListener('click',function(){navigator.clipboard.writeText(TOKEN);var el=this,orig=el.textContent;el.textContent='copied';setTimeout(function(){el.textContent=orig},1300)});
 function fmtPrice(n){if(n==null||!isFinite(n))return'$—';if(n>=1)return'$'+n.toFixed(4);if(n>=.01)return'$'+n.toFixed(5);return'$'+n.toPrecision(3)}function fmtCompact(n){if(n==null||!isFinite(n)||n<=0)return'—';var u=['','K','M','B','T'],i=0,v=n;while(v>=1000&&i<u.length-1){v/=1000;i++}return'$'+(v>=10?v.toFixed(1):v.toFixed(2))+u[i]}function fmtPct(n){if(n==null||!isFinite(n))return'—';return(n>=0?'+':'')+n.toFixed(2)+'%'}var lastStats=null;
-function paint(s){lastStats=s;document.getElementById('m-price').textContent=fmtPrice(s.price);var c=document.getElementById('m-change');c.textContent=fmtPct(s.change24h);c.classList.remove('up','down');if(s.change24h!=null)c.classList.add(s.change24h>=0?'up':'down');document.getElementById('m-mcap').textContent=fmtCompact(s.marketCap);document.getElementById('m-vol').textContent=fmtCompact(s.volume24h);var ct=document.getElementById('chart-tag-change');ct.textContent=fmtPct(s.change24h);ct.style.color=s.change24h!=null&&s.change24h<0?'#ef4444':'#22c55e';buildWire()}
-async function loadStats(){try{var r=await fetch('https://api.dexscreener.com/latest/dex/tokens/'+TOKEN,{cache:'no-store'});if(r.ok){var d=await r.json(),pairs=(d&&d.pairs)||[];if(pairs.length){pairs.sort(function(a,b){return((b.liquidity&&b.liquidity.usd)||0)-((a.liquidity&&a.liquidity.usd)||0)});var p=pairs[0];return paint({price:parseFloat(p.priceUsd),change24h:p.priceChange&&p.priceChange.h24!=null?parseFloat(p.priceChange.h24):null,marketCap:p.marketCap!=null?p.marketCap:p.fdv,volume24h:p.volume&&p.volume.h24!=null?parseFloat(p.volume.h24):null})}}var gr=await fetch('https://api.geckoterminal.com/api/v2/networks/solana/pools/'+POOL,{cache:'no-store'});if(!gr.ok)return;var gd=await gr.json(),a=gd&&gd.data&&gd.data.attributes;if(!a)return;paint({price:a.base_token_price_usd!=null?parseFloat(a.base_token_price_usd):null,change24h:a.price_change_percentage&&a.price_change_percentage.h24!=null?parseFloat(a.price_change_percentage.h24):null,marketCap:a.market_cap_usd!=null?parseFloat(a.market_cap_usd):(a.fdv_usd!=null?parseFloat(a.fdv_usd):null),volume24h:a.volume_usd&&a.volume_usd.h24!=null?parseFloat(a.volume_usd.h24):null})}catch(e){}}
-loadStats();setInterval(loadStats,30000);
 
 async function loadLeaderboard(){try{var url=SUPABASE_URL+'/rest/v1/community_leaderboard?select=username,points,weekly_points&published_at=not.is.null&order=points.desc&limit=5';var r=await fetch(url,{headers:{apikey:SUPABASE_ANON,Authorization:'Bearer '+SUPABASE_ANON,Accept:'application/json'},cache:'no-store'});if(!r.ok)return;var rows=await r.json(),el=document.getElementById('lb-list');if(!rows.length){el.innerHTML='<div class="lb-empty">Leaderboard snapshot pending.</div>';return}document.getElementById('lb-sub').textContent='Top '+Math.min(5,rows.length);el.innerHTML=rows.map(function(row,i){return '<div class="lb-row'+(i===0?' top':'')+'"><span class="rk">'+String(i+1).padStart(2,'0')+'</span><span class="nm">'+esc((row.username||'anon').slice(0,18))+'</span><span class="pts">'+((row.points||0).toLocaleString())+' pts</span></div>'}).join('')}catch(e){document.getElementById('lb-list').innerHTML='<div class="lb-empty">Leaderboard offline.</div>'}}
 loadLeaderboard();setInterval(loadLeaderboard,60000);
 
 var FACTS=[{c:'The Lore',t:'Rhozeland started as a group of Toronto creatives sharing one studio. Today it is a <strong>creator-owned network</strong> spanning music, video, podcasts, and Web3.'},{c:'$RHOZE',t:'The <strong>$RHOZE</strong> token is the fuel for bounties, creator payouts, community rewards, and Toy Box drops.'},{c:'Toy Box',t:'<strong>Toy Box</strong> is the Rhozeland merch line — apparel drops built for the community, funded by the ecosystem.'},{c:'Community',t:'The leaderboard rewards <strong>raids, memes, threads &amp; videos</strong>. Top ranks earn $RHOZE, merch, and studio time.'},{c:'Contact',t:'Want to collab, sponsor, or join a session? <strong>collab@rhozeland.com</strong> — the team reads every message.'}];var factIdx=0;setInterval(function(){factIdx=(factIdx+1)%FACTS.length;var body=document.getElementById('dyk-body');body.style.opacity=0;setTimeout(function(){setText('dyk-cat',FACTS[factIdx].c);setHTML('dyk-text',FACTS[factIdx].t);setText('dyk-index',String(factIdx+1).padStart(2,'0'));body.style.opacity=1},280)},8000);
 var HEADLINES=['New release · Sefra by Cozal now streaming','Emote Temple 2.0 · powered by $RHOZE · Luma tickets live','Toy Box carousel rebuilt with Drive media and uniform front-shot mockup','Weekly leaderboard snapshot published','Rhoze Studio open for new artist intake','Community challenges refresh Monday 00:00 UTC'];
-function buildWire(){var items=[];if(lastStats){items.push('$RHOZE '+fmtPrice(lastStats.price)+' · '+fmtPct(lastStats.change24h));items.push('MCAP '+fmtCompact(lastStats.marketCap)+' · 24H VOL '+fmtCompact(lastStats.volume24h))}HEADLINES.forEach(function(h){items.push(h)});var html=items.map(function(h){return '<span class="wire-item"><span class="wire-mark"></span><span>'+esc(h)+'</span></span><span class="wire-sep">◆</span>'}).join('');document.getElementById('wire-track').innerHTML=html+html}
+function buildWire(){var items=[];HEADLINES.forEach(function(h){items.push(h)});var html=items.map(function(h){return '<span class="wire-item"><span class="wire-mark"></span><span>'+esc(h)+'</span></span><span class="wire-sep">◆</span>'}).join('');document.getElementById('wire-track').innerHTML=html+html}
 buildWire();loadLiveContent();setInterval(loadLiveContent,120000);
 </script>
 </body>

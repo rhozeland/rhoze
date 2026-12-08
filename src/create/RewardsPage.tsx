@@ -8,13 +8,15 @@ import AuthModal from "./AuthModal";
 import { CreatorPass, PassBenefits } from "./CreatorPass";
 import { RewardsCard } from "./Rewards";
 import Leaderboard from "./Leaderboard";
+import RewardsIntro from "./RewardsIntro";
 export default function RewardsPage() {
  const [uid,setUid] = useState<string | null | undefined>();
  const [tab,setTab] = useState<"pass"|"balance"|"leaders"|"shop">(new URLSearchParams(location.search).get("tab")==="shop" ? "shop" : new URLSearchParams(location.search).get("tab")==="leaders" ? "leaders" : "pass");
  const [auth,setAuth] = useState(false);
  useEffect(() => {document.title="Rewards & Creator Pass | Rhozeland"; supabase.auth.getSession().then(({data})=>setUid(data.session?.user.id ?? null)); const {data}=supabase.auth.onAuthStateChange((_e,s)=>setUid(s?.user.id ?? null)); return()=>data.subscription.unsubscribe();},[]);
  return <Shell><div className="rz-rewards-page">
-  <div className="rz-rewards-title"><div><h1>Rewards</h1><p>Your work. Your support. Your progress.</p></div><Gift size={28}/></div>
+  <div className="rz-rewards-title"><div><h1>Rewards</h1><p>Earned by collaborating. Spent on perks and credits.</p></div><Gift size={28}/></div>
+  <RewardsIntro/>
   <div className="rz-rewards-tabs" role="tablist" aria-label="Rewards views">
    {([["pass","Creator Pass",Award],["balance","Balance & activity",Gift],["leaders","Leaderboard",Trophy],["shop","Shop",ShoppingBag]] as const).map(([key,label,Icon])=><Button key={key} variant="outline" className={`rz-btn${tab===key ? " pri":""}`} role="tab" aria-selected={tab===key} onClick={()=>{setTab(key);history.replaceState(null,"",`?tab=${key}`);}}><Icon size={15}/>{label}</Button>)}
   </div>

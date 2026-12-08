@@ -322,7 +322,7 @@ function ReleaseInner({ slug, connErr, setConnErr }: { slug: string; connErr: bo
             })()}
             <div className="rz-board-layout rz-rd-layout"><div className="rz-rd-main"><PublicProjectCanvas>
             {tab === 'exclusive' && <section id="exclusive"><ExclusiveFeed slug={slug} project={r} owner={isOwner} /></section>}
-            {r.coin_mint && show("overview") && <ReleasePrice key={r.coin_mint} mint={r.coin_mint} ticker={ticker} price={priceUsd} change={change24h} />}
+            
             {show("overview") && <>
             <ProjectRewards releaseId={r.id} />
             <ProjectMetricsBadges slug={slug} milestones={r.milestones} openRoles={Array.isArray(r.answers?.roles) ? r.answers.roles.reduce((a: number, x: any) => a + (Number(x.count) || 1), 0) : 0} mcap={mcap} />
@@ -344,10 +344,8 @@ function ReleaseInner({ slug, connErr, setConnErr }: { slug: string; connErr: bo
             <h2 className="rz-h2">Project release</h2>
 
             <div className="rz-release-coin">
-              {r.coin_mint && pumpUrl ? (
-                <a className="rz-chip" href={pumpUrl} target="_blank" rel="noopener noreferrer">
-                  {r.coin_image && <img src={r.coin_image} alt="" />}<b>{ticker ? `$${ticker}` : "Project coin"}</b>{mcap !== null ? <small>{fmtMcap(mcap)}</small> : <small>On Pump.fun</small>}
-                </a>
+              {r.coin_mint ? (
+                <span className="rz-chip">{r.coin_image && <img src={r.coin_image} alt="" />}<b>{ticker ? `$${ticker}` : "Project coin"}</b><small>Holder access</small></span>
               ) : <span className="rz-chip"><small>No coin attached yet</small></span>}
             </div>
 
@@ -372,7 +370,8 @@ function ReleaseInner({ slug, connErr, setConnErr }: { slug: string; connErr: bo
                 <h2 className="rz-h2">How you can back this</h2>
                 <div className="rz-funding-ways">
                   <div className="rz-funding-way"><b>Follow the journey</b><p>See updates, behind-the-scenes and progress in the project's workspace.</p><Button size="sm" className="rz-btn pri" onClick={openExclusive}>Open workspace</Button></div>
-                  {r.coin_mint && pumpUrl && <div className="rz-funding-way"><b>Buy {ticker ? `$${ticker}` : "the project coin"}</b><p>Holders unlock exclusive posts and files{mcap !== null ? ` · ${fmtMcap(mcap)} mcap` : ""}.</p><Button size="sm" variant="outline" asChild><a href={pumpUrl} target="_blank" rel="noopener noreferrer">Buy on Pump.fun ↗</a></Button></div>}
+                  {r.coin_mint && <div className="rz-funding-way"><b>Coin holders</b><p>Already hold {ticker ? `$${ticker}` : "the project coin"}? Holders unlock exclusive posts and files.</p><Button size="sm" variant="outline" onClick={openExclusive}>Verify holder access</Button></div>}
+                  <div className="rz-funding-way"><b>Backers (via RhozeOS)</b><p>Backing moves to RhozeOS, our distribution platform. Coming soon.</p><Button size="sm" variant="outline" asChild><a href="/about.html#rhozeos">How it works</a></Button></div>
                 </div>
                 {showMoney && goal > 0 && <>
                   <h2 className="rz-h2">Funding progress</h2>
@@ -451,7 +450,7 @@ function ReleaseInner({ slug, connErr, setConnErr }: { slug: string; connErr: bo
               </p>
             )}
 
-            <p className="rz-note" style={{ marginTop: "1.6rem" }}>Tokens trade on Pump.fun. Rhoze does not operate the sale.</p>
+            <p className="rz-note" style={{ marginTop: "1.6rem" }}>Coin pairing here only unlocks holder content. Backing a project moves to RhozeOS. Nothing here is an offer or a promise of returns.</p>
             </>}
             {show("overview") && <ProjectDiscussion releaseId={r.id} />}
             </PublicProjectCanvas></div>
@@ -460,10 +459,9 @@ function ReleaseInner({ slug, connErr, setConnErr }: { slug: string; connErr: bo
                 <div className="rz-side-big">{statuses.filter((x) => x === "Delivered").length}/{(r.milestones || []).length}</div>
                 {(r.milestones || []).slice(0, 4).map((m: any, i: number) => <div className="rz-side-row" key={i}><span>{m.title}</span><small>{statuses[i] || "Upcoming"}</small></div>)}
               </button>}
-              <div className="rz-side-card"><h4>{r.coin_mint ? "Project coin" : "Release as a coin"}</h4>
-                <p>{r.coin_mint ? <>Paired with <b>{ticker ? `$${ticker}` : "a coin"}</b>{mcap !== null ? ` · ${fmtMcap(mcap)}` : ""}.</> : "No coin attached yet."}</p>
+              <div className="rz-side-card"><h4>{r.coin_mint ? "Holder access" : "Holder access"}</h4>
+                <p>{r.coin_mint ? <>Paired with <b>{ticker ? `$${ticker}` : "a coin"}</b>.</> : "No coin attached yet."}</p>
                 <Button className="rz-btn pri" onClick={openExclusive}>Support</Button>
-                {pumpUrl && <a className="rz-btn" href={pumpUrl} target="_blank" rel="noopener noreferrer">Pump.fun</a>}
               </div>
               {rolesVisible && Array.isArray(r.answers?.roles) && r.answers.roles.length > 0 && <button type="button" className="rz-side-card rz-rd-side" onClick={() => setTab("people")}><h4>Open roles</h4>
                 {r.answers.roles.slice(0, 4).map((role: any, i: number) => <div className="rz-side-row" key={i}><span>{role.name}</span><small>{role.rate || `${role.count || 1} spot`}</small></div>)}

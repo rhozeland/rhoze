@@ -155,9 +155,9 @@ export default function ProjectWorkspace({ r, onSaved, activeTab, onTabChange, e
               {milestones.map((m, i) => <div className="rz-side-row" key={m.id ?? i}><span>{m.title || `Phase ${i + 1}`}</span><small>{m.done ? "Done" : money(m.amount_cents || 0)}</small></div>)}
               {!milestones.length && <Button variant="outline" type="button" className="rz-btn" onClick={() => setTab("plan")}>Add the first phase</Button>}
             </div>
-            <div className="rz-side-card"><h4>Release as a coin</h4>
-              {mint ? <p>Paired with {ticker ? `$${ticker}` : "a coin"}.</p> : coinLaunchRequested({ coin_mint: mint, answers: r.answers }) ? <p>Coin launch requested. Rhozeland will add the coin once it's live.</p> : <><p>Let fans hold a piece of this release. Rhozeland handles the launch.</p>
-              <a className="rz-btn rz-side-cta" href="https://pump.fun/create" target="_blank" rel="noopener noreferrer">Launch on pump.fun</a><Button variant="outline" type="button" className="rz-btn" onClick={() => setTab("money")}>Have us run it</Button></>}
+            <div className="rz-side-card"><h4>Optional coin pairing</h4>
+              {mint ? <p>Paired with {ticker ? `$${ticker}` : "a coin"}.</p> : coinLaunchRequested({ coin_mint: mint, answers: r.answers }) ? <p>Coin launch requested. Rhozeland will add the coin once it's live.</p> : <><p>Optional. Pairing a coin unlocks holder-only content. Token launches move to RhozeOS.</p>
+              <Button variant="outline" type="button" className="rz-btn" onClick={() => setTab("money")}>Have us run it</Button></>}
             </div>
           </aside>
         </div></details>

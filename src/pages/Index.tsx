@@ -4,8 +4,6 @@ import Hero from "@/components/rhoze/Hero";
 import About from "@/components/rhoze/About";
 import BrandPillars from "@/components/rhoze/BrandPillars";
 import SelectedWork from "@/components/rhoze/SelectedWork";
-import Tokenomics from "@/components/rhoze/Tokenomics";
-import Chart from "@/components/rhoze/Chart";
 import Footer from "@/components/rhoze/Footer";
 
 const Index = () => {
@@ -27,8 +25,6 @@ const Index = () => {
       <BrandPillars />
       <About />
       <SelectedWork />
-      <Chart />
-      <Tokenomics />
       <Footer />
     </div>
   );

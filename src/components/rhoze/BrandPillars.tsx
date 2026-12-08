@@ -19,9 +19,9 @@ const mediaItems = [
 
 const techItems = [
   { label: "Rhoze App", href: "/start.html", badge: "Beta" },
-  { label: "$RHOZE Tokenomics", href: "#tokenomics" },
+  { label: "$RHOZE Rewards", href: "/rewards" },
   { label: "Community Leaderboard", href: "/leaderboard.html", badge: "Live" },
-  { label: "Web3 & Wallet", href: "#tokenomics" },
+  { label: "RhozeOS distribution", href: "/about.html#rhozeos" },
 ];
 
 export default function BrandPillars() {
@@ -91,7 +91,7 @@ export default function BrandPillars() {
 
           {/* TECH */}
           <motion.a
-            href="#tokenomics"
+            href="/rewards"
             initial={{ opacity: 0, y: 30 }}
             animate={inView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.6, delay: 0.12 }}
@@ -109,8 +109,8 @@ export default function BrandPillars() {
               <span className="h-2.5 w-2.5 rounded-full border border-foreground" aria-hidden />
             </div>
             <p className="text-sm text-muted-foreground mb-6">
-              The Web3 layer — $RHOZE token, creator app, community leaderboard, wallet-native
-              ownership for the people doing the work.
+              The tools behind the work: the creator app, community leaderboard and $RHOZE
+              rewards for the people doing the work.
             </p>
             <ul className="divide-y divide-border text-sm">
               {techItems.map((it) => (

@@ -100,7 +100,7 @@ function SupportInfo({ creator, tk, nextMs }: { creator: string; tk: string; nex
   return (
     <section className="rz-support-info" aria-labelledby="rz-si-h">
       <h2 id="rz-si-h">What supporting this project means</h2>
-      <p className="rz-si-lead">Supporting means picking up <b>{tk}</b> on Pump.fun — that's how fans fund {creator}'s work directly. The sale is run by Pump.fun, not Rhozeland. Once {tk} is sitting in your wallet, you're a supporter and everything on this page opens up.</p>
+      <p className="rz-si-lead">People who already hold <b>{tk}</b> can open {creator}'s exclusive posts and files here. Connect your wallet and confirm you hold it. Rhozeland does not sell coins; backing projects moves to RhozeOS.</p>
       <div className="rz-si-cols">
         <div className="rz-si-block">
           <h3>What supporters get</h3>
@@ -346,7 +346,7 @@ function Inner({ slug, connErr, setConnErr, embedded = false, project, owner = f
                     <div className="rz-actions" style={{ marginTop: ".8rem" }}>
                       {bal === "holds"
                         ? <button className="rz-btn pri" onClick={unlockFeed} disabled={feedState === "signing"}>{feedState === "signing" ? "Confirm in your wallet…" : "Open the feed"}</button>
-                        : <a className="rz-btn pri" href={pumpUrl} target="_blank" rel="noopener noreferrer">Buy {tk} on Pump.fun</a>}
+                        : <a className="rz-btn pri" href="/about.html#rhozeos">Backers (via RhozeOS)</a>}
                       {!walletAddr && <button className="rz-btn" onClick={openConnect} disabled={connecting}>{connecting ? "Connecting…" : "Connect wallet"}</button>}
                     </div>
                     {bal === "holds" && <p className="rz-note" style={{ marginTop: ".6rem" }}>Your wallet will ask you to sign a message. It's free and doesn't move any funds.</p>}
@@ -354,7 +354,7 @@ function Inner({ slug, connErr, setConnErr, embedded = false, project, owner = f
                 )}
               </div>
             )}
-            <p className="rz-note" style={{ marginTop: "1.6rem" }}>Tokens trade on Pump.fun. Rhoze does not operate the sale.</p>
+            <p className="rz-note" style={{ marginTop: "1.6rem" }}>Coin pairing here only unlocks holder content. Backing a project moves to RhozeOS. Nothing here is an offer or a promise of returns.</p>
             {!embedded && <RelatedProjects href={`/release/${slug}`} artist={r.creator_name} categories={r.answers?.category} />}
           </>
         )}
@@ -386,7 +386,7 @@ function Inner({ slug, connErr, setConnErr, embedded = false, project, owner = f
                 <div className="rz-actions" style={{ marginTop: ".8rem" }}>
                   {bal === "holds"
                     ? <button className="rz-btn pri" onClick={() => { unlockFeed(); }} disabled={feedState === "signing"}>{feedState === "signing" ? "Confirm in your wallet…" : "Open the feed"}</button>
-                    : <a className="rz-btn pri" href={pumpUrl} target="_blank" rel="noopener noreferrer">Buy {tk} on Pump.fun</a>}
+                    : <a className="rz-btn pri" href="/about.html#rhozeos">Backers (via RhozeOS)</a>}
                   {!walletAddr && <button className="rz-btn" onClick={openConnect} disabled={connecting}>{connecting ? "Connecting…" : "Connect wallet"}</button>}
                   <button className="rz-btn" onClick={() => setSupportOpen(false)}>Not now</button>
                 </div>

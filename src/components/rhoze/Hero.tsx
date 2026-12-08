@@ -46,7 +46,7 @@ const eventArchive = [
 const tickerItems = [
   { tag: "Leaderboard", label: "Weekly snapshot · live", href: "/leaderboard.html" },
   { tag: "Next Event", label: "Land Sessions · LA", href: "/events.html" },
-  { tag: "Live Chart", label: "$RHOZE on Solana", href: "#chart" },
+  { tag: "Rewards", label: "Earn $RHOZE by collaborating", href: "/rewards" },
   { tag: "Drop", label: "Saint Flair West · Ooak", href: "/projects.html" },
   { tag: "Podcast", label: "Rhoze Podcast Ep. 6", href: "https://www.youtube.com/@Rhozeland" },
 ];
@@ -269,17 +269,17 @@ const Hero = () => {
             <div className="border-b border-foreground p-5">
               <div className="mb-4 flex items-end justify-between gap-3">
                 <span className="text-[0.68rem] font-black uppercase tracking-[0.18em] text-muted-foreground">
-                  $RHOZE · Live on Solana
+                  $RHOZE · Rewards
                 </span>
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-2">
                 <div className="border-l-2 border-foreground pl-3">
-                  <div className="mb-1 text-[0.62rem] font-black uppercase tracking-[0.08em] text-muted-foreground">$RHOZE</div>
-                  <div className="text-2xl font-black leading-none text-foreground">Available</div>
+                  <div className="mb-1 text-[0.62rem] font-black uppercase tracking-[0.08em] text-muted-foreground">Earn</div>
+                  <div className="text-2xl font-black leading-none text-foreground">Collaborate</div>
                 </div>
                 <div className="border-l-2 border-border pl-3">
-                  <div className="mb-1 text-[0.62rem] font-black uppercase tracking-[0.08em] text-muted-foreground">Network</div>
-                  <div className="text-2xl font-black leading-none text-foreground">Solana</div>
+                  <div className="mb-1 text-[0.62rem] font-black uppercase tracking-[0.08em] text-muted-foreground">Redeem</div>
+                  <div className="text-2xl font-black leading-none text-foreground">Perks</div>
                 </div>
               </div>
             </div>

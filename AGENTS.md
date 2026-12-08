@@ -47,5 +47,3 @@
 - Show a Discover card's coin badge and apply its connected-coin filter only when that card's own record carries a mint (`releases.coin_mint` / `portfolio_details.coin_mint`) via `public/coin-badges.js`, never by artist or title matching, so discovery never implies a pairing that was not stored.
 - Share PublicProjectCanvas across archive and release presentation using existing public records only; private ProjectBoard remains owner-only and holder sharing stays signature-gated, so matching layouts cannot expose private workspace content.
 - Keep the Create team roster in RhozelandTeam with contact links addressed through the official team inbox, because individual private contact addresses must never be inferred.
-- Light-mode look for Create, workspace and profile pages lives in `src/create/rz-paper.css` as token overrides scoped with `:root:not(.dark)`, so dark themes and page logic stay untouched.
-- Build RhozeOS links only from `RHOZEOS_APP_BASE` in `src/create/distribution.ts` (env `VITE_RHOZEOS_APP_BASE`), so the app address changes in one place.

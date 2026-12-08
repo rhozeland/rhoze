@@ -20,3 +20,5 @@
 - Enrich Discover artwork cards through discover-card-meta using only their public records; omit unknown category/status/credits entirely (no placeholder labels) and keep unfilled roles distinct, so publication and hiring never imply completion or joined collaborators.
 - Record RhozeOS hand-offs only in `distribution_handoffs` (owner/team insert and select, no updates) through `buildHandoff`; no payments or external calls, because this site only passes pitches to RhozeOS.
 - Never show token price, market stats, charts, contract addresses or buy links on project pages; coin pairing only gates holder content, because investing lives on RhozeOS. This supersedes the earlier `ReleasePrice` chart rules above.
+- Light-mode look for Create, workspace and profile pages lives in `src/create/rz-paper.css` as token overrides scoped with `:root:not(.dark)`, so dark themes and page logic stay untouched.
+- Build RhozeOS links only from `RHOZEOS_APP_BASE` in `src/create/distribution.ts` (env `VITE_RHOZEOS_APP_BASE`), so the app address changes in one place.

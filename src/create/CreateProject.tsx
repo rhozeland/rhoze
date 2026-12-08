@@ -18,6 +18,8 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Info, Share2, Handshake, CalendarCheck, Coins, Rocket, ImagePlus, ChevronRight, Users } from "lucide-react";
 import "./create-modern.css";
+import "./team.css";
+import { Pencil, Video, Paperclip, X as XIcon } from "lucide-react";
 import { tokenPairingError, TOKEN_PAIRING_NOTICE } from "./token-pairing";
 import { RHOZE_MINT } from "@/lib/rhozeChain";
 import { completeDraftHandoff, PENDING_DRAFT_KEY } from "./draft-handoff";
@@ -39,11 +41,13 @@ type Role = { id: string; name: string; count: string; rate: string } & RoleDeta
 type PType = "artist" | "brand";
 
 // The wizard is now a single merged 4-step flow shared by both project types.
-type StepKey = "idea" | "scope" | "team" | "call" | "review";
+type StepKey = "idea" | "scope" | "team" | "call" | "review" | "done";
 const FLOW: StepKey[] = ["idea", "scope", "team", "call", "review"];
-const STEP_LABEL: Record<StepKey, string> = { idea: "The idea", scope: "Scope", team: "Who's making it", call: "Book a call", review: "Review" };
+const STEP_LABEL: Record<StepKey, string> = { idea: "Your idea", scope: "Details", team: "Team", call: "Book a call", review: "Review", done: "Done" };
 const CALL_KEY = "rz_pending_call";
-const STEP_SHORT: Record<StepKey, string> = { idea: "Basics", scope: "Scope", team: "Team", call: "Call", review: "Review" };
+const STEP_SHORT: Record<StepKey, string> = { idea: "Your idea", scope: "Details", team: "Team", call: "Call", review: "Review", done: "Done" };
+type Upload = { name: string; url: string; kind: string };
+const VIDEO_MAX_SECONDS = 60;
 const GOAL_ICONS: Record<ProjectGoal, typeof Share2> = { share: Share2, assist: Handshake, collaborate: Users, book: CalendarCheck, coin_existing: Coins, coin_launch: Rocket };
 
 // Old (pre-merge) step keys map onto the new 4 steps so drafts saved by the
@@ -122,7 +126,7 @@ export default function CreateProject() {
   const [stepKey, setStepKey] = useState<StepKey>("idea");
   const [talentPct, setTalentPct] = useState(15);
   const [roles, setRoles] = useState<Role[]>([]);
-  const step = Math.max(1, flow.indexOf(stepKey) + 1);
+  const step = Math.max(1, flow.indexOf(stepKey as any) + 1);
   const isBrand = ptype === "brand";
   const leadLabel = isBrand ? "Brand" : "Artist";
   const causeLabel = "Project";
@@ -137,6 +141,12 @@ export default function CreateProject() {
   const [briefErr, setBriefErr] = useState("");
   const [descBusy, setDescBusy] = useState(false);
   const [descErr, setDescErr] = useState("");
+  const [descSuggestion, setDescSuggestion] = useState("");
+  const [introVideo, setIntroVideo] = useState<Upload | null>(null);
+  const [attachments, setAttachments] = useState<Upload[]>([]);
+  const [mediaBusy, setMediaBusy] = useState(false);
+  const [mediaErr, setMediaErr] = useState("");
+  const [doneHref, setDoneHref] = useState("");
   const [desc, setDesc] = useState("");
   const [audience, setAudience] = useState("");
   const [category, setCategory] = useState<string>("");
@@ -240,7 +250,7 @@ export default function CreateProject() {
       setIdeaIndex(fromParam ? 1 : Math.max(0, Math.min(IDEA_SCREENS.length - 1, Number(r.answers?.idea_question) || 0)));
       setTimelineMode(r.answers?.timeline_mode || "flexible");
       setDeadline(r.answers?.deadline || "");
-      const { data: team } = await supabase.from("release_team_members").select("creator_id,display_name,email").eq("release_id", r.id);
+      const { data: team } = await supabase.from("release_team_members").select("id,creator_id,display_name,email").eq("release_id", r.id);
       setPeople(team || []);
       const lt: PType = r.answers?.project_type === "brand" ? "brand" : "artist";
       setPtype(lt);
@@ -270,6 +280,8 @@ export default function CreateProject() {
       if (r.coin_mint) { setMint(r.coin_mint); setTicker(r.coin_ticker || ""); setMeta({ mint: r.coin_mint, name: r.coin_name, image: r.coin_image }); }
       setWallet(r.payout_wallet || "");
       setCover(r.cover_url || null);
+      setIntroVideo(r.answers?.intro_video?.url ? r.answers.intro_video : null);
+      setAttachments(Array.isArray(r.answers?.attachments) ? r.answers.attachments : []);
     })();
   }, [token]);
 
@@ -280,6 +292,9 @@ export default function CreateProject() {
       ...originalAnswers, idea_question: ideaIndex, timeline_mode: timelineMode, deadline,
       goal, wizard_step: flow[s - 1] || stepKey, making: making.trim(), description: desc.trim(), audience: audience.trim(),
       category, project_type: ptype, need_quote: needQuote, timeline, makers, city: city.trim(), country,
+      intro_video: introVideo, attachments,
+      // The intro video also joins the project's media links so the project page can play it.
+      media_links: [...(Array.isArray((originalAnswers as any).media_links) ? (originalAnswers as any).media_links : []).filter((u: string) => u !== (originalAnswers as any).intro_video?.url && u !== introVideo?.url), ...(introVideo ? [introVideo.url] : [])],
       ...{ talent_pct: talentPct, roles: roles.filter((x) => x.name.trim()).map((x) => ({ name: x.name.trim(), count: Math.max(1, parseInt(x.count) || 1), rate: x.rate.trim(), ...roleDetails(x) })) },
     },
     budget_cents: budgetCents, artist_pct: artistPct + tPct, fee_pct: feePct, cause_pct: causePct, cause_name: causeName.trim(),
@@ -367,7 +382,8 @@ export default function CreateProject() {
       if (error) throw new Error((data as { error?: string } | null)?.error || error.message);
       const brief = (data as { brief?: string } | null)?.brief;
       if (!brief) throw new Error("The AI returned an empty description. Try again.");
-      setDesc(brief);
+      // The creator's own words stay in the field until they accept the suggestion.
+      if (desc.trim()) setDescSuggestion(brief.slice(0, 600)); else setDesc(brief.slice(0, 600));
     } catch (e) {
       setDescErr(e instanceof Error ? e.message : "Could not generate a description.");
     } finally {
@@ -435,7 +451,39 @@ export default function CreateProject() {
       localStorage.removeItem(CALL_KEY);
     }
     localStorage.removeItem(DRAFT_KEY); localStorage.removeItem(PENDING_KEY);
-    location.href = `/workspace/${id}${call ? "?booked=1" : ""}`;
+    setPublishing(false);
+    setDoneHref(`/workspace/${id}${call ? "?booked=1" : ""}`);
+    setStepKey("done");
+    window.scrollTo({ top: 0 });
+  };
+
+  // Optional intro video (60 seconds or less) and files. Uploads need an account, so they sit in the creator's own folder.
+  const videoSeconds = (file: File) => new Promise<number>((resolve) => {
+    const v = document.createElement("video"); const url = URL.createObjectURL(file);
+    v.preload = "metadata";
+    v.onloadedmetadata = () => { URL.revokeObjectURL(url); resolve(v.duration); };
+    v.onerror = () => { URL.revokeObjectURL(url); resolve(NaN); };
+    v.src = url;
+  });
+  const uploadMedia = async (file: File, kind: "video" | "file") => {
+    setMediaErr("");
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) { setMediaErr("Sign in to add a video or files. Save draft first, then come back to this step."); return; }
+    if (file.size > 50 * 1024 * 1024) { setMediaErr(`"${file.name}" is over 50 MB.`); return; }
+    const ext = (file.name.split(".").pop() || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 8);
+    if (kind === "video") {
+      if (!/^(mp4|webm|mov)$/.test(ext)) { setMediaErr("Use an MP4, WebM or MOV video."); return; }
+      const seconds = await videoSeconds(file);
+      if (!Number.isFinite(seconds)) { setMediaErr("That video could not be read. Try another file."); return; }
+      if (seconds > VIDEO_MAX_SECONDS + 0.5) { setMediaErr(`Keep the video to ${VIDEO_MAX_SECONDS} seconds or less. This one is ${Math.round(seconds)} seconds.`); return; }
+    } else if (attachments.length >= 6) { setMediaErr("You can add up to 6 files."); return; }
+    setMediaBusy(true);
+    const path = `${session.user.id}/projects/${uid()}.${ext || "bin"}`;
+    const { error } = await supabase.storage.from("avatars").upload(path, file, { contentType: file.type || undefined });
+    setMediaBusy(false);
+    if (error) { setMediaErr(`"${file.name}" could not be uploaded. Try again.`); return; }
+    const item = { name: file.name.slice(0, 120), url: supabase.storage.from("avatars").getPublicUrl(path).data.publicUrl, kind };
+    if (kind === "video") setIntroVideo(item); else setAttachments((list) => [...list, item]);
   };
   const publish = async () => {
     const id = await save(flow.length);
@@ -564,10 +612,11 @@ export default function CreateProject() {
     </div>
   );
 
-  const stepLabels = ["Goal", "Basics", ...flow.slice(1).map((k) => STEP_SHORT[k])];
-  const curIdx = stepKey === "idea" ? ideaIndex : flow.indexOf(stepKey) + 1;
+  const stepLabels = ["Start", "Your idea", ...flow.slice(1).map((k) => STEP_SHORT[k]), "Done"];
+  const curIdx = stepKey === "done" ? stepLabels.length - 1 : stepKey === "idea" ? ideaIndex : flow.indexOf(stepKey as any) + 1;
+  const editLink = (key: StepKey, label: string) => <button type="button" className="rzm-edit" aria-label={`Edit ${label}`} onClick={() => { setErr(""); setStepKey(key); if (key === "idea") setIdeaIndex(1); }}><Pencil size={14} aria-hidden />Edit</button>;
   const jumpTo = (i: number) => {
-    if (i > curIdx) return; setErr("");
+    if (i > curIdx || stepKey === "done") return; setErr("");
     if (i <= 1) { setStepKey("idea"); setIdeaIndex(i); } else setStepKey(flow[i - 1]);
   };
   const timelineText = timelineMode === "date" ? deadline : timeline;
@@ -603,7 +652,7 @@ export default function CreateProject() {
       <div className="rz-wizard-toolbar">
         <ExistingProjects expandedBar />
         <div className="rz-wizard-toolbar-actions">
-          <Button variant="outline" className="rz-btn" onClick={saveToProfile} disabled={saving || savingToProfile}>{saving || savingToProfile ? "Saving…" : "Save draft"}</Button>
+          {stepKey !== "done" && <Button variant="outline" className="rz-btn" onClick={saveToProfile} disabled={saving || savingToProfile}>{saving || savingToProfile ? "Saving…" : "Save draft"}</Button>}
         </div>
       </div>
       <div className={`rzm-layout${isGoalScreen ? " goal" : ""}`}>
@@ -611,12 +660,13 @@ export default function CreateProject() {
         <ol className="rzm-steps" aria-label="Project creation progress">
           {stepLabels.map((l, i) => (
             <li key={l} className={i === curIdx ? "on" : i < curIdx ? "done" : ""}>
-              <button type="button" disabled={i > curIdx} aria-current={i === curIdx ? "step" : undefined} onClick={() => jumpTo(i)}>
+              <button type="button" disabled={i > curIdx || stepKey === "done"} aria-current={i === curIdx ? "step" : undefined} onClick={() => jumpTo(i)}>
                 <span className="rzm-dot">{i < curIdx ? <Check size={11} /> : i + 1}</span><span className="rzm-lbl">{l}</span>
               </button>
             </li>
           ))}
         </ol>
+        <p className="rzm-progress" aria-live="polite"><span>Step {curIdx + 1} of {stepLabels.length}</span>{stepLabels[curIdx + 1] && <span>Next: {stepLabels[curIdx + 1]}</span>}</p>
 
         {stepKey === "idea" && ideaIndex === 0 && <>
           <div className="rzm-head"><span className="rzm-goal-eyebrow">Choose your goal</span><h1>What are you looking to accomplish?</h1><p>Choose one primary goal. You can change it later.</p></div>
@@ -658,13 +708,31 @@ export default function CreateProject() {
               <span>About the project</span>
               <textarea id="project-description" className="rz-in" value={desc} maxLength={600} rows={4} placeholder="What is it, and what's the story behind it?" onChange={(e) => setDesc(e.target.value)} />
               <span className="rzm-ai">
-                <button type="button" onClick={generateDesc} disabled={descBusy}><Sparkles size={13} /> {descBusy ? "Writing…" : desc.trim() ? "Polish with AI" : "Write it with AI"}</button>
+                <button type="button" onClick={generateDesc} disabled={descBusy}><Sparkles size={13} /> {descBusy ? "Writing…" : desc.trim() ? "Refine with AI" : "Write it with AI"}</button>
                 <small>{desc.length}/600</small>
               </span>
               {descErr && <p className="rz-brief-ai-err" role="alert">{descErr}</p>}
             </label>
+            {descSuggestion && <div className="rzm-suggest" role="status">
+              <b>Suggestion · your text is unchanged</b>
+              <p>{descSuggestion}</p>
+              <div><button type="button" className="pri" onClick={() => { setDesc(descSuggestion); setDescSuggestion(""); }}><Check size={14} aria-hidden />Use suggestion</button><button type="button" onClick={() => setDescSuggestion("")}>Keep mine</button></div>
+            </div>}
             <div className="rzm-field"><span>Category</span>
               <div className="rzm-chips">{CATEGORIES.map((c) => <button key={c} type="button" aria-pressed={category === c} className={category === c ? "on" : ""} onClick={() => setCategory((x) => (x === c ? "" : c))}>{c}</button>)}</div>
+            </div>
+            <div className="rzm-field"><span>Video and files <small>optional</small></span>
+              <div className="rzm-media">
+                {introVideo && <video src={introVideo.url} controls playsInline preload="metadata" aria-label="Intro video" />}
+                {attachments.length > 0 && <ul>{attachments.map((f, i) => <li key={f.url}><Paperclip size={16} aria-hidden /><span>{f.name}</span><button type="button" aria-label={`Remove ${f.name}`} onClick={() => setAttachments((list) => list.filter((_, j) => j !== i))}><XIcon size={14} aria-hidden /></button></li>)}</ul>}
+                <div className="rzm-media-row">
+                  <label><input type="file" hidden accept="video/mp4,video/webm,video/quicktime" disabled={mediaBusy} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void uploadMedia(f, "video"); }} /><span className="rzm-edit" style={{ margin: 0, minHeight: 36 }}><Video size={16} aria-hidden />{introVideo ? "Replace video" : "Add a 60s video"}</span></label>
+                  {introVideo && <button type="button" onClick={() => setIntroVideo(null)}>Remove video</button>}
+                  <label><input type="file" hidden multiple disabled={mediaBusy} onChange={(e) => { const list = Array.from(e.target.files || []); e.target.value = ""; void (async () => { for (const f of list) await uploadMedia(f, "file"); })(); }} /><span className="rzm-edit" style={{ margin: 0, minHeight: 36 }}><Paperclip size={16} aria-hidden />Add files</span></label>
+                  {mediaBusy && <small>Uploading…</small>}
+                </div>
+                {mediaErr && <p className="rz-brief-ai-err" role="alert">{mediaErr}</p>}
+              </div>
             </div>
             <details className="rzm-more" open={!!(audience || city || country)}>
               <summary>More details <small>optional</small></summary>
@@ -770,17 +838,20 @@ export default function CreateProject() {
         {stepKey === "review" && (
           <>
             <div className="rz-head">
-              <h1>Looks good?</h1>
-              <p>Your project page is on the right. Tap any step above to change something.</p>
+              <h1>Review before you create.</h1>
+              <p>Check each part. Edit takes you straight back to it.</p>
             </div>
-            <div className="rz-review-section">The idea</div>
+            <div className="rz-review-head"><div className="rz-review-section">Your idea</div>{editLink("idea", "your idea")}</div>
             <div className="rz-split" style={{ marginBottom: ".9rem" }}>
               <div className="rz-split-row" style={{ gridTemplateColumns: "6rem 1fr" }}><span className="rz-opt">Project</span><b style={{ wordBreak: "break-word" }}>{title}</b></div>
               <div className="rz-split-row" style={{ gridTemplateColumns: "6rem 1fr" }}><span className="rz-opt">Creator</span><span>{name}</span></div>
               {category && <div className="rz-split-row" style={{ gridTemplateColumns: "6rem 1fr" }}><span className="rz-opt">Category</span><span>{category}</span></div>}
               <div className="rz-split-row" style={{ gridTemplateColumns: "6rem 1fr" }}><span className="rz-opt">Cover</span>{coverPreview ? <img src={coverPreview} alt="Cover art" style={{ width: 72, height: 40, objectFit: "cover", borderRadius: 6 }} /> : <span className="rz-opt">No cover yet</span>}</div>
+              <div className="rz-split-row" style={{ gridTemplateColumns: "6rem 1fr" }}><span className="rz-opt">About</span><span style={{ wordBreak: "break-word" }}>{desc.trim() || "Not added yet"}</span></div>
+              {introVideo && <div className="rz-split-row" style={{ gridTemplateColumns: "6rem 1fr" }}><span className="rz-opt">Video</span><span style={{ wordBreak: "break-word" }}>{introVideo.name}</span></div>}
+              {attachments.length > 0 && <div className="rz-split-row" style={{ gridTemplateColumns: "6rem 1fr" }}><span className="rz-opt">Files</span><span style={{ wordBreak: "break-word" }}>{attachments.map((f) => f.name).join(", ")}</span></div>}
             </div>
-            <div className="rz-review-section">Scope</div>
+            <div className="rz-review-head"><div className="rz-review-section">Details</div>{editLink("scope", "details")}</div>
             <div className="rz-split" style={{ marginBottom: ".9rem" }}>
               <div className="rz-split-row" style={{ gridTemplateColumns: "6rem 1fr" }}><span className="rz-opt">Budget</span><b>{needQuote ? "Estimate needed" : budgetCents ? money(budgetCents) : "Not set yet"}</b></div>
               <div className="rz-split-row" style={{ gridTemplateColumns: "6rem 1fr" }}><span className="rz-opt">Timeline</span><span>{timelineMode === "date" ? (deadline || "Not set yet") : timeline || "Not set yet"}</span></div>
@@ -788,7 +859,7 @@ export default function CreateProject() {
               {coin && <div className="rz-split-row"><span>Paired token</span><span className="break-all">{coin.ticker ? `$${coin.ticker} · ` : ""}{coin.mint}</span></div>}
             </div>
 
-            <div className="rz-review-section">Who's making it</div>
+            <div className="rz-review-head"><div className="rz-review-section">Team</div>{editLink("team", "team")}</div>
             <div className="rz-split" style={{ marginBottom: ".9rem" }}>
               <div className="rz-split-row" style={{ gridTemplateColumns: "6rem 1fr" }}><span className="rz-opt">Makers</span><span>{[...makers.map((id) => MAKERS.find((m) => m.id === id)?.title).filter(Boolean), ...people.map((p) => p.display_name)].join(", ") || "You"}</span></div>
             </div>
@@ -806,8 +877,8 @@ export default function CreateProject() {
                 </div>
               </>
             )}
-            <div className="rz-review-section">Call</div>
-            <div className="rz-split" style={{ marginBottom: ".9rem" }}>
+            {flow.includes("call") && <div className="rz-review-head"><div className="rz-review-section">Call</div>{editLink("call", "call")}</div>}
+            <div className="rz-split" style={{ marginBottom: ".9rem", display: flow.includes("call") ? undefined : "none" }}>
               <div className="rz-split-row" style={{ gridTemplateColumns: "6rem 1fr" }}><span className="rz-opt">Call</span><span>{callChoice ? `${fmtSlot(new Date(callChoice.slot))}${callChoice.pay ? " · paid with 1 credit" : ""}` : "No call booked"}</span></div>
             </div>
             {genBusy && <GenProgress title={title} />}
@@ -818,6 +889,14 @@ export default function CreateProject() {
             <div style={{ textAlign: "center", marginTop: ".6rem" }}><Button variant="outline" className="rz-textlink" disabled={saving || savingToProfile} onClick={saveToProfile}>{saving || savingToProfile ? "Saving…" : "Save as draft"}</Button></div>
             <p className="rz-note">Private workspace · publish to Discover later, only when you choose.</p>
           </>
+        )}
+
+        {stepKey === "done" && (
+          <div className="rzm-done" role="status">
+            <h1>Your project is ready.</h1>
+            <p>It's private until you choose to publish. Plan the roadmap, invite your team and review applications in the workspace.</p>
+            <a href={doneHref}>Open project workspace <ArrowRight size={20} aria-hidden /></a>
+          </div>
         )}
 
         {err && <div className="rz-err">{err}</div>}

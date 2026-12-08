@@ -365,6 +365,13 @@
       "when": 1796695089594,
       "tag": "0051_distribution_handoffs",
       "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1796704965126,
+      "tag": "0052_allow_declined_applications",
+      "breakpoints": true
     }
   ]
 }

@@ -15,6 +15,10 @@ import "./create-flow.css";
 import ProjectBoard from "./ProjectBoard";
 import ProjectContent from "./ProjectContent";
 import { tokenPairingError, TOKEN_PAIRING_NOTICE } from "./token-pairing";
+import TeamRoster from "./TeamRoster";
+import InviteSheet from "./InviteSheet";
+import ApplicationsPanel from "./ApplicationsPanel";
+import { inviteLink, normalizeRoster, roleChoices, walletError, type Application, type RosterEntry } from "./team-roster";
 
 type Milestone = { id?: string; title: string; deliverable: string; amount_cents: number; done?: boolean };
 export type WorkspaceTab = "content" | "board" | "overview" | "plan" | "team" | "money" | "payments";
@@ -42,7 +46,12 @@ export default function ProjectWorkspace({ r, onSaved, activeTab, onTabChange, e
   const setTab = (next: string) => { setLocalTab(next); onTabChange?.(next); };
   const [milestones, setMilestones] = useState<Milestone[]>(() => (r.milestones || []).map((m: any) => ({ id: m.id || uid(), title: m.title || "", deliverable: m.deliverable || "", amount_cents: Number(m.amount_cents) || 0, done: !!m.done })));
   const [makers, setMakers] = useState<string[]>(Array.isArray(r.answers?.makers) ? r.answers.makers : []);
-  const [people, setPeople] = useState<TeamPerson[]>([]);
+  const [people, setPeopleRaw] = useState<TeamPerson[]>([]);
+  // Every person keeps a stable id, because the roster in answers is keyed by it (never by name or email).
+  const withIds = (list: TeamPerson[]) => list.map((p) => (p.id ? p : { ...p, id: crypto.randomUUID() }));
+  const setPeople = (list: TeamPerson[]) => setPeopleRaw(withIds(list));
+  const [rosterRaw, setRosterRaw] = useState<unknown>(r.answers?.team_roster);
+  const [inviting, setInviting] = useState(false);
   const [title, setTitle] = useState(r.title || "");
   const [description, setDescription] = useState(r.answers?.description || r.answers?.making || "");
   const [story, setStory] = useState(r.answers?.story || "");
@@ -54,7 +63,7 @@ export default function ProjectWorkspace({ r, onSaved, activeTab, onTabChange, e
   const [deadline, setDeadline] = useState(r.answers?.deadline || "");
   const [timeline, setTimeline] = useState(r.answers?.timeline || "Flexible");
   useEffect(() => {
-    supabase.from("release_team_members").select("creator_id,display_name,email").eq("release_id", r.id).then(({ data }) => setPeople(data || []));
+    supabase.from("release_team_members").select("id,creator_id,display_name,email").eq("release_id", r.id).then(({ data }) => setPeople(data || []));
   }, [r.id]);
   const [pub, setPub] = useState<PublicSections>({ ...DEFAULT_PUBLIC_SECTIONS, ...(r.answers?.public_sections || {}) });
   const [artistPct, setArtistPct] = useState(Number(r.artist_pct) || 0);
@@ -69,10 +78,12 @@ export default function ProjectWorkspace({ r, onSaved, activeTab, onTabChange, e
   const [savedAt, setSavedAt] = useState<number | null>(null);
 
   const splitTotal = Math.round(artistPct + feePct + causePct);
+  const roster = normalizeRoster(rosterRaw, people.map((p) => p.id!));
+  const setEntry = (key: string, patch: Partial<RosterEntry>) => setRosterRaw(roster.map((e) => (e.key === key ? { ...e, ...patch } : e)));
 
-  const buildPayload = (overrides: Record<string, any> = {}) => ({
+  const buildPayload = (overrides: Record<string, any> = {}, team: { people: TeamPerson[]; roster: unknown } = { people, roster }) => ({
     title: title.trim(), creator_name: r.creator_name, creator_email: r.creator_email, booking_id: r.booking_id,
-    answers: { ...(r.answers || {}), public_sections: pub, makers, description: description.trim(), deadline, timeline, story: story.trim(), cultural_context: context.trim(), rhozeland_contribution: contribution.trim(), source_url: source.trim(), media_links: mediaLinks.split(/\s+/).map((x) => x.trim()).filter((x) => /^https?:\/\/\S+$/i.test(x)).slice(0, 24) },
+    answers: { ...(r.answers || {}), team_roster: normalizeRoster(team.roster, team.people.map((p) => p.id!)), public_sections: pub, makers, description: description.trim(), deadline, timeline, story: story.trim(), cultural_context: context.trim(), rhozeland_contribution: contribution.trim(), source_url: source.trim(), media_links: mediaLinks.split(/\s+/).map((x) => x.trim()).filter((x) => /^https?:\/\/\S+$/i.test(x)).slice(0, 24) },
     budget_cents: Math.max(0, Math.round(Number(budget) * 100) || 0),
     artist_pct: artistPct, fee_pct: feePct, cause_pct: causePct, cause_name: r.cause_name,
     milestones: milestones.map(({ id, ...m }) => m),
@@ -81,21 +92,38 @@ export default function ProjectWorkspace({ r, onSaved, activeTab, onTabChange, e
     ...overrides,
   });
 
-  const save = async (overrides: Record<string, any> = {}) => {
-    const invalid = tokenPairingError(mint);
-    if (invalid) { setErr(invalid); return; }
-    if (source.trim() && !/^https?:\/\/\S+$/i.test(source.trim())) { setErr("Use a complete https:// link for the original work."); return; }
+  const save = async (overrides: Record<string, any> = {}, team: { people: TeamPerson[]; roster: unknown } = { people, roster }): Promise<boolean> => {
+    const invalid = tokenPairingError(mint) || normalizeRoster(team.roster, team.people.map((p) => p.id!)).map((e) => walletError(e.wallet)).find(Boolean) || "";
+    if (invalid) { setErr(invalid); return false; }
+    if (source.trim() && !/^https?:\/\/\S+$/i.test(source.trim())) { setErr("Use a complete https:// link for the original work."); return false; }
     setBusy(true); setErr("");
     const token = localStorage.getItem(TOKEN_KEY) || uid() + uid();
     localStorage.setItem(TOKEN_KEY, token);
-    const payload = buildPayload(overrides);
+    const payload = buildPayload(overrides, team);
     const { error } = await (supabase.rpc as any)("release_save", { p_token: token, p_id: r.id, p_data: payload });
-    if (!error) { try { await saveTeam(r.id, people); } catch { setBusy(false); setErr("Project saved, but team changes could not be saved."); return; } }
+    if (!error) { try { await saveTeam(r.id, team.people); } catch { setBusy(false); setErr("Project saved, but team changes could not be saved."); return false; } }
     setBusy(false);
-    if (error) { setErr("Couldn't save your changes. Please try again."); return; }
+    if (error) { setErr("Couldn't save your changes. Please try again."); return false; }
     setSavedAt(Date.now());
     onSaved({ ...r, ...payload, milestones: payload.milestones });
+    return true;
   };
+
+  // Adds one person plus their roster entry and saves straight away, so invite links and approvals hold after a reload.
+  const addMember = async (person: TeamPerson, entry: Partial<RosterEntry>): Promise<string | null> => {
+    const id = crypto.randomUUID();
+    const nextPeople = [...people, { ...person, id }];
+    const nextRoster = [...roster, { key: id, role: "", wallet: "", split: 0, state: "pending", ...entry }];
+    const ok = await save({}, { people: nextPeople, roster: nextRoster });
+    if (!ok) return null;
+    setPeopleRaw(nextPeople); setRosterRaw(nextRoster);
+    return id;
+  };
+  const approveApplicant = async (a: Application) => {
+    if (roster.some((e) => e.app === a.id)) return true;
+    return !!(await addMember({ creator_id: null, display_name: a.name, email: null }, { role: a.role_name, state: "joined", app: a.id }));
+  };
+  const publicSlug = r.status === "published" && r.slug ? String(r.slug) : null;
 
   const setPublic = (key: keyof PublicSections, value: boolean) => {
     const next = { ...pub, [key]: value };
@@ -204,7 +232,8 @@ export default function ProjectWorkspace({ r, onSaved, activeTab, onTabChange, e
       {tab === "team" && (
         <div>
           <div className="rz-ws-panel-head"><h3>People</h3><PublicSwitch sectionKey="team" label="Team & chat" /></div>
-          <TeamPlanner people={people} onChange={setPeople} />
+          <TeamRoster people={people} roster={roster} slug={publicSlug} onEntry={setEntry} onRemove={(key) => setPeople(people.filter((p) => p.id !== key))} onInvite={() => setInviting(true)} />
+          <TeamPlanner people={people} onChange={setPeople} searchOnly />
           <div className="rz-ws-makers">
             {MAKERS_OPTIONS.map((o) => (
               <label key={o.value}><input type="checkbox" checked={makers.includes(o.value)} onChange={() => setMakers((prev) => prev.includes(o.value) ? prev.filter((x) => x !== o.value) : [...prev, o.value])} />{o.label}</label>
@@ -216,6 +245,9 @@ export default function ProjectWorkspace({ r, onSaved, activeTab, onTabChange, e
             <a className="rz-btn" href="/messages">Open Messages</a>
             {savedAt && <span className="rz-ws-note">Saved</span>}
           </div>
+          <ApplicationsPanel releaseId={r.id} onApproved={approveApplicant} />
+          {inviting && <InviteSheet roles={roleChoices(r.answers?.roles)} taken={people.map((p) => (p.email || "").toLowerCase()).filter(Boolean)} link={(key) => inviteLink(location.origin, publicSlug, key)} onClose={() => setInviting(false)}
+            onInvite={(email, role) => addMember({ creator_id: null, display_name: email.split("@")[0], email }, { role, state: "pending" })} />}
         </div>
       )}
 

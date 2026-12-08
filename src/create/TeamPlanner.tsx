@@ -4,7 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import type { TeamPerson } from "./project-flow";
 
-export default function TeamPlanner({ people, onChange }: { people: TeamPerson[]; onChange: (people: TeamPerson[]) => void }) {
+/** `searchOnly` keeps just the creator search, for the workspace where the roster lists people and the invite sheet takes emails. */
+export default function TeamPlanner({ people, onChange, searchOnly = false }: { people: TeamPerson[]; onChange: (people: TeamPerson[]) => void; searchOnly?: boolean }) {
   const [search, setSearch] = useState("");
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
@@ -31,10 +32,12 @@ export default function TeamPlanner({ people, onChange }: { people: TeamPerson[]
       <span><b>{c.display_name}</b><small>@{c.slug}</small></span>
       <Button variant="outline" size="icon" aria-label={`Add ${c.display_name}`} disabled={people.some((p) => p.creator_id === c.id)} onClick={() => add({ creator_id: c.id, display_name: c.display_name, email: null })}><Plus /></Button>
     </div>)}
+    {!searchOnly && <>
     <label htmlFor="team-email">Your team's email</label>
     <div className="rz-team-email"><input id="team-email" className="rz-in" type="email" placeholder="name@example.com" value={email} onChange={(e) => setEmail(e.target.value)} /><Button variant="outline" size="icon" aria-label="Add team email" onClick={() => { const value = email.trim().toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) { setError("Enter a valid email."); return; } add({ creator_id: null, display_name: value.split("@")[0], email: value }); }}><Plus /></Button></div>
     {people.map((p, i) => <div className="rz-person" key={p.creator_id || p.email || i}><UserRound size={16} /><span><b>{p.display_name}</b><small>{p.email || "Creator"}</small></span><Button variant="ghost" size="icon" aria-label={`Remove ${p.display_name}`} onClick={() => onChange(people.filter((_, j) => j !== i))}><X /></Button></div>)}
+    </>}
     {error && <p className="rz-err" role="alert">{error}</p>}
-    <p className="rz-note">Team shortlist · no invitations sent</p>
+    {!searchOnly && <p className="rz-note">Team shortlist · no invitations sent</p>}
   </div>;
 }

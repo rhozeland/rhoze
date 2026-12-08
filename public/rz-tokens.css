@@ -5,6 +5,8 @@
   --rz-magenta:#E852FF;--rz-aqua:#7AFFF7;--rz-orange:#FF8700;--rz-green:#49A667;--rz-yellow:#FAF503;--rz-focus:#E852FF;
   --rz-paper-d:#0D0D10;--rz-card-d:#151519;--rz-ink-d:#F4F4F5;--rz-line-d:rgba(255,255,255,.08);
   --rz-grad:linear-gradient(90deg,#E852FF,#7AFFF7 50%,#FF8700);
+  /* Soft brand tints for section surfaces only (owner ruling Dec 8 2026). Never for text, buttons or gradients. */
+  --rz-tint-magenta:#F6E3FB;--rz-tint-aqua:#E2FBF9;--rz-tint-orange:#FDEBD8;--rz-tint-green:#E1F0E6;--rz-tint-yellow:#FCFBD9;
   --rz-r-card:28px;--rz-r-ctrl:999px;--rz-r-sm:14px;
   --rz-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.05);
   --rz-shadow-lift:0 2px 4px rgba(0,0,0,.05),0 24px 48px rgba(0,0,0,.08);
@@ -12,7 +14,7 @@
   --rz-body:"Inter",system-ui,sans-serif;
 }
 /* Dark mode resolves the working tokens to their -d values; no shadows, hairline borders instead. */
-.dark{--rz-paper:var(--rz-paper-d);--rz-card:var(--rz-card-d);--rz-ink:var(--rz-ink-d);--rz-ink-2:#C8C8CD;--rz-mute:#9A9AA0;--rz-line:var(--rz-line-d);--rz-shadow:none;--rz-shadow-lift:none}
+.dark{--rz-tint-magenta:color-mix(in srgb,#E852FF 12%,#151519);--rz-tint-aqua:color-mix(in srgb,#7AFFF7 10%,#151519);--rz-tint-orange:color-mix(in srgb,#FF8700 12%,#151519);--rz-tint-green:color-mix(in srgb,#49A667 14%,#151519);--rz-tint-yellow:color-mix(in srgb,#FAF503 9%,#151519);--rz-paper:var(--rz-paper-d);--rz-card:var(--rz-card-d);--rz-ink:var(--rz-ink-d);--rz-ink-2:#C8C8CD;--rz-mute:#9A9AA0;--rz-line:var(--rz-line-d);--rz-shadow:none;--rz-shadow-lift:none}
 
 /* Type scale. :where keeps these at zero specificity so existing page rules still win until each page is redesigned. */
 :where(.display-xxl,.display-xl,.display-lg,.title){font-family:var(--rz-display);letter-spacing:-.035em;color:var(--rz-ink);margin:0}

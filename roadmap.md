@@ -220,3 +220,12 @@
 - [x] Integrate Exclusive into the release Board; verified legacy redirect, Support/tab navigation, locked public previews, desktop/phone layout and navigation tests. Real holder signing remains wallet-dependent.
 - [x] Add a corner coin badge to every Discover project card whose own record carries a paired mint (release or archive), mirrored on all Discover copies.
 - [x] Verify the real paired project, archive pairing, duplicate protection and desktop/phone layouts; four badge tests pass.
+
+## Round J (collaboration side)
+- [x] Create flow: Start to Done progress, AI suggestion kept separate until accepted, 60s video and files, Review with Edit links, Done screen
+- [x] Public Open roles block and Apply sheet
+- [x] Workspace Applications panel with Approve and Decline
+- [x] Invite collaborator sheet with copy link, pending/joined
+- [x] Team roster with role, wallet check and split total
+- [ ] Applying only works on brand-type projects (existing rule in the apply function); needs the owner's OK to open it to all projects
+- [ ] Invitees cannot mark themselves joined yet; the owner marks them. Needs a small database update to do it from the invite link

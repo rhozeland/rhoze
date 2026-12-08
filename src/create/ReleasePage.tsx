@@ -27,6 +27,9 @@ import './release-dark.css';
 import { hasOpenRoles } from './project-flow';
 import { openRoleTarget } from './release-navigation';
 import RoleDetails from './RoleDetails';
+import RzSheet from './RzSheet';
+import { CircleAlert } from 'lucide-react';
+import { applyErrorText } from './team-roster';
 import PublicProjectCanvas from './PublicProjectCanvas';
 import { ProjectHeroMedia, ProjectPills } from './ProjectHero';
 import { Tag, CircleCheck } from 'lucide-react';
@@ -165,15 +168,16 @@ function ReleaseInner({ slug, connErr, setConnErr }: { slug: string; connErr: bo
     setUploading(false);
   };
 
+  useEffect(() => { setApplyErr(""); }, [applyForm]);
   const submitApply = async () => {
     const name = applyForm.name.trim(), raw = applyForm.link.trim(), link = raw && !/^https?:\/\//i.test(raw) ? `https://${raw}` : raw, availability = applyForm.availability.trim();
     if (!name || name.length > 100) return setApplyErr("Please add your name.");
     if (link && (!/^https?:\/\/[^\s.]+\.\S+$/i.test(link) || link.length > 500)) return setApplyErr("That link doesn't look right. Check it or leave it blank.");
-    if (!availability || availability.length > 2000) return setApplyErr("Please add a short description or inquiry.");
+    if (!availability || availability.length > 2000) return setApplyErr("Please add your availability.");
     setApplyBusy(true); setApplyErr("");
     const { error } = await (supabase.rpc as any)("release_apply", { p_slug: slug, p_role_index: applyIdx, p_name: name, p_link: link, p_availability: availability, p_files: applyFiles });
     setApplyBusy(false);
-    if (error) return setApplyErr("Your application could not be sent. Please try again.");
+    if (error) return setApplyErr(applyErrorText(error.message));
     setApplyDone(true);
     window.dispatchEvent(new Event('rhoze:rewards'));
   };
@@ -296,6 +300,11 @@ function ReleaseInner({ slug, connErr, setConnErr }: { slug: string; connErr: bo
         )}
         {r && (
           <>
+            {(() => {
+              const key = new URLSearchParams(location.search).get("invite");
+              const entry = key && !isOwner && Array.isArray(r.answers?.team_roster) ? r.answers.team_roster.find((x: any) => x?.key === key) : null;
+              return entry ? <p className="rz-invite-banner" role="status"><Users size={20} aria-hidden />You're invited to join this project{entry.role ? ` as ${entry.role}` : ""}. The creator confirms you on the team.</p> : null;
+            })()}
             {!merged && <ProjectHeroMedia cover={r.cover_url || r.coin_image} title={r.title} loopKey={r.id} />}
             {!merged && <header className="rz-release-header">
             <div className="rz-head">
@@ -410,16 +419,16 @@ function ReleaseInner({ slug, connErr, setConnErr }: { slug: string; connErr: bo
             </>}
 
             {show("people") && rolesVisible && Array.isArray(r.answers?.roles) && r.answers.roles.length > 0 && (
-              <section id="open-roles" ref={rolesRef} aria-label="Open roles">
-                <h2 className="rz-h2">We're hiring</h2>
-                <div className="rz-inv">
-                  <div className="rz-inv-h" style={{ gridTemplateColumns: "1fr 5rem 6rem" }}><span>Role</span><span>Spots</span><span style={{ textAlign: "right" }}>Rate</span></div>
+              <section id="open-roles" ref={rolesRef} aria-label="Open roles" className="rz-roles">
+                <h2>Open roles</h2>
+                <div className="rz-roles-list">
                   {r.answers.roles.map((role: any, i: number) => (
-                    <div key={i} id={`open-role-${i}`} className={`rz-row${roleTarget.index === i ? ' rz-role-target' : ''}`} style={{ gridTemplateColumns: "1fr auto", fontSize: ".78rem", alignItems: "center" }}>
-                      <div><b>{role.name}</b><div style={{ color: "hsl(var(--mut))", fontSize: ".72rem", marginTop: ".15rem" }}>{role.count} {Number(role.count) === 1 ? "spot" : "spots"}{role.rate ? ` · ${role.rate}` : ""}</div></div>
-                      <Button variant="outline" size="sm" onClick={() => openApply(i)}>Apply</Button>
-                      <div className="rz-opening-details"><RoleDetails role={role}/></div>
-                    </div>
+                    <article key={i} id={`open-role-${i}`} className={`rz-role-card${roleTarget.index === i ? ' rz-role-target' : ''}`}>
+                      <div><h3>{role.name}</h3><span className="meta"><Users size={16} aria-hidden />{Number(role.count) || 1} {(Number(role.count) || 1) === 1 ? "spot" : "spots"}{role.rate ? ` · ${role.rate}` : ""}</span></div>
+                      <button type="button" className="rz-role-apply" aria-label={`Apply for ${role.name}`} onClick={() => openApply(i)}>Apply</button>
+                      {String(role.description || "").trim() && <p className="brief">{String(role.description).trim()}</p>}
+                      {(role.requirements || role.location || role.timing) && <details><summary>Role details</summary><div className="rz-opening-details"><RoleDetails role={role}/></div></details>}
+                    </article>
                   ))}
                 </div>
               </section>
@@ -489,47 +498,32 @@ function ReleaseInner({ slug, connErr, setConnErr }: { slug: string; connErr: bo
       {r && <RelatedProjects href={`/release/${slug}`} artist={r.creator_name} categories={r.answers?.category} />}
 
       {applyIdx !== null && r && (
-        <div className="rz-modal" onClick={() => !applyBusy && setApplyIdx(null)}>
-          <div className="rz-card rz-apply-card" style={{ maxWidth: 420 }} onClick={(e) => e.stopPropagation()}>
-            <div className="rz-head" style={{ marginBottom: "1rem" }}>
-              <h1 style={{ fontSize: "1.1rem" }}>Apply: {r.answers.roles[applyIdx]?.name}</h1>
-              <p>{r.title}{r.answers.roles[applyIdx]?.rate ? ` · ${r.answers.roles[applyIdx].rate}` : ""}</p>
+        <RzSheet title={`Apply: ${r.answers.roles[applyIdx]?.name || "role"}`} sub={`${r.title}${r.answers.roles[applyIdx]?.rate ? ` · ${r.answers.roles[applyIdx].rate}` : ""}`} busy={applyBusy} onClose={() => setApplyIdx(null)}>
+          {applyDone ? (
+            <div className="rz-psheet-done" role="status">
+              <div className="rz-psheet-msg ok"><CircleCheck size={20} aria-hidden /><span>Application sent to the project owner.</span></div>
+              <p>{signedIn ? "A copy is in your Messages, where the owner can reply." : "Sign in next time to keep a copy in your Messages and chat with the owner."}</p>
+              <div className="rz-psheet-actions" style={{ width: "100%" }}>{signedIn && <a className="rz-psheet-btn" href="/messages">Open Messages</a>}<button type="button" className="rz-psheet-btn pri" onClick={() => setApplyIdx(null)}>Done</button></div>
             </div>
-            <RoleDetails role={r.answers.roles[applyIdx] ?? {}} />
-
-            {applyDone ? (
-              <>
-                <p style={{ fontSize: ".85rem" }}>{signedIn ? "Thanks, your application was sent. A copy is in your Messages and the project owner's inbox." : "Thanks, your application was sent. Sign in next time to get a copy in your Messages and chat with the owner."}</p>
-                <div className="rz-actions" style={{ marginTop: "1.2rem" }}>{signedIn && <a className="rz-btn" href="/messages">Open Messages</a>}<button className="rz-btn pri" onClick={() => setApplyIdx(null)}>Done</button></div>
-              </>
-            ) : (
-              <>
-                <div className="rz-field"><label>Your name</label><input className="rz-in" maxLength={100} value={applyForm.name} onChange={(e) => setApplyForm({ ...applyForm, name: e.target.value })} /></div>
-                <div className="rz-field" style={{ marginTop: ".7rem" }}><label>Portfolio or creator profile link <span style={{ color: "hsl(var(--mut))", fontWeight: 400 }}>(optional)</span></label><input className="rz-in" maxLength={500} placeholder="yourportfolio.com" value={applyForm.link} onChange={(e) => setApplyForm({ ...applyForm, link: e.target.value })} /></div>
-                <div className="rz-field" style={{ marginTop: ".7rem" }}><label>Description or inquiry</label><textarea className="rz-in" maxLength={2000} placeholder="Tell them about yourself, your experience, or ask a question" value={applyForm.availability} onChange={(e) => setApplyForm({ ...applyForm, availability: e.target.value })} /></div>
-                <div className="rz-field" style={{ marginTop: ".7rem" }}><label>Attachments <span style={{ color: "hsl(var(--mut))", fontWeight: 400 }}>(optional — images, videos or files, up to 6)</span></label>
-                  <input type="file" multiple accept="image/*,video/*,audio/*,.pdf,.zip,.doc,.docx" onChange={(e) => { addApplyFiles(e.target.files); e.target.value = ""; }} disabled={uploading} />
-                  {uploading && <p className="rz-note" style={{ marginTop: ".3rem" }}>Uploading…</p>}
-                  {applyFiles.length > 0 && (
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: ".4rem", marginTop: ".4rem" }}>
-                      {applyFiles.map((f, i) => (
-                        <span key={i} className="rz-chipbtn" style={{ display: "inline-flex", alignItems: "center", gap: ".35rem" }}>
-                          {kindIcon(f.kind)} {f.name.length > 24 ? f.name.slice(0, 22) + "…" : f.name}
-                          <button type="button" aria-label={`Remove ${f.name}`} onClick={() => setApplyFiles((x) => x.filter((_, j) => j !== i))} style={{ background: "none", border: 0, cursor: "pointer", color: "inherit", padding: 0 }}>×</button>
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                </div>
-                {applyErr && <p className="rz-note" style={{ color: "hsl(var(--destructive, 0 70% 50%))", marginTop: ".6rem" }}>{applyErr}</p>}
-                <div className="rz-actions" style={{ marginTop: "1.2rem" }}>
-                  <button className="rz-btn" onClick={() => setApplyIdx(null)}>Cancel</button>
-                  <button className="rz-btn pri" disabled={applyBusy} onClick={submitApply}>{applyBusy ? "Sending…" : "Submit"}</button>
-                </div>
-              </>
-            )}
-          </div>
-        </div>
+          ) : (
+            <form noValidate onSubmit={(e) => { e.preventDefault(); void submitApply(); }}>
+              <label className="rz-f"><span>Your name</span><input className="rz-in" maxLength={100} autoComplete="name" value={applyForm.name} onChange={(e) => setApplyForm({ ...applyForm, name: e.target.value })} /></label>
+              <label className="rz-f"><span>Portfolio link <em>(optional)</em></span><input className="rz-in" maxLength={500} inputMode="url" placeholder="yourportfolio.com" value={applyForm.link} onChange={(e) => setApplyForm({ ...applyForm, link: e.target.value })} /></label>
+              <label className="rz-f"><span>Availability</span><textarea className="rz-in" maxLength={2000} placeholder="When you're free, plus a line about your experience" value={applyForm.availability} onChange={(e) => setApplyForm({ ...applyForm, availability: e.target.value })} /></label>
+              <label className="rz-f"><span>Attachments <em>(optional, up to 6)</em></span>
+                <input type="file" multiple accept="image/*,video/*,audio/*,.pdf,.zip,.doc,.docx" onChange={(e) => { addApplyFiles(e.target.files); e.target.value = ""; }} disabled={uploading} /></label>
+              {uploading && <p className="rz-tm-note">Uploading…</p>}
+              {applyFiles.length > 0 && <div className="rz-chips" style={{ marginBottom: 16 }}>{applyFiles.map((f, i) => (
+                <button key={i} type="button" aria-label={`Remove ${f.name}`} onClick={() => setApplyFiles((x) => x.filter((_, j) => j !== i))}>{f.name.length > 24 ? f.name.slice(0, 22) + "…" : f.name} <X size={14} aria-hidden /></button>
+              ))}</div>}
+              {applyErr && <div className="rz-psheet-msg err" role="alert"><CircleAlert size={20} aria-hidden /><span>{applyErr}</span></div>}
+              <div className="rz-psheet-actions">
+                <button type="button" className="rz-psheet-btn" disabled={applyBusy} onClick={() => setApplyIdx(null)}>Cancel</button>
+                <button type="submit" className="rz-psheet-btn pri" disabled={applyBusy || uploading}>{applyBusy ? "Sending…" : "Send application"}</button>
+              </div>
+            </form>
+          )}
+        </RzSheet>
       )}
 
       {confirmDel && r && (

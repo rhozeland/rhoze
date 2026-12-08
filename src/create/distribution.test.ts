@@ -25,7 +25,32 @@ describe("send to distribution", () => {
     expect(buildHandoff("p1", defaultHandoffForm("  ")).error).toBeTruthy();
   });
   it("links to the RhozeOS pitch for the project", () => {
-    expect(RHOZEOS_APP_BASE).toMatch(/^https:\/\/[^/]+$/);
-    expect(pitchUrl("abc")).toBe(`${RHOZEOS_APP_BASE}/pitch/abc?from=rhozeland`);
+    expect(RHOZEOS_APP_BASE).toBe(import.meta.env.VITE_RHOZEOS_APP_BASE?.replace(/\/+$/, "") || "https://rhozeland-project-atlas.lovable.app");
+    const url = new URL(pitchUrl({ id: "abc", title: "Just Call Me", creator_name: "Ess B", slug: "just-call-me-ess-b", cover_url: "https://example.com/cover.jpg" }, defaultHandoffForm("A live session")));
+    expect(url.pathname).toBe("/pitch/abc");
+    expect(Object.fromEntries(url.searchParams)).toEqual({ from: "rhozeland", t: "Just Call Me", c: "https://example.com/cover.jpg", by: "Ess B", p: "A live session", s: "just-call-me-ess-b" });
+  });
+  it("limits the title to 120 characters", () => {
+    expect(new URL(pitchUrl({ id: "abc", title: "x".repeat(121) }, defaultHandoffForm("Pitch"))).searchParams.get("t")).toBe("x".repeat(120));
+  });
+  it("limits the pitch to 140 characters", () => {
+    expect(new URL(pitchUrl({ id: "abc" }, { ...defaultHandoffForm(), pitch: "x".repeat(141) })).searchParams.get("p")).toBe("x".repeat(140));
+  });
+  it("excludes covers that are not absolute HTTPS URLs", () => {
+    for (const cover_url of ["/cover.jpg", "http://example.com/cover.jpg", "//example.com/cover.jpg", "https:example.com/cover.jpg", "not a url", "javascript:alert(1)"]) {
+      expect(new URL(pitchUrl({ id: "abc", cover_url }, defaultHandoffForm("Pitch"))).searchParams.has("c")).toBe(false);
+    }
+  });
+  it("includes the optional CAD goal only when set", () => {
+    expect(new URL(pitchUrl({ id: "abc" }, { ...defaultHandoffForm("Pitch"), goal: "12,500" })).searchParams.get("g")).toBe("12500");
+    expect(new URL(pitchUrl({ id: "abc" }, defaultHandoffForm("Pitch"))).searchParams.has("g")).toBe(false);
+  });
+  it("encodes metadata and project IDs without adding unintended parameters", () => {
+    const url = new URL(pitchUrl({ id: "id/123", title: "A & B?", creator_name: "Ess B + Rhozeland", slug: "a&b" }, defaultHandoffForm("Toronto & music?")));
+    expect(url.pathname).toBe("/pitch/id%2F123");
+    expect(url.searchParams.get("t")).toBe("A & B?");
+    expect(url.searchParams.get("by")).toBe("Ess B + Rhozeland");
+    expect(url.searchParams.get("p")).toBe("Toronto & music?");
+    expect(url.searchParams.get("s")).toBe("a&b");
   });
 });

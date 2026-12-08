@@ -84,7 +84,6 @@ export default function PortfolioPage({ slug }: { slug: string }) {
       <div className="rz-portfolio-body"><div className="rz-portfolio-narrative"><PublicProjectCanvas>
         <section><h2>About the project</h2><p>{entry.title} is a {entry.tag.toLowerCase()} by {entry.artist}{entry.date ? `, released in ${entry.date}` : ''}, featured in the Rhozeland portfolio.</p></section>
         <ProjectStory story={saved} />
-        {!saved.rhozeland_contribution && <section><h2>Rhozeland's contribution</h2><p className="text-muted-foreground">Detailed production credits and the project's story have not been documented here yet.</p></section>}
       </PublicProjectCanvas></div><aside className="rz-portfolio-sidebar">
         <section className="rz-pp-side" aria-label="Collaborators">
           <h2>Collaborators</h2>

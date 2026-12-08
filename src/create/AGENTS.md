@@ -22,6 +22,8 @@
 - Never show token price, market stats, charts, contract addresses or buy links on project pages; coin pairing only gates holder content, because investing lives on RhozeOS. This supersedes the earlier `ReleasePrice` chart rules above.
 - Light-mode look for Create, workspace and profile pages lives in `src/create/rz-paper.css` as token overrides scoped with `:root:not(.dark)`, so dark themes and page logic stay untouched.
 - Build RhozeOS links only from `RHOZEOS_APP_BASE` in `src/create/distribution.ts` (env `VITE_RHOZEOS_APP_BASE`), so the app address changes in one place.
+- Serialize project/form metadata with `pitchUrl`; open only through the user's success link even after record-save failure, so popup blocking and storage outages cannot prevent hand-off.
+- Use `hasProjectStoryContent` for public narrative sections, because placeholder-only content must not create empty-looking headings.
 - Keep shared shape rules (three radii, two shadows, pill controls, 48px inputs, `.rz-tile`, `.rz-stat`, icon tabs) in `src/create/rz-spec.css`, colour-neutral and loaded after `rz-paper.css`, so every page theme inherits one spec without per-page overrides.
 - Portal the Send to distribution sheet into the `.rz-flow` shell, because scaled project canvases trap fixed-position children.
 - Public project pages (archive and release) take their look from `src/create/project-paper.css` by re-pointing colour variables, and share `ProjectHero` for the media header and pills, so both stay in the white system without touching page logic.

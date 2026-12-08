@@ -1,8 +1,19 @@
 // Rules for handing a finished project to RhozeOS distribution. No payments, no external calls.
 /** The one place the RhozeOS app address lives. Override with VITE_RHOZEOS_APP_BASE. */
-export const RHOZEOS_APP_BASE = String((import.meta as any).env?.VITE_RHOZEOS_APP_BASE || "https://app.rhozeland.com").replace(/\/+$/, "");
-/** Pitch address on RhozeOS. `from=rhozeland` lets the app greet people arriving from this site. */
-export const pitchUrl = (projectId: string) => `${RHOZEOS_APP_BASE}/pitch/${encodeURIComponent(projectId)}?from=rhozeland`;
+export const RHOZEOS_APP_BASE = String((import.meta as any).env?.VITE_RHOZEOS_APP_BASE || "https://rhozeland-project-atlas.lovable.app").replace(/\/+$/, "");
+export type PitchProject = { id: string; title?: string | null; cover_url?: string | null; creator_name?: string | null; slug?: string | null };
+/** Share project metadata in the pitch link even when the optional hand-off record cannot be saved. */
+export function pitchUrl(project: PitchProject, form: HandoffForm) {
+  const params = new URLSearchParams({ from: "rhozeland", t: (project.title || "").slice(0, 120) });
+  try {
+    if (project.cover_url && /^https:\/\//i.test(project.cover_url) && new URL(project.cover_url).protocol === "https:") params.set("c", project.cover_url);
+  } catch { /* Relative or invalid artwork URLs must not travel to the other app. */ }
+  params.set("by", project.creator_name || "");
+  params.set("p", form.pitch.trim().slice(0, 140));
+  if (form.goal.trim()) params.set("g", String(buildHandoff(project.id, form).row?.goal_cad ?? form.goal.trim()));
+  params.set("s", project.slug || "");
+  return `${RHOZEOS_APP_BASE}/pitch/${encodeURIComponent(project.id)}?${params}`;
+}
 export const HANDOFF_CONFIRM = "Send to RhozeOS for distribution. Your project page and credits go with it.";
 export const PITCH_MAX = 140;
 const SOLANA_ADDRESS = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;

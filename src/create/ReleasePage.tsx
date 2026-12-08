@@ -18,6 +18,7 @@ const kindIcon = (k: string) => k === "image" ? <ImageIcon size={14} aria-hidden
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import ProjectDiscussion from "./ProjectDiscussion";
 import ProjectStory from "./ProjectStory";
+import { hasProjectStoryContent } from "./project-story-content";
 import ProjectRewards from "./ProjectRewards";
 import RelatedProjects from "./RelatedProjects";
 import './leaderboard.css';
@@ -340,10 +341,10 @@ function ReleaseInner({ slug, connErr, setConnErr }: { slug: string; connErr: bo
             <div className="rz-cover">
               {r.cover_url || r.coin_image ? <img src={r.cover_url || r.coin_image} alt={`${r.title} cover art`} /> : <span>{r.title}</span>}
             </div>)}
-            {pubs.overview && <section className="rz-release-about">
+            {pubs.overview && (hasProjectStoryContent(r.answers?.description || r.answers?.making || `${r.title} by ${r.creator_name || "Rhozeland artist"}.`) || hasProjectStoryContent(r.answers?.audience)) && <section className="rz-release-about">
               <h2 className="rz-h2">About the project</h2>
-              {r.answers?.description?.trim() ? <p>{r.answers.description.trim()}</p> : r.answers?.making ? <p>{r.answers.making.trim()}</p> : <p>{r.title} by {r.creator_name || "Rhozeland artist"}.</p>}
-              {r.answers?.audience && <p className="rz-release-audience">{r.answers.audience}</p>}
+              {hasProjectStoryContent(r.answers?.description || r.answers?.making || `${r.title} by ${r.creator_name || "Rhozeland artist"}.`) && <p>{r.answers?.description?.trim() || r.answers?.making?.trim() || `${r.title} by ${r.creator_name || "Rhozeland artist"}.`}</p>}
+              {hasProjectStoryContent(r.answers?.audience) && <p className="rz-release-audience">{r.answers.audience}</p>}
             </section>}
             <PublicTeasers slug={slug} title={r.title} locked={!!r.coin_mint} />
             {pubs.overview && <ProjectStory story={r.answers || {}} />}

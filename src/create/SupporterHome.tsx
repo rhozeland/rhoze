@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { SolanaWalletProvider, fetchTokenBalance } from "./SolanaWallet";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { RewardsCard } from "./Rewards";
+import { visiblePublic } from "@/lib/hidden-public";
 
 const db = supabase as any;
 
@@ -12,7 +13,7 @@ function LikedList({ userId }: { userId: string }) {
   useEffect(() => {
     db.from("project_likes").select("created_at,releases(id,slug,title,creator_name,cover_url,coin_image)")
       .eq("user_id", userId).order("created_at", { ascending: false }).limit(12)
-      .then(({ data }: any) => setRows((data ?? []).flatMap((l: any) => (l.releases ? [l.releases] : []))));
+      .then(({ data }: any) => setRows(visiblePublic((data ?? []).flatMap((l: any) => (l.releases ? [l.releases] : [])))));
   }, [userId]);
   if (rows === null) return <p className="rz-pf-empty">Loading…</p>;
   if (!rows.length) return <p className="rz-pf-empty">No liked projects yet. <a className="rz-link" href="/discover">Browse projects to like →</a></p>;
@@ -43,7 +44,7 @@ function WalletCoins({ heading }: { heading: string }) {
     db.from("releases").select("slug,title,creator_name,coin_mint,coin_ticker").eq("status", "published").not("coin_mint", "is", null)
       .order("published_at", { ascending: false }).limit(40)
       .then(async ({ data }: any) => {
-        const rels = data ?? [];
+        const rels = visiblePublic((data ?? []) as any[]);
         const out: Held[] = [];
         for (const r of rels) {
           try {

@@ -18,7 +18,8 @@ export const slugify = (t: string) => (t || "").toLowerCase().replace(/[^a-z0-9]
 const db = supabase as any;
 const fromSlug = () => new URLSearchParams(location.search).get("from");
 
-function ProfileProjects({ projects, owner }: { projects: any[]; owner: boolean }) {
+function ProfileProjects({ projects: unfilteredProjects, owner }: { projects: any[]; owner: boolean }) {
+  const projects = visiblePublic(unfilteredProjects);
   const [open, setOpen] = useState(() => new URLSearchParams(location.search).get("drafts") === "1");
   const [drafts, setDrafts] = useState<any[] | undefined>(undefined);
   useEffect(() => {
@@ -58,7 +59,8 @@ function ProfileProjects({ projects, owner }: { projects: any[]; owner: boolean 
   );
 }
 
-function ProjectGrid({ rels }: { rels: any[] }) {
+function ProjectGrid({ rels: unfilteredRels }: { rels: any[] }) {
+  const rels = visiblePublic(unfilteredRels);
   const from = fromSlug();
   // One batched lookup for every card on the profile; the badge shows only where a hand-off row exists.
   const handoffs = useHandoffs(rels.map((r) => r.id));
@@ -180,7 +182,7 @@ export function CreatorProfile({ slug }: { slug: string }) {
     if (data) {
       const { data: rs } = await db.from("releases").select("id,slug,title,creator_name,answers,coin_image,cover_url,user_id,published_at").eq("status", "published").order("published_at", { ascending: false }).limit(500);
       const nm = slugify(data.display_name);
-      setProjects((rs ?? []).filter((x: any) => (data.user_id && x.user_id === data.user_id) || slugify(x.creator_name || "") === nm));
+      setProjects(visiblePublic((rs ?? []) as any[]).filter((x: any) => (data.user_id && x.user_id === data.user_id) || slugify(x.creator_name || "") === nm));
     }
   };
   useEffect(() => { load(); }, [slug]);
@@ -418,7 +420,7 @@ export function BrandProfile({ slug }: { slug: string }) {
       db.from("brand_profiles").select("slug,name,logo_url,category,bio,user_id").eq("slug", slug).maybeSingle(),
       db.rpc("brand_can_edit", { p_slug: slug }),
     ]);
-    const mine = ((r ?? []) as Rel[]).filter((x: any) => slugify(x.creator_name || "") === slug || (b?.user_id && x.user_id === b.user_id));
+    const mine = visiblePublic((r ?? []) as Rel[]).filter((x: any) => slugify(x.creator_name || "") === slug || (b?.user_id && x.user_id === b.user_id));
     setRels(mine); setBrand(b ?? null); setCanEdit(!!ce);
     document.title = `${b?.name || mine[0]?.creator_name || "Brand"} | Rhozeland Creators`;
   };

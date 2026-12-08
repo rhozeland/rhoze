@@ -51,7 +51,7 @@ export default function SiteNav({ extra, signIn, signedIn = false }: Props) {
     return () => { on = false; };
   }, [hasSession, signIn]);
   useEffect(() => {
-    if (!document.querySelector('script[data-rz-waitlist]')) {
+    if (!/^\/(?:index\.html)?$/.test(location.pathname) && !document.querySelector('script[data-rz-waitlist]')) {
       const script = document.createElement("script");
       script.src = "/waitlist-popup.js";
       script.setAttribute("data-rz-waitlist", "");

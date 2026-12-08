@@ -3,7 +3,6 @@
 (function(){
   document.documentElement.classList.add('rz-home-page');
   var FEATURED = ['/project/just-call-me-ess-b', 'Songwriting Camp Documentary', 'Mansa Musa', 'The Mask', 'Angry Mortgage Podcast'];
-  var LOOPS = ['rz-dance-studio', 'rz-studio-night', 'rz-brand-shoot', 'rz-shoot-bts', 'rz-vocal-session'];
   function esc(s){ return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
   function who(artist){ var a = String(artist || '').split(',').map(function(x){ return x.trim(); }).filter(Boolean); return a.length > 2 ? a[0] + ' +' + (a.length - 1) : a.join(', '); }
   function cap(e){ return '<span class="rz-cap"><span>' + esc(e.title) + (e.artist ? ' \u2014 ' + esc(who(e.artist)) : '') + '</span><span>' + esc(e.tag || '') + '</span></span>'; }
@@ -31,9 +30,9 @@
     var peek = document.getElementById('rzPeek'), stack = document.getElementById('rzStack'), grid = document.getElementById('rzGrid');
     if (peek) peek.innerHTML = rest.slice(0, 7).map(function(e){ return '<img src="' + esc(e.image) + '" alt="" />'; }).join('');
     if (stack) {
-      // Each featured card plays one Rhozeland loop (poster first) through the shared helper; titles and links stay the project's own.
-      stack.innerHTML = featured.map(function(e, i){
-        var media = window.rzLoopHTML ? window.rzLoopHTML(LOOPS[i % LOOPS.length], { label: alt(e) }) : '<img src="' + esc(e.image) + '" alt="' + alt(e) + '" loading="lazy" />';
+      // Featured works show their own artwork, never unrelated studio footage.
+      stack.innerHTML = featured.map(function(e){
+        var media = '<img src="' + esc(e.image) + '" alt="' + alt(e) + '" loading="lazy" />';
         return '<a class="rz-work fh-project rv" href="' + esc(e.href) + '"><span class="rz-work-media">' + media + '</span>' + cap(e) + '</a>';
       }).join('');
       stackMotion(stack);
@@ -43,9 +42,7 @@
   }
   function start(){
     if (!document.querySelector('.rz-home')) return;
-    // Wait briefly for the shared loop helper (rz-fx.js); covers are the fallback if it never arrives.
-    var helper = new Promise(function(done){ var n = 0; (function wait(){ if (window.rzLoopHTML || n++ > 30) done(); else setTimeout(wait, 50); })(); });
-    Promise.all([fetch('/home-projects.json').then(function(r){ return r.ok ? r.json() : []; }), helper]).then(function(v){ build(v[0]); }).catch(function(){});
+    fetch('/home-projects.json').then(function(r){ return r.ok ? r.json() : []; }).then(build).catch(function(){});
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

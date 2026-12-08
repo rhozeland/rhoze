@@ -1,6 +1,6 @@
 /** React face of the shared loop helper in public/rz-fx.js: same markup, and that script drives playback
  *  (lazy start in view, pause off-screen, hover mode, poster only under reduced motion). */
-export const LOOPS = ["rz-vocal-session", "rz-shoot-bts", "rz-dance-studio", "rz-studio-night", "rz-brand-shoot"] as const;
+export const LOOPS = ["rz-vocal-session", "rz-shoot-bts", "rz-studio-night", "rz-brand-shoot"] as const;
 export type LoopName = (typeof LOOPS)[number];
 
 /** Stable loop for a given key, so a project without a cover always gets the same clip. */

@@ -1,3 +1,9 @@
+## Essentials round — draft only
+- [x] Remove unapproved dance footage; restore featured-project covers while keeping hero loops.
+- [x] Add metadata-rich RhozeOS links and click-only opening, including hand-off save failure.
+- [x] Stop the homepage waitlist popup; filter profile project lists; hide placeholder-only project sections.
+- [x] Verify changes without data writes or publishing, and commit.
+
 ## Collaboration-only direction (Dec 8 2026)
 - [x] Remove investment content (Invest tab, price/market stats, charts, contract addresses, buy links) from public pages.
 - [x] Reframe $RHOZE as loyalty rewards with a clear Rewards explainer and footer small print.

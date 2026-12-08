@@ -10,7 +10,6 @@ import "./distribution.css";
 
 const db = supabase as any;
 const EVENT = "rz-handoff-sent";
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Latest hand-off per project for the signed-in owner or team member; empty for everyone else. */
 export function useHandoffs(projectIds: string[]) {
@@ -44,6 +43,7 @@ export default function SendToDistribution({ project, isOwner }: { project: any;
   const [step, setStep] = useState(0);
   const [form, setForm] = useState<HandoffForm>(() => defaultHandoffForm());
   const [err, setErr] = useState("");
+  const [recordFailed, setRecordFailed] = useState(false);
   const handoff = useHandoffs(isOwner || team ? [project.id] : [])[project.id];
   const summary = String(project.answers?.description || project.answers?.making || "").trim();
 
@@ -58,7 +58,7 @@ export default function SendToDistribution({ project, isOwner }: { project: any;
 
   if (!(isOwner || team) || project.status !== "published") return null;
 
-  const start = () => { setForm(defaultHandoffForm(summary.split(/(?<=[.!?])\s/)[0] || "")); setErr(""); setStep(0); setOpen(true); };
+  const start = () => { setForm(defaultHandoffForm(summary.split(/(?<=[.!?])\s/)[0] || "")); setErr(""); setRecordFailed(false); setStep(0); setOpen(true); };
   const set = (patch: Partial<HandoffForm>) => { setForm((f) => ({ ...f, ...patch })); setErr(""); };
   const next = () => {
     const { error } = buildHandoff(project.id, step === 0 ? { ...form, tokenOn: false } : form);
@@ -69,13 +69,14 @@ export default function SendToDistribution({ project, isOwner }: { project: any;
     const { row, error } = buildHandoff(project.id, form);
     if (!row) return setErr(error || "");
     setStep(2);
-    const [res] = await Promise.all([db.from("distribution_handoffs").insert(row), wait(1500)]);
-    if (res.error) { setErr("Couldn't send this to distribution. Please try again."); return setStep(1); }
-    window.dispatchEvent(new Event(EVENT));
+    try {
+      const res = await db.from("distribution_handoffs").insert(row);
+      setRecordFailed(!!res.error);
+      if (!res.error) window.dispatchEvent(new Event(EVENT));
+    } catch {
+      setRecordFailed(true);
+    }
     setStep(3);
-    // Let the success state land, then open the pitch on RhozeOS in a new tab. The button below stays as the fallback.
-    await wait(matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 600);
-    window.open(pitchUrl(project.id), "_blank", "noopener");
   };
 
   const pitchCard = (h: { pitch: string; goal_cad: number | null; open_for_backers: boolean; token_address: string | null }) => (
@@ -99,7 +100,7 @@ export default function SendToDistribution({ project, isOwner }: { project: any;
       <section className="rz-dist-card is-sent" aria-label="Sent to distribution">
         {pitchCard(handoff)}
         <div className="rz-dist-actions">
-          <Button asChild className="rz-btn pri"><a href={pitchUrl(project.id)} target="_blank" rel="noopener">Open in RhozeOS <ArrowUpRight size={18} /></a></Button>
+          <Button asChild className="rz-btn pri"><a href={pitchUrl(project, { ...defaultHandoffForm(handoff.pitch), goal: handoff.goal_cad == null ? "" : String(handoff.goal_cad) })} target="_blank" rel="noopener">Open in RhozeOS <ArrowUpRight size={18} /></a></Button>
           <Button variant="outline" className="rz-btn" onClick={start}>Send an update</Button>
         </div>
       </section>
@@ -148,16 +149,17 @@ export default function SendToDistribution({ project, isOwner }: { project: any;
 
           {step === 2 && <div className="rz-dist-step rz-dist-sending" key="s2" role="status" aria-live="polite">
             <div className="rz-tile rz-dist-orb" aria-hidden="true"><Send size={24} /></div>
-            <h3>Opening RhozeOS...</h3>
+            <h3>Preparing your pitch...</h3>
             <p>Handing over {project.title}.</p>
             <div className="rz-dist-bar" aria-hidden="true"><i /></div>
           </div>}
 
           {step === 3 && <div className="rz-dist-step" key="s3">
             <div className="rz-tile rz-dist-done"><Check size={24} /></div>
-            <h3>Sent to distribution</h3>
+            <h3>{recordFailed ? "Your pitch link is ready" : "Sent to distribution"}</h3>
             {pitchCard({ pitch: form.pitch.trim(), goal_cad: buildHandoff(project.id, form).row?.goal_cad ?? null, open_for_backers: form.openForBackers, token_address: form.tokenOn ? form.tokenAddress : null })}
-            <p className="rz-dist-fine">RhozeOS opens in a new tab. If it doesn't, use the button below. This is a test hand-off: no payment was taken and nothing is live to the public yet.</p>
+            {recordFailed && <p className="rz-dist-fine" role="status">The hand-off record wasn't saved yet; the pitch link still works.</p>}
+            <p className="rz-dist-fine">This is a test hand-off: no payment was taken and nothing is live to the public yet.</p>
           </div>}
 
           {err && <p className="rz-dist-err" role="alert">{err}</p>}
@@ -165,7 +167,7 @@ export default function SendToDistribution({ project, isOwner }: { project: any;
             {step === 1 && <Button variant="outline" className="rz-btn" onClick={() => { setErr(""); setStep(0); }}>Back</Button>}
             {step === 0 && <Button className="rz-btn pri" onClick={next}>Continue <ArrowRight size={18} /></Button>}
             {step === 1 && <Button className="rz-btn pri" onClick={send}><Send size={18} /> Send to RhozeOS</Button>}
-            {step === 3 && <><Button variant="outline" className="rz-btn" onClick={() => setOpen(false)}>Done</Button><Button asChild className="rz-btn pri"><a href={pitchUrl(project.id)} target="_blank" rel="noopener">Open in RhozeOS <ArrowUpRight size={18} /></a></Button></>}
+            {step === 3 && <><Button variant="outline" className="rz-btn" onClick={() => setOpen(false)}>Done</Button><Button asChild className="rz-btn pri"><a href={pitchUrl(project, form)} target="_blank" rel="noopener">Open in RhozeOS <ArrowUpRight size={18} /></a></Button></>}
           </footer>
         </div>
       </div>,

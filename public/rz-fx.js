@@ -56,6 +56,12 @@
 
   function hex(s){ return [1, 3, 5].map(function(i){ return parseInt(s.slice(i, i + 2), 16) / 255; }); }
   function isDark(){ return root.classList.contains('dark'); }
+  // Only the visible homepage hero forces light; other sections and embedded pages keep their theme.
+  function lightHomeHero(){
+    if (!root.classList.contains('rz-home-page') || document.querySelector('body.r-inline-active,body.workspace-active')) return false;
+    var hero = document.querySelector('.rz-home > .rz-hero');
+    return !!hero && hero.getBoundingClientRect().bottom > 64;
+  }
 
   function createSpectrum(canvas, opts){
     opts = opts || {};
@@ -77,9 +83,10 @@
     // Per visit (never stored): random start palette, time offset and speed within 15%.
     var cur = opts.state ? ORDER.indexOf(opts.state) : Math.floor(Math.random() * ORDER.length); if (cur < 0) cur = 0;
     var speed = 0.85 + Math.random() * 0.3, offset = Math.random() * 600;
-    function cols(key){ return (isDark() ? STATES[key].dark : STATES[key].cols).map(hex); }
+    function dark(){ return isDark() && !(opts.homeHero && lightHomeHero()); }
+    function cols(key){ return (dark() ? STATES[key].dark : STATES[key].cols).map(hex); }
     var pal = cols(ORDER[cur]), target = pal.map(function(c){ return c.slice(); });
-    var light = isDark() ? 0 : 1, lightT = light;
+    var light = dark() ? 0 : 1, lightT = light;
     var manual = false, lastSwitch = 0;
     var mouse = { x: .5, y: .5, sx: .5, sy: .5, vel: 0 }, pulse = 0, scroll = 0, sScroll = 0;
     var raf = 0, last = 0, t0 = performance.now(), slow = 0, visible = true;
@@ -95,16 +102,17 @@
       if (reduce) still();
     }
     function onMove(e){ var nx = e.clientX / innerWidth, ny = 1 - e.clientY / innerHeight;
+      if (opts.homeHero && lightHomeHero()) { nx = .5 + (nx - .5) * .17; ny = .5 + (ny - .5) * .17; }
       mouse.vel = Math.min(1, mouse.vel + Math.hypot(nx - mouse.x, ny - mouse.y) * 4); mouse.x = nx; mouse.y = ny; }
     function onDown(){ pulse = 1; }
-    function onScroll(){ var max = root.scrollHeight - innerHeight; scroll = max > 0 ? scrollY / max : 0; }
+    function onScroll(){ var max = root.scrollHeight - innerHeight; scroll = max > 0 ? scrollY / max : 0; if (opts.homeHero) onTheme(); }
     function onVis(){ visible = !document.hidden; if (visible && !reduce && !raf) loop(performance.now()); }
-    function onTheme(){ target = cols(ORDER[cur]); lightT = isDark() ? 0 : 1; if (reduce) still(); }
+    function onTheme(){ target = cols(ORDER[cur]); lightT = dark() ? 0 : 1; if (reduce) still(); }
 
     function draw(now){
       var t = (now - t0) / 1000 * speed + offset;
       mouse.sx += (mouse.x - mouse.sx) * .06; mouse.sy += (mouse.y - mouse.sy) * .06;
-      if (coarse) { mouse.x = .5 + Math.sin(t * .21) * .25; mouse.y = .5 + Math.cos(t * .17) * .18; } // touch: gentle drift
+      if (coarse) { var homeDrift = opts.homeHero && lightHomeHero(); mouse.x = .5 + Math.sin(t * .21) * (homeDrift ? .06 : .25); mouse.y = .5 + Math.cos(t * .17) * (homeDrift ? .06 : .18); } // touch: gentle drift
       mouse.vel *= .94; pulse *= .95; sScroll += (scroll - sScroll) * .08; light += (lightT - light) * .05;
       for (var i = 0; i < 4; i++) for (var j = 0; j < 3; j++) pal[i][j] += (target[i][j] - pal[i][j]) * .02; // slow cross-fade
       gl.uniform2f(U.uRes, canvas.width, canvas.height); gl.uniform1f(U.uTime, t);
@@ -149,7 +157,8 @@
     var veil = document.createElement('div'); veil.className = 'spectrum-veil'; veil.setAttribute('aria-hidden', 'true');
     root.appendChild(cv); root.appendChild(veil); // on <html>, so page shells that hide body children never hide it
     root.classList.add('rz-spectrum');
-    spec = createSpectrum(cv, { cycleMs: 18000 }); window.rzSpectrum = spec;
+    var home = !!document.querySelector('.rz-home > .rz-hero');
+    spec = createSpectrum(cv, { cycleMs: 18000, state: home ? 'magenta' : undefined, homeHero: true }); window.rzSpectrum = spec;
     if (!('IntersectionObserver' in window)) return;
     var io = new IntersectionObserver(function(es){ es.forEach(function(e){ var s = e.target.getAttribute('data-spectrum'); if (e.isIntersecting && s) spec.setState(s); }); }, { rootMargin: '-48% 0px -48% 0px', threshold: 0 });
     var seen = new WeakSet();

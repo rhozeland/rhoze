@@ -37,7 +37,6 @@ window.rzIsHiddenPublic = function(){
     { img: '/images/vampurp-2027-thumb.webp', tag: 'Music Video', title: '2027', artist: 'Vampurp' },
     { img: '/images/fingaz-superhero-thumb.webp', tag: 'Music Video', title: 'Feel Like A Superhero', artist: 'MONEE FINGAZ' },
     { img: '/images/carina-lucky-charm-thumb.webp', tag: 'Music Video', title: 'Lucky Charm', artist: 'Carina' },
-    { img: '/images/steelo-u-outta-know-thumb.webp', tag: 'Music Video', title: 'U Outta Know', artist: 'YOUNG $TEELO' },
     { img: '/images/rc1-thumb.webp', tag: 'Campaign', title: "Who Runs The World?", artist: "Runner's Club" },
     { img: '/images/straightdizzy-the-only-reason-thumb.webp', tag: 'Music Video', title: 'The Only Reason', artist: 'Straightdizzy' },
     { img: '/images/bk-whiskey-mma-thumb.webp', tag: 'Campaign', title: 'United MMA', artist: 'BK Whiskey' },

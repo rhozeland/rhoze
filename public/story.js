@@ -6,7 +6,7 @@ if(film)film.addEventListener('click',function(){
  film.replaceWith(fr);
 });
 
-var slugs=['true-north-transparency-true-north-transparency','2025-2026-development-toronto-palapa-tours','hacking-the-tower-indolestic','united-mma-sponsorship-bk-whiskey','welcome-to-toronto-academy-of-emc-toronto-emc','angry-mortgage-podcast-indolestic-marv','who-runs-the-world-runner-s-club','photoshoot-young-teelo-2','songwriting-camp-documentary-global-masterminds','privilege-jevy','sefra-cozal','saint-flair-west-ooak'];
+var slugs=['true-north-transparency-true-north-transparency','2025-2026-development-toronto-palapa-tours','hacking-the-tower-indolestic','united-mma-sponsorship-bk-whiskey','welcome-to-toronto-academy-of-emc-toronto-emc','angry-mortgage-podcast-indolestic-marv','who-runs-the-world-runner-s-club','holy-water-cozal','songwriting-camp-documentary-global-masterminds','privilege-jevy','sefra-cozal','saint-flair-west-ooak'];
 var track=document.querySelector('.story-work-track');
 if(track) fetch('/home-projects.json').then(function(r){if(!r.ok)throw Error();return r.json();}).then(function(entries){
  var set=document.createElement('div');set.className='story-work-set';

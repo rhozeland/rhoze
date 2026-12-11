@@ -140,16 +140,6 @@
     "categories": "visual"
   },
   {
-    "slug": "u-outta-know-young-teelo",
-    "title": "U OUTTA KNOW",
-    "artist": "YOUNG $TEELO",
-    "image": "/images/steelo-u-outta-know-thumb.webp",
-    "source_url": "https://www.youtube.com/watch?v=JL85Aej4Je4",
-    "tag": "Music Video",
-    "date": "Nov 2025",
-    "categories": "visual"
-  },
-  {
     "slug": "true-north-transparency-true-north-transparency",
     "title": "True North Transparency",
     "artist": "True North Transparency",
@@ -308,16 +298,6 @@
     "tag": "Rebrand",
     "date": "May 2024",
     "categories": "development"
-  },
-  {
-    "slug": "sofina-young-teelo",
-    "title": "SOFINA",
-    "artist": "YOUNG $TEELO",
-    "image": "/images/sofina-thumb.webp",
-    "source_url": "https://www.youtube.com/watch?v=q8NaoLH_W8U",
-    "tag": "Full Release",
-    "date": "Oct 2023",
-    "categories": "visual"
   },
   {
     "slug": "withdrawals-semiah",
@@ -490,26 +470,6 @@
     "categories": "visual"
   },
   {
-    "slug": "photoshoot-young-teelo",
-    "title": "Photoshoot",
-    "artist": "YOUNG $TEELO",
-    "image": "https://cdn.prod.website-files.com/68953b64959803ee0c77db20/68fd2fa549e80530bb29f92c_young-steelo.png",
-    "source_url": "https://www.instagram.com/p/Ck2JBEDLcxA/?img_index=1",
-    "tag": "Photography",
-    "date": "Jan 2023",
-    "categories": "visual"
-  },
-  {
-    "slug": "photoshoot-young-teelo-2",
-    "title": "Photoshoot",
-    "artist": "YOUNG $TEELO",
-    "image": "/images/steelo-photoshoot-2.webp",
-    "source_url": "https://www.instagram.com/p/DWp2HNMDc50/?img_index=1",
-    "tag": "Photography",
-    "date": "Apr 2026",
-    "categories": "visual"
-  },
-  {
     "slug": "dead-2-me-maizy-f",
     "title": "Dead 2 Me",
     "artist": "Maizy F",
@@ -528,16 +488,6 @@
     "tag": "Photography",
     "date": "Jun 2022",
     "categories": "visual"
-  },
-  {
-    "slug": "my-love-young-teelo",
-    "title": "MY LOVE",
-    "artist": "YOUNG $TEELO",
-    "image": "https://cdn.prod.website-files.com/68953b64959803ee0c77db20/68fa7f79f570003671e2e9da_my%20love.gif",
-    "source_url": "https://www.youtube.com/watch?v=tsW5qU0Qx-I&t=2s",
-    "tag": "Song & Artwork",
-    "date": "Feb 2022",
-    "categories": "audio"
   },
   {
     "slug": "be-someone-indigo-son",

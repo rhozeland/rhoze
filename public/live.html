@@ -194,11 +194,9 @@ var PORTFOLIO=[
   {t:'FATE',a:'Dubzy33',tag:'Music Video',img:'/images/dubzy-fate-thumb.webp',video:'/videos/dubzy-fate.mp4'},
   {t:'United MMA',a:'BK Whiskey',tag:'Commercial',img:'/images/bk-whiskey-mma-thumb.webp',video:'/videos/bk-whiskey-mma.mp4'},
   {t:'Telephone',a:'Runner’s Club',tag:'Release',img:'/images/rc1-thumb.webp',video:'/videos/rc1.mp4'},
-  {t:'Photoshoot',a:'Young $teelo',tag:'Visual',img:'/images/steelo-photoshoot-2.webp'},
   {t:'Withdrawals',a:'Semiah',tag:'Music Video',img:'/images/semiah-withdrawals-thumb.webp',video:'/videos/semiah-withdrawals.mp4'},
   {t:'Sensimelia',a:'JulzMadeThisOne',tag:'Full Release',img:'/images/julz-sensimelia.webp'},
   {t:'Baby Blue',a:'Godfrey Noir',tag:'Single',img:'/images/godfrey-noir-baby-blue.webp'},
-  {t:'U Outta Know',a:'Young $teelo',tag:'Music Video',img:'/images/steelo-u-outta-know-thumb.webp',video:'/videos/steelo-u-outta-know.mp4'},
   {t:'Saint Flair West',a:'Ooak',tag:'EP',img:'/images/ooak-saint-flair-west-thumb.webp'},
   {t:'Surfin’',a:'MARV × Straightdizzy',tag:'Single',img:'/images/surfin-thumb.webp'},
   {t:'Night Come',a:'Luckz ft. MARV',tag:'Music Video',img:'/images/luckz-night-come-thumb.webp',video:'/videos/luckz-night-come.mp4'},
@@ -223,7 +221,6 @@ var PORTFOLIO=[
   {t:'Salar Session',a:'BK',tag:'Studio',img:'/images/bk-salar-thumb.webp',video:'/videos/bk-salar.mp4'},
   {t:'Gotta Go',a:'Straightdizzy',tag:'Music Video',img:'/images/straightdizzy-gotta-go-thumb.webp',video:'/videos/straightdizzy-gotta-go.mp4'},
   {t:'The Only Reason',a:'Straightdizzy',tag:'Music Video',img:'/images/straightdizzy-the-only-reason-thumb.webp',video:'/videos/straightdizzy-the-only-reason.mp4'},
-  {t:'Sofina',a:'Rhozeland',tag:'Visual',img:'/images/sofina-thumb.webp',video:'/videos/sofina.mp4'},
   {t:'2027',a:'Vampurp',tag:'Release',img:'/images/vampurp-2027-thumb.webp',video:'/videos/vampurp-2027.mp4'}
 ];
 function dedupeProjects(items){var titles={},imgs={};return (items||[]).filter(function(p){var key=(p.t||p.title||'').toLowerCase().replace(/[^a-z0-9]+/g,'')+'|'+(p.a||p.artist||'').toLowerCase().replace(/[^a-z0-9]+/g,'');var img=p.img||p.image||'';if(!key.replace('|','')||/creator os/i.test((p.t||p.title||'')+' '+(p.a||p.artist||''))||titles[key]||imgs[img])return false;titles[key]=1;if(img)imgs[img]=1;return true})}

@@ -111,15 +111,6 @@ const projects = [
     image: "/images/semiah-withdrawals-thumb.webp",
   },
   {
-    title: "Photoshoot",
-    artist: "YOUNG $TEELO",
-    tag: "Audio & Visual",
-    type: "Music Video",
-    icons: ["music", "camera"],
-    href: "https://www.youtube.com/watch?v=Ht1RPGlJBZg",
-    image: "/images/steelo-photoshoot-2.webp",
-  },
-  {
     title: "LeLongLegs",
     artist: "Indolestic",
     tag: "Digital",
@@ -155,16 +146,6 @@ const projects = [
     icons: ["music"],
     href: "https://www.youtube.com/watch?v=7-nqVh05kZ8",
     image: "/images/godfrey-noir-baby-blue.webp",
-  },
-  {
-    title: "U OUTTA KNOW",
-    artist: "YOUNG $TEELO",
-    tag: "Audio & Visual",
-    type: "Music Video",
-    icons: ["music", "camera"],
-    href: "https://www.youtube.com/watch?v=JL85Aej4Je4",
-    image: "/images/steelo-u-outta-know-thumb.webp",
-    video: "/videos/steelo-u-outta-know.mp4",
   },
   {
     title: "Saint Flair West",

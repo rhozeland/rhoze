@@ -13,6 +13,8 @@ import { SavedPage, MessagesPage } from "@/create/ProfileExtras";
 import { PageTracker } from "@/lib/analytics";
 import "@/index.css";
 import WaitlistPage from "@/waitlist/WaitlistPage";
+import StartIntake from "@/start/StartIntake";
+import ShopPage from "@/shop/ShopPage";
 import { GetFeaturedPage, MySubmissionsPage } from "@/create/GetFeatured";
 
 const releaseMatch = location.pathname.match(/^\/release\/([^/]+)\/?$/);
@@ -33,6 +35,13 @@ if (/^\/(get-featured|submissions)\/?$/.test(location.pathname)) {
   el.id = "profile-root";
   document.body.appendChild(el);
   createRoot(el).render(location.pathname.startsWith("/get-featured") ? <GetFeaturedPage /> : <MySubmissionsPage />);
+} else if (/^\/(start|shop)\/?$/.test(location.pathname)) {
+  // Clean addresses for the Start and Shop entries (start.html / shop.html serve the same pages).
+  document.documentElement.classList.add("release-mode");
+  const el = document.createElement("div");
+  el.id = "profile-root";
+  document.body.appendChild(el);
+  createRoot(el).render(location.pathname.startsWith("/start") ? <StartIntake /> : <ShopPage />);
 } else if (/^\/waitlist\/?$/.test(location.pathname)) {
   document.documentElement.classList.add("release-mode");
   const el = document.createElement("div");

@@ -41,7 +41,7 @@ Deno.serve(async (req) => {
     if (!parsed.success) return json({ error: "Invalid input", details: parsed.error.flatten().fieldErrors }, 400);
     const { title, answers, budget_cents } = parsed.data;
 
-    const prompt = `Create a production-ready roadmap for a creative project at Rhozeland (Toronto creative studio).
+    const prompt = `Create a production-ready roadmap for a creative project at Rhozeland (Toronto content house).
 Project: ${title}
 Intake answers: ${JSON.stringify(answers)}
 Total budget: ${(budget_cents / 100).toFixed(2)} CAD.

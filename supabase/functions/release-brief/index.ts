@@ -20,7 +20,7 @@ Deno.serve(async (req) => {
     if (!parsed.success) return json({ error: "Invalid input" }, 400);
     const { title, project_type, audience, seed } = parsed.data;
 
-    const prompt = `Write a short project brief for a ${project_type === "brand" ? "brand campaign" : "creative artist project"} at Rhozeland (Toronto creative studio).
+    const prompt = `Write a short project brief for a ${project_type === "brand" ? "brand campaign" : "creative artist project"} at Rhozeland (Toronto content house).
 Project name: ${title}
 ${audience ? `Audience: ${audience}` : ""}
 ${seed ? `Creator's notes so far: ${seed}` : ""}

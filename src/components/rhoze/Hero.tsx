@@ -65,7 +65,7 @@ const fallbackVideos: Video[] = [
 const storyItems = [
   { year: "2016", title: "The origin story", desc: "A circle of friends sharing music, art, and culture.", image: "/images/timeline-2016.webp" },
   { year: "2021", title: "Building the hub", desc: "A digital home connecting creators, projects, and resources.", image: "/images/timeline-2021.webp" },
-  { year: "2023", title: "Studio launch", desc: "A physical space to record, produce, and collaborate.", image: "/images/timeline-2023.webp" },
+  { year: "2023", title: "Vero Media Mixers", desc: "Bringing Toronto musicians and artists together.", image: "/images/timeline-2023.webp" },
   { year: "Today", title: "A New Era", desc: "A living record of the creators, space, and movement.", image: "/images/documentary-thumbnail.webp" },
 ];
 
@@ -145,7 +145,7 @@ const Hero = () => {
             <div>
               <span className="text-[0.62rem] font-black uppercase tracking-[0.2em] text-muted-foreground">Our Story</span>
               <p className="mt-1 max-w-3xl text-sm font-semibold leading-relaxed text-foreground sm:text-base">
-                From a circle of friends in 2016 to a studio, channel, and launchpad for bold creators today.
+                From a circle of friends in 2016 to a content house, channel, and launchpad for bold creators today.
               </p>
             </div>
             <a href="/about.html" className="inline-flex items-center gap-1 text-[0.62rem] font-black uppercase tracking-[0.14em] text-foreground">

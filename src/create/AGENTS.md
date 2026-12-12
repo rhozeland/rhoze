@@ -27,7 +27,7 @@
 - Keep shared shape rules (three radii, two shadows, pill controls, 48px inputs, `.rz-tile`, `.rz-stat`, icon tabs) in `src/create/rz-spec.css`, colour-neutral and loaded after `rz-paper.css`, so every page theme inherits one spec without per-page overrides.
 - Portal the Send to distribution sheet into the `.rz-flow` shell, because scaled project canvases trap fixed-position children.
 - Public project pages (archive and release) take their look from `src/create/project-paper.css` by re-pointing colour variables, and share `ProjectHero` for the media header and pills, so both stay in the white system without touching page logic.
-- Public-account perk redemption has no backend yet: `src/create/redeem.ts` perks are labelled samples that read the real balance and never deduct points.
+- Describe rewards only from `rewards-guide.ts` (earn actions that have a database trigger, ranks from `pass-logic`, redemptions marked live or soon), because the Rewards page must never show a perk the app cannot honour.
 - Keep the team roster (role, optional wallet, suggested split, pending/joined) in release `answers.team_roster` via `team-roster.ts`, keyed by the `release_team_members` row id and never by name or email, because published answers are publicly readable.
 - Save the team list with `saveTeam` (upsert, then remove the rest) and keep member ids stable, because roster entries and invite links point at those ids and an interrupted save must not empty the team.
 - Use `RzSheet` (`rz-psheet` classes, portalled into `.rz-flow`) for new sheets; `rz-sheet` belongs to the site menu.

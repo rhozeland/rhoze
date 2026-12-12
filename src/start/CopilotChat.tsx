@@ -102,7 +102,7 @@ export default function CopilotChat({ conversation, guestToken, initialMessages,
     <section className="flex flex-col h-full min-h-[500px] rounded-2xl border border-neutral-200 bg-white/70 backdrop-blur overflow-hidden">
       <header className="px-5 py-3 border-b border-neutral-100 flex items-center justify-between">
         <div>
-          <div className="text-[10px] tracking-[0.2em] uppercase text-neutral-500">Studio Concierge</div>
+          <div className="text-[10px] tracking-[0.2em] uppercase text-neutral-500">Rhozeland Concierge</div>
           <div className="text-sm text-neutral-900">Scope your project with Rhoze</div>
         </div>
         <div className="flex items-center gap-2 text-[11px] text-neutral-400">

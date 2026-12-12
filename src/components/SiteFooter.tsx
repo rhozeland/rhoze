@@ -1,4 +1,4 @@
-import { LayoutGrid, FolderKanban, Users, Gift, Info, ArrowUpRight, Instagram, Youtube, Music } from "lucide-react";
+import { LayoutGrid, FolderKanban, Users, Gift, ShoppingBag, Info, ArrowUpRight, Instagram, Youtube, Music } from "lucide-react";
 import { RHOZEOS_APP_BASE } from "@/create/distribution";
 
 // Shared footer (design spec section 6). public/shared.js builds the same markup for static pages.
@@ -8,6 +8,7 @@ const links = [
   { href: "/discover.html?view=open-calls", label: "Projects", icon: FolderKanban },
   { href: "/discover.html?view=people", label: "People", icon: Users },
   { href: "/rewards", label: "Rewards", icon: Gift },
+  { href: "/shop", label: "Shop", icon: ShoppingBag },
   { href: "/about.html", label: "About", icon: Info },
 ];
 const socials = [
@@ -21,7 +22,7 @@ export default function SiteFooter() {
     <footer className="rz-ft">
       <div className="rz-ft-cols">
         <div>
-          <a className="rz-brand" href="/" aria-label="Rhozeland home"><img className="rz-logo-l" src="/images/logo-black.webp" alt="" /><img className="rz-logo-d" src="/images/logo-white.webp" alt="" /><span>Rhozeland</span></a>
+          <a className="rz-brand" href="/" aria-label="Rhozeland home"><img className="rz-logo-l" src="/images/logo-black.webp" width={1099} height={1049} alt="" /><img className="rz-logo-d" src="/images/logo-white.webp" width={1099} height={1049} alt="" /><span>Rhozeland</span></a>
           <p className="rz-ft-mission">Toronto creative house for independent artists and brands.</p>
         </div>
         <nav className="rz-ft-links" aria-label="Footer">

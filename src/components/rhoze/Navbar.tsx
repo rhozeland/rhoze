@@ -290,7 +290,7 @@ const Navbar = () => {
                     <ArrowUpRight size={16} className="absolute right-3 top-3 text-white/70 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                     <h3 className="text-xl font-bold tracking-tight">Produce</h3>
                     <p className="max-h-0 overflow-hidden text-[0.78rem] leading-snug text-white/60 opacity-0 transition-all duration-200 group-hover:mt-0.5 group-hover:max-h-[4em] group-hover:opacity-100">
-                      Studio, visuals, rollout, launch planning.
+                      Sessions, visuals, rollout, launch planning.
                     </p>
                   </div>
                 </a>

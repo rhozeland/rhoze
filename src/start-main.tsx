@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/toaster";
 import StartPage from "@/start/StartPage";
+import StartIntake from "@/start/StartIntake";
 import CheckoutReturn from "@/start/CheckoutReturn";
 import { PageTracker } from "@/lib/analytics";
 import "@/index.css";
@@ -18,7 +19,8 @@ createRoot(document.getElementById("root")!).render(
         <PageTracker />
         <TooltipProvider>
           <Routes>
-            <Route path="/" element={<StartPage />} />
+            <Route path="/" element={<StartIntake />} />
+            <Route path="/dashboard" element={<StartPage />} />
             <Route path="/return" element={<CheckoutReturn />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

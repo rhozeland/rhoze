@@ -4,11 +4,11 @@ import type { LucideIcon } from "lucide-react";
 import LoopVideo, { loopFor } from "@/components/LoopVideo";
 import "./project-paper.css";
 
-/** Media header. Pass the project's own media as children; with none, a Rhozeland studio loop stands in. */
+/** Media header. Pass the project's own media as children; with none, a Rhozeland footage loop stands in. */
 export function ProjectHeroMedia({ children, cover, title, loopKey }: { children?: ReactNode; cover?: string | null; title: string; loopKey: string }) {
   return (
     <div className="rz-ph-media">
-      {children || (cover ? <img src={cover} alt={`${title} cover art`} /> : <><LoopVideo name={loopFor(loopKey)} /><span className="rz-ph-note">Rhozeland studio footage</span></>)}
+      {children || (cover ? <img src={cover} alt={`${title} cover art`} /> : <><LoopVideo name={loopFor(loopKey)} /><span className="rz-ph-note">Rhozeland footage</span></>)}
     </div>
   );
 }

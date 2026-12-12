@@ -1,5 +1,5 @@
 import { FolderKanban, Play as PfPlay, Handshake, Briefcase, Heart as PfHeart, Gift as PfGift, Clapperboard, Users as PfUsers, CircleUser } from "lucide-react";
-const PF_TAB_ICON: Record<string, any> = { Overview: CircleUser, Projects: FolderKanban, "Work samples": PfPlay, Collaborations: Handshake, "Currently hiring": Briefcase, "Liked projects": PfHeart, "Rewards balance": PfGift, "Studio projects": Clapperboard, "Suggested creators": PfUsers, "More creators like this": PfUsers };
+const PF_TAB_ICON: Record<string, any> = { Overview: CircleUser, Projects: FolderKanban, "Work samples": PfPlay, Collaborations: Handshake, "Currently hiring": Briefcase, "Liked projects": PfHeart, "Rewards balance": PfGift, "Suggested creators": PfUsers, "More creators like this": PfUsers };
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 

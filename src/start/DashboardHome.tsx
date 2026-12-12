@@ -245,7 +245,7 @@ export default function DashboardHome({
       {/* RAIL — secondary */}
       <aside className="flex flex-col gap-3 min-w-0">
         <div className="rounded-2xl border border-border bg-card p-4">
-          <div className="text-[11px] tracking-[0.25em] uppercase text-muted-foreground">Studio credits</div>
+          <div className="text-[11px] tracking-[0.25em] uppercase text-muted-foreground">Session credits</div>
           <div className="mt-1 text-2xl tabular-nums">{balance.toLocaleString()}</div>
           <button onClick={onTokens}
             className="mt-3 w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-border py-2 text-xs hover:border-foreground/30">

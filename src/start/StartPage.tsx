@@ -387,7 +387,7 @@ function ContinueDialog({
             </div>
             <div>
               <Label className="text-xs">Email</Label>
-              <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@studio.com" />
+              <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
             </div>
             <div>
               <Label className="text-xs">Phone (optional)</Label>

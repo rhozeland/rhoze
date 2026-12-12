@@ -231,4 +231,5 @@
 - [ ] Invitees cannot mark themselves joined yet; the owner marks them. Needs a small database update to do it from the invite link
 - [x] Redesign N1: design system v2, case-studies.json, nine-part home page, floating pill header, v2 footer
 - [x] Redesign N2: v2 case-study and archive project pages, archive filters with list/grid, four Young $teelo projects restored to the archive, Toronto Academy of EMC visible in the archive, v2 Our Story page, deck wording
-- [ ] Redesign N3: carry v2 surfaces into the remaining inner pages
+- [x] Redesign N3: Work with us intake at /start, honest Rewards page, /shop page with Drop 01 notify, Shop in header and footer, wording and image-size pass across public pages
+- [ ] Owner to confirm: header "Start a project" pill still opens Create (not /start); Contact page card keeps its older square styling

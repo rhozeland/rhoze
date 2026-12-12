@@ -137,7 +137,7 @@ export default function SubscribeSection({
                   <div className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Credits</div>
                   <div className="text-2xl tabular-nums text-foreground">{credits}</div>
                   <div className="text-[11px] text-muted-foreground mt-1">
-                    ≈ ${(value / 100).toFixed(0)} of studio work
+                    ≈ ${(value / 100).toFixed(0)} of creative work
                     {savings > 0 && <span className="text-primary"> · save ${(savings / 100).toFixed(0)}/mo</span>}
                   </div>
                 </div>

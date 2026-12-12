@@ -2,27 +2,24 @@
 <html lang="en">
 <head>
   <script>
-    if (!location.hash.includes('/return')) location.replace('/#workspace');
-  </script>
-  <script>
     (function(){
       var o=localStorage.getItem('theme-override');
       if(o==='dark'||o==='light'){document.documentElement.classList.toggle('dark',o==='dark');return;}
-      var h=new Date().getHours();if(h<6||h>=19)document.documentElement.classList.add('dark');
+      if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark');
     })();
   </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Start a project — Rhozeland</title>
-  <meta name="description" content="Book studio time, start a creative project, or subscribe to a Rhozeland retainer tier." />
+  <meta name="description" content="Tell Rhozeland about your project, build a moodboard and get a custom quote." />
   <link rel="canonical" href="https://www.rhozeland.com/start" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Start a project — Rhozeland" />
-  <meta property="og:description" content="Book studio time, start a creative project, or subscribe to a Rhozeland retainer tier." />
+  <meta property="og:description" content="Tell Rhozeland about your project, build a moodboard and get a custom quote." />
   <meta property="og:url" content="https://www.rhozeland.com/start" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-JTWKCV7WWC"></script>
 <script>

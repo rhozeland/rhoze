@@ -85,7 +85,7 @@ export default function ConciergeForm({
       <div className="mt-3 grid md:grid-cols-[1fr_auto] gap-3 items-end">
         <div>
           <Label className="text-[11px] uppercase tracking-widest text-muted-foreground">Email</Label>
-          <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@studio.com" className="mt-1" />
+          <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className="mt-1" />
         </div>
         <Button onClick={submit} disabled={busy} className="h-10">
           {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin mr-1" /> : null}

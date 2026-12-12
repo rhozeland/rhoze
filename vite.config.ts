@@ -50,6 +50,7 @@ export default defineConfig(({ mode }) => ({
         main: path.resolve(__dirname, "index.html"),
         team: path.resolve(__dirname, "team.html"),
         start: path.resolve(__dirname, "start.html"),
+        shop: path.resolve(__dirname, "shop.html"),
         invest: path.resolve(__dirname, "invest.html"),
         create: path.resolve(__dirname, "create.html"),
         discover: path.resolve(__dirname, "discover.html"),

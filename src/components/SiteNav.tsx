@@ -2,7 +2,7 @@ import { Fragment, useEffect, useState, type CSSProperties, type ReactNode } fro
 import { supabase } from "@/integrations/supabase/client";
 import AuthModal from "@/create/AuthModal";
 import { RHOZEOS_APP_BASE } from "@/create/distribution";
-import { BellPlus, Menu, X, MessageCircle, Plus, LayoutGrid, Gift, FolderKanban, Users, Info, Orbit, Search, SunMoon, CircleUser, LogOut } from "lucide-react";
+import { BellPlus, Menu, X, MessageCircle, Plus, LayoutGrid, Gift, FolderKanban, Users, Info, Orbit, Search, SunMoon, CircleUser, LogOut, ShoppingBag } from "lucide-react";
 import { hasTeamAccess } from "@/team/lib/adminRules";
 
 // Shared header (design spec section 5). public/shared.js builds the same markup for static pages.
@@ -21,6 +21,7 @@ const links = [
   { href: "/discover.html?view=open-calls", label: "Projects", icon: FolderKanban },
   { href: "/discover.html?view=people", label: "People", icon: Users },
   { href: "/rewards", label: "Rewards", icon: Gift },
+  { href: "/shop", label: "Shop", icon: ShoppingBag },
   { href: "/about.html", label: "About", icon: Info },
 ];
 export default function SiteNav({ extra, signIn, signedIn = false }: Props) {
@@ -104,7 +105,7 @@ export default function SiteNav({ extra, signIn, signedIn = false }: Props) {
   };
   const startSignIn = () => { setOpen(false); if (signIn) signIn(); else setAuthOpen(true); };
   const signOut = () => { setOpen(false); supabase.auth.signOut(); };
-  const brand = <a className="rz-brand" href="/" aria-label="Rhozeland home"><img className="rz-logo-l" src="/images/logo-black.webp" alt="" /><img className="rz-logo-d" src="/images/logo-white.webp" alt="" /><span>Rhozeland</span></a>;
+  const brand = <a className="rz-brand" href="/" aria-label="Rhozeland home"><img className="rz-logo-l" src="/images/logo-black.webp" width={1099} height={1049} alt="" /><img className="rz-logo-d" src="/images/logo-white.webp" width={1099} height={1049} alt="" /><span>Rhozeland</span></a>;
   const account = isSignedIn
     ? !signIn && <div className="rz-acct">
         <a className="rz-ib" href="/me" aria-label="Profile">{avatar ? <img src={avatar} alt="" /> : <CircleUser {...ICON} />}</a>

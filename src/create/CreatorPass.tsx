@@ -46,7 +46,7 @@ export function CreatorPass({ userId }: { userId: string }) {
 }
 const PASS_BENEFITS = [
   { icon: Banknote, label: "Send to wallet", copy: "Move your $RHOZE to a Solana wallet.", href: "/rewards?tab=balance" },
-  { icon: ShoppingBag, label: "Rhozeland merch", copy: "Objects and apparel in the Shop.", href: "/rewards?tab=shop" },
+  { icon: ShoppingBag, label: "Rhozeland merch", copy: "Objects and apparel in the Shop.", href: "/shop" },
   { icon: CalendarClock, label: "Book sessions", copy: "Credits cover a 20-minute call with the team.", href: "/create.html" },
   { icon: Rocket, label: "Fund your project", copy: "Put rewards toward your own project’s budget.", href: "/create.html" },
 ];

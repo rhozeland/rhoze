@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>
+    (function(){
+      var o=localStorage.getItem('theme-override');
+      if(o==='dark'||o==='light'){document.documentElement.classList.toggle('dark',o==='dark');return;}
+      if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark');
+    })();
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shop — Rhozeland</title>
+  <meta name="description" content="Rhozeland Essentials apparel and the next drop. Shop on rhozeland.shop." />
+  <link rel="canonical" href="https://www.rhozeland.com/shop" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Shop — Rhozeland" />
+  <meta property="og:description" content="Rhozeland Essentials apparel and the next drop. Shop on rhozeland.shop." />
+  <meta property="og:url" content="https://www.rhozeland.com/shop" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-JTWKCV7WWC"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-JTWKCV7WWC', { send_page_view: false });
+</script>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/shop-main.tsx"></script>
+</body>
+</html>

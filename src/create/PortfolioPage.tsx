@@ -61,7 +61,7 @@ export default function PortfolioPage({ slug }: { slug: string }) {
   }, [slug]);
   const loading = entry === undefined || study === undefined;
   const title = study?.title || entry?.title || '';
-  useEffect(() => { if (title) document.title = `${title} — ${study ? 'Case study' : 'Project archive'} | Rhozeland`; }, [title, study]);
+  useEffect(() => { if (title) document.title = `${title}: ${study ? 'Case study' : 'Project archive'} | Rhozeland`; }, [title, study]);
   const longWord = title.split(/\s+/).some(w => w.length > 9); // a long single word at full size would break mid-word in the header column
   const artists = entry ? artistsOf(entry.artist) : study ? [study.client] : [];
   const profileOf = (name: string) => profiles[name.normalize('NFC').trim().toLowerCase()];

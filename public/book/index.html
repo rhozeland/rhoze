@@ -6,9 +6,9 @@
   <script>location.replace("/create.html?new=1"+(location.hash||""));</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Book a Project — Rhozeland</title>
+  <title>Book a Project: Rhozeland</title>
   <meta name="description" content="Tell Rhozeland about your project and schedule a discovery call with our creative team." />
-  <meta property="og:title" content="Book a Project — Rhozeland" />
+  <meta property="og:title" content="Book a Project: Rhozeland" />
   <meta property="og:description" content="Tell Rhozeland about your project and schedule a discovery call with our creative team." />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary" />
@@ -375,7 +375,7 @@
         return;
       }
       var label = new Intl.DateTimeFormat('en-US',{timeZone:TZ,weekday:'long',month:'long',day:'numeric'}).format(SELECTED_DAY.utc);
-      sub.textContent = label + ' — all times in ET. 20-minute slots.';
+      sub.textContent = label + ': all times in ET. 20-minute slots.';
       var slots = slotsForDay(SELECTED_DAY);
       if (!slots.length) {
         grid.innerHTML = '<div class="slot-empty">No remaining slots for this day.</div>';

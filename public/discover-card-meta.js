@@ -42,7 +42,8 @@ export function applyProjectCardMeta(root, records = []) {
     if (!details) { details = document.createElement('div'); details.className = 'work-card-details'; body.appendChild(details); }
     details.replaceChildren();
     // Unknown details are omitted entirely; a card never shows a blank or placeholder label.
-    for (const [className, parts] of [['work-card-kind', [meta.type, meta.category]], ['work-card-progress', [meta.status, meta.collaboration]]]) {
+    // One category label. Stacked type · category · status strings clutter the card.
+    for (const [className, parts] of [['work-card-kind', [meta.type]], ['work-card-progress', []]]) {
       const value = parts.filter(Boolean).join(' · ');
       if (!value) continue;
       const line = document.createElement('span'); line.className = className; line.textContent = value; line.title = value; details.appendChild(line);

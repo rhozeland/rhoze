@@ -56,20 +56,16 @@
     if (window.rzFxScan) window.rzFxScan();
   }
   // Hero showreel. Committed clips only; archive-only work (see RZ_ARCHIVE_ONLY in shared.js) never goes in this list.
-  var REEL = [
-    ['/videos/fingaz-mansa-musa.mp4', 'Mansa Musa', 'MONEE FINGAZ', 'mansa-musa-monee-fingaz'],
-    ['/__l5e/assets-v1/c61cdc0d-14ef-4698-a361-3cbe05ac8be6/cozal-sefra.mp4', 'Sefra', 'Cozal', 'sefra-cozal', '/images/cozal-sefra-thumb.jpg'], // 5th item: poster for a vertical clip, used as its soft backdrop on wide screens
+  var REEL = [ // landscape (16:9) clips only: a vertical or 4:3 clip would crop badly in the wide frame
     ['/videos/cozal-holy-water.mp4', 'Holy Water', 'Cozal', 'holy-water-cozal'],
-    ['/videos/vampurp-2027.mp4', '2027', 'Vampurp', '2027-vampurp'],
+    ['/videos/fingaz-mansa-musa.mp4', 'Mansa Musa', 'MONEE FINGAZ', 'mansa-musa-monee-fingaz'],
     ['/videos/ooak-the-mask.mp4', 'The Mask', 'Ooak', 'the-mask-ooak'],
-    ['/videos/bk-whiskey-mma.mp4', 'United MMA Sponsorship', 'BK Whiskey', 'united-mma-sponsorship-bk-whiskey', '/images/bk-whiskey-mma-thumb.webp'],
     ['/videos/fingaz-superhero.mp4', 'Feel Like A Superhero', 'MONEE FINGAZ', 'feel-like-a-superhero-monee-fingaz'],
     ['/videos/ess-b-just-call-me.mp4', 'Just Call Me', 'Ess B', 'just-call-me-ess-b'],
-    ['/videos/carina-lucky-charm.mp4', 'Lucky Charm', 'Carina', 'lucky-charm-carina', '/images/carina-lucky-charm-thumb.webp'],
     ['/videos/global-masterminds-doc.mp4', 'Songwriting Camp Documentary', 'Global Masterminds', 'songwriting-camp-documentary-global-masterminds'],
     ['/videos/lex-carter-bet-the-house.mp4', 'Bet The House', 'Lex Carter', 'bet-the-house-lex-carter']
   ];
-  var NAMES = ['Cozal', 'MONEE FINGAZ', 'Carina', 'Ess B', 'Ooak', 'Vampurp', 'BK Whiskey', 'Lex Carter', 'Global Masterminds', 'Vero Media', 'Solana Summit Canada', "Runner's Club"];
+  var NAMES = ['Cozal', 'MONEE FINGAZ', 'Carina', 'Ess B', 'Ooak', 'Vampurp', 'BK Whiskey', 'Lex Carter', 'Global Masterminds', 'Vero Media', 'Solana Summit Canada'];
   function names(){
     var el = document.getElementById('rzNames'); if (!el) return;
     var row = NAMES.map(function(n){ return '<span>' + esc(n) + '</span>'; }).join('');
@@ -77,15 +73,14 @@
   }
   function reel(){
     var box = document.getElementById('rzReel'); if (!box) return;
-    var bg = box.querySelector('.rz-reel-bg'), vids = box.querySelectorAll('video'), cap = box.querySelector('.rz-reel-cap'), prog = box.querySelector('.rz-reel-prog');
+    var vids = box.querySelectorAll('video'), cap = box.querySelector('.rz-reel-cap'), prog = box.querySelector('.rz-reel-prog');
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; // one sharp poster, its caption already in the markup
     var HOLD = 2800, cur = 0, idx = 0, elapsed = 0, last = 0, inView = false, swapping = false, raf = 0;
     prog.innerHTML = REEL.map(function(){ return '<i><b></b></i>'; }).join('');
     var segs = prog.querySelectorAll('i');
-    function load(v, n){ var c = REEL[n % REEL.length]; v.classList.toggle('is-tall', !!c[4]); v.src = c[0]; v.preload = 'auto'; v.load(); }
+    function load(v, n){ v.src = REEL[n % REEL.length][0]; v.preload = 'auto'; v.load(); }
     function label(n){
       var c = REEL[n]; cap.textContent = c[1] + ' \u2014 ' + c[2]; cap.href = '/project/' + c[3];
-      if (c[4]) bg.style.backgroundImage = 'url("' + c[4] + '")'; box.classList.toggle('is-tall', !!c[4]);
       for (var k = 0; k < segs.length; k++) { segs[k].classList.toggle('is-done', k < n); segs[k].firstChild.style.transform = ''; }
     }
     function running(){ return inView && !document.hidden; }

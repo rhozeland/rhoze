@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { coverChain, moreFrom, paletteFor, PALETTES, youtubeId } from "./case-study";
+import { readFileSync } from "node:fs";
+import { coverChain, moreFrom, paletteFor, PALETTES, rhozeosStamp, shortKey, youtubeId } from "./case-study";
 
 describe("case-study helpers", () => {
   it("picks the same named palette for a slug every time", () => {
@@ -18,5 +19,34 @@ describe("case-study helpers", () => {
   it("lists only other projects by the same artist", () => {
     const rows = [{ slug: "a", artist: "Cozal" }, { slug: "b", artist: "Ess B, cozal" }, { slug: "c", artist: "Ooak" }];
     expect(moreFrom(rows, "a", ["Cozal"]).map((r) => r.slug)).toEqual(["b"]);
+  });
+});
+
+describe("RhozeOS stamp", () => {
+  const base = "https://rhozeland.lovable.app";
+  const mint = "7khGn21aGKKAPi1LZF5EsdECdtyDcnYHtMKELrZDpump";
+  it("shows no stamp without a real mint or signature", () => {
+    expect(rhozeosStamp(undefined, base)).toBeNull();
+    expect(rhozeosStamp({}, base)).toBeNull();
+    expect(rhozeosStamp({ mint: "TBD", network: "Solana" }, base)).toBeNull();
+    expect(rhozeosStamp({ mint: "0xnot-a-solana-address-0000000000000000" }, base)).toBeNull();
+  });
+  it("links a real mint to RhozeOS and Solana Explorer", () => {
+    const s = rhozeosStamp({ mint }, base)!;
+    expect(s.pitchUrl).toBe("https://rhozeland.lovable.app/pitch");
+    expect(s.explorerUrl).toBe(`https://explorer.solana.com/address/${mint}`);
+    expect(s.network).toBe("Solana");
+    expect(shortKey(mint)).toBe("7khG…pump");
+  });
+  it("never sends the RhozeOS button to another site", () => {
+    expect(rhozeosStamp({ mint, pitchUrl: "https://example.com/pitch" }, base)!.pitchUrl).toBe("https://rhozeland.lovable.app/pitch");
+    expect(rhozeosStamp({ mint, pitchUrl: "https://rhozeland.lovable.app/pitch?p=1" }, base)!.pitchUrl).toBe("https://rhozeland.lovable.app/pitch?p=1");
+  });
+  it("only stamps projects whose record is well formed, and the $RHOZE mint at most once", () => {
+    const studies = JSON.parse(readFileSync("public/case-studies.json", "utf8")).caseStudies;
+    const archive = JSON.parse(readFileSync("public/portfolio-projects.json", "utf8"));
+    const records = [...studies, ...archive].filter((p: { rhozeos?: unknown }) => p.rhozeos).map((p: { rhozeos: { mint?: string } }) => p.rhozeos);
+    for (const r of records) expect(rhozeosStamp(r, base)).not.toBeNull();
+    expect(records.filter((r) => r.mint === mint).length).toBeLessThanOrEqual(1);
   });
 });

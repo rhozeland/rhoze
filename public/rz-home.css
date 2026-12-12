@@ -31,13 +31,10 @@ html.rz-home-page:not(:has(body.r-inline-active,body.workspace-active)) .spectru
 @keyframes rz-hero-rise{to{opacity:1;translate:0 0}}
 .rz-hero .rz-hl .rz-ln>span{transition:translate .85s cubic-bezier(.22,1,.36,1);transition-delay:calc(var(--l,0) * 90ms)}
 /* Showreel: two stacked videos swap with a 600ms crossfade and a slow scale settle. */
-.rz-reel{position:relative;width:min(1400px,100%);aspect-ratio:21/9;margin:clamp(28px,4.5vh,48px) auto 0;overflow:hidden;border-radius:24px;background:#231F20;isolation:isolate}
-.rz-reel-poster,.rz-reel-v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%}
+.rz-reel{position:relative;width:min(1400px,100%);aspect-ratio:16/9;max-height:600px;margin:clamp(28px,4.5vh,48px) auto 0;overflow:hidden;border-radius:24px;background:#231F20;isolation:isolate}
+.rz-reel-poster,.rz-reel-v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
 .rz-reel-v{opacity:0;transform:scale(1.03);transition:opacity .6s ease,transform 1.6s cubic-bezier(.22,1,.36,1);pointer-events:none}
 .rz-reel-v.is-on{opacity:1;transform:none;z-index:1}
-/* Vertical clips on a wide frame: shown whole over a soft blur of their own cover instead of a tight crop. */
-.rz-reel-bg{position:absolute;inset:-10%;background:#231F20 center/cover no-repeat;filter:blur(44px) brightness(.72);opacity:0;transition:opacity .6s ease}
-@media(min-width:821px){.rz-reel.is-tall .rz-reel-bg{opacity:1}.rz-reel-v.is-tall{object-fit:contain}}
 .rz-reel::after{content:"";position:absolute;inset:auto 0 0 0;height:34%;z-index:2;background:linear-gradient(to top,rgba(35,31,32,.55),transparent);pointer-events:none}
 .rz-home .rz-reel-cap{position:absolute;left:clamp(14px,2vw,24px);bottom:clamp(12px,1.8vw,20px);z-index:3;font:300 .8125rem/1.2 var(--rz-body);letter-spacing:.01em;color:#fff;text-decoration:none}
 .rz-reel-cap:hover{text-decoration:underline;text-underline-offset:3px}
@@ -67,7 +64,7 @@ html.rz-home-page:not(:has(body.r-inline-active,body.workspace-active)) .spectru
 .rz-case-in{position:relative;display:flex;flex-direction:column;flex:1;min-width:0;overflow:hidden;border-radius:var(--rz-r-sm);background:var(--rz-card);box-shadow:0 0 0 1px var(--rz-line)}
 .rz-case-media{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;background:var(--rz-paper);--rz-spectral-strength:0}
 .rz-case:nth-child(2) .rz-case-media{aspect-ratio:auto;flex:1;min-height:220px}
-.rz-case-media img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 30%}
+.rz-case-media img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
 .rz-case-media.is-empty{display:grid;align-items:end;--rz-spectral-strength:.5}
 .dark .rz-case-media.is-empty{--rz-spectral-strength:.4}
 .rz-case-clip{position:absolute;inset:0;opacity:0;transition:opacity .4s var(--rz-ease)}
@@ -137,10 +134,10 @@ html.rz-home-page:not(:has(body.r-inline-active,body.workspace-active)) .spectru
   .rz-bento [data-rz-kin]{opacity:1!important;translate:none!important;scale:none!important}
   .rz-sec-head{align-items:flex-start;flex-direction:column;gap:12px}
 }
-@media(max-width:820px){.rz-hero-copy{grid-template-columns:1fr}.rz-hero-side{padding-bottom:0}.rz-reel{aspect-ratio:16/9}}
+@media(max-width:820px){.rz-hero-copy{grid-template-columns:1fr}.rz-hero-side{padding-bottom:0}}
 @media(max-width:520px){
   .rz-hero-actions .rz-pill,.rz-start-actions .rz-pill,.rz-os-actions .rz-pill{flex:1 1 auto}
-  .rz-reel{aspect-ratio:4/5;border-radius:20px}
+  .rz-reel{border-radius:20px}
   .rz-hero-copy{grid-template-columns:1fr}.rz-hero-side{padding-bottom:0}
   .rz-service-grid{gap:10px}.rz-service{min-height:168px;padding:16px}.rz-service h3{font-size:1.0625rem}
   .rz-duo-shop{flex-direction:column}.rz-duo-merch{align-self:stretch}

@@ -1,28 +1,54 @@
 // Presentational pieces of the v2 project page (case study and lighter archive form). No data access here.
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { Camera, Clapperboard, Film, Handshake, Instagram, Layers, Mic, Play, Scissors, Sparkles, Users, ArrowUpRight, type LucideIcon } from "lucide-react";
-import { coverChain, type BtsClip, type BtsStep } from "./case-study";
+import { BadgeCheck, Check, Copy, Camera, Clapperboard, Film, Handshake, Instagram, Layers, Mic, Play, Scissors, Sparkles, Users, ArrowUpRight, type LucideIcon } from "lucide-react";
+import { coverChain, shortKey, type BtsClip, type BtsStep, type RhozeosStamp } from "./case-study";
 import "./case-study.css";
 
-/** Cover that falls back down the chain and is never drawn larger than its file. */
-export function CaseCover({ youtube, cover, alt }: { youtube?: string; cover?: string | null; alt: string }) {
-  const chain = coverChain(youtube, cover);
+/**
+ * Media header shared by every project page: the project's own player or cover on one neutral panel.
+ * Landscape fills the panel, vertical sits centred at 9:16, and nothing is drawn larger than its file.
+ * YouTube and the project's own video file load only after the visitor presses play.
+ */
+export function CaseMedia({ youtube, video, cover, ratio, title }: { youtube?: string; video?: string; cover?: string | null; ratio?: string; title: string }) {
+  const [rw, rh] = (ratio || "").split("/").map(Number);
+  const hint = rw > 0 && rh > 0 ? rw / rh : 0;
+  const chain = youtube && hint && hint < 1 ? [cover || ""].filter(Boolean) : coverChain(youtube, cover);
   const [i, setI] = useState(0);
-  const [max, setMax] = useState<number>();
-  useEffect(() => { setI(0); setMax(undefined); }, [youtube, cover]);
-  if (i >= chain.length) return null;
-  return <figure className="rz-cs-cover rz-glass" style={max ? { maxWidth: max } : undefined}>
-    <img src={chain[i]} alt={alt} decoding="async" onError={() => setI(i + 1)}
-      onLoad={(e) => { const img = e.currentTarget; if (img.naturalWidth <= 120 && i + 1 < chain.length) setI(i + 1); else setMax(Math.round(img.naturalWidth * 1.15)); }} />
+  const [size, setSize] = useState<{ w: number; h: number }>();
+  const [on, setOn] = useState(false);
+  useEffect(() => { setI(0); setSize(undefined); setOn(false); }, [youtube, cover]);
+  if (i >= chain.length && !youtube && !video) return null;
+  const shape = hint || (youtube ? 16 / 9 : size ? Math.min(Math.max(size.w / size.h, 9 / 16), 21 / 9) : 16 / 9);
+  const img = i < chain.length ? <img src={chain[i]} alt={youtube ? "" : `${title} cover`} decoding="async" onError={() => setI(i + 1)}
+    onLoad={(e) => { const el = e.currentTarget; if (el.naturalWidth <= 120 && i + 1 < chain.length) setI(i + 1); else setSize({ w: el.naturalWidth, h: el.naturalHeight }); }} /> : null;
+  return <figure className={`rz-cs-cover${shape < 1 ? " is-tall" : ""}`}>
+    <div className="rz-cs-frame" style={{ "--r": shape, "--nw": size && !youtube && !video ? `${Math.round(size.w * 1.15)}px` : undefined } as CSSProperties}>
+      {video && !youtube ? <video src={video} poster={cover || undefined} controls playsInline preload="none" aria-label={title} />
+        : youtube ? on
+        ? <iframe src={`https://www.youtube-nocookie.com/embed/${youtube}?autoplay=1&rel=0`} title={title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen />
+        : <button type="button" onClick={() => setOn(true)} aria-label={`Play ${title}`}>{img}<span className="rz-cs-play" aria-hidden><Play size={24} fill="currentColor" strokeWidth={0} /></span></button>
+        : img}
+    </div>
   </figure>;
 }
 
-/** Click-to-load YouTube player: nothing from YouTube loads until the visitor presses play. */
-export function WatchFacade({ id, title }: { id: string; title: string }) {
-  const [on, setOn] = useState(false);
-  return <div className="rz-cs-watch">
-    {on ? <iframe src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`} title={title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen />
-      : <button type="button" onClick={() => setOn(true)} aria-label={`Play ${title}`}><img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt="" loading="lazy" /><span className="rz-cs-play" aria-hidden><Play size={24} fill="currentColor" strokeWidth={0} /></span></button>}
+/** RhozeOS card on every project page: a stamp when a real record exists, otherwise a quiet hand-off strip. */
+export function RhozeosCard({ stamp, appBase }: { stamp: RhozeosStamp | null; appBase: string }) {
+  const [copied, setCopied] = useState("");
+  const copy = async (v: string) => { try { await navigator.clipboard.writeText(v); setCopied(v); setTimeout(() => setCopied(""), 1800); } catch { /* clipboard blocked */ } };
+  if (!stamp) return <div className="rz-cs-os">
+    <p>Take this project to RhozeOS for distribution and backing.</p>
+    <a className="rz-pill rz-pill--glass" href={appBase} target="_blank" rel="noopener noreferrer">Open RhozeOS <ArrowUpRight aria-hidden /></a>
+  </div>;
+  const rows = [["Mint", stamp.mint], ["Signature", stamp.signature]].filter(([, v]) => v);
+  return <div className="rz-cs-os is-verified">
+    <div className="rz-cs-os-head"><BadgeCheck size={20} strokeWidth={1.75} aria-hidden /><b>Verified on RhozeOS</b><span className="rz-mono">{stamp.network}</span></div>
+    <dl>{rows.map(([label, value]) => <div key={label}><dt className="rz-mono">{label}</dt><dd><span title={value}>{shortKey(value)}</span>
+      <button type="button" onClick={() => copy(value)} aria-label={copied === value ? `${label} copied` : `Copy ${label.toLowerCase()}`} title={copied === value ? "Copied" : "Copy"}>{copied === value ? <Check size={16} aria-hidden /> : <Copy size={16} aria-hidden />}</button></dd></div>)}</dl>
+    <div className="rz-cs-actions">
+      <a className="rz-pill" href={stamp.pitchUrl} target="_blank" rel="noopener noreferrer">View on RhozeOS <ArrowUpRight aria-hidden /></a>
+      <a className="rz-pill rz-pill--glass" href={stamp.explorerUrl} target="_blank" rel="noopener noreferrer">View on Solana Explorer <ArrowUpRight aria-hidden /></a>
+    </div>
   </div>;
 }
 

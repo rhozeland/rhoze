@@ -33,7 +33,7 @@
 - Read discussion through published-project-only functions with server-resolved public authors and owner writes, because private accounts must stay hidden. Comments award no rewards to avoid farming.
 - Keep rz-home.js fed by Discover registries; portfolio-projects preserves sources and admin-write portfolio_details stores lore/tokens, never inferred ownership.
 - Scope toolbar styles in discover-toolbar.css, mirrored on both Discover pages, to preserve shared navigation.
-- Keep unified Discover controls in DiscoverDirectory, bridging search/category changes to the preserved Work grid; People reads only public creator_directory and open calls only published releases, so card styles and privacy remain separate.
+- Keep Discover a single Work page: DiscoverDirectory holds only search, category chips and layout, bridged to the preserved Work grid; no People or Open Calls views, because the owner wants one focused page of work.
 
 - Flow uses public registries and ProjectMedia's allowlisted embeds/native playback, never private Board/Exclusive files; bookmarks stay owner-only and views/bookmarks earn no rewards.
 

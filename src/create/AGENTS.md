@@ -1,9 +1,8 @@
 # Creation and release views
 - Control embedded owner workspace navigation from ReleasePage with public-section extensions, so private editors and public views share one menu without sharing private data.
 - Share ProfileSections across creator and brand profiles; discover tabs from mounted nonempty sections so asynchronous owner drafts and private liked-list checks remain authoritative without duplicate data reads.
-- Scope People masonry styling to its own directory modifier, preserving the Work grid and Open Calls layout; use natural-height CSS columns and a stretched profile link for whole-card navigation.
 - Keep optional role details in release answers using role-details normalization for save/restore, and share the display across Review and public openings; this preserves the existing owner-checked save path without new storage.
-- Discover role links use release-navigation to select and scroll to advertised openings without auto-opening applications; open-role visibility is independent of private team details so directory links never reach a hidden section.
+- Role links use release-navigation to select and scroll to advertised openings without auto-opening applications; open-role visibility is independent of private team details so links never reach a hidden section.
 
 - Crop project covers with react-easy-crop and upload a flattened 16:9 image, so existing project cards and pages preserve the chosen framing without schema changes.
 - Keep market data in `pumpfun-coin` and embedded charts in `ReleasePrice`; unavailable prices/changes stay null so unindexed tokens never show invented performance.
@@ -19,7 +18,7 @@
 - Read reward conversion rates shown in public rewards copy from the database at render time instead of hardcoding them, because the team retunes those settings and stale copy would mislead holders.
 - Enrich Discover artwork cards through discover-card-meta using only their public records; omit unknown category/status/credits entirely (no placeholder labels) and keep unfilled roles distinct, so publication and hiring never imply completion or joined collaborators.
 - Record RhozeOS hand-offs only in `distribution_handoffs` (owner/team insert and select, no updates) through `buildHandoff`; no payments or external calls, because this site only passes pitches to RhozeOS.
-- Never show token price, market stats, charts, contract addresses or buy links on project pages; coin pairing only gates holder content, because investing lives on RhozeOS. This supersedes the earlier `ReleasePrice` chart rules above.
+- Never show token price, market stats, charts or buy links on project pages; coin pairing only gates holder content, because investing lives on RhozeOS. The one place an address may show is the RhozeOS card (`RhozeosCard`), and only from a well-formed `rhozeos` record in `case-studies.json` or `portfolio-projects.json` checked by `rhozeosStamp`; never fill that record from a paired coin, a guess or another project's mint, because a stamp claims an on-chain fact.
 - Light-mode look for Create, workspace and profile pages lives in `src/create/rz-paper.css` as token overrides scoped with `:root:not(.dark)`, so dark themes and page logic stay untouched.
 - Build RhozeOS links only from `RHOZEOS_APP_BASE` in `src/create/distribution.ts` (env `VITE_RHOZEOS_APP_BASE`), so the app address changes in one place.
 - Serialize project/form metadata with `pitchUrl`; open only through the user's success link even after record-save failure, so popup blocking and storage outages cannot prevent hand-off.
@@ -35,3 +34,5 @@
 - AI text help in the create flow only proposes: the creator's text changes when they accept the suggestion, so nothing they wrote is lost.
 - Create-flow video and file uploads go to the signed-in creator's own folder in the public media bucket (`<user id>/projects/`), because no other path accepts them without a storage change.
 - Render `/project/:slug` from `PortfolioPage` with the pieces in `CaseStudy.tsx`: slugs in `public/case-studies.json` get the full case study, other archive slugs the lighter form with a slug-hashed palette (`case-study.ts`); every block hides when its data is missing, because case-study facts are owner-sourced and must never be padded.
+
+- Render every `/project/:slug` with one layout in `PortfolioPage`: `CaseMedia` header (YouTube or the project's own `video` loads on press; vertical work sets `ratio` and sits centred on the neutral panel, never over a blurred backdrop), then Brief, Our role, Process, Outcome, How we made it, Versions, Behind the scenes, Credits, RhozeOS; a section renders only when its data exists, so case studies and archive entries differ in content, not structure.

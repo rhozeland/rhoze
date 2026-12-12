@@ -4326,6 +4326,14 @@ export type Database = {
         }
         Returns: undefined
       }
+      portfolio_coin_pairs: {
+        Args: never
+        Returns: {
+          coin_mint: string
+          coin_ticker: string
+          slug: string
+        }[]
+      }
       portfolio_detail: {
         Args: { p_slug: string }
         Returns: {

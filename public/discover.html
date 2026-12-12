@@ -903,12 +903,13 @@
     var H = { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } };
     var esc = function (s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; };
     var get = function (q) { return fetch(API + q, H).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }); };
+    var post = function (q) { return fetch(API + q, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: '{}' }).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }); };
     var done = false;
     var start = function () { if (done) return; done = true; window.__rzInitGrid && window.__rzInitGrid(); };
     setTimeout(start, 3000);
     Promise.all([
       get('releases?select=slug,title,creator_name,cover_url,coin_image,user_id,published_at,answers,coin_mint,coin_ticker&status=eq.published&order=published_at.desc&limit=60'),
-      get('portfolio_details?select=slug,coin_mint,coin_ticker&coin_mint=not.is.null&limit=500'),
+      post('rpc/portfolio_coin_pairs'),
       get('creator_directory?select=slug,display_name,user_id&is_public=eq.true&approved=eq.true&user_id=not.is.null&limit=1000')
     ]).then(function (res) {
       var rels = res[0] || [], archive = res[1] || [], people = (res[2] || []).filter(function (p) { return !window.rzIsHiddenProfile(p.display_name); });

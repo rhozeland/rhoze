@@ -372,6 +372,13 @@
       "when": 1796704965126,
       "tag": "0052_allow_declined_applications",
       "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1797104496215,
+      "tag": "0053_portfolio_coin_pairs",
+      "breakpoints": true
     }
   ]
 }

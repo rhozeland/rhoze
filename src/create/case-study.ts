@@ -3,7 +3,7 @@ export type CaseStudy = {
   slug: string; title: string; client: string; year?: string; released?: string; discipline?: string[];
   palette?: { name: string; stops: string[] }; cover?: string | null; youtube?: string; instagram?: string;
   role?: string; deliverables?: string[]; brief?: string; approach?: string; outcome?: string;
-  versions?: { label: string; note?: string }[]; bts?: string[];
+  versions?: { label: string; note?: string }[]; bts?: string[]; process?: string[];
 };
 export const PALETTES = ["ember", "tide", "bloom", "aurora", "gilt", "voltage", "prism", "solar"] as const;
 /** Same slug, same palette, on every visit. */

@@ -84,7 +84,7 @@ export default function PortfolioPage({ slug }: { slug: string }) {
   const tags = study ? study.deliverables || [] : entry ? [entry.tag, entry.date, status].filter(Boolean) : [];
   const eyebrow = study ? ['Case study', (study.discipline || []).join(' / '), study.year].filter(Boolean).join(' · ') : ['Project archive', entry?.tag, entry?.date].filter(Boolean).join(' · ');
   const hasStory = [saved.story, saved.cultural_context, saved.rhozeland_contribution].some(t => hasProjectStoryContent(t));
-  const index = study ? ([['brief', 'Brief', study.brief], ['role', 'Our role', study.role || study.deliverables?.length], ['process', 'Process', study.approach], ['versions', 'Versions', study.versions?.length], ['bts', 'Behind the scenes', study.bts?.length], ['outcome', 'Outcome', study.outcome], ['credits', 'Credits', true]] as [string, string, unknown][]).filter(([, , has]) => has).map(([id, label]) => [id, label] as [string, string]) : [];
+  const index = study ? ([['brief', 'Brief', study.brief], ['role', 'Our role', study.role || study.deliverables?.length], ['process', 'Process', study.approach || study.process?.length], ['versions', 'Versions', study.versions?.length], ['bts', 'Behind the scenes', study.bts?.length], ['outcome', 'Outcome', study.outcome], ['credits', 'Credits', true]] as [string, string, unknown][]).filter(([, , has]) => has).map(([id, label]) => [id, label] as [string, string]) : [];
   const names = (linked: boolean) => artists.map((name, i) => { const profile = linked ? profileOf(name) : null; return <span key={name}>{i > 0 && ' · '}{profile ? <a href={`/creator/${profile}`}>{name}</a> : name}</span>; });
   const credits = <>
     <dl className="rz-cs-facts">
@@ -125,7 +125,7 @@ export default function PortfolioPage({ slug }: { slug: string }) {
         <div className="rz-cs-main">
           {study.brief && <CaseSection id="brief" label="Brief"><p className="rz-cs-lede">{study.brief}</p></CaseSection>}
           {(study.role || !!study.deliverables?.length) && <CaseSection id="role" label="Our role">{study.role && <p>{study.role}</p>}{!!study.deliverables?.length && <ul className="rz-cs-chips">{study.deliverables.map(d => <li key={d}>{d}</li>)}</ul>}</CaseSection>}
-          {study.approach && <CaseSection id="process" label="Process"><p>{study.approach}</p></CaseSection>}
+          {(study.approach || !!study.process?.length) && <CaseSection id="process" label="Process">{study.approach && <p>{study.approach}</p>}{!!study.process?.length && <ol className="rz-cs-process">{study.process.map((step, i) => <li key={step}><span className="rz-mono">{String(i + 1).padStart(2, "0")}</span>{step}</li>)}</ol>}</CaseSection>}
           {!!study.versions?.length && <CaseSection id="versions" label="Versions and prototypes"><ol className="rz-cs-steps" style={{ '--n': study.versions.length } as React.CSSProperties}>{study.versions.map((v, n) => <li key={v.label}><i className="rz-mono">{`V${n + 1}`}</i><b className="rz-mono">{v.label}</b>{v.note && <span>{v.note}</span>}</li>)}</ol></CaseSection>}
           {!!study.bts?.length && <CaseSection id="bts" label="Behind the scenes"><ul className="rz-cs-bts">{study.bts.map((t, n) => { const Icon = btsIcon(t, n); return <li className="rz-glass" key={t}><Icon size={20} strokeWidth={1.75} aria-hidden /><span>{t}</span></li>; })}</ul></CaseSection>}
           {watch && <section className="rz-cs-sec in" aria-label="Watch"><h2 className="rz-mono">{yt ? 'Watch' : 'See it'}</h2>{watch}</section>}

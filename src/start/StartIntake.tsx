@@ -233,14 +233,18 @@ export default function StartIntake() {
     {sent ? <section className="rz-si-sheet rz-glass rz-si-done" aria-live="polite">
       <span className="rz-si-check" aria-hidden><Check size={22} /></span>
       <h1 ref={done} tabIndex={-1}>Brief received.</h1>
-      <p>We'll come back with a custom quote.</p>
+      <p>We'll come back with a custom estimate through Square.</p>
+      {/* Square: estimates, deposits and invoices are sent by the team from Square. When a real Square estimate or
+          invoice URL exists for a request, link it from step 02/03 here. Nothing calls Square from this page today. */}
       <div className="rz-si-next">
-        <h2 className="rz-mono">What happens next</h2>
+        <h2 className="rz-mono">Estimate &amp; lock-in via Square</h2>
         <ol>
-          <li><span className="rz-mono">01</span>We review your brief</li>
-          <li><span className="rz-mono">02</span>You get a custom quote</li>
-          <li><span className="rz-mono">03</span>Optional: take it to RhozeOS</li>
+          <li><span className="rz-mono">01</span><div><b>We review your brief</b></div></li>
+          <li><span className="rz-mono">02</span><div><b>You get a custom estimate</b><small>From Rhozeland through Square, priced to your scope, sent to {d.email || "the email you gave us"}.</small></div></li>
+          <li><span className="rz-mono">03</span><div><b>Accept and pay the deposit</b><small>Paid upfront in Square to lock your dates and start work. Then, optionally, take it to RhozeOS.</small></div></li>
         </ol>
+        <p className="rz-si-assure">Work begins once the deposit is received.</p>
+        <a className="rz-si-ask rz-mono" href="mailto:collab@rhozeland.com">Questions? collab@rhozeland.com</a>
       </div>
       <div className="rz-si-part2 rz-spectral" data-palette="prism">
         <p className="rz-mono">Part 2</p>

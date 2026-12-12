@@ -1,4 +1,5 @@
 import { FormEvent, useEffect, useState } from "react";
+import "../components/portal-shell.css";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
@@ -216,7 +217,7 @@ export default function Portal() {
 
   if (loading || redeeming) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background px-6">
+      <div className="portal-auth min-h-screen flex items-center justify-center bg-background px-6">
         <div className="text-sm text-muted-foreground">
           {redeeming ? "Linking your project…" : "Loading…"}
         </div>
@@ -230,8 +231,8 @@ export default function Portal() {
     const showChooser = isTeam && hasClient;
     const deniedTeam = intent === "team" && !isTeam;
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background px-6">
-        <div className="w-full max-w-sm space-y-5 text-center">
+      <div className="portal-auth min-h-screen flex items-center justify-center bg-background px-6">
+        <div className="portal-auth-card w-full max-w-sm space-y-5 text-center">
           <a
             href="/"
             className="inline-block text-xs text-muted-foreground hover:text-foreground"
@@ -294,8 +295,8 @@ export default function Portal() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-6 py-12">
-      <div className="w-full max-w-sm space-y-6">
+    <div className="portal-auth min-h-screen flex items-center justify-center bg-background px-6 py-12">
+      <div className="portal-auth-card w-full max-w-sm space-y-6">
         <a
           href="/"
           className="inline-block text-xs text-muted-foreground hover:text-foreground"

@@ -74,9 +74,8 @@ export default function SiteNav({ extra, signIn, signedIn = false }: Props) {
     return () => data.subscription.unsubscribe();
   }, [signIn]);
   useEffect(() => {
-    // Saved choice first, then the device setting (same rule as shared.js).
-    const saved = localStorage.getItem("theme-override");
-    const dark = saved === "dark" || (saved !== "light" && window.matchMedia?.("(prefers-color-scheme: dark)").matches);
+    // Light by default; dark only when the visitor chose it (same rule as shared.js).
+    const dark = localStorage.getItem("theme-override") === "dark";
     document.documentElement.classList.toggle("dark", !!dark);
   }, []);
   useEffect(() => {

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<script>!function(){var o=localStorage.getItem('theme-override');if(o==='dark'||o==='light'){document.documentElement.classList.toggle('dark',o==='dark');return;}if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark')}();</script>
+<script>!function(){var o=localStorage.getItem('theme-override');document.documentElement.classList.toggle('dark',o==='dark');}();</script>
 <!--URL-CLEAN--><script>!function(){try{var p=location.pathname;if(/\.html$/i.test(p)){var clean=p.replace(/\.html$/i,"")||"/";history.replaceState(null,"",clean+location.search+location.hash);}}catch(e){}}();</script>
 <head>
   <meta charset="UTF-8" />
@@ -171,7 +171,7 @@
         <a href="/community.html">Creators</a>
         <a href="/community.html?view=open-calls">Find Work</a>
       </div>
-      <a class="nav-cta" href="/team.html#/portal" aria-label="Sign in to Rhozeland">Sign in</a>
+      <a class="nav-cta" href="/me" aria-label="Sign in to Rhozeland">Sign in</a>
       <button class="menu-toggle" type="button" aria-label="Open menu" aria-controls="mobileMenu" aria-expanded="false" onclick="toggleMenu()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </nav>
     <div id="mobileMenu" class="mobile-menu">
@@ -180,7 +180,7 @@
       <a href="/discover" onclick="closeMenu()">Discover</a>
       <a href="/community.html" onclick="closeMenu()">Creators</a>
       <a href="/community.html?view=open-calls" onclick="closeMenu()">Find Work</a>
-      <a href="/team.html#/portal" onclick="closeMenu()">Sign in</a>
+      <a href="/me" onclick="closeMenu()">Sign in</a>
     </div>
 
     <main>
@@ -214,22 +214,16 @@
 
             <!-- ===== PROJECT FORM ===== -->
             <div class="form-section active" id="form-project">
-              <h2>Start a Project</h2>
-              <p class="subtitle">Choose a monthly retainer or <strong>select individual services</strong>. Your client portal and project ledger are generated instantly upon checkout.</p>
-              <ul style="list-style:none;padding:0;margin:1.25rem 0 1.75rem;display:grid;gap:0.65rem;font-size:0.88rem;color:hsl(var(--muted));line-height:1.5;">
-                <li style="display:flex;gap:0.6rem;align-items:flex-start;"><span style="color:hsl(var(--fg));font-weight:700;">→</span> Choose a subscription tier (monthly credits) or <strong style="color:hsl(var(--fg));font-weight:600;">pay as you go</strong>.</li>
-                <li style="display:flex;gap:0.6rem;align-items:flex-start;"><span style="color:hsl(var(--fg));font-weight:700;">→</span> Add <strong style="color:hsl(var(--fg));font-weight:600;">one-off sessions</strong> and a custom deposit to your cart.</li>
-                <li style="display:flex;gap:0.6rem;align-items:flex-start;"><span style="color:hsl(var(--fg));font-weight:700;">→</span> Checkout securely; manage your subscription and balance from your client portal.</li>
-              </ul>
+              <h2>Start a project</h2>
+              <p class="subtitle">Tell us about it in a short brief. It is free and takes a few minutes.</p>
+              <ol style="list-style:none;padding:0;margin:1.25rem 0 1rem;display:grid;gap:0.65rem;font-size:0.88rem;color:hsl(var(--muted));line-height:1.5;">
+                <li style="display:flex;gap:0.6rem;align-items:flex-start;"><span style="color:hsl(var(--fg));font-weight:700;">1</span> We review your brief.</li>
+                <li style="display:flex;gap:0.6rem;align-items:flex-start;"><span style="color:hsl(var(--fg));font-weight:700;">2</span> You get a custom estimate from Rhozeland through Square, priced to your scope, sent to the email you gave us.</li>
+                <li style="display:flex;gap:0.6rem;align-items:flex-start;"><span style="color:hsl(var(--fg));font-weight:700;">3</span> Accept the estimate and pay the deposit upfront in Square to lock your dates and start work.</li>
+              </ol>
+              <p class="subtitle" style="margin-bottom:1.5rem;">Work begins once the deposit is received.</p>
               <div class="form-actions">
-                <a href="/start.html" class="btn-dark" style="flex:1;justify-content:center;">
-                  Open the project intake
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"></path><path d="M7 7h10v10"></path></svg>
-                </a>
-                <a href="/create.html?new=1" target="_blank" rel="noopener noreferrer" class="btn-outline-call">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                  Book a discovery call
-                </a>
+                <a href="/start" class="btn-dark" style="flex:1;justify-content:center;">Start a project</a>
               </div>
             </div>
 
@@ -349,7 +343,7 @@
           </a>
          </div>
       </div>
-      <div class="footer-bottom"><a class="footer-link-inline team-access-link" href="/team.html#/portal" style="font-size:0.75rem;opacity:0.55;margin-right:1rem;">Portal</a><span class="footer-copyright">Copyright &copy; 2026 Rhozeland</span><button id="themeToggle" class="theme-toggle" onclick="toggleTheme()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg><span>Light</span></button></div>
+      <div class="footer-bottom"><a class="footer-link-inline team-access-link" href="/team.html#/portal" style="font-size:0.75rem;opacity:0.45;margin-right:1rem;">Team</a><span class="footer-copyright">Copyright &copy; 2026 Rhozeland</span><button id="themeToggle" class="theme-toggle" onclick="toggleTheme()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg><span>Light</span></button></div>
     </footer>
 
   </div>

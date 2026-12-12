@@ -274,19 +274,14 @@ window.rzIsArchiveOnly = function(){
 })();
 
 
-// System-preference dark mode with manual override
+// Light by default; dark only when the visitor chose it (localStorage 'theme-override').
 (function() {
-  var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   function applyTheme() {
-    var override = localStorage.getItem('theme-override');
-    if (override === 'light' || override === 'dark') {
-      document.documentElement.classList.toggle('dark', override === 'dark');
-      return;
-    }
-    document.documentElement.classList.toggle('dark', !!(mq && mq.matches));
+    var dark = false;
+    try { dark = localStorage.getItem('theme-override') === 'dark'; } catch (e) {}
+    document.documentElement.classList.toggle('dark', dark);
   }
   applyTheme();
-  if (mq && mq.addEventListener) mq.addEventListener('change', applyTheme);
   window.applyTheme = applyTheme;
 })();
 
@@ -538,7 +533,7 @@ setupHoverVideos();
         + '<a href="' + APP + '" target="_blank" rel="noopener">' + ic('external', 20) + 'Our app</a></nav>'
         + '<div class="rz-ft-contact"><div class="rz-ft-social"><a class="rz-ib" href="https://www.instagram.com/rhozeland/" target="_blank" rel="noopener" aria-label="Instagram">' + ic('instagram', 20) + '</a><a class="rz-ib" href="https://www.youtube.com/@Rhozeland" target="_blank" rel="noopener" aria-label="YouTube">' + ic('youtube', 20) + '</a><a class="rz-ib" href="https://www.tiktok.com/@rhozeland" target="_blank" rel="noopener" aria-label="TikTok">' + ic('music', 20) + '</a></div>'
         + '<a class="rz-ft-mail" href="mailto:collab@rhozeland.com">collab@rhozeland.com</a></div></div>'
-        + '<div class="rz-ft-bottom"><a class="rz-room" href="' + RHOZEOS + '" target="_blank" rel="noopener">Rhozeland \u2192 RhozeOS</a><span class="rz-ft-copy">\u00a9 2026 Rhozeland</span><p class="rz-ft-legal">' + LEGAL + '</p></div>';
+        + '<div class="rz-ft-bottom"><a class="rz-room" href="' + RHOZEOS + '" target="_blank" rel="noopener">Rhozeland \u2192 RhozeOS</a><span class="rz-ft-copy">\u00a9 2026 Rhozeland</span><a class="rz-ft-team" href="/team.html#/portal">Team</a><p class="rz-ft-legal">' + LEGAL + '</p></div>';
       old.replaceWith(f);
     });
   }

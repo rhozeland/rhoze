@@ -130,3 +130,5 @@ header.site-nav.rz-hd,header.site-nav.rz-hd.is-stuck{top:16px;width:fit-content;
 .rz-room{height:40px;background:var(--rz-glass);-webkit-backdrop-filter:var(--rz-glass-blur);backdrop-filter:var(--rz-glass-blur);box-shadow:var(--rz-glass-edge);transition:transform .3s var(--rz-ease),box-shadow .3s var(--rz-ease)}
 .rz-room:hover{transform:translateY(-2px);box-shadow:var(--rz-ambient)}
 @media(prefers-reduced-motion:reduce){.rz-hd .rz-cta,.rz-room{transition:none}.rz-hd .rz-cta:hover,.rz-room:hover{transform:none}}
+
+.rz-ft a.rz-ft-team{font:500 11px/1 var(--rz-mono,ui-monospace,monospace);letter-spacing:.12em;text-transform:uppercase;color:var(--rz-mute)!important;opacity:.45;text-decoration:none}.rz-ft a.rz-ft-team:hover{opacity:.8}

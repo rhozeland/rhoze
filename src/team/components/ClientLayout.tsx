@@ -1,4 +1,5 @@
 import { Outlet, NavLink, useNavigate } from "react-router-dom";
+import "./portal-shell.css";
 import { useAuth } from "../lib/auth";
 import { Button } from "@/components/ui/button";
 import { LogOut, UserCircle2, FolderOpen, Sparkles, Coins, Plus } from "lucide-react";

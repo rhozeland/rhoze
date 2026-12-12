@@ -1120,7 +1120,7 @@ function EditMemberDialogBody({
           </section>
           <section className="border border-border rounded p-3 bg-background">
             <div className="text-[10px] uppercase tracking-wide text-muted-foreground mb-2">Payroll</div>
-            <PreviewRow label="Work type" value={p.work_type} />
+            <PreviewRow label="Work type" value={workTypeLabel(p.work_type)} />
             <PreviewRow label="Wage" value={p.wage} />
             <PreviewRow label="Hourly rate" value={fmtRate} />
             <PreviewRow label="Payment method" value={p.payment_method} />
@@ -1187,7 +1187,7 @@ function EditMemberDialogBody({
             <div>
               <label className="text-[10px] uppercase text-muted-foreground">Work type</label>
               <Select
-                value={p.work_type || "__none"}
+                value={workTypeLabel(p.work_type) || "__none"}
                 onValueChange={(v) => setEmp.mutate({ userId: p.id, patch: { work_type: v === "__none" ? null : v } })}
               >
                 <SelectTrigger className="h-9"><SelectValue placeholder="—" /></SelectTrigger>
@@ -1511,7 +1511,9 @@ function RolePresetsSection({ kind, title, description, placeholder, builtIns }:
   );
 }
 
-const WORK_TYPES = ["Remote", "Hybrid", "In-Studio", "On-Site"];
+const WORK_TYPES = ["Remote", "Hybrid", "In-Person", "On-Site"];
+// Older records were saved as "In-Studio"; show and edit them as "In-Person".
+function workTypeLabel(v?: string | null) { return v === "In-Studio" ? "In-Person" : v; }
 const PAYMENT_METHODS = ["QuickBooks", "Interac e-Transfer", "Cash", "Cheque", "Equity", "Other"];
 const PROGRAMS = ["In-House", "Signed", "Ambassador", "Partner", "Affiliate"];
 
@@ -1683,7 +1685,7 @@ function MastersheetPanel({ userId }: { userId: string }) {
         </section>
         <section className="border border-border rounded p-3 bg-background">
           <div className="text-[10px] uppercase tracking-wide text-muted-foreground mb-2">Payroll</div>
-          <Row label="Work type" value={p.work_type} />
+          <Row label="Work type" value={workTypeLabel(p.work_type)} />
           <Row label="Wage" value={p.wage} />
           <Row label="Hourly rate" value={rate} />
           <Row label="Payment method" value={p.payment_method} />
@@ -1742,7 +1744,7 @@ function MastersheetPanel({ userId }: { userId: string }) {
       <section className="border border-border rounded p-3 bg-background space-y-2">
         <div className="text-[10px] uppercase tracking-wide text-muted-foreground">Payroll</div>
         <Field label="Work type">
-          <Select value={val("work_type") || "__none"} onValueChange={(v) => setDraft({ ...draft, work_type: v === "__none" ? "" : v })}>
+          <Select value={workTypeLabel(val("work_type")) || "__none"} onValueChange={(v) => setDraft({ ...draft, work_type: v === "__none" ? "" : v })}>
             <SelectTrigger className="h-8"><SelectValue placeholder="—" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="__none">—</SelectItem>

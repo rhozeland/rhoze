@@ -1,4 +1,5 @@
 import { NavLink, Outlet, useNavigate, useLocation } from "react-router-dom";
+import "./portal-shell.css";
 import { useAuth } from "../lib/auth";
 import {
   LayoutDashboard, Users, BookOpen,

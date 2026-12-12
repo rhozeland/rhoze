@@ -109,3 +109,7 @@
   .rz-si-slide.is-in,.rz-si-slide.is-in.is-back{animation-name:rz-si-fade-in}
   .rz-si-slide.is-out,.rz-si-slide.is-out.is-back{animation-name:rz-si-fade-out}
 }
+
+.rz-si-next li div{display:grid;gap:6px;min-width:0}.rz-si-next li small{font:400 .875rem/1.45 var(--rz-body);letter-spacing:0;color:var(--rz-mute);overflow-wrap:anywhere}
+.rz-si-assure{margin:4px 0 0;font:500 .9375rem/1.4 var(--rz-body);color:var(--rz-ink)}
+.rz-si-ask{justify-self:start;color:var(--rz-mute);text-decoration:underline;text-underline-offset:3px}.rz-si-ask:hover{color:var(--rz-ink)}

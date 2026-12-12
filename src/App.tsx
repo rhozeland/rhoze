@@ -5,26 +5,17 @@ import { useEffect } from "react";
 
 function useSystemTheme() {
   useEffect(() => {
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    // Light by default; dark only when the visitor chose it.
     function applyTheme() {
-      // If user has manually overridden, respect that
-      const override = localStorage.getItem("theme-override");
-      if (override === "light" || override === "dark") {
-        document.documentElement.classList.toggle("dark", override === "dark");
-        return;
-      }
-      // No manual override → follow OS preference
-      document.documentElement.classList.toggle("dark", mq.matches);
+      document.documentElement.classList.toggle("dark", localStorage.getItem("theme-override") === "dark");
     }
     applyTheme();
 
     // Listen for manual toggle events
     const handler = () => applyTheme();
     window.addEventListener("theme-changed", handler);
-    mq.addEventListener("change", handler);
     return () => {
       window.removeEventListener("theme-changed", handler);
-      mq.removeEventListener("change", handler);
     };
   }, []);
 }

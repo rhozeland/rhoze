@@ -92,3 +92,7 @@
   .rz-cs-sec{opacity:1;transform:none;transition:none}
   .rz-cs-watch button img,.rz-cs-play,.rz-cs-more-row a,.rz-cs-index a{transition:none!important;transform:none!important}
 }
+
+.rz-cs-process{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:0;border-top:1px solid var(--rz-line)}
+.rz-cs-process li{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:baseline;gap:8px;padding:14px 0;border-bottom:1px solid var(--rz-line);font:500 1rem/1.4 var(--rz-body);color:var(--rz-ink)}
+.rz-cs-process li span{font:500 11px/1 var(--rz-mono,ui-monospace,monospace);letter-spacing:.12em;color:var(--rz-mute)}

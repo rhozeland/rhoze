@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BUDGETS, EMPTY, TYPES, briefMessage, briefSchema, prefillFrom, readLink, stepErrors } from "./start-intake";
+import { BUDGETS, EMPTY, REVIEW, SLIDES, TYPES, briefMessage, briefSchema, prefillFrom, readLink, readSaved, resumeSlide, slideErrors, slideIndex, stepErrors } from "./start-intake";
 
 const who = { ...EMPTY, who: "artist", name: "Ada", email: "ada@example.com" };
 const full = { ...who, type: "Music video", idea: "A night drive film", timeline: "Flexible" };
@@ -35,5 +35,23 @@ describe("work-with-us brief", () => {
   it("writes a summary without empty lines or invented details", () => {
     const b = briefSchema.parse({ ...full, budget: undefined, palette: undefined, links: [], references: [], images: [] });
     expect(briefMessage(b)).toBe("Brief from Ada (Artist)\nProject: Music video\nIdea: A night drive film\nTimeline: Flexible");
+  });
+  it("asks one question per slide across the four parts and ends on review", () => {
+    expect(SLIDES.map((s) => s.key)).toEqual(["who", "name", "email", "type", "idea", "timeline", "budget", "palette", "references", "links", "images", "review"]);
+    expect([...new Set(SLIDES.map((s) => s.part))]).toEqual([0, 1, 2, 3]);
+    expect(SLIDES.filter((s) => "auto" in s).map((s) => s.key)).toEqual(["who", "type", "timeline", "budget", "palette"]);
+  });
+  it("blocks only the slide whose own answer is missing; optional slides never block", () => {
+    expect(slideErrors(slideIndex("name"), EMPTY)).toEqual({ name: "Add your name." });
+    expect(slideErrors(slideIndex("name"), { ...EMPTY, name: "Ada" })).toEqual({});
+    for (const key of ["budget", "palette", "references", "links", "images", "review"] as const) expect(slideErrors(slideIndex(key), EMPTY)).toEqual({});
+  });
+  it("resumes a refresh on the saved slide, but never past an unanswered question", () => {
+    const saved = readSaved(JSON.stringify({ draft: full, slide: slideIndex("links") }));
+    expect(saved).toEqual({ draft: full, slide: slideIndex("links") });
+    expect(resumeSlide(REVIEW, who)).toBe(slideIndex("type"));
+    expect(resumeSlide(99, full)).toBe(REVIEW);
+    expect(readSaved("not json")).toEqual({ draft: EMPTY, slide: 0 });
+    expect(readSaved(JSON.stringify({ draft: { name: 5, links: "x" }, slide: 4 }))).toEqual({ draft: EMPTY, slide: 0 });
   });
 });

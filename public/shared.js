@@ -466,7 +466,7 @@ setupHoverVideos();
       + '<a class="rz-ib" href="' + RHOZEOS + '" target="_blank" rel="noopener" aria-label="RhozeOS" data-tip="RhozeOS">' + ic('rhozeos', 20) + '</a>';
     var account = sess
       ? '<div class="rz-acct"><a class="rz-ib" href="/me" aria-label="Profile" data-rz-avatar>' + ic('profile', 20) + '</a>'
-        + '<div class="rz-acct-menu"><div data-rz-acct-menu><a href="/me">' + ic('profile', 16) + 'My profile</a><a href="/messages">' + ic('messages', 16) + 'Messages</a><a href="/submissions">' + ic('projects', 16) + 'My submissions</a><button type="button" data-rz-signout>' + ic('signout', 16) + 'Sign out</button></div></div></div>'
+        + '<div class="rz-acct-menu"><div data-rz-acct-menu><a href="/me">' + ic('profile', 16) + 'My profile</a><a href="/create.html?new=1">' + ic('create', 16) + 'Create a project</a><a href="/messages">' + ic('messages', 16) + 'Messages</a><a href="/submissions">' + ic('projects', 16) + 'My submissions</a><button type="button" data-rz-signout>' + ic('signout', 16) + 'Sign out</button></div></div></div>'
       : '<a class="rz-hd-signin" href="/me">Sign in</a>';
     var h = document.createElement('header');
     h.className = 'site-nav rz-hd';
@@ -476,7 +476,7 @@ setupHoverVideos();
       + '<button type="button" class="rz-ib" aria-label="Switch theme" data-tip="Theme" data-rz-theme>' + ic('theme', 20) + '</button>'
       + account
       + '<a class="rz-hd-signin rz-hd-wl" href="/#rhozeos-waitlist" aria-label="Join waitlist">' + ic('bell', 16) + '<span>Join waitlist</span></a>'
-      + '<a class="rz-cta" href="/create.html?new=1" aria-label="Start a project">' + ic('create', 20) + '<span>Start a project</span></a>'
+      + '<a class="rz-cta" href="/start" aria-label="Start a project">' + ic('create', 20) + '<span>Start a project</span></a>'
       + '<button type="button" class="rz-ib rz-hd-menu" aria-label="Open menu" aria-expanded="false" data-rz-menu>' + ic('menu', 20) + '</button></div>';
     old.parentNode.insertBefore(h, old);
     old.classList.remove('site-nav'); old.classList.add('rz-legacy-nav'); old.setAttribute('aria-hidden', 'true');

@@ -111,6 +111,7 @@ export default function SiteNav({ extra, signIn, signedIn = false }: Props) {
         <a className="rz-ib" href="/me" aria-label="Profile">{avatar ? <img src={avatar} alt="" /> : <CircleUser {...ICON} />}</a>
         <div className="rz-acct-menu"><div>
           <a href="/me"><CircleUser size={16} strokeWidth={1.75} aria-hidden="true" />My profile</a>
+          <a href={CREATE}><Plus size={16} strokeWidth={1.75} aria-hidden="true" />Create a project</a>
           <a href="/messages"><MessageCircle size={16} strokeWidth={1.75} aria-hidden="true" />Messages</a>
           <a href="/submissions"><FolderKanban size={16} strokeWidth={1.75} aria-hidden="true" />My submissions</a>
           {teamRole && <a href="/team.html#/"><Users size={16} strokeWidth={1.75} aria-hidden="true" />{teamRole === "admin" ? "Admin" : "Team portal"}</a>}
@@ -154,7 +155,7 @@ export default function SiteNav({ extra, signIn, signedIn = false }: Props) {
         <button type="button" className="rz-ib" aria-label="Switch theme" data-tip="Theme" onClick={switchTheme}><SunMoon {...ICON} /></button>
         {account}
         <a className="rz-hd-signin rz-hd-wl" href="/#rhozeos-waitlist" aria-label="Join waitlist"><BellPlus size={16} strokeWidth={1.75} aria-hidden="true" /><span>Join waitlist</span></a>
-        <a className="rz-cta" href={CREATE} aria-label="Start a project"><Plus {...ICON} /><span>Start a project</span></a>
+        <a className="rz-cta" href="/start" aria-label="Start a project"><Plus {...ICON} /><span>Start a project</span></a>
         <button type="button" className="rz-ib rz-hd-menu" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(true)}><Menu {...ICON} /></button>
       </div>
     </header>

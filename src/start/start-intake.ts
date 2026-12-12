@@ -80,3 +80,44 @@ export function briefMessage(b: Brief, titles: Record<string, string> = {}): str
     b.ref && `Started from: ${titles[b.ref] || b.ref}`,
   ].filter(Boolean).join("\n");
 }
+
+/** One question per slide. `part` is the section (1 to 4) shown in the counter; `auto` slides move on once a choice is made. */
+export const SLIDES = [
+  { key: "who", part: 0, auto: true }, { key: "name", part: 0 }, { key: "email", part: 0 },
+  { key: "type", part: 1, auto: true }, { key: "idea", part: 1 }, { key: "timeline", part: 1, auto: true }, { key: "budget", part: 1, auto: true },
+  { key: "palette", part: 2, auto: true }, { key: "references", part: 2 }, { key: "links", part: 2 }, { key: "images", part: 2 },
+  { key: "review", part: 3 },
+] as const;
+export type SlideKey = (typeof SLIDES)[number]["key"];
+export const REVIEW = SLIDES.length - 1;
+export const slideIndex = (key: SlideKey) => SLIDES.findIndex((s) => s.key === key);
+
+/** The message that blocks leaving one slide, if any. Review has no rule of its own. */
+export function slideErrors(index: number, d: Draft): Record<string, string> {
+  const slide = SLIDES[index];
+  if (!slide || slide.key === "review") return {};
+  const message = stepErrors(slide.part, d)[slide.key];
+  return message ? { [slide.key]: message } : {};
+}
+
+/** Where a returning visitor picks up: the saved slide, but never past a question that still needs an answer. */
+export function resumeSlide(saved: number, d: Draft): number {
+  const wanted = Number.isInteger(saved) ? Math.min(Math.max(saved, 0), REVIEW) : 0;
+  for (let i = 0; i < wanted; i++) if (Object.keys(slideErrors(i, d)).length) return i;
+  return wanted;
+}
+
+/** Reads autosaved progress. Anything malformed falls back to an empty brief on the first slide. */
+export function readSaved(raw: string | null): { draft: Draft; slide: number } {
+  try {
+    const data = JSON.parse(raw || "") as { draft?: Record<string, unknown>; slide?: unknown };
+    const src = data && typeof data.draft === "object" && data.draft ? data.draft : {};
+    const draft = { ...EMPTY };
+    for (const key of Object.keys(EMPTY) as (keyof Draft)[]) {
+      const value = src[key];
+      if (Array.isArray(EMPTY[key])) { if (Array.isArray(value)) (draft[key] as string[]) = value.filter((v): v is string => typeof v === "string").slice(0, 12); }
+      else if (typeof value === "string") (draft[key] as string) = value.slice(0, 500);
+    }
+    return { draft, slide: resumeSlide(Number(data.slide), draft) };
+  } catch { return { draft: { ...EMPTY }, slide: 0 }; }
+}

@@ -123,6 +123,28 @@
       .cat-tab{padding:0.5rem 0.75rem;font-size:0.75rem}
       .cat-tab svg{width:15px;height:15px}
     }
+
+    /* v2 inner card: glass, 24px bezel, pill controls */
+    .page-contact .form-panel{border:1px solid var(--rz-line,hsl(var(--border)));border-radius:24px;padding:clamp(1.25rem,3.4vw,2.5rem);background:var(--rz-glass,rgba(255,255,255,.62));-webkit-backdrop-filter:var(--rz-glass-blur,blur(22px) saturate(140%));backdrop-filter:var(--rz-glass-blur,blur(22px) saturate(140%));box-shadow:var(--rz-glass-edge,inset 0 1px 0 rgba(255,255,255,.7)),var(--rz-ambient,0 20px 60px -20px rgba(40,20,90,.18))}
+    .page-contact .form-panel h2{font-family:var(--rz-display,var(--rz-body));font-size:clamp(1.5rem,3vw,2rem);font-weight:600;letter-spacing:-.035em;line-height:1.05;color:var(--rz-ink,hsl(var(--fg)));margin-bottom:.5rem}
+    .page-contact .form-panel p.subtitle{font-size:.9375rem;color:var(--rz-ink-2,hsl(var(--muted)))}
+    .page-contact .form-group label,.page-contact .form-divider span,.page-contact .contact-socials-label{font-family:var(--rz-mono,ui-monospace,monospace);font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--rz-mute,hsl(var(--muted)))}
+    .page-contact .form-group input,.page-contact .form-group textarea,.page-contact .form-group select{border:1px solid var(--rz-line,hsl(var(--border)));border-radius:14px;background-color:var(--rz-card,#fff);color:var(--rz-ink,hsl(var(--fg)));font-size:1rem;padding:.8rem 1rem;box-shadow:var(--rz-bezel,none)}
+    .page-contact .form-group input,.page-contact .form-group select{min-height:48px}
+    .page-contact .form-group select{padding-right:2.25rem}
+    .page-contact .form-group input:focus-visible,.page-contact .form-group textarea:focus-visible,.page-contact .form-group select:focus-visible{outline:2px solid var(--rz-ink,hsl(var(--fg)));outline-offset:2px;border-color:var(--rz-line,hsl(var(--border)));box-shadow:var(--rz-bezel,none)}
+    .page-contact .cat-tab{height:48px;padding:0 1.4rem;border-radius:999px;border:1px solid var(--rz-line,hsl(var(--border)));background:var(--rz-glass,rgba(255,255,255,.62));-webkit-backdrop-filter:var(--rz-glass-blur,blur(22px));backdrop-filter:var(--rz-glass-blur,blur(22px));box-shadow:var(--rz-glass-edge,none);color:var(--rz-ink,hsl(var(--fg)));font-size:.9375rem;transition:transform .3s var(--rz-ease,ease),background .3s var(--rz-ease,ease),color .3s var(--rz-ease,ease)}
+    .page-contact .cat-tab:hover{transform:translateY(-2px);border-color:var(--rz-line,hsl(var(--border)));color:var(--rz-ink,hsl(var(--fg)))}
+    .page-contact .cat-tab.active{background:var(--rz-ink,hsl(var(--fg)));border-color:var(--rz-ink,hsl(var(--fg)));color:var(--rz-paper,hsl(var(--bg)));box-shadow:none}
+    .page-contact .cat-tab.active svg{stroke:currentColor}
+    .page-contact .form-panel .btn-dark,.page-contact .btn-outline-call{min-height:48px;padding:0 1.4rem;border-radius:999px;font-size:.9375rem;font-weight:600;transition:transform .3s var(--rz-ease,ease),box-shadow .3s var(--rz-ease,ease)}
+    .page-contact .form-panel .btn-dark{background:var(--rz-ink,hsl(var(--fg)));color:var(--rz-paper,hsl(var(--bg)));border:0}
+    .page-contact .form-panel .btn-dark svg{stroke:currentColor}
+    .page-contact .btn-outline-call{border:1px solid var(--rz-line,hsl(var(--border)));background:var(--rz-glass,rgba(255,255,255,.62));color:var(--rz-ink,hsl(var(--fg)));box-shadow:var(--rz-glass-edge,none)}
+    .page-contact .form-panel .btn-dark:hover,.page-contact .btn-outline-call:hover{transform:translateY(-2px);box-shadow:var(--rz-ambient,none);border-color:var(--rz-line,hsl(var(--border)))}
+    .page-contact .success-details{border-radius:14px;border:1px solid var(--rz-line,hsl(var(--border)));background:var(--rz-card,#fff);box-shadow:var(--rz-bezel,none)}
+    .page-contact .success-state h2{font-family:var(--rz-display,var(--rz-body))}
+    @media(prefers-reduced-motion:reduce){.page-contact .cat-tab,.page-contact .form-panel .btn-dark,.page-contact .btn-outline-call{transition:none;transform:none!important}}
   </style>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-JTWKCV7WWC"></script>

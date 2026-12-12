@@ -73,7 +73,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/shared.css" />
   <script src="/shared.js" defer></script>
   <style>
@@ -3261,48 +3261,108 @@
 
 
       <div class="rz-home">
-        <section class="rz-hero" data-spectrum="magenta" aria-labelledby="homepage-title">
-          <div class="gallery-container rz-hero-copy">
-            <h1 id="homepage-title" class="display-xxl rv">Make the work.</h1>
-            <p class="lead rv">A Toronto creative house for independent artists and brands.</p>
-            <div class="rz-hero-actions rv">
-              <a class="rz-cta" href="/create.html?new=1"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg><span>Create</span></a>
-              <a class="link-quiet" href="#work">See the work</a>
+        <section class="rz-hero" aria-labelledby="homepage-title">
+          <div class="rz-hero-panel rz-spectral" data-palette="prism">
+            <div class="rz-hero-copy">
+              <h1 id="homepage-title" class="rv">A launchpad for culture.</h1>
+              <p class="lead rv">Rhozeland is a Toronto content house making music videos, brand content, events and releases with independent artists and brands.</p>
+              <div class="rz-hero-actions rv">
+                <a class="rz-pill" href="#start">Start a project</a>
+                <a class="rz-pill rz-pill--glass" href="#work">See the work</a>
+              </div>
+            </div>
+            <div class="rz-hero-visual rv" aria-label="Live session at Rhozeland">
+              <div class="rz-hero-card rz-hero-card-b" aria-hidden="true">
+                <video class="rz-loop" data-rz-loop="view" muted loop playsinline preload="none" poster="/media/rz-brand-shoot-poster.jpg" src="/media/rz-brand-shoot.mp4" tabindex="-1" aria-hidden="true" disablepictureinpicture></video>
+              </div>
+              <div class="rz-hero-card rz-hero-card-a">
+                <video class="rz-loop" data-rz-loop="view" muted loop playsinline preload="none" poster="/media/rz-vocal-session-poster.jpg" src="/media/rz-vocal-session.mp4" tabindex="-1" aria-hidden="true" disablepictureinpicture></video>
+                <span class="rz-glass-chip"><i aria-hidden="true"></i>Live session · Rhozeland</span>
+              </div>
             </div>
           </div>
-          <div class="rz-hero-visual rv" aria-label="Live session at Rhozeland">
-            <div class="rz-hero-card rz-hero-card-b" aria-hidden="true">
-              <video class="rz-loop" data-rz-loop="view" muted loop playsinline preload="none" poster="/media/rz-brand-shoot-poster.jpg" src="/media/rz-brand-shoot.mp4" tabindex="-1" aria-hidden="true" disablepictureinpicture></video>
-            </div>
-            <div class="rz-hero-card rz-hero-card-a">
-              <video class="rz-loop" data-rz-loop="view" muted loop playsinline preload="none" poster="/media/rz-vocal-session-poster.jpg" src="/media/rz-vocal-session.mp4" tabindex="-1" aria-hidden="true" disablepictureinpicture></video>
-              <span class="rz-glass-chip"><i aria-hidden="true"></i>Live session · Rhozeland</span>
-            </div>
-          </div>
-          <div class="hero-peek rv" id="rzPeek" aria-hidden="true"></div>
+          <p class="rz-mono rz-hero-meta rv">EST. 2016 · TORONTO · CONTENT HOUSE</p>
         </section>
-        <section class="rz-works" id="work" data-spectrum="aqua" aria-labelledby="work-title">
-          <div class="gallery-container">
-            <header class="rz-works-head rv">
-              <h2 id="work-title" class="display-lg">The work.</h2>
-              <a class="link-quiet" href="/discover.html">All projects</a>
-            </header>
-            <div class="rz-stack" id="rzStack"></div>
-            <div class="art-grid" id="rzGrid"></div>
-          </div>
+
+        <section class="rz-sec rz-cases" id="work" aria-labelledby="work-title">
+          <header class="rz-sec-head rv">
+            <div><span class="rz-mono">Case studies · 2023 to 2026</span><h2 id="work-title">Flagship work.</h2></div>
+            <a class="link-quiet" href="/discover.html">All projects</a>
+          </header>
+          <div class="rz-bento" id="rzCases"></div>
         </section>
-        <section class="rz-close" data-spectrum="magenta" aria-labelledby="close-title">
-          <div class="gallery-container rv">
-            <span class="rz-close-icon"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg></span>
-            <h2 id="close-title" class="display-lg">Finished? Send it to RhozeOS.</h2>
-            <a class="link-quiet" href="/about.html#rhozeos">How distribution works</a>
+
+        <section class="rz-sec rz-recent" aria-labelledby="recent-title">
+          <h2 id="recent-title" class="rz-mono rz-sec-label rv">Recent client work</h2>
+          <div class="rz-marquee rv" id="rzRecent"></div>
+        </section>
+
+        <section class="rz-sec rz-services rz-spectral rz-spectral--soft" data-palette="aurora" aria-labelledby="services-title">
+          <h2 id="services-title" class="rz-mono rz-sec-label rv">What we make</h2>
+          <div class="rz-service-grid">
+            <article class="rz-service rz-glass rv"><span class="rz-ico"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg></span><h3>Music videos and releases</h3><p>Custom-quoted by scope.</p></article>
+            <article class="rz-service rz-glass rv"><span class="rz-ico"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></span><h3>Brand content</h3><p>Custom-quoted by scope.</p></article>
+            <article class="rz-service rz-glass rv"><span class="rz-ico"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/></svg></span><h3>Event coverage</h3><p>Custom-quoted by scope.</p></article>
+            <article class="rz-service rz-glass rv"><span class="rz-ico"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></svg></span><h3>Artist development</h3><p>Custom-quoted by scope.</p></article>
           </div>
         </section>
-        <section class="rz-wl" id="rhozeos-waitlist" aria-labelledby="wl-title">
-          <div class="gallery-container rz-wl-grid">
+
+        <section class="rz-sec rz-start rz-spectral rv rv-clip" id="start" data-palette="bloom" aria-labelledby="start-title">
+          <h2 id="start-title">Make it with Rhozeland.</h2>
+          <div class="rz-start-actions">
+            <a class="rz-pill" href="/start">Start your brief<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+            <a class="rz-pill rz-pill--glass" href="https://rhozeland-project-atlas.lovable.app" target="_blank" rel="noopener" data-rz-rhozeos>Take it to RhozeOS<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+          </div>
+          <p class="rz-mono">Part 2 · Pitch brands · Rally backers · Distribute</p>
+        </section>
+
+        <section class="rz-sec rz-duo" aria-label="Rewards and shop">
+          <a class="rz-duo-card rz-bezel rz-spectral rz-spectral--soft rv" data-palette="prism" href="/rewards">
+            <span class="rz-mono">Loyalty</span>
+            <span class="rz-ico"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg></span>
+            <h2>Rhoze Rewards</h2>
+            <p>Earn $RHOZE for collaborating, finishing projects and referrals.</p>
+            <span class="rz-duo-go">Open Rewards<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+          </a>
+          <a class="rz-duo-card rz-duo-shop rz-bezel rv" href="/shop">
+            <span class="rz-duo-copy">
+              <span class="rz-mono">Merch</span>
+              <h2>Shop Drop 01</h2>
+              <span class="rz-duo-go">Open the shop<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+            </span>
+            <span class="rz-duo-merch">
+              <img src="/__l5e/assets-v1/541ef798-890f-49bd-a882-e007d002513f/toybox-tee-logo.jpg" alt="Rhozeland tee" width="2048" height="2731" loading="lazy" decoding="async" />
+              <img src="/__l5e/assets-v1/fe93dbc4-6a91-4c5a-8591-521d608d2b1e/toybox-hoodie-sunfade.jpg" alt="Rhozeland hoodie" width="2048" height="2731" loading="lazy" decoding="async" />
+            </span>
+          </a>
+        </section>
+
+        <section class="rz-sec rz-story" aria-labelledby="story-title">
+          <header class="rz-sec-head rv">
+            <h2 id="story-title" class="rz-mono rz-sec-label">Story</h2>
+            <a class="link-quiet" href="/about.html">Read the story</a>
+          </header>
+          <ol class="rz-timeline">
+            <li class="rv"><a class="rz-glass" href="/about.html"><span class="rz-mono">2016</span>Rhozeland begins</a></li>
+            <li class="rv"><a class="rz-glass" href="/about.html"><span class="rz-mono">2020</span>First app prototype</a></li>
+            <li class="rv"><a class="rz-glass" href="/about.html"><span class="rz-mono">2021</span>First creative home on College St.</a></li>
+            <li class="rv"><a class="rz-glass" href="/about.html"><span class="rz-mono">2023</span>Vero Media Mixers</a></li>
+            <li class="rv"><a class="rz-glass" href="/about.html"><span class="rz-mono">2026</span>Content house + RhozeOS</a></li>
+          </ol>
+        </section>
+
+        <section class="rz-sec rz-proof rv" aria-labelledby="proof-title">
+          <h2 id="proof-title" class="rz-mono rz-sec-label">Seen with</h2>
+          <ul>
+            <li>Voyage Houston</li><li>Founder Institute</li><li>CAPACOA</li><li>Vector</li><li>Colosseum</li>
+          </ul>
+        </section>
+
+        <section class="rz-sec rz-wl" id="rhozeos-waitlist" aria-labelledby="wl-title">
+          <div class="rz-wl-grid">
             <div class="rz-wl-copy rv">
-              <span class="eyebrow">Coming soon</span>
-              <h2 id="wl-title" class="display-lg">RhozeOS early access.</h2>
+              <span class="rz-mono">Coming soon</span>
+              <h2 id="wl-title">RhozeOS early access.</h2>
               <p class="lead">See what's coming to RhozeOS. Join the list to hear first.</p>
               <form class="rz-wl-form" data-rz-waitlist data-line="RhozeOS early access" novalidate>
                 <div class="rz-wl-roles" data-roles role="group" aria-label="I'm a"></div>
@@ -3315,10 +3375,10 @@
               <p class="meta rz-wl-legal">Not an offer of securities. Subject to legal review.</p>
             </div>
             <div class="rz-wl-tiles">
-              <article class="rz-wl-tile rv"><span class="rz-wl-ico"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></span><b>Pitch a project</b><span class="rz-wl-tag">Coming soon</span></article>
-              <article class="rz-wl-tile rv"><span class="rz-wl-ico"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17"/><path d="m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"/><path d="m2 16 6 6"/><circle cx="16" cy="9" r="2.9"/><circle cx="6" cy="5" r="3"/></svg></span><b>Get backed by the community</b><span class="rz-wl-tag">Coming soon</span></article>
-              <article class="rz-wl-tile rv"><span class="rz-wl-ico"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg></span><b>$RHOZE rewards</b><span class="rz-wl-tag">Coming soon</span></article>
-              <article class="rz-wl-tile rv"><span class="rz-wl-ico"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><b>Collab network and feed</b><span class="rz-wl-tag">Coming soon</span></article>
+              <article class="rz-wl-tile rz-bezel rv"><span class="rz-wl-ico"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></span><b>Pitch a project</b><span class="rz-wl-tag">Coming soon</span></article>
+              <article class="rz-wl-tile rz-bezel rv"><span class="rz-wl-ico"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17"/><path d="m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"/><path d="m2 16 6 6"/><circle cx="16" cy="9" r="2.9"/><circle cx="6" cy="5" r="3"/></svg></span><b>Get backed by the community</b><span class="rz-wl-tag">Coming soon</span></article>
+              <article class="rz-wl-tile rz-bezel rv"><span class="rz-wl-ico"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg></span><b>$RHOZE rewards</b><span class="rz-wl-tag">Coming soon</span></article>
+              <article class="rz-wl-tile rz-bezel rv"><span class="rz-wl-ico"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><b>Collab network and feed</b><span class="rz-wl-tag">Coming soon</span></article>
             </div>
           </div>
         </section>

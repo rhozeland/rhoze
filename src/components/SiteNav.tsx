@@ -51,12 +51,6 @@ export default function SiteNav({ extra, signIn, signedIn = false }: Props) {
     return () => { on = false; };
   }, [hasSession, signIn]);
   useEffect(() => {
-    if (!/^\/(?:index\.html)?$/.test(location.pathname) && !document.querySelector('script[data-rz-waitlist]')) {
-      const script = document.createElement("script");
-      script.src = "/waitlist-popup.js";
-      script.setAttribute("data-rz-waitlist", "");
-      document.head.appendChild(script);
-    }
     if (!document.querySelector('script[data-rz-fx]')) {
       const script = document.createElement("script");
       script.src = "/rz-fx.js";
@@ -159,7 +153,7 @@ export default function SiteNav({ extra, signIn, signedIn = false }: Props) {
         <button type="button" className="rz-ib" aria-label="Switch theme" data-tip="Theme" onClick={switchTheme}><SunMoon {...ICON} /></button>
         {account}
         <a className="rz-hd-signin rz-hd-wl" href="/#rhozeos-waitlist" aria-label="Join waitlist"><BellPlus size={16} strokeWidth={1.75} aria-hidden="true" /><span>Join waitlist</span></a>
-        <a className="rz-cta" href={CREATE} aria-label="Create a project"><Plus {...ICON} /><span>Create</span></a>
+        <a className="rz-cta" href={CREATE} aria-label="Start a project"><Plus {...ICON} /><span>Start a project</span></a>
         <button type="button" className="rz-ib rz-hd-menu" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(true)}><Menu {...ICON} /></button>
       </div>
     </header>

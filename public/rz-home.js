@@ -1,68 +1,70 @@
-// Homepage: real project covers only. Fills the hero peek row, the stacked featured works and the full art grid
-// from /home-projects.json (the same public registry Discover uses). No invented titles, stats or badges.
+// Homepage (design system v2): flagship case studies and the recent client work marquee come from /case-studies.json.
+// Facts are rendered as written there; nothing is invented here.
 (function(){
   document.documentElement.classList.add('rz-home-page');
-  var FEATURED = ['Mansa Musa', 'Just Call Me', 'Feel Like A Superhero', 'Figure It Out', 'Holy Water'];
-  function key(s){ return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ''); }
-  function esc(s){ return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
-  function who(artist){ var a = String(artist || '').split(',').map(function(x){ return x.trim(); }).filter(Boolean); return a.length > 2 ? a[0] + ' +' + (a.length - 1) : a.join(', '); }
-  function cap(e){ return '<span class="rz-cap"><span>' + esc(e.title) + (e.artist ? ' \u2014 ' + esc(who(e.artist)) : '') + '</span><span>' + esc(e.tag || '') + '</span></span>'; }
-  function alt(e){ return esc(e.title + (e.artist ? ' by ' + who(e.artist) : '')); }
-  function stackMotion(stack){
-    var cards = Array.prototype.slice.call(stack.children), ticking = false;
-    var desktop = matchMedia('(min-width: 901px)'), reduce = matchMedia('(prefers-reduced-motion: reduce)');
-    function update(){
-      ticking = false;
-      var on = desktop.matches && !reduce.matches;
-      cards.forEach(function(card, i){
-        var next = cards[i + 1], p = 0;
-        if (on && next) p = Math.max(0, Math.min(1, 1 - (next.getBoundingClientRect().top - 88) / card.offsetHeight));
-        card.style.transform = p ? 'scale(' + (1 - .04 * p).toFixed(4) + ')' : '';
-        card.style.setProperty('--dim', (1 - .4 * p).toFixed(3)); // content dims over the opaque card, so cards beneath never show through
-      });
-    }
-    function queue(){ if (!ticking) { ticking = true; requestAnimationFrame(update); } }
-    addEventListener('scroll', queue, { passive: true }); addEventListener('resize', queue); update();
-  }
-  // Covers are never enlarged past 1.15x their file size: wide covers fill the panel, square, tall or small ones sit beside their title.
-  function fitCover(img){
-    var w = img.naturalWidth, h = img.naturalHeight, card = img.closest('.rz-work');
-    if (!w || !h || !card) return;
-    if (w / h >= 1.4 && w >= 900) { card.style.maxWidth = Math.round(w * 1.15) + 'px'; return; }
-    card.classList.add('is-art');
-    img.parentNode.style.setProperty('--art-max', Math.round(Math.min(w, h) * 1.15) + 'px');
-  }
+  function esc(s){ return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
   // The big hero clip stays on the singer: skip the 3.9-5.3s close-up. Reduced motion keeps the poster.
   function heroSkip(){
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     var v = document.querySelector('.rz-hero-card-a video');
     if (v) v.addEventListener('timeupdate', function(){ if (v.currentTime >= 3.9 && v.currentTime < 5.3) v.currentTime = 5.3; });
   }
-  function build(entries){
-    var real = entries.filter(function(e){ return e && e.image && e.title && e.href && !(window.rzIsHiddenPublic && window.rzIsHiddenPublic(e)); });
-    var featured = FEATURED.map(function(k){ return real.find(function(e){ return key(e.title) === key(k); }); }).filter(Boolean);
-    var rest = real.filter(function(e){ return featured.indexOf(e) < 0; });
-    var peek = document.getElementById('rzPeek'), stack = document.getElementById('rzStack'), grid = document.getElementById('rzGrid');
-    if (peek) peek.innerHTML = ['/images/rc4-thumb.webp', '/images/rc1-thumb.webp', '/images/carina-lucky-charm-thumb.webp', '/images/rhozeland-fus-thumb.webp'].map(function(image){ return '<img src="' + image + '" alt="" decoding="async" />'; }).join('');
-    if (stack) {
-      // Featured works show their own artwork, never unrelated studio footage.
-      stack.innerHTML = featured.map(function(e){
-        var media = '<img src="' + esc(e.image) + '" alt="' + alt(e) + '" loading="lazy" decoding="async" sizes="(min-width: 901px) min(1380px, 92vw), 100vw" />';
-        var copy = '<span class="rz-work-copy"><span class="rz-work-title">' + esc(e.title) + '</span><span class="rz-cap"><span>' + esc(who(e.artist)) + '</span><span>' + esc(e.tag || '') + '</span></span></span>';
-        return '<a class="rz-work fh-project rv" href="' + esc(e.href) + '"><span class="rz-work-media">' + media + '</span>' + copy + cap(e) + '</a>';
-      }).join('');
-      Array.prototype.forEach.call(stack.querySelectorAll('.rz-work-media img'), function(img){
-        if (img.complete && img.naturalWidth) fitCover(img); else img.addEventListener('load', function(){ fitCover(img); });
-      });
-      stackMotion(stack);
+  // Cover chain: YouTube maxres, then hqdefault (only where it would not be enlarged past 1.15x), then the local cover.
+  function nextCover(img){
+    var id = img.getAttribute('data-yt'), local = img.getAttribute('data-local'), stage = img.getAttribute('data-stage');
+    if (stage === 'max' && id && img.clientWidth <= 480 * 1.15) { img.setAttribute('data-stage', 'hq'); img.src = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg'; return; }
+    if (stage !== 'local' && local) { img.setAttribute('data-stage', 'local'); img.src = local; return; }
+    img.setAttribute('data-stage', 'none');
+    var box = img.closest('.rz-case-media'); if (box) box.classList.add('is-empty'); // palette cover shows instead of a broken image
+  }
+  function watchCover(img){
+    function check(){ if (img.getAttribute('data-stage') !== 'local' && img.naturalWidth <= 120) nextCover(img); } // YouTube answers a 120px placeholder when a size is missing
+    img.addEventListener('error', function(){ nextCover(img); });
+    img.addEventListener('load', check);
+    if (img.complete) { if (img.naturalWidth) check(); else nextCover(img); }
+  }
+  function caseCard(c, i, total){
+    var palette = String(c.palette && c.palette.name || 'Prism'), stops = (c.palette && c.palette.stops) || [];
+    var style = stops.length === 3 ? ' style="--s1:' + esc(stops[0]) + ';--s2:' + esc(stops[1]) + ';--s3:' + esc(stops[2]) + '"' : '';
+    var media;
+    if (c.youtube || c.cover) {
+      var src = c.youtube ? 'https://i.ytimg.com/vi/' + encodeURIComponent(c.youtube) + '/maxresdefault.jpg' : c.cover;
+      media = '<span class="rz-case-media rz-spectral"><img src="' + esc(src) + '" alt="' + esc(c.title + ' by ' + c.client) + '" loading="lazy" decoding="async" data-stage="' + (c.youtube ? 'max' : 'local') + '"'
+        + (c.youtube ? ' data-yt="' + esc(c.youtube) + '"' : '') + (c.cover ? ' data-local="' + esc(c.cover) + '"' : '') + ' /></span>';
+    } else {
+      media = '<span class="rz-case-media rz-spectral is-empty"><span class="rz-case-big">' + esc(c.title) + '</span></span>';
     }
-    if (grid) grid.innerHTML = rest.map(function(e){ return '<figure class="rv"><a class="fh-project" href="' + esc(e.href) + '"><img src="' + esc(e.image) + '" alt="' + alt(e) + '" loading="lazy" />' + cap(e) + '</a></figure>'; }).join('');
+    var chips = (c.discipline || []).map(function(d){ return '<span>' + esc(d) + '</span>'; }).join('');
+    return '<a class="rz-case rz-spectral rv" href="/project/' + encodeURIComponent(c.slug) + '"' + style + '><span class="rz-case-in">'
+      + media
+      + '<span class="rz-case-tags"><span class="rz-mono">' + esc(palette) + '</span><span class="rz-mono">' + pad(i + 1) + '/' + pad(total) + '</span></span>'
+      + '<span class="rz-case-body"><span class="rz-case-title">' + esc(c.title) + '</span><span class="rz-case-client">' + esc(c.client) + (c.released ? ' \u00b7 ' + esc(c.released) : '') + '</span>'
+      + '<span class="rz-chips">' + chips + '</span></span></span></a>';
+  }
+  function recentPill(item){
+    var m = /^(.*?)\s*\((.*)\)\s*$/.exec(String(item));
+    return '<span class="rz-recent-pill rz-glass"><b>' + esc(m ? m[1] : item) + '</b>' + (m ? '<span class="rz-mono">' + esc(m[2]) + '</span>' : '') + '</span>';
+  }
+  function build(data){
+    var cases = ((data && data.caseStudies) || []).filter(function(c){ return c && c.slug && c.title && !(window.rzIsHiddenPublic && window.rzIsHiddenPublic(c)); });
+    var grid = document.getElementById('rzCases');
+    if (grid) {
+      grid.innerHTML = cases.map(function(c, i){ return caseCard(c, i, cases.length); }).join('');
+      Array.prototype.forEach.call(grid.querySelectorAll('img[data-stage]'), watchCover);
+    }
+    var recent = document.getElementById('rzRecent'), items = (data && data.recentClientWork) || [];
+    if (recent && items.length) {
+      var row = items.map(recentPill).join('');
+      recent.innerHTML = '<div class="rz-marquee-track"><div class="rz-marquee-set">' + row + '</div><div class="rz-marquee-set" aria-hidden="true">' + row + '</div></div>';
+    }
     if (window.rzFxScan) window.rzFxScan();
   }
   function start(){
     if (!document.querySelector('.rz-home')) return;
     heroSkip();
-    fetch('/home-projects.json').then(function(r){ return r.ok ? r.json() : []; }).then(build).catch(function(){});
+    var os = document.querySelector('[data-rz-rhozeos]'); if (os && window.rzRhozeosUrl) os.href = window.rzRhozeosUrl;
+    fetch('/case-studies.json').then(function(r){ return r.ok ? r.json() : null; }).then(build).catch(function(){});
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

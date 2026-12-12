@@ -1,4 +1,5 @@
 @import url('/rz-tokens.css');
+@import url('/rz-tokens-v2.css');
 /* Public-site frame, shared header, mobile sheet, tab bar and footer (design spec sections 4-6). */
 /* One homepage-sized frame for public pages; embedded pages use their parent's frame. */
 :root{--site-page-gutter:1.5rem;--site-page-width:1480px;--site-page-radius:28px;--site-page-backdrop:60 17% 98%;--site-page-line:60 4% 90%;--site-page-border:1px}
@@ -112,3 +113,20 @@ header.site-nav.rz-hd.is-stuck{background:color-mix(in srgb,var(--rz-paper) 80%,
 
 html.site-embedded :is(.rz-hd,.rz-sheet,.rz-tabbar,.rz-ft),.rz-release-embedded>:is(.rz-hd,.rz-sheet,.rz-tabbar,.rz-ft){display:none!important}
 @media(prefers-reduced-motion:reduce){.rz-sheet-panel,.rz-sheet-row{animation:none;opacity:1}.rz-cta,.rz-ib,.rz-ib::after,header.site-nav.rz-hd{transition:none}}
+
+/* ---- Design system v2: the header is one floating frosted-glass pill, the footer a bezel panel ---- */
+header.site-nav.rz-hd,header.site-nav.rz-hd.is-stuck{top:16px;width:fit-content;max-width:calc(100% - 24px);height:56px!important;min-height:56px!important;margin:16px auto 0!important;padding:0 8px 0 18px!important;gap:.5rem;border:1px solid var(--rz-line)!important;border-radius:var(--rz-r-ctrl)!important;background:var(--rz-glass)!important;-webkit-backdrop-filter:var(--rz-glass-blur);backdrop-filter:var(--rz-glass-blur);box-shadow:var(--rz-glass-edge),var(--rz-ambient)!important}
+.rz-hd .rz-brand{font-size:1.0625rem;font-weight:600;letter-spacing:-.04em;margin-right:.25rem}
+.rz-hd .rz-brand img{width:26px;height:26px}
+.rz-hd .rz-hd-pill{position:static;transform:none;padding:0;border:0;background:transparent}
+.rz-hd .rz-hd-right{margin-left:0}
+.rz-hd .rz-cta{height:40px;padding:0 1.1rem;transition:transform .3s var(--rz-ease),box-shadow .3s var(--rz-ease)}
+.rz-hd .rz-cta svg{display:none}
+.rz-hd .rz-cta:hover{transform:translateY(-2px);box-shadow:var(--rz-ambient)}
+@media(max-width:1023.98px){header.site-nav.rz-hd,header.site-nav.rz-hd.is-stuck{width:calc(100% - 24px);top:12px;margin-top:12px!important}.rz-hd .rz-hd-right{margin-left:auto}.rz-hd .rz-cta{width:auto;padding:0 1rem;font-size:.8125rem}.rz-hd .rz-cta span{display:inline}}
+.rz-ft{margin:clamp(12px,2vw,24px);padding:clamp(28px,4vw,48px);border:1px solid var(--rz-line);border-radius:var(--rz-r-xl);background:var(--rz-card);box-shadow:var(--rz-bezel)}
+.rz-ft .rz-brand{font-weight:600;letter-spacing:-.04em}
+.rz-ft-copy{font-family:var(--rz-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.rz-room{height:40px;background:var(--rz-glass);-webkit-backdrop-filter:var(--rz-glass-blur);backdrop-filter:var(--rz-glass-blur);box-shadow:var(--rz-glass-edge);transition:transform .3s var(--rz-ease),box-shadow .3s var(--rz-ease)}
+.rz-room:hover{transform:translateY(-2px);box-shadow:var(--rz-ambient)}
+@media(prefers-reduced-motion:reduce){.rz-hd .rz-cta,.rz-room{transition:none}.rz-hd .rz-cta:hover,.rz-room:hover{transform:none}}

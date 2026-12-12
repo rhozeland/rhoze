@@ -1,0 +1,405 @@
+{
+ "caseStudies": [
+  {
+   "slug": "sefra-cozal",
+   "title": "Sefra",
+   "client": "Cozal",
+   "year": "2026",
+   "released": "Jul 2026",
+   "discipline": [
+    "Music video",
+    "Artist development"
+   ],
+   "palette": {
+    "name": "Ember",
+    "stops": [
+     "#FF5A1F",
+     "#FF2E88",
+     "#6B4BFF"
+    ]
+   },
+   "cover": "/images/cozal-sefra-thumb.jpg",
+   "youtube": "WLpDRh8JsxY",
+   "role": "Creative direction, production, edit, finishing, release support",
+   "deliverables": [
+    "Music video",
+    "Master edit",
+    "Social cut-downs",
+    "Release rollout"
+   ],
+   "brief": "Cozal came to Rhozeland as a long-term artist development partner. Sefra was the flagship visual for the 2026 run: a song that needed a film, not just a clip.",
+   "approach": "Shot and cut in rounds. We moved from a rough v3 cut to a mastered picture, then a final 2026 version, tightening pacing and grade at every pass while Cozal reviewed each version.",
+   "outcome": "Released on YouTube in July 2026 as part of Cozal's ongoing artist development with Rhozeland.",
+   "versions": [
+    {
+     "label": "Sefra_v3",
+     "note": "Rough cut, structure and pacing"
+    },
+    {
+     "label": "Sefra [Master]",
+     "note": "Picture locked, mastered audio married"
+    },
+    {
+     "label": "Sefra_Final May 2026",
+     "note": "Grade and finishing pass"
+    },
+    {
+     "label": "Sefra Final 2K26",
+     "note": "Release version"
+    }
+   ],
+   "bts": [
+    "Artist development partnership since July 2024",
+    "Audio master delivered alongside picture",
+    "Cut-downs prepared for short-form"
+   ]
+  },
+  {
+   "slug": "holy-water-cozal",
+   "title": "Holy Water",
+   "client": "Cozal",
+   "year": "2026",
+   "released": "Jan 2026",
+   "discipline": [
+    "Full release",
+    "Music video",
+    "Mix"
+   ],
+   "palette": {
+    "name": "Tide",
+    "stops": [
+     "#1E3BFF",
+     "#6FE3FF",
+     "#F4F7FF"
+    ]
+   },
+   "cover": "/images/holy-water-thumb.webp",
+   "youtube": "VPLyATcs7fE",
+   "role": "Collaboration partner: mix, visual, edit and release",
+   "deliverables": [
+    "Mix",
+    "Music video",
+    "Cover art",
+    "Release"
+   ],
+   "brief": "A full release built as a true collaboration. Rhozeland and Cozal signed a collaboration agreement in October 2025 to make Holy Water together, from sound to screen.",
+   "approach": "Mix revisions ran in parallel with picture: mix 2 set the tone, a first video draft was cut in Premiere, and both evolved together until the release package was locked.",
+   "outcome": "Released January 2026 as a full release with visual.",
+   "versions": [
+    {
+     "label": "Collaboration agreement",
+     "note": "Oct 10, 2025: scope and roles set"
+    },
+    {
+     "label": "Holy Water mix 2",
+     "note": "Second mix revision"
+    },
+    {
+     "label": "Holy Water draft 1",
+     "note": "First video cut"
+    },
+    {
+     "label": "Release",
+     "note": "Jan 2026"
+    }
+   ],
+   "bts": [
+    "Mix and picture developed side by side",
+    "Cover art produced in-house"
+   ]
+  },
+  {
+   "slug": "lucky-charm-carina",
+   "title": "Lucky Charm",
+   "client": "Carina",
+   "year": "2026",
+   "released": "Apr 2026",
+   "discipline": [
+    "Promo reel",
+    "Green screen"
+   ],
+   "palette": {
+    "name": "Bloom",
+    "stops": [
+     "#FF9AD5",
+     "#FFB36B",
+     "#6E7BFF"
+    ]
+   },
+   "cover": "/images/carina-lucky-charm-thumb.webp",
+   "instagram": "https://www.instagram.com/p/DXdWvKNDsOA/",
+   "role": "Pre-production, green screen shoot, post-production effects, edit",
+   "deliverables": [
+    "Promo reel",
+    "Green screen lip-sync and performance takes",
+    "Post effects"
+   ],
+   "brief": "Carina needed a professional lip-sync and jam video for her released single Lucky Charm, shot on green screen so the world around her could be built in post.",
+   "approach": "After an April 2026 planning call we exchanged references, then shot multiple takes covering facial performance and full-body movement on a green screen backdrop, and composited the final reel in post.",
+   "outcome": "Final promo reel delivered April 2026. Carina has since returned for more content days, including green screen and seasonal shoots.",
+   "versions": [
+    {
+     "label": "Planning call",
+     "note": "Apr 2, 2026: scope, location, references"
+    },
+    {
+     "label": "Shoot",
+     "note": "Multiple takes: face, full body, jam"
+    },
+    {
+     "label": "Reel_final (C4)",
+     "note": "Final promo cut"
+    }
+   ],
+   "bts": [
+    "Green screen roll backdrop",
+    "Takes planned for both close-up and full-body",
+    "Repeat client: follow-up content days"
+   ]
+  },
+  {
+   "slug": "just-call-me-ess-b",
+   "title": "Just Call Me",
+   "client": "Ess B",
+   "year": "2026",
+   "released": "Apr 2026",
+   "discipline": [
+    "Music video"
+   ],
+   "palette": {
+    "name": "Aurora",
+    "stops": [
+     "#3B6BFF",
+     "#B8F2FF",
+     "#F5FF7A"
+    ]
+   },
+   "cover": "/images/ess-b-just-call-me-thumb.webp",
+   "youtube": "2Nuyr57Xe3o",
+   "role": "Shoot, direction support, edit",
+   "deliverables": [
+    "Music video",
+    "Raw footage archive"
+   ],
+   "brief": "Ess B's Just Call Me needed a clean, confident visual to carry the single.",
+   "approach": "We shot, organised the raw footage, cut a v1 for review and refined it into the release edit.",
+   "outcome": "Released April 2026. Ess B came back to Rhozeland for event coverage and short-form content from live performances.",
+   "versions": [
+    {
+     "label": "Raw footage",
+     "note": "Organised shoot archive"
+    },
+    {
+     "label": "Just Call Me_v1",
+     "note": "First cut for review"
+    },
+    {
+     "label": "Release",
+     "note": "Apr 2026"
+    }
+   ],
+   "bts": [
+    "Follow-up: event coverage and short-form from Ess B performances"
+   ]
+  },
+  {
+   "slug": "mansa-musa-monee-fingaz",
+   "title": "Mansa Musa",
+   "client": "MONEE FINGAZ",
+   "year": "2026",
+   "released": "Feb 2026",
+   "discipline": [
+    "Music video"
+   ],
+   "palette": {
+    "name": "Gilt",
+    "stops": [
+     "#FFB800",
+     "#FF6A00",
+     "#2B1BFF"
+    ]
+   },
+   "cover": "/images/fingaz-mansa-musa-thumb.webp",
+   "youtube": "w9dYE595cBw",
+   "role": "Production, shoot, edit",
+   "deliverables": [
+    "Music video"
+   ],
+   "brief": "A statement visual for MONEE FINGAZ: bold, regal energy to match the record.",
+   "approach": "Built on an ongoing relationship: Rhozeland had already made Bombaaa, We The Ones and In 2 Deep with MONEE FINGAZ and 1CUZZMN, plus recording sessions with MARV.",
+   "outcome": "Released February 2026, followed a month later by Feel Like A Superhero.",
+   "versions": [
+    {
+     "label": "Recording with MARV",
+     "note": "Sound side of the relationship"
+    },
+    {
+     "label": "Edit",
+     "note": "Music video cut"
+    },
+    {
+     "label": "Release",
+     "note": "Feb 2026"
+    }
+   ],
+   "bts": [
+    "Part of a multi-video run with MONEE FINGAZ since 2025"
+   ]
+  },
+  {
+   "slug": "feel-like-a-superhero-monee-fingaz",
+   "title": "Feel Like A Superhero",
+   "client": "MONEE FINGAZ",
+   "year": "2026",
+   "released": "Mar 2026",
+   "discipline": [
+    "Music video"
+   ],
+   "palette": {
+    "name": "Voltage",
+    "stops": [
+     "#00E0FF",
+     "#7A2BFF",
+     "#FF2EC4"
+    ]
+   },
+   "cover": "/images/fingaz-superhero-thumb.webp",
+   "youtube": "_4FotFv6VWc",
+   "role": "Production, shoot, edit",
+   "deliverables": [
+    "Music video"
+   ],
+   "brief": "The follow-up to Mansa Musa: higher energy, more playful, still unmistakably MONEE FINGAZ.",
+   "approach": "Same core team, faster turnaround, building on the look established in Mansa Musa.",
+   "outcome": "Released March 2026.",
+   "versions": [
+    {
+     "label": "Edit",
+     "note": "Music video cut"
+    },
+    {
+     "label": "Release",
+     "note": "Mar 2026"
+    }
+   ],
+   "bts": [
+    "Back-to-back releases with the same artist"
+   ]
+  },
+  {
+   "slug": "vero-media-mixer",
+   "title": "Rhozeland x Vero Media Mixer",
+   "client": "Vero Media",
+   "year": "2023",
+   "released": "2023",
+   "discipline": [
+    "Event",
+    "Community",
+    "Content"
+   ],
+   "palette": {
+    "name": "Prism",
+    "stops": [
+     "#E852FF",
+     "#7AFFF7",
+     "#FF8700"
+    ]
+   },
+   "cover": null,
+   "role": "Co-producer: event production, AV, hosting, content",
+   "deliverables": [
+    "Three mixer events",
+    "Event content",
+    "Your Story raffle shoot"
+   ],
+   "brief": "Rhozeland and Vero Media joined forces to produce a series of free mixers for Toronto's musicians and artists: engineers, producers, artists and videographers in one room.",
+   "approach": "Three editions. Artists submitted music to be played on the night, a DJ lineup carried the room, and one guest won a Your Story video shoot with Vero Media in a raffle. Rhozeland ran the emcee, AV and direction.",
+   "outcome": "Three mixer editions that grew the Rhozeland community and pipeline of collaborators.",
+   "versions": [
+    {
+     "label": "Mixer 001",
+     "note": "First edition"
+    },
+    {
+     "label": "Mixer 002",
+     "note": "Second edition"
+    },
+    {
+     "label": "Mixer 003",
+     "note": "Jun 23, 2023, free admission, 6 to 9 PM"
+    }
+   ],
+   "bts": [
+    "Emcee and AV by the Rhozeland team",
+    "Food sponsor: La Nocciolina",
+    "DJ: Prodby.Mrii"
+   ]
+  },
+  {
+   "slug": "solana-summit-canada",
+   "title": "Solana Summit Canada",
+   "client": "Solana Summit Canada",
+   "year": "2026",
+   "released": "Sep 2026",
+   "discipline": [
+    "Event coverage",
+    "Speaker reels"
+   ],
+   "palette": {
+    "name": "Solar",
+    "stops": [
+     "#9945FF",
+     "#14F195",
+     "#00C2FF"
+    ]
+   },
+   "cover": null,
+   "role": "Event videography, speaker content, summary reel",
+   "deliverables": [
+    "Summary reel",
+    "Day 2 coverage",
+    "Speaker reels",
+    "Creator challenge content"
+   ],
+   "brief": "Capture Solana Summit Canada end to end: the stage, the people and the creator challenge.",
+   "approach": "Multi-day coverage with a dedicated Day 2 capture, a series of speaker reels and content for the summit's creator challenge.",
+   "outcome": "Summary reel and speaker reels delivered September to October 2026.",
+   "versions": [
+    {
+     "label": "Creator challenge",
+     "note": "Pre-event content"
+    },
+    {
+     "label": "Summary reel",
+     "note": "Event recap"
+    },
+    {
+     "label": "Speakers 1 to 3",
+     "note": "Speaker reels"
+    }
+   ],
+   "bts": [
+    "Day 2 full coverage",
+    "Speaker-by-speaker cutdowns"
+   ]
+  }
+ ],
+ "recentClientWork": [
+  "Toronto Blockchain Week (event coverage, Nov 2026)",
+  "Next Stop Japan + eBay Live (coverage, Nov 2026)",
+  "Capital Conquest (filming, 2026)",
+  "Saunoa (hero video, drone and content days, 2026)",
+  "Palapa Tours x Finlandia Creator Cruise (drone content, 2026)",
+  "Runner's Club Chrome Collection / STACKT (content day, 2026)",
+  "Drambuie activation (content capture, 2026)",
+  "House of Horror 2026 (event services)",
+  "Toronto Wholesale Meats (photo and video content day, 2026)",
+  "World Cup Anthem Campaign (marketing campaign, 2026)",
+  "Recess (music video shoot and edit, 2026)",
+  "Vibrant Media Night (sizzle reels)",
+  "Haunted Harbour (content shoot)",
+  "BK Whiskey (reels, cocktail recipes, United MMA sponsorship)",
+  "True North Transparency (web series episodes)",
+  "Kid Logi (Canadian Dream package)"
+ ]
+}

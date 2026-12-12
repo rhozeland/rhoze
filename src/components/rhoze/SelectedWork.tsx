@@ -99,7 +99,7 @@ const projects = [
     type: "Music Video",
     icons: ["music", "camera"],
     href: "https://www.youtube.com/watch?v=Ht1RPGlJBZg",
-    image: "/images/rc1-thumb.webp",
+    image: "/images/rc4-thumb.webp",
   },
   {
     title: "Nothing At All",

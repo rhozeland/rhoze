@@ -114,8 +114,8 @@
     try {
       const [cr, rl] = await Promise.all([fetch(url, { headers }), fetch(callsUrl, { headers })]);
       if (!cr.ok) throw Error('Unable to load');
-      creators = await cr.json();
-      if (rl.ok) { const releases = await rl.json(); calls = (releases || []).filter(r => r.answers && r.answers.project_type === 'brand' && Array.isArray(r.answers.roles) && r.answers.roles.length); }
+      creators = (await cr.json() || []).filter(c => !(window.rzIsHiddenProfile && window.rzIsHiddenProfile(c.display_name)));
+      if (rl.ok) { const releases = await rl.json(); calls = (releases || []).filter(r => !(window.rzIsHiddenPublic && window.rzIsHiddenPublic(r)) && r.answers && r.answers.project_type === 'brand' && Array.isArray(r.answers.roles) && r.answers.roles.length); }
     } catch { failed = true; creators = []; }
     render();
     const match = decodeURIComponent(location.hash.replace(/^#creator-/, '')); const initial = creators.find(c => c.id === match); if (initial && !dialog.open) openProfile(initial);

@@ -12,7 +12,7 @@ describe("case-study helpers", () => {
     expect(youtubeId("https://www.instagram.com/p/Ck2JBEDLcxA/")).toBe("");
   });
   it("tries the sharpest cover first and never invents one", () => {
-    expect(coverChain("abc", "/images/x.jpg")).toEqual(["https://i.ytimg.com/vi/abc/maxresdefault.jpg", "https://i.ytimg.com/vi/abc/hqdefault.jpg", "/images/x.jpg"]);
+    expect(coverChain("abc", "/images/x.jpg")).toEqual(["https://i.ytimg.com/vi/abc/maxresdefault.jpg", "/images/x.jpg", "https://i.ytimg.com/vi/abc/hqdefault.jpg"]);
     expect(coverChain(undefined, null)).toEqual([]);
   });
   it("lists only other projects by the same artist", () => {

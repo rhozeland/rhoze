@@ -96,3 +96,16 @@
 .rz-cs-process{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:0;border-top:1px solid var(--rz-line)}
 .rz-cs-process li{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:baseline;gap:8px;padding:14px 0;border-bottom:1px solid var(--rz-line);font:500 1rem/1.4 var(--rz-body);color:var(--rz-ink)}
 .rz-cs-process li span{font:500 11px/1 var(--rz-mono);letter-spacing:.12em;color:var(--rz-mute)}
+
+/* How we made it: numbered steps with real footage. Clips in a row share one height whatever their shape. */
+.rz-cs-made{list-style:none;margin:0;padding:0;display:grid;gap:clamp(40px,6vw,72px)}
+.rz-cs-made li{display:grid;gap:20px}
+.rz-cs-made-head{display:grid;grid-template-columns:44px minmax(0,1fr);gap:6px 8px;align-items:baseline}
+.rz-cs-made-head i{font:500 .8125rem/1 var(--rz-body);font-style:normal;letter-spacing:.08em;font-variant-numeric:tabular-nums;color:var(--rz-mute)}
+.rz-cs-made-head h3{margin:0;font:500 clamp(1.375rem,2.2vw,1.75rem)/1.1 var(--rz-display);letter-spacing:-.02em;color:var(--rz-ink)}
+.rz-portfolio.rz-cs .rz-cs-made-head p{grid-column:2;font:300 1rem/1.55 var(--rz-body);color:var(--rz-ink-2);max-width:52ch}
+.rz-cs-made-head .rz-pill{grid-column:2;justify-self:start;margin-top:10px}
+.rz-cs-made-row{display:flex;gap:12px;align-items:flex-start}
+.rz-cs-made-clip{flex:1 1 0;min-width:0;width:100%;height:auto;display:block;object-fit:cover;border-radius:16px;background:var(--rz-line)}
+.rz-cs-made-row[data-n="1"]{max-width:320px}
+@media(max-width:640px){.rz-cs-made-row{gap:8px}.rz-cs-made-clip{border-radius:12px}.rz-cs-made-head{grid-template-columns:36px minmax(0,1fr)}}

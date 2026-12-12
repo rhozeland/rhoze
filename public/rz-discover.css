@@ -66,3 +66,6 @@
   .page-projects .projects-grid.is-list .work-body{grid-template-columns:minmax(0,1fr);gap:3px!important;padding:10px 14px!important}
   .page-projects .projects-grid.is-list .work-body h3{font-size:1rem!important}
 }
+
+/* Covers whose artwork carries its own title: shown whole on a matching backdrop instead of cropped. */
+.page-projects .projects-grid .work-card.work-card--contain>img{object-fit:contain!important;background:var(--fit-bg,#F4F6F7);animation:none!important;transform:none!important}

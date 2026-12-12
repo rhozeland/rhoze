@@ -1,3 +1,4 @@
+import { isHiddenProfile, visiblePublic } from "@/lib/hidden-public";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Shell } from "./shared";
@@ -60,12 +61,12 @@ export default function DiscoverPage() {
       .select("id,slug,title,creator_name,answers,coin_ticker,coin_image,cover_url,published_at,cause_name")
       .eq("status", "published")
       .order("published_at", { ascending: false })
-      .then(({ data }: any) => setRows((data ?? []) as Release[]), () => setRows([]));
+      .then(({ data }: any) => setRows(visiblePublic((data ?? []) as Release[])), () => setRows([]));
 
     (supabase.from as any)("creator_directory")
       .select("id,slug,display_name,photo_url,bio")
       .eq("is_public", true)
-      .then(({ data }: any) => setCreators((data ?? []) as Creator[]), () => setCreators([]));
+      .then(({ data }: any) => setCreators(((data ?? []) as Creator[]).filter((c) => !isHiddenProfile(c.display_name))), () => setCreators([]));
   }, []);
 
   const visible = useMemo(() => {

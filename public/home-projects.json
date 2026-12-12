@@ -42,24 +42,10 @@
     "tag": "Project"
   },
   {
-    "title": "Who Runs The World?",
-    "artist": "Runner's Club",
-    "image": "/images/rc1-thumb.webp",
-    "href": "/project/who-runs-the-world-runner-s-club",
-    "tag": "Project"
-  },
-  {
     "title": "Who Runs The World II",
     "artist": "Runner's Club",
     "image": "/images/rc2-thumb.webp",
     "href": "/project/who-runs-the-world-ii-runner-s-club",
-    "tag": "Project"
-  },
-  {
-    "title": "RC",
-    "artist": "Runner's Club",
-    "image": "/images/rc3-thumb.webp",
-    "href": "/project/rc-runner-s-club",
     "tag": "Project"
   },
   {
@@ -212,28 +198,14 @@
   {
     "title": "Hacking The Tower",
     "artist": "Indoléstic",
-    "image": "/images/ethdenver-hacking-tower-thumb.webp",
+    "image": "https://img.youtube.com/vi/xiYRiPtRxcU/maxresdefault.jpg",
     "href": "/project/hacking-the-tower-indolestic",
     "tag": "Art Installation"
   },
   {
-    "title": "Privilege",
-    "artist": "Jevy",
-    "image": "/images/jevy-privilege-thumb.webp",
-    "href": "/project/privilege-jevy",
-    "tag": "Artwork"
-  },
-  {
-    "title": "89/32",
-    "artist": "Rhozeland,Roosevelth,Straightdizzy,Indoléstic",
-    "image": "/images/rhozeland-89-32-thumb.webp",
-    "href": "/project/89-32-rhozeland-roosevelth-straightdizzy-indolestic",
-    "tag": "Album"
-  },
-  {
     "title": "Welcome to Toronto Academy of EMC",
     "artist": "Toronto EMC",
-    "image": "/images/toronto-emc-commercial.webp",
+    "image": "https://img.youtube.com/vi/Xi2Cw-jb19Q/maxresdefault.jpg",
     "href": "/project/welcome-to-toronto-academy-of-emc-toronto-emc",
     "tag": "Commercial"
   },
@@ -250,20 +222,6 @@
     "image": "/images/lex-carter-hfth3-thumb.webp",
     "href": "/project/home-for-the-holidays-3-lex-carter-marv",
     "tag": "EP"
-  },
-  {
-    "title": "Angry Mortgage Podcast",
-    "artist": "Indoléstic,MARV",
-    "image": "/images/angry-mortgage-thumb.jpg",
-    "href": "/project/angry-mortgage-podcast-indolestic-marv",
-    "tag": "Podcast"
-  },
-  {
-    "title": "True North Transparency",
-    "artist": "True North Transparency",
-    "image": "/__l5e/assets-v1/8bbb955c-23cf-4834-88f4-d2c548637d0c/true-north-transparency-true-north-transparency.png",
-    "href": "/project/true-north-transparency-true-north-transparency",
-    "tag": "Web Series"
   },
   {
     "title": "2025/2026 Development",

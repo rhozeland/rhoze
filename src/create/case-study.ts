@@ -4,7 +4,11 @@ export type CaseStudy = {
   palette?: { name: string; stops: string[] }; cover?: string | null; youtube?: string; instagram?: string;
   role?: string; deliverables?: string[]; brief?: string; approach?: string; outcome?: string;
   versions?: { label: string; note?: string }[]; bts?: string[]; process?: string[];
+  /** Real process footage, step by step. Reusable on any case study. */
+  bts_media?: BtsStep[];
 };
+export type BtsClip = { src: string; poster?: string; ratio?: string; label?: string };
+export type BtsStep = { step: string; caption?: string; media: BtsClip[]; link?: { href: string; label: string } };
 export const PALETTES = ["ember", "tide", "bloom", "aurora", "gilt", "voltage", "prism", "solar"] as const;
 /** Same slug, same palette, on every visit. */
 export function paletteFor(slug: string): string {
@@ -16,9 +20,9 @@ export function youtubeId(url?: string | null): string {
   const m = String(url || "").match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/);
   return m ? m[1] : "";
 }
-/** Cover candidates, best first: YouTube max-res, YouTube standard, then the project's own cover. */
+/** Cover candidates, best first: YouTube max-res, the project's own cover, then YouTube standard (often letterboxed) last. */
 export function coverChain(youtube?: string, cover?: string | null): string[] {
-  return [youtube && `https://i.ytimg.com/vi/${youtube}/maxresdefault.jpg`, youtube && `https://i.ytimg.com/vi/${youtube}/hqdefault.jpg`, cover || ""].filter(Boolean) as string[];
+  return [youtube && `https://i.ytimg.com/vi/${youtube}/maxresdefault.jpg`, cover || "", youtube && `https://i.ytimg.com/vi/${youtube}/hqdefault.jpg`].filter(Boolean) as string[];
 }
 const norm = (s: string) => s.normalize("NFC").trim().toLowerCase();
 export const artistsOf = (artist?: string) => String(artist || "").split(",").map((n) => n.trim()).filter(Boolean);

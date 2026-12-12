@@ -1,7 +1,7 @@
 // Presentational pieces of the v2 project page (case study and lighter archive form). No data access here.
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Camera, Clapperboard, Film, Handshake, Instagram, Layers, Mic, Play, Scissors, Sparkles, Users, ArrowUpRight, type LucideIcon } from "lucide-react";
-import { coverChain } from "./case-study";
+import { coverChain, type BtsClip, type BtsStep } from "./case-study";
 import "./case-study.css";
 
 /** Cover that falls back down the chain and is never drawn larger than its file. */
@@ -69,3 +69,31 @@ export function CaseSection({ id, label, children }: { id: string; label: string
 
 export const paletteStyle = (stops?: string[]): CSSProperties | undefined =>
   stops && stops.length >= 3 ? ({ "--s1": stops[0], "--s2": stops[1], "--s3": stops[2] } as CSSProperties) : undefined;
+
+/** One process clip: nothing loads until it scrolls into view, it plays muted on a loop and pauses again off screen. */
+function MadeClip({ clip }: { clip: BtsClip }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [near, setNear] = useState(false);
+  const still = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || still || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { setNear(true); v.muted = true; requestAnimationFrame(() => v.play().catch(() => {})); } else v.pause();
+    }, { rootMargin: "120px 0px", threshold: 0.1 });
+    io.observe(v);
+    return () => io.disconnect();
+  }, [still]);
+  const [w, h] = (clip.ratio || "16/9").split("/").map(Number);
+  return <video ref={ref} className="rz-cs-made-clip" style={{ aspectRatio: `${w} / ${h}`, flexGrow: w / h } as CSSProperties} src={near ? clip.src : undefined} poster={clip.poster}
+    muted loop playsInline preload="none" aria-label={clip.label} disablePictureInPicture />;
+}
+
+/** "How we made it": numbered steps, each with its real footage. */
+export function HowWeMadeIt({ steps }: { steps: BtsStep[] }) {
+  return <ol className="rz-cs-made">{steps.map((s, i) => <li key={s.step}>
+    <div className="rz-cs-made-head"><i>{String(i + 1).padStart(2, "0")}</i><h3>{s.step}</h3>{s.caption && <p>{s.caption}</p>}
+      {s.link && <a className="rz-pill rz-pill--glass" href={s.link.href} target="_blank" rel="noopener noreferrer">{/instagram/i.test(s.link.href) ? <Instagram aria-hidden /> : <ArrowUpRight aria-hidden />}{s.link.label}</a>}</div>
+    <div className="rz-cs-made-row" data-n={s.media.length}>{s.media.map((m) => <MadeClip key={m.src} clip={m} />)}</div>
+  </li>)}</ol>;
+}

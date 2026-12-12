@@ -169,16 +169,70 @@
           "note": "Final promo cut"
         }
       ],
-      "bts": [
-        "Green screen roll backdrop",
-        "Takes planned for both close-up and full-body",
-        "Repeat client: follow-up content days"
-      ],
       "process": [
         "Planning call on Apr 2, 2026: scope, location and references",
         "Green screen shoot with multiple takes for face, full body and jam",
         "Post effects",
         "Final reel (C4)"
+      ],
+      "bts_media": [
+        {
+          "step": "Shoot",
+          "caption": "Green screen day, Apr 16 2026: styling, lighting, face and full-body takes.",
+          "media": [
+            {
+              "src": "/videos/bts/lucky-charm-bts-set.mp4",
+              "poster": "/images/bts/lucky-charm-bts-set-poster.jpg",
+              "ratio": "16/9",
+              "label": "Carina on the green screen stage while hair and wardrobe are styled"
+            },
+            {
+              "src": "/videos/bts/lucky-charm-bts-styling.mp4",
+              "poster": "/images/bts/lucky-charm-bts-styling-poster.jpg",
+              "ratio": "9/16",
+              "label": "Final styling touches before takes"
+            }
+          ]
+        },
+        {
+          "step": "Build the worlds",
+          "caption": "Backgrounds designed and animated in post: chrome phones and hearts, a peony garden, a neon arcade.",
+          "media": [
+            {
+              "src": "/videos/bts/lucky-charm-world-phone.mp4",
+              "poster": "/images/bts/lucky-charm-world-phone-poster.jpg",
+              "ratio": "1/1",
+              "label": "Chrome flip phones and floating hearts on pink"
+            },
+            {
+              "src": "/videos/bts/lucky-charm-world-garden.mp4",
+              "poster": "/images/bts/lucky-charm-world-garden-poster.jpg",
+              "ratio": "9/16",
+              "label": "Peony and tulip garden world"
+            },
+            {
+              "src": "/videos/bts/lucky-charm-world-arcade.mp4",
+              "poster": "/images/bts/lucky-charm-world-arcade-poster.jpg",
+              "ratio": "9/16",
+              "label": "Neon arcade world"
+            }
+          ]
+        },
+        {
+          "step": "Final reel",
+          "media": [
+            {
+              "src": "/videos/carina-lucky-charm.mp4",
+              "poster": "/images/carina-lucky-charm-thumb.webp",
+              "ratio": "9/16",
+              "label": "Lucky Charm final reel"
+            }
+          ],
+          "link": {
+            "href": "https://www.instagram.com/p/DXdWvKNDsOA/",
+            "label": "Watch on Instagram"
+          }
+        }
       ]
     },
     {

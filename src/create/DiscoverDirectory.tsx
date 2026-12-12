@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowUpRight, Search, Shuffle, Coins, LayoutGrid, List, Clapperboard, Disc3, Megaphone, CalendarDays, Camera, Palette } from 'lucide-react';
-import { isHiddenPublic } from '@/lib/hidden-public';
+import { isHiddenProfile, isHiddenPublic } from '@/lib/hidden-public';
 /** Archive filters; each maps to the `data-kind` on Discover work cards (lower case, spaces as dashes). */
 const WORK_FILTERS = ['All', 'Music video', 'Release', 'Brand', 'Event', 'Photography', 'Artwork'];
 const CHIP_ICON: Record<string, typeof LayoutGrid> = { All: LayoutGrid, 'Music video': Clapperboard, Release: Disc3, Brand: Megaphone, Event: CalendarDays, Photography: Camera, Artwork: Palette };
@@ -36,7 +36,7 @@ export default function DiscoverDirectory() {
         supabase.from('releases').select('slug,title,creator_name,answers').eq('status', 'published').order('published_at', { ascending: false }),
       ]);
       if (p.error || c.error) throw Error();
-      setPeople((p.data || []).filter(p => p.slug && !isHiddenPublic(p.display_name, p.slug)) as Person[]);
+      setPeople((p.data || []).filter(p => p.slug && !isHiddenProfile(p.display_name) && !isHiddenPublic(p.display_name, p.slug)) as Person[]);
       setCalls((c.data || []).filter(c => c.slug && !isHiddenPublic(c) && hasOpenRoles(c.answers as Call['answers'])) as Call[]);
     } catch { setError('People and open calls could not load. Please try again.'); }
     finally { setLoading(false); }

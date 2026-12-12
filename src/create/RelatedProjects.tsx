@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { visiblePublic } from '@/lib/hidden-public';
 import { loadDiscovery, type DiscoveryWork } from './discover-data';
 import { relatedProjects } from './related-projects';
 import './related-projects.css';
@@ -15,7 +16,7 @@ export default function RelatedProjects({ href, artist, categories }: { href: st
         const response = await fetch('/portfolio-projects.json');
         if (!response.ok) return;
         const archive = await response.json();
-        if (active) setWorks(archive.map((entry: { slug: string; title: string; artist: string; image: string; categories: string; tag: string }) => ({
+        if (active) setWorks(visiblePublic(archive as any[]).map((entry: { slug: string; title: string; artist: string; image: string; categories: string; tag: string }) => ({
           id: entry.slug, href: `/project/${entry.slug}`, title: entry.title, artist: entry.artist,
           image: entry.image, categories: entry.categories || entry.tag,
         })));

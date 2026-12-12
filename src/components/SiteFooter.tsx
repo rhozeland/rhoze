@@ -1,4 +1,4 @@
-import { LayoutGrid, Gift, ShoppingBag, Info, ArrowUpRight, BellPlus, Instagram, Youtube, Music } from "lucide-react";
+import { LayoutGrid, Gift, ShoppingBag, Info, ArrowUpRight, Instagram, Youtube, Music } from "lucide-react";
 import { RHOZEOS_APP_BASE } from "@/create/distribution";
 
 // Shared footer (design spec section 6). public/shared.js builds the same markup for static pages.
@@ -8,7 +8,6 @@ const links = [
   { href: "/about.html", label: "Story", icon: Info },
   { href: "/shop", label: "Shop", icon: ShoppingBag },
   { href: "/rewards", label: "Rewards", icon: Gift },
-  { href: "/#rhozeos-waitlist", label: "Join waitlist", icon: BellPlus },
 ];
 const socials = [
   { href: "https://www.instagram.com/rhozeland/", label: "Instagram", icon: Instagram },

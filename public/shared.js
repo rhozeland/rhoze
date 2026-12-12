@@ -1,11 +1,16 @@
 // Shared JS for all Rhozeland pages
-// Public lists hide nothing now (owner ruling Dec 12 2026: every real project belongs in the archive). The list and
-// sweep stay so a project can be hidden again in one place (mirrored for React in src/lib/hidden-public.ts).
-window.RZ_HIDDEN_PUBLIC = [];
+// Public exclusion lists (owner ruling Dec 12 2026), mirrored for React in src/lib/hidden-public.ts.
+// RZ_HIDDEN_PUBLIC matches as a substring; RZ_HIDDEN_PUBLIC_EXACT matches a whole slug only, so short slugs never hide other work.
+window.RZ_HIDDEN_PUBLIC = ["teelo", "steelo"];
+window.RZ_HIDDEN_PUBLIC_EXACT = ["d", "lala", "fefe", "jean-collection-1e8a", "winter", "winter-blues", "rhozeland-01de", "rc-runner-s-club", "u-outta-know-young-teelo", "sofina-young-teelo", "photoshoot-young-teelo", "photoshoot-young-teelo-2", "my-love-young-teelo", "angry-mortgage-podcast-indolestic-marv", "who-runs-the-world-runner-s-club", "true-north-transparency-true-north-transparency", "server-incognito-indolestic", "privilege-jevy", "lost-straightdizzy", "collection-2-straightdizzy-indolestic", "89-32-rhozeland-roosevelth-straightdizzy-indolestic"];
 window.rzIsHiddenPublic = function(){
-  var text = Array.prototype.slice.call(arguments).map(function(v){ return v && typeof v === 'object' ? [v.title, v.name, v.slug, v.href, v.artist].join(' ') : String(v == null ? '' : v); }).join(' ').toLowerCase();
-  return window.RZ_HIDDEN_PUBLIC.some(function(k){ return text.indexOf(k) >= 0; });
+  var args = Array.prototype.slice.call(arguments);
+  var last = function(h){ return typeof h === 'string' ? h.split(/[?#]/)[0].replace(/\/+$/, '').split('/').pop().toLowerCase() : ''; };
+  var text = args.map(function(v){ return v && typeof v === 'object' ? [v.title, v.name, v.slug, v.href, v.artist].join(' ') : String(v == null ? '' : v); }).join(' ').toLowerCase();
+  if (window.RZ_HIDDEN_PUBLIC.some(function(k){ return text.indexOf(k) >= 0; })) return true;
+  return args.some(function(v){ return v && typeof v === 'object' && [String(v.slug || '').toLowerCase(), String(v.id || '').toLowerCase(), last(v.href)].some(function(s){ return s && window.RZ_HIDDEN_PUBLIC_EXACT.indexOf(s) >= 0; }); });
 };
+window.rzIsHiddenProfile = function(name){ return /\(sample\)|@/i.test(String(name || '')); };
 // Archive-only work: real projects that stay in the archive but never take a home, hero, flagship or story spot.
 window.RZ_ARCHIVE_ONLY = ["toronto academy of emc", "toronto-academy-of-emc", "teelo", "steelo", "indoléstic", "indolestic", "solstalgia"];
 window.rzIsArchiveOnly = function(){
@@ -16,7 +21,8 @@ window.rzIsArchiveOnly = function(){
   function sweep(){
     document.querySelectorAll('a[href],.work-card,[data-project-title]').forEach(function(el){
       var probe = (el.getAttribute('href') || '') + ' ' + (el.getAttribute('data-project-title') || '') + ' ' + (el.classList.contains('work-card') ? el.textContent : '');
-      if (!window.rzIsHiddenPublic(probe)) return;
+      var href = el.getAttribute('href') || '';
+      if (!window.rzIsHiddenPublic(probe) && !(/^\/(project|release)\//.test(href) && window.rzIsHiddenPublic({ href: href }))) return;
       var card = el.closest('.work-card,figure,li') || el; card.remove();
     });
   }
@@ -43,7 +49,6 @@ window.rzIsArchiveOnly = function(){
     { img: '/images/vampurp-2027-thumb.webp', tag: 'Music Video', title: '2027', artist: 'Vampurp' },
     { img: '/images/fingaz-superhero-thumb.webp', tag: 'Music Video', title: 'Feel Like A Superhero', artist: 'MONEE FINGAZ' },
     { img: '/images/carina-lucky-charm-thumb.webp', tag: 'Music Video', title: 'Lucky Charm', artist: 'Carina' },
-    { img: '/images/rc1-thumb.webp', tag: 'Campaign', title: "Who Runs The World?", artist: "Runner's Club" },
     { img: '/images/straightdizzy-the-only-reason-thumb.webp', tag: 'Music Video', title: 'The Only Reason', artist: 'Straightdizzy' },
     { img: '/images/bk-whiskey-mma-thumb.webp', tag: 'Campaign', title: 'United MMA', artist: 'BK Whiskey' },
     { img: '/images/ooak-saint-flair-west-thumb.webp', tag: 'Album', title: 'Saint Flair West', artist: 'Ooak' }
@@ -442,7 +447,7 @@ setupHoverVideos();
     ['about', 'Story', '/about.html'],
     ['shop', 'Shop', '/shop']
   ];
-  var FOOT = NAV.concat([['rewards', 'Rewards', '/rewards'], ['bell', 'Join waitlist', '/#rhozeos-waitlist']]);
+  var FOOT = NAV.concat([['rewards', 'Rewards', '/rewards']]);
   function isActive(href){
     var t = new URL(href, location.origin), p = location.pathname.replace(/\/index\.html$/, '').replace(/\/$/, '').replace(/\.html$/, '');
     var view = new URLSearchParams(location.search).get('view');
@@ -558,4 +563,4 @@ setupHoverVideos();
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',normalize); else normalize();
 })();
 (function(){ if (document.querySelector('script[data-rz-fx]')) return; var s = document.createElement('script'); s.src = '/rz-fx.js'; s.defer = true; s.setAttribute('data-rz-fx', ''); document.head.appendChild(s); })();
-// The early access popup is retired (v2: no popups); the home page section at /#rhozeos-waitlist is the only sign-up.
+// The early access popup is retired (v2: no popups); RhozeOS is live, so no page carries a sign-up form now.

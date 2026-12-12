@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BUDGETS, EMPTY, REVIEW, SLIDES, TYPES, briefMessage, briefSchema, prefillFrom, readLink, readSaved, resumeSlide, slideErrors, slideIndex, stepErrors } from "./start-intake";
+import { BUDGETS, EMPTY, REVIEW, SLIDES, TYPES, briefMessage, briefPitchUrl, briefSchema, prefillFrom, readLink, readSaved, resumeSlide, slideErrors, slideIndex, stepErrors } from "./start-intake";
 
 const who = { ...EMPTY, who: "artist", name: "Ada", email: "ada@example.com" };
 const full = { ...who, type: "Music video", idea: "A night drive film", timeline: "Flexible" };
@@ -31,6 +31,17 @@ describe("work-with-us brief", () => {
     const d = prefillFrom({ slug: "sefra-cozal", title: "Sefra", client: "Cozal", discipline: ["Music video"], palette: { name: "Ember", stops: [] } }, EMPTY);
     expect(d).toMatchObject({ ref: "sefra-cozal", type: "Music video", palette: "ember", references: ["sefra-cozal"] });
     expect(prefillFrom(undefined, EMPTY)).toEqual(EMPTY);
+  });
+  it("hands the brief to RhozeOS without putting the email in the link", () => {
+    const url = new URL(briefPitchUrl("https://app.rhozeland.com", { ...full, budget: "1-5k", palette: "ember", references: ["sefra-cozal"], ref: "sefra-cozal" }));
+    expect(url.origin + url.pathname).toBe("https://app.rhozeland.com/pitch");
+    expect(url.searchParams.get("from")).toBe("rhozeland");
+    expect(url.searchParams.get("who")).toBe("artist");
+    expect(url.searchParams.get("by")).toBe("Ada");
+    expect(url.searchParams.get("t")).toBe("A night drive film");
+    expect(url.searchParams.get("type")).toBe("Music video");
+    expect(url.searchParams.get("like")).toBe("sefra-cozal");
+    expect(url.search).not.toContain("ada@example.com");
   });
   it("writes a summary without empty lines or invented details", () => {
     const b = briefSchema.parse({ ...full, budget: undefined, palette: undefined, links: [], references: [], images: [] });

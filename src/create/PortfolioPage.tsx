@@ -12,6 +12,7 @@ import { RHOZEOS_APP_BASE } from './distribution';
 import "./portfolio.css";
 import { hasProjectStoryContent } from "./project-story-content";
 import { visiblePublic } from "@/lib/hidden-public";
+import { workLabel } from "@/lib/work-buckets";
 import PortfolioHeart from './PortfolioHeart';
 import ProjectRewards from './ProjectRewards';
 import RelatedProjects from './RelatedProjects';
@@ -70,7 +71,7 @@ export default function PortfolioPage({ slug }: { slug: string }) {
   const source = study?.instagram ? (/^https?:/.test(study.instagram) ? study.instagram : '') : !yt ? entry?.source_url || '' : '';
   const more = moreFrom(archive, slug, artists).slice(0, 8);
   const status = entry ? archiveStatus(entry.tag, entry.date) : '';
-  const catLabel = study?.category === "music" ? "Music video" : study?.category === "commercial" ? "Commercial" : study?.category === "event" ? "Event" : (study?.discipline?.[0] || "");
+  const catLabel = study ? workLabel(study) : "";
   const tags = study ? (catLabel ? [catLabel] : []) : entry ? [entry.tag, entry.date, status].filter(Boolean) : [];
   const eyebrow = study ? ["Case study", catLabel, study.year].filter(Boolean).join(" · ") : ["Project archive", entry?.tag, entry?.date].filter(Boolean).join(" · ");
   const hasStory = [saved.story, saved.cultural_context, saved.rhozeland_contribution].some(t => hasProjectStoryContent(t));

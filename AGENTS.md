@@ -25,7 +25,7 @@
 
 - Create releases as private workspaces through release_save; publish only through a separate confirmed owner action, because planning must not expose projects automatically.
 - Keep collaborator email shortlists in owner-only release_team_members, never release answers, because published answers are publicly readable.
-- Build Discover as a Vite entry mirrored to static URLs; resolve only unique public account-backed creators, preserve source links, and keep globe/Flow public-only to prevent invented ownership.
+- Build Discover as a Vite entry mirrored to static URLs; resolve only unique public account-backed creators and preserve source links. The public Work page does not mount Globe or Flow.
 - Use /workspace/:id for account-owned private release management and owner-scoped my_releases for reads, because private projects have no public slug requirement.
 
 - Rank verified XP alongside labeled historical identities without merging ownership; weekly stats are caller-scoped and project totals public-only, to protect private activity.
@@ -44,6 +44,6 @@
 - Keep waitlist submission/referral resolution in validated database functions, with admin-only list/export and thresholded public counts; duplicates never disclose share codes, because anonymous visitors must not access signup identities or referral ownership.
 - Share related-project recommendations across public archive, release and Exclusive pages using public Discover records only, with the committed archive as an outage fallback, so private work and protected posts never enter recommendations.
 - Keep workspace Board items in owner-only release_board_items with files in the private board-media bucket (paths prefixed by release id), never release answers, because published answers are publicly readable; holders receive only holders_visible items through the signature-verified release-exclusive function.
-- Show a Discover card's coin badge and apply its connected-coin filter only when that card's own record carries a mint (`releases.coin_mint` / `portfolio_details.coin_mint`) via `public/coin-badges.js`, never by artist or title matching, so discovery never implies a pairing that was not stored.
+- Show a subtle On-chain pill, linking to RhozeOS, only when that card's own record carries a mint (`releases.coin_mint` / `portfolio_details.coin_mint`) via `public/coin-badges.js`. Never match by artist or title, never put a ticker in the title, and never add a coin search or filter tab.
 - Share PublicProjectCanvas across archive and release presentation using existing public records only; private ProjectBoard remains owner-only and holder sharing stays signature-gated, so matching layouts cannot expose private workspace content.
 - Keep the Create team roster in RhozelandTeam with contact links addressed through the official team inbox, because individual private contact addresses must never be inferred.

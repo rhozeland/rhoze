@@ -65,6 +65,24 @@ export function prefillFrom(study: CaseStudy | undefined, d: Draft): Draft {
   return { ...d, ref: study.slug, type: d.type || type || "", palette: d.palette || ((PALETTES as readonly string[]).includes(palette) ? palette : ""), references: d.references.includes(study.slug) ? d.references : [study.slug, ...d.references].slice(0, MAX_REFS) };
 }
 
+/** Pitch link for RhozeOS. The brief travels in the query. Email stays on this site. */
+export function briefPitchUrl(appBase: string, b: { who: string; name: string; type: string; idea: string; timeline: string; budget?: string; palette?: string; references?: string[]; ref?: string }): string {
+  const base = String(appBase || "https://app.rhozeland.com").replace(/\/+$/, "");
+  const params = new URLSearchParams();
+  params.set("from", "rhozeland");
+  params.set("who", b.who === "brand" ? "brand" : "artist");
+  params.set("by", b.name.slice(0, 80));
+  params.set("t", b.idea.slice(0, 120));
+  params.set("type", b.type.slice(0, 60));
+  params.set("p", b.idea.slice(0, 140));
+  if (b.timeline) params.set("when", b.timeline.slice(0, 40));
+  if (b.budget) params.set("budget", b.budget.slice(0, 20));
+  if (b.palette) params.set("vibe", b.palette.slice(0, 20));
+  if (b.ref) params.set("ref", b.ref.slice(0, 80));
+  if (b.references?.length) params.set("like", b.references.slice(0, 4).join(",").slice(0, 200));
+  return `${base}/pitch?${params}`;
+}
+
 /** Plain-text brief the team reads. Lines with nothing to say are left out. */
 export function briefMessage(b: Brief, titles: Record<string, string> = {}): string {
   return [

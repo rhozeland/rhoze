@@ -48,7 +48,7 @@ window.rzIsArchiveOnly = function(){
     { img: '/images/holy-water-thumb.webp', tag: 'Music Video', title: 'Holy Water', artist: 'Cozal' },
     { img: '/images/vampurp-2027-thumb.webp', tag: 'Music Video', title: '2027', artist: 'Vampurp' },
     { img: '/images/fingaz-superhero-thumb.webp', tag: 'Music Video', title: 'Feel Like A Superhero', artist: 'MONEE FINGAZ' },
-    { img: '/images/carina-lucky-charm-thumb.webp', tag: 'Music Video', title: 'Lucky Charm', artist: 'Carina' },
+    { img: '/images/carina-lucky-charm-thumb.webp', tag: 'Reel', title: 'Lucky Charm', artist: 'Carina' },
     { img: '/images/straightdizzy-the-only-reason-thumb.webp', tag: 'Music Video', title: 'The Only Reason', artist: 'Straightdizzy' },
     { img: '/images/bk-whiskey-mma-thumb.webp', tag: 'Campaign', title: 'United MMA', artist: 'BK Whiskey' },
     { img: '/images/ooak-saint-flair-west-thumb.webp', tag: 'Album', title: 'Saint Flair West', artist: 'Ooak' }
@@ -436,6 +436,16 @@ setupHoverVideos();
   var RHOZEOS = String(window.RHOZEOS_APP_BASE || 'https://app.rhozeland.com').replace(/\/+$/, '');
   if (/lovable\.app|atlas/i.test(RHOZEOS)) RHOZEOS = 'https://app.rhozeland.com'; // Public links always open the live RhozeOS app.
   window.rzRhozeosUrl = RHOZEOS;
+  var boot = document.createElement('script');
+  boot.type = 'module';
+  boot.textContent = "import { applyCoinBadges, indexCoinPairs } from '/coin-badges.js';\n"
+    + "var API = " + JSON.stringify(API) + ", ANON = " + JSON.stringify(ANON) + ", BASE = " + JSON.stringify(RHOZEOS) + ", pairs = null;\n"
+    + "function paint(){ if (!pairs) return; document.querySelectorAll('#projectsGrid, #rzCases').forEach(function(grid){ applyCoinBadges(grid, pairs, BASE); }); }\n"
+    + "window.rzPaintOnChain = paint;\n"
+    + "window.addEventListener('rz-work-painted', paint);\n"
+    + "fetch(API + 'rpc/portfolio_coin_pairs', { method: 'POST', headers: { apikey: ANON, Authorization: 'Bearer ' + ANON, 'Content-Type': 'application/json' }, body: '{}' })\n"
+    + ".then(function(r){ return r.ok ? r.json() : []; }).then(function(rows){ pairs = indexCoinPairs(rows); paint(); }).catch(function(){});";
+  document.head.appendChild(boot);
   var LEGAL = 'Nothing on this site is an offer to sell securities or a promise of returns. Token and backing features are experimental, run on Solana DevNet during development, and are subject to legal review before launch.';
   // Lucide icon paths (stroke 1.75 is set in site-nav.css).
   var I = {"shop":"<path d=\"M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z\"/><path d=\"M3 6h18\"/><path d=\"M16 10a4 4 0 0 1-8 0\"/>","bell":"<path d=\"M19.3 14.8C20.1 16.4 21 17 21 17H3s3-2 3-9c0-3.3 2.7-6 6-6 1 0 1.9.2 2.8.7\"/><path d=\"M10.3 21a1.94 1.94 0 0 0 3.4 0\"/><path d=\"M15 8h6\"/><path d=\"M18 5v6\"/>","work":"<rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"/>","projects":"<path d=\"M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z\"/><path d=\"M8 10v4\"/><path d=\"M12 10v2\"/><path d=\"M16 10v6\"/>","people":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><path d=\"M16 3.13a4 4 0 0 1 0 7.75\"/>","rewards":"<rect x=\"3\" y=\"8\" width=\"18\" height=\"4\" rx=\"1\"/><path d=\"M12 8v13\"/><path d=\"M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7\"/><path d=\"M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5\"/>","about":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/>","create":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","search":"<circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/>","messages":"<path d=\"M7.9 20A9 9 0 1 0 4 16.1L2 22Z\"/>","profile":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/><path d=\"M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662\"/>","rhozeos":"<circle cx=\"12\" cy=\"12\" r=\"3\"/><circle cx=\"19\" cy=\"5\" r=\"2\"/><circle cx=\"5\" cy=\"19\" r=\"2\"/><path d=\"M10.4 21.9a10 10 0 0 0 9.941-15.416\"/><path d=\"M13.5 2.1a10 10 0 0 0-9.841 15.416\"/>","theme":"<path d=\"M12 8a2.83 2.83 0 0 0 4 4 4 4 0 1 1-4-4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.9 4.9 1.4 1.4\"/><path d=\"m17.7 17.7 1.4 1.4\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.3 17.7-1.4 1.4\"/><path d=\"m19.1 4.9-1.4 1.4\"/>","external":"<path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/>","menu":"<line x1=\"4\" x2=\"20\" y1=\"12\" y2=\"12\"/><line x1=\"4\" x2=\"20\" y1=\"6\" y2=\"6\"/><line x1=\"4\" x2=\"20\" y1=\"18\" y2=\"18\"/>","close":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","instagram":"<rect width=\"20\" height=\"20\" x=\"2\" y=\"2\" rx=\"5\" ry=\"5\"/><path d=\"M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z\"/><line x1=\"17.5\" x2=\"17.51\" y1=\"6.5\" y2=\"6.5\"/>","youtube":"<path d=\"M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17\"/><path d=\"m10 15 5-3-5-3z\"/>","music":"<path d=\"M9 18V5l12-2v13\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><circle cx=\"18\" cy=\"16\" r=\"3\"/>","signout":"<path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/><polyline points=\"16 17 21 12 16 7\"/><line x1=\"21\" x2=\"9\" y1=\"12\" y2=\"12\"/>"};
@@ -563,15 +573,62 @@ setupHoverVideos();
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',normalize); else normalize();
 })();
 (function(){ if (document.querySelector('script[data-rz-fx]')) return; var s = document.createElement('script'); s.src = '/rz-fx.js'; s.defer = true; s.setAttribute('data-rz-fx', ''); document.head.appendChild(s); })();
-// Work / Discover pills share one matcher: All, Commercials, Music Videos, Events & Experiences.
+// Work buckets: All, Videos, Experiences, Design & Brand, Music. Mirrors src/lib/work-buckets.ts.
+window.rzWorkLabel = function(item){
+  item = item || {};
+  var disc = (item.discipline || []).map(function(s){ return String(s || '').trim(); }).filter(Boolean);
+  var blob = [item.title, item.category, item.tag, item.kind].concat(disc).join(' ').toLowerCase();
+  if (blob.indexOf('podcast') >= 0) return 'Podcast';
+  if (disc.length) return disc[0];
+  var tag = String(item.tag || '').trim();
+  if (tag && !/^project$/i.test(tag)) return tag;
+  var kind = String(item.kind || '').toLowerCase();
+  if (kind.indexOf('event') >= 0) return 'Event';
+  if (kind.indexOf('music') >= 0) return 'Music video';
+  if (kind === 'photography') return 'Photography';
+  if (kind.indexOf('artwork') >= 0) return 'Artwork';
+  if (kind === 'release') return 'Release';
+  if (kind === 'brand') return 'Brand film';
+  return tag;
+};
+window.rzWorkBuckets = function(item){
+  item = item || {};
+  var label = window.rzWorkLabel(item).toLowerCase();
+  var kind = String(item.kind || '').toLowerCase();
+  var cat = String(item.category || '').toLowerCase();
+  var blob = [label, cat, item.tag, kind].concat(item.discipline || []).concat([item.title]).join(' ').toLowerCase();
+  var out = [];
+  function add(b){ if (out.indexOf(b) < 0) out.push(b); }
+  var podcast = blob.indexOf('podcast') >= 0;
+  if (podcast || /music video|promo reel|\breel\b|commercial|brand film|\bfilm\b|visualizer|documentary|web series|sizzle|\bvideo\b/.test(blob)) add('videos');
+  if (cat === 'event' || /\bevent\b|experience|live performance/.test(blob)) add('experiences');
+  if (/rebrand|artwork|photography|\bdesign\b|development/.test(blob) || kind.indexOf('artwork') >= 0 || kind === 'photography') add('design');
+  if (!podcast && /music video|full release|\bsingle\b|\balbum\b|\bep\b|song & artwork|\brelease\b/.test(blob)) add('music');
+  if (!podcast && cat === 'music' && !/promo reel|\breel\b|podcast/.test(blob)) add('music');
+  if (cat === 'commercial' || /commercial|brand film/.test(blob)) add('videos');
+  if (kind === 'brand') { if (cat.indexOf('development') >= 0 || /rebrand|design/.test(blob)) add('design'); else add('videos'); }
+  if (kind.indexOf('music-video') >= 0 && !podcast) { add('videos'); add('music'); }
+  if (kind.indexOf('event') >= 0) add('experiences');
+  if (kind === 'photography' || kind.indexOf('artwork') >= 0) add('design');
+  if (kind === 'release' || kind.indexOf('release') >= 0) { add('music'); if (cat.indexOf('visual') >= 0 && !podcast) add('videos'); }
+  if (cat.indexOf('visual') >= 0 && !podcast && kind.indexOf('event') < 0 && kind !== 'photography' && kind.indexOf('artwork') < 0) add('videos');
+  return out;
+};
 window.rzMatchesWork = function(card, filter){
   if (!filter || filter === 'portfolio' || filter === 'newest' || filter === 'all') return true;
-  var kind = (card.getAttribute('data-kind') || '').toLowerCase();
-  var cat = (card.getAttribute('data-category') || '').toLowerCase();
-  if (filter === 'music-videos') return kind.indexOf('music') >= 0 || (kind === 'release' && cat.indexOf('audio') >= 0);
-  if (filter === 'events') return kind.indexOf('event') >= 0;
-  if (filter === 'commercials') return kind === 'brand' || kind === 'photography';
-  return false;
+  if (filter === 'commercials') filter = 'videos';
+  if (filter === 'music-videos') filter = 'music';
+  if (filter === 'events') filter = 'experiences';
+  var stored = (card.getAttribute('data-buckets') || '').split(',').filter(Boolean);
+  if (stored.length) return stored.indexOf(filter) >= 0;
+  var bits = {
+    title: (card.querySelector('h3') || {}).textContent || '',
+    tag: (card.querySelector('.work-type-tag') || {}).textContent || card.getAttribute('data-label') || '',
+    kind: card.getAttribute('data-kind') || '',
+    category: card.getAttribute('data-category') || '',
+    discipline: (card.getAttribute('data-discipline') || '').split('|')
+  };
+  return window.rzWorkBuckets(bits).indexOf(filter) >= 0;
 };
 // Case studies with photo sets join the Work grid if they are not already a card.
 (function(){
@@ -585,14 +642,20 @@ window.rzMatchesWork = function(card, filter){
       if (!c || !c.slug || (window.rzIsArchiveOnly && window.rzIsArchiveOnly(c))) return;
       var href = '/project/' + encodeURIComponent(c.slug);
       if (have[href]) return;
-      var kind = c.category === 'music' ? 'music-video' : c.category === 'commercial' ? 'brand' : c.category === 'event' ? 'event' : '';
+      var label = window.rzWorkLabel(c);
+      var buckets = window.rzWorkBuckets(c);
+      var kind = /podcast/i.test(label) ? 'podcast' : buckets.indexOf('music') >= 0 && /music video/i.test(label) ? 'music-video' : buckets.indexOf('experiences') >= 0 ? 'event' : buckets.indexOf('design') >= 0 ? 'artwork' : 'brand';
       var a = document.createElement('a');
       a.href = href; a.className = 'work-card fade-in'; a.setAttribute('data-kind', kind); a.setAttribute('data-category', c.category || '');
-      a.innerHTML = '<img src="' + String(c.cover || '').replace(/"/g, '') + '" alt="' + String(c.title || '').replace(/[&<>"]/g, function(ch){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]); }) + '" loading="lazy" />'
-        + '<div class="work-body"><h3>' + String(c.title || '').replace(/[&<>]/g, function(ch){ return ({'&':'&amp;','<':'&lt;','>':'&gt;'}[ch]); }) + '</h3><p>' + String(c.client || '') + '</p></div>';
+      a.setAttribute('data-label', label); a.setAttribute('data-buckets', buckets.join(',')); a.setAttribute('data-discipline', (c.discipline || []).join('|'));
+      var safe = function(s){ return String(s || '').replace(/[&<>"]/g, function(ch){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]); }); };
+      a.innerHTML = '<img src="' + String(c.cover || '').replace(/"/g, '') + '" alt="' + safe(c.title) + '" loading="lazy" />'
+        + '<span class="work-type-tag">' + safe(label) + '</span>'
+        + '<div class="work-body"><h3>' + safe(c.title) + '</h3><p>' + safe(c.client) + '</p></div>';
       grid.appendChild(a);
     });
     if (window.__rzRenderGrid) window.__rzRenderGrid();
+    window.dispatchEvent(new Event('rz-work-painted'));
   }).catch(function(){});
 })();
 // The early access popup is retired (v2: no popups); RhozeOS is live, so no page carries a sign-up form now.

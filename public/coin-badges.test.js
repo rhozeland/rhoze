@@ -19,13 +19,16 @@ describe('Discover coin badges', () => {
     const grid = document.getElementById('grid');
     expect(applyCoinBadges(grid, pairs)).toBe(1);
     expect(grid.querySelectorAll('.work-coin-badge')).toHaveLength(1);
-    expect(grid.querySelector('a[href="/release/rhozeland"] .work-coin-badge').textContent).toBe('$RHOZE');
+    const badge = grid.querySelector('a[href="/release/rhozeland"] .work-onchain');
+    expect(badge.textContent).toBe('On-chain ↗');
+    expect(badge.getAttribute('aria-label')).toBe('Tokenized on RhozeOS');
+    expect(badge.textContent).not.toMatch(/\$/);
   });
 
   it('badges archive cards from portfolio details too', () => {
     const pairs = indexCoinPairs([{ slug: 'sefra-cozal', coin_mint: '7khGn21aGKKAPi1LZF5EsdECdtyDcnYHtMKELrZDpump', coin_ticker: 'rhoze' }]);
     expect(applyCoinBadges(document.getElementById('grid'), pairs)).toBe(1);
-    expect(document.querySelector('a[href="/project/sefra-cozal"] .work-coin-badge').textContent).toBe('$rhoze');
+    expect(document.querySelector('a[href="/project/sefra-cozal"] .work-onchain').textContent).toBe('On-chain ↗');
   });
 
   it('never badges a card twice', () => {
@@ -36,9 +39,9 @@ describe('Discover coin badges', () => {
     expect(grid.querySelectorAll('.work-coin-badge')).toHaveLength(1);
   });
 
-  it('falls back to a plain label when no ticker is stored', () => {
-    expect(coinBadgeLabel('')).toBe('Coin');
-    expect(coinBadgeLabel('$RHOZE')).toBe('$RHOZE');
+  it('never puts a ticker on the badge', () => {
+    expect(coinBadgeLabel('')).toBe('On-chain');
+    expect(coinBadgeLabel('$RHOZE')).toBe('On-chain');
   });
   it('filters to connected coins, excluding ticker-only and launch-requested projects', () => {
     applyCoinBadges(document.getElementById('grid'), indexCoinPairs([

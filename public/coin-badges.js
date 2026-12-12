@@ -1,12 +1,4 @@
-// Coin pairing is stored per project (releases.coin_mint, portfolio_details.coin_mint).
-// Only a card whose own record carries a mint gets the badge — never name matching.
-const COIN_ICON =
-  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' +
-  '<circle cx="12" cy="12" r="8.5"/>' +
-  '<path d="M12 6.8v10.4"/>' +
-  '<path d="M14.6 9.6c-.6-.8-1.5-1.2-2.6-1.2-1.4 0-2.4.7-2.4 1.7 0 2.4 5 1.2 5 3.7 0 1.1-1.1 1.8-2.5 1.8-1.1 0-2-.4-2.6-1.2"/>' +
-  '</svg>';
-
+// A card gets an On-chain pill only when its own record carries a mint. Never by name, and never a ticker.
 export function indexCoinPairs(rows) {
   const pairs = Object.create(null);
   for (const row of rows || []) {
@@ -21,9 +13,8 @@ export function indexCoinPairs(rows) {
   return pairs;
 }
 
-export function coinBadgeLabel(ticker) {
-  const t = (ticker || '').trim().replace(/^\$+/, '');
-  return t ? '$' + t : 'Coin';
+export function coinBadgeLabel() {
+  return 'On-chain';
 }
 
 export function matchesCoinFilter(card, connectedOnly) {
@@ -40,25 +31,36 @@ function slugFromHref(href) {
   }
 }
 
-export function applyCoinBadges(grid, pairs) {
+export function applyCoinBadges(grid, pairs, appBase) {
   if (!grid || !pairs) return 0;
+  const base = String(appBase || 'https://app.rhozeland.com').replace(/\/+$/, '');
   let added = 0;
-  for (const card of grid.querySelectorAll('a.work-card[href]')) {
-    if (card.querySelector('.work-coin-badge')) continue;
+  for (const card of grid.querySelectorAll('a.work-card[href], a.rz-case[href]')) {
+    if (card.querySelector('.work-onchain')) continue;
     const slug = slugFromHref(card.getAttribute('href'));
     if (!slug) continue;
     const pair = pairs[slug];
     if (!pair) continue;
     card.dataset.coinMint = pair.mint;
-    const label = coinBadgeLabel(pair.ticker);
     const badge = document.createElement('span');
-    badge.className = 'work-coin-badge';
-    badge.title = 'Linked to coin ' + label;
-    badge.setAttribute('aria-label', 'Linked to coin ' + label);
-    badge.innerHTML = COIN_ICON;
-    const text = document.createElement('span');
-    text.textContent = label;
-    badge.appendChild(text);
+    badge.className = 'work-onchain work-coin-badge';
+    badge.title = 'Tokenized on RhozeOS';
+    badge.setAttribute('role', 'link');
+    badge.tabIndex = 0;
+    badge.setAttribute('aria-label', 'Tokenized on RhozeOS');
+    badge.textContent = coinBadgeLabel();
+    const arrow = document.createElement('span');
+    arrow.setAttribute('aria-hidden', 'true');
+    arrow.textContent = ' ↗';
+    badge.appendChild(arrow);
+    const href = base + '/project/' + encodeURIComponent(slug);
+    const open = (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      window.open(href, '_blank', 'noopener');
+    };
+    badge.addEventListener('click', open);
+    badge.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') open(event); });
     card.appendChild(badge);
     added++;
   }

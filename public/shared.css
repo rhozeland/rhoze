@@ -906,27 +906,29 @@ button { background: none; border: 0; cursor: pointer; }
 
 /* Old separate arrow removed — now integrated into .work-type-tag::after */
 
-/* Coin-pairing marker: small badge in the corner of a card whose project has a paired coin */
+/* Subtle on-chain mark. Only a card whose own record carries a mint. No ticker, no filter. */
+.work-onchain,
 .work-coin-badge {
   position: absolute;
-  top: 0.75rem;
-  left: 0.75rem;
-  z-index: 3;
+  top: 0.7rem;
+  right: 0.7rem;
+  z-index: 4;
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-  padding: 0.22rem 0.5rem 0.22rem 0.32rem;
+  gap: 0.15rem;
+  padding: 0.28rem 0.55rem;
   border-radius: 999px;
-  background: hsla(0 0% 0% / 0.62);
-  border: 1px solid hsla(45 90% 60% / 0.45);
+  background: rgba(18, 14, 16, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.28);
   color: #fff;
   font-size: 0.62rem;
   font-weight: 500;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   line-height: 1;
-  pointer-events: none;
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 .work-coin-badge svg {

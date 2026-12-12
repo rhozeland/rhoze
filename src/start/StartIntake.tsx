@@ -1,4 +1,4 @@
-// Work with us: one question per slide, with a live moodboard. Saves through the existing public intake path; moodboard
+// Work with us: one question per slide, with a live SmartBoard (mood board). Saves through the existing public intake path; SmartBoard
 // images go to the signed-in visitor's own private folder, so image upload asks for sign-in inline (never a popup).
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, ImagePlus, Link2, Mic2, Building2, X, Instagram, Youtube, Pin } from "lucide-react";
@@ -10,7 +10,7 @@ import { PALETTES, coverChain, type CaseStudy } from "@/create/case-study";
 import { BUDGETS, IMAGE_TYPES, MAX_IMAGES, MAX_IMAGE_BYTES, MAX_LINKS, MAX_REFS, REVIEW, SLIDES, TIMELINES, TYPES, briefMessage, briefSchema, prefillFrom, readLink, readSaved, slideErrors, slideIndex, type Draft, type LinkTile, type SlideKey } from "./start-intake";
 import "./start-intake.css";
 
-const PARTS = ["Who you are", "The project", "Moodboard", "Review and send"] as const;
+const PARTS = ["Who you are", "The project", "SmartBoard (Mood Board)", "Review and send"] as const;
 const KEY = "rz-start-brief-v2";
 const AUTO_MS = 250;
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -27,8 +27,8 @@ const ASK: Record<SlideKey, [string, string]> = {
   budget: ["Do you have a budget range?", "Optional · Enter to skip"],
   palette: ["What's the vibe?", "Optional · pick a palette"],
   references: ["Any of our work like it?", `Optional · pick up to ${MAX_REFS}`],
-  links: ["Got reference links?", "Optional · YouTube, Instagram or Pinterest"],
-  images: ["Add images to the moodboard?", `Optional · JPG, PNG or WebP · up to ${MAX_IMAGES}`],
+  links: ["SmartBoard (Mood Board)", "Drop links and images that show the look and feel. This becomes your SmartBoard on RhozeOS."],
+  images: ["Add images to your SmartBoard?", `Optional · JPG, PNG or WebP · up to ${MAX_IMAGES}`],
   review: ["Review and send.", "Sending a brief costs nothing"],
 };
 
@@ -167,9 +167,9 @@ export default function StartIntake() {
     } finally { setBusy(false); }
   };
 
-  const board = <div className="rz-si-board" aria-label="Moodboard preview">
+  const board = <div className="rz-si-board" aria-label="SmartBoard preview">
     <div className="rz-si-tile is-vibe rz-spectral" data-palette={d.palette || "bloom"}><span className="rz-mono">{d.palette ? cap(d.palette) : "Pick a vibe"}</span><b>{d.idea || "Your idea"}</b></div>
-    {shots.map((s) => <figure key={s.id} className="rz-si-tile"><img src={s.url} alt="Your moodboard image" /><button type="button" aria-label="Remove image" onClick={() => dropShot(s.id)}><X size={14} /></button></figure>)}
+    {shots.map((s) => <figure key={s.id} className="rz-si-tile"><img src={s.url} alt="Your SmartBoard image" /><button type="button" aria-label="Remove image" onClick={() => dropShot(s.id)}><X size={14} /></button></figure>)}
     {tiles.map((t) => { const Icon = LINK_ICON[t.kind]; return <figure key={t.url} className={`rz-si-tile is-link${t.thumb ? "" : " rz-spectral"}`} data-palette={t.thumb ? undefined : d.palette || "bloom"}>{t.thumb && <img src={t.thumb} alt="" loading="lazy" />}<figcaption className="rz-mono"><Icon size={14} aria-hidden />{t.label}</figcaption><button type="button" aria-label={`Remove ${t.label} link`} onClick={() => set({ links: d.links.filter((l) => l !== t.url) })}><X size={14} /></button></figure>; })}
     {refs.map((c) => { const cover = coverChain(c.youtube, c.cover).slice(-2)[0]; return <figure key={c.slug} className={`rz-si-tile is-ref${cover ? "" : " rz-spectral"}`} style={cover ? undefined : ({ "--s1": c.palette?.stops[0], "--s2": c.palette?.stops[1], "--s3": c.palette?.stops[2] } as CSSProperties)}>{cover && <img src={cover} alt="" loading="lazy" />}<figcaption className="rz-mono">More like · {c.title}</figcaption></figure>; })}
   </div>;
@@ -203,12 +203,13 @@ export default function StartIntake() {
           ["who", "Here as", d.who === "brand" ? "Brand" : "Artist"], ["name", "Name", d.name], ["email", "Email", d.email],
           ["type", "Project", d.type], ["idea", "Idea", d.idea], ["timeline", "Timeline", d.timeline], ["budget", "Budget", d.budget || "Not set"],
           ["palette", "Vibe", d.palette ? cap(d.palette) : "Not set"], ["references", "More like", refs.map((c) => c.title).join(", ") || "None picked"],
-          ["links", "Links", tiles.length ? `${tiles.length} link${tiles.length > 1 ? "s" : ""}` : "None added"], ["images", "Images", shots.length ? `${shots.length} image${shots.length > 1 ? "s" : ""}` : "None added"],
+          ["links", "SmartBoard links", tiles.length ? `${tiles.length} link${tiles.length > 1 ? "s" : ""}` : "None added"], ["images", "SmartBoard images", shots.length ? `${shots.length} image${shots.length > 1 ? "s" : ""}` : "None added"],
         ];
         return <>
           <dl className="rz-si-summary">{rows.map(([key, label, value]) => <div key={key}><dt className="rz-mono">{label}</dt><dd>{value}</dd><button type="button" aria-label={`Edit ${label.toLowerCase()}`} onClick={() => go(slideIndex(key), true)}>Edit</button></div>)}</dl>
+          <p className="rz-mono">Your SmartBoard</p>
           {board}
-          {shots.length > 0 && !uid && <p className="rz-si-note">You're not signed in, so your {shots.length > 1 ? "images" : "image"} won't be sent. Edit Images to sign in, or send without them.</p>}
+          {shots.length > 0 && !uid && <p className="rz-si-note">You're not signed in, so your {shots.length > 1 ? "images" : "image"} won't be sent. Edit SmartBoard images to sign in, or send without them.</p>}
           <p className="rz-si-note">Every project is custom-quoted by scope and complexity.</p>
           {failure && <p className="rz-si-err" role="alert">{failure}</p>}
         </>;
@@ -225,7 +226,7 @@ export default function StartIntake() {
       <p className="rz-mono">{ASK[key][1]}</p>
       {started && key === "who" && <p className="rz-si-note">Starting from the {started.title} case study.</p>}
       <div className="rz-si-answer">{answer(key)}{key !== "review" && err(key)}</div>
-      {mood && <div className="rz-si-preview"><p className="rz-mono">Live moodboard</p>{board}</div>}
+      {mood && <div className="rz-si-preview"><p className="rz-mono">Live SmartBoard</p>{board}</div>}
     </section>;
   };
 

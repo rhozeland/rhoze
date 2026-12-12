@@ -3,16 +3,16 @@
 .waitlist-main{width:min(560px,100%);margin:0 auto;animation:waitlist-in .5s ease both}
 .waitlist-heading{text-align:center;margin-bottom:28px}
 .waitlist-eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:hsl(var(--mut));margin-bottom:14px}
-.waitlist-heading h1{font-family:var(--font-display);font-size:40px;font-weight:700;line-height:1.12;margin:0 0 16px;letter-spacing:0;color:hsl(var(--ink));overflow-wrap:anywhere}
+.waitlist-heading h1{font-family:var(--font-display);font-size:40px;font-weight:500;line-height:1.12;margin:0 0 16px;letter-spacing:0;color:hsl(var(--ink));overflow-wrap:anywhere}
 .waitlist-heading p{max-width:420px;margin:0 auto;font-size:14px;line-height:1.6;color:hsl(var(--mut))}
 .waitlist-form{display:grid;gap:20px;padding:0}
-.waitlist-form label,.waitlist-form legend{font-size:12px;font-weight:600;margin-bottom:8px;display:block;color:hsl(var(--ink))}
+.waitlist-form label,.waitlist-form legend{font-size:12px;font-weight:500;margin-bottom:8px;display:block;color:hsl(var(--ink))}
 .waitlist-form label span{font-weight:400;color:hsl(var(--mut))}
 .waitlist-form input{width:100%;height:44px;border:1px solid hsl(var(--line));border-radius:8px;background:hsl(var(--card));color:hsl(var(--ink));padding:0 12px;font:inherit;font-size:14px}
 .waitlist-form input:focus{outline:2px solid hsl(var(--ring));outline-offset:2px}
 .waitlist-form fieldset{border:0;padding:0;margin:0;min-width:0}
 .waitlist-roles{display:flex;flex-wrap:wrap;gap:8px}
-.waitlist-page .waitlist-form button{letter-spacing:0;white-space:normal;height:auto;min-height:38px;border:1px solid hsl(var(--ink));border-radius:999px;font-family:inherit;background:hsl(var(--card));color:hsl(var(--ink));font-size:12px;font-weight:600;padding:8px 16px}
+.waitlist-page .waitlist-form button{letter-spacing:0;white-space:normal;height:auto;min-height:38px;border:1px solid hsl(var(--ink));border-radius:999px;font-family:inherit;background:hsl(var(--card));color:hsl(var(--ink));font-size:12px;font-weight:500;padding:8px 16px}
 .waitlist-page .waitlist-form button:hover{background:hsl(var(--alt));color:hsl(var(--ink))}
 .waitlist-page .waitlist-roles button[aria-pressed=true],.waitlist-page .waitlist-form .waitlist-submit{background:hsl(var(--ink));color:hsl(var(--card))}
 .waitlist-page .waitlist-form .waitlist-submit{width:100%;min-height:44px;justify-content:center;gap:10px;margin-top:2px}
@@ -20,7 +20,7 @@
 .waitlist-form button:focus-visible{outline:2px solid hsl(var(--ink));outline-offset:3px}
 .waitlist-error{color:hsl(var(--bad));font-size:13px;margin:0}
 .waitlist-count{text-align:center;font-size:12px;color:hsl(var(--mut));margin-top:18px}
-.waitlist-success h2{font-family:var(--font-display);font-size:28px;font-weight:700;margin:0;color:hsl(var(--ink))}
+.waitlist-success h2{font-family:var(--font-display);font-size:28px;font-weight:500;margin:0;color:hsl(var(--ink))}
 .waitlist-success p{font-size:14px;line-height:1.6;color:hsl(var(--mut));margin:0}
 .waitlist-share{display:grid;gap:10px;min-width:0}.waitlist-success input{font-size:12px}
 @keyframes waitlist-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -38,7 +38,7 @@
 .waitlist-roles{gap:6px}
 .waitlist-page .waitlist-form button{min-height:30px;padding:5px 12px;font-size:11.5px;font-weight:500;border-color:hsl(var(--line))}
 .waitlist-page .waitlist-roles button[aria-pressed=true]{border-color:hsl(var(--ink))}
-.waitlist-page .waitlist-form .waitlist-submit{min-height:40px;font-size:12.5px;font-weight:600;margin-top:4px}
+.waitlist-page .waitlist-form .waitlist-submit{min-height:40px;font-size:12.5px;font-weight:500;margin-top:4px}
 .waitlist-success h2{font-size:22px}
 @media(max-width:600px){.waitlist-main{padding:22px 18px 20px}.waitlist-heading h1{font-size:23px}}
 .waitlist-page .waitlist-roles button[aria-pressed=true],.waitlist-page .waitlist-roles button[aria-pressed=true]:hover{background:hsl(var(--ink))!important;color:hsl(var(--card))!important;border-color:hsl(var(--ink))!important}
@@ -46,4 +46,4 @@
 .waitlist-upcoming li{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;border:1px solid hsl(var(--line));background:hsl(var(--card))}
 .waitlist-upcoming b{display:block;font-size:13px;color:hsl(var(--ink))}
 .waitlist-upcoming span{font-size:12px;color:hsl(var(--mut))}
-.waitlist-upcoming em{margin-left:auto;font-style:normal;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;padding:3px 8px;border-radius:999px;background:hsl(var(--ink));color:hsl(var(--card))}
+.waitlist-upcoming em{margin-left:auto;font-style:normal;font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.08em;padding:3px 8px;border-radius:999px;background:hsl(var(--ink));color:hsl(var(--card))}

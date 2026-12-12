@@ -1,21 +1,21 @@
 .rz-rewards-card{display:flex;flex-direction:column;gap:1.1rem}
 .rz-rewards-balance{display:flex;flex-direction:column;gap:.15rem;padding:.9rem 1rem;border-radius:var(--rz-r-sm);background:hsl(var(--line)/.5)}
 .rz-rewards-balance-label{font-size:.68rem;text-transform:uppercase;letter-spacing:.03em;color:hsl(var(--mut))}
-.rz-rewards-balance strong{font-size:1.4rem;font-weight:800}
+.rz-rewards-balance strong{font-size:1.4rem;font-weight:500}
 .rz-rewards-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.4rem}
 .rz-rewards-list li{display:flex;align-items:center;justify-content:space-between;font-size:.82rem;padding:.4rem .6rem;border-radius:var(--rz-r-sm);background:hsl(var(--line)/.35)}
-.rz-rewards-list li b{color:hsl(var(--mut));font-weight:700}
+.rz-rewards-list li b{color:hsl(var(--mut));font-weight:500}
 .rz-rewards-earn li b{color:inherit}
 .rz-rewards-note{font-size:.72rem;color:hsl(var(--mut));line-height:1.4;margin:0}
 .rz-rw-intro{display:flex;flex-direction:column;gap:40px;margin:0 0 40px;color:hsl(var(--ink))}
-.rz-rw-intro header h1{font-family:var(--rz-display);font-size:clamp(2.4rem,6vw,4.25rem);font-weight:600;letter-spacing:-.03em;line-height:1;margin:0;max-width:14ch}
+.rz-rw-intro header h1{font-family:var(--rz-display);font-size:clamp(2.4rem,6vw,4.25rem);font-weight:500;letter-spacing:-.03em;line-height:1;margin:0;max-width:14ch}
 .rz-rw-intro header p{margin:16px 0 0;max-width:46ch;font-size:1.0625rem;line-height:1.5;color:hsl(var(--mut))}
-.rz-rw-h{display:flex;align-items:center;gap:8px;margin:0 0 16px;font-size:1.25rem;font-weight:600;letter-spacing:-.01em}
+.rz-rw-h{display:flex;align-items:center;gap:8px;margin:0 0 16px;font-size:1.25rem;font-weight:500;letter-spacing:-.01em}
 .rz-rw-cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .rz-rw-item{display:flex;flex-direction:column;gap:6px;padding:24px;border-radius:var(--rz-r-card);background:hsl(var(--card));border:1px solid var(--rz-line);box-shadow:var(--rz-shadow);transition:transform .3s var(--rz-ease,ease),box-shadow .3s var(--rz-ease,ease)}
 .rz-rw-item:hover{transform:translateY(-2px);box-shadow:var(--rz-shadow-lift)}
 .rz-rw-item .rz-tile{margin-bottom:10px}
-.rz-rw-item b{font-size:1rem;font-weight:600}
+.rz-rw-item b{font-size:1rem;font-weight:500}
 .rz-rw-item p{margin:0;font-size:.875rem;line-height:1.45;color:hsl(var(--mut))}
 .rz-rw-item .rz-stat{margin-top:auto}
 .rz-rw-item p+.rz-stat{margin-top:12px}
@@ -42,7 +42,7 @@
 .rz-rw-redeem-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:8px}
 .rz-rw-redeem-head .rz-rw-h{margin:0}
 .rz-rw-sample{margin:0 0 16px;font-size:.875rem;line-height:1.5;color:hsl(var(--mut));max-width:60ch}
-.rz-rw-sample b{color:hsl(var(--ink));font-weight:600}
+.rz-rw-sample b{color:hsl(var(--ink));font-weight:500}
 .rz-rw-perk{position:relative}
 .rz-rw-perk b{padding-right:72px}
 .rz-rw-tag{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:var(--rz-r-ctrl);border:1px solid var(--rz-line);font:500 .6875rem/1 var(--rz-body);text-transform:uppercase;letter-spacing:.1em;color:hsl(var(--mut));background:hsl(var(--card))}
@@ -57,7 +57,7 @@
 .rz-rw-sum{margin:8px 0 0;border-top:1px solid var(--rz-line)}
 .rz-rw-sum div{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--rz-line);font-size:.9375rem}
 .rz-rw-sum dt{color:hsl(var(--mut))}
-.rz-rw-sum dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+.rz-rw-sum dd{margin:0;font-weight:500;font-variant-numeric:tabular-nums}
 /* Stronger than the shared tile rules: balance and activity rows are plain rows with hairlines. */
 .rz-flow .rz-rewards-page .rz-rewards-balance{background:transparent!important;padding:0 0 16px!important;border-radius:0!important;border-bottom:1px solid var(--rz-line)!important}
 .rz-flow .rz-rewards-page .rz-rewards-list{gap:0}

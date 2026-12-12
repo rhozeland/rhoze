@@ -13,9 +13,9 @@
       "palette": {
         "name": "Ember",
         "stops": [
-          "#FF5A1F",
-          "#FF2E88",
-          "#6B4BFF"
+          "#F78D11",
+          "#F24CAE",
+          "#F78D11"
         ]
       },
       "cover": "/images/cozal-sefra-thumb.jpg",
@@ -75,9 +75,9 @@
       "palette": {
         "name": "Tide",
         "stops": [
-          "#1E3BFF",
-          "#6FE3FF",
-          "#F4F7FF"
+          "#7CD5F0",
+          "#70CDA9",
+          "#7CD5F0"
         ]
       },
       "cover": "/images/holy-water-thumb.webp",
@@ -138,9 +138,9 @@
       "palette": {
         "name": "Bloom",
         "stops": [
-          "#FF9AD5",
-          "#FFB36B",
-          "#6E7BFF"
+          "#F24CAE",
+          "#7CD5F0",
+          "#F24CAE"
         ]
       },
       "cover": "/images/carina-lucky-charm-thumb.webp",
@@ -193,9 +193,9 @@
       "palette": {
         "name": "Aurora",
         "stops": [
-          "#3B6BFF",
-          "#B8F2FF",
-          "#F5FF7A"
+          "#70CDA9",
+          "#FAE704",
+          "#70CDA9"
         ]
       },
       "cover": "/images/ess-b-just-call-me-thumb.webp",
@@ -247,9 +247,9 @@
       "palette": {
         "name": "Gilt",
         "stops": [
-          "#FFB800",
-          "#FF6A00",
-          "#2B1BFF"
+          "#FAE704",
+          "#F78D11",
+          "#FAE704"
         ]
       },
       "cover": "/images/fingaz-mansa-musa-thumb.webp",
@@ -299,9 +299,9 @@
       "palette": {
         "name": "Voltage",
         "stops": [
-          "#00E0FF",
-          "#7A2BFF",
-          "#FF2EC4"
+          "#7CD5F0",
+          "#F24CAE",
+          "#7CD5F0"
         ]
       },
       "cover": "/images/fingaz-superhero-thumb.webp",
@@ -347,9 +347,9 @@
       "palette": {
         "name": "Prism",
         "stops": [
-          "#E852FF",
-          "#7AFFF7",
-          "#FF8700"
+          "#7CD5F0",
+          "#F24CAE",
+          "#7CD5F0"
         ]
       },
       "cover": null,
@@ -403,9 +403,9 @@
       "palette": {
         "name": "Solar",
         "stops": [
-          "#9945FF",
-          "#14F195",
-          "#00C2FF"
+          "#70CDA9",
+          "#7CD5F0",
+          "#70CDA9"
         ]
       },
       "cover": null,

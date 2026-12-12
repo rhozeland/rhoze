@@ -1,39 +1,38 @@
 /* Rhoze design system v2 (owner ruling Dec 12 2026). Loaded right after rz-tokens.css on every page and mirrored
    through src/index.css, so rhozeland.com and RhozeOS can copy this file 1:1. Canvas, frosted glass, tactile
    bezels, spectral gradients with film grain, mono metadata labels, pills and reveals. */
-@import url('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 :root{
-  --rz-paper:#F7F6FA;--rz-card:#FFFFFF;--rz-ink:#0E0C14;--rz-ink-2:#3B3748;--rz-mute:#6E6A7C;--rz-line:rgba(20,16,40,.08);
+  --rz-paper:#F4F6F7;--rz-card:#FFFFFF;--rz-ink:#231F20;--rz-ink-2:#4A4546;--rz-mute:#756F70;--rz-line:rgba(35,31,32,.08);
   --rz-paper-d:#0D0C12;--rz-card-d:#16141D;--rz-ink-d:#F4F3F8;--rz-line-d:rgba(255,255,255,.09);
   --rz-glass:rgba(255,255,255,.62);--rz-glass-blur:blur(22px) saturate(140%);
-  --rz-glass-edge:inset 0 1px 0 rgba(255,255,255,.7);--rz-ambient:0 20px 60px -20px rgba(40,20,90,.18);
-  --rz-bezel:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(20,16,40,.05),0 1px 2px rgba(20,16,40,.04);
+  --rz-glass-edge:inset 0 1px 0 rgba(255,255,255,.7);--rz-ambient:0 20px 60px -20px rgba(35,31,32,.18);
+  --rz-bezel:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(35,31,32,.05),0 1px 2px rgba(35,31,32,.04);
   --rz-r-xl:32px;--rz-r-card:24px;--rz-r-sm:14px;--rz-r-ctrl:999px;
-  --rz-shadow:0 1px 2px rgba(20,16,40,.04),0 10px 28px -12px rgba(40,20,90,.12);
-  --rz-shadow-lift:0 2px 4px rgba(20,16,40,.05),var(--rz-ambient);
-  --rz-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --rz-shadow:0 1px 2px rgba(35,31,32,.04),0 10px 28px -12px rgba(35,31,32,.12);
+  --rz-shadow-lift:0 2px 4px rgba(35,31,32,.05),var(--rz-ambient);
+  --rz-mono:var(--rz-body);
   --rz-ease:cubic-bezier(.2,.8,.2,1);
-  --s1:#E852FF;--s2:#7AFFF7;--s3:#FF8700;--rz-spectral-strength:.8;--rz-grain:.16;
+  --s1:#7CD5F0;--s2:#F24CAE;--s3:#7CD5F0;--rz-spectral-strength:.34;--rz-grain:.03;
 }
 .dark{
   --rz-paper:var(--rz-paper-d);--rz-card:var(--rz-card-d);--rz-ink:var(--rz-ink-d);--rz-ink-2:#C9C6D4;--rz-mute:#9A96A8;--rz-line:var(--rz-line-d);
   --rz-glass:rgba(24,22,32,.62);--rz-glass-edge:inset 0 1px 0 rgba(255,255,255,.08);--rz-ambient:0 20px 60px -20px rgba(0,0,0,.6);
   --rz-bezel:inset 0 1px 0 rgba(255,255,255,.06),inset 0 -1px 0 rgba(0,0,0,.3);
-  --rz-shadow:none;--rz-shadow-lift:none;--rz-spectral-strength:.55;--rz-grain:.2;
+  --rz-shadow:none;--rz-shadow-lift:none;--rz-spectral-strength:.26;--rz-grain:.03;
 }
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 html{scroll-padding-top:96px}
 
-/* Type: bold tight display + tiny uppercase mono metadata. */
-:where(.display-xxl,.display-xl,.display-lg){font-weight:600;letter-spacing:-.04em;line-height:.92}
-.rz-mono,:where(.eyebrow){font-family:var(--rz-mono);font-size:11px;font-weight:500;line-height:1.3;letter-spacing:.12em;text-transform:uppercase;color:var(--rz-mute)}
+/* Type: medium tight display + small uppercase metadata in the same grotesque (no monospace anywhere). */
+:where(.display-xxl,.display-xl,.display-lg){font-weight:500;letter-spacing:-.02em;line-height:1.02}
+.rz-mono,:where(.eyebrow){font-family:var(--rz-body);font-size:11px;font-weight:400;line-height:1.3;letter-spacing:.08em;text-transform:uppercase;font-variant-numeric:tabular-nums;color:var(--rz-mute)}
 
 /* Surfaces. */
 .rz-glass{background:var(--rz-glass);-webkit-backdrop-filter:var(--rz-glass-blur);backdrop-filter:var(--rz-glass-blur);border:1px solid var(--rz-line);box-shadow:var(--rz-glass-edge),var(--rz-ambient)}
 .rz-bezel{background:var(--rz-card);border:1px solid var(--rz-line);border-radius:var(--rz-r-card);box-shadow:var(--rz-bezel),var(--rz-shadow)}
 
 /* Pills: ink primary, glass secondary. */
-.rz-pill{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;height:48px;padding:0 1.4rem;border:0;border-radius:var(--rz-r-ctrl);background:var(--rz-ink);color:var(--rz-paper)!important;font:600 .9375rem/1 var(--rz-body);letter-spacing:0;text-transform:none;white-space:nowrap;text-decoration:none!important;cursor:pointer;transition:transform .3s var(--rz-ease),box-shadow .3s var(--rz-ease)}
+.rz-pill{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;height:48px;padding:0 1.4rem;border:0;border-radius:var(--rz-r-ctrl);background:var(--rz-ink);color:var(--rz-paper)!important;font:500 .9375rem/1 var(--rz-body);letter-spacing:0;text-transform:none;white-space:nowrap;text-decoration:none!important;cursor:pointer;transition:transform .3s var(--rz-ease),box-shadow .3s var(--rz-ease)}
 .rz-pill svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .rz-pill:hover{transform:translateY(-2px);box-shadow:var(--rz-ambient)}
 .rz-pill--glass{background:var(--rz-glass);color:var(--rz-ink)!important;-webkit-backdrop-filter:var(--rz-glass-blur);backdrop-filter:var(--rz-glass-blur);border:1px solid var(--rz-line);box-shadow:var(--rz-glass-edge)}
@@ -47,21 +46,21 @@ html{scroll-padding-top:96px}
     radial-gradient(40% 46% at 76% 26%,var(--s2) 0,transparent 66%),
     radial-gradient(44% 48% at 60% 80%,var(--s3) 0,transparent 68%),
     conic-gradient(from 200deg at 46% 54%,color-mix(in srgb,var(--s1) 50%,transparent),color-mix(in srgb,var(--s2) 46%,transparent),color-mix(in srgb,var(--s3) 50%,transparent),color-mix(in srgb,var(--s1) 50%,transparent));
-  filter:blur(44px) saturate(125%);opacity:var(--rz-spectral-strength);
-  animation:rz-spectral-drift 26s ease-in-out infinite alternate;transition:opacity .6s var(--rz-ease)}
+  filter:blur(64px);opacity:var(--rz-spectral-strength);
+  animation:rz-spectral-drift 90s ease-in-out infinite alternate;transition:opacity .6s var(--rz-ease)}
 .rz-spectral::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:var(--rz-grain);mix-blend-mode:overlay;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-.rz-spectral--soft{--rz-spectral-strength:.42}
-.dark .rz-spectral--soft{--rz-spectral-strength:.3}
+.rz-spectral--soft{--rz-spectral-strength:.2}
+.dark .rz-spectral--soft{--rz-spectral-strength:.16}
 @keyframes rz-spectral-drift{0%{transform:translate3d(-4%,-3%,0) rotate(0deg) scale(1)}50%{transform:translate3d(3%,4%,0) rotate(9deg) scale(1.08)}100%{transform:translate3d(5%,-3%,0) rotate(-7deg) scale(1.04)}}
-[data-palette="ember"]{--s1:#FF5A1F;--s2:#FF2E88;--s3:#6B4BFF}
-[data-palette="tide"]{--s1:#1E3BFF;--s2:#6FE3FF;--s3:#F4F7FF}
-[data-palette="bloom"]{--s1:#FF9AD5;--s2:#FFB36B;--s3:#6E7BFF}
-[data-palette="aurora"]{--s1:#3B6BFF;--s2:#B8F2FF;--s3:#F5FF7A}
-[data-palette="gilt"]{--s1:#FFB800;--s2:#FF6A00;--s3:#2B1BFF}
-[data-palette="voltage"]{--s1:#00E0FF;--s2:#7A2BFF;--s3:#FF2EC4}
-[data-palette="prism"]{--s1:#E852FF;--s2:#7AFFF7;--s3:#FF8700}
-[data-palette="solar"]{--s1:#9945FF;--s2:#14F195;--s3:#00C2FF}
+[data-palette="ember"]{--s1:#F78D11;--s2:#F24CAE;--s3:#F78D11}
+[data-palette="tide"]{--s1:#7CD5F0;--s2:#70CDA9;--s3:#7CD5F0}
+[data-palette="bloom"]{--s1:#F24CAE;--s2:#7CD5F0;--s3:#F24CAE}
+[data-palette="aurora"]{--s1:#70CDA9;--s2:#FAE704;--s3:#70CDA9}
+[data-palette="gilt"]{--s1:#FAE704;--s2:#F78D11;--s3:#FAE704}
+[data-palette="voltage"]{--s1:#7CD5F0;--s2:#F24CAE;--s3:#7CD5F0}
+[data-palette="prism"]{--s1:#7CD5F0;--s2:#F24CAE;--s3:#7CD5F0}
+[data-palette="solar"]{--s1:#70CDA9;--s2:#7CD5F0;--s3:#70CDA9}
 
 /* Reveal: slide up + clip, once (rz-fx.js adds .in with a 60ms stagger). */
 .rv.rv-clip{clip-path:inset(0 0 18% 0 round var(--rz-r-card));transition:opacity .9s var(--rz-ease),transform .9s var(--rz-ease),clip-path .9s var(--rz-ease)}

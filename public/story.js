@@ -6,15 +6,18 @@ if(film)film.addEventListener('click',function(){
  film.replaceWith(fr);
 });
 
-// Story strip: Indoléstic, Toronto EMC, Angry Mortgage and Young $teelo stay in the /work archive only.
-var slugs=['true-north-transparency-true-north-transparency','2025-2026-development-toronto-palapa-tours','lucky-charm-carina','united-mma-sponsorship-bk-whiskey','just-call-me-ess-b','mansa-musa-monee-fingaz','who-runs-the-world-runner-s-club','holy-water-cozal','songwriting-camp-documentary-global-masterminds','privilege-jevy','sefra-cozal','saint-flair-west-ooak'];
+// Story proof tiles and the moving strip use flagship projects only (case-studies.json). Indoléstic, Toronto EMC,
+// Angry Mortgage and Young $teelo stay in the /work archive only.
 var skip=/indol[eé]stic|toronto[- ]emc|academy of emc|angry[- ]mortgage|teelo/i;
-var track=document.querySelector('.story-work-track');
-if(track) fetch('/home-projects.json').then(function(r){if(!r.ok)throw Error();return r.json();}).then(function(entries){
- var set=document.createElement('div');set.className='story-work-set';
- slugs.forEach(function(slug){var p=entries.find(function(p){return p.href==='/project/'+slug;});if(!p||skip.test([p.title,p.artist,p.href].join(' '))||(window.rzIsArchiveOnly&&window.rzIsArchiveOnly(p)))return;var a=document.createElement('a');a.href=p.href;var img=document.createElement('img');img.src=p.image;img.alt=p.title+' — '+p.artist;img.loading='lazy';var span=document.createElement('span');span.textContent=p.title;var small=document.createElement('small');small.textContent=p.tag+' · '+p.artist;span.appendChild(small);a.append(img,span);set.appendChild(a);});
- track.replaceChildren(set);var clone=set.cloneNode(true);clone.setAttribute('aria-hidden','true');clone.querySelectorAll('a').forEach(function(a){a.tabIndex=-1;});track.appendChild(clone);
-}).catch(function(){track.remove();});
+var track=document.querySelector('.story-work-track'), tiles=document.querySelector('[data-flagship-tiles]');
+function flagship(d){return ((d&&d.caseStudies)||[]).filter(function(c){return c&&c.slug&&c.title&&c.cover&&!skip.test([c.title,c.client,c.slug].join(' '))&&!(window.rzIsArchiveOnly&&window.rzIsArchiveOnly(c));});}
+function card(c,cls){var a=document.createElement('a');a.href='/project/'+encodeURIComponent(c.slug);a.setAttribute('data-rz-vt','');if(cls)a.className=cls;var img=document.createElement('img');img.src=c.cover;img.alt=c.title+' by '+c.client;img.loading='lazy';img.decoding='async';var span=document.createElement('span');span.textContent=c.title;var small=document.createElement('small');small.textContent=c.client+(c.released?' · '+c.released:'');span.appendChild(small);a.append(img,span);return a;}
+if(track||tiles) fetch('/case-studies.json').then(function(r){if(!r.ok)throw Error();return r.json();}).then(function(d){
+ var list=flagship(d);if(!list.length)throw Error();
+ if(tiles){list.slice(0,4).forEach(function(c){tiles.appendChild(card(c,'story-tile'));});if(window.rzFxScan)window.rzFxScan();}
+ if(track){var set=document.createElement('div');set.className='story-work-set';list.forEach(function(c){set.appendChild(card(c));});
+  track.replaceChildren(set);var clone=set.cloneNode(true);clone.setAttribute('aria-hidden','true');clone.querySelectorAll('a').forEach(function(a){a.tabIndex=-1;});track.appendChild(clone);}
+}).catch(function(){if(track)track.remove();if(tiles)tiles.remove();});
 
 // Recent client work: names only, from the same list the home page uses.
 var recent=document.querySelector('[data-recent-work]');

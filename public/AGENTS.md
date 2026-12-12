@@ -8,3 +8,6 @@
 - Tag each Discover work card with `data-kind` (music-video, release, brand, event, photography, artwork) on all three Discover pages, because the archive filter pills match on it.
 - Submit waitlist signups only through `rzWaitlist.join` in `rz-waitlist.js` (inline home section), and never load `waitlist-popup.js` or open any overlay unprompted, because the owner ruled out popups.
 - Render home case studies and the client marquee only from `case-studies.json`, unchanged, because its facts are owner-sourced and must not be reworded or invented.
+- Keep the kinetic layer (spring card entrance, cursor tilt, cover drift, `.rz-hl` headline reveals, shared `rz-cover` transition name) in `rz-fx.js`/`rz-fx.css`, opted in with `data-rz-kin`, `data-rz-split` and `data-rz-vt`, and split only static headings, because rewriting React-rendered text breaks its updates.
+- Keep one font stack (`--rz-display`, `--rz-body`, `--rz-mono` all resolve to the grotesque) and no weight above 500; `tailwind.config.ts` maps `font-mono`, `font-semibold` and heavier to the same limits, so utility classes cannot break the Brand Guide.
+- `case-studies.json` palette names stay; their colours come from `[data-palette]` in `rz-tokens-v2.css`, so cards never carry their own gradient colours.

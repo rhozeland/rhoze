@@ -30,7 +30,7 @@
 .rz-ct-del:hover{color:hsl(0 80% 72%)}
 .rz-ct-public{margin:18px 0}
 .rz-ws-publish{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:.85rem;margin:6px 0 0}
-.rz-ws-publish b{font-weight:600}
+.rz-ws-publish b{font-weight:500}
 .rz-ws-publish span.ok{opacity:.65}
 .rz-ws-publish span.todo{color:hsl(35 90% 45%)}
 .rz-ct .rz-ct-file,.rz-ct .rz-ct-link{flex-direction:row;white-space:nowrap;margin:0}

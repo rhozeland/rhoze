@@ -1,15 +1,14 @@
-import { LayoutGrid, FolderKanban, Users, Gift, ShoppingBag, Info, ArrowUpRight, Instagram, Youtube, Music } from "lucide-react";
+import { LayoutGrid, Gift, ShoppingBag, Info, ArrowUpRight, BellPlus, Instagram, Youtube, Music } from "lucide-react";
 import { RHOZEOS_APP_BASE } from "@/create/distribution";
 
 // Shared footer (design spec section 6). public/shared.js builds the same markup for static pages.
 const ICON = { size: 20, strokeWidth: 1.75, "aria-hidden": true } as const;
 const links = [
   { href: "/discover.html", label: "Work", icon: LayoutGrid },
-  { href: "/discover.html?view=open-calls", label: "Projects", icon: FolderKanban },
-  { href: "/discover.html?view=people", label: "People", icon: Users },
-  { href: "/rewards", label: "Rewards", icon: Gift },
+  { href: "/about.html", label: "Story", icon: Info },
   { href: "/shop", label: "Shop", icon: ShoppingBag },
-  { href: "/about.html", label: "About", icon: Info },
+  { href: "/rewards", label: "Rewards", icon: Gift },
+  { href: "/#rhozeos-waitlist", label: "Join waitlist", icon: BellPlus },
 ];
 const socials = [
   { href: "https://www.instagram.com/rhozeland/", label: "Instagram", icon: Instagram },
@@ -27,7 +26,7 @@ export default function SiteFooter() {
         </div>
         <nav className="rz-ft-links" aria-label="Footer">
           {links.map(({ href, label, icon: Icon }) => <a key={href} href={href}><Icon {...ICON} />{label}</a>)}
-          <a href="https://rhozeland-project-atlas.lovable.app" target="_blank" rel="noopener"><ArrowUpRight {...ICON} />Our app</a>
+          <a href={RHOZEOS_APP_BASE} target="_blank" rel="noopener"><ArrowUpRight {...ICON} />RhozeOS</a>
         </nav>
         <div className="rz-ft-contact">
           <div className="rz-ft-social">

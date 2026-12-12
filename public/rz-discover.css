@@ -1,7 +1,7 @@
 /* Discover in the shared system: icon filter pills, then a 3-column grid (2 tablet, 1 phone) of white 28px cards
    with 4/5 media, a hover/focus video preview, a title and one meta line. Mirrored on all three Discover pages. */
 .page-projects .rz-discovery-hub{padding-inline:40px!important;max-width:1600px;margin-inline:auto;box-sizing:border-box}
-.page-projects .rz-discovery-top h1{font:600 clamp(2rem,4vw,3.75rem)/.95 var(--rz-display)!important;letter-spacing:-.035em!important;color:var(--rz-ink)!important}
+.page-projects .rz-discovery-top h1{font:500 clamp(2rem,4vw,3.75rem)/.95 var(--rz-display)!important;letter-spacing:-.035em!important;color:var(--rz-ink)!important}
 .page-projects .rz-discovery-top a{height:44px;padding:0 20px;border-radius:var(--rz-r-ctrl)!important;background:var(--rz-ink)!important;color:var(--rz-paper)!important;font:500 .9375rem/1 var(--rz-body)}
 .page-projects .rz-discovery-switch button{font:500 .9375rem/1 var(--rz-body);color:var(--rz-mute)}
 .page-projects .rz-discovery-switch button[aria-pressed="true"]{color:var(--rz-ink)}
@@ -27,7 +27,7 @@
 .page-projects .projects-grid .work-card.is-hover-preview>img{opacity:0}
 .page-projects .projects-grid .work-type-tag,.page-projects .projects-grid .work-tag-icon,.page-projects .projects-grid .work-date,.page-projects .projects-grid .work-card-progress,.page-projects .projects-grid .work-views{display:none!important}
 .page-projects .projects-grid .work-body{grid-area:2/1;position:relative;z-index:1;display:grid!important;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:4px 8px!important;padding:18px 22px 20px!important;background:var(--rz-card)!important;opacity:1!important;transform:none!important}
-.page-projects .projects-grid .work-body h3{grid-column:1/-1;margin:0;font:600 1.125rem/1.2 var(--rz-display)!important;letter-spacing:-.02em;color:var(--rz-ink)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.page-projects .projects-grid .work-body h3{grid-column:1/-1;margin:0;font:500 1.125rem/1.2 var(--rz-display)!important;letter-spacing:-.02em;color:var(--rz-ink)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .page-projects .projects-grid .work-body p{display:block!important;margin:0!important;max-width:22ch;font:400 .8125rem/1.4 var(--rz-body)!important;letter-spacing:.01em;color:var(--rz-mute)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .page-projects .projects-grid .work-card-details{display:block!important;min-width:0;margin:0!important;font:400 .8125rem/1.4 var(--rz-body)!important;letter-spacing:.01em!important;color:var(--rz-mute)!important}
 .page-projects .projects-grid .work-card-kind{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

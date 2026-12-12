@@ -25,10 +25,10 @@ describe("send to distribution", () => {
     expect(buildHandoff("p1", defaultHandoffForm("  ")).error).toBeTruthy();
   });
   it("links to the RhozeOS pitch for the project", () => {
-    expect(RHOZEOS_APP_BASE).toBe(import.meta.env.VITE_RHOZEOS_APP_BASE?.replace(/\/+$/, "") || "https://rhozeland-project-atlas.lovable.app");
-    const url = new URL(pitchUrl({ id: "abc", title: "Just Call Me", creator_name: "Ess B", slug: "just-call-me-ess-b", cover_url: "https://example.com/cover.jpg" }, defaultHandoffForm("A live session")));
-    expect(url.pathname).toBe("/pitch/abc");
-    expect(Object.fromEntries(url.searchParams)).toEqual({ from: "rhozeland", t: "Just Call Me", c: "https://example.com/cover.jpg", by: "Ess B", p: "A live session", s: "just-call-me-ess-b" });
+    expect(RHOZEOS_APP_BASE).toBe(import.meta.env.VITE_RHOZEOS_APP_BASE?.replace(/\/+$/, "") || "https://rhozeland.lovable.app");
+    const url = new URL(pitchUrl({ id: "abc", title: "Just Call Me", creator_name: "Ess B", slug: "just-call-me-ess-b", cover_url: "https://example.com/cover.jpg" }, defaultHandoffForm("A new single")));
+    expect(url.pathname).toBe("/pitch");
+    expect(Object.fromEntries(url.searchParams)).toEqual({ from: "rhozeland", id: "abc", t: "Just Call Me", c: "https://example.com/cover.jpg", by: "Ess B", p: "A new single", s: "just-call-me-ess-b" });
   });
   it("limits the title to 120 characters", () => {
     expect(new URL(pitchUrl({ id: "abc", title: "x".repeat(121) }, defaultHandoffForm("Pitch"))).searchParams.get("t")).toBe("x".repeat(120));
@@ -47,7 +47,8 @@ describe("send to distribution", () => {
   });
   it("encodes metadata and project IDs without adding unintended parameters", () => {
     const url = new URL(pitchUrl({ id: "id/123", title: "A & B?", creator_name: "Ess B + Rhozeland", slug: "a&b" }, defaultHandoffForm("Toronto & music?")));
-    expect(url.pathname).toBe("/pitch/id%2F123");
+    expect(url.pathname).toBe("/pitch");
+    expect(url.searchParams.get("id")).toBe("id/123");
     expect(url.searchParams.get("t")).toBe("A & B?");
     expect(url.searchParams.get("by")).toBe("Ess B + Rhozeland");
     expect(url.searchParams.get("p")).toBe("Toronto & music?");

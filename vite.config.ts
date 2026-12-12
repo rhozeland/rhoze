@@ -18,6 +18,7 @@ export default defineConfig(({ mode }) => ({
     configureServer(server: ViteDevServer) {
       server.middlewares.use((req, _res, next) => {
         if (req.url && /^\/discover\/?(?:\?|$)/.test(req.url)) req.url = req.url.replace(/^\/discover\/?/, "/discover.html");
+        if (req.url && /^\/work\/?(?:\?|$)/.test(req.url)) req.url = req.url.replace(/^\/work\/?/, "/discover.html");
         if (req.url && /^\/about\/?(?:\?|$)/.test(req.url)) req.url = req.url.replace(/^\/about\/?/, "/about.html");
         next();
       });
@@ -28,9 +29,11 @@ export default defineConfig(({ mode }) => ({
         const entry = path.resolve(__dirname, "dist/discover.html");
         if (!existsSync(entry)) return;
         const html = readFileSync(entry, "utf8");
-        const outDir = path.resolve(__dirname, "dist/discover");
-        mkdirSync(outDir, { recursive: true });
-        writeFileSync(path.join(outDir, "index.html"), html);
+        for (const dir of ["dist/discover", "dist/work"]) { // /work is an alias of the Discover work grid
+          const outDir = path.resolve(__dirname, dir);
+          mkdirSync(outDir, { recursive: true });
+          writeFileSync(path.join(outDir, "index.html"), html);
+        }
       } catch (err) {
         console.warn("[mirror-discover-entry] skipped:", err);
       }

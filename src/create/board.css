@@ -23,7 +23,7 @@
 .rz-board-layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:1rem}
 .rz-board-side{display:grid;gap:1rem;align-content:start}
 .rz-side-card{border:1px solid hsl(var(--wsl));border-radius:var(--rz-r-sm);background:hsl(var(--wsp));padding:1.1rem}
-.rz-side-card h4{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:hsl(var(--wsm));margin:0 0 .5rem;font-weight:600}
+.rz-side-card h4{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:hsl(var(--wsm));margin:0 0 .5rem;font-weight:500}
 .rz-side-big{font-family:var(--rz-display);font-size:2.6rem;line-height:1}
 .rz-side-row{display:flex;justify-content:space-between;gap:.6rem;padding:.55rem 0;border-top:1px solid hsl(var(--wsl));font-size:.85rem}
 .rz-side-row small{color:hsl(var(--wsm));white-space:nowrap}
@@ -68,5 +68,5 @@
 .rz-bi-share.on{background:hsl(var(--wsy));color:hsl(var(--wsb))}
 .rz-bi-text{margin:0;font-size:.9rem;color:hsl(0 0% 10%);white-space:pre-wrap;overflow:hidden;height:100%}
 .rz-holder-board{margin:1.4rem 0;padding:1rem;border-radius:var(--rz-r-sm);background:hsl(var(--wsb));color:hsl(var(--wst));overflow-x:auto}
-.rz-holder-board h2{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:hsl(var(--wsm));margin:0 0 .7rem;font-weight:600}
+.rz-holder-board h2{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:hsl(var(--wsm));margin:0 0 .7rem;font-weight:500}
 .rz-holder-board .rz-board-canvas{min-width:640px}

@@ -7,12 +7,12 @@
 @media(max-width:380px) { .portal-shell .site-nav .nav-auth-name { display:none; } }
 @media(prefers-reduced-motion:reduce) { .portal-shell .team-sidebar { transition:none; } }
 
-/* v2 skin for the portal shell (team, client, sign-in): lavender-white canvas, frosted glass, 24px cards, pill buttons.
+/* v2 skin for the portal shell (team, client, sign-in): pale aqua canvas, frosted glass, 24px cards, pill buttons.
    Presentation only; scoped to the shell classes so page logic and dialogs are untouched. */
-.team-layout,.client-layout,.portal-auth,.portal-shell{--pv-canvas:var(--rz-paper,#F7F6FA);--pv-glass:var(--rz-glass,rgba(255,255,255,.62));--pv-line:var(--rz-line,rgba(20,16,40,.08));--pv-blur:blur(22px) saturate(140%);--pv-ambient:0 20px 60px -20px rgba(40,20,90,.18);--pv-edge:inset 0 1px 0 rgba(255,255,255,.7)}
+.team-layout,.client-layout,.portal-auth,.portal-shell{--pv-canvas:var(--rz-paper,#F4F6F7);--pv-glass:var(--rz-glass,rgba(255,255,255,.62));--pv-line:var(--rz-line,rgba(35,31,32,.08));--pv-blur:blur(22px) saturate(140%);--pv-ambient:0 20px 60px -20px rgba(35,31,32,.18);--pv-edge:inset 0 1px 0 rgba(255,255,255,.7)}
 .dark :is(.team-layout,.client-layout,.portal-auth,.portal-shell){--pv-canvas:#0D0C12;--pv-glass:rgba(26,24,36,.62);--pv-line:rgba(255,255,255,.1);--pv-ambient:0 20px 60px -20px rgba(0,0,0,.6);--pv-edge:inset 0 1px 0 rgba(255,255,255,.06)}
 .portal-shell{background:var(--pv-canvas)}
-.team-layout,.client-layout,.portal-auth{background:radial-gradient(60rem 36rem at 100% -10%,rgba(232,82,255,.08),transparent 60%),radial-gradient(48rem 30rem at -10% 110%,rgba(122,255,247,.08),transparent 60%),var(--pv-canvas)!important}
+.team-layout,.client-layout,.portal-auth{background:radial-gradient(60rem 36rem at 100% -10%,rgba(242,76,174,.08),transparent 60%),radial-gradient(48rem 30rem at -10% 110%,rgba(124,213,240,.08),transparent 60%),var(--pv-canvas)!important}
 .team-layout .team-sidebar,.team-layout>header,.client-layout>header{background:var(--pv-glass)!important;-webkit-backdrop-filter:var(--pv-blur);backdrop-filter:var(--pv-blur);border-color:var(--pv-line)!important}
 .team-layout .team-sidebar nav a{border-radius:999px}
 :is(.team-content,.client-layout main) .bg-card.border:is(.rounded-lg,.rounded-xl,.rounded-2xl){border-radius:24px;border-color:var(--pv-line);background:var(--pv-glass);-webkit-backdrop-filter:var(--pv-blur);backdrop-filter:var(--pv-blur);box-shadow:var(--pv-edge),var(--pv-ambient)}

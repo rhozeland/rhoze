@@ -23,7 +23,7 @@
 /* Neutral 44px icon tile and stat tile */
 .rz-tile{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:var(--rz-r-sm);background:var(--rz-paper);border:1px solid var(--rz-line);color:hsl(var(--ink))}
 .rz-stat,.rz-flow .rz-rewards-balance{display:flex;flex-direction:column;gap:2px;padding:14px 16px;border-radius:var(--rz-r-sm);background:var(--rz-paper);border:0}
-.rz-stat strong,.rz-flow .rz-rewards-balance strong{font-family:var(--rz-display);font-size:2rem;font-weight:600;line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.rz-stat strong,.rz-flow .rz-rewards-balance strong{font-family:var(--rz-display);font-size:2rem;font-weight:500;line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .rz-stat small,.rz-flow .rz-rewards-balance-label{font-size:.75rem;letter-spacing:.09em;text-transform:uppercase;color:hsl(var(--mut))}
 .rz-flow .rz-rewards-list li{border-radius:var(--rz-r-sm);padding:12px 14px;background:var(--rz-paper)}
 .rz-ico-line{display:inline-flex;align-items:center;gap:6px}

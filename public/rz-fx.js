@@ -8,11 +8,11 @@
 
   // Rhoze palettes: c0 paper, c1 soft tint, c2 accent, c3 white highlight. Dark mode: same accents over #0D0D10.
   var STATES = {
-    magenta: { name: 'MAGENTA', cols: ['#FAFAF8', '#F6E3FB', '#E852FF', '#FFFFFF'], dark: ['#0D0D10', '#2F1B36', '#E852FF', '#FFFFFF'] },
-    aqua:    { name: 'AQUA',    cols: ['#FAFAF8', '#E2FBF9', '#7AFFF7', '#FFFFFF'], dark: ['#0D0D10', '#1B3335', '#7AFFF7', '#FFFFFF'] },
-    orange:  { name: 'ORANGE',  cols: ['#FAFAF8', '#FDEBD8', '#FF8700', '#FFFFFF'], dark: ['#0D0D10', '#35230F', '#FF8700', '#FFFFFF'] },
-    green:   { name: 'GREEN',   cols: ['#FAFAF8', '#E1F0E6', '#49A667', '#FFFFFF'], dark: ['#0D0D10', '#162A1E', '#49A667', '#FFFFFF'] },
-    yellow:  { name: 'YELLOW',  cols: ['#FAFAF8', '#FCFBD9', '#FAF503', '#FFFFFF'], dark: ['#0D0D10', '#33320F', '#FAF503', '#FFFFFF'] }
+    magenta: { name: 'MAGENTA', cols: ['#F4F6F7', '#FCE4F2', '#F24CAE', '#FFFFFF'], dark: ['#0D0D10', '#2A1A24', '#F24CAE', '#FFFFFF'] },
+    aqua:    { name: 'AQUA',    cols: ['#F4F6F7', '#E3F5FB', '#7CD5F0', '#FFFFFF'], dark: ['#0D0D10', '#1B3335', '#7CD5F0', '#FFFFFF'] },
+    orange:  { name: 'ORANGE',  cols: ['#F4F6F7', '#FDECD6', '#F78D11', '#FFFFFF'], dark: ['#0D0D10', '#35230F', '#F78D11', '#FFFFFF'] },
+    green:   { name: 'GREEN',   cols: ['#F4F6F7', '#E2F4EC', '#70CDA9', '#FFFFFF'], dark: ['#0D0D10', '#162A1E', '#70CDA9', '#FFFFFF'] },
+    yellow:  { name: 'YELLOW',  cols: ['#F4F6F7', '#FDF9D0', '#FAE704', '#FFFFFF'], dark: ['#0D0D10', '#33320F', '#FAE704', '#FFFFFF'] }
   };
   var ORDER = ['magenta', 'aqua', 'orange', 'green', 'yellow'];
 
@@ -29,7 +29,7 @@
   '  vec2 uv = gl_FragCoord.xy / uRes; float asp = uRes.x / uRes.y;',
   '  vec2 p = (uv - .5) * vec2(asp, 1.);',
   '  vec2 m = (uMouse - .5) * vec2(asp, 1.);',
-  '  float t = uTime * .045;',
+  '  float t = uTime * .016;',
   '  vec2 c = mix(vec2(0.), m, .35);',                                   // tunnel centre leans toward the cursor
   '  vec2 d = p - c; float r = length(d); float a = atan(d.y, d.x);',
   '  float z = log(r + .08) * .9 - t * 1.4 - uScroll * 1.6;',
@@ -158,7 +158,7 @@
     root.appendChild(cv); root.appendChild(veil); // on <html>, so page shells that hide body children never hide it
     root.classList.add('rz-spectrum');
     var home = !!document.querySelector('.rz-home > .rz-hero');
-    spec = createSpectrum(cv, { cycleMs: 18000, state: home ? 'magenta' : undefined, homeHero: true }); window.rzSpectrum = spec;
+    spec = createSpectrum(cv, { cycleMs: 60000, state: home ? 'magenta' : undefined, homeHero: true }); window.rzSpectrum = spec;
     if (!('IntersectionObserver' in window)) return;
     var io = new IntersectionObserver(function(es){ es.forEach(function(e){ var s = e.target.getAttribute('data-spectrum'); if (e.isIntersecting && s) spec.setState(s); }); }, { rootMargin: '-48% 0px -48% 0px', threshold: 0 });
     var seen = new WeakSet();
@@ -245,8 +245,69 @@
     });
   })();
 
-  function scan(){ background(); watchSections(); reveal(); loops(); parallax(); }
-  if ('MutationObserver' in window) { var mt = 0; new MutationObserver(function(){ clearTimeout(mt); mt = setTimeout(function(){ loops(); parallax(); }, 120); }).observe(root, { childList: true, subtree: true }); }
+  // Kinetic portfolio: cards spring in on scroll (staggered), tilt toward the cursor, covers drift slowly (ken-burns)
+  // while in view. Everything here is off under reduced motion; tilt only runs on hover-capable pointers.
+  var fine = window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var KIN = '[data-rz-kin],.projects-grid .work-card,.story-tile';
+  var kio = null, kbio = null, kBatch = 0, kTimer = 0;
+  function tilt(el){
+    el.addEventListener('pointermove', function(e){
+      var r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      el.classList.add('rz-kin-live');
+      el.style.setProperty('--ry', (x * 7).toFixed(2) + 'deg'); el.style.setProperty('--rx', (-y * 7).toFixed(2) + 'deg');
+    });
+    el.addEventListener('pointerleave', function(){ el.classList.remove('rz-kin-live'); el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); });
+  }
+  function kinetic(){
+    var cards = document.querySelectorAll(KIN);
+    if (reduce || !('IntersectionObserver' in window)) { cards.forEach(function(el){ el.classList.add('rz-kin-in'); }); return; }
+    if (!kio) kio = new IntersectionObserver(function(es){ es.forEach(function(e){
+      if (!e.isIntersecting) return;
+      e.target.style.setProperty('--kd', ((kBatch++ % 8) * 70) + 'ms'); e.target.classList.add('rz-kin-in'); kio.unobserve(e.target);
+      clearTimeout(kTimer); kTimer = setTimeout(function(){ kBatch = 0; }, 240);
+    }); }, { threshold: .08 });
+    if (!kbio) kbio = new IntersectionObserver(function(es){ es.forEach(function(e){ e.target.classList.toggle('rz-kb', e.isIntersecting); }); }, { rootMargin: '10% 0px' });
+    cards.forEach(function(el){
+      if (el.__rzKin) return; el.__rzKin = true;
+      el.classList.add('rz-kin'); kio.observe(el); kbio.observe(el);
+      if (fine) tilt(el);
+    });
+  }
+
+  // Headline clip reveals: each word sits in an overflow-hidden wrapper and slides up from 100%, staggered per line.
+  // Only plain-text headings on static pages are split (never React-rendered ones); the text itself is unchanged.
+  var SPLIT = '.rz-home h1,.rz-home h2:not(.rz-mono),[data-rz-split],.story-page main h1,.story-page .lore-h2,.story-page .lore-quote,.story-page .lore-close h2,.projects-grid .work-card h3';
+  var sio = null;
+  function split(){
+    if (reduce) return;
+    document.querySelectorAll(SPLIT).forEach(function(el){
+      if (el.__rzSplit || el.children.length || !el.textContent.trim()) return; el.__rzSplit = true;
+      var words = el.textContent.trim().split(/\s+/); el.textContent = '';
+      words.forEach(function(w, i){
+        var o = document.createElement('span'), n = document.createElement('span'); o.className = 'rz-ln'; n.textContent = w; o.appendChild(n); el.appendChild(o);
+        if (i < words.length - 1) el.appendChild(document.createTextNode(' '));
+      });
+      el.classList.add('rz-hl');
+      var top = null, line = -1;
+      Array.prototype.forEach.call(el.children, function(o){ if (o.offsetTop !== top) { top = o.offsetTop; line++; } o.style.setProperty('--l', line); });
+      if (!('IntersectionObserver' in window)) { el.classList.add('rz-hl-in'); return; }
+      if (!sio) sio = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add('rz-hl-in'); sio.unobserve(e.target); } }); }, { threshold: .1 });
+      sio.observe(el);
+    });
+  }
+
+  // Card to project page: the clicked cover carries a shared view-transition name so supporting browsers morph it
+  // into the project cover; everything else gets the page fade above.
+  addEventListener('click', function(e){
+    var a = e.target.closest && e.target.closest('[data-rz-vt],.projects-grid .work-card');
+    var img = a && a.querySelector('img'); if (!img || reduce) return;
+    document.querySelectorAll('[data-rz-vt-on]').forEach(function(el){ el.style.viewTransitionName = ''; el.removeAttribute('data-rz-vt-on'); });
+    img.style.viewTransitionName = 'rz-cover'; img.setAttribute('data-rz-vt-on', '');
+  }, true);
+  addEventListener('pageshow', function(){ document.querySelectorAll('[data-rz-vt-on]').forEach(function(el){ el.style.viewTransitionName = ''; el.removeAttribute('data-rz-vt-on'); }); });
+
+  function scan(){ background(); watchSections(); split(); reveal(); kinetic(); loops(); parallax(); }
+  if ('MutationObserver' in window) { var mt = 0; new MutationObserver(function(){ clearTimeout(mt); mt = setTimeout(function(){ split(); kinetic(); loops(); parallax(); }, 120); }).observe(root, { childList: true, subtree: true }); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scan); else scan();
   [400, 1200, 2600].forEach(function(ms){ setTimeout(scan, ms); });
   window.rzFxScan = scan;

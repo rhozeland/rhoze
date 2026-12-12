@@ -1,29 +1,29 @@
-/* Shared Rhoze design tokens and type scale. Same names on rhozeland.com and RhozeOS; do not add extra radii, shadows, gradients or fonts. */
-@import url('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Inter:wght@300;400;500;600&display=swap');
+/* Shared Rhoze design tokens and type scale (Brand Guide 2025: one grotesque, weights 300/400/500 only, five swatches + text). Same names on rhozeland.com and RhozeOS; do not add extra radii, shadows, gradients or fonts. */
+@import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500&display=swap');
 :root{
-  --rz-paper:#FAFAF8;--rz-card:#FFFFFF;--rz-ink:#0B0B0C;--rz-ink-2:#3A3A3F;--rz-mute:#737378;--rz-line:rgba(11,11,12,.08);
-  --rz-magenta:#E852FF;--rz-aqua:#7AFFF7;--rz-orange:#FF8700;--rz-green:#49A667;--rz-yellow:#FAF503;--rz-focus:#E852FF;
+  --rz-paper:#F4F6F7;--rz-card:#FFFFFF;--rz-ink:#231F20;--rz-ink-2:#4A4546;--rz-mute:#756F70;--rz-line:rgba(35,31,32,.08);
+  --rz-pink:#F24CAE;--rz-sky:#7CD5F0;--rz-orange:#F78D11;--rz-mint:#70CDA9;--rz-yellow:#FAE704;--rz-text:#231F20;--rz-magenta:var(--rz-pink);--rz-aqua:var(--rz-sky);--rz-green:var(--rz-mint);--rz-canvas:linear-gradient(180deg,#C2E6E8 0%,#F4F6F7 100%);--rz-focus:#F24CAE;
   --rz-paper-d:#0D0D10;--rz-card-d:#151519;--rz-ink-d:#F4F4F5;--rz-line-d:rgba(255,255,255,.08);
-  --rz-grad:linear-gradient(90deg,#E852FF,#7AFFF7 50%,#FF8700);
+  --rz-grad:linear-gradient(90deg,#F24CAE,#7CD5F0 50%,#F78D11);
   /* Soft brand tints for section surfaces only (owner ruling Dec 8 2026). Never for text, buttons or gradients. */
-  --rz-tint-magenta:#F6E3FB;--rz-tint-aqua:#E2FBF9;--rz-tint-orange:#FDEBD8;--rz-tint-green:#E1F0E6;--rz-tint-yellow:#FCFBD9;
+  --rz-tint-magenta:#FCE4F2;--rz-tint-aqua:#E3F5FB;--rz-tint-orange:#FDECD6;--rz-tint-green:#E2F4EC;--rz-tint-yellow:#FDF9D0;
   --rz-r-card:28px;--rz-r-ctrl:999px;--rz-r-sm:14px;
   --rz-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.05);
   --rz-shadow-lift:0 2px 4px rgba(0,0,0,.05),0 24px 48px rgba(0,0,0,.08);
-  --rz-display:"Neue Haas Grotesk Display Pro","Inter Tight",system-ui,sans-serif;
-  --rz-body:"Inter",system-ui,sans-serif;
+  --rz-display:"Neue Haas Grotesk Display Pro","Helvetica Neue","Inter",system-ui,sans-serif;
+  --rz-body:"Neue Haas Grotesk Display Pro","Helvetica Neue","Inter",system-ui,sans-serif;
 }
 /* Dark mode resolves the working tokens to their -d values; no shadows, hairline borders instead. */
-.dark{--rz-tint-magenta:color-mix(in srgb,#E852FF 12%,#151519);--rz-tint-aqua:color-mix(in srgb,#7AFFF7 10%,#151519);--rz-tint-orange:color-mix(in srgb,#FF8700 12%,#151519);--rz-tint-green:color-mix(in srgb,#49A667 14%,#151519);--rz-tint-yellow:color-mix(in srgb,#FAF503 9%,#151519);--rz-paper:var(--rz-paper-d);--rz-card:var(--rz-card-d);--rz-ink:var(--rz-ink-d);--rz-ink-2:#C8C8CD;--rz-mute:#9A9AA0;--rz-line:var(--rz-line-d);--rz-shadow:none;--rz-shadow-lift:none}
+.dark{--rz-tint-magenta:color-mix(in srgb,#F24CAE 12%,#151519);--rz-tint-aqua:color-mix(in srgb,#7CD5F0 10%,#151519);--rz-tint-orange:color-mix(in srgb,#F78D11 12%,#151519);--rz-tint-green:color-mix(in srgb,#70CDA9 14%,#151519);--rz-tint-yellow:color-mix(in srgb,#FAE704 9%,#151519);--rz-paper:var(--rz-paper-d);--rz-card:var(--rz-card-d);--rz-ink:var(--rz-ink-d);--rz-ink-2:#C8C8CD;--rz-mute:#9A9AA0;--rz-line:var(--rz-line-d);--rz-shadow:none;--rz-shadow-lift:none}
 
 /* Type scale. :where keeps these at zero specificity so existing page rules still win until each page is redesigned. */
-:where(.display-xxl,.display-xl,.display-lg,.title){font-family:var(--rz-display);letter-spacing:-.035em;color:var(--rz-ink);margin:0}
-:where(.display-xxl){font-size:clamp(3.25rem,9vw,9rem);font-weight:500;line-height:.95}
-:where(.display-xl){font-size:clamp(2.75rem,6.5vw,6rem);font-weight:500;line-height:.95}
-:where(.display-lg){font-size:clamp(2rem,4vw,3.75rem);font-weight:600;line-height:.95}
-:where(.title){font-size:1.375rem;font-weight:600;line-height:1.2}
+:where(.display-xxl,.display-xl,.display-lg,.title){font-family:var(--rz-display);letter-spacing:-.02em;color:var(--rz-ink);margin:0}
+:where(.display-xxl){font-size:clamp(3.25rem,9vw,9rem);font-weight:500;line-height:1.02}
+:where(.display-xl){font-size:clamp(2.75rem,6.5vw,6rem);font-weight:500;line-height:1.02}
+:where(.display-lg){font-size:clamp(2rem,4vw,3.75rem);font-weight:500;line-height:1.02}
+:where(.title){font-size:1.375rem;font-weight:500;line-height:1.2}
 :where(.lead){font-family:var(--rz-body);font-size:clamp(1.125rem,1.6vw,1.375rem);font-weight:300;line-height:1.55;color:var(--rz-ink-2)}
-:where(.body){font-family:var(--rz-body);font-size:1rem;font-weight:400;line-height:1.55}
+:where(.body){font-family:var(--rz-body);font-size:1rem;font-weight:300;line-height:1.55}
 :where(.meta){font-family:var(--rz-body);font-size:.8125rem;letter-spacing:.01em;color:var(--rz-mute)}
 :where(.eyebrow){font-family:var(--rz-body);font-size:.75rem;text-transform:uppercase;letter-spacing:.14em;color:var(--rz-mute)}
 :where(.tabular,.stat,[data-stat]){font-variant-numeric:tabular-nums}
@@ -41,3 +41,10 @@
 @keyframes rz-vt-in{from{opacity:0;transform:translateY(8px)}}
 /* Shared loop video: fills its rounded media box, poster first. */
 .rz-loop{display:block;width:100%;height:100%;object-fit:cover;background:var(--rz-line)}
+
+/* Brand Guide 2025 base: Inter with optical sizing as the web fallback, headings 500, body 300, nothing above 500. */
+html{font-optical-sizing:auto}
+:where(body){font-weight:300}
+:where(h1,h2,h3,h4,h5,h6){font-weight:500;letter-spacing:-.02em;line-height:1.02}
+:where(b,strong,th,dt,label,button,summary){font-weight:500}
+:where(code,kbd,samp,pre,tt){font-family:var(--rz-body);font-variant-numeric:tabular-nums}

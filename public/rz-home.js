@@ -4,12 +4,6 @@
   document.documentElement.classList.add('rz-home-page');
   function esc(s){ return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
   function pad(n){ return (n < 10 ? '0' : '') + n; }
-  // The big hero clip stays on the singer: skip the 3.9-5.3s close-up. Reduced motion keeps the poster.
-  function heroSkip(){
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    var v = document.querySelector('.rz-hero-card-a video');
-    if (v) v.addEventListener('timeupdate', function(){ if (v.currentTime >= 3.9 && v.currentTime < 5.3) v.currentTime = 5.3; });
-  }
   // Cover chain: YouTube maxres, then hqdefault (only where it would not be enlarged past 1.15x), then the local cover.
   function nextCover(img){
     var id = img.getAttribute('data-yt'), local = img.getAttribute('data-local'), stage = img.getAttribute('data-stage');
@@ -26,20 +20,21 @@
   }
   function caseCard(c, i, total){
     var palette = String(c.palette && c.palette.name || 'Prism'), stops = (c.palette && c.palette.stops) || [];
-    var style = stops.length === 3 ? ' style="--s1:' + esc(stops[0]) + ';--s2:' + esc(stops[1]) + ';--s3:' + esc(stops[2]) + '"' : '';
+    var style = ' data-palette="' + esc(palette.toLowerCase()) + '"'; // soft brand blends live in rz-tokens-v2.css
     var media;
     if (c.youtube || c.cover) {
       var src = c.youtube ? 'https://i.ytimg.com/vi/' + encodeURIComponent(c.youtube) + '/maxresdefault.jpg' : c.cover;
       media = '<span class="rz-case-media rz-spectral"><img src="' + esc(src) + '" alt="' + esc(c.title + ' by ' + c.client) + '" loading="lazy" decoding="async" data-stage="' + (c.youtube ? 'max' : 'local') + '"'
-        + (c.youtube ? ' data-yt="' + esc(c.youtube) + '"' : '') + (c.cover ? ' data-local="' + esc(c.cover) + '"' : '') + ' /></span>';
+        + (c.youtube ? ' data-yt="' + esc(c.youtube) + '"' : '') + (c.cover ? ' data-local="' + esc(c.cover) + '"' : '') + ' />'
+        + (c.clip ? '<video class="rz-loop rz-case-clip" data-rz-loop="hover" muted loop playsinline preload="none" src="' + esc(c.clip) + '" tabindex="-1" aria-hidden="true" disablepictureinpicture></video>' : '') + '</span>'; // hover-to-play only where a clip is listed
     } else {
       media = '<span class="rz-case-media rz-spectral is-empty"><span class="rz-case-big">' + esc(c.title) + '</span></span>';
     }
     var chips = (c.discipline || []).map(function(d){ return '<span>' + esc(d) + '</span>'; }).join('');
-    return '<a class="rz-case rz-spectral rv" href="/project/' + encodeURIComponent(c.slug) + '"' + style + '><span class="rz-case-in">'
+    return '<a class="rz-case rz-spectral" data-rz-kin data-rz-vt href="/project/' + encodeURIComponent(c.slug) + '"' + style + '><span class="rz-case-in">'
       + media
       + '<span class="rz-case-tags"><span class="rz-mono">' + esc(palette) + '</span><span class="rz-mono">' + pad(i + 1) + '/' + pad(total) + '</span></span>'
-      + '<span class="rz-case-body"><span class="rz-case-title">' + esc(c.title) + '</span><span class="rz-case-client">' + esc(c.client) + (c.released ? ' \u00b7 ' + esc(c.released) : '') + '</span>'
+      + '<span class="rz-case-body"><span class="rz-case-title" data-rz-split>' + esc(c.title) + '</span><span class="rz-case-client">' + esc(c.client) + (c.released ? ' \u00b7 ' + esc(c.released) : '') + '</span>'
       + '<span class="rz-chips">' + chips + '</span></span></span></a>';
   }
   function recentPill(item){
@@ -62,7 +57,6 @@
   }
   function start(){
     if (!document.querySelector('.rz-home')) return;
-    heroSkip();
     var os = document.querySelector('[data-rz-rhozeos]'); if (os && window.rzRhozeosUrl) os.href = window.rzRhozeosUrl;
     fetch('/case-studies.json').then(function(r){ return r.ok ? r.json() : null; }).then(build).catch(function(){});
   }

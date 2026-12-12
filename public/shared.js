@@ -76,9 +76,9 @@ window.rzIsArchiveOnly = function(){
   };
   var INDICATOR = {
     music: EQ_HTML,
-    drop: '<span style="font-size:0.5rem;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:rgba(255,255,255,0.85)">Out now · Album</span>',
-    space: '<span style="display:inline-flex;align-items:center;gap:4px;font-size:0.5rem;font-weight:600;color:rgba(255,255,255,0.85)"><span style="width:6px;height:6px;border-radius:50%;background:hsl(135 80% 55%);animation:cm-eq 1.4s ease-in-out infinite"></span>12 in space</span>',
-    event: '<span style="font-size:0.5rem;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:rgba(255,255,255,0.85)">Sat · 8 PM · RSVP</span>',
+    drop: '<span style="font-size:0.5rem;font-weight:500;letter-spacing:0.14em;text-transform:uppercase;color:rgba(255,255,255,0.85)">Out now · Album</span>',
+    space: '<span style="display:inline-flex;align-items:center;gap:4px;font-size:0.5rem;font-weight:500;color:rgba(255,255,255,0.85)"><span style="width:6px;height:6px;border-radius:50%;background:hsl(135 80% 55%);animation:cm-eq 1.4s ease-in-out infinite"></span>12 in space</span>',
+    event: '<span style="font-size:0.5rem;font-weight:500;letter-spacing:0.14em;text-transform:uppercase;color:rgba(255,255,255,0.85)">Sat · 8 PM · RSVP</span>',
     rewards: '<span style="position:relative;display:block;height:5px;width:100%;border-radius:999px;background:rgba(255,255,255,0.15);overflow:hidden"><span style="position:absolute;inset:0;width:62%;border-radius:999px;background:linear-gradient(90deg,hsl(48 95% 60%),hsl(330 90% 60%))"></span></span>'
   };
   var distSlides = [
@@ -428,22 +428,21 @@ setupHoverVideos();
   var API = 'https://hdlpvcsxyxirywjkhsui.supabase.co/rest/v1/';
   var ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhkbHB2Y3N4eXhpcnl3amtoc3VpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc0MTAwMzQsImV4cCI6MjA5Mjk4NjAzNH0.mfI7RcFIMUEH3QzxhtYI7Z2gkm-V2VdKAcGaF6p523w';
   // Same address as RHOZEOS_APP_BASE in src/create/distribution.ts.
-  var RHOZEOS = String(window.RHOZEOS_APP_BASE || 'https://rhozeland-project-atlas.lovable.app').replace(/\/+$/, '');
-  var APP = 'https://rhozeland-project-atlas.lovable.app';
+  var RHOZEOS = String(window.RHOZEOS_APP_BASE || 'https://rhozeland.lovable.app').replace(/\/+$/, '');
+  if (/atlas/i.test(RHOZEOS)) RHOZEOS = 'https://rhozeland.lovable.app'; // RhozeOS is Creator OS; the old address is never used
   window.rzRhozeosUrl = RHOZEOS;
   var LEGAL = 'Nothing on this site is an offer to sell securities or a promise of returns. Token and backing features are experimental, run on Solana DevNet during development, and are subject to legal review before launch.';
   // Lucide icon paths (stroke 1.75 is set in site-nav.css).
   var I = {"shop":"<path d=\"M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z\"/><path d=\"M3 6h18\"/><path d=\"M16 10a4 4 0 0 1-8 0\"/>","bell":"<path d=\"M19.3 14.8C20.1 16.4 21 17 21 17H3s3-2 3-9c0-3.3 2.7-6 6-6 1 0 1.9.2 2.8.7\"/><path d=\"M10.3 21a1.94 1.94 0 0 0 3.4 0\"/><path d=\"M15 8h6\"/><path d=\"M18 5v6\"/>","work":"<rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"/>","projects":"<path d=\"M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z\"/><path d=\"M8 10v4\"/><path d=\"M12 10v2\"/><path d=\"M16 10v6\"/>","people":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><path d=\"M16 3.13a4 4 0 0 1 0 7.75\"/>","rewards":"<rect x=\"3\" y=\"8\" width=\"18\" height=\"4\" rx=\"1\"/><path d=\"M12 8v13\"/><path d=\"M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7\"/><path d=\"M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5\"/>","about":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/>","create":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","search":"<circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/>","messages":"<path d=\"M7.9 20A9 9 0 1 0 4 16.1L2 22Z\"/>","profile":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/><path d=\"M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662\"/>","rhozeos":"<circle cx=\"12\" cy=\"12\" r=\"3\"/><circle cx=\"19\" cy=\"5\" r=\"2\"/><circle cx=\"5\" cy=\"19\" r=\"2\"/><path d=\"M10.4 21.9a10 10 0 0 0 9.941-15.416\"/><path d=\"M13.5 2.1a10 10 0 0 0-9.841 15.416\"/>","theme":"<path d=\"M12 8a2.83 2.83 0 0 0 4 4 4 4 0 1 1-4-4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.9 4.9 1.4 1.4\"/><path d=\"m17.7 17.7 1.4 1.4\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.3 17.7-1.4 1.4\"/><path d=\"m19.1 4.9-1.4 1.4\"/>","external":"<path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/>","menu":"<line x1=\"4\" x2=\"20\" y1=\"12\" y2=\"12\"/><line x1=\"4\" x2=\"20\" y1=\"6\" y2=\"6\"/><line x1=\"4\" x2=\"20\" y1=\"18\" y2=\"18\"/>","close":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","instagram":"<rect width=\"20\" height=\"20\" x=\"2\" y=\"2\" rx=\"5\" ry=\"5\"/><path d=\"M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z\"/><line x1=\"17.5\" x2=\"17.51\" y1=\"6.5\" y2=\"6.5\"/>","youtube":"<path d=\"M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17\"/><path d=\"m10 15 5-3-5-3z\"/>","music":"<path d=\"M9 18V5l12-2v13\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><circle cx=\"18\" cy=\"16\" r=\"3\"/>","signout":"<path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/><polyline points=\"16 17 21 12 16 7\"/><line x1=\"21\" x2=\"9\" y1=\"12\" y2=\"12\"/>"};
   function ic(name, size){ return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" aria-hidden="true">' + I[name] + '</svg>'; }
   function esc(s){ return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+  // Header essentials: four links only. The footer also carries Rewards and the waitlist.
   var NAV = [
     ['work', 'Work', '/discover.html'],
-    ['projects', 'Projects', '/discover.html?view=open-calls'],
-    ['people', 'People', '/discover.html?view=people'],
-    ['rewards', 'Rewards', '/rewards'],
-    ['shop', 'Shop', '/shop'],
-    ['about', 'About', '/about.html']
+    ['about', 'Story', '/about.html'],
+    ['shop', 'Shop', '/shop']
   ];
+  var FOOT = NAV.concat([['rewards', 'Rewards', '/rewards'], ['bell', 'Join waitlist', '/#rhozeos-waitlist']]);
   function isActive(href){
     var t = new URL(href, location.origin), p = location.pathname.replace(/\/index\.html$/, '').replace(/\/$/, '').replace(/\.html$/, '');
     var view = new URLSearchParams(location.search).get('view');
@@ -457,29 +456,25 @@ setupHoverVideos();
     var old = document.querySelector('nav.site-nav:not(.rz-hd)');
     if (!old || document.querySelector('header.rz-hd')) return;
     var pill = NAV.map(function(n){ return '<a class="rz-ib" href="' + n[2] + '" aria-label="' + n[1] + '" data-tip="' + n[1] + '"' + cur(n[2]) + '>' + ic(n[0], 20) + '</a>'; }).join('')
-      + '<span class="rz-hd-div" aria-hidden="true"></span>'
       + '<a class="rz-ib" href="' + RHOZEOS + '" target="_blank" rel="noopener" aria-label="RhozeOS" data-tip="RhozeOS">' + ic('rhozeos', 20) + '</a>';
     var account = sess
       ? '<div class="rz-acct"><a class="rz-ib" href="/me" aria-label="Profile" data-rz-avatar>' + ic('profile', 20) + '</a>'
         + '<div class="rz-acct-menu"><div data-rz-acct-menu><a href="/me">' + ic('profile', 16) + 'My profile</a><a href="/create.html?new=1">' + ic('create', 16) + 'Create a project</a><a href="/messages">' + ic('messages', 16) + 'Messages</a><a href="/submissions">' + ic('projects', 16) + 'My submissions</a><button type="button" data-rz-signout>' + ic('signout', 16) + 'Sign out</button></div></div></div>'
-      : '<a class="rz-hd-signin" href="/me">Sign in</a>';
+      : '';
     var h = document.createElement('header');
     h.className = 'site-nav rz-hd';
     h.innerHTML = '<a class="rz-brand" href="/" aria-label="Rhozeland home"><img class="rz-logo-l" src="/images/logo-black.webp" width="1099" height="1049" alt="" /><img class="rz-logo-d" src="/images/logo-white.webp" width="1099" height="1049" alt="" /><span>Rhozeland</span></a>'
       + '<nav class="rz-hd-pill" aria-label="Primary">' + pill + '</nav>'
-      + '<div class="rz-hd-right"><a class="rz-ib" href="/discover.html?focus=search" aria-label="Search" data-tip="Search">' + ic('search', 20) + '</a>'
-      + '<button type="button" class="rz-ib" aria-label="Switch theme" data-tip="Theme" data-rz-theme>' + ic('theme', 20) + '</button>'
+      + '<div class="rz-hd-right"><button type="button" class="rz-ib" aria-label="Switch theme" data-tip="Theme" data-rz-theme>' + ic('theme', 20) + '</button>'
       + account
-      + '<a class="rz-hd-signin rz-hd-wl" href="/#rhozeos-waitlist" aria-label="Join waitlist">' + ic('bell', 16) + '<span>Join waitlist</span></a>'
       + '<a class="rz-cta" href="/start" aria-label="Start a project">' + ic('create', 20) + '<span>Start a project</span></a>'
       + '<button type="button" class="rz-ib rz-hd-menu" aria-label="Open menu" aria-expanded="false" data-rz-menu>' + ic('menu', 20) + '</button></div>';
     old.parentNode.insertBefore(h, old);
     old.classList.remove('site-nav'); old.classList.add('rz-legacy-nav'); old.setAttribute('aria-hidden', 'true');
 
     var rows = NAV.map(function(n){ return [n[0], n[1], n[2], false]; });
-    rows.push(['bell', 'Join waitlist', '/#rhozeos-waitlist', false]);
-    rows.push(['rhozeos', 'RhozeOS', RHOZEOS, true], ['search', 'Search', '/discover.html?focus=search', false]);
-    if (sess) rows.push(['messages', 'Messages', '/messages', false], ['profile', 'Profile', '/me', false]);
+    rows.push(['rhozeos', 'RhozeOS', RHOZEOS, true], ['create', 'Start a project', '/start', false]);
+    if (sess) rows.push(['profile', 'Profile', '/me', false]);
     var sheet = document.createElement('div');
     sheet.className = 'rz-sheet'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-label', 'Menu');
     var i = 0;
@@ -504,7 +499,7 @@ setupHoverVideos();
     window.addEventListener('scroll', stuck, { passive: true }); stuck();
 
     if (!sess) return;
-    var tabs = [['work', 'Work', '/discover.html'], ['projects', 'Projects', '/discover.html?view=open-calls'], ['create', 'Create', '/create.html?new=1'], ['messages', 'Messages', '/messages'], ['profile', 'Profile', '/me']];
+    var tabs = [['work', 'Work', '/discover.html'], ['about', 'Story', '/about.html'], ['create', 'Create', '/create.html?new=1'], ['messages', 'Messages', '/messages'], ['profile', 'Profile', '/me']];
     var bar = document.createElement('nav');
     bar.className = 'rz-tabbar'; bar.setAttribute('aria-label', 'Quick navigation');
     bar.innerHTML = tabs.map(function(t){ return '<a href="' + t[2] + '"' + cur(t[2]) + '>' + ic(t[0], 20) + '<span>' + t[1] + '</span></a>'; }).join('');
@@ -529,8 +524,8 @@ setupHoverVideos();
       f.className = 'rz-ft';
       f.innerHTML = '<div class="rz-ft-cols">'
         + '<div><a class="rz-brand" href="/" aria-label="Rhozeland home"><img class="rz-logo-l" src="/images/logo-black.webp" width="1099" height="1049" alt="" /><img class="rz-logo-d" src="/images/logo-white.webp" width="1099" height="1049" alt="" /><span>Rhozeland</span></a><p class="rz-ft-mission">Toronto creative house for independent artists and brands.</p></div>'
-        + '<nav class="rz-ft-links" aria-label="Footer">' + NAV.map(function(n){ return '<a href="' + n[2] + '">' + ic(n[0], 20) + n[1] + '</a>'; }).join('')
-        + '<a href="' + APP + '" target="_blank" rel="noopener">' + ic('external', 20) + 'Our app</a></nav>'
+        + '<nav class="rz-ft-links" aria-label="Footer">' + FOOT.map(function(n){ return '<a href="' + n[2] + '">' + ic(n[0], 20) + n[1] + '</a>'; }).join('')
+        + '<a href="' + RHOZEOS + '" target="_blank" rel="noopener">' + ic('external', 20) + 'RhozeOS</a></nav>'
         + '<div class="rz-ft-contact"><div class="rz-ft-social"><a class="rz-ib" href="https://www.instagram.com/rhozeland/" target="_blank" rel="noopener" aria-label="Instagram">' + ic('instagram', 20) + '</a><a class="rz-ib" href="https://www.youtube.com/@Rhozeland" target="_blank" rel="noopener" aria-label="YouTube">' + ic('youtube', 20) + '</a><a class="rz-ib" href="https://www.tiktok.com/@rhozeland" target="_blank" rel="noopener" aria-label="TikTok">' + ic('music', 20) + '</a></div>'
         + '<a class="rz-ft-mail" href="mailto:collab@rhozeland.com">collab@rhozeland.com</a></div></div>'
         + '<div class="rz-ft-bottom"><a class="rz-room" href="' + RHOZEOS + '" target="_blank" rel="noopener">Rhozeland \u2192 RhozeOS</a><span class="rz-ft-copy">\u00a9 2026 Rhozeland</span><a class="rz-ft-team" href="/team.html#/portal">Team</a><p class="rz-ft-legal">' + LEGAL + '</p></div>';
@@ -556,6 +551,7 @@ setupHoverVideos();
 (function(){
   function normalize(){
     if (/^\/projects\/?$/.test(location.pathname)) { location.replace('/discover.html' + location.search); return; }
+    if (/^\/work\/?$/.test(location.pathname) && !document.getElementById('projectsGrid')) { location.replace('/discover.html' + location.search); return; } // /work alias when the host serves the home page for it
     document.querySelectorAll('a[href="/projects.html"]').forEach(function(a){ a.href='/discover.html'; if (/^(Featured Projects|Projects|Work)$/.test(a.textContent.trim())) a.textContent='Discover'; });
     document.querySelectorAll('a').forEach(function(a){ if (/^Book a project$/i.test(a.textContent.trim())) { a.href='/create.html?new=1'; a.textContent='Create a Project'; } });
   }

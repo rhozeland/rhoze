@@ -17,12 +17,12 @@
 - [ ] Show the "Pitch on RhozeOS" badge on profile project cards too.
 
 ## Creative-network design refresh
-- [x] Strengthen the homepage around real work, artist/brand/collaborator paths and the upcoming Atlas network; preserve existing features and keep private briefing details off the website.
+- [x] Strengthen the homepage around real work, artist/brand/collaborator paths and the upcoming RhozeOS network; preserve existing features and keep private briefing details off the website.
 - [x] Verify artwork, project links, app waitlist, phone/desktop layouts and both themes.
 
-## Project Atlas app navigation
-- [x] Link Our app directly to https://rhozeland-project-atlas.lovable.app in shared desktop/mobile navigation.
-- [x] Promote Project Atlas in this website's waitlist 15 seconds after the visitor first scrolls, preserving dismissal preferences.
+## RhozeOS app navigation
+- [x] Link RhozeOS (Creator OS, https://rhozeland.lovable.app) in shared desktop/mobile navigation.
+- [x] Promote RhozeOS in this website's waitlist 15 seconds after the visitor first scrolls, preserving dismissal preferences.
 - [x] Delayed app popup retired: the popup is now click-only and named RhozeOS early access.
 - [x] Verify app waitlist opening, real signup confirmation and dismissal on static and React pages; remove the test signup.
 

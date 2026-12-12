@@ -2,13 +2,12 @@ import { Fragment, useEffect, useState, type CSSProperties, type ReactNode } fro
 import { supabase } from "@/integrations/supabase/client";
 import AuthModal from "@/create/AuthModal";
 import { RHOZEOS_APP_BASE } from "@/create/distribution";
-import { BellPlus, Menu, X, MessageCircle, Plus, LayoutGrid, Gift, FolderKanban, Users, Info, Orbit, Search, SunMoon, CircleUser, LogOut, ShoppingBag } from "lucide-react";
+import { Menu, X, MessageCircle, Plus, LayoutGrid, FolderKanban, Users, Info, Orbit, SunMoon, CircleUser, LogOut, ShoppingBag } from "lucide-react";
 import { hasTeamAccess } from "@/team/lib/adminRules";
 
 // Shared header (design spec section 5). public/shared.js builds the same markup for static pages.
 const ICON = { size: 20, strokeWidth: 1.75, "aria-hidden": true } as const;
 const CREATE = "/create.html?new=1";
-const SEARCH = "/discover.html?focus=search";
 const switchTheme = () => {
   const next = document.documentElement.classList.contains("dark") ? "light" : "dark";
   localStorage.setItem("theme-override", next);
@@ -18,11 +17,8 @@ const switchTheme = () => {
 type Props = { extra?: ReactNode; signIn?: () => void; signedIn?: boolean };
 const links = [
   { href: "/discover.html", label: "Work", icon: LayoutGrid },
-  { href: "/discover.html?view=open-calls", label: "Projects", icon: FolderKanban },
-  { href: "/discover.html?view=people", label: "People", icon: Users },
-  { href: "/rewards", label: "Rewards", icon: Gift },
+  { href: "/about.html", label: "Story", icon: Info },
   { href: "/shop", label: "Shop", icon: ShoppingBag },
-  { href: "/about.html", label: "About", icon: Info },
 ];
 export default function SiteNav({ extra, signIn, signedIn = false }: Props) {
   const [open, setOpen] = useState(false);
@@ -117,14 +113,12 @@ export default function SiteNav({ extra, signIn, signedIn = false }: Props) {
           <button type="button" onClick={signOut}><LogOut size={16} strokeWidth={1.75} aria-hidden="true" />Sign out</button>
         </div></div>
       </div>
-    : <button type="button" className="rz-hd-signin" onClick={startSignIn}>Sign in</button>;
+    : null;
   const sheetRows: { key: string; node: (i: number) => ReactNode }[] = [
     ...links.map(({ href, label, icon: Icon }) => ({ key: href, node: (i: number) => <a className="rz-sheet-row" style={{ "--i": i } as CSSProperties} href={href} aria-current={current(href)} onClick={() => setOpen(false)}><Icon size={24} strokeWidth={1.75} aria-hidden="true" />{label}</a> })),
-    { key: "waitlist", node: (i) => <a className="rz-sheet-row" style={{ "--i": i } as CSSProperties} href="/#rhozeos-waitlist" onClick={() => setOpen(false)}><BellPlus size={24} strokeWidth={1.75} aria-hidden="true" />Join waitlist</a> },
     { key: "rhozeos", node: (i) => <a className="rz-sheet-row" style={{ "--i": i } as CSSProperties} href={RHOZEOS_APP_BASE} target="_blank" rel="noopener"><Orbit size={24} strokeWidth={1.75} aria-hidden="true" />RhozeOS</a> },
-    { key: "search", node: (i) => <a className="rz-sheet-row" style={{ "--i": i } as CSSProperties} href={SEARCH}><Search size={24} strokeWidth={1.75} aria-hidden="true" />Search</a> },
+    { key: "start", node: (i) => <a className="rz-sheet-row" style={{ "--i": i } as CSSProperties} href="/start" onClick={() => setOpen(false)}><Plus size={24} strokeWidth={1.75} aria-hidden="true" />Start a project</a> },
     ...(isSignedIn ? [
-      { key: "messages", node: (i: number) => <a className="rz-sheet-row" style={{ "--i": i } as CSSProperties} href="/messages"><MessageCircle size={24} strokeWidth={1.75} aria-hidden="true" />Messages</a> },
       { key: "profile", node: (i: number) => <a className="rz-sheet-row" style={{ "--i": i } as CSSProperties} href="/me"><CircleUser size={24} strokeWidth={1.75} aria-hidden="true" />Profile</a> },
     ] : []),
     { key: "theme", node: (i) => <button type="button" className="rz-sheet-row" style={{ "--i": i } as CSSProperties} onClick={switchTheme}><SunMoon size={24} strokeWidth={1.75} aria-hidden="true" />Theme</button> },
@@ -134,7 +128,7 @@ export default function SiteNav({ extra, signIn, signedIn = false }: Props) {
   ];
   const tabs = [
     { href: "/discover.html", label: "Work", icon: LayoutGrid },
-    { href: "/discover.html?view=open-calls", label: "Projects", icon: FolderKanban },
+    { href: "/about.html", label: "Story", icon: Info },
     { href: CREATE, label: "Create", icon: Plus },
     { href: "/messages", label: "Messages", icon: MessageCircle },
     { href: "/me", label: "Profile", icon: CircleUser },
@@ -145,15 +139,12 @@ export default function SiteNav({ extra, signIn, signedIn = false }: Props) {
       {brand}
       <nav className="rz-hd-pill" aria-label="Primary">
         {links.map(({ href, label, icon: Icon }) => <a key={href} className="rz-ib" href={href} aria-label={label} data-tip={label} aria-current={current(href)}><Icon {...ICON} /></a>)}
-        <span className="rz-hd-div" aria-hidden="true" />
         <a className="rz-ib" href={RHOZEOS_APP_BASE} target="_blank" rel="noopener" aria-label="RhozeOS" data-tip="RhozeOS"><Orbit {...ICON} /></a>
       </nav>
       <div className="rz-hd-right">
         {extra && <div className="rz-hd-extra">{extra}</div>}
-        <a className="rz-ib" href={SEARCH} aria-label="Search" data-tip="Search"><Search {...ICON} /></a>
         <button type="button" className="rz-ib" aria-label="Switch theme" data-tip="Theme" onClick={switchTheme}><SunMoon {...ICON} /></button>
         {account}
-        <a className="rz-hd-signin rz-hd-wl" href="/#rhozeos-waitlist" aria-label="Join waitlist"><BellPlus size={16} strokeWidth={1.75} aria-hidden="true" /><span>Join waitlist</span></a>
         <a className="rz-cta" href="/start" aria-label="Start a project"><Plus {...ICON} /><span>Start a project</span></a>
         <button type="button" className="rz-ib rz-hd-menu" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(true)}><Menu {...ICON} /></button>
       </div>

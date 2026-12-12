@@ -76,7 +76,7 @@ export function briefMessage(b: Brief, titles: Record<string, string> = {}): str
     b.palette && `Vibe palette: ${b.palette[0].toUpperCase()}${b.palette.slice(1)}`,
     b.references.length && `More like: ${b.references.map((s) => titles[s] || s).join(", ")}`,
     b.links.length && `Reference links:\n${b.links.map((l) => `- ${l}`).join("\n")}`,
-    b.images.length && `Moodboard images: ${b.images.length} attached`,
+    b.images.length && `SmartBoard images: ${b.images.length} attached`,
     b.ref && `Started from: ${titles[b.ref] || b.ref}`,
   ].filter(Boolean).join("\n");
 }

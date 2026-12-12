@@ -1,6 +1,6 @@
 /* Merged 4-step create wizard — additive styles only (shared.rz-*  classes from create.css are reused). */
 .rz-for-toggle{display:inline-flex;border:1px solid hsl(var(--ink));border-radius:999px;padding:.2rem;gap:.2rem;margin-bottom:1.1rem}
-.rz-for-toggle button{border:0;background:transparent;color:hsl(var(--ink));border-radius:999px;padding:.38rem .95rem;font-size:.72rem;font-weight:600;cursor:pointer;font-family:inherit}
+.rz-for-toggle button{border:0;background:transparent;color:hsl(var(--ink));border-radius:999px;padding:.38rem .95rem;font-size:.72rem;font-weight:500;cursor:pointer;font-family:inherit}
 .rz-for-toggle button.on{background:hsl(var(--ink));color:hsl(var(--card))}
 
 .rz-category-grid{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.3rem}
@@ -21,18 +21,18 @@
 @media(min-width:760px){.rz-maker-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .rz-studio-team{margin-top:20px;border-top:1px solid hsl(var(--line));padding-top:16px}
 .rz-studio-team-heading{margin-bottom:12px}
-.rz-studio-team-heading h2{margin:0;font-size:15px;font-weight:600;color:hsl(var(--ink))}
+.rz-studio-team-heading h2{margin:0;font-size:15px;font-weight:500;color:hsl(var(--ink))}
 .rz-studio-team-heading p{margin:4px 0 0;font-size:12px;color:hsl(var(--mut));overflow-wrap:anywhere}
 .rz-studio-team-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .rz-studio-person{display:flex;align-items:center;gap:10px;min-width:0;padding:12px;border:1px solid hsl(var(--line));border-radius:var(--rz-r-sm);background:hsl(var(--card)/.7)}
 .rz-studio-person>img{width:44px;height:44px;border-radius:50%;object-fit:cover;flex-shrink:0}
 .rz-studio-person-info{flex:1;min-width:0;overflow-wrap:anywhere}
-.rz-studio-person-info h3{font-size:13px;font-weight:600;margin:0;color:hsl(var(--ink))}
+.rz-studio-person-info h3{font-size:13px;font-weight:500;margin:0;color:hsl(var(--ink))}
 .rz-studio-person-info p,.rz-studio-person-info small{font-size:11px;line-height:1.4;margin:3px 0 0;color:hsl(var(--mut));display:block}
 .rz-studio-person .rz-btn{flex-shrink:0;padding:7px 9px;font-size:11px;gap:5px}
 @media(max-width:760px){.rz-studio-team-grid{grid-template-columns:1fr}}
 
-.rz-review-section{font-size:.72rem;font-weight:600;margin:.9rem 0 .4rem}
+.rz-review-section{font-size:.72rem;font-weight:500;margin:.9rem 0 .4rem}
 .rz-review-section:first-child{margin-top:0}
 .rz-idea-question{display:block!important;min-height:170px}
 .rz-idea-question>.rz-field{display:none}
@@ -42,7 +42,7 @@
 .rz-team-planner{margin-bottom:1rem}
 .rz-role-editor+.rz-role-editor{border-top:1px solid hsl(var(--line))}
 .rz-role-details-editor{padding:0 .6rem .65rem}
-.rz-role-details-caption{font-size:12px;font-weight:600;padding:6px 0 0;color:hsl(var(--ink))}
+.rz-role-details-caption{font-size:12px;font-weight:500;padding:6px 0 0;color:hsl(var(--ink))}
 .rz-role-details-caption span{font-weight:400;color:hsl(var(--mut))}
 .rz-role-details-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-top:8px}
 .rz-role-details-fields label{min-width:0;display:grid;gap:5px;font-size:12px}
@@ -78,11 +78,11 @@
 .rz-create-panel .rz-wizard-toolbar-actions .rz-btn{min-height:44px;min-width:120px;background:transparent}
 .rz-create-simple .rz-create-panel .rz-wizard,.rz-create-simple .rz-create-panel .rz-wizard.rz-card-wide{width:100%;max-width:780px;margin:0 auto;padding:0}
 .rz-create-panel .rz-wizard-progress{max-width:580px;margin:0 auto 28px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 20px;align-items:center}
-.rz-create-panel .rz-wizard-count{grid-column:1/-1;margin:0;font-size:12px;font-weight:600;text-transform:uppercase}
+.rz-create-panel .rz-wizard-count{grid-column:1/-1;margin:0;font-size:12px;font-weight:500;text-transform:uppercase}
 .rz-create-panel .rz-wizard-progress progress{height:7px;min-width:0}
 .rz-create-panel .rz-wizard-progress p{margin:0;font-size:11px;text-align:right;text-transform:uppercase}
 .rz-create-panel .rz-wizard .rz-head{text-align:center;margin-bottom:26px}
-.rz-create-panel .rz-wizard .rz-head h1{font-size:36px;line-height:1.2;font-weight:700;letter-spacing:0;color:hsl(var(--ink));overflow-wrap:anywhere}
+.rz-create-panel .rz-wizard .rz-head h1{font-size:36px;line-height:1.2;font-weight:500;letter-spacing:0;color:hsl(var(--ink));overflow-wrap:anywhere}
 .rz-create-panel .rz-wizard .rz-head p{font-size:14px;margin-top:10px}
 .rz-create-panel .rz-field label{font-size:13px}
 .rz-create-panel .rz-wizard .rz-in{background:hsl(var(--card)/.85);min-height:48px;padding:12px 16px;font-size:14px;border-radius:var(--rz-r-sm)}

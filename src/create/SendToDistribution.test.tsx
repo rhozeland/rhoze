@@ -28,7 +28,8 @@ describe("click-only distribution hand-off", () => {
   it("provides a pitch link even when the request throws", async () => {
     mocks.insert.mockRejectedValue(new Error("Offline"));
     const link = await send();
-    expect(new URL(link.getAttribute("href") || "").pathname).toBe("/pitch/project-id");
+    expect(new URL(link.getAttribute("href") || "").pathname).toBe("/pitch");
+    expect(new URL(link.getAttribute("href") || "").searchParams.get("id")).toBe("project-id");
   });
   it("never opens a new window automatically after a successful save", async () => {
     mocks.insert.mockResolvedValue({ error: null });

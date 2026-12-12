@@ -13,6 +13,9 @@ export default {
       },
     },
     extend: {
+      // Brand Guide 2025: one grotesque everywhere (no monospace or serif), and no weight above 500.
+      fontFamily: { sans: ["Neue Haas Grotesk Display Pro", "Helvetica Neue", "Inter", "system-ui", "sans-serif"], mono: ["Neue Haas Grotesk Display Pro", "Helvetica Neue", "Inter", "system-ui", "sans-serif"], serif: ["Neue Haas Grotesk Display Pro", "Helvetica Neue", "Inter", "system-ui", "sans-serif"], display: ["Neue Haas Grotesk Display Pro", "Helvetica Neue", "Inter", "system-ui", "sans-serif"] },
+      fontWeight: { semibold: "500", bold: "500", extrabold: "500", black: "500" },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",

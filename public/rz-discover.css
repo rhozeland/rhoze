@@ -10,9 +10,11 @@
 .page-projects .rz-discovery-search-row>button,.page-projects .rz-discovery-role-filter{width:48px;height:48px!important;border-radius:var(--rz-r-ctrl)!important;border:1px solid var(--rz-line)!important;background:var(--rz-card)!important;color:var(--rz-ink)!important}
 .page-projects .rz-discovery-role-filter{width:auto;padding-inline:18px}
 .page-projects .rz-discovery-chips{gap:8px!important;flex-wrap:wrap}
-.page-projects .rz-discovery-chips button{display:inline-flex;align-items:center;gap:8px;height:44px!important;padding:0 16px!important;border-radius:var(--rz-r-ctrl)!important;border:1px solid var(--rz-line)!important;background:var(--rz-card)!important;color:var(--rz-ink-2)!important;font:500 .875rem/1 var(--rz-body)!important;letter-spacing:0!important;box-shadow:none!important;transition:background .2s var(--rz-ease),color .2s var(--rz-ease),transform .2s var(--rz-ease)}
+.page-projects .rz-discovery-chips button{display:inline-flex;align-items:center;gap:8px;height:44px!important;padding:0 16px!important;border-radius:var(--rz-r-ctrl)!important;border:1px solid var(--rz-line)!important;background:var(--rz-card)!important;color:var(--rz-ink-2)!important;font:500 .875rem/1 var(--rz-body)!important;letter-spacing:0!important;box-shadow:none!important;transition:background .2s var(--rz-ease),color .2s var(--rz-ease),transform .5s cubic-bezier(.34,1.56,.64,1)}
 .page-projects .rz-discovery-chips button:hover{color:var(--rz-ink)!important;transform:translateY(-1px)}
-.page-projects .rz-discovery-chips button[aria-pressed="true"]{background:var(--rz-ink)!important;border-color:var(--rz-ink)!important;color:var(--rz-paper)!important}
+.page-projects .rz-discovery-chips button[aria-pressed="true"]{background:var(--rz-ink)!important;border-color:var(--rz-ink)!important;color:var(--rz-paper)!important;transform:scale(1.06)}
+.page-projects .svc-chip{transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+.page-projects .svc-chip.is-active{transform:scale(1.04)}
 .page-projects .rz-discovery-chips button svg{flex:none}
 .page-projects .rz-discovery-chips button:focus-visible,.page-projects .work-card:focus-visible{outline:2px solid var(--rz-focus);outline-offset:3px}
 

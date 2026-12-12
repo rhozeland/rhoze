@@ -13,15 +13,12 @@ import ExistingProjects from "./ExistingProjects";
 import TeamPlanner from "./TeamPlanner";
 import RhozelandTeam from "./RhozelandTeam";
 import { saveTeam } from "./team-storage";
-import { PROJECT_GOALS, flowForGoal, goalDefaults, type ProjectGoal, COIN_CHOICES, FEE_LABEL, type CoinChoice, IDEA_SCREENS, IDEA_SCREEN_TITLES, FLEXIBLE_TIMELINES, scopeError, validateIdeaQuestion, type TeamPerson } from "./project-flow";
+import { PROJECT_GOALS, flowForGoal, goalDefaults, type ProjectGoal, type CoinChoice, IDEA_SCREENS, IDEA_SCREEN_TITLES, FLEXIBLE_TIMELINES, scopeError, validateIdeaQuestion, type TeamPerson } from "./project-flow";
 import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Info, Share2, Handshake, CalendarCheck, Coins, Rocket, ImagePlus, ChevronRight, Users } from "lucide-react";
+import { Share2, Handshake, CalendarCheck, Coins, Rocket, ImagePlus, ChevronRight, Users } from "lucide-react";
 import "./create-modern.css";
 import "./team.css";
 import { Pencil, Video, Paperclip, X as XIcon } from "lucide-react";
-import { tokenPairingError, TOKEN_PAIRING_NOTICE } from "./token-pairing";
-import { RHOZE_MINT } from "@/lib/rhozeChain";
 import { completeDraftHandoff, PENDING_DRAFT_KEY } from "./draft-handoff";
 import RoleDetails from './RoleDetails';
 import { ROLE_DETAIL_FIELDS, firstRoleMissingDetails, roleDetails, type RoleDetails as RoleDetailValues } from './role-details';
@@ -580,7 +577,7 @@ export default function CreateProject() {
     if (!desc.trim()) return "Add a short description of your project.";
     return "";
   };
-  const validateScope = () => scopeError(budgetCents, needQuote, timelineMode, timeline, deadline) || (coinChoice === "own" ? (mint.trim() ? tokenPairingError(mint) : "Paste your Pump.fun coin address, or pick another option.") : "");
+  const validateScope = () => scopeError(budgetCents, needQuote, timelineMode, timeline, deadline);
   const validateTeam = () => {
     if (!makers.includes("open_roles")) return "";
     if (!roles.some((r) => r.name.trim())) return "Add at least one open role, or remove that option.";
@@ -606,7 +603,7 @@ export default function CreateProject() {
   const SplitMini = () => (
     <div className="rz-split" style={{ marginBottom: ".9rem" }}>
       <div className="rz-bar"><i className="rz-c-a" style={{ width: `${artistPct}%` }} />{isBrand && <i className="rz-c-t" style={{ width: `${talentPct}%` }} />}<i className="rz-c-f" style={{ width: `${feePct}%` }} /><i className="rz-c-c" style={{ width: `${causePct}%` }} /></div>
-      {([["rz-c-a", leadLabel, artistPct], ...(isBrand ? [["rz-c-t", "Talent", talentPct]] : []), ["rz-c-f", FEE_LABEL, feePct], ["rz-c-c", causeName.trim() ? `${causeLabel} · ${causeName.trim()}` : causeLabel, causePct]] as [string, string, number][]).map(([c, l, p]) => (
+      {([["rz-c-a", leadLabel, artistPct], ...(isBrand ? [["rz-c-t", "Talent", talentPct]] : []), ["rz-c-f", "Rhozeland fee", feePct], ["rz-c-c", causeName.trim() ? `${causeLabel} · ${causeName.trim()}` : causeLabel, causePct]] as [string, string, number][]).map(([c, l, p]) => (
         <div className="rz-split-row" key={c}><span className={`rz-sw ${c}`} /><span>{l}</span><span className="rz-amt" style={{ fontWeight: 500 }}>{p}%</span><span className="rz-amt">{needQuote ? "—" : money(budgetCents * p / 100)}</span></div>
       ))}
     </div>
@@ -627,7 +624,6 @@ export default function CreateProject() {
       <div className="rzm-pv-label">Live preview · your project page</div>
       <div className="rzm-pv-card">
         <div className="rzm-pv-cover">{coverPreview ? <img src={coverPreview} alt="" /> : <span>{(title.trim() || "R").slice(0, 1).toUpperCase()}</span>}
-          {(coin || coinChoice === "rhozeland") && <em className="rzm-pv-coin"><Coins size={11} /> {coin ? (coin.ticker ? `$${coin.ticker}` : "Coin") : "Coin soon"}</em>}
         </div>
         <div className="rzm-pv-body">
           {category && <small className="rzm-pv-cat">{category}</small>}
@@ -763,21 +759,7 @@ export default function CreateProject() {
               </div>
               {timelineMode === "date" && <Calendar mode="single" selected={deadline ? new Date(`${deadline}T12:00:00`) : undefined} onSelect={(date) => setDeadline(date ? `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}` : "")} />}
             </section>
-            <section className="rz-scope-row">
-              <h3>Coin</h3>
-              <div className="rz-timeline-grid" role="radiogroup" aria-label="Coin">
-                {COIN_CHOICES.map(([k, l]) => <button key={k} type="button" role="radio" aria-checked={coinChoice === k} className={`rz-chipbtn ${coinChoice === k ? "on" : ""}`} onClick={() => setCoinChoice(k)}>{l}</button>)}
-              </div>
-              {coinChoice === "rhozeland" && <p className="rz-note">Rhozeland launches it for you, covered by the Rhozeland fee.</p>}
-              {coinChoice === "own" && <>
-                <div className="rz-scope-inline">
-                  <input id="project-contract" className="rz-in" aria-label="Pump.fun coin address" placeholder="Paste Pump.fun address" value={mint} onChange={(e) => { setMint(e.target.value); setTicker(""); setMeta(null); }} />
-                  <button type="button" className={`rz-chipbtn ${mint.trim() === RHOZE_MINT ? "on" : ""}`} aria-pressed={mint.trim() === RHOZE_MINT} onClick={() => { setMint(RHOZE_MINT); setTicker("RHOZE"); setMeta(null); }}>Use $RHOZE</button>
-                </div>
-                {mintOk && <input id="project-ticker" className="rz-in" aria-label="Ticker" placeholder="Ticker (optional), e.g. RHOZE" maxLength={12} value={ticker} onChange={(e) => setTicker(e.target.value.toUpperCase())} />}
-                <Popover><PopoverTrigger asChild><button type="button" className="rz-scope-more"><Info size={12} /> What this does</button></PopoverTrigger><PopoverContent>{TOKEN_PAIRING_NOTICE}</PopoverContent></Popover>
-              </>}
-            </section>
+            {/* Tokenization lives on RhozeOS, so the public intake does not ask for a coin. */}
           </div>
           <div className="rz-actions">
             <Button variant="outline" className="rz-btn" onClick={back}><ArrowLeft /> Back</Button>
@@ -855,8 +837,6 @@ export default function CreateProject() {
             <div className="rz-split" style={{ marginBottom: ".9rem" }}>
               <div className="rz-split-row" style={{ gridTemplateColumns: "6rem 1fr" }}><span className="rz-opt">Budget</span><b>{needQuote ? "Estimate needed" : budgetCents ? money(budgetCents) : "Not set yet"}</b></div>
               <div className="rz-split-row" style={{ gridTemplateColumns: "6rem 1fr" }}><span className="rz-opt">Timeline</span><span>{timelineMode === "date" ? (deadline || "Not set yet") : timeline || "Not set yet"}</span></div>
-              {coinChoice === "rhozeland" && <div className="rz-split-row" style={{ gridTemplateColumns: "6rem 1fr" }}><span className="rz-opt">Coin</span><span>Coin launch requested</span></div>}
-              {coin && <div className="rz-split-row"><span>Paired token</span><span className="break-all">{coin.ticker ? `$${coin.ticker} · ` : ""}{coin.mint}</span></div>}
             </div>
 
             <div className="rz-review-head"><div className="rz-review-section">Team</div>{editLink("team", "team")}</div>

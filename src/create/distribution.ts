@@ -1,6 +1,8 @@
 // Rules for handing a finished project to RhozeOS distribution. No payments, no external calls.
 /** The one place the RhozeOS app address lives. Override with VITE_RHOZEOS_APP_BASE. */
-export const RHOZEOS_APP_BASE = String((import.meta as any).env?.VITE_RHOZEOS_APP_BASE || "https://rhozeland.lovable.app").replace(/\/+$/, "");
+// Public RhozeOS links go to the live app. Older preview hosts are rewritten so a stale env cannot send people elsewhere.
+const rhozeosRaw = String((import.meta as any).env?.VITE_RHOZEOS_APP_BASE || "https://app.rhozeland.com").replace(/\/+$/, "");
+export const RHOZEOS_APP_BASE = /lovable\.app|atlas/i.test(rhozeosRaw) ? "https://app.rhozeland.com" : rhozeosRaw;
 export type PitchProject = { id: string; title?: string | null; cover_url?: string | null; creator_name?: string | null; slug?: string | null };
 /** Share project metadata in the pitch link even when the optional hand-off record cannot be saved. */
 export function pitchUrl(project: PitchProject, form: HandoffForm) {

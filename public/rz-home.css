@@ -30,7 +30,30 @@ html.rz-home-page:not(:has(body.r-inline-active,body.workspace-active)) .spectru
 .rz-hero-rise{opacity:0;translate:0 24px;animation:rz-hero-rise .85s cubic-bezier(.22,1,.36,1) calc(.18s + var(--d,0) * .11s) both}
 @keyframes rz-hero-rise{to{opacity:1;translate:0 0}}
 .rz-hero .rz-hl .rz-ln>span{transition:translate .85s cubic-bezier(.22,1,.36,1);transition-delay:calc(var(--l,0) * 90ms)}
-/* Showreel: two stacked videos swap with a 600ms crossfade and a slow scale settle. */
+/* Cylindrical hero: three cards, center flat, sides curved. The canvas covers the CSS fallback when WebGL starts. */
+.rz-cyl{position:relative;width:min(1400px,100%);margin:clamp(28px,4.5vh,48px) auto 0;overflow:hidden}
+.rz-cyl-stage{position:relative;height:min(52vw,520px);min-height:240px;border-radius:28px;background:#231F20;overflow:hidden}
+.rz-cyl-gl{position:absolute;inset:0;width:100%;height:100%;display:none}
+.rz-cyl.is-gl .rz-cyl-gl{display:block}
+.rz-cyl.is-gl .rz-cyl-fallback{visibility:hidden}
+.rz-cyl-fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.rz-cyl-fallback a{position:absolute;display:block;height:78%;border-radius:18px;overflow:hidden;background:#111;text-decoration:none}
+.rz-cyl-fallback .is-center{width:min(46%,520px);height:86%;z-index:2;box-shadow:0 18px 40px rgba(0,0,0,.28)}
+.rz-cyl-fallback .is-side{width:min(30%,320px);filter:blur(1.5px);opacity:.85}
+.rz-cyl-fallback .is-side[style*="--i:-1"],.rz-cyl-fallback a.is-side:first-child{left:4%;transform:perspective(900px) rotateY(28deg) scale(.92)}
+.rz-cyl-fallback .is-side[style*="--i: 1"],.rz-cyl-fallback .is-side[style*="--i:1"]{right:4%;left:auto;transform:perspective(900px) rotateY(-28deg) scale(.92)}
+.rz-cyl-fallback img{width:100%;height:100%;object-fit:cover;display:block}
+.rz-cyl-pill{position:absolute;left:50%;bottom:8%;z-index:3;transform:translateX(-50%);padding:10px 18px;border-radius:999px;background:#fff;color:#231F20;font:500 .95rem/1 var(--rz-body);letter-spacing:-.01em;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.18);max-width:calc(100% - 32px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rz-cyl-pill:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.rz-filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.rz-filters button{height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--rz-line);background:var(--rz-card);color:var(--rz-ink);font:500 .875rem/1 var(--rz-body);cursor:pointer;transition:transform .5s cubic-bezier(.34,1.56,.64,1),background .2s,color .2s}
+.rz-filters button[aria-pressed="true"]{background:var(--rz-ink);color:var(--rz-paper);transform:scale(1.06)}
+.rz-filters button:focus-visible{outline:2px solid var(--rz-ink);outline-offset:3px}
+html.rz-home-page body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:linear-gradient(120deg,rgba(242,76,174,.16),rgba(124,213,240,.2),rgba(247,141,17,.14),rgba(112,205,169,.16),rgba(250,231,4,.14));background-size:320% 320%;animation:rz-drift 46s ease-in-out infinite}
+@keyframes rz-drift{0%{background-position:0% 40%}50%{background-position:100% 60%}100%{background-position:0% 40%}}
+.dark.rz-home-page body::before{opacity:.45}
+@media(max-width:700px){.rz-cyl-stage{height:220px;min-height:220px;border-radius:20px}.rz-cyl-fallback .is-side{display:none}.rz-cyl-fallback .is-center{width:86%;height:86%}}
+@media(prefers-reduced-motion:reduce){html.rz-home-page body::before{animation:none}.rz-filters button{transition:none}}
 .rz-reel{position:relative;width:min(1400px,100%);aspect-ratio:16/9;max-height:600px;margin:clamp(28px,4.5vh,48px) auto 0;overflow:hidden;border-radius:24px;background:#231F20;isolation:isolate}
 .rz-reel-poster,.rz-reel-v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
 .rz-reel-v{opacity:0;transform:scale(1.03);transition:opacity .6s ease,transform 1.6s cubic-bezier(.22,1,.36,1);pointer-events:none}

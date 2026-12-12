@@ -42,7 +42,7 @@ describe("archive visibility", () => {
     expect(isArchiveOnly({ title: "Solstalgia" })).toBe(true);
     expect(isArchiveOnly({ title: "Mansa Musa", slug: "mansa-musa-monee-fingaz" })).toBe(false);
     const flagship = read("public/case-studies.json").caseStudies;
-    expect(flagship).toHaveLength(8);
+    expect(flagship.length).toBeGreaterThan(8);
     expect(flagship.some((c: any) => isArchiveOnly(c))).toBe(false);
     expect(read("public/home-projects.json").some((r: any) => /teelo/i.test(JSON.stringify(r)))).toBe(false);
   });

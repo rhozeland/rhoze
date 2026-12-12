@@ -4,12 +4,19 @@ import { notifyEmail } from "./shop-notify";
 
 describe("shop page", () => {
   const source = readFileSync("src/shop/ShopPage.tsx", "utf8");
-  it("lists exactly the six Essentials pieces, with no Solstalgia products and no prices", () => {
-    const names = [...source.matchAll(/\{ name: "([^"]+)"/g)].map((m) => m[1]);
-    expect(names).toEqual(["Rhozeland Base Logo tee", "Gradient Hoodie", "Toybox Vest", "Heavyweight (Toybox)", "Varsity jacket", "Contrast Side Stripe Track Jacket"]);
-    expect(source).not.toMatch(/solstalgia/i);
-    expect(source).not.toMatch(/\$\d|price:/i);
+  const catalog = JSON.parse(readFileSync("public/shop-catalog.json", "utf8"));
+  it("lists the live Toybox and Solstalgia pieces and no Indoléstic", () => {
+    expect(catalog.collections).toEqual(["Toybox Series", "Solstalgia Mall"]);
+    expect(catalog.products).toHaveLength(10);
+    expect(catalog.products.filter((p: { collection: string }) => p.collection === "Toybox Series")).toHaveLength(8);
+    expect(catalog.products.filter((p: { collection: string }) => p.collection === "Solstalgia Mall")).toHaveLength(2);
+    expect(JSON.stringify(catalog)).not.toMatch(/indol/i);
+    expect(catalog.products.every((p: { images: { src: string }[]; price: string; handle: string }) => p.images[0].src.includes("cdn.shopify.com") && p.price && p.handle)).toBe(true);
     expect(source).toContain('STORE_URL = "https://rhozeland.shop"');
+    expect(source).toContain("/products/");
+    expect(source).toContain("Shell");
+    expect(source).toContain("Solstalgia Mall");
+    expect(source).toContain("!/indol/i.test");
   });
   it("accepts only a real email for Notify me", () => {
     expect(notifyEmail.safeParse(" Ada@Example.com ").success && notifyEmail.parse(" Ada@Example.com ")).toBe("ada@example.com");

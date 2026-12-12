@@ -7,7 +7,7 @@ import { Shell } from "@/create/shared";
 import AuthModal from "@/create/AuthModal";
 import { RHOZEOS_APP_BASE } from "@/create/distribution";
 import { PALETTES, coverChain, type CaseStudy } from "@/create/case-study";
-import { BUDGETS, IMAGE_TYPES, MAX_IMAGES, MAX_IMAGE_BYTES, MAX_LINKS, MAX_REFS, REVIEW, SLIDES, TIMELINES, TYPES, briefMessage, briefSchema, prefillFrom, readLink, readSaved, slideErrors, slideIndex, type Draft, type LinkTile, type SlideKey } from "./start-intake";
+import { BUDGETS, IMAGE_TYPES, MAX_IMAGES, MAX_IMAGE_BYTES, MAX_LINKS, MAX_REFS, REVIEW, SLIDES, TIMELINES, TYPES, briefMessage, briefPitchUrl, briefSchema, prefillFrom, readLink, readSaved, slideErrors, slideIndex, type Draft, type LinkTile, type SlideKey } from "./start-intake";
 import "./start-intake.css";
 
 const PARTS = ["Who you are", "The project", "SmartBoard (Mood Board)", "Review and send"] as const;
@@ -159,6 +159,7 @@ export default function StartIntake() {
         message: briefMessage(brief, titles), cart: [{ kind: "brief", version: 1, ...brief }],
       });
       if (error) throw new Error("save");
+      void supabase.functions.invoke("submit-public-lead", { body: { source: "start", name: brief.name, email: brief.email, message: briefMessage(brief, titles), fields: { type: brief.type, idea: brief.idea, timeline: brief.timeline, budget: brief.budget || "", palette: brief.palette || "", references: brief.references, ref: brief.ref || "" } } }).catch(() => { /* the brief is already saved; RhozeOS still opens from the link */ });
       try { localStorage.removeItem(KEY); } catch { /* nothing stored */ }
       setSent(true);
     } catch (e) {
@@ -233,7 +234,7 @@ export default function StartIntake() {
     {sent ? <section className="rz-si-sheet rz-glass rz-si-done" aria-live="polite">
       <span className="rz-si-check" aria-hidden><Check size={22} /></span>
       <h1 ref={done} tabIndex={-1}>Brief received.</h1>
-      <p>We'll come back with a custom estimate through Square.</p>
+      <p>We'll quote it through Square. Continue in RhozeOS with this project.</p>
       {/* Square: estimates, deposits and invoices are sent by the team from Square. When a real Square estimate or
           invoice URL exists for a request, link it from step 02/03 here. Nothing calls Square from this page today. */}
       <div className="rz-si-next">
@@ -247,10 +248,10 @@ export default function StartIntake() {
         <a className="rz-si-ask rz-mono" href="mailto:collab@rhozeland.com">Questions? collab@rhozeland.com</a>
       </div>
       <div className="rz-si-part2 rz-spectral" data-palette="prism">
-        <p className="rz-mono">Part 2</p>
-        <h2>Take your project to RhozeOS</h2>
-        <p>Pitch brands, rally backers and distribute.</p>
-        <a className="rz-pill" href={RHOZEOS_APP_BASE} target="_blank" rel="noopener noreferrer">Open RhozeOS <ArrowUpRight aria-hidden /></a>
+        <p className="rz-mono">Next</p>
+        <h2>Continue in RhozeOS</h2>
+        <p>Your brief is on the link: who you are, the idea, the timeline, and the work it should feel like. Open the pitch room and pick it up there.</p>
+        <a className="rz-pill" href={briefPitchUrl(RHOZEOS_APP_BASE, d)} target="_blank" rel="noopener noreferrer">Continue in RhozeOS <ArrowUpRight aria-hidden /></a>
       </div>
       <a className="rz-pill rz-pill--glass" href="/discover.html">Back to the work</a>
     </section> : <div className="rz-si-sheet rz-glass" role="group" aria-label="Project brief" onKeyDown={onKey}>

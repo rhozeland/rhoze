@@ -556,66 +556,6 @@
       padding: clamp(2rem, 4vw, 3rem) 2rem clamp(1.5rem, 3vw, 2.5rem);
     }
 
-    /* Globe block — anchored top-right, visually behind copy/proof links */
-    .hero-globe-wrap {
-      position: absolute;
-      top: clamp(-5rem, -4vw, -3rem);
-      right: clamp(0.5rem, 2vw, 2rem);
-      width: clamp(360px, 46vw, 600px);
-      aspect-ratio: 1 / 1;
-      z-index: 2;
-      pointer-events: none;
-    }
-    @media (max-width: 720px) {
-      .hero-globe-wrap {
-        position: relative;
-        top: auto;
-        right: auto;
-        width: min(80vw, 340px);
-        margin: 0 auto 1.25rem;
-        align-self: center;
-      }
-    }
-    .hero-globe-wrap::before {
-      content: "";
-      position: absolute;
-      inset: 6%;
-      border-radius: 50%;
-      background: radial-gradient(circle at 30% 22%, hsl(var(--accent-blue) / 0.32), transparent 55%),
-                  radial-gradient(circle at 70% 78%, hsl(var(--accent-purple) / 0.26), transparent 55%);
-      filter: blur(34px);
-      pointer-events: none;
-    }
-    .hero-globe-wrap::after {
-      content: "";
-      position: absolute;
-      inset: 2%;
-      border-radius: 50%;
-      border: 1px solid hsl(var(--line) / 0.6);
-      pointer-events: none;
-    }
-    .hero-globe-svg {
-      position: absolute;
-      inset: 8%;
-      width: 84%;
-      height: 84%;
-      overflow: visible;
-      pointer-events: none;
-    }
-    /* Auto-spinning globe with crossfading skins. Rotation only on parent group; skins are static fills inside the clip so textures never go missing. */
-    .orb-spin {
-      transform-box: view-box;
-      transform-origin: 50px 50px;
-      will-change: transform;
-      animation: orb-rotate 38s linear infinite;
-    }
-    @keyframes orb-rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-    .orb-skin { opacity: 0; transition: opacity 1.2s ease; }
-    .orb-skin.is-active { opacity: 1; }
-    @media (prefers-reduced-motion: reduce) {
-      .orb-spin { animation: none; }
-      .orb-skin { transition: none; }
-    }
     /* Texture caption */
     .orb-caption {
       position: absolute;
@@ -3264,18 +3204,21 @@
           <div class="rz-hero-copy">
             <h1 id="homepage-title">A launchpad for culture.</h1>
             <div class="rz-hero-side">
-              <p class="lead rz-hero-rise" style="--d:1">A Toronto content house making music videos, commercials, releases and events.</p>
+              <p class="lead rz-hero-rise" style="--d:1">A Toronto creative house and studio. We partner with artists and brands to conceive, direct, and ship ambitious work across film, music, digital art, interactive worlds, campaigns, and live experiences.</p>
               <div class="rz-hero-actions rz-hero-rise" style="--d:2">
                 <a class="rz-pill" href="/start">Start a project</a>
                 <a class="rz-pill rz-pill--line" href="/discover.html">See the work</a>
               </div>
             </div>
           </div>
-          <!-- Cylindrical carousel: rz-home.js draws three cards in WebGL, with this still as the fallback. -->
+          <!-- Cylindrical carousel: rz-home.js draws three cards. This still is the first paint. -->
           <div class="rz-cyl rz-hero-rise" id="rzReel" style="--d:3">
             <div class="rz-cyl-stage">
               <div class="rz-cyl-fallback"><a class="is-center" href="/project/palapa-tours"><img src="/covers/rz-cover-palapa-tours.jpg" width="1280" height="720" alt="Palapa Tours" decoding="async" fetchpriority="high" /></a></div>
-              <a class="rz-cyl-pill" href="/project/palapa-tours">Palapa Tours</a>
+              <div class="rz-cyl-scrim" aria-hidden="true"></div>
+              <div class="rz-cyl-nav" role="group" aria-label="Featured work">
+                <a class="rz-cyl-title" href="/project/palapa-tours"><span>Palapa Tours</span></a>
+              </div>
             </div>
           </div>
           <div class="rz-names" aria-label="Artists and clients we have worked with">
@@ -3339,13 +3282,6 @@
         <section class="rz-sec rz-story rv" aria-labelledby="story-title">
           <h2 id="story-title" class="rz-story-line">A Toronto content house building culture with independent artists and brands.</h2>
           <a class="link-quiet" href="/about.html">Read our story</a>
-        </section>
-
-        <section class="rz-sec rz-proof rv" aria-labelledby="proof-title">
-          <h2 id="proof-title" class="rz-mono rz-sec-label">Seen with</h2>
-          <ul>
-            <li>Voyage Houston</li><li>Founder Institute</li><li>CAPACOA</li><li>Vector</li><li>Colosseum</li>
-          </ul>
         </section>
 
         <section class="rz-sec rz-os rv" id="rhozeos" aria-labelledby="os-title">
@@ -3848,20 +3784,6 @@
       }
       show(0);
       start();
-    })();
-  </script>
-  <script>
-    // Hero globe — auto-spin with crossfading skins (5 textures).
-    (function(){
-      var svg = document.getElementById('heroOrbSvg');
-      if (!svg) return;
-      var skins = svg.querySelectorAll('.orb-skin');
-      if (!skins.length) return;
-      var i = 0;
-      setInterval(function(){
-        i = (i + 1) % skins.length;
-        skins.forEach(function(el, idx){ el.classList.toggle('is-active', idx === i); });
-      }, 5200);
     })();
   </script>
   <script>

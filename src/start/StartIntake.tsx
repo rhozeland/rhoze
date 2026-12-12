@@ -13,7 +13,6 @@ import "./start-intake.css";
 const PARTS = ["Who you are", "The project", "SmartBoard (Mood Board)", "Review and send"] as const;
 const KEY = "rz-start-brief-v2";
 const AUTO_MS = 250;
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const pad = (n: number) => String(n).padStart(2, "0");
 type Shot = { id: string; file: File; url: string };
 const LINK_ICON = { youtube: Youtube, instagram: Instagram, pinterest: Pin, link: Link2 } as const;
@@ -168,7 +167,7 @@ export default function StartIntake() {
   };
 
   const board = <div className="rz-si-board" aria-label="SmartBoard preview">
-    <div className="rz-si-tile is-vibe rz-spectral" data-palette={d.palette || "bloom"}><span className="rz-mono">{d.palette ? cap(d.palette) : "Pick a vibe"}</span><b>{d.idea || "Your idea"}</b></div>
+    <div className="rz-si-tile is-vibe rz-spectral" data-palette={d.palette || "bloom"}><span className="rz-mono">Look</span><b>{d.idea || "Your idea"}</b></div>
     {shots.map((s) => <figure key={s.id} className="rz-si-tile"><img src={s.url} alt="Your SmartBoard image" /><button type="button" aria-label="Remove image" onClick={() => dropShot(s.id)}><X size={14} /></button></figure>)}
     {tiles.map((t) => { const Icon = LINK_ICON[t.kind]; return <figure key={t.url} className={`rz-si-tile is-link${t.thumb ? "" : " rz-spectral"}`} data-palette={t.thumb ? undefined : d.palette || "bloom"}>{t.thumb && <img src={t.thumb} alt="" loading="lazy" />}<figcaption className="rz-mono"><Icon size={14} aria-hidden />{t.label}</figcaption><button type="button" aria-label={`Remove ${t.label} link`} onClick={() => set({ links: d.links.filter((l) => l !== t.url) })}><X size={14} /></button></figure>; })}
     {refs.map((c) => { const cover = coverChain(c.youtube, c.cover).slice(-2)[0]; return <figure key={c.slug} className={`rz-si-tile is-ref${cover ? "" : " rz-spectral"}`} style={cover ? undefined : ({ "--s1": c.palette?.stops[0], "--s2": c.palette?.stops[1], "--s3": c.palette?.stops[2] } as CSSProperties)}>{cover && <img src={cover} alt="" loading="lazy" />}<figcaption className="rz-mono">More like · {c.title}</figcaption></figure>; })}
@@ -187,7 +186,7 @@ export default function StartIntake() {
       case "idea": return <><textarea id="si-idea" className="rz-si-big" aria-labelledby="si-q-idea" rows={3} maxLength={200} value={d.idea} onChange={(e) => set({ idea: e.target.value })} aria-invalid={errors.idea ? true : undefined} aria-describedby="si-idea-count" /><p id="si-idea-count" className="rz-mono">{d.idea.length}/200</p></>;
       case "timeline": return chips("timeline", TIMELINES);
       case "budget": return chips("budget", BUDGETS, true);
-      case "palette": return <div className="rz-si-swatches" role="group" aria-labelledby="si-q-palette">{PALETTES.map((p) => <button key={p} type="button" className="rz-si-swatch" data-palette={p} aria-pressed={d.palette === p} onClick={() => { const off = d.palette === p; pick({ palette: off ? "" : p }, !off); }}><i aria-hidden /><span className="rz-mono">{cap(p)}</span></button>)}</div>;
+      case "palette": return <div className="rz-si-swatches" role="group" aria-labelledby="si-q-palette">{PALETTES.map((p) => <button key={p} type="button" className="rz-si-swatch" data-palette={p} aria-label="Color" aria-pressed={d.palette === p} onClick={() => { const off = d.palette === p; pick({ palette: off ? "" : p }, !off); }}><i aria-hidden /></button>)}</div>;
       case "references": return cases.length ? <div className="rz-si-refs" role="group" aria-labelledby="si-q-references">{cases.map((c) => { const cover = coverChain(c.youtube, c.cover).slice(-2)[0]; return <button key={c.slug} type="button" aria-pressed={d.references.includes(c.slug)} onClick={() => toggleRef(c.slug)} className={cover ? "" : "rz-spectral"} style={cover ? undefined : ({ "--s1": c.palette?.stops[0], "--s2": c.palette?.stops[1], "--s3": c.palette?.stops[2] } as CSSProperties)}>{cover && <img src={cover} alt="" loading="lazy" width={160} height={90} />}<span>{c.title}</span></button>; })}</div> : <p className="rz-si-note">Our case studies couldn't load. Continue, or paste a link on the next slide.</p>;
       case "links": return <div className="rz-si-linkrow"><input id="si-link" aria-labelledby="si-q-links" type="url" inputMode="url" placeholder="Paste a link" maxLength={500} value={linkText} onChange={(e) => setLinkText(e.target.value)} aria-invalid={errors.links ? true : undefined} aria-describedby={errors.links ? "si-links-err" : undefined} /><button type="button" className="rz-pill rz-pill--glass" onClick={addLink}>Add</button></div>;
       case "images": return <>
@@ -202,7 +201,7 @@ export default function StartIntake() {
         const rows: [SlideKey, string, ReactNode][] = [
           ["who", "Here as", d.who === "brand" ? "Brand" : "Artist"], ["name", "Name", d.name], ["email", "Email", d.email],
           ["type", "Project", d.type], ["idea", "Idea", d.idea], ["timeline", "Timeline", d.timeline], ["budget", "Budget", d.budget || "Not set"],
-          ["palette", "Vibe", d.palette ? cap(d.palette) : "Not set"], ["references", "More like", refs.map((c) => c.title).join(", ") || "None picked"],
+          ["palette", "Vibe", d.palette ? "Chosen" : "Not set"], ["references", "More like", refs.map((c) => c.title).join(", ") || "None picked"],
           ["links", "SmartBoard links", tiles.length ? `${tiles.length} link${tiles.length > 1 ? "s" : ""}` : "None added"], ["images", "SmartBoard images", shots.length ? `${shots.length} image${shots.length > 1 ? "s" : ""}` : "None added"],
         ];
         return <>

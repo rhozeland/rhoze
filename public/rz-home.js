@@ -3,7 +3,6 @@
 (function(){
   document.documentElement.classList.add('rz-home-page');
   function esc(s){ return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
-  function pad(n){ return (n < 10 ? '0' : '') + n; }
   // Cover chain: YouTube maxres, then hqdefault (only where it would not be enlarged past 1.15x), then the local cover.
   function nextCover(img){
     var id = img.getAttribute('data-yt'), local = img.getAttribute('data-local'), stage = img.getAttribute('data-stage');
@@ -19,8 +18,6 @@
     if (img.complete) { if (img.naturalWidth) check(); else nextCover(img); }
   }
   function caseCard(c, i, total){
-    var palette = String(c.palette && c.palette.name || 'Prism'), stops = (c.palette && c.palette.stops) || [];
-    var style = ' data-palette="' + esc(palette.toLowerCase()) + '"'; // soft brand blends live in rz-tokens-v2.css
     var media;
     if (c.youtube || c.cover) {
       var src = c.youtube ? 'https://i.ytimg.com/vi/' + encodeURIComponent(c.youtube) + '/maxresdefault.jpg' : c.cover;
@@ -30,12 +27,11 @@
     } else {
       media = '<span class="rz-case-media rz-spectral is-empty"><span class="rz-case-big">' + esc(c.title) + '</span></span>';
     }
-    var chips = (c.discipline || []).map(function(d){ return '<span>' + esc(d) + '</span>'; }).join('');
-    return '<a class="rz-case rz-spectral" data-rz-kin data-rz-vt href="/project/' + encodeURIComponent(c.slug) + '"' + style + '><span class="rz-case-in">'
+    // One category only. Mood names (Ember, Tide, and the rest) are not shown.
+    var cat = c.category === 'music' ? 'Music video' : c.category === 'commercial' ? 'Commercial' : c.category === 'event' ? 'Event' : ((c.discipline && c.discipline[0]) || '');
+    return '<a class="rz-case" data-rz-kin data-rz-vt href="/project/' + encodeURIComponent(c.slug) + '"><span class="rz-case-in">'
       + media
-      + '<span class="rz-case-tags"><span class="rz-mono">' + esc(palette) + '</span><span class="rz-mono">' + pad(i + 1) + '/' + pad(total) + '</span></span>'
-      + '<span class="rz-case-body"><span class="rz-case-title" data-rz-split>' + esc(c.title) + '</span><span class="rz-case-client">' + esc(c.client) + (c.released ? ' \u00b7 ' + esc(c.released) : '') + '</span>'
-      + '<span class="rz-chips">' + chips + '</span></span></span></a>';
+      + '<span class="rz-case-body"><span class="rz-mono rz-case-cat">' + esc(cat) + '</span><span class="rz-case-title" data-rz-split>' + esc(c.title) + '</span><span class="rz-case-client">' + esc(c.client) + (c.year || c.released ? ' \u00b7 ' + esc(c.year || c.released) : '') + '</span></span></span></a>';
   }
   function recentPill(item){
     var m = /^(.*?)\s*\((.*)\)\s*$/.exec(String(item));
@@ -80,12 +76,14 @@
     if (window.rzFxScan) window.rzFxScan();
   }
   // Hero carousel. Flagship 1080p loops and verified covers only. Archive-only work never goes in this list.
+  // Clean hero only: two brand films and four verified covers. No smoking, stairs-crowd, or green-couch clips.
   var REEL = [
-    ['/videos/rz-jsal-rising-phoenix.mp4', 'Rising Phoenix', 'JSAL', 'jsal-rising-phoenix', '/covers/rz-cover-jsal-rising-phoenix.jpg'],
-    ['/videos/rz-vero-media-vol003.mp4', 'Vero Media Vol 003', 'Vero Media', 'vero-media-vol003', '/covers/rz-cover-vero-media-vol003.jpg'],
-    ['/videos/rz-saunoa.mp4', 'Saunoa', 'Saunoa', 'saunoa', '/covers/rz-cover-saunoa.jpg'],
     ['/videos/rz-palapa-tours.mp4', 'Palapa Tours', 'Palapa Tours', 'palapa-tours', '/covers/rz-cover-palapa-tours.jpg'],
-    ['/videos/rz-toronto-blockchain-week.mp4', 'Toronto Blockchain Week', 'Web3 TO', 'toronto-blockchain-week', '/covers/rz-cover-toronto-blockchain-week.jpg']
+    ['/videos/rz-saunoa.mp4', 'Saunoa', 'Saunoa', 'saunoa', '/covers/rz-cover-saunoa.jpg'],
+    ['', 'Vibrant Media Night', 'VIBRANT', 'vibrant-media-night', '/covers/rz-cover-vibrant-media-night.jpg'],
+    ['', 'Toronto Blockchain Week', 'Web3 TO', 'toronto-blockchain-week', '/covers/rz-cover-toronto-blockchain-week.jpg'],
+    ['', 'eBay Live', 'VIBRANT', 'ebay-live', '/covers/rz-cover-ebay-live.jpg'],
+    ['', 'Next Stop Japan', 'VIBRANT', 'next-stop-japan', '/covers/rz-cover-next-stop-japan.jpg']
   ];
   var NAMES = ['Cozal', 'MONEE FINGAZ', 'Carina', 'Ess B', 'Ooak', 'Vampurp', 'BK Whiskey', 'Lex Carter', 'Vero Media', 'Solana Summit Canada', 'JSAL', 'Palapa Tours'];
   function names(){
@@ -103,7 +101,8 @@
     var stage = box.querySelector('.rz-cyl-stage'), canvas = box.querySelector('canvas'), fallback = box.querySelector('.rz-cyl-fallback'), pill = box.querySelector('.rz-cyl-pill');
     var vids = REEL.map(function(c){
       var v = document.createElement('video');
-      v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = still ? 'none' : 'auto'; v.src = c[0]; v.poster = c[4];
+      v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', '');
+      if (c[0]) { v.preload = still ? 'none' : 'auto'; v.src = c[0]; v.poster = c[4]; }
       return v;
     });
     function at(offset){ return REEL[(idx + offset + n) % n]; }
@@ -120,7 +119,7 @@
         return '<a class="' + (off === 0 ? 'is-center' : 'is-side') + '" href="/project/' + c[3] + '" style="--i:' + off + '"><img src="' + esc(c[4]) + '" alt="' + esc(c[1] + ' — ' + c[2]) + '" /></a>';
       }).join('');
     }
-    function go(step){ idx = (idx + step + n) % n; label(); drawFallback(); vids.forEach(function(v, i){ var on = !still && (i === idx || i === (idx + 1) % n || i === (idx + n - 1) % n); if (on) { var p = v.play(); if (p && p.catch) p.catch(function(){}); } else v.pause(); }); }
+    function go(step){ idx = (idx + step + n) % n; label(); drawFallback(); vids.forEach(function(v, i){ var on = !still && REEL[i][0] && (i === idx || i === (idx + 1) % n || i === (idx + n - 1) % n); if (on) { var p = v.play(); if (p && p.catch) p.catch(function(){}); } else v.pause(); }); }
     drawFallback(); label();
     if (still) return;
     box.addEventListener('click', function(e){
@@ -133,7 +132,7 @@
     try { gl = canvas.getContext('webgl', { premultipliedAlpha: true, alpha: true }); } catch (e) { gl = null; }
     if (!gl) return;
     var vs = 'attribute vec2 a; uniform vec4 u; uniform float c; varying vec2 v; varying float k; void main(){ float ang = a.x * c; vec2 p = vec2(c > 0.01 ? sin(ang) / c : a.x, a.y * cos(ang * 0.35)); gl_Position = vec4(u.xy + p * u.zw, 0.0, 1.0); v = a * 0.5 + 0.5; k = c; }';
-    var fs = 'precision mediump float; uniform sampler2D t; varying vec2 v; varying float k; void main(){ vec2 c = v - 0.5; float e = dot(c, c); vec2 uv = v + c * e * k * 0.45; if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) discard; vec4 col = texture2D(t, uv); if (k > 0.2){ col += texture2D(t, uv + vec2(0.006, 0.0)); col += texture2D(t, uv - vec2(0.006, 0.0)); col *= 0.34; col.rgb *= 0.9; } float vig = smoothstep(0.72, 0.18, length(c)); col.rgb *= mix(0.72, 1.0, vig); gl_FragColor = col; }';
+    var fs = 'precision mediump float; uniform sampler2D t; varying vec2 v; varying float k; void main(){ vec2 q = abs(v - 0.5); float rad = 0.07; vec2 b = vec2(0.5 - rad); vec2 dd = q - b; float dist = length(max(dd, 0.0)) + min(max(dd.x, dd.y), 0.0) - rad; if (dist > 0.0) discard; vec2 c = v - 0.5; float e = dot(c, c); vec2 uv = v + c * e * k * 0.45; if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) discard; vec4 col = texture2D(t, uv); if (k > 0.2){ col += texture2D(t, uv + vec2(0.006, 0.0)); col += texture2D(t, uv - vec2(0.006, 0.0)); col *= 0.34; col.rgb *= 0.9; } gl_FragColor = col; }';
     function sh(type, src){ var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) return null; return s; }
     var prog = gl.createProgram(), a = sh(gl.VERTEX_SHADER, vs), b = sh(gl.FRAGMENT_SHADER, fs);
     if (!a || !b) return;
@@ -143,7 +142,7 @@
     var tex = REEL.map(function(){ var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; });
     var posters = REEL.map(function(c){ var img = new Image(); img.src = c[4]; return img; });
     function upload(i){
-      var v = vids[i], img = posters[i], src = (v.readyState >= 2) ? v : (img.complete && img.naturalWidth ? img : null);
+      var v = vids[i], img = posters[i], src = (REEL[i][0] && v.readyState >= 2) ? v : (img.complete && img.naturalWidth ? img : null);
       if (!src) return;
       gl.bindTexture(gl.TEXTURE_2D, tex[i]);
       // Photos and video frames start at the top. WebGL stores the first row at the bottom unless this is set, which turned every hero card upside down.
@@ -171,7 +170,7 @@
     var draw = frame;
     frame = function(){
       draw();
-      if (!shown && vids[idx].readyState >= 2) { box.classList.add('is-gl'); shown = true; }
+      if (!shown && ((REEL[idx][0] && vids[idx].readyState >= 2) || posters[idx].complete)) { box.classList.add('is-gl'); shown = true; }
     };
     go(0);
     document.addEventListener('visibilitychange', poke);

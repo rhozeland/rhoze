@@ -70,8 +70,9 @@ export default function PortfolioPage({ slug }: { slug: string }) {
   const source = study?.instagram ? (/^https?:/.test(study.instagram) ? study.instagram : '') : !yt ? entry?.source_url || '' : '';
   const more = moreFrom(archive, slug, artists).slice(0, 8);
   const status = entry ? archiveStatus(entry.tag, entry.date) : '';
-  const tags = study ? study.deliverables || [] : entry ? [entry.tag, entry.date, status].filter(Boolean) : [];
-  const eyebrow = study ? ['Case study', (study.discipline || []).join(' / '), study.year].filter(Boolean).join(' · ') : ['Project archive', entry?.tag, entry?.date].filter(Boolean).join(' · ');
+  const catLabel = study?.category === "music" ? "Music video" : study?.category === "commercial" ? "Commercial" : study?.category === "event" ? "Event" : (study?.discipline?.[0] || "");
+  const tags = study ? (catLabel ? [catLabel] : []) : entry ? [entry.tag, entry.date, status].filter(Boolean) : [];
+  const eyebrow = study ? ["Case study", catLabel, study.year].filter(Boolean).join(" · ") : ["Project archive", entry?.tag, entry?.date].filter(Boolean).join(" · ");
   const hasStory = [saved.story, saved.cultural_context, saved.rhozeland_contribution].some(t => hasProjectStoryContent(t));
   // One layout for every project: a section shows only when its data exists, so archive entries simply carry fewer of them.
   const embed = safeEmbed(study?.embed || MUSIC_EMBEDS[slug]);
@@ -112,7 +113,6 @@ export default function PortfolioPage({ slug }: { slug: string }) {
           <p className="rz-cs-client">{study ? study.client : names(true)}</p>
           {tags.length > 0 && <ul className="rz-cs-tags" aria-label={study ? 'Deliverables' : 'Project details'}>{tags.map(t => <li className="rz-mono" key={t}>{t}</li>)}</ul>}
           {(source || eventUrl) && <div className="rz-cs-actions">{source && <SourceLink url={source} />}{eventUrl && <a className="rz-pill" href={eventUrl} target="_blank" rel="noopener noreferrer">Event page</a>}</div>}
-          {study?.palette?.name && <p className="rz-mono rz-cs-palette"><i aria-hidden />{study.palette.name}</p>}
         </div>
         <CaseMedia youtube={embed ? "" : yt} video={study?.video || entry?.video} cover={study?.cover || entry?.image} ratio={study?.ratio || entry?.ratio} title={title} />
       </header>

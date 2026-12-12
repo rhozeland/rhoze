@@ -11,7 +11,6 @@
         "Artist development"
       ],
       "palette": {
-        "name": "Ember",
         "stops": [
           "#F78D11",
           "#F24CAE",
@@ -76,7 +75,6 @@
         "Mix"
       ],
       "palette": {
-        "name": "Tide",
         "stops": [
           "#7CD5F0",
           "#70CDA9",
@@ -141,7 +139,6 @@
         "Green screen"
       ],
       "palette": {
-        "name": "Bloom",
         "stops": [
           "#F24CAE",
           "#7CD5F0",
@@ -362,7 +359,6 @@
         "Music video"
       ],
       "palette": {
-        "name": "Voltage",
         "stops": [
           "#7CD5F0",
           "#F24CAE",
@@ -530,7 +526,6 @@
         "Sizzle"
       ],
       "palette": {
-        "name": "Ember",
         "stops": [
           "#F78D11",
           "#F24CAE",
@@ -569,7 +564,6 @@
         "Community"
       ],
       "palette": {
-        "name": "Tide",
         "stops": [
           "#7CD5F0",
           "#70CDA9",
@@ -578,8 +572,6 @@
       },
       "cover": "/covers/rz-cover-vero-media-vol003.jpg",
       "gallery": "vero-media-vol003",
-      "video": "/videos/rz-vero-media-vol003.mp4",
-      "clip": "/videos/rz-vero-media-vol003.mp4",
       "category": "event",
       "role": "Co-producer: hosting, AV, and event content",
       "deliverables": [
@@ -608,7 +600,6 @@
         "Experience"
       ],
       "palette": {
-        "name": "Bloom",
         "stops": [
           "#F24CAE",
           "#7CD5F0",
@@ -682,7 +673,6 @@
         "Experience"
       ],
       "palette": {
-        "name": "Voltage",
         "stops": [
           "#7CD5F0",
           "#F24CAE",
@@ -794,7 +784,6 @@
         "Activation"
       ],
       "palette": {
-        "name": "Ember",
         "stops": [
           "#F78D11",
           "#FAE704",
@@ -831,7 +820,6 @@
         "Film"
       ],
       "palette": {
-        "name": "Bloom",
         "stops": [
           "#F24CAE",
           "#7CD5F0",
@@ -868,7 +856,6 @@
         "Brand content"
       ],
       "palette": {
-        "name": "Voltage",
         "stops": [
           "#7CD5F0",
           "#231F20",
@@ -900,11 +887,9 @@
       "year": "2026",
       "released": "May 2026",
       "discipline": [
-        "Event",
-        "Concert"
+        "Event"
       ],
       "palette": {
-        "name": "Ember",
         "stops": [
           "#F78D11",
           "#F24CAE",
@@ -913,25 +898,23 @@
       },
       "cover": "/covers/rz-cover-jsal-rising-phoenix.jpg",
       "gallery": "jsal-rising-phoenix",
-      "video": "/videos/rz-jsal-rising-phoenix.mp4",
-      "clip": "/videos/rz-jsal-rising-phoenix.mp4",
       "category": "event",
       "eventUrl": "https://www.eventbrite.ca/e/rising-phoenix-the-debut-album-concert-mississauga-on-tickets-1984659772806",
-      "role": "Concert coverage, interviews, and artist content",
+      "role": "Live showcase coverage: performances, interviews, and behind-the-scenes",
       "deliverables": [
-        "Concert recap",
-        "Interviews",
-        "B-roll",
+        "Performance coverage",
+        "Artist interviews",
+        "Behind-the-scenes",
         "Stills"
       ],
-      "brief": "JSAL's Rising Phoenix debut album concert, May 2 2026 at The Rec Room Square One in Mississauga.",
-      "approach": "Concert coverage with openers, interviews, B-roll, and photos, then follow-up artist content days.",
-      "outcome": "A concert recap and stills, with artist content continuing after the show.",
+      "brief": "Rising Phoenix is JSAL (Jason)'s debut album concert: a live showcase at The Rec Room Square One in Mississauga on May 2, 2026, with the artists on stage and the room around them.",
+      "approach": "Rhozeland covered the night as a live showcase. Cameras followed Jason and the other performers, sat in on artist interviews, and kept a behind-the-scenes pass through rehearsals, the stage, and the floor.",
+      "outcome": "A photo set and a record of the performances, interviews, and production around Jason's Rising Phoenix show.",
       "process": [
-        "Concert May 2 2026",
-        "Openers, interviews, and B-roll",
-        "Edited stills",
-        "Follow-up content days"
+        "Live showcase, May 2 2026, The Rec Room Square One",
+        "Artist performances on stage",
+        "Interviews with Jason and the lineup",
+        "Behind-the-scenes production coverage"
       ]
     },
     {
@@ -980,7 +963,6 @@
         "Brand film"
       ],
       "palette": {
-        "name": "Tide",
         "stops": [
           "#7CD5F0",
           "#70CDA9",
@@ -1089,11 +1071,9 @@
       "year": "2026",
       "released": "Nov 2026",
       "discipline": [
-        "Event coverage",
-        "Conference"
+        "Event"
       ],
       "palette": {
-        "name": "Tide",
         "stops": [
           "#7CD5F0",
           "#70CDA9",
@@ -1102,22 +1082,22 @@
       },
       "cover": "/covers/rz-cover-toronto-blockchain-week.jpg",
       "gallery": "toronto-blockchain-week",
-      "video": "/videos/rz-toronto-blockchain-week.mp4",
-      "clip": "/videos/rz-toronto-blockchain-week.mp4",
       "category": "event",
-      "role": "Two-day conference coverage and recap",
+      "role": "Multi-camera stage coverage, speaker highlights, and founder interviews",
       "deliverables": [
-        "Recap",
-        "Session coverage",
-        "Photos"
+        "Stage panel coverage",
+        "Speaker highlights",
+        "Founder interviews",
+        "Event recap"
       ],
-      "brief": "Toronto Blockchain Week, Nov 24\u201325 2026: two days of panels, talks, and the room around them.",
-      "approach": "Panels and talks kept long, plus B-roll and photos. The recap was revised and approved in the Dec 7 huddle.",
-      "outcome": "An approved recap and a photo set from both days.",
+      "brief": "Toronto Blockchain Week / WebTO, Nov 24\u201325 2026: two days of stage panels, talks, and the people building in the room.",
+      "approach": "Multi-camera coverage stayed on the stage. Rhozeland cut speaker highlights from the panels, recorded founder interviews, and shaped an event recap across both days of Toronto Blockchain Week / WebTO.",
+      "outcome": "Stage panels, speaker highlights, founder interviews, and a recap from the week.",
       "process": [
-        "Day 1 and Day 2 coverage",
-        "Panels, B-roll, and photos",
-        "Recap revised and approved"
+        "Multi-camera stage panel coverage",
+        "Speaker highlights from the panels",
+        "Founder interviews",
+        "Event recap across Toronto Blockchain Week / WebTO"
       ]
     }
   ],

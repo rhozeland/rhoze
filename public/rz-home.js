@@ -116,7 +116,7 @@
       var slots = [-1, 0, 1];
       fallback.innerHTML = slots.map(function(off){
         var c = at(off);
-        return '<a class="' + (off === 0 ? 'is-center' : 'is-side') + '" href="/project/' + c[3] + '" style="--i:' + off + '"><img src="' + esc(c[4]) + '" alt="' + esc(c[1] + ' — ' + c[2]) + '" /></a>';
+        return '<a class="' + (off === 0 ? 'is-center' : 'is-side') + '" href="/project/' + c[3] + '" style="--i:' + off + '"><img src="' + esc(c[4]) + '" alt="' + esc(c[1] + ': ' + c[2]) + '" /></a>';
       }).join('');
     }
     function go(step){ idx = (idx + step + n) % n; label(); drawFallback(); vids.forEach(function(v, i){ var on = !still && REEL[i][0] && (i === idx || i === (idx + 1) % n || i === (idx + n - 1) % n); if (on) { var p = v.play(); if (p && p.catch) p.catch(function(){}); } else v.pause(); }); }

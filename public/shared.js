@@ -87,7 +87,7 @@ window.rzIsArchiveOnly = function(){
     rewards: '<span style="position:relative;display:block;height:5px;width:100%;border-radius:999px;background:rgba(255,255,255,0.15);overflow:hidden"><span style="position:absolute;inset:0;width:62%;border-radius:999px;background:linear-gradient(90deg,hsl(48 95% 60%),hsl(330 90% 60%))"></span></span>'
   };
   var distSlides = [
-    { kind:'music',   tag: 'Now Playing',     title: 'FUS — Rhozeland',         cover: 'radial-gradient(120% 80% at 0% 0%, hsl(330 90% 65% / 0.85), transparent 60%), radial-gradient(120% 80% at 100% 100%, hsl(200 90% 60% / 0.85), transparent 60%), linear-gradient(135deg, hsl(280 70% 35%), hsl(20 80% 45%))' },
+    { kind:'music',   tag: 'Now Playing',     title: 'FUS: Rhozeland',         cover: 'radial-gradient(120% 80% at 0% 0%, hsl(330 90% 65% / 0.85), transparent 60%), radial-gradient(120% 80% at 100% 100%, hsl(200 90% 60% / 0.85), transparent 60%), linear-gradient(135deg, hsl(280 70% 35%), hsl(20 80% 45%))' },
     { kind:'drop',    tag: 'New Drop',        title: 'Saint Flair West · Ooak', cover: 'radial-gradient(120% 80% at 0% 0%, hsl(20 95% 60% / 0.9), transparent 60%), radial-gradient(120% 80% at 100% 100%, hsl(330 85% 55% / 0.9), transparent 60%), linear-gradient(135deg, hsl(340 70% 35%), hsl(10 80% 45%))' },
     { kind:'space',   tag: 'Live Space',      title: 'Creator Roundtable · 12', cover: 'radial-gradient(120% 80% at 0% 0%, hsl(160 80% 55% / 0.85), transparent 60%), radial-gradient(120% 80% at 100% 100%, hsl(200 90% 55% / 0.9), transparent 60%), linear-gradient(135deg, hsl(190 70% 30%), hsl(150 70% 35%))' },
     { kind:'event',   tag: 'Upcoming Event',  title: 'Land Sessions · LA',      cover: 'radial-gradient(120% 80% at 0% 0%, hsl(48 95% 60% / 0.9), transparent 60%), radial-gradient(120% 80% at 100% 100%, hsl(20 90% 55% / 0.9), transparent 60%), linear-gradient(135deg, hsl(30 80% 35%), hsl(48 80% 45%))' },
@@ -148,7 +148,7 @@ window.rzIsArchiveOnly = function(){
     var arrow = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>';
     var slidesHtml = produceSlides.map(function(s, i){
       return '<div class="cm-slide' + (i===0?' is-active':'') + '" data-cm-slide="' + i + '">'
-        + '<img src="' + s.img + '" alt="' + s.title + ' — ' + s.artist + '" loading="lazy" />'
+        + '<img src="' + s.img + '" alt="' + s.title + ': ' + s.artist + '" loading="lazy" />'
         + '<div class="cm-slide__meta">'
         +   '<span class="cm-slide__tag">' + s.tag + '</span>'
         +   '<div class="cm-slide__title">' + s.title + '</div>'
@@ -196,7 +196,7 @@ window.rzIsArchiveOnly = function(){
       +                   '<div class="cm-app__cover"></div>'
       +                   '<div class="cm-app__player-meta">'
       +                     '<span class="cm-app__tag">Now Playing</span>'
-      +                     '<div class="cm-app__drop-title">FUS — Rhozeland</div>'
+      +                     '<div class="cm-app__drop-title">FUS: Rhozeland</div>'
       +                     '<div class="cm-app__eq" aria-hidden="true">'
       +                       '<span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>'
       +                     '</div>'

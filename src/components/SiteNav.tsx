@@ -138,8 +138,8 @@ export default function SiteNav({ extra, signIn, signedIn = false }: Props) {
     <header className={`site-nav rz-hd${stuck ? " is-stuck" : ""}`}>
       {brand}
       <nav className="rz-hd-pill" aria-label="Primary">
-        {links.map(({ href, label, icon: Icon }) => <a key={href} className="rz-ib" href={href} aria-label={label} data-tip={label} aria-current={current(href)}><Icon {...ICON} /></a>)}
-        <a className="rz-ib" href={RHOZEOS_APP_BASE} target="_blank" rel="noopener" aria-label="RhozeOS" data-tip="RhozeOS"><Orbit {...ICON} /></a>
+        {links.map(({ href, label, icon: Icon }) => <a key={href} className="rz-ib" href={href} aria-label={label} data-tip={label} aria-current={current(href)}><Icon {...ICON} /><span className="rz-nav-label">{label}</span></a>)}
+        <a className="rz-ib" href={RHOZEOS_APP_BASE} target="_blank" rel="noopener" aria-label="RhozeOS" data-tip="RhozeOS"><Orbit {...ICON} /><span className="rz-nav-label">RhozeOS</span></a>
       </nav>
       <div className="rz-hd-right">
         {extra && <div className="rz-hd-extra">{extra}</div>}

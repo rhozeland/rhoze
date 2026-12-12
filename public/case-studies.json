@@ -18,7 +18,7 @@
           "#F78D11"
         ]
       },
-      "cover": "/images/cozal-sefra-thumb.jpg",
+      "cover": "/covers/rz-cover-cozal-sefra.jpg",
       "youtube": "WLpDRh8JsxY",
       "role": "Creative direction, production, edit, finishing, release support",
       "deliverables": [
@@ -59,7 +59,10 @@
         "[Master]: picture locked with the mastered audio",
         "Final May 2026: grade and finishing",
         "Final 2K26: the release version, with social cut-downs for short-form"
-      ]
+      ],
+      "gallery": "cozal-sefra",
+      "embed": "https://www.youtube.com/embed/WLpDRh8JsxY",
+      "category": "music"
     },
     {
       "slug": "holy-water-cozal",
@@ -123,7 +126,9 @@
         "Mix and picture developed in parallel",
         "Cover art made in-house",
         "Released Jan 2026"
-      ]
+      ],
+      "embed": "https://www.youtube.com/embed/VPLyATcs7fE",
+      "category": "music"
     },
     {
       "slug": "lucky-charm-carina",
@@ -235,7 +240,8 @@
             "label": "Watch on Instagram"
           }
         }
-      ]
+      ],
+      "category": "music"
     },
     {
       "slug": "just-call-me-ess-b",
@@ -289,7 +295,8 @@
         "Raw footage organised into an archive",
         "v1 cut for review",
         "Release edit"
-      ]
+      ],
+      "category": "music"
     },
     {
       "slug": "mansa-musa-monee-fingaz",
@@ -341,7 +348,9 @@
         "Recording sessions with MARV",
         "Mansa Musa music video, released Feb 2026",
         "Feel Like A Superhero followed in Mar 2026 on the same look"
-      ]
+      ],
+      "embed": "https://www.youtube.com/embed/w9dYE595cBw",
+      "category": "music"
     },
     {
       "slug": "feel-like-a-superhero-monee-fingaz",
@@ -387,7 +396,9 @@
         "Built on the look set by Mansa Musa",
         "A faster follow-up with the same artist",
         "Released Mar 2026"
-      ]
+      ],
+      "embed": "https://www.youtube.com/embed/_4FotFv6VWc",
+      "category": "music"
     },
     {
       "slug": "vero-media-mixer",
@@ -408,7 +419,7 @@
           "#7CD5F0"
         ]
       },
-      "cover": null,
+      "cover": "/covers/rz-cover-vero-media.jpg",
       "role": "Co-producer: event production, AV, hosting, content",
       "deliverables": [
         "Three mixer events",
@@ -444,7 +455,9 @@
         "A DJ lineup carried the room",
         "Raffle prize: a Your Story video shoot with Vero Media",
         "Rhozeland ran emcee, AV and direction"
-      ]
+      ],
+      "gallery": "vero-media",
+      "category": "event"
     },
     {
       "slug": "solana-summit-canada",
@@ -464,7 +477,7 @@
           "#70CDA9"
         ]
       },
-      "cover": null,
+      "cover": "/covers/rz-cover-solana-summit-canada.jpg",
       "role": "Event videography, speaker content, summary reel",
       "deliverables": [
         "Summary reel",
@@ -500,6 +513,611 @@
         "Summary reel",
         "Speaker reels 1 to 3",
         "Delivered Sep to Oct 2026"
+      ],
+      "gallery": "solana-summit-canada",
+      "category": "event",
+      "eventUrl": "https://luma.com/Solana-Summit-Canada"
+    },
+    {
+      "slug": "vibrant-media-night",
+      "title": "Vibrant Media Night",
+      "client": "VIBRANT",
+      "year": "2025",
+      "released": "Nov 2025",
+      "discipline": [
+        "Event",
+        "Commercial",
+        "Sizzle"
+      ],
+      "palette": {
+        "name": "Ember",
+        "stops": [
+          "#F78D11",
+          "#F24CAE",
+          "#FAE704"
+        ]
+      },
+      "cover": "/covers/rz-cover-vibrant-media-night.jpg",
+      "gallery": "vibrant-media-night",
+      "category": "event",
+      "role": "Event coverage, sizzle, and themed reels for the Collectors Vault night",
+      "deliverables": [
+        "Main sizzle",
+        "General reel",
+        "Product reel",
+        "Turn-up reel",
+        "Giveaway reel"
+      ],
+      "brief": "VIBRANT brought Rhozeland in for Collectors Vault by EB Trends, a two-night media event at CF Toronto Eaton Centre.",
+      "approach": "Two nights of coverage, Oct 30 and Nov 1 2025, plus a Dec 2 storefront pass. Interviews, horizontal and vertical footage, then a sizzle cut from V1 through V6.",
+      "outcome": "Sizzle_V6 locked in December 2025, with four themed reels for the night.",
+      "process": [
+        "Oct 30 and Nov 1 coverage at CF Toronto Eaton Centre",
+        "Interviews and storefront stills",
+        "Sizzle iterated to V6",
+        "Four themed reels: general, product, turn-up, giveaway"
+      ]
+    },
+    {
+      "slug": "vero-media-vol003",
+      "title": "Vero Media Vol 003",
+      "client": "Vero Media",
+      "year": "2023",
+      "released": "Jun 2023",
+      "discipline": [
+        "Event",
+        "Community"
+      ],
+      "palette": {
+        "name": "Tide",
+        "stops": [
+          "#7CD5F0",
+          "#70CDA9",
+          "#7CD5F0"
+        ]
+      },
+      "cover": "/covers/rz-cover-vero-media-vol003.jpg",
+      "gallery": "vero-media-vol003",
+      "video": "/videos/rz-vero-media-vol003.mp4",
+      "clip": "/videos/rz-vero-media-vol003.mp4",
+      "category": "event",
+      "role": "Co-producer: hosting, AV, and event content",
+      "deliverables": [
+        "Mixer night",
+        "Photo set",
+        "Recap"
+      ],
+      "brief": "The third Rhozeland x Vero Media Creative Social, a free mixer for Toronto musicians, engineers, producers, and videographers.",
+      "approach": "Held Jun 23 2023. Artists submitted music for the night, a DJ lineup carried the room, and Rhozeland ran emcee, AV, and direction.",
+      "outcome": "Vol 003 closed the three-edition mixer series and kept the collaborator pipeline growing.",
+      "process": [
+        "Free mixer, Jun 23 2023",
+        "Artist submissions played in the room",
+        "DJ lineup and raffle for a Your Story shoot",
+        "Photo set and recap"
+      ]
+    },
+    {
+      "slug": "emote-temple-2",
+      "title": "Emote Temple 2.0",
+      "client": "Emote Temple",
+      "year": "2026",
+      "released": "Aug 2026",
+      "discipline": [
+        "Event",
+        "Experience"
+      ],
+      "palette": {
+        "name": "Bloom",
+        "stops": [
+          "#F24CAE",
+          "#7CD5F0",
+          "#F24CAE"
+        ]
+      },
+      "cover": "/covers/rz-cover-emote-temple-2.jpg",
+      "gallery": "emote-temple-2",
+      "category": "event",
+      "eventUrl": "https://luma.com/hiamge0p",
+      "role": "Host and event content",
+      "deliverables": [
+        "Event night",
+        "Photo set",
+        "Promo"
+      ],
+      "brief": "Emote Temple 2.0 was a Rhozeland-hosted night at IDK Social Bar and Cafe on Ossington, Aug 5 2026.",
+      "approach": "Planning started in July. Rhozeland hosted with Ezra Dey, shot the room, and kept a stills set from the night.",
+      "outcome": "A second edition of the Emote Temple series, hosted on Luma and documented in stills.",
+      "process": [
+        "Hosted Aug 5 2026, 172 Ossington Ave",
+        "Promo and night-of coverage",
+        "Stills from the room"
+      ]
+    },
+    {
+      "slug": "flvmeland-3",
+      "title": "FLVMELAND 3",
+      "client": "Maison Flvme",
+      "year": "2025",
+      "released": "May 2025",
+      "discipline": [
+        "Event",
+        "Experience"
+      ],
+      "palette": {
+        "name": "Gilt",
+        "stops": [
+          "#FAE704",
+          "#F78D11",
+          "#F24CAE"
+        ]
+      },
+      "cover": "/covers/rz-cover-flvmeland-3.jpg",
+      "gallery": "flvmeland-3",
+      "category": "event",
+      "role": "Event coverage, artist interviews, and promo",
+      "deliverables": [
+        "Event coverage",
+        "Artist interviews",
+        "Stills"
+      ],
+      "brief": "FLVMELAND 3 was Maison Flvme's May 30 2025 night, a music-and-good-vibes gathering Rhozeland covered.",
+      "approach": "Content shoots May 21 and 23, then multi-camera coverage on the night: interviews, flyers, and a stills edit.",
+      "outcome": "A full stills set and event coverage for the third edition.",
+      "process": [
+        "Content shoots May 21 and 23 2025",
+        "Event night May 30 2025",
+        "Artist promo interviews",
+        "Edited stills"
+      ]
+    },
+    {
+      "slug": "flvmeland-2",
+      "title": "FLVMELAND 2",
+      "client": "Maison Flvme",
+      "year": "2023",
+      "released": "Dec 2023",
+      "discipline": [
+        "Event",
+        "Experience"
+      ],
+      "palette": {
+        "name": "Voltage",
+        "stops": [
+          "#7CD5F0",
+          "#F24CAE",
+          "#FAE704"
+        ]
+      },
+      "cover": "/covers/rz-cover-flvmeland-2.jpg",
+      "gallery": "flvmeland-2",
+      "category": "event",
+      "role": "Event coverage and behind-the-scenes",
+      "deliverables": [
+        "Event coverage",
+        "Product shots",
+        "BTS"
+      ],
+      "brief": "FLVMELAND 2 landed Dec 8 2023, a Drake Hotel night celebrating music and the room around it.",
+      "approach": "Product shots, rehearsal, then event coverage, with behind-the-scenes stills after the night.",
+      "outcome": "Coverage and stills from the second edition.",
+      "process": [
+        "Product shots and rehearsal",
+        "Event coverage Dec 8 2023",
+        "Behind-the-scenes stills"
+      ]
+    },
+    {
+      "slug": "palapa-tours",
+      "title": "Palapa Tours",
+      "client": "Palapa Tours",
+      "year": "2026",
+      "released": "2025\u20132026",
+      "discipline": [
+        "Commercial",
+        "Brand content"
+      ],
+      "palette": {
+        "name": "Solar",
+        "stops": [
+          "#70CDA9",
+          "#7CD5F0",
+          "#FAE704"
+        ]
+      },
+      "cover": "/covers/rz-cover-palapa-tours.jpg",
+      "gallery": "palapa-tours",
+      "video": "/videos/rz-palapa-tours.mp4",
+      "clip": "/videos/rz-palapa-tours.mp4",
+      "category": "commercial",
+      "role": "Recurring content days, drone, and website video",
+      "deliverables": [
+        "Website video",
+        "Vertical reels",
+        "Drone",
+        "Stills"
+      ],
+      "brief": "Palapa Tours is a repeat brand client: content days, drone, and films for the site and socials, including the Finlandia creator cruise.",
+      "approach": "Content days at HTO Park, later drone days, and a Tiki Bar shoot. Cuts land in 16:9 and 9:16.",
+      "outcome": "An ongoing content partnership through 2026, with reels and drone delivered for the brand.",
+      "process": [
+        "Content days in 2025",
+        "Drone and Tiki Bar in 2026",
+        "16:9 website film and 9:16 reels"
+      ]
+    },
+    {
+      "slug": "capital-conquest",
+      "title": "Capital Conquest",
+      "client": "AI Buddy Catalyst Labs",
+      "year": "2026",
+      "released": "2026",
+      "discipline": [
+        "Event",
+        "Interviews"
+      ],
+      "palette": {
+        "name": "Prism",
+        "stops": [
+          "#7CD5F0",
+          "#F24CAE",
+          "#70CDA9"
+        ]
+      },
+      "cover": "/covers/rz-cover-capital-conquest.jpg",
+      "gallery": "capital-conquest",
+      "category": "event",
+      "role": "Event filming, interviews, and recap",
+      "deliverables": [
+        "Event coverage",
+        "Interviews",
+        "Recap"
+      ],
+      "brief": "Capital Conquest is event coverage for AI Buddy Catalyst Labs, with interviews and a recap from the Ottawa plan.",
+      "approach": "Full event coverage, a long interview set, and a recap cut. The recap was still in draft when this page was written, so it is shown as coverage, not a locked film.",
+      "outcome": "Event stills, interviews, and a recap in progress for a monthly content client.",
+      "process": [
+        "Event filming",
+        "Interview set",
+        "Stills",
+        "Recap draft"
+      ]
+    },
+    {
+      "slug": "cafe-drambuie",
+      "title": "Caf\u00e9 Drambuie",
+      "client": "VIBRANT",
+      "year": "2026",
+      "released": "Oct 2026",
+      "discipline": [
+        "Commercial",
+        "Activation"
+      ],
+      "palette": {
+        "name": "Ember",
+        "stops": [
+          "#F78D11",
+          "#FAE704",
+          "#F24CAE"
+        ]
+      },
+      "cover": "/covers/rz-cover-cafe-drambuie.jpg",
+      "gallery": "cafe-drambuie",
+      "category": "commercial",
+      "role": "Activation capture and main reel",
+      "deliverables": [
+        "Main reel",
+        "Short cuts",
+        "Photo edits"
+      ],
+      "brief": "A Caf\u00e9 Drambuie activation at 225 King St W, shot Oct 8 2026 for VIBRANT.",
+      "approach": "One content day: atmosphere, product, and a main reel plus short cuts, with a photo edit on the side.",
+      "outcome": "Main reel and a stills set from the activation.",
+      "process": [
+        "Shoot Oct 8 2026",
+        "Main reel",
+        "Short cuts",
+        "Photo edits"
+      ]
+    },
+    {
+      "slug": "semiah-after-the-night-ends",
+      "title": "After The Night Ends",
+      "client": "Semiah Smith",
+      "year": "2023",
+      "released": "Jun 2023",
+      "discipline": [
+        "Event",
+        "Film"
+      ],
+      "palette": {
+        "name": "Bloom",
+        "stops": [
+          "#F24CAE",
+          "#7CD5F0",
+          "#231F20"
+        ]
+      },
+      "cover": "/covers/rz-cover-semiah-after-the-night-ends.jpg",
+      "gallery": "semiah-after-the-night-ends",
+      "category": "event",
+      "role": "Full event coverage, film, and stills",
+      "deliverables": [
+        "Event film",
+        "Reel cuts",
+        "Edited stills"
+      ],
+      "brief": "Semiah Smith's After The Night Ends, Jun 30 2023: a full night of performance coverage.",
+      "approach": "Performance clips, a wide photo set, an edited stills pass, a final film, and three reel cuts.",
+      "outcome": "A finished event film and stills from the night.",
+      "process": [
+        "Event night Jun 30 2023",
+        "Performance and room coverage",
+        "Edited stills",
+        "Final film and reel cuts"
+      ]
+    },
+    {
+      "slug": "haunted-harbour",
+      "title": "Haunted Harbour",
+      "client": "The Haunted Walk",
+      "year": "2025",
+      "released": "Sep 2025",
+      "discipline": [
+        "Commercial",
+        "Brand content"
+      ],
+      "palette": {
+        "name": "Voltage",
+        "stops": [
+          "#7CD5F0",
+          "#231F20",
+          "#F24CAE"
+        ]
+      },
+      "cover": "/covers/rz-cover-haunted-harbour.jpg",
+      "gallery": "haunted-harbour",
+      "category": "commercial",
+      "role": "Content shoot and main film",
+      "deliverables": [
+        "Main film",
+        "Stills",
+        "Drone"
+      ],
+      "brief": "A content shoot for The Haunted Walk's Haunted Harbour, Aug 22 2025 at 585 Queens Quay W.",
+      "approach": "One content day: camera, drone, and a photo set, finished into a main film and stills.",
+      "outcome": "Finals delivered Sep 10 2025.",
+      "process": [
+        "Content shoot Aug 22 2025",
+        "Drone and stills",
+        "Main film locked Sep 2025"
+      ]
+    },
+    {
+      "slug": "jsal-rising-phoenix",
+      "title": "Rising Phoenix",
+      "client": "JSAL",
+      "year": "2026",
+      "released": "May 2026",
+      "discipline": [
+        "Event",
+        "Concert"
+      ],
+      "palette": {
+        "name": "Ember",
+        "stops": [
+          "#F78D11",
+          "#F24CAE",
+          "#FAE704"
+        ]
+      },
+      "cover": "/covers/rz-cover-jsal-rising-phoenix.jpg",
+      "gallery": "jsal-rising-phoenix",
+      "video": "/videos/rz-jsal-rising-phoenix.mp4",
+      "clip": "/videos/rz-jsal-rising-phoenix.mp4",
+      "category": "event",
+      "eventUrl": "https://www.eventbrite.ca/e/rising-phoenix-the-debut-album-concert-mississauga-on-tickets-1984659772806",
+      "role": "Concert coverage, interviews, and artist content",
+      "deliverables": [
+        "Concert recap",
+        "Interviews",
+        "B-roll",
+        "Stills"
+      ],
+      "brief": "JSAL's Rising Phoenix debut album concert, May 2 2026 at The Rec Room Square One in Mississauga.",
+      "approach": "Concert coverage with openers, interviews, B-roll, and photos, then follow-up artist content days.",
+      "outcome": "A concert recap and stills, with artist content continuing after the show.",
+      "process": [
+        "Concert May 2 2026",
+        "Openers, interviews, and B-roll",
+        "Edited stills",
+        "Follow-up content days"
+      ]
+    },
+    {
+      "slug": "meesch-rhoze-podcast-ep17",
+      "title": "MEE$CH Rhoze Podcast Ep 17",
+      "client": "MEE$CH",
+      "year": "2026",
+      "released": "2026",
+      "discipline": [
+        "Podcast",
+        "Music"
+      ],
+      "palette": {
+        "name": "Gilt",
+        "stops": [
+          "#FAE704",
+          "#F24CAE",
+          "#7CD5F0"
+        ]
+      },
+      "cover": "/covers/rz-cover-meesch-rhoze-podcast-ep17.jpg",
+      "gallery": "meesch-rhoze-podcast-ep17",
+      "category": "music",
+      "role": "Podcast episode with MEE$CH",
+      "deliverables": [
+        "Episode",
+        "Cover"
+      ],
+      "brief": "Rhoze Podcast episode 17 with MEE$CH, sitting beside the Figure It Out release.",
+      "approach": "A conversation episode, with the verified cover used on the page and in the gallery.",
+      "outcome": "Episode 17 is part of the MEE$CH music story on Rhozeland, next to Figure It Out.",
+      "process": [
+        "Record the episode",
+        "Verified cover",
+        "Publish with the music work"
+      ]
+    },
+    {
+      "slug": "saunoa",
+      "title": "Saunoa",
+      "client": "Saunoa",
+      "year": "2026",
+      "released": "2026",
+      "discipline": [
+        "Commercial",
+        "Brand film"
+      ],
+      "palette": {
+        "name": "Tide",
+        "stops": [
+          "#7CD5F0",
+          "#70CDA9",
+          "#F4F6F7"
+        ]
+      },
+      "cover": "/covers/rz-cover-saunoa.jpg",
+      "gallery": "saunoa",
+      "video": "/videos/rz-saunoa.mp4",
+      "clip": "/videos/rz-saunoa.mp4",
+      "category": "commercial",
+      "role": "Hero film, vertical cuts, drone, and stills",
+      "deliverables": [
+        "Hero film",
+        "Vertical cuts",
+        "Drone",
+        "Stills"
+      ],
+      "brief": "Saunoa is a repeat brand client: a hero film for the website and ads, plus drone and edited stills.",
+      "approach": "A sauna content shoot, day and night drone, then horizontal and vertical stills and cuts for Toronto and Ottawa.",
+      "outcome": "A hero film, vertical cuts, and a photo archive for the brand.",
+      "process": [
+        "Sauna content shoot",
+        "Drone day and night",
+        "Hero film",
+        "Horizontal and vertical stills"
+      ]
+    },
+    {
+      "slug": "next-stop-japan",
+      "title": "Next Stop Japan",
+      "client": "VIBRANT",
+      "year": "2026",
+      "released": "Nov 2026",
+      "discipline": [
+        "Event",
+        "Activation"
+      ],
+      "palette": {
+        "name": "Solar",
+        "stops": [
+          "#F24CAE",
+          "#FAE704",
+          "#7CD5F0"
+        ]
+      },
+      "cover": "/covers/rz-cover-next-stop-japan.jpg",
+      "gallery": "next-stop-japan",
+      "category": "event",
+      "role": "Media night and consumer-day coverage",
+      "deliverables": [
+        "Recap",
+        "Reels",
+        "Photo edits"
+      ],
+      "brief": "Next Stop Japan, a Shochu and Awamori activation at 118 The Esplanade, Nov 5, 7, and 9 2026.",
+      "approach": "A media night and a consumer day with tastings and booths. Rhozeland delivered a recap, reels, and a large photo edit.",
+      "outcome": "NSJ recap and stills for the VIBRANT activation.",
+      "process": [
+        "Media night and consumer days",
+        "Atmosphere coverage",
+        "Recap and reels",
+        "Photo edits"
+      ]
+    },
+    {
+      "slug": "ebay-live",
+      "title": "eBay Live",
+      "client": "VIBRANT",
+      "year": "2026",
+      "released": "Nov 2026",
+      "discipline": [
+        "Event",
+        "Commercial"
+      ],
+      "palette": {
+        "name": "Prism",
+        "stops": [
+          "#7CD5F0",
+          "#F78D11",
+          "#70CDA9"
+        ]
+      },
+      "cover": "/covers/rz-cover-ebay-live.jpg",
+      "gallery": "ebay-live",
+      "category": "event",
+      "role": "Event coverage, photo edits, and a reel",
+      "deliverables": [
+        "Main reel",
+        "Photo edits"
+      ],
+      "brief": "eBay Live at the Toronto Sports Card Expo, The International Centre, Nov 6 2026.",
+      "approach": "A shot list across the footprint, plinths, pack breaks, and the room, then a main reel and a photo edit.",
+      "outcome": "Main reel and edited photos from the expo day.",
+      "process": [
+        "Expo day Nov 6 2026",
+        "Shot list across the floor",
+        "Main reel",
+        "Photo edits"
+      ]
+    },
+    {
+      "slug": "toronto-blockchain-week",
+      "title": "Toronto Blockchain Week",
+      "client": "Web3 TO",
+      "year": "2026",
+      "released": "Nov 2026",
+      "discipline": [
+        "Event coverage",
+        "Conference"
+      ],
+      "palette": {
+        "name": "Tide",
+        "stops": [
+          "#7CD5F0",
+          "#70CDA9",
+          "#F24CAE"
+        ]
+      },
+      "cover": "/covers/rz-cover-toronto-blockchain-week.jpg",
+      "gallery": "toronto-blockchain-week",
+      "video": "/videos/rz-toronto-blockchain-week.mp4",
+      "clip": "/videos/rz-toronto-blockchain-week.mp4",
+      "category": "event",
+      "role": "Two-day conference coverage and recap",
+      "deliverables": [
+        "Recap",
+        "Session coverage",
+        "Photos"
+      ],
+      "brief": "Toronto Blockchain Week, Nov 24\u201325 2026: two days of panels, talks, and the room around them.",
+      "approach": "Panels and talks kept long, plus B-roll and photos. The recap was revised and approved in the Dec 7 huddle.",
+      "outcome": "An approved recap and a photo set from both days.",
+      "process": [
+        "Day 1 and Day 2 coverage",
+        "Panels, B-roll, and photos",
+        "Recap revised and approved"
       ]
     }
   ],

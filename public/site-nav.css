@@ -45,6 +45,7 @@ header.site-nav.rz-hd.is-stuck{background:color-mix(in srgb,var(--rz-paper) 80%,
 .rz-hd-pill .rz-ib:not([aria-current]):hover{color:var(--rz-ink)!important}
 .rz-hd-div{width:1px;height:20px;margin:0 4px;background:var(--rz-line)}
 .rz-ib{position:relative;display:inline-grid;place-items:center;width:40px;height:40px;padding:0;flex:none;border:0;border-radius:var(--rz-r-ctrl);background:transparent;color:var(--rz-ink)!important;cursor:pointer;text-decoration:none!important;transition:background-color .15s ease,color .15s ease}
+.rz-nav-label{display:none}
 .rz-ib:hover{background:color-mix(in srgb,var(--rz-ink) 7%,transparent)}
 .rz-ib[aria-current="page"]{background:var(--rz-ink);color:var(--rz-paper)!important}
 .rz-ib img{width:28px;height:28px;border-radius:var(--rz-r-ctrl);object-fit:cover}

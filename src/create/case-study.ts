@@ -10,7 +10,55 @@ export type CaseStudy = {
   ratio?: string;
   /** Real RhozeOS record for this project. Leave out unless the values exist on-chain. */
   rhozeos?: RhozeosRecord;
+  /** Folder under /galleries, when the slug and the photo set use different names. */
+  gallery?: string;
+  /** Official embed for a music page (Spotify, Apple Music, or YouTube). */
+  embed?: string;
+  /** Verified Luma or Eventbrite page. */
+  eventUrl?: string;
+  /** Work filter: music, commercial, or event. */
+  category?: "music" | "commercial" | "event";
+  /** Short looping preview used on cards and the home carousel. */
+  clip?: string;
 };
+/** Inline players for music pages, including archive entries that are not full case studies. */
+export const MUSIC_EMBEDS: Record<string, string> = {
+  "1998-julzmadethisone": "https://open.spotify.com/embed/album/11nuL3YFvOwkKS6Zm6CpS4",
+  "figure-it-out-mee-ch": "https://embed.music.apple.com/ca/album/figure-it-out-single/1750641530",
+  "sefra-cozal": "https://www.youtube.com/embed/WLpDRh8JsxY",
+  "holy-water-cozal": "https://www.youtube.com/embed/VPLyATcs7fE",
+  "mansa-musa-monee-fingaz": "https://www.youtube.com/embed/w9dYE595cBw",
+  "bombaaa-monee-fingaz-1cuzzmn": "https://www.youtube.com/embed/QSFF9jI8f4g",
+  "feel-like-a-superhero-monee-fingaz": "https://www.youtube.com/embed/_4FotFv6VWc",
+  "the-mask-ooak": "https://www.youtube.com/embed/Ht1RPGlJBZg",
+  "saint-flair-west-ooak": "https://www.youtube.com/embed/videoseries?list=OLAK5uy_nEqURlEWs2C0dJXjln2XYNJS2KjS3kHSM",
+  "iceland-pickups-yeriim-straightdizzy-indolestic": "https://www.youtube.com/embed/cQ7W37Qznl4",
+};
+/** Figure It Out also carries the podcast cover beside the player. */
+export const MUSIC_NOTES: Record<string, { image: string; label: string }> = {
+  "figure-it-out-mee-ch": { image: "/covers/rz-cover-meesch-rhoze-podcast-ep17.jpg", label: "MEE$CH Rhoze Podcast Ep 17" },
+};
+/** Only the three official music hosts, and only their embed paths. */
+export function safeEmbed(url?: string | null): string {
+  try {
+    const u = new URL(String(url || ""));
+    if (u.protocol !== "https:") return "";
+    const host = u.hostname;
+    if (host === "open.spotify.com" && u.pathname.startsWith("/embed/")) return u.toString();
+    if (host === "embed.music.apple.com") return u.toString();
+    if ((host === "www.youtube.com" || host === "www.youtube-nocookie.com") && u.pathname.startsWith("/embed/")) return u.toString();
+  } catch { /* not a URL */ }
+  return "";
+}
+/** Verified event pages only. */
+export function safeEventUrl(url?: string | null): string {
+  try {
+    const u = new URL(String(url || ""));
+    if (u.protocol !== "https:") return "";
+    if (/^(?:www\.)?(?:luma\.com|lu\.ma|eventbrite\.ca|eventbrite\.com)$/.test(u.hostname)) return u.toString();
+  } catch { /* not a URL */ }
+  return "";
+}
 export type RhozeosRecord = { mint?: string; signature?: string; network?: string; pitchUrl?: string };
 export type RhozeosStamp = { mint: string; signature: string; network: string; pitchUrl: string; explorerUrl: string };
 const BASE58 = /^[1-9A-HJ-NP-Za-km-z]+$/;

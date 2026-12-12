@@ -82,7 +82,7 @@
   {
     "slug": "fus-rhozeland-indolestic-straightdizzy-roosevelth-marv",
     "title": "FUS",
-    "artist": "Rhozeland,Indoléstic,Straightdizzy,Roosevelth,MARV",
+    "artist": "Rhozeland,Straightdizzy,Roosevelth,MARV",
     "image": "/images/rhozeland-fus-thumb.webp",
     "source_url": "https://www.youtube.com/watch?v=WULC2OD8EFs",
     "tag": "EP",
@@ -136,18 +136,8 @@
     "image": "https://cdn.prod.website-files.com/68953b64959803ee0c77db20/69aef6d8134a3f18311f8d27_admin-ajax.png",
     "source_url": "https://www.youtube.com/@truenorthtransparency",
     "tag": "Web Series",
-    "date": "Jun 2024 — Present",
+    "date": "Jun 2024 \u2014 Present",
     "categories": "visual"
-  },
-  {
-    "slug": "indo-lelonglegs-indolestic",
-    "title": "Indo LeLongLegs",
-    "artist": "Indoléstic",
-    "image": "https://cdn.prod.website-files.com/68953b64959803ee0c77db20/690e9e1a5aa06bee135ced3c_admin-ajax%20(19).png",
-    "source_url": "https://www.lelonglegs.lol/",
-    "tag": "Web Series",
-    "date": "Oct 2025",
-    "categories": "development"
   },
   {
     "slug": "fate-dubzy33",
@@ -198,16 +188,6 @@
     "tag": "Music Video",
     "date": "Sep 2025",
     "categories": "visual"
-  },
-  {
-    "slug": "server-incognito-indolestic",
-    "title": "Server Incognito",
-    "artist": "Indoléstic",
-    "image": "https://cdn.prod.website-files.com/68953b64959803ee0c77db20/68ac7c1a22a5a13554dd92dd_AdobeExpress-ServerIncognito1-ezgif.com-resize.gif",
-    "source_url": "https://vectorfestival.org/window-activation",
-    "tag": "Art Installation",
-    "date": "Aug 2025",
-    "categories": "development"
   },
   {
     "slug": "nothing-at-all-semiah",
@@ -412,16 +392,6 @@
     "categories": "audio"
   },
   {
-    "slug": "songwriting-camp-documentary-global-masterminds",
-    "title": "Songwriting Camp Documentary",
-    "artist": "Global Masterminds",
-    "image": "/images/documentary-thumbnail.webp",
-    "source_url": "https://www.youtube.com/watch?v=mHP4M-CIMls",
-    "tag": "Documentary",
-    "date": "Jun 2023",
-    "categories": "visual"
-  },
-  {
     "slug": "bet-the-house-lex-carter",
     "title": "Bet The House",
     "artist": "Lex Carter",
@@ -502,16 +472,6 @@
     "categories": "audio"
   },
   {
-    "slug": "hacking-the-tower-indolestic",
-    "title": "Hacking The Tower",
-    "artist": "Indoléstic",
-    "image": "https://img.youtube.com/vi/xiYRiPtRxcU/maxresdefault.jpg",
-    "source_url": "https://www.youtube.com/watch?v=xiYRiPtRxcU",
-    "tag": "Art Installation",
-    "date": "Mar 2020",
-    "categories": "visual"
-  },
-  {
     "slug": "ella-quiere-baila-p-j-c",
     "title": "ELLA QUIERE BAILA",
     "artist": "P.J.C",
@@ -520,36 +480,6 @@
     "tag": "Music Video",
     "date": "Nov 2020",
     "categories": "visual"
-  },
-  {
-    "slug": "collection-2-straightdizzy-indolestic",
-    "title": "Collection 2",
-    "artist": "Straightdizzy,Indoléstic",
-    "image": "https://cdn.prod.website-files.com/68953b64959803ee0c77db20/68ede15b98d00c27f4ec7be1_C2-300x300.jpg",
-    "source_url": "https://open.spotify.com/album/5t4cBxUm01aHVMKXImW7E0?si=izZQ3QVaSN66BU29pow8fA",
-    "tag": "EP",
-    "date": "Oct 2020",
-    "categories": "audio"
-  },
-  {
-    "slug": "collection-1-straightdizzy-indolestic",
-    "title": "Collection 1",
-    "artist": "Straightdizzy,Indoléstic",
-    "image": "https://cdn.prod.website-files.com/68953b64959803ee0c77db20/68ede0b5d3073f2188f9be08_admin-ajax%20(2).jpeg",
-    "source_url": "https://open.spotify.com/album/70Ml0FkeN0hKs7PcrdnLCe?si=9zWsJ0MRT-GPRZH475oCRw",
-    "tag": "EP",
-    "date": "Mar 2020",
-    "categories": "audio"
-  },
-  {
-    "slug": "wait-roosevelth-indolestic",
-    "title": "Wait",
-    "artist": "Roosevelth,Indoléstic",
-    "image": "https://cdn.prod.website-files.com/68953b64959803ee0c77db20/68eddf1b4a8a6e4bbd436874_admin-ajax%20(1).png",
-    "source_url": "https://soundcloud.com/roosevelth/wait",
-    "tag": "Single",
-    "date": "Dec 2019",
-    "categories": "audio"
   },
   {
     "slug": "m-c-marv",
@@ -602,38 +532,6 @@
     "categories": "audio"
   },
   {
-    "slug": "89-32-rhozeland-roosevelth-straightdizzy-indolestic",
-    "title": "89/32",
-    "artist": "Rhozeland,Roosevelth,Straightdizzy,Indoléstic",
-    "image": "/images/rhozeland-89-32-thumb.webp",
-    "source_url": "https://open.spotify.com/album/6N2DVcO0zVlXbfOMZAFHUt",
-    "tag": "Album",
-    "date": "Mar 2017",
-    "categories": "audio"
-  },
-  {
-    "slug": "rhozeland-roosevelth-indolestic",
-    "title": "Rhozeland",
-    "artist": "Roosevelth,Indoléstic",
-    "image": "https://cdn.prod.website-files.com/68953b64959803ee0c77db20/68ed234c00af8fc5265e080b_image_2024-10-08_224006635.png",
-    "source_url": "https://open.spotify.com/album/17vEVvrKdexB5n6pdnc1Lf?si=K_T9cYIgSt6BzwDG2nNJUw",
-    "tag": "Full Release",
-    "date": "Dec 2019",
-    "categories": "audio"
-  },
-  {
-    "slug": "welcome-to-toronto-academy-of-emc-toronto-emc",
-    "title": "Welcome to Toronto Academy of EMC",
-    "artist": "Toronto EMC",
-    "image": "https://img.youtube.com/vi/Xi2Cw-jb19Q/maxresdefault.jpg",
-    "source_url": "https://www.youtube.com/watch?v=Xi2Cw-jb19Q",
-    "tag": "Commercial",
-    "date": "Apr 2023",
-    "categories": "visual",
-    "fit": "contain",
-    "backdrop": "#F4F6F7"
-  },
-  {
     "slug": "sonicboy-2-sonicrealm-gk-marv",
     "title": "Sonicboy 2",
     "artist": "Sonicrealm,GK,MARV",
@@ -652,16 +550,6 @@
     "tag": "EP",
     "date": "Dec 2024",
     "categories": "audio"
-  },
-  {
-    "slug": "angry-mortgage-podcast-indolestic-marv",
-    "title": "Angry Mortgage Podcast",
-    "artist": "Indoléstic,MARV",
-    "image": "/images/angry-mortgage-thumb.jpg",
-    "source_url": "https://www.youtube.com/@angrymortgage",
-    "tag": "Podcast",
-    "date": "2021 — 2026",
-    "categories": "audio,visual"
   },
   {
     "slug": "on-my-mind-marv-julz",
@@ -686,19 +574,9 @@
     "backdrop": "#130B2B"
   },
   {
-    "slug": "1st-spliff-lex-carter-motionmusik-marv",
-    "title": "1st Spliff",
-    "artist": "Lex Carter,MotionMusik,MARV",
-    "image": "https://img.youtube.com/vi/h3A6WFkgSnM/maxresdefault.jpg",
-    "source_url": "https://youtu.be/h3A6WFkgSnM",
-    "tag": "Visualizer",
-    "date": "Apr 2024",
-    "categories": "visual,audio"
-  },
-  {
     "slug": "iceland-pickups-yeriim-straightdizzy-indolestic",
     "title": "Iceland / PickUps",
-    "artist": "Yeriim,Straightdizzy,Indoléstic",
+    "artist": "Yeriim,Straightdizzy",
     "image": "/images/yeriim-iceland-pickups-thumb.jpg",
     "source_url": "https://youtu.be/cQ7W37Qznl4",
     "tag": "Visualizer",

@@ -3,14 +3,12 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Shell } from "./shared";
 import ProjectStory from "./ProjectStory";
-import ReleasePrice, { formatReleasePrice } from "./ReleasePrice";
-import { ArrowLeft, ArrowRight, Share2, Coins, MessageCircle, Plus } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Share2, MessageCircle, Plus } from 'lucide-react';
 import { archiveStatus } from './ProjectHero';
 import './project-paper.css';
-import { CaseIndex, CaseMedia, CaseSection, HowWeMadeIt, RhozeosCard, SourceLink, btsIcon, paletteStyle } from './CaseStudy';
-import { artistsOf, moreFrom, paletteFor, rhozeosStamp, youtubeId, type CaseStudy, type RhozeosRecord } from './case-study';
+import { CaseGallery, CaseIndex, CaseMedia, CaseSection, HowWeMadeIt, MusicEmbed, RhozeosCard, SourceLink, btsIcon, paletteStyle } from './CaseStudy';
+import { MUSIC_EMBEDS, MUSIC_NOTES, artistsOf, moreFrom, paletteFor, safeEmbed, safeEventUrl, youtubeId, type CaseStudy, type RhozeosRecord } from './case-study';
 import { RHOZEOS_APP_BASE } from './distribution';
-import { tokenPairingError, TOKEN_PAIRING_NOTICE } from "./token-pairing";
 import "./portfolio.css";
 import { hasProjectStoryContent } from "./project-story-content";
 import { visiblePublic } from "@/lib/hidden-public";
@@ -32,9 +30,7 @@ export default function PortfolioPage({ slug }: { slug: string }) {
   const [saved, setSaved] = useState(details);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const [price, setPrice] = useState<number | null>(null);
-  const [marketCap, setMarketCap] = useState<number | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [photos, setPhotos] = useState<string[]>([]);
   const [shared, setShared] = useState(false);
   const share = async () => { const url = location.href; try { if (navigator.share) { await navigator.share({ title: entry?.title, url }); return; } await navigator.clipboard.writeText(url); setShared(true); setTimeout(() => setShared(false), 2000); } catch { /* cancelled */ } };
   useEffect(() => {
@@ -43,18 +39,10 @@ export default function PortfolioPage({ slug }: { slug: string }) {
     supabase.auth.getUser().then(async ({ data }) => { if (!data.user) return; const result = await supabase.rpc('has_role', { _user_id: data.user.id, _role: 'admin' }); if (active) setAdmin(result.data === true); });
     return () => { active = false; };
   }, [slug]);
-  useEffect(() => {
-    let active = true; setPrice(null); setMarketCap(null);
-    if (!saved.coin_mint) return;
-    const load = () => supabase.functions.invoke('pumpfun-coin', { body: { mint: saved.coin_mint } }).then(({ data }) => { if (active) { setPrice(typeof data?.priceUsd === 'number' && Number.isFinite(data.priceUsd) ? data.priceUsd : null); setMarketCap(typeof data?.mcap === 'number' && Number.isFinite(data.mcap) ? data.mcap : null); } });
-    load(); const timer = setInterval(load, 60000);
-    return () => { active = false; clearInterval(timer); };
-  }, [saved.coin_mint]);
+  // Story text only. Coin fields stay out of this public editor.
   const saveDetails = async () => {
-    const invalid = tokenPairingError(details.coin_mint);
-    if (invalid) { setError(invalid); return; }
     setBusy(true); setError('');
-    const payload = { ...details, slug, coin_mint: details.coin_mint.trim() };
+    const payload = { ...details, slug };
     const { error } = await supabase.from('portfolio_details').upsert(payload);
     setBusy(false);
     if (error) { setError('Could not save. Only the Rhozeland team can edit this archive.'); return; }
@@ -86,8 +74,16 @@ export default function PortfolioPage({ slug }: { slug: string }) {
   const eyebrow = study ? ['Case study', (study.discipline || []).join(' / '), study.year].filter(Boolean).join(' · ') : ['Project archive', entry?.tag, entry?.date].filter(Boolean).join(' · ');
   const hasStory = [saved.story, saved.cultural_context, saved.rhozeland_contribution].some(t => hasProjectStoryContent(t));
   // One layout for every project: a section shows only when its data exists, so archive entries simply carry fewer of them.
-  const stamp = rhozeosStamp(study?.rhozeos || entry?.rhozeos, RHOZEOS_APP_BASE);
-  const index = ([['brief', 'Brief', study?.brief], ['role', 'Our role', study?.role || study?.deliverables?.length], ['process', 'Process', study?.approach || study?.process?.length], ['outcome', 'Outcome', study?.outcome], ['made', 'How we made it', study?.bts_media?.length], ['versions', 'Versions', study?.versions?.length], ['bts', 'Behind the scenes', study?.bts?.length], ['credits', 'Credits', true], ['on-rhozeos', 'RhozeOS', true]] as [string, string, unknown][]).filter(([, , has]) => has).map(([id, label]) => [id, label] as [string, string]);
+  const embed = safeEmbed(study?.embed || MUSIC_EMBEDS[slug]);
+  const eventUrl = safeEventUrl(study?.eventUrl);
+  const note = MUSIC_NOTES[slug] || null;
+  useEffect(() => {
+    let on = true;
+    const key = study?.gallery || slug;
+    fetch("/galleries/manifest.json").then((r) => (r.ok ? r.json() : {})).then((m: Record<string, string[]>) => { if (on) setPhotos(Array.isArray(m?.[key]) ? m[key] : []); }).catch(() => { if (on) setPhotos([]); });
+    return () => { on = false; };
+  }, [slug, study?.gallery]);
+  const index = ([['listen', 'Listen', !!embed], ['brief', 'Brief', study?.brief], ['role', 'Our role', study?.role || study?.deliverables?.length], ['process', 'Process', study?.approach || study?.process?.length], ['outcome', 'Outcome', study?.outcome], ['made', 'How we made it', study?.bts_media?.length], ['versions', 'Versions', study?.versions?.length], ['bts', 'Behind the scenes', study?.bts?.length], ['credits', 'Credits', true], ['on-rhozeos', 'RhozeOS', true]] as [string, string, unknown][]).filter(([, , has]) => has).map(([id, label]) => [id, label] as [string, string]);
   const names = (linked: boolean) => artists.map((name, i) => { const profile = linked ? profileOf(name) : null; return <span key={name}>{i > 0 && ' · '}{profile ? <a href={`/creator/${profile}`}>{name}</a> : name}</span>; });
   const credits = <>
     <dl className="rz-cs-facts">
@@ -102,8 +98,6 @@ export default function PortfolioPage({ slug }: { slug: string }) {
         ? <a className="rz-pill rz-pill--glass" href={`/creator/${creatorSlug}`}><MessageCircle aria-hidden /> Message the creator</a>
         : <a className="rz-pill rz-pill--glass" href="/create.html?new=1"><Plus aria-hidden /> Create a project</a>}
     </div>
-    {saved.coin_mint && <p className="rz-cs-note"><Coins size={14} aria-hidden style={{ display: 'inline', verticalAlign: '-2px', marginRight: 6 }} />Holders of {saved.coin_ticker ? `$${saved.coin_ticker}` : 'the project coin'} unlock this project's exclusive workspace. Backing moves to RhozeOS. <a className="link-quiet" href="/about.html#rhozeos">Backers (via RhozeOS)</a></p>}
-    {!saved.coin_mint && admin && entry && <Button size="sm" variant="outline" style={{ marginTop: 12 }} onClick={() => setEditing(true)}>Attach a coin</Button>}
   </>;
   return <Shell className="rz-release-view"><article className="rz-portfolio rz-ws-dark rz-archive-dark rz-pp rz-cs" data-palette={study ? undefined : paletteFor(slug)} style={paletteStyle(study?.palette?.stops)}>
     <div className="rz-pp-top">
@@ -117,15 +111,17 @@ export default function PortfolioPage({ slug }: { slug: string }) {
           <h1 style={longWord ? { fontSize: 'clamp(2.25rem,5vw,4.25rem)' } : undefined}>{title}</h1>
           <p className="rz-cs-client">{study ? study.client : names(true)}</p>
           {tags.length > 0 && <ul className="rz-cs-tags" aria-label={study ? 'Deliverables' : 'Project details'}>{tags.map(t => <li className="rz-mono" key={t}>{t}</li>)}</ul>}
-          {source && <div className="rz-cs-actions"><SourceLink url={source} /></div>}
+          {(source || eventUrl) && <div className="rz-cs-actions">{source && <SourceLink url={source} />}{eventUrl && <a className="rz-pill" href={eventUrl} target="_blank" rel="noopener noreferrer">Event page</a>}</div>}
           {study?.palette?.name && <p className="rz-mono rz-cs-palette"><i aria-hidden />{study.palette.name}</p>}
         </div>
-        <CaseMedia youtube={yt} video={study?.video || entry?.video} cover={study?.cover || entry?.image} ratio={study?.ratio || entry?.ratio} title={title} />
+        <CaseMedia youtube={embed ? "" : yt} video={study?.video || entry?.video} cover={study?.cover || entry?.image} ratio={study?.ratio || entry?.ratio} title={title} />
       </header>
-      {editing && entry && <section className="rz-ws"><h2>Edit project record</h2>{([['story', 'The story'], ['cultural_context', 'Cultural context'], ['rhozeland_contribution', "Rhozeland's contribution"]] as const).map(([key, label]) => <label key={key}>{label}<textarea className="rz-in" rows={4} value={details[key]} onChange={e => setDetails({ ...details, [key]: e.target.value })} /></label>)}<label>Solana contract address<input className="rz-in" value={details.coin_mint} onChange={e => setDetails({ ...details, coin_mint: e.target.value })} /></label><label>Ticker<input className="rz-in" value={details.coin_ticker} onChange={e => setDetails({ ...details, coin_ticker: e.target.value.toUpperCase() })} /></label><p className="rz-note">{TOKEN_PAIRING_NOTICE}</p><Button variant="outline" disabled={busy} onClick={saveDetails}>{busy ? 'Saving…' : 'Save project record'}</Button>{error && <p role="alert">{error}</p>}</section>}
+      {photos.length > 0 && <CaseGallery images={photos} title={title} />}
+      {editing && entry && <section className="rz-ws"><h2>Edit project record</h2>{([['story', 'The story'], ['cultural_context', 'Cultural context'], ['rhozeland_contribution', "Rhozeland's contribution"]] as const).map(([key, label]) => <label key={key}>{label}<textarea className="rz-in" rows={4} value={details[key]} onChange={e => setDetails({ ...details, [key]: e.target.value })} /></label>)}<Button variant="outline" disabled={busy} onClick={saveDetails}>{busy ? 'Saving…' : 'Save project record'}</Button>{error && <p role="alert">{error}</p>}</section>}
       <div className="rz-cs-body">
         <CaseIndex items={index} />
         <div className="rz-cs-main">
+          {embed && <CaseSection id="listen" label="Listen"><MusicEmbed url={embed} title={title} note={note} /></CaseSection>}
           {study?.brief && <CaseSection id="brief" label="Brief"><p className="rz-cs-lede">{study.brief}</p></CaseSection>}
           {study && (study.role || !!study.deliverables?.length) && <CaseSection id="role" label="Our role">{study.role && <p>{study.role}</p>}{!!study.deliverables?.length && <ul className="rz-cs-chips">{study.deliverables.map(d => <li key={d}>{d}</li>)}</ul>}</CaseSection>}
           {study && (study.approach || !!study.process?.length) && <CaseSection id="process" label="Process">{study.approach && <p>{study.approach}</p>}{!!study.process?.length && <ol className="rz-cs-process">{study.process.map((step, i) => <li key={step}><span className="rz-mono">{String(i + 1).padStart(2, "0")}</span>{step}</li>)}</ol>}</CaseSection>}
@@ -135,7 +131,7 @@ export default function PortfolioPage({ slug }: { slug: string }) {
           {!!study?.bts?.length && <CaseSection id="bts" label="Behind the scenes"><ul className="rz-cs-bts">{study.bts.map((t, n) => { const Icon = btsIcon(t, n); return <li className="rz-glass" key={t}><Icon size={20} strokeWidth={1.75} aria-hidden /><span>{t}</span></li>; })}</ul></CaseSection>}
           {hasStory && <PublicProjectCanvas><ProjectStory story={saved} /></PublicProjectCanvas>}
           <CaseSection id="credits" label="Credits">{credits}</CaseSection>
-          <CaseSection id="on-rhozeos" label="RhozeOS"><RhozeosCard stamp={stamp} appBase={RHOZEOS_APP_BASE} /></CaseSection>
+          <CaseSection id="on-rhozeos" label="RhozeOS"><RhozeosCard stamp={null} appBase={RHOZEOS_APP_BASE} /></CaseSection>
         </div>
       </div>
       {entry && <div className="rz-portfolio-activity rz-cs-activity" aria-label="Project activity"><ProjectRewards portfolioSlug={slug} /></div>}

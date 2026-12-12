@@ -45,8 +45,32 @@
     var cases = ((data && data.caseStudies) || []).filter(function(c){ return c && c.slug && c.title && !(window.rzIsArchiveOnly && window.rzIsArchiveOnly(c)); });
     var grid = document.getElementById('rzCases');
     if (grid) {
-      grid.innerHTML = cases.map(function(c, i){ return caseCard(c, i, cases.length); }).join('');
-      Array.prototype.forEach.call(grid.querySelectorAll('img[data-stage]'), watchCover);
+      // Same three categories as Discover, with a spring on the pressed pill.
+      var bar = document.getElementById('rzFilters');
+      if (!bar) {
+        bar = document.createElement('div');
+        bar.id = 'rzFilters';
+        bar.className = 'rz-filters';
+        bar.setAttribute('role', 'group');
+        bar.setAttribute('aria-label', 'Work categories');
+        grid.parentNode.insertBefore(bar, grid);
+      }
+      var active = 'all';
+      var cats = [['all', 'All'], ['commercial', 'Commercials'], ['music', 'Music Videos'], ['event', 'Events & Experiences']];
+      function paint(){
+        var list = active === 'all' ? cases : cases.filter(function(c){ return c.category === active; });
+        grid.innerHTML = list.length ? list.map(function(c, i){ return caseCard(c, i, list.length); }).join('') : '<p class="rz-mono">Nothing in this category yet.</p>';
+        Array.prototype.forEach.call(grid.querySelectorAll('img[data-stage]'), watchCover);
+        if (window.rzFxScan) window.rzFxScan();
+      }
+      bar.innerHTML = cats.map(function(c){ return '<button type="button" data-cat="' + c[0] + '" aria-pressed="' + (c[0] === 'all') + '">' + c[1] + '</button>'; }).join('');
+      bar.addEventListener('click', function(e){
+        var b = e.target.closest('button'); if (!b) return;
+        active = b.getAttribute('data-cat');
+        Array.prototype.forEach.call(bar.querySelectorAll('button'), function(btn){ btn.setAttribute('aria-pressed', btn === b ? 'true' : 'false'); });
+        paint();
+      });
+      paint();
     }
     var recent = document.getElementById('rzRecent'), items = (data && data.recentClientWork) || [];
     if (recent && items.length) {
@@ -55,60 +79,104 @@
     }
     if (window.rzFxScan) window.rzFxScan();
   }
-  // Hero showreel. Committed clips only; archive-only work (see RZ_ARCHIVE_ONLY in shared.js) never goes in this list.
-  var REEL = [ // landscape (16:9) clips only: a vertical or 4:3 clip would crop badly in the wide frame
-    ['/videos/cozal-holy-water.mp4', 'Holy Water', 'Cozal', 'holy-water-cozal'],
-    ['/videos/fingaz-mansa-musa.mp4', 'Mansa Musa', 'MONEE FINGAZ', 'mansa-musa-monee-fingaz'],
-    ['/videos/ooak-the-mask.mp4', 'The Mask', 'Ooak', 'the-mask-ooak'],
-    ['/videos/fingaz-superhero.mp4', 'Feel Like A Superhero', 'MONEE FINGAZ', 'feel-like-a-superhero-monee-fingaz'],
-    ['/videos/ess-b-just-call-me.mp4', 'Just Call Me', 'Ess B', 'just-call-me-ess-b'],
-    ['/videos/global-masterminds-doc.mp4', 'Songwriting Camp Documentary', 'Global Masterminds', 'songwriting-camp-documentary-global-masterminds'],
-    ['/videos/lex-carter-bet-the-house.mp4', 'Bet The House', 'Lex Carter', 'bet-the-house-lex-carter']
+  // Hero carousel. Flagship 1080p loops and verified covers only. Archive-only work never goes in this list.
+  var REEL = [
+    ['/videos/rz-jsal-rising-phoenix.mp4', 'Rising Phoenix', 'JSAL', 'jsal-rising-phoenix', '/covers/rz-cover-jsal-rising-phoenix.jpg'],
+    ['/videos/rz-vero-media-vol003.mp4', 'Vero Media Vol 003', 'Vero Media', 'vero-media-vol003', '/covers/rz-cover-vero-media-vol003.jpg'],
+    ['/videos/rz-saunoa.mp4', 'Saunoa', 'Saunoa', 'saunoa', '/covers/rz-cover-saunoa.jpg'],
+    ['/videos/rz-palapa-tours.mp4', 'Palapa Tours', 'Palapa Tours', 'palapa-tours', '/covers/rz-cover-palapa-tours.jpg'],
+    ['/videos/rz-toronto-blockchain-week.mp4', 'Toronto Blockchain Week', 'Web3 TO', 'toronto-blockchain-week', '/covers/rz-cover-toronto-blockchain-week.jpg']
   ];
-  var NAMES = ['Cozal', 'MONEE FINGAZ', 'Carina', 'Ess B', 'Ooak', 'Vampurp', 'BK Whiskey', 'Lex Carter', 'Global Masterminds', 'Vero Media', 'Solana Summit Canada'];
+  var NAMES = ['Cozal', 'MONEE FINGAZ', 'Carina', 'Ess B', 'Ooak', 'Vampurp', 'BK Whiskey', 'Lex Carter', 'Vero Media', 'Solana Summit Canada', 'JSAL', 'Palapa Tours'];
   function names(){
     var el = document.getElementById('rzNames'); if (!el) return;
     var row = NAMES.map(function(n){ return '<span>' + esc(n) + '</span>'; }).join('');
     el.innerHTML = '<div class="rz-names-set">' + row + '</div><div class="rz-names-set" aria-hidden="true">' + row + '</div>';
   }
+  // Three cards: a flat sharp center and two curved, slightly blurred sides. WebGL when it works, CSS when it does not.
   function reel(){
     var box = document.getElementById('rzReel'); if (!box) return;
-    var vids = box.querySelectorAll('video'), cap = box.querySelector('.rz-reel-cap'), prog = box.querySelector('.rz-reel-prog');
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; // one sharp poster, its caption already in the markup
-    var HOLD = 2800, cur = 0, idx = 0, elapsed = 0, last = 0, inView = false, swapping = false, raf = 0;
-    prog.innerHTML = REEL.map(function(){ return '<i><b></b></i>'; }).join('');
-    var segs = prog.querySelectorAll('i');
-    function load(v, n){ v.src = REEL[n % REEL.length][0]; v.preload = 'auto'; v.load(); }
-    function label(n){
-      var c = REEL[n]; cap.textContent = c[1] + ' \u2014 ' + c[2]; cap.href = '/project/' + c[3];
-      for (var k = 0; k < segs.length; k++) { segs[k].classList.toggle('is-done', k < n); segs[k].firstChild.style.transform = ''; }
+    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var idx = 0, n = REEL.length;
+    box.classList.add('rz-cyl');
+    box.innerHTML = '<div class="rz-cyl-stage"><canvas class="rz-cyl-gl" aria-hidden="true"></canvas><div class="rz-cyl-fallback"></div><a class="rz-cyl-pill" href="/project/' + REEL[0][3] + '">' + esc(REEL[0][1]) + '</a></div>';
+    var stage = box.querySelector('.rz-cyl-stage'), canvas = box.querySelector('canvas'), fallback = box.querySelector('.rz-cyl-fallback'), pill = box.querySelector('.rz-cyl-pill');
+    var vids = REEL.map(function(c){
+      var v = document.createElement('video');
+      v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = still ? 'none' : 'auto'; v.src = c[0]; v.poster = c[4];
+      return v;
+    });
+    function at(offset){ return REEL[(idx + offset + n) % n]; }
+    function label(){
+      var c = REEL[idx];
+      pill.textContent = c[1];
+      pill.href = '/project/' + c[3];
+      pill.setAttribute('aria-label', c[1] + ', ' + c[2]);
     }
-    function running(){ return inView && !document.hidden; }
-    function play(v){ var p = v.play(); if (p && p.catch) p.catch(function(){}); }
-    function swap(){
-      var next = vids[1 - cur], old = vids[cur];
-      if (next.readyState < 2) { if (!swapping) { swapping = true; next.addEventListener('canplay', function ready(){ next.removeEventListener('canplay', ready); swapping = false; }); } return; } // keep the current clip until the next can show a frame
-      idx = (idx + 1) % REEL.length; elapsed = 0; cur = 1 - cur;
-      try { next.currentTime = 0; } catch (e) {}
-      play(next); next.classList.add('is-on'); old.classList.remove('is-on'); label(idx);
-      setTimeout(function(){ old.pause(); load(old, idx + 1); }, 700); // only the playing clip and the next one are ever loaded
+    function drawFallback(){
+      var slots = [-1, 0, 1];
+      fallback.innerHTML = slots.map(function(off){
+        var c = at(off);
+        return '<a class="' + (off === 0 ? 'is-center' : 'is-side') + '" href="/project/' + c[3] + '" style="--i:' + off + '"><img src="' + esc(c[4]) + '" alt="' + esc(c[1] + ' — ' + c[2]) + '" /></a>';
+      }).join('');
     }
-    function tick(t){
-      raf = 0; if (!running()) return;
-      if (last) elapsed += Math.min(t - last, 100); last = t;
-      segs[idx].firstChild.style.transform = 'scaleX(' + Math.min(elapsed / HOLD, 1) + ')';
-      if (elapsed >= HOLD) swap();
-      raf = requestAnimationFrame(tick);
+    function go(step){ idx = (idx + step + n) % n; label(); drawFallback(); vids.forEach(function(v, i){ var on = !still && (i === idx || i === (idx + 1) % n || i === (idx + n - 1) % n); if (on) { var p = v.play(); if (p && p.catch) p.catch(function(){}); } else v.pause(); }); }
+    drawFallback(); label();
+    if (still) return;
+    box.addEventListener('click', function(e){
+      if (e.target.closest('a')) return;
+      var r = stage.getBoundingClientRect();
+      var x = (e.clientX - r.left) / r.width;
+      if (x < 0.34) go(-1); else if (x > 0.66) go(1);
+    });
+    var gl = null;
+    try { gl = canvas.getContext('webgl', { premultipliedAlpha: true, alpha: true }); } catch (e) { gl = null; }
+    if (!gl) return;
+    var vs = 'attribute vec2 a; uniform vec4 u; uniform float c; varying vec2 v; varying float k; void main(){ float ang = a.x * c; vec2 p = vec2(c > 0.01 ? sin(ang) / c : a.x, a.y * cos(ang * 0.35)); gl_Position = vec4(u.xy + p * u.zw, 0.0, 1.0); v = a * 0.5 + 0.5; k = c; }';
+    var fs = 'precision mediump float; uniform sampler2D t; varying vec2 v; varying float k; void main(){ vec2 c = v - 0.5; float e = dot(c, c); vec2 uv = v + c * e * k * 0.45; if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) discard; vec4 col = texture2D(t, uv); if (k > 0.2){ col += texture2D(t, uv + vec2(0.006, 0.0)); col += texture2D(t, uv - vec2(0.006, 0.0)); col *= 0.34; col.rgb *= 0.9; } float vig = smoothstep(0.72, 0.18, length(c)); col.rgb *= mix(0.72, 1.0, vig); gl_FragColor = col; }';
+    function sh(type, src){ var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) return null; return s; }
+    var prog = gl.createProgram(), a = sh(gl.VERTEX_SHADER, vs), b = sh(gl.FRAGMENT_SHADER, fs);
+    if (!a || !b) return;
+    gl.attachShader(prog, a); gl.attachShader(prog, b); gl.bindAttribLocation(prog, 0, 'a'); gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+    var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+    var tex = REEL.map(function(){ var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; });
+    var posters = REEL.map(function(c){ var img = new Image(); img.src = c[4]; return img; });
+    function upload(i){
+      var v = vids[i], img = posters[i], src = (v.readyState >= 2) ? v : (img.complete && img.naturalWidth ? img : null);
+      if (!src) return;
+      gl.bindTexture(gl.TEXTURE_2D, tex[i]);
+      try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); } catch (e) {}
     }
-    function sync(){
-      if (running()) { play(vids[cur]); last = 0; if (!raf) raf = requestAnimationFrame(tick); }
-      else { vids[0].pause(); vids[1].pause(); }
+    var locU = gl.getUniformLocation(prog, 'u'), locC = gl.getUniformLocation(prog, 'c');
+    var slots = [{ off: -1, u: [-0.58, 0, 0.34, 0.62], c: 0.9 }, { off: 1, u: [0.58, 0, 0.34, 0.62], c: 0.9 }, { off: 0, u: [0, 0, 0.46, 0.82], c: 0 }];
+    var raf = 0, inView = true, timer = 0;
+    function frame(){
+      raf = 0; if (!inView || document.hidden) return;
+      var w = stage.clientWidth, h = stage.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) { canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr); }
+      gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.useProgram(prog); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      slots.forEach(function(s){
+        var i = (idx + s.off + n) % n; upload(i);
+        gl.uniform4f(locU, s.u[0], s.u[1], s.u[2], s.u[3]); gl.uniform1f(locC, s.c);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      });
+      raf = requestAnimationFrame(frame);
     }
-    vids[0].loop = vids[1].loop = true;
-    load(vids[0], 0); vids[0].classList.add('is-on'); label(0); load(vids[1], 1);
-    document.addEventListener('visibilitychange', sync);
-    if ('IntersectionObserver' in window) new IntersectionObserver(function(es){ inView = es[es.length - 1].isIntersecting; sync(); }, { threshold: .15 }).observe(box);
-    else { inView = true; sync(); }
+    function poke(){ if (!raf) raf = requestAnimationFrame(frame); }
+    var shown = false;
+    var draw = frame;
+    frame = function(){
+      draw();
+      if (!shown && vids[idx].readyState >= 2) { box.classList.add('is-gl'); shown = true; }
+    };
+    go(0);
+    document.addEventListener('visibilitychange', poke);
+    if ('IntersectionObserver' in window) new IntersectionObserver(function(es){ inView = es[es.length - 1].isIntersecting; if (inView) poke(); }, { threshold: .15 }).observe(box);
+    poke();
+    timer = setInterval(function(){ if (inView && !document.hidden && !box.matches(':hover')) go(1); }, 5200);
+    box.addEventListener('click', function(){ /* go() already uploads on the next frame */ poke(); });
   }
   function start(){
     if (!document.querySelector('.rz-home')) return;

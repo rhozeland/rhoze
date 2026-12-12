@@ -50,7 +50,7 @@
   },
   {
     "title": "FUS",
-    "artist": "Rhozeland,Indoléstic,Straightdizzy,Roosevelth,MARV",
+    "artist": "Rhozeland,Straightdizzy,Roosevelth,MARV",
     "image": "/images/rhozeland-fus-thumb.webp",
     "href": "/project/fus-rhozeland-indolestic-straightdizzy-roosevelth-marv",
     "tag": "EP"
@@ -168,13 +168,6 @@
     "tag": "Single"
   },
   {
-    "title": "Songwriting Camp Documentary",
-    "artist": "Global Masterminds",
-    "image": "/images/documentary-thumbnail.webp",
-    "href": "/project/songwriting-camp-documentary-global-masterminds",
-    "tag": "Documentary"
-  },
-  {
     "title": "Night Come",
     "artist": "Luckz",
     "image": "/images/luckz-night-come-thumb.webp",
@@ -194,20 +187,6 @@
     "image": "/images/indigo-son-be-someone-thumb.webp",
     "href": "/project/be-someone-indigo-son",
     "tag": "Music Video"
-  },
-  {
-    "title": "Hacking The Tower",
-    "artist": "Indoléstic",
-    "image": "https://img.youtube.com/vi/xiYRiPtRxcU/maxresdefault.jpg",
-    "href": "/project/hacking-the-tower-indolestic",
-    "tag": "Art Installation"
-  },
-  {
-    "title": "Welcome to Toronto Academy of EMC",
-    "artist": "Toronto EMC",
-    "image": "https://img.youtube.com/vi/Xi2Cw-jb19Q/maxresdefault.jpg",
-    "href": "/project/welcome-to-toronto-academy-of-emc-toronto-emc",
-    "tag": "Commercial"
   },
   {
     "title": "Sonicboy 2",

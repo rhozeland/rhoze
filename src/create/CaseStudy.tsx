@@ -115,6 +115,46 @@ function MadeClip({ clip }: { clip: BtsClip }) {
     muted loop playsInline preload="none" aria-label={clip.label} disablePictureInPicture />;
 }
 
+/** Real photo set. Clicking a frame opens a lightbox. Paths stay inside /galleries. */
+export function CaseGallery({ images, title }: { images: string[]; title: string }) {
+  const photos = images.filter((src) => /^\/galleries\/[a-z0-9-]+\/[a-z0-9._-]+$/i.test(src));
+  const [open, setOpen] = useState<number | null>(null);
+  useEffect(() => {
+    if (open == null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(null);
+      if (e.key === "ArrowRight") setOpen((n) => (n == null ? n : (n + 1) % photos.length));
+      if (e.key === "ArrowLeft") setOpen((n) => (n == null ? n : (n + photos.length - 1) % photos.length));
+    };
+    document.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = prev; };
+  }, [open, photos.length]);
+  if (!photos.length) return null;
+  return <>
+    <ul className="rz-cs-gallery">
+      {photos.map((src, i) => <li key={src}><button type="button" onClick={() => setOpen(i)} aria-label={`Open photo ${i + 1} of ${title}`}><img src={src} alt={`${title}, photo ${i + 1}`} loading="lazy" decoding="async" /></button></li>)}
+    </ul>
+    {open != null && <div className="rz-cs-light" role="dialog" aria-modal="true" aria-label={`${title} gallery`}>
+      <button type="button" className="rz-cs-light-x" onClick={() => setOpen(null)}>Close</button>
+      <button type="button" className="rz-cs-light-nav" onClick={() => setOpen((open + photos.length - 1) % photos.length)} aria-label="Previous photo">Prev</button>
+      <img src={photos[open]} alt={`${title}, photo ${open + 1} of ${photos.length}`} />
+      <button type="button" className="rz-cs-light-nav" onClick={() => setOpen((open + 1) % photos.length)} aria-label="Next photo">Next</button>
+    </div>}
+  </>;
+}
+
+/** Playable Spotify, Apple Music, or YouTube frame. Height follows the host so it stays usable on a phone. */
+export function MusicEmbed({ url, title, note }: { url: string; title: string; note?: { image: string; label: string } | null }) {
+  const video = /youtube\.com\/embed\//.test(url);
+  const tall = /spotify\.com/.test(url);
+  return <div className={`rz-cs-player${video ? " is-video" : ""}${tall ? " is-tall" : ""}`}>
+    <iframe src={url} title={`Listen to ${title}`} loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowFullScreen />
+    {note && <a className="rz-cs-player-note" href="/project/meesch-rhoze-podcast-ep17"><img src={note.image} alt="" /><span>{note.label}</span></a>}
+  </div>;
+}
+
 /** "How we made it": numbered steps, each with its real footage. */
 export function HowWeMadeIt({ steps }: { steps: BtsStep[] }) {
   return <ol className="rz-cs-made">{steps.map((s, i) => <li key={s.step}>

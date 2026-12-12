@@ -122,3 +122,30 @@
 .rz-portfolio.rz-cs .rz-cs-os dd button{display:grid;place-items:center;width:32px;height:32px;padding:0;border-radius:999px;border:1px solid var(--rz-line);background:transparent;color:var(--rz-ink);cursor:pointer}
 .rz-portfolio.rz-cs .rz-cs-os dd button:focus-visible{outline:2px solid var(--rz-ink);outline-offset:2px}
 @media(max-width:520px){.rz-cs-os .rz-pill{flex:1 1 auto}}
+
+/* Photo grid and the lightbox that opens from any frame. */
+.rz-cs-gallery{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin:0 0 clamp(28px,4vw,48px);padding:0}
+.rz-cs-gallery button{display:block;width:100%;padding:0;border:0;border-radius:16px;overflow:hidden;background:var(--rz-paper);cursor:pointer;aspect-ratio:4/3}
+.rz-cs-gallery img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .45s cubic-bezier(.22,1,.36,1)}
+.rz-cs-gallery button:hover img{transform:scale(1.04)}
+.rz-cs-gallery button:focus-visible{outline:2px solid var(--rz-ink);outline-offset:3px}
+.rz-cs-light{position:fixed;inset:0;z-index:80;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:max(16px,env(safe-area-inset-top)) 16px 16px;background:rgba(35,31,32,.88)}
+.rz-cs-light img{width:100%;max-height:min(82vh,900px);object-fit:contain;border-radius:16px;justify-self:center}
+.rz-cs-light-x{position:absolute;top:16px;right:16px}
+.rz-cs-light button{height:44px;padding:0 16px;border:0;border-radius:999px;background:#fff;color:#231F20;font:500 .875rem/1 var(--rz-body);cursor:pointer}
+.rz-cs-light button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media(max-width:700px){
+  .rz-cs-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .rz-cs-light{grid-template-columns:1fr auto;grid-template-rows:auto 1fr}
+  .rz-cs-light img{grid-column:1 / -1;max-height:70vh}
+}
+@media(prefers-reduced-motion:reduce){.rz-cs-gallery img{transition:none}}
+
+/* Inline music player. The frame is the whole width of the story column. */
+.rz-cs-player{display:grid;gap:12px;margin:0}
+.rz-cs-player iframe{width:100%;height:175px;border:0;border-radius:20px;background:#111}
+.rz-cs-player.is-tall iframe{height:352px}
+.rz-cs-player.is-video iframe{height:auto;aspect-ratio:16/9;min-height:180px}
+.rz-cs-player-note{display:flex;align-items:center;gap:12px;padding:8px;border-radius:16px;border:1px solid var(--rz-line);background:var(--rz-card);color:var(--rz-ink);text-decoration:none}
+.rz-cs-player-note img{width:72px;height:72px;object-fit:cover;border-radius:12px}
+.rz-cs-player-note span{font:500 .95rem/1.3 var(--rz-display)}

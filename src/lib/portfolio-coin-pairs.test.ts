@@ -19,15 +19,12 @@ describe("public portfolio coin pairs", () => {
     expect(migration).not.toMatch(/CREATE\s+POLICY/i);
   });
 
-  it("uses the RPC with an empty JSON POST body on every Discover mirror", () => {
+  it("does not paint coin badges or request coin pairs on Discover", () => {
     for (const path of discoverPages) {
       const html = readFileSync(path, "utf8");
-      expect(html).toContain("post('rpc/portfolio_coin_pairs')");
-      expect(html).toContain("method: 'POST'");
-      expect(html).toContain("'Content-Type': 'application/json'");
-      expect(html).toContain("body: '{}'");
+      expect(html).not.toContain("portfolio_coin_pairs");
+      expect(html).not.toContain("applyCoinBadges");
       expect(html).not.toContain("get('portfolio_details?select=slug,coin_mint,coin_ticker");
-      expect(html).toContain("indexCoinPairs(rels.concat(archive))");
     }
   });
 });

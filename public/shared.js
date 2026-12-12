@@ -1,7 +1,7 @@
 // Shared JS for all Rhozeland pages
 // Public exclusion lists (owner ruling Dec 12 2026), mirrored for React in src/lib/hidden-public.ts.
 // RZ_HIDDEN_PUBLIC matches as a substring; RZ_HIDDEN_PUBLIC_EXACT matches a whole slug only, so short slugs never hide other work.
-window.RZ_HIDDEN_PUBLIC = ["teelo", "steelo"];
+window.RZ_HIDDEN_PUBLIC = ["teelo", "steelo", "songwriting camp", "annabelle", "pump.fun", "pumpfun", "1st spliff", "1st-spliff"];
 window.RZ_HIDDEN_PUBLIC_EXACT = ["d", "lala", "fefe", "jean-collection-1e8a", "winter", "winter-blues", "rhozeland-01de", "rc-runner-s-club", "u-outta-know-young-teelo", "sofina-young-teelo", "photoshoot-young-teelo", "photoshoot-young-teelo-2", "my-love-young-teelo", "angry-mortgage-podcast-indolestic-marv", "who-runs-the-world-runner-s-club", "true-north-transparency-true-north-transparency", "server-incognito-indolestic", "privilege-jevy", "lost-straightdizzy", "collection-2-straightdizzy-indolestic", "89-32-rhozeland-roosevelth-straightdizzy-indolestic"];
 window.rzIsHiddenPublic = function(){
   var args = Array.prototype.slice.call(arguments);
@@ -433,8 +433,8 @@ setupHoverVideos();
   var API = 'https://hdlpvcsxyxirywjkhsui.supabase.co/rest/v1/';
   var ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhkbHB2Y3N4eXhpcnl3amtoc3VpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc0MTAwMzQsImV4cCI6MjA5Mjk4NjAzNH0.mfI7RcFIMUEH3QzxhtYI7Z2gkm-V2VdKAcGaF6p523w';
   // Same address as RHOZEOS_APP_BASE in src/create/distribution.ts.
-  var RHOZEOS = String(window.RHOZEOS_APP_BASE || 'https://rhozeland.lovable.app').replace(/\/+$/, '');
-  if (/atlas/i.test(RHOZEOS)) RHOZEOS = 'https://rhozeland.lovable.app'; // RhozeOS is Creator OS; the old address is never used
+  var RHOZEOS = String(window.RHOZEOS_APP_BASE || 'https://app.rhozeland.com').replace(/\/+$/, '');
+  if (/lovable\.app|atlas/i.test(RHOZEOS)) RHOZEOS = 'https://app.rhozeland.com'; // Public links always open the live RhozeOS app.
   window.rzRhozeosUrl = RHOZEOS;
   var LEGAL = 'Nothing on this site is an offer to sell securities or a promise of returns. Token and backing features are experimental, run on Solana DevNet during development, and are subject to legal review before launch.';
   // Lucide icon paths (stroke 1.75 is set in site-nav.css).
@@ -563,4 +563,36 @@ setupHoverVideos();
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',normalize); else normalize();
 })();
 (function(){ if (document.querySelector('script[data-rz-fx]')) return; var s = document.createElement('script'); s.src = '/rz-fx.js'; s.defer = true; s.setAttribute('data-rz-fx', ''); document.head.appendChild(s); })();
+// Work / Discover pills share one matcher: All, Commercials, Music Videos, Events & Experiences.
+window.rzMatchesWork = function(card, filter){
+  if (!filter || filter === 'portfolio' || filter === 'newest' || filter === 'all') return true;
+  var kind = (card.getAttribute('data-kind') || '').toLowerCase();
+  var cat = (card.getAttribute('data-category') || '').toLowerCase();
+  if (filter === 'music-videos') return kind.indexOf('music') >= 0 || (kind === 'release' && cat.indexOf('audio') >= 0);
+  if (filter === 'events') return kind.indexOf('event') >= 0;
+  if (filter === 'commercials') return kind === 'brand' || kind === 'photography';
+  return false;
+};
+// Case studies with photo sets join the Work grid if they are not already a card.
+(function(){
+  var grid = document.getElementById('projectsGrid');
+  if (!grid) return;
+  fetch('/case-studies.json').then(function(r){ return r.ok ? r.json() : null; }).then(function(data){
+    var studies = (data && data.caseStudies) || [];
+    var have = {};
+    Array.prototype.forEach.call(grid.querySelectorAll('a[href]'), function(a){ have[a.getAttribute('href')] = 1; });
+    studies.forEach(function(c){
+      if (!c || !c.slug || (window.rzIsArchiveOnly && window.rzIsArchiveOnly(c))) return;
+      var href = '/project/' + encodeURIComponent(c.slug);
+      if (have[href]) return;
+      var kind = c.category === 'music' ? 'music-video' : c.category === 'commercial' ? 'brand' : c.category === 'event' ? 'event' : '';
+      var a = document.createElement('a');
+      a.href = href; a.className = 'work-card fade-in'; a.setAttribute('data-kind', kind); a.setAttribute('data-category', c.category || '');
+      a.innerHTML = '<img src="' + String(c.cover || '').replace(/"/g, '') + '" alt="' + String(c.title || '').replace(/[&<>"]/g, function(ch){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]); }) + '" loading="lazy" />'
+        + '<div class="work-body"><h3>' + String(c.title || '').replace(/[&<>]/g, function(ch){ return ({'&':'&amp;','<':'&lt;','>':'&gt;'}[ch]); }) + '</h3><p>' + String(c.client || '') + '</p></div>';
+      grid.appendChild(a);
+    });
+    if (window.__rzRenderGrid) window.__rzRenderGrid();
+  }).catch(function(){});
+})();
 // The early access popup is retired (v2: no popups); RhozeOS is live, so no page carries a sign-up form now.

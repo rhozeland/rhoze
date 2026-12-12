@@ -708,5 +708,45 @@
     "tag": "Visualizer",
     "date": "Jul 2024",
     "categories": "visual"
+  },
+  {
+    "slug": "u-outta-know-young-teelo",
+    "title": "U OUTTA KNOW",
+    "artist": "YOUNG $TEELO",
+    "image": "https://i.ytimg.com/vi/JL85Aej4Je4/hqdefault.jpg",
+    "source_url": "https://www.youtube.com/watch?v=JL85Aej4Je4",
+    "tag": "Music Video",
+    "date": "Nov 2025",
+    "categories": "visual"
+  },
+  {
+    "slug": "sofina-young-teelo",
+    "title": "SOFINA",
+    "artist": "YOUNG $TEELO",
+    "image": "https://i.ytimg.com/vi/q8NaoLH_W8U/hqdefault.jpg",
+    "source_url": "https://www.youtube.com/watch?v=q8NaoLH_W8U",
+    "tag": "Full Release",
+    "date": "Oct 2023",
+    "categories": "visual"
+  },
+  {
+    "slug": "photoshoot-young-teelo",
+    "title": "Photoshoot",
+    "artist": "YOUNG $TEELO",
+    "image": "https://cdn.prod.website-files.com/68953b64959803ee0c77db20/68fd2fa549e80530bb29f92c_young-steelo.png",
+    "source_url": "https://www.instagram.com/p/Ck2JBEDLcxA/?img_index=1",
+    "tag": "Photography",
+    "date": "Jan 2023",
+    "categories": "visual"
+  },
+  {
+    "slug": "my-love-young-teelo",
+    "title": "MY LOVE",
+    "artist": "YOUNG $TEELO",
+    "image": "https://cdn.prod.website-files.com/68953b64959803ee0c77db20/68fa7f79f570003671e2e9da_my%20love.gif",
+    "source_url": "https://www.youtube.com/watch?v=tsW5qU0Qx-I&t=2s",
+    "tag": "Song & Artwork",
+    "date": "Feb 2022",
+    "categories": "audio"
   }
 ]

@@ -1,10 +1,16 @@
 // Shared JS for all Rhozeland pages
-// One shared exclusion list for every public list on static pages (mirrored for React in src/lib/hidden-public.ts).
-// Records and JSON stay untouched; matching entries are filtered at render time, case-insensitively, by name or slug.
-window.RZ_HIDDEN_PUBLIC = ["toronto academy of emc", "toronto-academy-of-emc"];
+// Public lists hide nothing now (owner ruling Dec 12 2026: every real project belongs in the archive). The list and
+// sweep stay so a project can be hidden again in one place (mirrored for React in src/lib/hidden-public.ts).
+window.RZ_HIDDEN_PUBLIC = [];
 window.rzIsHiddenPublic = function(){
   var text = Array.prototype.slice.call(arguments).map(function(v){ return v && typeof v === 'object' ? [v.title, v.name, v.slug, v.href, v.artist].join(' ') : String(v == null ? '' : v); }).join(' ').toLowerCase();
   return window.RZ_HIDDEN_PUBLIC.some(function(k){ return text.indexOf(k) >= 0; });
+};
+// Archive-only work: real projects that stay in the archive but never take a home, hero, flagship or story spot.
+window.RZ_ARCHIVE_ONLY = ["toronto academy of emc", "toronto-academy-of-emc", "teelo", "steelo", "indoléstic", "indolestic", "solstalgia"];
+window.rzIsArchiveOnly = function(){
+  var text = Array.prototype.slice.call(arguments).map(function(v){ return v && typeof v === 'object' ? [v.title, v.name, v.slug, v.href, v.artist, v.client].join(' ') : String(v == null ? '' : v); }).join(' ').toLowerCase();
+  return window.RZ_ARCHIVE_ONLY.some(function(k){ return text.indexOf(k) >= 0; });
 };
 (function(){
   function sweep(){

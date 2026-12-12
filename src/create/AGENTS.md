@@ -34,3 +34,4 @@
 - Project invites live on the private team list, not `team_invites`, because that table is the admin-only staff invite list with staff roles.
 - AI text help in the create flow only proposes: the creator's text changes when they accept the suggestion, so nothing they wrote is lost.
 - Create-flow video and file uploads go to the signed-in creator's own folder in the public media bucket (`<user id>/projects/`), because no other path accepts them without a storage change.
+- Render `/project/:slug` from `PortfolioPage` with the pieces in `CaseStudy.tsx`: slugs in `public/case-studies.json` get the full case study, other archive slugs the lighter form with a slug-hashed palette (`case-study.ts`); every block hides when its data is missing, because case-study facts are owner-sourced and must never be padded.

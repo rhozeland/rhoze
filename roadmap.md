@@ -230,4 +230,5 @@
 - [ ] Applying only works on brand-type projects (existing rule in the apply function); needs the owner's OK to open it to all projects
 - [ ] Invitees cannot mark themselves joined yet; the owner marks them. Needs a small database update to do it from the invite link
 - [x] Redesign N1: design system v2, case-studies.json, nine-part home page, floating pill header, v2 footer
-- [ ] Redesign N2/N3: case-study pages for /project/vero-media-mixer and /project/solana-summit-canada (no archive record yet), and carry v2 surfaces into inner pages
+- [x] Redesign N2: v2 case-study and archive project pages, archive filters with list/grid, four Young $teelo projects restored to the archive, Toronto Academy of EMC visible in the archive, v2 Our Story page, deck wording
+- [ ] Redesign N3: carry v2 surfaces into the remaining inner pages

@@ -47,7 +47,7 @@
     return '<span class="rz-recent-pill rz-glass"><b>' + esc(m ? m[1] : item) + '</b>' + (m ? '<span class="rz-mono">' + esc(m[2]) + '</span>' : '') + '</span>';
   }
   function build(data){
-    var cases = ((data && data.caseStudies) || []).filter(function(c){ return c && c.slug && c.title && !(window.rzIsHiddenPublic && window.rzIsHiddenPublic(c)); });
+    var cases = ((data && data.caseStudies) || []).filter(function(c){ return c && c.slug && c.title && !(window.rzIsArchiveOnly && window.rzIsArchiveOnly(c)); });
     var grid = document.getElementById('rzCases');
     if (grid) {
       grid.innerHTML = cases.map(function(c, i){ return caseCard(c, i, cases.length); }).join('');

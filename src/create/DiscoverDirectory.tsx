@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowUpRight, Search, Shuffle, Coins, LayoutGrid, Eye, AudioLines, Code2 } from 'lucide-react';
+import { ArrowUpRight, Search, Shuffle, Coins, LayoutGrid, List, Clapperboard, Disc3, Megaphone, CalendarDays, Camera, Palette } from 'lucide-react';
 import { isHiddenPublic } from '@/lib/hidden-public';
-const CHIP_ICON: Record<string, typeof Eye> = { All: LayoutGrid, Visual: Eye, Audio: AudioLines, Development: Code2 };
+/** Archive filters; each maps to the `data-kind` on Discover work cards (lower case, spaces as dashes). */
+const WORK_FILTERS = ['All', 'Music video', 'Release', 'Brand', 'Event', 'Photography', 'Artwork'];
+const CHIP_ICON: Record<string, typeof LayoutGrid> = { All: LayoutGrid, 'Music video': Clapperboard, Release: Disc3, Brand: Megaphone, Event: CalendarDays, Photography: Camera, Artwork: Palette };
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { supabase } from '@/integrations/supabase/client';
@@ -24,6 +26,8 @@ export default function DiscoverDirectory() {
   const [query, setQuery] = useState(''), [category, setCategory] = useState('All'), [people, setPeople] = useState<Person[]>([]), [calls, setCalls] = useState<Call[]>([]);
   const [loading, setLoading] = useState(true), [error, setError] = useState(''), [page, setPage] = useState(1);
   const [connectedOnly, setConnectedOnly] = useState(false);
+  const [layout, setLayout] = useState<'grid' | 'list'>('grid');
+  useEffect(() => { document.getElementById('projectsGrid')?.classList.toggle('is-list', layout === 'list'); }, [layout]);
   const load = async () => {
     setLoading(true); setError('');
     try {
@@ -43,20 +47,20 @@ export default function DiscoverDirectory() {
     history.replaceState(null, '', url.pathname + url.search + url.hash);
     document.body.dataset.discoverView = view;
     document.body.dataset.discoverCoinFilter = connectedOnly ? 'connected' : 'all';
-    window.dispatchEvent(new CustomEvent('rz-discover-work', { detail: { query, category: category === 'All' ? 'portfolio' : category.toLowerCase(), connectedOnly } }));
+    window.dispatchEvent(new CustomEvent('rz-discover-work', { detail: { query, category: category === 'All' ? 'portfolio' : category.toLowerCase().replace(/\s+/g, '-'), connectedOnly } }));
     const input = document.getElementById('projectSearch') as HTMLInputElement | null;
     if (input) input.value = query;
   }, [view, query, category, connectedOnly]);
   const changeView = (next: DiscoverView) => { setView(next); setCategory('All'); setPage(1); };
   const roles = useMemo(() => Array.from(new Set(calls.flatMap(c => c.answers?.roles?.map(r => r.name).filter(Boolean) || []))).sort(), [calls]);
-  const chips = view === 'work' ? ['All', 'Visual', 'Audio', 'Development'] : view === 'people' ? ['All', ...PEOPLE_ROLES] : ['All', ...roles];
+  const chips = view === 'work' ? WORK_FILTERS : view === 'people' ? ['All', ...PEOPLE_ROLES] : ['All', ...roles];
   const filteredPeople = people.filter(p => matchesDirectory([p.display_name, p.bio, ...(p.disciplines || [])].join(' '), p.disciplines || [], query, category));
   const filteredCalls = calls.filter(c => matchesDirectory([c.title, c.creator_name, c.answers?.description, ...(c.answers?.roles?.map(r => r.name) || [])].join(' '), c.answers?.roles?.map(r => r.name) || [], query, category));
   return <section className="rz-discovery-hub">
     <div className="rz-discovery-top"><h1>Discover</h1><Button asChild><a href="/create.html?new=1">Create a project<ArrowUpRight size={15}/></a></Button></div>
     <nav aria-label="Discover sections" className="rz-discovery-switch">{views.map(v => <Button key={v.id} variant="ghost" aria-pressed={view === v.id} onClick={() => changeView(v.id)}>{v.label}</Button>)}</nav>
     <div className="rz-discovery-search-row"><label className="rz-discovery-search"><Search size={17}/><input type="search" aria-label="Search Discover" placeholder={view === 'work' ? 'Search projects…' : view === 'people' ? 'Search people or skills…' : 'Search projects or roles…'} value={query} onChange={e => { setQuery(e.target.value); setPage(1); }}/></label>{view === 'work' ? <Button variant="outline" size="icon" aria-label="Shuffle projects" title="Shuffle projects" onClick={() => document.getElementById('shuffleToggle')?.click()}><Shuffle size={16}/></Button> : <Select value={category} onValueChange={value => { setCategory(value); setPage(1); }}><SelectTrigger className="rz-discovery-role-filter" aria-label="Filter by role"><SelectValue/></SelectTrigger><SelectContent className="rz-discovery-role-menu">{chips.map(c => <SelectItem key={c} value={c}>{c === 'All' ? 'All roles' : c}</SelectItem>)}</SelectContent></Select>}</div>
-    {view === 'work' && <div className="rz-discovery-chips" role="group" aria-label="Work categories">{chips.map(c => <Button key={c} variant="outline" aria-pressed={category === c} onClick={() => { setCategory(c); setPage(1); }}>{(() => { const I = CHIP_ICON[c]; return I ? <I size={18} strokeWidth={1.75} aria-hidden /> : null; })()}{c === 'All' ? 'All work' : c}</Button>)}<Button className="rz-discovery-coin-filter" variant="outline" aria-pressed={connectedOnly} onClick={() => setConnectedOnly(value => !value)}><Coins size={18} strokeWidth={1.75}/>Connected coin</Button></div>}
+    {view === 'work' && <div className="rz-discovery-chips" role="group" aria-label="Work categories">{chips.map(c => <Button key={c} variant="outline" aria-pressed={category === c} onClick={() => { setCategory(c); setPage(1); }}>{(() => { const I = CHIP_ICON[c]; return I ? <I size={18} strokeWidth={1.75} aria-hidden /> : null; })()}{c}</Button>)}<span className="rz-discovery-layout" role="group" aria-label="Archive layout"><Button variant="outline" size="icon" aria-label="Grid view" title="Grid view" aria-pressed={layout === 'grid'} onClick={() => setLayout('grid')}><LayoutGrid size={18} strokeWidth={1.75}/></Button><Button variant="outline" size="icon" aria-label="List view" title="List view" aria-pressed={layout === 'list'} onClick={() => setLayout('list')}><List size={18} strokeWidth={1.75}/></Button></span><Button className="rz-discovery-coin-filter" variant="outline" aria-pressed={connectedOnly} onClick={() => setConnectedOnly(value => !value)}><Coins size={18} strokeWidth={1.75}/>Connected coin</Button></div>}
     {view === 'work' ? <details className="rz-discovery-explore"><summary>Globe & Flow</summary><DiscoverExplorer/></details> : <>
       {loading ? <p role="status" className="rz-directory-status">Loading {view === 'people' ? 'people' : 'open calls'}…</p> : error ? <div role="alert" className="rz-directory-status">{error}<Button variant="outline" onClick={load}>Retry</Button></div> : <>
       <p role="status" className="rz-directory-status">{view === 'people' ? `${filteredPeople.length} people` : `${filteredCalls.length} open calls`}</p>

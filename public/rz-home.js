@@ -146,6 +146,8 @@
       var v = vids[i], img = posters[i], src = (v.readyState >= 2) ? v : (img.complete && img.naturalWidth ? img : null);
       if (!src) return;
       gl.bindTexture(gl.TEXTURE_2D, tex[i]);
+      // Photos and video frames start at the top. WebGL stores the first row at the bottom unless this is set, which turned every hero card upside down.
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
       try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); } catch (e) {}
     }
     var locU = gl.getUniformLocation(prog, 'u'), locC = gl.getUniformLocation(prog, 'c');

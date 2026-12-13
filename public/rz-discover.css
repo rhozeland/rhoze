@@ -72,3 +72,5 @@
 
 /* Covers whose artwork carries its own title: shown whole on a matching backdrop instead of cropped. */
 .page-projects .projects-grid .work-card.work-card--contain>img{object-fit:contain!important;background:var(--fit-bg,#F4F6F7);animation:none!important;transform:none!important}
+/* Cards are never hidden waiting on a scroll fade: the entrance is the kinetic slide only, so no card can stay blank. */
+.page-projects .projects-grid .work-card{opacity:1!important}

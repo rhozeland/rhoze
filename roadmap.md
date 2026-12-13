@@ -241,7 +241,8 @@
 ## One readable look (Dec 13 2026)
 - [x] Fix dark pages keeping a light backdrop; remove the public light/dark switch so every page uses the bright look.
 
-## Thumbnail consistency, parked Dec 13 2026
-- [ ] Carousel: Toronto Blockchain Week and Lucky Charm play footage that differs from their card image; show the card cover as a still in `REEL` (public/rz-home.js) unless the card plays the same clip.
-- [ ] Discover: YouTube thumbnails with baked-in black side bars (found so far: MzlnePpnvo0 "Ella Quiere Baila" 100px each side, v7vh984voyA 144px left); crop or zoom them. Only 9 thumbnails were scanned; scan the rest of the Discover cards.
-- [ ] Menu reported missing by the owner: header rendered fine at 1041px and 390px on / and /discover in the sandbox; ask which page and screen it was missing on.
+## Thumbnail consistency, Dec 13 2026
+- [x] Carousel shows the card cover as a still for Saunoa and Toronto Blockchain Week; Lucky Charm left the carousel (no wide image that matches its card).
+- [x] Discover cards can no longer stay invisible; Ella Quiere Baila cover cropped to remove baked-in black bars; all 74 card images scanned.
+- [ ] Top menu is icon-only on desktop (names on hover); owner asked whether to show names — waiting on answer.
+- [ ] Lucky Charm needs a real wide image to return to the carousel.

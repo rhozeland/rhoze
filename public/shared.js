@@ -641,7 +641,7 @@ window.rzMatchesWork = function(card, filter){
       var buckets = window.rzWorkBuckets(c);
       var kind = /podcast/i.test(label) ? 'podcast' : buckets.indexOf('music') >= 0 && /music video/i.test(label) ? 'music-video' : buckets.indexOf('experiences') >= 0 ? 'event' : buckets.indexOf('design') >= 0 ? 'artwork' : 'brand';
       var a = document.createElement('a');
-      a.href = href; a.className = 'work-card fade-in'; a.setAttribute('data-kind', kind); a.setAttribute('data-category', c.category || '');
+      a.href = href; a.className = 'work-card fade-in visible'; a.setAttribute('data-kind', kind); a.setAttribute('data-category', c.category || '');
       a.setAttribute('data-label', label); a.setAttribute('data-buckets', buckets.join(',')); a.setAttribute('data-discipline', (c.discipline || []).join('|'));
       var safe = function(s){ return String(s || '').replace(/[&<>"]/g, function(ch){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]); }); };
       a.innerHTML = '<img src="' + String(c.cover || '').replace(/"/g, '') + '" alt="' + safe(c.title) + '" loading="lazy" />'

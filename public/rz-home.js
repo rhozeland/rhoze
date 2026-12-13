@@ -81,12 +81,11 @@
   // Mix: brand films, Carina's set (visual direction), a live show, and flagship covers. No holiday stills are in the repo.
   var REEL = [
     ['/videos/rz-palapa-tours.mp4', 'Palapa Tours', 'Palapa Tours', 'palapa-tours', '/covers/rz-cover-palapa-tours.jpg'],
-    ['/videos/rz-saunoa.mp4', 'Saunoa', 'Saunoa', 'saunoa', '/covers/rz-cover-saunoa.jpg'],
-    ['/videos/bts/lucky-charm-bts-set.mp4', 'Lucky Charm', 'Carina', 'lucky-charm-carina', '/images/bts/lucky-charm-bts-set-poster.jpg'],
+    ['', 'Saunoa', 'Saunoa', 'saunoa', '/covers/rz-cover-saunoa.jpg'],
     ['', 'Rising Phoenix', 'JSAL', 'jsal-rising-phoenix', '/covers/rz-cover-jsal-rising-phoenix.jpg'],
     ['', 'Sefra', 'Cozal', 'sefra-cozal', '/covers/rz-cover-cozal-sefra.jpg'],
     ['', 'Vibrant Media Night', 'VIBRANT', 'vibrant-media-night', '/covers/rz-cover-vibrant-media-night.jpg'],
-    ['/videos/rz-toronto-blockchain-week.mp4', 'Toronto Blockchain Week', 'Web3 TO', 'toronto-blockchain-week', '/covers/rz-cover-toronto-blockchain-week.jpg']
+    ['', 'Toronto Blockchain Week', 'Web3 TO', 'toronto-blockchain-week', '/covers/rz-cover-toronto-blockchain-week.jpg']
   ];
   var NAMES = ['Cozal', 'MONEE FINGAZ', 'Carina', 'Ess B', 'Ooak', 'Vampurp', 'BK Whiskey', 'Lex Carter', 'Vero Media', 'Maison Flvme', 'JSAL', 'Palapa Tours'];
   function names(){

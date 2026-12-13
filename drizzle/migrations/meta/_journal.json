@@ -386,6 +386,13 @@
       "when": 1797138873684,
       "tag": "0054_restrict_direct_trade_cache_access",
       "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1797143326961,
+      "tag": "0055_scope_brand_profile_public_reads",
+      "breakpoints": true
     }
   ]
 }

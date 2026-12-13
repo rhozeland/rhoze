@@ -10,7 +10,7 @@ const projects = [
     type: "Music Video",
     icons: ["music", "camera"],
     href: "https://www.youtube.com/watch?v=WLpDRh8JsxY",
-    image: "/images/cozal-sefra-thumb.jpg",
+    image: "/covers/rz-cover-cozal-sefra.jpg",
     video: "/__l5e/assets-v1/c61cdc0d-14ef-4698-a361-3cbe05ac8be6/cozal-sefra.mp4",
   },
   {

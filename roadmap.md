@@ -244,5 +244,5 @@
 ## Thumbnail consistency, Dec 13 2026
 - [x] Carousel shows the card cover as a still for Saunoa and Toronto Blockchain Week; Lucky Charm left the carousel (no wide image that matches its card).
 - [x] Discover cards can no longer stay invisible; Ella Quiere Baila cover cropped to remove baked-in black bars; all 74 card images scanned.
-- [ ] Top menu is icon-only on desktop (names on hover); owner asked whether to show names — waiting on answer.
+- [x] Top menu stays icon-only on desktop (owner confirmed Dec 13 2026).
 - [ ] Lucky Charm needs a real wide image to return to the carousel.

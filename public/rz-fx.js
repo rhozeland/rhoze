@@ -307,7 +307,7 @@
   addEventListener('pageshow', function(){ document.querySelectorAll('[data-rz-vt-on]').forEach(function(el){ el.style.viewTransitionName = ''; el.removeAttribute('data-rz-vt-on'); }); });
 
   function scan(){ background(); watchSections(); split(); reveal(); kinetic(); loops(); parallax(); }
-  if ('MutationObserver' in window) { var mt = 0; new MutationObserver(function(){ clearTimeout(mt); mt = setTimeout(function(){ split(); kinetic(); loops(); parallax(); }, 120); }).observe(root, { childList: true, subtree: true }); }
+  if ('MutationObserver' in window) { var mt = 0; new MutationObserver(function(){ clearTimeout(mt); mt = setTimeout(function(){ split(); reveal(); kinetic(); loops(); parallax(); }, 120); }).observe(root, { childList: true, subtree: true }); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scan); else scan();
   [400, 1200, 2600].forEach(function(ms){ setTimeout(scan, ms); });
   window.rzFxScan = scan;

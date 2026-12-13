@@ -379,6 +379,13 @@
       "when": 1797104496215,
       "tag": "0053_portfolio_coin_pairs",
       "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1797138873684,
+      "tag": "0054_restrict_direct_trade_cache_access",
+      "breakpoints": true
     }
   ]
 }

@@ -456,65 +456,6 @@
       "category": "event"
     },
     {
-      "slug": "solana-summit-canada",
-      "title": "Solana Summit Canada",
-      "client": "Solana Summit Canada",
-      "year": "2026",
-      "released": "Sep 2026",
-      "discipline": [
-        "Event coverage",
-        "Speaker reels"
-      ],
-      "palette": {
-        "name": "Solar",
-        "stops": [
-          "#70CDA9",
-          "#7CD5F0",
-          "#70CDA9"
-        ]
-      },
-      "cover": "/covers/rz-cover-solana-summit-canada.jpg",
-      "role": "Event videography, speaker content, summary reel",
-      "deliverables": [
-        "Summary reel",
-        "Day 2 coverage",
-        "Speaker reels",
-        "Creator challenge content"
-      ],
-      "brief": "Capture Solana Summit Canada end to end: the stage, the people and the creator challenge.",
-      "approach": "Multi-day coverage with a dedicated Day 2 capture, a series of speaker reels and content for the summit's creator challenge.",
-      "outcome": "Summary reel and speaker reels delivered September to October 2026.",
-      "versions": [
-        {
-          "label": "Creator challenge",
-          "note": "Pre-event content"
-        },
-        {
-          "label": "Summary reel",
-          "note": "Event recap"
-        },
-        {
-          "label": "Speakers 1 to 3",
-          "note": "Speaker reels"
-        }
-      ],
-      "bts": [
-        "Day 2 full coverage",
-        "Speaker-by-speaker cutdowns",
-        "Delivered Sep to Oct 2026"
-      ],
-      "process": [
-        "Creator challenge content",
-        "Multi-day coverage with a dedicated Day 2 capture",
-        "Summary reel",
-        "Speaker reels 1 to 3",
-        "Delivered Sep to Oct 2026"
-      ],
-      "gallery": "solana-summit-canada",
-      "category": "event",
-      "eventUrl": "https://luma.com/Solana-Summit-Canada"
-    },
-    {
       "slug": "vibrant-media-night",
       "title": "Vibrant Media Night",
       "client": "VIBRANT",
@@ -590,11 +531,11 @@
       ]
     },
     {
-      "slug": "flvmeland-3",
-      "title": "FLVMELAND 3",
+      "slug": "flvmeland",
+      "title": "FLVMELAND",
       "client": "Maison Flvme",
-      "year": "2025",
-      "released": "May 2025",
+      "year": "2023–2025",
+      "released": "2023–2025",
       "discipline": [
         "Event",
         "Experience"
@@ -607,58 +548,27 @@
           "#F24CAE"
         ]
       },
-      "cover": "/covers/rz-cover-flvmeland-3.jpg",
-      "gallery": "flvmeland-3",
+      "cover": "/covers/rz-cover-flvmeland.jpg",
+      "gallery": "flvmeland",
       "category": "event",
-      "role": "Event coverage, artist interviews, and promo",
+      "role": "Event coverage, artist interviews, promo and behind-the-scenes",
       "deliverables": [
         "Event coverage",
         "Artist interviews",
+        "Product shots",
+        "Behind-the-scenes",
         "Stills"
       ],
-      "brief": "FLVMELAND 3 was Maison Flvme's May 30 2025 night, a music-and-good-vibes gathering Rhozeland covered.",
-      "approach": "Content shoots May 21 and 23, then multi-camera coverage on the night: interviews, flyers, and a stills edit.",
-      "outcome": "A full stills set and event coverage for the third edition.",
+      "brief": "FLVMELAND is Maison Flvme's event series celebrating music and the room around it. Rhozeland covered FLVMELAND 2 at the Drake Hotel on Dec 8 2023 and FLVMELAND 3 on May 30 2025.",
+      "approach": "FLVMELAND 2: product shots, rehearsal, then event coverage with behind-the-scenes stills. FLVMELAND 3: content shoots May 21 and 23, then multi-camera coverage on the night with interviews, flyers, and a stills edit.",
+      "outcome": "Coverage and stills from the second edition, and a full stills set and event coverage for the third.",
       "process": [
-        "Content shoots May 21 and 23 2025",
-        "Event night May 30 2025",
+        "FLVMELAND 2: product shots and rehearsal",
+        "FLVMELAND 2: event coverage Dec 8 2023",
+        "FLVMELAND 3: content shoots May 21 and 23 2025",
+        "FLVMELAND 3: event night May 30 2025",
         "Artist promo interviews",
         "Edited stills"
-      ]
-    },
-    {
-      "slug": "flvmeland-2",
-      "title": "FLVMELAND 2",
-      "client": "Maison Flvme",
-      "year": "2023",
-      "released": "Dec 2023",
-      "discipline": [
-        "Event",
-        "Experience"
-      ],
-      "palette": {
-        "stops": [
-          "#7CD5F0",
-          "#F24CAE",
-          "#FAE704"
-        ]
-      },
-      "cover": "/covers/rz-cover-flvmeland-2.jpg",
-      "gallery": "flvmeland-2",
-      "category": "event",
-      "role": "Event coverage and behind-the-scenes",
-      "deliverables": [
-        "Event coverage",
-        "Product shots",
-        "BTS"
-      ],
-      "brief": "FLVMELAND 2 landed Dec 8 2023, a Drake Hotel night celebrating music and the room around it.",
-      "approach": "Product shots, rehearsal, then event coverage, with behind-the-scenes stills after the night.",
-      "outcome": "Coverage and stills from the second edition.",
-      "process": [
-        "Product shots and rehearsal",
-        "Event coverage Dec 8 2023",
-        "Behind-the-scenes stills"
       ]
     },
     {
@@ -879,41 +789,6 @@
         "Artist performances on stage",
         "Interviews with Jason and the lineup",
         "Behind-the-scenes production coverage"
-      ]
-    },
-    {
-      "slug": "meesch-rhoze-podcast-ep17",
-      "title": "MEE$CH Rhoze Podcast Ep 17",
-      "client": "MEE$CH",
-      "year": "2026",
-      "released": "2026",
-      "discipline": [
-        "Podcast",
-        "Music"
-      ],
-      "palette": {
-        "name": "Gilt",
-        "stops": [
-          "#FAE704",
-          "#F24CAE",
-          "#7CD5F0"
-        ]
-      },
-      "cover": "/covers/rz-cover-meesch-rhoze-podcast-ep17.jpg",
-      "gallery": "meesch-rhoze-podcast-ep17",
-      "category": "music",
-      "role": "Podcast episode with MEE$CH",
-      "deliverables": [
-        "Episode",
-        "Cover"
-      ],
-      "brief": "Rhoze Podcast episode 17 with MEE$CH, sitting beside the Figure It Out release.",
-      "approach": "A conversation episode, with the verified cover used on the page and in the gallery.",
-      "outcome": "Episode 17 is part of the MEE$CH music story on Rhozeland, next to Figure It Out.",
-      "process": [
-        "Record the episode",
-        "Verified cover",
-        "Publish with the music work"
       ]
     },
     {

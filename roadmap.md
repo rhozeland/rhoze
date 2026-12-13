@@ -233,3 +233,7 @@
 - [x] Redesign N2: v2 case-study and archive project pages, archive filters with list/grid, four Young $teelo projects restored to the archive, Toronto Academy of EMC visible in the archive, v2 Our Story page, deck wording
 - [x] Redesign N3: Work with us intake at /start, honest Rewards page, /shop page with Drop 01 notify, Shop in header and footer, wording and image-size pass across public pages
 - [ ] Owner to confirm: header "Start a project" pill still opens Create (not /start); Contact page card keeps its older square styling
+
+## Homepage thumbnails (Dec 13 2026)
+- [x] Remove podcast and Solana Summit, replace blur-padded Rising Phoenix cover with a wide shot used by both carousel and card, merge FLVMELAND 2 and 3 into one project.
+- [ ] Swap the widened Rising Phoenix image and the blur-padded Rising Phoenix gallery photos for real wide shots once the owner uploads them.

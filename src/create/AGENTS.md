@@ -36,3 +36,4 @@
 - Render `/project/:slug` from `PortfolioPage` with the pieces in `CaseStudy.tsx`: slugs in `public/case-studies.json` get the full case study, other archive slugs the lighter form with a slug-hashed palette (`case-study.ts`); every block hides when its data is missing, because case-study facts are owner-sourced and must never be padded.
 
 - Render every `/project/:slug` with one layout in `PortfolioPage`: `CaseMedia` header (YouTube or the project's own `video` loads on press; vertical work sets `ratio` and sits centred on the neutral panel, never over a blurred backdrop), then Brief, Our role, Process, Outcome, How we made it, Versions, Behind the scenes, Credits, RhozeOS; a section renders only when its data exists, so case studies and archive entries differ in content, not structure.
+- Merge related editions into one case study and map old slugs in `PROJECT_SLUG_ALIASES`, so existing links keep working.

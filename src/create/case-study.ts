@@ -1,4 +1,6 @@
 // Case-study data helpers for /project/:slug. Facts come only from public/case-studies.json and the archive.
+/** Old project links that now live on one combined page. */
+export const PROJECT_SLUG_ALIASES: Record<string, string> = { "flvmeland-2": "flvmeland", "flvmeland-3": "flvmeland" };
 export type CaseStudy = {
   slug: string; title: string; client: string; year?: string; released?: string; discipline?: string[];
   palette?: { name: string; stops: string[] }; cover?: string | null; youtube?: string; instagram?: string; /** The project's own video file, used when there is no YouTube id. */ video?: string;
@@ -34,9 +36,8 @@ export const MUSIC_EMBEDS: Record<string, string> = {
   "saint-flair-west-ooak": "https://www.youtube.com/embed/videoseries?list=OLAK5uy_nEqURlEWs2C0dJXjln2XYNJS2KjS3kHSM",
   "iceland-pickups-yeriim-straightdizzy-indolestic": "https://www.youtube.com/embed/cQ7W37Qznl4",
 };
-/** Figure It Out also carries the podcast cover beside the player. */
+/** Optional cover shown beside a music player. No podcast covers (owner ruling). */
 export const MUSIC_NOTES: Record<string, { image: string; label: string }> = {
-  "figure-it-out-mee-ch": { image: "/covers/rz-cover-meesch-rhoze-podcast-ep17.jpg", label: "MEE$CH Rhoze Podcast Ep 17" },
 };
 /** Only the three official music hosts, and only their embed paths. */
 export function safeEmbed(url?: string | null): string {

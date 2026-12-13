@@ -29,17 +29,13 @@
     "/galleries/emote-temple-2/04.jpg",
     "/galleries/emote-temple-2/05.jpg"
   ],
-  "flvmeland-2": [
-    "/galleries/flvmeland-2/01.jpg",
-    "/galleries/flvmeland-2/02.jpg",
-    "/galleries/flvmeland-2/03.jpg"
-  ],
-  "flvmeland-3": [
+  "flvmeland": [
+    "/galleries/flvmeland-3/04.jpg",
+    "/galleries/flvmeland-3/03.jpg",
     "/galleries/flvmeland-3/01.jpg",
     "/galleries/flvmeland-3/02.jpg",
-    "/galleries/flvmeland-3/03.jpg",
-    "/galleries/flvmeland-3/04.jpg",
-    "/galleries/flvmeland-3/05.jpg"
+    "/galleries/flvmeland-3/05.jpg",
+    "/galleries/flvmeland-2/01.jpg"
   ],
   "haunted-harbour": [
     "/galleries/haunted-harbour/01.jpg",

@@ -77,18 +77,18 @@
     if (window.rzFxScan) window.rzFxScan();
   }
   // Hero carousel. Landscape loops and verified covers only. Archive-only work never goes in this list.
+  // Each poster is the same image as that project's card cover. No podcasts and no portrait images padded with blur.
   // Mix: brand films, Carina's set (visual direction), a live show, and flagship covers. No holiday stills are in the repo.
   var REEL = [
     ['/videos/rz-palapa-tours.mp4', 'Palapa Tours', 'Palapa Tours', 'palapa-tours', '/covers/rz-cover-palapa-tours.jpg'],
     ['/videos/rz-saunoa.mp4', 'Saunoa', 'Saunoa', 'saunoa', '/covers/rz-cover-saunoa.jpg'],
     ['/videos/bts/lucky-charm-bts-set.mp4', 'Lucky Charm', 'Carina', 'lucky-charm-carina', '/images/bts/lucky-charm-bts-set-poster.jpg'],
-    ['/videos/rz-jsal-rising-phoenix.mp4', 'Rising Phoenix', 'JSAL', 'jsal-rising-phoenix', '/covers/rz-cover-jsal-rising-phoenix.jpg'],
+    ['', 'Rising Phoenix', 'JSAL', 'jsal-rising-phoenix', '/covers/rz-cover-jsal-rising-phoenix.jpg'],
     ['', 'Sefra', 'Cozal', 'sefra-cozal', '/covers/rz-cover-cozal-sefra.jpg'],
     ['', 'Vibrant Media Night', 'VIBRANT', 'vibrant-media-night', '/covers/rz-cover-vibrant-media-night.jpg'],
-    ['/videos/rz-toronto-blockchain-week.mp4', 'Toronto Blockchain Week', 'Web3 TO', 'toronto-blockchain-week', '/covers/rz-cover-toronto-blockchain-week.jpg'],
-    ['', 'Solana Summit Canada', 'Solana', 'solana-summit-canada', '/covers/rz-cover-solana-summit-canada.jpg']
+    ['/videos/rz-toronto-blockchain-week.mp4', 'Toronto Blockchain Week', 'Web3 TO', 'toronto-blockchain-week', '/covers/rz-cover-toronto-blockchain-week.jpg']
   ];
-  var NAMES = ['Cozal', 'MONEE FINGAZ', 'Carina', 'Ess B', 'Ooak', 'Vampurp', 'BK Whiskey', 'Lex Carter', 'Vero Media', 'Solana Summit Canada', 'JSAL', 'Palapa Tours'];
+  var NAMES = ['Cozal', 'MONEE FINGAZ', 'Carina', 'Ess B', 'Ooak', 'Vampurp', 'BK Whiskey', 'Lex Carter', 'Vero Media', 'Maison Flvme', 'JSAL', 'Palapa Tours'];
   function names(){
     var el = document.getElementById('rzNames'); if (!el) return;
     var row = NAMES.map(function(n){ return '<span>' + esc(n) + '</span>'; }).join('');

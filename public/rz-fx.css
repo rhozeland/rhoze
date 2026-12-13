@@ -18,7 +18,8 @@
 /* Spectrum background: the only gradient on the site. Fixed behind every page with a paper veil on top. */
 html.rz-spectrum{background:var(--rz-paper)}
 :root{--rz-canvas-veil:linear-gradient(180deg,rgba(194,230,232,.9) 0%,rgba(244,246,247,.94) 100%)}
-.dark{--rz-canvas:var(--rz-paper);--rz-canvas-veil:color-mix(in srgb,var(--rz-paper) 86%,transparent)}
+/* html.dark outranks the :root light canvas in rz-tokens.css, which loads later; without it dark pages kept a light backdrop under light text. */
+html.dark{--rz-canvas:var(--rz-paper);--rz-canvas-veil:color-mix(in srgb,var(--rz-paper) 86%,transparent)}
 html.rz-spectrum body{background:transparent!important}
 .spectrum-bg{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;display:block;pointer-events:none;background:var(--rz-canvas)}
 .dark .spectrum-bg{background:#0D0D10}

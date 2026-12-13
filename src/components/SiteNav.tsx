@@ -2,18 +2,12 @@ import { Fragment, useEffect, useState, type CSSProperties, type ReactNode } fro
 import { supabase } from "@/integrations/supabase/client";
 import AuthModal from "@/create/AuthModal";
 import { RHOZEOS_APP_BASE } from "@/create/distribution";
-import { Menu, X, MessageCircle, Plus, LayoutGrid, FolderKanban, Users, Info, Orbit, SunMoon, CircleUser, LogOut, ShoppingBag } from "lucide-react";
+import { Menu, X, MessageCircle, Plus, LayoutGrid, FolderKanban, Users, Info, Orbit, CircleUser, LogOut, ShoppingBag } from "lucide-react";
 import { hasTeamAccess } from "@/team/lib/adminRules";
 
 // Shared header (design spec section 5). public/shared.js builds the same markup for static pages.
 const ICON = { size: 20, strokeWidth: 1.75, "aria-hidden": true } as const;
 const CREATE = "/create.html?new=1";
-const switchTheme = () => {
-  const next = document.documentElement.classList.contains("dark") ? "light" : "dark";
-  localStorage.setItem("theme-override", next);
-  document.documentElement.classList.toggle("dark", next === "dark");
-  window.dispatchEvent(new Event("theme-changed"));
-};
 type Props = { extra?: ReactNode; signIn?: () => void; signedIn?: boolean };
 const links = [
   { href: "/discover.html", label: "Work", icon: LayoutGrid },
@@ -70,9 +64,8 @@ export default function SiteNav({ extra, signIn, signedIn = false }: Props) {
     return () => data.subscription.unsubscribe();
   }, [signIn]);
   useEffect(() => {
-    // Light by default; dark only when the visitor chose it (same rule as shared.js).
-    const dark = localStorage.getItem("theme-override") === "dark";
-    document.documentElement.classList.toggle("dark", !!dark);
+    // One bright look for everyone; no light/dark switch on public pages (same rule as shared.js).
+    if (!location.pathname.startsWith("/team")) document.documentElement.classList.remove("dark"); // the team portal keeps its own switch
   }, []);
   useEffect(() => {
     const onScroll = () => setStuck(window.scrollY > 24);
@@ -121,7 +114,6 @@ export default function SiteNav({ extra, signIn, signedIn = false }: Props) {
     ...(isSignedIn ? [
       { key: "profile", node: (i: number) => <a className="rz-sheet-row" style={{ "--i": i } as CSSProperties} href="/me"><CircleUser size={24} strokeWidth={1.75} aria-hidden="true" />Profile</a> },
     ] : []),
-    { key: "theme", node: (i) => <button type="button" className="rz-sheet-row" style={{ "--i": i } as CSSProperties} onClick={switchTheme}><SunMoon size={24} strokeWidth={1.75} aria-hidden="true" />Theme</button> },
     isSignedIn
       ? { key: "out", node: (i) => <button type="button" className="rz-sheet-row" style={{ "--i": i } as CSSProperties} onClick={signOut}><LogOut size={24} strokeWidth={1.75} aria-hidden="true" />Sign out</button> }
       : { key: "in", node: (i) => <button type="button" className="rz-sheet-row" style={{ "--i": i } as CSSProperties} onClick={startSignIn}><CircleUser size={24} strokeWidth={1.75} aria-hidden="true" />Sign in</button> },
@@ -143,7 +135,6 @@ export default function SiteNav({ extra, signIn, signedIn = false }: Props) {
       </nav>
       <div className="rz-hd-right">
         {extra && <div className="rz-hd-extra">{extra}</div>}
-        <button type="button" className="rz-ib" aria-label="Switch theme" data-tip="Theme" onClick={switchTheme}><SunMoon {...ICON} /></button>
         {account}
         <a className="rz-cta" href="/start" aria-label="Start a project"><Plus {...ICON} /><span>Start a project</span></a>
         <button type="button" className="rz-ib rz-hd-menu" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(true)}><Menu {...ICON} /></button>

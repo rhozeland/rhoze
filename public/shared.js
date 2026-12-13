@@ -279,12 +279,10 @@ window.rzIsArchiveOnly = function(){
 })();
 
 
-// Light by default; dark only when the visitor chose it (localStorage 'theme-override').
+// One bright look for everyone (owner ruling Dec 13 2026): public pages have no light/dark switch. Only the team portal keeps one.
 (function() {
   function applyTheme() {
-    var dark = false;
-    try { dark = localStorage.getItem('theme-override') === 'dark'; } catch (e) {}
-    document.documentElement.classList.toggle('dark', dark);
+    document.documentElement.classList.remove('dark');
   }
   applyTheme();
   window.applyTheme = applyTheme;
@@ -292,10 +290,8 @@ window.rzIsArchiveOnly = function(){
 
 // Theme toggle
 function toggleTheme() {
-  var isDark = document.documentElement.classList.contains('dark');
-  var newMode = isDark ? 'light' : 'dark';
-  localStorage.setItem('theme-override', newMode);
-  document.documentElement.classList.toggle('dark', newMode === 'dark');
+  var newMode = 'light'; // kept only so old footer buttons never throw; they are hidden
+  document.documentElement.classList.remove('dark');
   // Update toggle button icon
   var btn = document.getElementById('themeToggle');
   if (btn) {
@@ -480,7 +476,7 @@ setupHoverVideos();
     h.className = 'site-nav rz-hd';
     h.innerHTML = '<a class="rz-brand" href="/" aria-label="Rhozeland home"><img class="rz-logo-l" src="/images/logo-black.webp" width="1099" height="1049" alt="" /><img class="rz-logo-d" src="/images/logo-white.webp" width="1099" height="1049" alt="" /><span>Rhozeland</span></a>'
       + '<nav class="rz-hd-pill" aria-label="Primary">' + pill + '</nav>'
-      + '<div class="rz-hd-right"><button type="button" class="rz-ib" aria-label="Switch theme" data-tip="Theme" data-rz-theme>' + ic('theme', 20) + '</button>'
+      + '<div class="rz-hd-right">'
       + account
       + '<a class="rz-cta" href="/start" aria-label="Start a project">' + ic('create', 20) + '<span>Start a project</span></a>'
       + '<button type="button" class="rz-ib rz-hd-menu" aria-label="Open menu" aria-expanded="false" data-rz-menu>' + ic('menu', 20) + '</button></div>';
@@ -496,7 +492,6 @@ setupHoverVideos();
     sheet.innerHTML = '<button type="button" class="rz-sheet-bg" aria-label="Close menu" data-rz-close></button><div class="rz-sheet-panel">'
       + '<div class="rz-sheet-top"><a class="rz-brand" href="/"><img class="rz-logo-l" src="/images/logo-black.webp" width="1099" height="1049" alt="" /><img class="rz-logo-d" src="/images/logo-white.webp" width="1099" height="1049" alt="" /><span>Rhozeland</span></a><button type="button" class="rz-ib" aria-label="Close menu" data-rz-close>' + ic('close', 20) + '</button></div>'
       + rows.map(function(r){ return '<a class="rz-sheet-row" style="--i:' + (i++) + '" href="' + r[2] + '"' + (r[3] ? ' target="_blank" rel="noopener"' : cur(r[2])) + '>' + ic(r[0], 24) + r[1] + '</a>'; }).join('')
-      + '<button type="button" class="rz-sheet-row" style="--i:' + (i++) + '" data-rz-theme>' + ic('theme', 24) + 'Theme</button>'
       + (sess ? '<button type="button" class="rz-sheet-row" style="--i:' + (i++) + '" data-rz-signout>' + ic('signout', 24) + 'Sign out</button>'
               : '<a class="rz-sheet-row" style="--i:' + (i++) + '" href="/me">' + ic('profile', 24) + 'Sign in</a>')
       + '</div>';

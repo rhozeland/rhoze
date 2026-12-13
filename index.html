@@ -5,8 +5,8 @@
 
   <script>
     (function(){
-      var o=localStorage.getItem('theme-override');
-      if(o==='dark'||o==='light'){document.documentElement.classList.toggle('dark',o==='dark');return;}
+      // One bright look for everyone: no manual light/dark switch on public pages.
+      document.documentElement.classList.remove('dark');
     })();
   </script>
   <script>
@@ -3395,10 +3395,8 @@
 
   <script>
     function toggleTheme() {
-      var isDark = document.documentElement.classList.contains('dark');
-      var newMode = isDark ? 'light' : 'dark';
-      localStorage.setItem('theme-override', newMode);
-      document.documentElement.classList.toggle('dark', newMode === 'dark');
+      var newMode = 'light';
+      document.documentElement.classList.remove('dark');
       var btn = document.getElementById('themeToggle');
       if (btn) {
         btn.innerHTML = newMode === 'dark'

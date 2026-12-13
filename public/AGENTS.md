@@ -14,3 +14,4 @@
 - Keep one font stack (`--rz-display`, `--rz-body`, `--rz-mono` all resolve to the grotesque) and no weight above 500; `tailwind.config.ts` maps `font-mono`, `font-semibold` and heavier to the same limits, so utility classes cannot break the Brand Guide.
 - `case-studies.json` palette names stay; their colours come from `[data-palette]` in `rz-tokens-v2.css`, so cards never carry their own gradient colours.
 - Keep each hero carousel poster identical to that project's card cover, because owners expect one image per project.
+- Public pages force the light look (head scripts, shared.js, SiteNav) and ship no theme switch; only the team portal reads `theme-override`, because the owner wants one readable look.

@@ -237,3 +237,6 @@
 ## Homepage thumbnails (Dec 13 2026)
 - [x] Remove podcast and Solana Summit, replace blur-padded Rising Phoenix cover with a wide shot used by both carousel and card, merge FLVMELAND 2 and 3 into one project.
 - [ ] Swap the widened Rising Phoenix image and the blur-padded Rising Phoenix gallery photos for real wide shots once the owner uploads them.
+
+## One readable look (Dec 13 2026)
+- [x] Fix dark pages keeping a light backdrop; remove the public light/dark switch so every page uses the bright look.

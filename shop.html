@@ -3,8 +3,8 @@
 <head>
   <script>
     (function(){
-      var o=localStorage.getItem('theme-override');
-      if(o==='dark'||o==='light'){document.documentElement.classList.toggle('dark',o==='dark');return;}
+      // One bright look for everyone: no manual light/dark switch on public pages.
+      document.documentElement.classList.remove('dark');
     })();
   </script>
   <meta charset="UTF-8" />

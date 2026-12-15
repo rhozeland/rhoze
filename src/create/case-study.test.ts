@@ -13,11 +13,12 @@ describe("case-study helpers", () => {
     expect(youtubeId("https://www.instagram.com/p/Ck2JBEDLcxA/")).toBe("");
   });
   it("tries the sharpest cover first and never invents one", () => {
-    expect(coverChain("abc", "/images/x.jpg")).toEqual(["https://i.ytimg.com/vi/abc/maxresdefault.jpg", "/images/x.jpg", "https://i.ytimg.com/vi/abc/hqdefault.jpg"]);
+    expect(coverChain("abc", "/images/x.jpg")).toEqual(["/images/x.jpg", "https://i.ytimg.com/vi/abc/hqdefault.jpg"]);
+    expect(coverChain("abc", "/images/x.jpg").join(" ")).not.toMatch(/maxresdefault/);
     expect(coverChain(undefined, null)).toEqual([]);
   });
   it("lists only other projects by the same artist", () => {
-    const rows = [{ slug: "a", artist: "Cozal" }, { slug: "b", artist: "Ess B, cozal" }, { slug: "c", artist: "Ooak" }];
+    const rows = [{ slug: "a", artist: "Cozal" }, { slug: "b", artist: "Ess B, cozal" }, { slug: "c", artist: "Vampurp" }];
     expect(moreFrom(rows, "a", ["Cozal"]).map((r) => r.slug)).toEqual(["b"]);
   });
 });
@@ -30,6 +31,7 @@ describe("verified counts and credits", () => {
     expect(PROJECT_SLUG_ALIASES["who-runs-the-world-ii-runner-s-club"]).toBe("runners-club");
     expect(visibleCredit("Indoléstic")).toBe(false);
     expect(visibleCredit("Cozal")).toBe(true);
+    expect(visibleCredit("Ooak")).toBe(false);
     expect(houseCopy("fus-rhozeland-indolestic-straightdizzy-roosevelth-marv", "Cut at the studio with Indoléstic")).toBe("Cut at the creative house with");
   });
   it("does not name Kid Logi or the World Cup campaign", () => {

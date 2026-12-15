@@ -43,7 +43,7 @@ window.rzIsArchiveOnly = function(){
 (function(){
   // Pool of recent projects — 3 random are picked each time the modal opens
   var producePool = [
-    { img: '/images/ooak-the-mask-thumb.webp', tag: 'Music Video', title: 'The Mask', artist: 'Ooak' },
+    { img: '/images/ooak-the-mask-thumb.webp', tag: 'Music Video', title: 'The Mask', artist: '' },
     { img: '/images/fingaz-mansa-musa-thumb.webp', tag: 'Music Video', title: 'Mansa Musa', artist: 'MONEE FINGAZ' },
     { img: '/images/rhozeland-fus-thumb.webp', tag: 'EP', title: 'FUS', artist: 'Rhozeland' },
     { img: '/images/holy-water-thumb.webp', tag: 'Music Video', title: 'Holy Water', artist: 'Cozal' },
@@ -52,7 +52,7 @@ window.rzIsArchiveOnly = function(){
     { img: '/images/carina-lucky-charm-thumb.webp', tag: 'Reel', title: 'Lucky Charm', artist: 'Carina' },
     { img: '/images/straightdizzy-the-only-reason-thumb.webp', tag: 'Music Video', title: 'The Only Reason', artist: 'Straightdizzy' },
     { img: '/images/bk-whiskey-mma-thumb.webp', tag: 'Campaign', title: 'United MMA', artist: 'BK Whiskey' },
-    { img: '/images/ooak-saint-flair-west-thumb.webp', tag: 'Album', title: 'Saint Flair West', artist: 'Ooak' }
+    { img: '/images/ooak-saint-flair-west-thumb.webp', tag: 'Album', title: 'Saint Flair West', artist: '' }
   ];
   var produceSlides = pickRandom(producePool, 3);
   function pickRandom(arr, n){
@@ -89,7 +89,7 @@ window.rzIsArchiveOnly = function(){
   };
   var distSlides = [
     { kind:'music',   tag: 'Now Playing',     title: 'FUS: Rhozeland',         cover: 'radial-gradient(120% 80% at 0% 0%, hsl(330 90% 65% / 0.85), transparent 60%), radial-gradient(120% 80% at 100% 100%, hsl(200 90% 60% / 0.85), transparent 60%), linear-gradient(135deg, hsl(280 70% 35%), hsl(20 80% 45%))' },
-    { kind:'drop',    tag: 'New Drop',        title: 'Saint Flair West · Ooak', cover: 'radial-gradient(120% 80% at 0% 0%, hsl(20 95% 60% / 0.9), transparent 60%), radial-gradient(120% 80% at 100% 100%, hsl(330 85% 55% / 0.9), transparent 60%), linear-gradient(135deg, hsl(340 70% 35%), hsl(10 80% 45%))' },
+    { kind:'drop',    tag: 'New Drop',        title: 'Saint Flair West', cover: 'radial-gradient(120% 80% at 0% 0%, hsl(20 95% 60% / 0.9), transparent 60%), radial-gradient(120% 80% at 100% 100%, hsl(330 85% 55% / 0.9), transparent 60%), linear-gradient(135deg, hsl(340 70% 35%), hsl(10 80% 45%))' },
     { kind:'space',   tag: 'Live Space',      title: 'Creator Roundtable · 12', cover: 'radial-gradient(120% 80% at 0% 0%, hsl(160 80% 55% / 0.85), transparent 60%), radial-gradient(120% 80% at 100% 100%, hsl(200 90% 55% / 0.9), transparent 60%), linear-gradient(135deg, hsl(190 70% 30%), hsl(150 70% 35%))' },
     { kind:'event',   tag: 'Upcoming Event',  title: 'Land Sessions · LA',      cover: 'radial-gradient(120% 80% at 0% 0%, hsl(48 95% 60% / 0.9), transparent 60%), radial-gradient(120% 80% at 100% 100%, hsl(20 90% 55% / 0.9), transparent 60%), linear-gradient(135deg, hsl(30 80% 35%), hsl(48 80% 45%))' },
     { kind:'rewards', tag: '$Rhoze Rewards',  title: 'Tier 3 · Citizen +250',   cover: 'radial-gradient(120% 80% at 0% 0%, hsl(48 95% 65% / 0.95), transparent 60%), radial-gradient(120% 80% at 100% 100%, hsl(330 90% 60% / 0.85), transparent 60%), linear-gradient(135deg, hsl(48 80% 40%), hsl(20 85% 45%))' }
@@ -646,7 +646,8 @@ window.rzMatchesWork = function(card, filter){
       a.href = href; a.className = 'work-card fade-in visible'; a.setAttribute('data-kind', kind); a.setAttribute('data-category', c.category || '');
       a.setAttribute('data-label', label); a.setAttribute('data-buckets', buckets.join(',')); a.setAttribute('data-discipline', (c.discipline || []).join('|'));
       var safe = function(s){ return String(s || '').replace(/[&<>"]/g, function(ch){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]); }); };
-      a.innerHTML = '<img src="' + String(c.cover || '').replace(/"/g, '') + '" alt="' + safe(c.title) + '" loading="lazy" />'
+      var img = c.cover ? '<img src="' + String(c.cover).replace(/"/g, '') + '" alt="' + safe(c.title) + '" loading="lazy" />' : '';
+      a.innerHTML = img
         + '<span class="work-type-tag">' + safe(label) + '</span>'
         + '<div class="work-body"><h3>' + safe(c.title) + '</h3><p>' + safe(c.client) + '</p></div>';
       grid.appendChild(a);

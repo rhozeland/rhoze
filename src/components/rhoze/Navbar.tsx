@@ -30,7 +30,7 @@ const Navbar = () => {
     {
       kind: "drop" as const,
       tag: "New Drop",
-      title: "Saint Flair West · Ooak",
+      title: "Saint Flair West",
       cover:
         "radial-gradient(120% 80% at 0% 0%, hsl(20 95% 60% / 0.9), transparent 60%), radial-gradient(120% 80% at 100% 100%, hsl(330 85% 55% / 0.9), transparent 60%), linear-gradient(135deg, hsl(340 70% 35%), hsl(10 80% 45%))",
     },
@@ -58,7 +58,7 @@ const Navbar = () => {
   ];
 
   const producePool = [
-    { img: "/images/ooak-the-mask-thumb.webp", tag: "Music Video", title: "The Mask", artist: "Ooak" },
+    { img: "/images/ooak-the-mask-thumb.webp", tag: "Music Video", title: "The Mask", artist: "" },
     { img: "/images/fingaz-mansa-musa-thumb.webp", tag: "Music Video", title: "Mansa Musa", artist: "MONEE FINGAZ" },
     { img: "/images/rhozeland-fus-thumb.webp", tag: "EP", title: "FUS", artist: "Rhozeland" },
     { img: "/images/holy-water-thumb.webp", tag: "Music Video", title: "Holy Water", artist: "Cozal" },
@@ -67,7 +67,7 @@ const Navbar = () => {
     { img: "/images/carina-lucky-charm-thumb.webp", tag: "Music Video", title: "Lucky Charm", artist: "Carina" },
     { img: "/images/straightdizzy-the-only-reason-thumb.webp", tag: "Music Video", title: "The Only Reason", artist: "Straightdizzy" },
     { img: "/images/bk-whiskey-mma-thumb.webp", tag: "Campaign", title: "United MMA", artist: "BK Whiskey" },
-    { img: "/images/ooak-saint-flair-west-thumb.webp", tag: "Album", title: "Saint Flair West", artist: "Ooak" },
+    { img: "/images/ooak-saint-flair-west-thumb.webp", tag: "Album", title: "Saint Flair West", artist: "" },
   ];
   const [produceSlides, setProduceSlides] = useState(() => pickRandom(producePool, 3));
 

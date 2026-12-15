@@ -6,8 +6,9 @@
   // Cover chain: YouTube maxres, then hqdefault (only where it would not be enlarged past 1.15x), then the local cover.
   function nextCover(img){
     var id = img.getAttribute('data-yt'), local = img.getAttribute('data-local'), stage = img.getAttribute('data-stage');
-    if (stage === 'max' && id && img.clientWidth <= 480 * 1.15) { img.setAttribute('data-stage', 'hq'); img.src = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg'; return; }
-    if (stage !== 'local' && local) { img.setAttribute('data-stage', 'local'); img.src = local; return; }
+    // hqdefault is the YouTube size that exists. maxresdefault often 404s, so it is never requested.
+    if (stage === 'local' && id) { img.setAttribute('data-stage', 'hq'); img.src = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg'; return; }
+    if (stage !== 'local' && local && stage !== 'hq') { img.setAttribute('data-stage', 'local'); img.src = local; return; }
     img.setAttribute('data-stage', 'none');
     var box = img.closest('.rz-case-media'); if (box) box.classList.add('is-empty'); // palette cover shows instead of a broken image
   }
@@ -20,8 +21,8 @@
   function caseCard(c, i, total){
     var media;
     if (c.youtube || c.cover) {
-      var src = c.youtube ? 'https://i.ytimg.com/vi/' + encodeURIComponent(c.youtube) + '/maxresdefault.jpg' : c.cover;
-      media = '<span class="rz-case-media rz-spectral"><img src="' + esc(src) + '" alt="' + esc(c.title + ' by ' + c.client) + '" loading="lazy" decoding="async" data-stage="' + (c.youtube ? 'max' : 'local') + '"'
+      var src = c.cover || (c.youtube ? 'https://i.ytimg.com/vi/' + encodeURIComponent(c.youtube) + '/hqdefault.jpg' : '');
+      media = '<span class="rz-case-media rz-spectral"><img src="' + esc(src) + '" alt="' + esc(c.title + ' by ' + c.client) + '" loading="lazy" decoding="async" data-stage="' + (c.cover ? 'local' : 'hq') + '"'
         + (c.youtube ? ' data-yt="' + esc(c.youtube) + '"' : '') + (c.cover ? ' data-local="' + esc(c.cover) + '"' : '') + ' />'
         + (c.clip ? '<video class="rz-loop rz-case-clip" data-rz-loop="hover" muted loop playsinline preload="none" src="' + esc(c.clip) + '" tabindex="-1" aria-hidden="true" disablepictureinpicture></video>' : '') + '</span>'; // hover-to-play only where a clip is listed
     } else {
@@ -100,7 +101,7 @@
     if (window.rzFxScan) window.rzFxScan();
   }
   // Name strip under the film. Each name once.
-  var NAMES = ['Cozal', 'MONEE FINGAZ', 'Carina', 'Ess B', 'Ooak', 'Vampurp', 'BK Whiskey', 'Lex Carter', 'Vero Media', 'Maison Flvme', 'JSAL', 'Palapa Tours', "Runner's Club"];
+  var NAMES = ['Cozal', 'MONEE FINGAZ', 'Carina', 'Ess B', 'Vampurp', 'BK Whiskey', 'Lex Carter', 'Vero Media', 'Maison Flvme', 'JSAL', 'Palapa Tours', "Runner's Club"];
   function names(){
     var el = document.getElementById('rzNames'); if (!el) return;
     var row = NAMES.map(function(n){ return '<span>' + esc(n) + '</span>'; }).join('');
@@ -121,11 +122,7 @@
   function postersOf(item){
     // HD poster first, then YouTube's largest still. A 120px YouTube placeholder is skipped later.
     var list = ['/hero/' + item.file + '.jpg'];
-    if (item.yt) {
-      list.push('https://i.ytimg.com/vi/' + item.yt + '/maxresdefault.jpg');
-      list.push('https://i.ytimg.com/vi/' + item.yt + '/sddefault.jpg');
-      list.push('https://i.ytimg.com/vi/' + item.yt + '/hqdefault.jpg');
-    }
+    if (item.yt) list.push('https://i.ytimg.com/vi/' + item.yt + '/hqdefault.jpg');
     if (item.poster) list.push(item.poster);
     return list;
   }

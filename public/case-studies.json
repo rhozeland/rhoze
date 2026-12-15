@@ -17,7 +17,8 @@
         "Review cut v1",
         "Organised raw footage archive"
       ],
-      "cover": "/images/ess-b-just-call-me-thumb.webp",
+      "cover": "/hero/ess-b.jpg",
+      "video": "/hero/ess-b.mp4",
       "category": "music",
       "palette": {
         "name": "Aurora",
@@ -101,6 +102,7 @@
           "#F78D11"
         ]
       },
+      "cover": "/hero/we-the-ones.jpg",
       "youtube": "IDnaGbAzRlk",
       "process": [
         "Rhozeland had been recording with MONEE FINGAZ since late summer 2025, with sessions logged in Drive from August 22, 2025 onward (tracks, bounces and Pro Tools sessions).",
@@ -1810,7 +1812,7 @@
     {
       "slug": "the-mask-ooak",
       "title": "The Mask",
-      "client": "Ooak",
+      "client": "",
       "year": "2026",
       "discipline": [
         "Music Video"
@@ -1829,7 +1831,7 @@
     {
       "slug": "saint-flair-west-ooak",
       "title": "Saint Flair West",
-      "client": "Ooak",
+      "client": "",
       "year": "2025",
       "discipline": [
         "EP"

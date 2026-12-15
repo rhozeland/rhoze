@@ -47,7 +47,7 @@ const tickerItems = [
   { tag: "Leaderboard", label: "Weekly snapshot · live", href: "/leaderboard.html" },
   { tag: "Next Event", label: "Land Sessions · LA", href: "/events.html" },
   { tag: "Rewards", label: "Earn rewards by collaborating", href: "/rewards" },
-  { tag: "Drop", label: "Saint Flair West · Ooak", href: "/projects.html" },
+  { tag: "Drop", label: "Saint Flair West", href: "/projects.html" },
   { tag: "Podcast", label: "Rhoze Podcast Ep. 6", href: "https://www.youtube.com/@Rhozeland" },
 ];
 

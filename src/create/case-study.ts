@@ -56,11 +56,13 @@ export const YOUTUBE_VIEWS: Record<string, number> = {
 export const viewsLabel = (n: number) => `${n.toLocaleString("en-CA")} YouTube views`;
 /** Indoléstic stays off the credits of these four pages. */
 const CREDIT_PAGES = new Set(["sefra-cozal", "the-mask-ooak", "saint-flair-west-ooak", "fus-rhozeland-indolestic-straightdizzy-roosevelth-marv"]);
-export const visibleCredit = (name: string) => !/indol[eé]stic/i.test(name);
+export const visibleCredit = (name: string) => !/indol[eé]stic|\booak\b/i.test(name);
 /** Project-page sentences: drop a barred credit, and never call Rhozeland a studio on FUS. */
 export function houseCopy(slug: string, text: string): string {
   let s = String(text || "");
   if (CREDIT_PAGES.has(slug)) s = s.replace(/,?\s*indol[eé]stic/gi, "").replace(/indol[eé]stic,?\s*/gi, "");
+  // Drop the barred artist name wherever a sentence still carries it.
+  s = s.replace(/\booak\b/gi, "");
   if (slug.includes("fus-")) s = s.replace(/\bstudio\b/gi, "creative house");
   return s.replace(/\s{2,}/g, " ").replace(/\s+([,.;])/g, "$1").trim();
 }
@@ -135,9 +137,9 @@ export function youtubeId(url?: string | null): string {
   const m = String(url || "").match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/);
   return m ? m[1] : "";
 }
-/** Cover candidates, best first: YouTube max-res, the project's own cover, then YouTube standard (often letterboxed) last. */
+/** Cover candidates: the project's own picture first. YouTube hqdefault only if that is missing. maxresdefault 404s often, so it is never used. */
 export function coverChain(youtube?: string, cover?: string | null): string[] {
-  return [youtube && `https://i.ytimg.com/vi/${youtube}/maxresdefault.jpg`, cover || "", youtube && `https://i.ytimg.com/vi/${youtube}/hqdefault.jpg`].filter(Boolean) as string[];
+  return [cover || "", youtube && `https://i.ytimg.com/vi/${youtube}/hqdefault.jpg`].filter(Boolean) as string[];
 }
 const norm = (s: string) => s.normalize("NFC").trim().toLowerCase();
 export const artistsOf = (artist?: string) => String(artist || "").split(",").map((n) => n.trim()).filter(Boolean);

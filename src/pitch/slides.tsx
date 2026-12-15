@@ -14,7 +14,7 @@ const work = [
  {name:"Mansa Musa",creator:"MONEE FINGAZ",image:"fingaz-mansa-musa-thumb"},
  {name:"Holy Water",creator:"COZAL",image:"cozal-holy-water-thumb"},
  {name:"Just Call Me",creator:"ESS B",image:"ess-b-just-call-me-thumb"},
- {name:"The Mask",creator:"OOAK",image:"ooak-the-mask-thumb"},
+ {name:"The Mask",creator:"",image:"ooak-the-mask-thumb"},
 ];
 function Product({status,title,body,rows,image,alt,note}:{status:string;title:ReactNode;body:ReactNode;rows:string[];image:{url:string};alt:string;note:string}) {
  return <div className="full-product"><div><span className="status-dot">{status}</span><h2 className="slide-title">{title}</h2><p className="slide-body-lg">{body}</p><div className="editorial-rows">{rows.map((row,i)=><div className="editorial-row" key={row}><b>{String(i+1).padStart(2,"0")}</b><p>{row}</p></div>)}</div><p className="side-note">{note}</p></div><img className="screen-fit" src={capture(image)} alt={alt}/></div>;

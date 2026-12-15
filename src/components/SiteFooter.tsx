@@ -21,7 +21,7 @@ export default function SiteFooter() {
       <div className="rz-ft-cols">
         <div>
           <a className="rz-brand" href="/" aria-label="Rhozeland home"><img className="rz-logo-l" src="/images/logo-black.webp" width={1099} height={1049} alt="" /><img className="rz-logo-d" src="/images/logo-white.webp" width={1099} height={1049} alt="" /><span>Rhozeland</span></a>
-          <p className="rz-ft-mission">Toronto creative house for independent artists and brands.</p>
+          <p className="rz-ft-mission">Toronto content house. Video and content for brands, artists and culture.</p>
         </div>
         <nav className="rz-ft-links" aria-label="Footer">
           {links.map(({ href, label, icon: Icon }) => <a key={href} href={href}><Icon {...ICON} />{label}</a>)}

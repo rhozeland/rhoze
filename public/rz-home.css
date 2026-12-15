@@ -22,7 +22,7 @@ html.rz-home-page:not(:has(body.r-inline-active,body.workspace-active)) .spectru
 /* 1. Hero */
 .rz-hero{padding:clamp(28px,5vh,64px) var(--pad) 0}
 .rz-hero-copy{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:end;gap:24px clamp(32px,6vw,96px);width:min(1400px,100%);margin:0 auto}
-.rz-home .rz-hero h1{max-width:18ch;font-size:clamp(2.15rem,4.6vw,4.35rem)}
+.rz-home .rz-hero h1{max-width:10ch;font-size:clamp(3.4rem,8vw,7.25rem);line-height:.92;letter-spacing:-.04em}
 .rz-hero-side{padding-bottom:.5em}
 .rz-hero .lead{max-width:46ch}
 .rz-hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:clamp(20px,3vh,28px)}
@@ -137,6 +137,8 @@ html.rz-home-page body::before{content:"";position:fixed;inset:-20%;z-index:-1;p
 .rz-case-media{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;background:var(--rz-paper);--rz-spectral-strength:0}
 .rz-case:nth-child(2) .rz-case-media{aspect-ratio:16/9;flex:none;min-height:0}
 .rz-case-media img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.rz-case-media.is-contain{background:#fff}
+.rz-case-media.is-contain img{object-fit:contain;background:#fff}
 .rz-case-media.is-empty{display:grid;align-items:end;--rz-spectral-strength:.5}
 .dark .rz-case-media.is-empty{--rz-spectral-strength:.4}
 .rz-case-clip{position:absolute;inset:0;opacity:0;transition:opacity .4s var(--rz-ease)}
@@ -162,12 +164,28 @@ html.rz-home-page body::before{content:"";position:fixed;inset:-20%;z-index:-1;p
 .rz-recent-pill b{font:500 .9375rem/1 var(--rz-body);color:var(--rz-ink)}
 @keyframes rz-marquee{to{transform:translateX(-50%)}}
 
-/* 4. Services */
-.rz-services{padding:clamp(24px,4vw,48px);border:1px solid var(--rz-line);border-radius:var(--rz-r-xl);background:var(--rz-card)}
-.rz-service-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-.rz-service{display:flex;flex-direction:column;gap:10px;min-height:200px;padding:22px;border-radius:var(--rz-r-card)}
-.rz-service h3{margin:auto 0 0;font:500 1.25rem/1.1 var(--rz-display);letter-spacing:-.02em;color:var(--rz-ink)}
-.rz-service p{margin:0;font:400 .875rem/1.4 var(--rz-body);color:var(--rz-mute)}
+/* What we make: a picture from the work, then one line. */
+.rz-make-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.rz-make{position:relative;display:block;aspect-ratio:4/5;border-radius:24px;overflow:hidden;background:#161214}
+.rz-make video,.rz-make img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s var(--rz-ease)}
+.rz-make.is-contain{background:#fff}
+.rz-make.is-contain img{object-fit:contain}
+.rz-make:hover video,.rz-make:hover img{transform:scale(1.04)}
+.rz-make div{position:absolute;left:0;right:0;bottom:0;z-index:1;display:grid;gap:6px;padding:18px 16px 16px;background:linear-gradient(to top,rgba(35,31,32,.78),transparent);color:#fff}
+.rz-make h3{margin:0;font:500 1.35rem/1.1 var(--rz-display);letter-spacing:-.02em}
+.rz-make p{margin:0;font:400 .9rem/1.35 var(--rz-body);color:rgba(255,255,255,.86)}
+.rz-make-note{margin:18px 0 0;font:400 .9rem/1.4 var(--rz-body);color:var(--rz-mute)}
+.rz-close{position:relative;width:min(1400px,calc(100% - 2 * var(--pad)));margin:clamp(72px,11vh,128px) auto 0;min-height:min(78vh,760px);border-radius:28px;overflow:hidden;background:#161214;display:grid;align-items:end}
+.rz-close video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rz-close-copy{position:relative;z-index:1;display:grid;gap:22px;justify-items:start;padding:clamp(28px,6vw,72px);background:linear-gradient(to top,rgba(35,31,32,.72),transparent 70%);color:#fff}
+.rz-close h2{max-width:12ch;font-size:clamp(3.5rem,8vw,7rem);color:#fff}
+.rz-close-quiet{color:#fff;font:500 1rem/1 var(--rz-body);text-decoration:underline;text-underline-offset:4px}
+.rz-duo-rewards{position:relative;overflow:hidden;min-height:420px;padding:0;color:#fff}
+.rz-duo-rewards img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rz-duo-rewards .rz-duo-copy{position:relative;z-index:1;display:flex;flex-direction:column;gap:12px;height:100%;padding:clamp(22px,3vw,36px);background:linear-gradient(to top,rgba(35,31,32,.72),rgba(35,31,32,.15));color:#fff}
+.rz-duo-rewards h2,.rz-duo-rewards p,.rz-duo-rewards .rz-mono,.rz-duo-rewards .rz-duo-go{color:#fff}
+.rz-duo-shop{background:var(--rz-card)}
+.rz-duo-merch img{background:#f4f6f7}
 
 /* 5. Start a project */
 .rz-start{display:flex;flex-direction:column;align-items:flex-start;gap:clamp(24px,4vh,40px);padding:clamp(40px,8vw,112px) clamp(24px,6vw,88px);border:1px solid var(--rz-line);border-radius:var(--rz-r-xl);background:var(--rz-card);box-shadow:var(--rz-bezel),var(--rz-ambient)}
@@ -196,7 +214,7 @@ html.rz-home-page body::before{content:"";position:fixed;inset:-20%;z-index:-1;p
 .rz-proof ul{display:flex;flex-wrap:wrap;gap:14px clamp(24px,5vw,72px);margin:0;padding:0;list-style:none}
 .rz-proof li{font:400 clamp(.9375rem,1.5vw,1.25rem)/1.2 var(--rz-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--rz-ink-2)}
 
-@media(max-width:1100px){.rz-service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.rz-case{grid-column:span 6}.rz-case:nth-child(-n+2){grid-column:span 6}.rz-case:nth-child(2) .rz-case-media{aspect-ratio:16/9;flex:none;min-height:0}}
+@media(max-width:1100px){.rz-make-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.rz-case{grid-column:span 6}.rz-case:nth-child(-n+2){grid-column:span 6}.rz-case:nth-child(2) .rz-case-media{aspect-ratio:16/9;flex:none;min-height:0}}
 @media(max-width:900px){
   .rz-duo{grid-template-columns:1fr}
 }
@@ -212,7 +230,7 @@ html.rz-home-page body::before{content:"";position:fixed;inset:-20%;z-index:-1;p
   .rz-hero-actions .rz-pill,.rz-start-actions .rz-pill,.rz-os-actions .rz-pill{flex:1 1 auto}
   .rz-reel{border-radius:20px}
   .rz-hero-copy{grid-template-columns:1fr}.rz-hero-side{padding-bottom:0}
-  .rz-service-grid{gap:10px}.rz-service{min-height:168px;padding:16px}.rz-service h3{font-size:1.0625rem}
+  .rz-make-grid{grid-template-columns:1fr}.rz-make{aspect-ratio:16/10}.rz-close{min-height:70vh;border-radius:20px}
   .rz-duo-shop{flex-direction:column}.rz-duo-merch{align-self:stretch}
   .rz-recent-pill{height:44px;padding:0 16px}
   .rz-glass-chip{left:10px;bottom:10px;height:30px;padding:0 10px;gap:6px;font-size:9px;letter-spacing:.03em}

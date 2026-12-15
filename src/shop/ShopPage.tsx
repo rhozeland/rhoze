@@ -1,5 +1,5 @@
-// /shop lists the live rhozeland.shop collections. Photos, prices, and handles come from shop-catalog.json
-// (Toybox Series and Solstalgia Mall only). Each card opens the real product page in a new tab.
+// /shop lists the current rhozeland.shop collections. Indoléstic never appears.
+// Live Shopify JSON is tried first. The committed catalog is the fallback.
 import { useEffect, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { Shell } from "@/create/shared";
@@ -27,21 +27,32 @@ export default function ShopPage() {
   useEffect(() => { document.title = "Shop | Rhozeland"; }, []);
   useEffect(() => {
     let on = true;
-    fetch("/shop-catalog.json").then((r) => { if (!r.ok) throw Error(); return r.json(); }).then((data: { products?: Piece[] }) => {
-      if (!on) return;
-      // A second guard: Indoléstic never renders, even if a catalog file is edited by hand.
-      const rows = (data.products || []).filter((p) => p && p.handle && p.title && !/indol/i.test(`${p.title} ${p.handle} ${p.collection}`));
-      setPieces(rows);
-    }).catch(() => { if (on) setFailed(true); });
+    const clean = (rows: Piece[]) => rows.filter((p) => p && p.handle && p.title && p.images?.[0]?.src && !/indol/i.test(`${p.title} ${p.handle} ${p.collection}`));
+    const fromShopify = async (): Promise<Piece[]> => {
+      const pull = async (handle: string, collection: string) => {
+        const res = await fetch(`${STORE_URL}/collections/${handle}/products.json?limit=250`);
+        if (!res.ok) throw Error();
+        const data = await res.json();
+        return ((data.products || []) as { title: string; handle: string; images?: { src: string; width?: number; height?: number }[]; variants?: { price: string }[] }[]).map((p) => ({
+          title: p.title, handle: p.handle, collection, price: p.variants?.[0]?.price || "",
+          images: (p.images || []).slice(0, 4).map((img) => ({ src: img.src, w: img.width || 0, h: img.height || 0 })),
+        }));
+      };
+      const [toy, sol] = await Promise.all([pull("frontpage", "Toybox Series"), pull("solstalgia-mall", "Solstalgia Mall")]);
+      return clean([...toy, ...sol]);
+    };
+    const fromFile = () => fetch("/shop-catalog.json").then((r) => { if (!r.ok) throw Error(); return r.json(); }).then((data: { products?: Piece[] }) => clean(data.products || []));
+    fromShopify().then((rows) => { if (on && rows.length) setPieces(rows); else return fromFile().then((rows) => { if (on) setPieces(rows); }); })
+      .catch(() => fromFile().then((rows) => { if (on) setPieces(rows); }).catch(() => { if (on) setFailed(true); }));
     return () => { on = false; };
   }, []);
   const shown = pieces.filter((p) => filter === "All" || p.collection === filter);
   return <Shell className="rz-shop2-shell"><div className="rz-shop2">
-    <section className="rz-shop2-drop rz-spectral" data-palette="gilt" aria-labelledby="shop-drop">
+    <section className="rz-shop2-drop" aria-labelledby="shop-drop" style={pieces[0]?.images[0] ? { backgroundImage: `url(${pieces[0].images[0].src})` } : undefined}>
       <p className="rz-mono">rhozeland.shop</p>
-      <h1 id="shop-drop">Shop</h1>
-      <p className="rz-shop2-lead">Toybox Series and Solstalgia Mall, the same pieces as the live store.</p>
-      <a className="rz-pill" href={STORE_URL} target="_blank" rel="noopener noreferrer">Visit rhozeland.shop <ArrowUpRight aria-hidden /></a>
+      <h1 id="shop-drop">The shop.</h1>
+      <p className="rz-shop2-lead">New pieces from the house, ready to wear.</p>
+      <a className="rz-pill" href={STORE_URL} target="_blank" rel="noopener noreferrer">Shop rhozeland.shop <ArrowUpRight aria-hidden /></a>
     </section>
     <section aria-labelledby="shop-grid" className="rz-shop2-sec">
       <header>

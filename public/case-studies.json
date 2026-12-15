@@ -680,7 +680,7 @@
       "discipline": [
         "Brand activation capture"
       ],
-      "home": false,
+      "home": true,
       "short": false,
       "brief": "VIBRANT built Café Drambuie, a pop-up at 225 King St W serving shaken espresso samplings and cocktail demonstrations on October 7 and 8, 2026. They needed content that shows the bar, the pour and the people tasting it.",
       "role": "Shot list, Activation capture (video and photo), Edit (main reel and short cuts), Music selection, Photo editing",
@@ -1619,7 +1619,7 @@
       "discipline": [
         "In-house event"
       ],
-      "home": false,
+      "home": true,
       "short": false,
       "brief": "Rhozeland and MARV wanted to close October with a costume night that also grew the community.",
       "role": "Event production, Promo (flyer, DJ podcast shorts, DJ mixes, stories), Ticketing and guest list, Day-of logistics",
@@ -1678,7 +1678,7 @@
       "discipline": [
         "Product photography"
       ],
-      "home": false,
+      "home": true,
       "short": false,
       "brief": "Twelve stock photographs of Toronto Wholesale Meats cuts, isolated on white for the shop and for print.",
       "role": "Product photography",
@@ -1717,7 +1717,7 @@
       ],
       "outcome": "A white-background product set the shop can use as-is.",
       "ratio": "3/2",
-      "cover": "/projects/toronto-wholesale-meats/poster.jpg",
+      "cover": "/galleries/toronto-wholesale-meats/08.jpg",
       "gallery": "toronto-wholesale-meats",
       "facts": [
         {

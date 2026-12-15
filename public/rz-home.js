@@ -21,15 +21,19 @@
   function caseCard(c, i, total){
     var media;
     if (c.youtube || c.cover) {
+      var cover = (window.RZ_COVERS && window.RZ_COVERS[c.slug]) || {};
+      if (cover.poster) c = Object.assign({}, c, { cover: cover.poster });
       var src = c.cover || (c.youtube ? 'https://i.ytimg.com/vi/' + encodeURIComponent(c.youtube) + '/hqdefault.jpg' : '');
-      media = '<span class="rz-case-media rz-spectral"><img src="' + esc(src) + '" alt="' + esc(c.title + ' by ' + c.client) + '" loading="lazy" decoding="async" data-stage="' + (c.cover ? 'local' : 'hq') + '"'
+      var fit = cover.fit === 'contain' ? ' is-contain' : '';
+      media = '<span class="rz-case-media rz-spectral' + fit + '"><img src="' + esc(src) + '" alt="' + esc(c.title + (c.client ? ' by ' + c.client : '')) + '" loading="lazy" decoding="async" data-stage="' + (c.cover ? 'local' : 'hq') + '"'
         + (c.youtube ? ' data-yt="' + esc(c.youtube) + '"' : '') + (c.cover ? ' data-local="' + esc(c.cover) + '"' : '') + ' />'
         + (c.clip ? '<video class="rz-loop rz-case-clip" data-rz-loop="hover" muted loop playsinline preload="none" src="' + esc(c.clip) + '" tabindex="-1" aria-hidden="true" disablepictureinpicture></video>' : '') + '</span>'; // hover-to-play only where a clip is listed
     } else {
       media = '<span class="rz-case-media rz-spectral is-empty"><span class="rz-case-big">' + esc(c.title) + '</span></span>';
     }
     // The visible label follows the work itself. A podcast is never called a music video.
-    var cat = window.rzWorkLabel ? window.rzWorkLabel(c) : ((c.discipline && c.discipline[0]) || '');
+    // The house is not a music-video shop. A music piece is labeled Music. A campaign stays a campaign.
+    var cat = c.category === 'event' ? 'Event' : c.category === 'commercial' ? 'Campaign' : c.category === 'music' ? 'Music' : (window.rzWorkLabel ? window.rzWorkLabel(c) : ((c.discipline && c.discipline[0]) || ''));
     return '<a class="rz-case" data-rz-kin data-rz-vt href="/project/' + encodeURIComponent(c.slug) + '"><span class="rz-case-in">'
       + media
       + '<span class="rz-case-body"><span class="rz-mono rz-case-cat">' + esc(cat) + '</span><span class="rz-case-title" data-rz-split>' + esc(c.title) + '</span><span class="rz-case-client">' + esc(c.client) + (c.year || c.released ? ' \u00b7 ' + esc(c.year || c.released) : '') + '</span></span></span></a>';
@@ -199,11 +203,22 @@
     }, { threshold: 0.2 }).observe(frame);
     show(0);
   }
+  function shopTeaser(){
+    var box = document.getElementById('rzShopTeaser'); if (!box) return;
+    fetch('/shop-catalog.json').then(function(r){ return r.ok ? r.json() : null; }).then(function(data){
+      var rows = ((data && data.products) || []).filter(function(p){ return p && p.images && p.images[0] && !/indol/i.test(p.title + p.handle + (p.collection || '')); }).slice(0, 4);
+      if (!rows.length) return;
+      box.innerHTML = rows.map(function(p){ return '<img src="' + esc(p.images[0].src) + '" alt="' + esc(p.title) + '" loading="lazy" decoding="async" />'; }).join('');
+    }).catch(function(){});
+  }
   function start(){
     if (!document.querySelector('.rz-home')) return;
-    names(); reel();
+    names(); reel(); shopTeaser();
     var os = document.querySelector('[data-rz-rhozeos]'); if (os && window.rzRhozeosUrl) os.href = window.rzRhozeosUrl;
-    fetch('/case-studies.json').then(function(r){ return r.ok ? r.json() : null; }).then(build).catch(function(){});
+    fetch('/covers.json').then(function(r){ return r.ok ? r.json() : {}; }).catch(function(){ return {}; }).then(function(covers){
+      window.RZ_COVERS = covers || {};
+      return fetch('/case-studies.json').then(function(r){ return r.ok ? r.json() : null; });
+    }).then(build).catch(function(){});
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

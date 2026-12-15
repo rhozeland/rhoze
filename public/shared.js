@@ -535,7 +535,7 @@ setupHoverVideos();
       var f = document.createElement('footer');
       f.className = 'rz-ft';
       f.innerHTML = '<div class="rz-ft-cols">'
-        + '<div><a class="rz-brand" href="/" aria-label="Rhozeland home"><img class="rz-logo-l" src="/images/logo-black.webp" width="1099" height="1049" alt="" /><img class="rz-logo-d" src="/images/logo-white.webp" width="1099" height="1049" alt="" /><span>Rhozeland</span></a><p class="rz-ft-mission">Toronto creative house for independent artists and brands.</p></div>'
+        + '<div><a class="rz-brand" href="/" aria-label="Rhozeland home"><img class="rz-logo-l" src="/images/logo-black.webp" width="1099" height="1049" alt="" /><img class="rz-logo-d" src="/images/logo-white.webp" width="1099" height="1049" alt="" /><span>Rhozeland</span></a><p class="rz-ft-mission">Toronto content house. Video and content for brands, artists and culture.</p></div>'
         + '<nav class="rz-ft-links" aria-label="Footer">' + FOOT.map(function(n){ return '<a href="' + n[2] + '">' + ic(n[0], 20) + n[1] + '</a>'; }).join('')
         + '<a href="' + RHOZEOS + '" target="_blank" rel="noopener">' + ic('external', 20) + 'RhozeOS</a></nav>'
         + '<div class="rz-ft-contact"><div class="rz-ft-social"><a class="rz-ib" href="https://www.instagram.com/rhozeland/" target="_blank" rel="noopener" aria-label="Instagram">' + ic('instagram', 20) + '</a><a class="rz-ib" href="https://www.youtube.com/@Rhozeland" target="_blank" rel="noopener" aria-label="YouTube">' + ic('youtube', 20) + '</a><a class="rz-ib" href="https://www.tiktok.com/@rhozeland" target="_blank" rel="noopener" aria-label="TikTok">' + ic('music', 20) + '</a></div>'

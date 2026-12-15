@@ -749,6 +749,8 @@ button { background: none; border: 0; cursor: pointer; }
   inset: 0;
   transition: transform 0.45s ease, opacity 0.35s ease;
 }
+/* Product cutouts stay whole. Cover-crop was slicing the meat off the card. */
+.work-card[href="/project/toronto-wholesale-meats"] img{object-fit:contain;background:#fff}
 
 .work-card .work-video {
   opacity: 0;

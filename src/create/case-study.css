@@ -5,21 +5,29 @@
 .rz-portfolio.rz-cs a.rz-pill{background:var(--rz-ink);color:var(--rz-paper)!important;border:0}
 .rz-portfolio.rz-cs a.rz-pill.rz-pill--glass{background:var(--rz-glass);color:var(--rz-ink)!important;border:1px solid var(--rz-line)}
 
-.rz-portfolio.rz-cs header.rz-cs-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,3vw,44px);align-items:end;padding:clamp(22px,3.4vw,48px);min-height:min(62svh,560px);border-radius:32px;border:1px solid var(--rz-line);background:var(--rz-card);box-shadow:var(--rz-bezel),var(--rz-shadow);margin:8px 0 clamp(28px,4vw,56px)}
+/* Film first, full width. The title sits under it. No pastel panel around a small frame. */
+.rz-portfolio.rz-cs header.rz-cs-head{display:flex;flex-direction:column;gap:18px;align-items:stretch;padding:0;min-height:0;border:0;border-radius:0;background:transparent;box-shadow:none;margin:8px 0 clamp(28px,4vw,48px)}
 .rz-cs-head-copy{display:grid;gap:14px;align-content:end;min-width:0}
 .rz-portfolio.rz-cs .rz-cs-head .rz-mono{color:var(--rz-ink-2)}
-.rz-portfolio.rz-cs .rz-cs-head h1{font:500 clamp(2.75rem,7vw,6.25rem)/.92 var(--rz-display);letter-spacing:-.04em;color:var(--rz-ink);margin:0;text-wrap:balance;overflow-wrap:anywhere}
+.rz-portfolio.rz-cs .rz-cs-head h1{font:500 clamp(2.75rem,7vw,6.25rem)/.92 var(--rz-display);letter-spacing:-.04em;color:var(--rz-ink);margin:0;text-wrap:balance;overflow-wrap:anywhere;scroll-margin-top:120px}
 .rz-portfolio.rz-cs .rz-cs-head .rz-cs-client{font:500 clamp(1.05rem,1.6vw,1.375rem)/1.3 var(--rz-display);letter-spacing:-.01em;color:var(--rz-ink);margin:0}
 .rz-cs-tags{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:6px 0 0;padding:0}
 .rz-portfolio.rz-cs .rz-cs-tags li{padding:7px 12px;border-radius:999px;border:1px solid var(--rz-line);background:var(--rz-glass);-webkit-backdrop-filter:var(--rz-glass-blur);backdrop-filter:var(--rz-glass-blur);box-shadow:var(--rz-glass-edge);color:var(--rz-ink)}
 .rz-cs-palette{display:inline-flex;align-items:center;gap:8px}
 .rz-cs-palette i{width:34px;height:8px;border-radius:999px;background:linear-gradient(90deg,var(--s1),var(--s2),var(--s3))}
-/* Media header: one neutral panel on every project page; the frame takes the media's own shape and never exceeds its file size. */
-.rz-cs-cover{justify-self:stretch;align-self:center;display:grid;place-items:center;width:100%;margin:0;padding:8px;border-radius:24px;border:1px solid var(--rz-line);background:var(--rz-paper);overflow:hidden}
-.rz-cs-cover.is-tall{padding:16px 8px}
-.rz-cs-frame{position:relative;width:min(100%,calc(min(56svh,520px) * var(--r,1.7778)),var(--nw,100%));aspect-ratio:var(--r,1.7778);border-radius:17px;overflow:hidden;background:var(--rz-card)}
-.rz-cs-frame img{view-transition-name:rz-cover;display:block;width:100%;height:100%;object-fit:cover;image-rendering:auto}
-.rz-cs-frame video{display:block;width:100%;height:100%;object-fit:cover;background:var(--rz-card)}
+/* The film uses the whole content width. Its ratio follows the file, so an ultrawide reel is not squeezed into 16:9. */
+.rz-cs-cover{order:-1;justify-self:stretch;display:block;width:100%;margin:0;padding:0;border:0;background:transparent;overflow:hidden}
+.rz-cs-frame{position:relative;width:100%;aspect-ratio:var(--r,1.7778);max-height:min(78vh,860px);border-radius:24px;overflow:hidden;background:#161214}
+/* A square cover sits as a framed picture on the light page, not a full black screen. */
+.rz-cs-cover.is-square{display:flex;justify-content:center}
+.rz-cs-cover.is-square .rz-cs-frame{width:min(520px,100%);max-height:none;background:#111;box-shadow:var(--rz-shadow)}
+.rz-cs-game{display:block;width:100%;height:min(78vh,720px);border:0;border-radius:24px;margin:0 0 28px;background:#161214}
+.rz-cs-gallery img.rz-pillar,.rz-cs-frame img.rz-pillar{object-fit:cover!important;object-position:center!important;transform:scale(2.25)!important}
+.rz-cs-gallery button:hover img.rz-pillar{transform:scale(2.25)!important}
+.rz-cs-frame img,.rz-cs-frame video{view-transition-name:rz-cover;position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;image-rendering:auto}
+.rz-cs-frame video{background:transparent}
+.rz-cs-frame.is-contain{background:#fff}
+.rz-cs-frame.is-contain img{object-fit:contain;background:#fff}
 .rz-cs-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .rz-portfolio.rz-cs .rz-cs-frame button{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;border-radius:0;background:var(--rz-card);color:var(--rz-ink);cursor:pointer}
 .rz-portfolio.rz-cs .rz-cs-frame button:focus-visible{outline:2px solid var(--rz-ink);outline-offset:-4px}
@@ -73,9 +81,22 @@
 .rz-cs-cta{display:grid;gap:14px;justify-items:start;padding:clamp(28px,5vw,72px);margin-top:clamp(40px,6vw,80px);border-radius:32px;border:1px solid var(--rz-line);background:var(--rz-card);box-shadow:var(--rz-bezel),var(--rz-shadow)}
 .rz-portfolio.rz-cs .rz-cs-cta h2{font-size:clamp(2.25rem,6vw,4.75rem);line-height:.92;letter-spacing:-.04em;margin:0 0 10px;max-width:14ch;text-wrap:balance}
 
+.rz-cs-results{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 18px;margin:4px 0 0}
+.rz-cs-facts-list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.rz-cs-facts-list li{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline}
+.rz-cs-facts-list b{font:500 1.05rem/1.3 var(--rz-display);color:var(--rz-ink)}
+.rz-cs-films{display:grid;gap:16px}
+.rz-cs-films figure{margin:0;display:grid;gap:8px}
+.rz-cs-films video{width:100%;max-height:70vh;border-radius:16px;background:#161214;object-fit:cover}
+.rz-cs-films figcaption{color:var(--rz-mute)}
+.rz-portfolio.rz-cs .rz-cs-results b{font:500 clamp(1.75rem,3vw,2.6rem)/1 var(--rz-display);letter-spacing:-.03em;color:var(--rz-ink)}
+.rz-portfolio.rz-cs .rz-cs-results span:last-child{font:400 1rem/1.4 var(--rz-body);color:var(--rz-ink-2)}
+.rz-cs-gallery li.is-band{grid-column:1/-1}
+.rz-cs-gallery li.is-band button{aspect-ratio:auto}
+.rz-cs-gallery li.is-band img{width:100%;height:auto;object-fit:contain;aspect-ratio:auto}
 @media(max-width:900px){
-  .rz-portfolio.rz-cs header.rz-cs-head{grid-template-columns:minmax(0,1fr);min-height:0;border-radius:24px}
-  .rz-cs-cover{order:-1}
+  .rz-portfolio.rz-cs header.rz-cs-head{min-height:0}
+  .rz-cs-frame{border-radius:16px;max-height:none}
   .rz-cs-body{grid-template-columns:minmax(0,1fr)}
   .rz-cs-index{position:sticky;top:76px;z-index:3;margin-inline:-4px;padding:6px;border-radius:999px;border:1px solid var(--rz-line);background:var(--rz-glass);-webkit-backdrop-filter:var(--rz-glass-blur);backdrop-filter:var(--rz-glass-blur);box-shadow:var(--rz-glass-edge),var(--rz-ambient);overflow-x:auto;scrollbar-width:none}
   .rz-cs-index::-webkit-scrollbar{display:none}
@@ -125,6 +146,9 @@
 
 /* Photo grid and the lightbox that opens from any frame. */
 .rz-cs-gallery{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin:0 0 clamp(28px,4vw,48px);padding:0}
+.rz-cs-gallery.is-product{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:16px;background:#fff;border-radius:24px}
+.rz-cs-gallery.is-product button{aspect-ratio:3/2;background:#fff}
+.rz-cs-gallery.is-product img{object-fit:contain;background:#fff}
 .rz-cs-gallery button{display:block;width:100%;padding:0;border:0;border-radius:16px;overflow:hidden;background:var(--rz-paper);cursor:pointer;aspect-ratio:4/3}
 .rz-cs-gallery img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .45s cubic-bezier(.22,1,.36,1)}
 .rz-cs-gallery button:hover img{transform:scale(1.04)}

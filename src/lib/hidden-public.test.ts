@@ -39,7 +39,9 @@ describe("archive visibility", () => {
     expect(isArchiveOnly({ title: "Welcome to Toronto Academy of EMC" })).toBe(true);
     expect(isArchiveOnly({ artist: "YOUNG $TEELO" })).toBe(true);
     expect(isArchiveOnly({ artist: "Indoléstic, MARV" })).toBe(true);
-    expect(isArchiveOnly({ title: "Solstalgia" })).toBe(true);
+    expect(isArchiveOnly({ title: "Solstalgia Mall" })).toBe(false);
+    expect(isArchiveOnly({ title: "Flaundy" })).toBe(true);
+    expect(isArchiveOnly({ title: "Summer Daydream" })).toBe(true);
     expect(isArchiveOnly({ title: "Mansa Musa", slug: "mansa-musa-monee-fingaz" })).toBe(false);
     const flagship = read("public/case-studies.json").caseStudies;
     expect(flagship.length).toBeGreaterThan(8);

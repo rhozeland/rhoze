@@ -7,7 +7,7 @@ import { ArrowLeft, ArrowRight, Share2, MessageCircle, Plus } from 'lucide-react
 import { archiveStatus } from './ProjectHero';
 import './project-paper.css';
 import { CaseGallery, CaseIndex, CaseMedia, CaseSection, HowWeMadeIt, MusicEmbed, RhozeosCard, SourceLink, btsIcon, paletteStyle } from './CaseStudy';
-import { MUSIC_EMBEDS, MUSIC_NOTES, artistsOf, moreFrom, paletteFor, safeEmbed, safeEventUrl, youtubeId, type CaseStudy, type RhozeosRecord } from './case-study';
+import { MUSIC_EMBEDS, MUSIC_NOTES, YOUTUBE_VIEWS, artistsOf, houseCopy, moreFrom, paletteFor, safeEmbed, safeEventUrl, viewsLabel, visibleCredit, youtubeId, type CaseStudy, type RhozeosRecord } from './case-study';
 import { RHOZEOS_APP_BASE } from './distribution';
 import "./portfolio.css";
 import { hasProjectStoryContent } from "./project-story-content";
@@ -20,6 +20,28 @@ import './leaderboard.css';
 import './board.css';
 import PublicProjectCanvas from './PublicProjectCanvas';
 type Entry = { slug: string; title: string; artist: string; image: string; source_url: string; tag: string; date: string; categories: string; video?: string; ratio?: string; rhozeos?: RhozeosRecord; story?: string; cultural_context?: string; rhozeland_contribution?: string };
+/** brief.md may be one block of copy, or headed sections. Unknown files stay out of the page. */
+function parseProjectBrief(md: string): { brief?: string; role?: string; approach?: string; outcome?: string } {
+  const text = md.trim();
+  if (!text) return {};
+  const parts = text.split(/^##\s+/m);
+  if (parts.length === 1) {
+    const brief = parts[0].replace(/^#.+$/m, "").replace(/^client:\s*.+$/im, "").trim();
+    return brief ? { brief } : {};
+  }
+  const out: { brief?: string; role?: string; approach?: string; outcome?: string } = {};
+  for (const part of parts.slice(1)) {
+    const [head, ...rest] = part.split("\n");
+    const key = head.trim().toLowerCase();
+    const body = rest.join("\n").trim();
+    if (!body) continue;
+    if (key.startsWith("brief")) out.brief = body;
+    else if (key.startsWith("role")) out.role = body;
+    else if (key.startsWith("process")) out.approach = body;
+    else if (key.startsWith("outcome")) out.outcome = body;
+  }
+  return out;
+}
 export default function PortfolioPage({ slug }: { slug: string }) {
   const [entry, setEntry] = useState<Entry | null | undefined>();
   const [study, setStudy] = useState<CaseStudy | null | undefined>();
@@ -32,6 +54,8 @@ export default function PortfolioPage({ slug }: { slug: string }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [photos, setPhotos] = useState<string[]>([]);
+  // A brief.md and stills dropped in /projects/<slug>/ replace the placeholder copy when they arrive.
+  const [pack, setPack] = useState<{ brief?: string; role?: string; approach?: string; outcome?: string; poster?: string; loop?: string; stills: string[]; game: boolean }>({ stills: [], game: false });
   const [shared, setShared] = useState(false);
   const share = async () => { const url = location.href; try { if (navigator.share) { await navigator.share({ title: entry?.title, url }); return; } await navigator.clipboard.writeText(url); setShared(true); setTimeout(() => setShared(false), 2000); } catch { /* cancelled */ } };
   useEffect(() => {
@@ -64,9 +88,19 @@ export default function PortfolioPage({ slug }: { slug: string }) {
   const title = study?.title || entry?.title || '';
   useEffect(() => { if (title) document.title = `${title}: ${study ? 'Case study' : 'Project archive'} | Rhozeland`; }, [title, study]);
   const longWord = title.split(/\s+/).some(w => w.length > 9); // a long single word at full size would break mid-word in the header column
-  const artists = entry ? artistsOf(entry.artist) : study ? [study.client] : [];
+  const artists = (entry ? artistsOf(entry.artist) : study ? [study.client] : []).filter(visibleCredit);
+  const say = (value?: string) => value ? houseCopy(slug, value) : value;
   const profileOf = (name: string) => profiles[name.normalize('NFC').trim().toLowerCase()];
   const creatorSlug = artists.map(profileOf).find(Boolean);
+  const views = YOUTUBE_VIEWS[slug];
+  const brief = pack.brief || say(study?.brief);
+  const role = pack.role || say(study?.role);
+  const approach = pack.approach || say(study?.approach);
+  const outcome = pack.outcome || say(study?.outcome);
+  // Wholesale Meats is photography only. A missing loop must not become a blank player.
+  const film = slug === "toronto-wholesale-meats" ? "" : (pack.loop || study?.video || entry?.video);
+  const poster = pack.poster || study?.cover || entry?.image;
+  const frames = [...(study?.stills || []), ...pack.stills, ...photos];
   const yt = study?.youtube || youtubeId(entry?.source_url);
   const source = study?.instagram ? (/^https?:/.test(study.instagram) ? study.instagram : '') : !yt ? entry?.source_url || '' : '';
   const more = moreFrom(archive, slug, artists).slice(0, 8);
@@ -77,21 +111,43 @@ export default function PortfolioPage({ slug }: { slug: string }) {
   const hasStory = [saved.story, saved.cultural_context, saved.rhozeland_contribution].some(t => hasProjectStoryContent(t));
   // One layout for every project: a section shows only when its data exists, so archive entries simply carry fewer of them.
   const embed = safeEmbed(study?.embed || MUSIC_EMBEDS[slug]);
+  // A single YouTube film plays in the header. A playlist or music embed stays in Listen.
+  const embedId = (embed.match(/\/embed\/([\w-]{11})(?:\?|$)/) || [])[1] || "";
+  const headerYt = embedId || yt;
+  const listen = embedId ? "" : embed;
   const eventUrl = safeEventUrl(study?.eventUrl);
   const note = MUSIC_NOTES[slug] || null;
   useEffect(() => {
     let on = true;
     const key = study?.gallery || slug;
     fetch("/galleries/manifest.json").then((r) => (r.ok ? r.json() : {})).then((m: Record<string, string[]>) => { if (on) setPhotos(Array.isArray(m?.[key]) ? m[key] : []); }).catch(() => { if (on) setPhotos([]); });
+    const base = `/projects/${slug}`;
+    // A missing file on this site can come back as the homepage. Only a real file counts.
+    const fileUrl = (url: string) => fetch(url, { method: "HEAD" }).then((r) => r.ok && !(r.headers.get("content-type") || "").includes("text/html") ? url : "");
+    Promise.all([
+      fetch(`${base}/brief.md`).then(async (r) => { const t = r.ok ? await r.text() : ""; return /^\s*</.test(t) ? "" : t; }),
+      fileUrl(`${base}/poster.jpg`),
+      fileUrl(`${base}/loop.mp4`),
+      fetch(`${base}/stills.json`).then(async (r) => { if (!r.ok || (r.headers.get("content-type") || "").includes("text/html")) return []; return r.json(); }),
+      fileUrl(`${base}/index.html`).then((url) => !!url),
+    ]).then(([md, poster, loop, stills, game]) => {
+      if (!on) return;
+      const parsed = parseProjectBrief(String(md || ""));
+      const frames = Array.isArray(stills) ? stills.filter((s) => typeof s === "string") : [];
+      setPack({ ...parsed, poster: poster || undefined, loop: loop || undefined, stills: frames, game });
+    }).catch(() => { if (on) setPack({ stills: [], game: false }); });
     return () => { on = false; };
   }, [slug, study?.gallery]);
-  const index = ([['listen', 'Listen', !!embed], ['brief', 'Brief', study?.brief], ['role', 'Our role', study?.role || study?.deliverables?.length], ['process', 'Process', study?.approach || study?.process?.length], ['outcome', 'Outcome', study?.outcome], ['made', 'How we made it', study?.bts_media?.length], ['versions', 'Versions', study?.versions?.length], ['bts', 'Behind the scenes', study?.bts?.length], ['credits', 'Credits', true], ['on-rhozeos', 'RhozeOS', true]] as [string, string, unknown][]).filter(([, , has]) => has).map(([id, label]) => [id, label] as [string, string]);
+  const facts = (study?.facts || []).filter((f) => f.value && !/missing/i.test(f.value));
+  const people = (study?.people || []).filter((p) => visibleCredit(p.name) && !/missing/i.test(p.name));
+  const index = ([['listen', 'Listen', !!listen], ['results', 'Results', views != null || facts.length], ['brief', 'Brief', brief], ['role', 'Our role', role || study?.deliverables?.length], ['process', 'Process', !study?.short && (approach || study?.process?.length)], ['timeline', 'Timeline', !study?.short && study?.timeline?.length], ['outcome', 'Outcome', outcome], ['interviews', 'Interviews', study?.interviews?.length || study?.films?.length], ['made', 'How we made it', study?.bts_media?.length], ['versions', 'Versions', study?.versions?.length], ['bts', 'Behind the scenes', study?.bts?.length], ['credits', 'Credits', true], ['on-rhozeos', 'RhozeOS', true]] as [string, string, unknown][]).filter(([, , has]) => has).map(([id, label]) => [id, label] as [string, string]);
   const names = (linked: boolean) => artists.map((name, i) => { const profile = linked ? profileOf(name) : null; return <span key={name}>{i > 0 && ' · '}{profile ? <a href={`/creator/${profile}`}>{name}</a> : name}</span>; });
   const credits = <>
     <dl className="rz-cs-facts">
-      {study?.client && <div><dt className="rz-mono">Client</dt><dd>{study.client}</dd></div>}
+      {people.map((p) => <div key={p.role + p.name}><dt className="rz-mono">{say(p.role)}</dt><dd>{say(p.name)}</dd></div>)}
+      {study?.client && visibleCredit(study.client) && <div><dt className="rz-mono">Client</dt><dd>{say(study.client)}</dd></div>}
       {!study && artists.length > 0 && <div><dt className="rz-mono">{artists.length > 1 ? 'Collaborators' : 'Artist'}</dt><dd>{names(true)}</dd></div>}
-      {study?.role && <div><dt className="rz-mono">Rhozeland</dt><dd>{study.role}</dd></div>}
+      {role && <div><dt className="rz-mono">Rhozeland</dt><dd>{role}</dd></div>}
       {(study?.released || entry?.date) && <div><dt className="rz-mono">Released</dt><dd>{study?.released || entry?.date}</dd></div>}
       {entry?.tag && <div><dt className="rz-mono">Format</dt><dd>{entry.tag}</dd></div>}
     </dl>
@@ -111,26 +167,30 @@ export default function PortfolioPage({ slug }: { slug: string }) {
         <div className="rz-cs-head-copy">
           <p className="rz-mono">{eyebrow}</p>
           <h1 style={longWord ? { fontSize: 'clamp(2.25rem,5vw,4.25rem)' } : undefined}>{title}</h1>
-          <p className="rz-cs-client">{study ? study.client : names(true)}</p>
+          <p className="rz-cs-client">{study ? say(study.client) : names(true)}</p>
+          {(views != null || facts.length > 0) && <div id="results">{views != null && <p className="rz-cs-results"><span className="rz-mono">Results</span><b>{views.toLocaleString("en-CA")}</b><span>{viewsLabel(views).replace(/^\S+\s/, "")}</span></p>}{facts.length > 0 && <ul className="rz-cs-facts-list">{facts.map((f) => <li key={f.metric}><span className="rz-mono">{say(f.metric)}</span><b>{say(f.value)}</b></li>)}</ul>}</div>}
           {tags.length > 0 && <ul className="rz-cs-tags" aria-label={study ? 'Deliverables' : 'Project details'}>{tags.map(t => <li className="rz-mono" key={t}>{t}</li>)}</ul>}
-          {(source || eventUrl) && <div className="rz-cs-actions">{source && <SourceLink url={source} />}{eventUrl && <a className="rz-pill" href={eventUrl} target="_blank" rel="noopener noreferrer">Event page</a>}</div>}
+          {(source || eventUrl || slug === "solstalgia-mall" || !!study?.links?.length) && <div className="rz-cs-actions">{source && !(slug === "solstalgia-mall" && source.includes("/shop")) && <SourceLink url={source} />}{eventUrl && <a className="rz-pill" href={eventUrl} target="_blank" rel="noopener noreferrer">Event page</a>}{study?.links?.map((l) => <a key={l.href} className="rz-pill" href={l.href} target="_blank" rel="noopener noreferrer">{l.label}</a>)}{slug === "solstalgia-mall" && <a className="rz-pill" href="https://solstalgia.online" target="_blank" rel="noopener noreferrer">Play the game</a>}{slug === "solstalgia-mall" && <a className="rz-pill" href="/shop?collection=Solstalgia%20Mall">Shop the collection</a>}</div>}
         </div>
-        <CaseMedia youtube={embed ? "" : yt} video={study?.video || entry?.video} cover={study?.cover || entry?.image} ratio={study?.ratio || entry?.ratio} title={title} />
+        <CaseMedia youtube={headerYt} video={headerYt ? "" : film} cover={poster} ratio={study?.ratio || entry?.ratio} title={title} fit={slug === "toronto-wholesale-meats" ? "contain" : undefined} />
       </header>
-      {photos.length > 0 && <CaseGallery images={photos} title={title} />}
+      {slug === "solstalgia-mall" && pack.game && <iframe className="rz-cs-game" src={`/projects/${slug}/index.html`} title="Solstalgia Mall" />}
+      {frames.length > 0 && <CaseGallery images={frames} title={title} product={slug === "toronto-wholesale-meats"} />}
       {editing && entry && <section className="rz-ws"><h2>Edit project record</h2>{([['story', 'The story'], ['cultural_context', 'Cultural context'], ['rhozeland_contribution', "Rhozeland's contribution"]] as const).map(([key, label]) => <label key={key}>{label}<textarea className="rz-in" rows={4} value={details[key]} onChange={e => setDetails({ ...details, [key]: e.target.value })} /></label>)}<Button variant="outline" disabled={busy} onClick={saveDetails}>{busy ? 'Saving…' : 'Save project record'}</Button>{error && <p role="alert">{error}</p>}</section>}
       <div className="rz-cs-body">
         <CaseIndex items={index} />
         <div className="rz-cs-main">
-          {embed && <CaseSection id="listen" label="Listen"><MusicEmbed url={embed} title={title} note={note} /></CaseSection>}
-          {study?.brief && <CaseSection id="brief" label="Brief"><p className="rz-cs-lede">{study.brief}</p></CaseSection>}
-          {study && (study.role || !!study.deliverables?.length) && <CaseSection id="role" label="Our role">{study.role && <p>{study.role}</p>}{!!study.deliverables?.length && <ul className="rz-cs-chips">{study.deliverables.map(d => <li key={d}>{d}</li>)}</ul>}</CaseSection>}
-          {study && (study.approach || !!study.process?.length) && <CaseSection id="process" label="Process">{study.approach && <p>{study.approach}</p>}{!!study.process?.length && <ol className="rz-cs-process">{study.process.map((step, i) => <li key={step}><span className="rz-mono">{String(i + 1).padStart(2, "0")}</span>{step}</li>)}</ol>}</CaseSection>}
-          {study?.outcome && <CaseSection id="outcome" label="Outcome"><p className="rz-cs-lede">{study.outcome}</p></CaseSection>}
+          {listen && <CaseSection id="listen" label="Listen"><MusicEmbed url={listen} title={title} note={note} />{slug === "recess" && !film && <p className="rz-cs-note">The music video will play here when the final cut is in.</p>}</CaseSection>}
+          {brief && <CaseSection id="brief" label="Brief"><p className="rz-cs-lede">{brief}</p></CaseSection>}
+          {study && (role || !!study.deliverables?.length) && <CaseSection id="role" label="Our role">{role && <p>{role}</p>}{!!study.deliverables?.length && <ul className="rz-cs-chips">{study.deliverables.map(d => <li key={d}>{say(d)}</li>)}</ul>}</CaseSection>}
+          {study && !study.short && (approach || !!study.process?.length) && <CaseSection id="process" label="Process">{approach && <p>{approach}</p>}{!!study.process?.length && <ol className="rz-cs-process">{study.process.map((step, i) => <li key={step}><span className="rz-mono">{String(i + 1).padStart(2, "0")}</span>{say(step)}</li>)}</ol>}</CaseSection>}
+          {study && !study.short && !!study.timeline?.length && <CaseSection id="timeline" label="Timeline"><ol className="rz-cs-process">{study.timeline.map((step) => <li key={step.date + step.event}><span className="rz-mono">{step.date}</span>{say(step.event)}</li>)}</ol></CaseSection>}
+          {outcome && <CaseSection id="outcome" label="Outcome"><p className="rz-cs-lede">{outcome}</p></CaseSection>}
+          {(!!study?.interviews?.length || !!study?.films?.length) && <CaseSection id="interviews" label="Interviews">{!!study?.films?.length && <div className="rz-cs-films">{study.films.map((f) => <figure key={f.src}><video src={f.src} poster={poster || undefined} controls playsInline preload="metadata" aria-label={f.label} onError={(e) => { e.currentTarget.hidden = true; }} /><figcaption className="rz-mono">{f.label}</figcaption></figure>)}</div>}{!!study?.interviews?.length && <ul className="rz-cs-process">{study.interviews.map((line) => <li key={line}>{say(line)}</li>)}</ul>}</CaseSection>}
           {!!study?.bts_media?.length && <CaseSection id="made" label="How we made it"><HowWeMadeIt steps={study.bts_media} /></CaseSection>}
           {!!study?.versions?.length && <CaseSection id="versions" label="Versions and prototypes"><ol className="rz-cs-steps" style={{ '--n': study.versions.length } as React.CSSProperties}>{study.versions.map((v, n) => <li key={v.label}><i className="rz-mono">{`V${n + 1}`}</i><b className="rz-mono">{v.label}</b>{v.note && <span>{v.note}</span>}</li>)}</ol></CaseSection>}
           {!!study?.bts?.length && <CaseSection id="bts" label="Behind the scenes"><ul className="rz-cs-bts">{study.bts.map((t, n) => { const Icon = btsIcon(t, n); return <li className="rz-glass" key={t}><Icon size={20} strokeWidth={1.75} aria-hidden /><span>{t}</span></li>; })}</ul></CaseSection>}
-          {hasStory && <PublicProjectCanvas><ProjectStory story={saved} /></PublicProjectCanvas>}
+          {hasStory && <PublicProjectCanvas><ProjectStory story={{ ...saved, story: say(saved.story) || "", cultural_context: say(saved.cultural_context) || "", rhozeland_contribution: say(saved.rhozeland_contribution) || "" }} /></PublicProjectCanvas>}
           <CaseSection id="credits" label="Credits">{credits}</CaseSection>
           <CaseSection id="on-rhozeos" label="RhozeOS"><RhozeosCard stamp={null} appBase={RHOZEOS_APP_BASE} /></CaseSection>
         </div>

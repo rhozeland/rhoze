@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { coverChain, moreFrom, paletteFor, PALETTES, rhozeosStamp, shortKey, youtubeId } from "./case-study";
+import { PROJECT_SLUG_ALIASES, YOUTUBE_VIEWS, coverChain, houseCopy, moreFrom, paletteFor, PALETTES, rhozeosStamp, shortKey, visibleCredit, youtubeId } from "./case-study";
 
 describe("case-study helpers", () => {
   it("picks the same named palette for a slug every time", () => {
@@ -19,6 +19,22 @@ describe("case-study helpers", () => {
   it("lists only other projects by the same artist", () => {
     const rows = [{ slug: "a", artist: "Cozal" }, { slug: "b", artist: "Ess B, cozal" }, { slug: "c", artist: "Ooak" }];
     expect(moreFrom(rows, "a", ["Cozal"]).map((r) => r.slug)).toEqual(["b"]);
+  });
+});
+
+describe("verified counts and credits", () => {
+  it("keeps the checked YouTube counts and one Runner's Club page", () => {
+    expect(YOUTUBE_VIEWS["sefra-cozal"]).toBe(101029);
+    expect(YOUTUBE_VIEWS["holy-water-cozal"]).toBe(60087);
+    expect(PROJECT_SLUG_ALIASES["telephone-runner-s-club"]).toBe("runners-club");
+    expect(PROJECT_SLUG_ALIASES["who-runs-the-world-ii-runner-s-club"]).toBe("runners-club");
+    expect(visibleCredit("Indoléstic")).toBe(false);
+    expect(visibleCredit("Cozal")).toBe(true);
+    expect(houseCopy("fus-rhozeland-indolestic-straightdizzy-roosevelth-marv", "Cut at the studio with Indoléstic")).toBe("Cut at the creative house with");
+  });
+  it("does not name Kid Logi or the World Cup campaign", () => {
+    const raw = readFileSync("public/case-studies.json", "utf8");
+    expect(raw).not.toMatch(/Kid Logi|World Cup Anthem/i);
   });
 });
 

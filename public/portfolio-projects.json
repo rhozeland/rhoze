@@ -1,5 +1,17 @@
 [
   {
+    "slug": "runners-club",
+    "title": "Runner's Club",
+    "artist": "Runner's Club",
+    "image": "/images/rc2-thumb.webp",
+    "source_url": "https://www.instagram.com/runnersclubco/",
+    "tag": "Brand film",
+    "date": "2025",
+    "categories": "visual",
+    "video": "/videos/rc1.mp4",
+    "ratio": "618/548"
+  },
+  {
     "slug": "sefra-cozal",
     "title": "Sefra",
     "artist": "Cozal",
@@ -50,16 +62,6 @@
     "categories": "visual"
   },
   {
-    "slug": "telephone-runner-s-club",
-    "title": "Telephone",
-    "artist": "Runner's Club",
-    "image": "/images/rc4-thumb.webp",
-    "source_url": "https://www.instagram.com/runnersclubco/reel/DKXax4qA4u3/",
-    "tag": "Project",
-    "date": "Jun 2025",
-    "categories": "visual"
-  },
-  {
     "slug": "who-runs-the-world-runner-s-club",
     "title": "Who Runs The World?",
     "artist": "Runner's Club",
@@ -70,14 +72,46 @@
     "categories": "visual"
   },
   {
-    "slug": "who-runs-the-world-ii-runner-s-club",
-    "title": "Who Runs The World II",
-    "artist": "Runner's Club",
-    "image": "/images/rc2-thumb.webp",
-    "source_url": "https://www.instagram.com/p/DS0oshoASn1/",
-    "tag": "Project",
-    "date": "Dec 2025",
+    "slug": "solstalgia-mall",
+    "title": "Solstalgia Mall",
+    "artist": "Rhozeland",
+    "image": "/projects/solstalgia-mall/poster.jpg",
+    "source_url": "/shop?collection=Solstalgia%20Mall",
+    "tag": "Game",
+    "date": "2026",
     "categories": "visual"
+  },
+  {
+    "slug": "house-of-horror-2026",
+    "title": "House of Horror 2026",
+    "artist": "House of Horror",
+    "image": "/projects/house-of-horror-2026/poster.jpg",
+    "source_url": "",
+    "tag": "Event",
+    "date": "2026",
+    "categories": "visual"
+  },
+  {
+    "slug": "toronto-wholesale-meats",
+    "title": "Toronto Wholesale Meats",
+    "artist": "Toronto Wholesale Meats",
+    "image": "/projects/toronto-wholesale-meats/poster.jpg",
+    "source_url": "",
+    "tag": "Content day",
+    "date": "2026",
+    "categories": "visual",
+    "video": ""
+  },
+  {
+    "slug": "recess",
+    "title": "Recess",
+    "artist": "MARV x Rhozeland",
+    "image": "/projects/recess/poster.jpg",
+    "source_url": "",
+    "tag": "Music Video",
+    "date": "2026",
+    "categories": "visual",
+    "video": ""
   },
   {
     "slug": "fus-rhozeland-indolestic-straightdizzy-roosevelth-marv",
@@ -581,6 +615,16 @@
     "source_url": "https://youtu.be/cQ7W37Qznl4",
     "tag": "Visualizer",
     "date": "Jul 2024",
+    "categories": "visual"
+  },
+  {
+    "slug": "server-incognito",
+    "title": "Server Incognito",
+    "artist": "Rhozeland",
+    "image": "/projects/server-incognito/poster.jpg",
+    "source_url": "",
+    "tag": "Installation",
+    "date": "2025",
     "categories": "visual"
   }
 ]

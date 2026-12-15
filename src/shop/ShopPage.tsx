@@ -18,7 +18,11 @@ function money(price: string) {
 
 export default function ShopPage() {
   const [pieces, setPieces] = useState<Piece[]>([]);
-  const [filter, setFilter] = useState<(typeof FILTERS)[number]>("All");
+  // /shop?collection=Solstalgia%20Mall opens that collection. The case page uses this link.
+  const [filter, setFilter] = useState<(typeof FILTERS)[number]>(() => {
+    const asked = new URLSearchParams(location.search).get("collection") || "";
+    return (FILTERS as readonly string[]).includes(asked) ? (asked as (typeof FILTERS)[number]) : "All";
+  });
   const [failed, setFailed] = useState(false);
   useEffect(() => { document.title = "Shop | Rhozeland"; }, []);
   useEffect(() => {

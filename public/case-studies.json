@@ -1,254 +1,24 @@
 {
   "caseStudies": [
     {
-      "slug": "sefra-cozal",
-      "title": "Sefra",
-      "client": "Cozal",
-      "year": "2026",
-      "released": "Jul 2026",
-      "discipline": [
-        "Music video",
-        "Artist development"
-      ],
-      "palette": {
-        "stops": [
-          "#F78D11",
-          "#F24CAE",
-          "#F78D11"
-        ]
-      },
-      "cover": "/covers/rz-cover-cozal-sefra.jpg",
-      "youtube": "WLpDRh8JsxY",
-      "role": "Creative direction, production, edit, finishing, release support",
-      "deliverables": [
-        "Music video",
-        "Master edit",
-        "Social cut-downs",
-        "Release rollout"
-      ],
-      "brief": "Cozal came to Rhozeland as a long-term artist development partner. Sefra was the flagship visual for the 2026 run: a song that needed a film, not just a clip.",
-      "approach": "Shot and cut in rounds. We moved from a rough v3 cut to a mastered picture, then a final 2026 version, tightening pacing and grade at every pass while Cozal reviewed each version.",
-      "outcome": "Released on YouTube in July 2026 as part of Cozal's ongoing artist development with Rhozeland.",
-      "versions": [
-        {
-          "label": "Sefra_v3",
-          "note": "Rough cut, structure and pacing"
-        },
-        {
-          "label": "Sefra [Master]",
-          "note": "Picture locked, mastered audio married"
-        },
-        {
-          "label": "Sefra_Final May 2026",
-          "note": "Grade and finishing pass"
-        },
-        {
-          "label": "Sefra Final 2K26",
-          "note": "Release version"
-        }
-      ],
-      "bts": [
-        "Artist development partnership since July 2024",
-        "Audio master delivered alongside picture",
-        "Cut-downs prepared for short-form"
-      ],
-      "process": [
-        "Shot and cut in rounds, with Cozal reviewing each version",
-        "Rough v3 cut for structure and pacing",
-        "[Master]: picture locked with the mastered audio",
-        "Final May 2026: grade and finishing",
-        "Final 2K26: the release version, with social cut-downs for short-form"
-      ],
-      "gallery": "cozal-sefra",
-      "embed": "https://www.youtube.com/embed/WLpDRh8JsxY",
-      "category": "music"
-    },
-    {
-      "slug": "holy-water-cozal",
-      "title": "Holy Water",
-      "client": "Cozal",
-      "year": "2026",
-      "released": "Jan 2026",
-      "discipline": [
-        "Full release",
-        "Music video",
-        "Mix"
-      ],
-      "palette": {
-        "stops": [
-          "#7CD5F0",
-          "#70CDA9",
-          "#7CD5F0"
-        ]
-      },
-      "cover": "/images/holy-water-thumb.webp",
-      "youtube": "VPLyATcs7fE",
-      "role": "Collaboration partner: mix, visual, edit and release",
-      "deliverables": [
-        "Mix",
-        "Music video",
-        "Cover art",
-        "Release"
-      ],
-      "brief": "A full release built as a true collaboration. Rhozeland and Cozal signed a collaboration agreement in October 2025 to make Holy Water together, from sound to screen.",
-      "approach": "Mix revisions ran in parallel with picture: mix 2 set the tone, a first video draft was cut in Premiere, and both evolved together until the release package was locked.",
-      "outcome": "Released January 2026 as a full release with visual.",
-      "versions": [
-        {
-          "label": "Collaboration agreement",
-          "note": "Oct 10, 2025: scope and roles set"
-        },
-        {
-          "label": "Holy Water mix 2",
-          "note": "Second mix revision"
-        },
-        {
-          "label": "Holy Water draft 1",
-          "note": "First video cut"
-        },
-        {
-          "label": "Release",
-          "note": "Jan 2026"
-        }
-      ],
-      "bts": [
-        "Mix and picture developed side by side",
-        "Cover art produced in-house",
-        "First video draft cut in Premiere",
-        "Collaboration agreement signed Oct 10, 2025"
-      ],
-      "process": [
-        "Collaboration agreement signed Oct 10, 2025",
-        "Mix 2 set the sound",
-        "First video draft cut in Premiere",
-        "Mix and picture developed in parallel",
-        "Cover art made in-house",
-        "Released Jan 2026"
-      ],
-      "embed": "https://www.youtube.com/embed/VPLyATcs7fE",
-      "category": "music"
-    },
-    {
-      "slug": "lucky-charm-carina",
-      "title": "Lucky Charm",
-      "client": "Carina",
-      "year": "2026",
-      "released": "Apr 2026",
-      "discipline": [
-        "Promo reel",
-        "Green screen"
-      ],
-      "palette": {
-        "stops": [
-          "#F24CAE",
-          "#7CD5F0",
-          "#F24CAE"
-        ]
-      },
-      "cover": "/images/carina-lucky-charm-thumb.webp",
-      "video": "/videos/carina-lucky-charm.mp4",
-      "ratio": "9/16",
-      "instagram": "https://www.instagram.com/p/DXdWvKNDsOA/",
-      "role": "Pre-production, green screen shoot, post-production effects, edit",
-      "deliverables": [
-        "Promo reel",
-        "Green screen lip-sync and performance takes",
-        "Post effects",
-        "Final reel (C4)"
-      ],
-      "brief": "Carina needed a professional lip-sync and jam video for her released single Lucky Charm, shot on green screen so the world around her could be built in post.",
-      "approach": "After an April 2026 planning call we exchanged references, then shot multiple takes covering facial performance and full-body movement on a green screen backdrop, and composited the final reel in post.",
-      "outcome": "Final promo reel delivered April 2026. Carina has since returned for more content days, including green screen and seasonal shoots.",
-      "versions": [
-        {
-          "label": "Planning call",
-          "note": "Apr 2, 2026: scope, location, references"
-        },
-        {
-          "label": "Shoot",
-          "note": "Multiple takes: face, full body, jam"
-        },
-        {
-          "label": "Reel_final (C4)",
-          "note": "Final promo cut"
-        }
-      ],
-      "process": [
-        "Planning call on Apr 2, 2026: scope, location and references",
-        "Green screen shoot with multiple takes for face, full body and jam",
-        "Post effects",
-        "Final reel (C4)"
-      ],
-      "bts_media": [
-        {
-          "step": "Shoot",
-          "caption": "Green screen day, Apr 16 2026: styling, lighting, face and full-body takes.",
-          "media": [
-            {
-              "src": "/videos/bts/lucky-charm-bts-set.mp4",
-              "poster": "/images/bts/lucky-charm-bts-set-poster.jpg",
-              "ratio": "16/9",
-              "label": "Carina on the green screen stage while hair and wardrobe are styled"
-            },
-            {
-              "src": "/videos/bts/lucky-charm-bts-styling.mp4",
-              "poster": "/images/bts/lucky-charm-bts-styling-poster.jpg",
-              "ratio": "9/16",
-              "label": "Final styling touches before takes"
-            }
-          ]
-        },
-        {
-          "step": "Build the worlds",
-          "caption": "Backgrounds designed and animated in post: chrome phones and hearts, a peony garden, a neon arcade.",
-          "media": [
-            {
-              "src": "/videos/bts/lucky-charm-world-phone.mp4",
-              "poster": "/images/bts/lucky-charm-world-phone-poster.jpg",
-              "ratio": "1/1",
-              "label": "Chrome flip phones and floating hearts on pink"
-            },
-            {
-              "src": "/videos/bts/lucky-charm-world-garden.mp4",
-              "poster": "/images/bts/lucky-charm-world-garden-poster.jpg",
-              "ratio": "9/16",
-              "label": "Peony and tulip garden world"
-            },
-            {
-              "src": "/videos/bts/lucky-charm-world-arcade.mp4",
-              "poster": "/images/bts/lucky-charm-world-arcade-poster.jpg",
-              "ratio": "9/16",
-              "label": "Neon arcade world"
-            }
-          ]
-        },
-        {
-          "step": "Final reel",
-          "media": [
-            {
-              "src": "/videos/carina-lucky-charm.mp4",
-              "poster": "/images/carina-lucky-charm-thumb.webp",
-              "ratio": "9/16",
-              "label": "Lucky Charm final reel"
-            }
-          ],
-          "link": {
-            "href": "https://www.instagram.com/p/DXdWvKNDsOA/",
-            "label": "Watch on Instagram"
-          }
-        }
-      ],
-      "category": "music"
-    },
-    {
       "slug": "just-call-me-ess-b",
       "title": "Just Call Me",
       "client": "Ess B",
       "year": "2026",
-      "released": "Apr 2026",
       "discipline": [
         "Music video"
       ],
+      "home": true,
+      "short": false,
+      "brief": "Ess B needed a clean, confident visual to carry the single Just Call Me, built around her live performance and her soulful sound.",
+      "role": "Production, Shoot (live performance), Edit, Finishing and release edit, Raw footage archive",
+      "deliverables": [
+        "Official music video (16:9)",
+        "Review cut v1",
+        "Organised raw footage archive"
+      ],
+      "cover": "/images/ess-b-just-call-me-thumb.webp",
+      "category": "music",
       "palette": {
         "name": "Aurora",
         "stops": [
@@ -257,215 +27,265 @@
           "#70CDA9"
         ]
       },
-      "cover": "/images/ess-b-just-call-me-thumb.webp",
       "youtube": "2Nuyr57Xe3o",
-      "role": "Shoot, direction support, edit",
-      "deliverables": [
-        "Music video",
-        "Raw footage archive",
-        "Release edit"
+      "process": [
+        "Live performance shoot on April 1, 2026 (Drive folder 'April 1. Ess B Live Performance Shoot').",
+        "20 raw camera clips organised into a raw footage archive the same week.",
+        "First cut (Just Call Me_v1) delivered for review on April 3, 2026, alongside two sequence exports.",
+        "Release edit published on Ess B's YouTube channel on April 17, 2026."
       ],
-      "brief": "Ess B's Just Call Me needed a clean, confident visual to carry the single.",
-      "approach": "We shot, organised the raw footage, cut a v1 for review and refined it into the release edit.",
-      "outcome": "Released April 2026. Ess B came back to Rhozeland for event coverage and short-form content from live performances.",
-      "versions": [
+      "timeline": [
         {
-          "label": "Raw footage",
-          "note": "Organised shoot archive"
+          "date": "2026-04-01",
+          "event": "Live performance shoot"
         },
         {
-          "label": "Just Call Me_v1",
-          "note": "First cut for review"
+          "date": "2026-04-03",
+          "event": "v1 cut and raw archive uploaded to Drive"
         },
         {
-          "label": "Release",
-          "note": "Apr 2026"
+          "date": "2026-04-17",
+          "event": "Official video released on YouTube"
+        },
+        {
+          "date": "2026-07-07",
+          "event": "Ess B approves a follow-up: two-day coverage of her Worldfest sets"
+        },
+        {
+          "date": "2026-07-11",
+          "event": "Worldfest coverage, day 1"
+        },
+        {
+          "date": "2026-07-12",
+          "event": "Worldfest coverage, day 2"
+        },
+        {
+          "date": "2026-07-15",
+          "event": "Worldfest main cuts and performance edits delivered"
         }
       ],
-      "bts": [
-        "Follow-up: event coverage and short-form from Ess B performances",
-        "Raw footage kept as an organised archive",
-        "v1 shared for review before the release edit"
-      ],
-      "process": [
-        "Shoot",
-        "Raw footage organised into an archive",
-        "v1 cut for review",
-        "Release edit"
-      ],
-      "category": "music"
-    },
-    {
-      "slug": "mansa-musa-monee-fingaz",
-      "title": "Mansa Musa",
-      "client": "MONEE FINGAZ",
-      "year": "2026",
-      "released": "Feb 2026",
-      "discipline": [
-        "Music video"
-      ],
-      "palette": {
-        "name": "Gilt",
-        "stops": [
-          "#FAE704",
-          "#F78D11",
-          "#FAE704"
-        ]
-      },
-      "cover": "/images/fingaz-mansa-musa-thumb.webp",
-      "youtube": "w9dYE595cBw",
-      "role": "Production, shoot, edit",
-      "deliverables": [
-        "Music video"
-      ],
-      "brief": "A statement visual for MONEE FINGAZ: bold, regal energy to match the record.",
-      "approach": "Built on an ongoing relationship: Rhozeland had already made Bombaaa, We The Ones and In 2 Deep with MONEE FINGAZ and 1CUZZMN, plus recording sessions with MARV.",
-      "outcome": "Released February 2026, followed a month later by Feel Like A Superhero.",
-      "versions": [
+      "facts": [
         {
-          "label": "Recording with MARV",
-          "note": "Sound side of the relationship"
-        },
-        {
-          "label": "Edit",
-          "note": "Music video cut"
-        },
-        {
-          "label": "Release",
-          "note": "Feb 2026"
+          "metric": "Repeat client",
+          "value": "Ess B booked Rhozeland again in July 2026 for two days of live coverage at Worldfest (July 11 and 12): a main recap in several versions, five performance edits and 62 edited photos."
         }
       ],
-      "bts": [
-        "Part of a multi-video run with MONEE FINGAZ since 2025",
-        "Earlier videos: Bombaaa, We The Ones, In 2 Deep",
-        "Recording sessions with MARV"
-      ],
-      "process": [
-        "Earlier videos with MONEE FINGAZ and 1CUZZMN: Bombaaa, We The Ones and In 2 Deep",
-        "Recording sessions with MARV",
-        "Mansa Musa music video, released Feb 2026",
-        "Feel Like A Superhero followed in Mar 2026 on the same look"
-      ],
-      "embed": "https://www.youtube.com/embed/w9dYE595cBw",
-      "category": "music"
-    },
-    {
-      "slug": "feel-like-a-superhero-monee-fingaz",
-      "title": "Feel Like A Superhero",
-      "client": "MONEE FINGAZ",
-      "year": "2026",
-      "released": "Mar 2026",
-      "discipline": [
-        "Music video"
-      ],
-      "palette": {
-        "stops": [
-          "#7CD5F0",
-          "#F24CAE",
-          "#7CD5F0"
-        ]
-      },
-      "cover": "/images/fingaz-superhero-thumb.webp",
-      "youtube": "_4FotFv6VWc",
-      "role": "Production, shoot, edit",
-      "deliverables": [
-        "Music video"
-      ],
-      "brief": "The follow-up to Mansa Musa: higher energy, more playful, still unmistakably MONEE FINGAZ.",
-      "approach": "Same core team, faster turnaround, building on the look established in Mansa Musa.",
-      "outcome": "Released March 2026.",
-      "versions": [
+      "people": [
         {
-          "label": "Edit",
-          "note": "Music video cut"
-        },
-        {
-          "label": "Release",
-          "note": "Mar 2026"
+          "role": "Produced by Rhozeland",
+          "name": "Direction, camera and edit"
         }
       ],
-      "bts": [
-        "Back-to-back releases with the same artist",
-        "Same look as Mansa Musa, a month later"
-      ],
-      "process": [
-        "Built on the look set by Mansa Musa",
-        "A faster follow-up with the same artist",
-        "Released Mar 2026"
-      ],
-      "embed": "https://www.youtube.com/embed/_4FotFv6VWc",
-      "category": "music"
+      "outcome": "A live-performance music video for Ess B that passed 168,000 views on YouTube."
     },
     {
-      "slug": "vero-media-mixer",
-      "title": "Rhozeland x Vero Media Mixer",
-      "client": "Vero Media",
-      "year": "2023",
-      "released": "2023",
-      "discipline": [
-        "Event",
-        "Community",
-        "Content"
-      ],
-      "palette": {
-        "name": "Prism",
-        "stops": [
-          "#7CD5F0",
-          "#F24CAE",
-          "#7CD5F0"
-        ]
-      },
-      "cover": "/covers/rz-cover-vero-media.jpg",
-      "role": "Co-producer: event production, AV, hosting, content",
-      "deliverables": [
-        "Three mixer events",
-        "Event content",
-        "Your Story raffle shoot"
-      ],
-      "brief": "Rhozeland and Vero Media joined forces to produce a series of free mixers for Toronto's musicians and artists: engineers, producers, artists and videographers in one room.",
-      "approach": "Three editions. Artists submitted music to be played on the night, a DJ lineup carried the room, and one guest won a Your Story video shoot with Vero Media in a raffle. Rhozeland ran the emcee, AV and direction.",
-      "outcome": "Three mixer editions that grew the Rhozeland community and pipeline of collaborators.",
-      "versions": [
-        {
-          "label": "Mixer 001",
-          "note": "First edition"
-        },
-        {
-          "label": "Mixer 002",
-          "note": "Second edition"
-        },
-        {
-          "label": "Mixer 003",
-          "note": "Jun 23, 2023, free admission, 6 to 9 PM"
-        }
-      ],
-      "bts": [
-        "Emcee and AV by the Rhozeland team",
-        "Food sponsor: La Nocciolina",
-        "DJ: Prodby.Mrii",
-        "Mixer 003: Jun 23, 2023, 6 to 9 PM"
-      ],
-      "process": [
-        "Three free mixers for Toronto musicians and artists",
-        "Artists submitted music to be played on the night",
-        "A DJ lineup carried the room",
-        "Raffle prize: a Your Story video shoot with Vero Media",
-        "Rhozeland ran emcee, AV and direction"
-      ],
-      "gallery": "vero-media",
-      "category": "event"
-    },
-    {
-      "slug": "vibrant-media-night",
-      "title": "Vibrant Media Night",
-      "client": "VIBRANT",
+      "slug": "we-the-ones-monee-fingaz-1cuzzmn",
+      "title": "We The Ones",
+      "client": "MONEE FINGAZ x 1CUZZMN",
       "year": "2025",
-      "released": "Nov 2025",
       "discipline": [
-        "Event",
-        "Commercial",
-        "Sizzle"
+        "Music video"
       ],
+      "home": true,
+      "short": false,
+      "brief": "MONEE FINGAZ and 1CUZZMN wanted a video that matched the weight of the record and gave their run of 2025 releases a centrepiece.",
+      "role": "Creative direction, Production, Shoot, Edit",
+      "deliverables": [
+        "Official music video (16:9)"
+      ],
+      "category": "music",
+      "palette": {
+        "stops": [
+          "#F24CAE",
+          "#7CD5F0",
+          "#F78D11"
+        ]
+      },
+      "youtube": "IDnaGbAzRlk",
+      "process": [
+        "Rhozeland had been recording with MONEE FINGAZ since late summer 2025, with sessions logged in Drive from August 22, 2025 onward (tracks, bounces and Pro Tools sessions).",
+        "We The Ones was produced as one of a run of videos for the artists, alongside Bombaaa and In 2 Deep.",
+        "Released on XCLIZEE MUSIC's YouTube channel on October 4, 2025, credited 'Creative direction & production by Rhozeland'."
+      ],
+      "timeline": [
+        {
+          "date": "2025-08-22",
+          "event": "First MONEE FINGAZ session folder in Drive"
+        },
+        {
+          "date": "2025-10-04",
+          "event": "We The Ones released on YouTube"
+        },
+        {
+          "date": "2025-11-03",
+          "event": "In 2 Deep released"
+        },
+        {
+          "date": "2026-02-13",
+          "event": "Mansa Musa released"
+        },
+        {
+          "date": "2026-02-28",
+          "event": "Feel Like A Superhero released"
+        }
+      ],
+      "facts": [
+        {
+          "metric": "Ongoing artist relationship",
+          "value": "Five released videos with MONEE FINGAZ on YouTube between Oct 2025 and Feb 2026 (We The Ones, Bombaaa, In 2 Deep, Mansa Musa, Feel Like A Superhero)."
+        },
+        {
+          "metric": "Inbound demand",
+          "value": "In March 2026 another artist asked Rhozeland for a video 'similar to Feel Like A Superhero'."
+        }
+      ],
+      "people": [
+        {
+          "role": "Produced by Rhozeland",
+          "name": "Direction, camera and edit"
+        },
+        {
+          "role": "Artists",
+          "name": "MONEE FINGAZ, 1CUZZMN"
+        },
+        {
+          "role": "Label",
+          "name": "XCLIZEE MUSIC"
+        }
+      ],
+      "outcome": "Creative direction and production for a Toronto rap video that reached 167,000 views."
+    },
+    {
+      "slug": "sefra-cozal",
+      "title": "Sefra",
+      "client": "Cozal",
+      "year": "2026",
+      "discipline": [
+        "Music video"
+      ],
+      "home": true,
+      "short": false,
+      "brief": "Sefra was the flagship visual for Cozal's 2026 run, part of a long-term artist development partnership with Rhozeland. The song needed a story film, not a performance clip: a young woman's day, from leaving home to a late night with a friend.",
+      "role": "Creative direction, Production, Casting and wardrobe, Location planning, Direction, Edit, Grade and finishing, Social cut-downs",
+      "deliverables": [
+        "Official music video (16:9)",
+        "Mastered picture with final audio",
+        "Four short-form cut-downs (C1 to C4)",
+        "Release support"
+      ],
+      "cover": "/covers/rz-cover-cozal-sefra.jpg",
+      "category": "music",
+      "palette": {
+        "stops": [
+          "#F78D11",
+          "#F24CAE",
+          "#F78D11"
+        ]
+      },
+      "youtube": "WLpDRh8JsxY",
+      "embed": "https://www.youtube.com/embed/WLpDRh8JsxY",
+      "gallery": "cozal-sefra",
+      "process": [
+        "Collaboration agreement drafted January 20, 2026 and e-signed February 1, 2026.",
+        "Scheduling brief sent February 1, 2026 with approved wardrobe for two looks, a scene list and call times.",
+        "Shoot day, February 2, 2026. Scene 1 (1:30 to 4:30 PM): 894 College Street, Humber Loop at The Queensway, and Lakeshore and Jamieson, with snow, an empty bus shelter and a terminal waiting area. Scene 2 (5:30 to 8:30 PM): a 24-hour pizza shop on Kingston Road and a parked-car scene at Liverpool Beach / Pickering City Hall gazebo.",
+        "Two on-screen talent, with Latayja Lewis as the lead.",
+        "Edit in rounds: v1 and Main v2 (April 5), v3 (April 6), the mastered picture with final audio (May 22), Final May 2026 (May 25), then four short-form cut-downs (C1 to C4, May 25).",
+        "Released on Cozal's YouTube channel on June 9, 2026."
+      ],
+      "timeline": [
+        {
+          "date": "2026-01-20",
+          "event": "Collaboration agreement drafted"
+        },
+        {
+          "date": "2026-02-01",
+          "event": "Agreement signed; scheduling brief sent"
+        },
+        {
+          "date": "2026-02-02",
+          "event": "Shoot day, two scenes across Toronto and Pickering"
+        },
+        {
+          "date": "2026-04-05",
+          "event": "First cuts (v1, Main v2)"
+        },
+        {
+          "date": "2026-04-06",
+          "event": "v3 cut"
+        },
+        {
+          "date": "2026-05-22",
+          "event": "Picture locked with mastered audio"
+        },
+        {
+          "date": "2026-05-25",
+          "event": "Final and cut-downs delivered"
+        },
+        {
+          "date": "2026-06-09",
+          "event": "Released on YouTube"
+        }
+      ],
+      "people": [
+        {
+          "role": "Produced by",
+          "name": "Rhozeland"
+        },
+        {
+          "role": "Direction and edit",
+          "name": "Michael Lé"
+        },
+        {
+          "role": "Video model",
+          "name": "Latayja Lewis"
+        },
+        {
+          "role": "Music production",
+          "name": "Corrado Salonia"
+        },
+        {
+          "role": "Songwriting",
+          "name": "Corrado Salonia and Charlotte Teunissen"
+        },
+        {
+          "role": "Background vocals",
+          "name": "TraceyKayy"
+        },
+        {
+          "role": "Audio engineering",
+          "name": "MARV"
+        },
+        {
+          "role": "Coordination",
+          "name": "Vanshika Khanna (Marketing Lead)"
+        }
+      ],
+      "outcome": "A narrative music video for Cozal, shot across Toronto in one winter day, now past 101,000 views."
+    },
+    {
+      "slug": "jsal-rising-phoenix",
+      "title": "Rising Phoenix",
+      "client": "JSAL",
+      "year": "2026",
+      "discipline": [
+        "Live event coverage"
+      ],
+      "home": true,
+      "short": false,
+      "brief": "Rising Phoenix was JSAL's debut album concert at The Rec Room Square One in Mississauga on May 2, 2026. The night needed to be captured as more than a phone recap: performances, the people around JSAL, and content he could post right away.",
+      "role": "Event coverage (multi-camera), Photography, Interviews, Behind the scenes, Edit, Delivery and posting support",
+      "deliverables": [
+        "Event recap film",
+        "2 interview edits",
+        "5 performance highlight cuts",
+        "Guests-on-stage short",
+        "Interview cut with B-roll",
+        "Photo set (36 images)",
+        "Raw footage handover"
+      ],
+      "cover": "/covers/rz-cover-jsal-rising-phoenix.jpg",
+      "category": "event",
       "palette": {
         "stops": [
           "#F78D11",
@@ -473,114 +293,102 @@
           "#FAE704"
         ]
       },
-      "cover": "/covers/rz-cover-vibrant-media-night.jpg",
-      "gallery": "vibrant-media-night",
-      "category": "event",
-      "role": "Event coverage, sizzle, and themed reels for the Collectors Vault night",
-      "deliverables": [
-        "Main sizzle",
-        "General reel",
-        "Product reel",
-        "Turn-up reel",
-        "Giveaway reel"
-      ],
-      "brief": "VIBRANT brought Rhozeland in for Collectors Vault by EB Trends, a two-night media event at CF Toronto Eaton Centre.",
-      "approach": "Two nights of coverage, Oct 30 and Nov 1 2025, plus a Dec 2 storefront pass. Interviews, horizontal and vertical footage, then a sizzle cut from V1 through V6.",
-      "outcome": "Sizzle_V6 locked in December 2025, with four themed reels for the night.",
+      "gallery": "jsal-rising-phoenix",
       "process": [
-        "Oct 30 and Nov 1 coverage at CF Toronto Eaton Centre",
-        "Interviews and storefront stills",
-        "Sizzle iterated to V6",
-        "Four themed reels: general, product, turn-up, giveaway"
-      ]
-    },
-    {
-      "slug": "emote-temple-2",
-      "title": "Emote Temple 2.0",
-      "client": "Emote Temple",
-      "year": "2026",
-      "released": "Aug 2026",
-      "discipline": [
-        "Event",
-        "Experience"
+        "Covered the full show on May 2, 2026: JSAL's set, the openers (Drive folders 'First Opener' and 'Mikey Bloom'), guests brought on stage, and the room.",
+        "Raw footage (150 files) and 36 photos sent to JSAL on May 4, two days after the show.",
+        "First round of edits delivered May 10: two interviews (JSAL on the night, and AJ on working with him), five performance highlight cuts, a short of JSAL bringing guests on stage, and two interview versions (talking heads and B-roll).",
+        "Event recap film cut from the night (JSAL - Rising Phoenix Event Recap.mp4).",
+        "BTS was folded into the interviews instead of a separate piece, a change agreed with the artist."
       ],
-      "palette": {
-        "stops": [
-          "#F24CAE",
-          "#7CD5F0",
-          "#F24CAE"
-        ]
-      },
-      "cover": "/covers/rz-cover-emote-temple-2.jpg",
-      "gallery": "emote-temple-2",
-      "category": "event",
-      "eventUrl": "https://luma.com/hiamge0p",
-      "role": "Host and event content",
-      "deliverables": [
-        "Event night",
-        "Photo set",
-        "Promo"
+      "timeline": [
+        {
+          "date": "2026-05-02",
+          "event": "Rising Phoenix concert, The Rec Room Square One"
+        },
+        {
+          "date": "2026-05-04",
+          "event": "Raw footage and photos delivered"
+        },
+        {
+          "date": "2026-05-10",
+          "event": "First round of edits delivered"
+        },
+        {
+          "date": "2026-05-12",
+          "event": "JSAL approves and posts with Rhozeland as collaborator"
+        },
+        {
+          "date": "2026-07-10",
+          "event": "JSAL approves a monthly artist content development package"
+        },
+        {
+          "date": "2026-08-20",
+          "event": "Creative consultation: target of about 8 short-form videos a month"
+        },
+        {
+          "date": "2026-08-24",
+          "event": "JSAL EPK and style guide"
+        },
+        {
+          "date": "2026-09-23",
+          "event": "Sankofa Square performance and dance edits"
+        }
       ],
-      "brief": "Emote Temple 2.0 was a Rhozeland-hosted night at IDK Social Bar and Cafe on Ossington, Aug 5 2026.",
-      "approach": "Planning started in July. Rhozeland hosted with Ezra Dey, shot the room, and kept a stills set from the night.",
-      "outcome": "A second edition of the Emote Temple series, hosted on Luma and documented in stills.",
-      "process": [
-        "Hosted Aug 5 2026, 172 Ossington Ave",
-        "Promo and night-of coverage",
-        "Stills from the room"
-      ]
-    },
-    {
-      "slug": "flvmeland",
-      "title": "FLVMELAND",
-      "client": "Maison Flvme",
-      "year": "2023–2025",
-      "released": "2023–2025",
-      "discipline": [
-        "Event",
-        "Experience"
+      "facts": [
+        {
+          "metric": "Turnaround",
+          "value": "Raw delivered in 2 days, first edits in 8 days"
+        },
+        {
+          "metric": "Client response",
+          "value": "JSAL: 'They look amazing. I'll be posting and adding you as a collaborator.' (May 12, 2026)"
+        },
+        {
+          "metric": "Repeat client",
+          "value": "Monthly content partnership from July 2026, with a weekly content plan (Phoenix Letters, Harmony, Cinematic, BTS, Take the Leap Challenge)."
+        }
       ],
-      "palette": {
-        "name": "Gilt",
-        "stops": [
-          "#FAE704",
-          "#F78D11",
-          "#F24CAE"
-        ]
-      },
-      "cover": "/covers/rz-cover-flvmeland.jpg",
-      "gallery": "flvmeland",
-      "category": "event",
-      "role": "Event coverage, artist interviews, promo and behind-the-scenes",
-      "deliverables": [
-        "Event coverage",
-        "Artist interviews",
-        "Product shots",
-        "Behind-the-scenes",
-        "Stills"
+      "people": [
+        {
+          "role": "Produced by Rhozeland",
+          "name": "Direction, camera and edit"
+        },
+        {
+          "role": "Client coordination",
+          "name": "Vanshika Khanna (Marketing Lead)"
+        }
       ],
-      "brief": "FLVMELAND is Maison Flvme's event series celebrating music and the room around it. Rhozeland covered FLVMELAND 2 at the Drake Hotel on Dec 8 2023 and FLVMELAND 3 on May 30 2025.",
-      "approach": "FLVMELAND 2: product shots, rehearsal, then event coverage with behind-the-scenes stills. FLVMELAND 3: content shoots May 21 and 23, then multi-camera coverage on the night with interviews, flyers, and a stills edit.",
-      "outcome": "Coverage and stills from the second edition, and a full stills set and event coverage for the third.",
-      "process": [
-        "FLVMELAND 2: product shots and rehearsal",
-        "FLVMELAND 2: event coverage Dec 8 2023",
-        "FLVMELAND 3: content shoots May 21 and 23 2025",
-        "FLVMELAND 3: event night May 30 2025",
-        "Artist promo interviews",
-        "Edited stills"
-      ]
+      "interviews": [
+        "J1 (JSAL on the night)",
+        "J2 (AJ on working with JSAL)",
+        "J3 Interviews / J3 Interview B",
+        "Artist Spotlight interview: JSAL (livestream archive)"
+      ],
+      "outcome": "Full coverage of JSAL's debut album concert, delivered in eight days and turned into a monthly artist partnership."
     },
     {
       "slug": "palapa-tours",
       "title": "Palapa Tours",
-      "client": "Palapa Tours",
-      "year": "2026",
-      "released": "2025–2026",
+      "client": "Palapa Tours (Toronto Palapa Tours)",
+      "year": "2024 to 2026",
       "discipline": [
-        "Commercial",
-        "Brand content"
+        "Brand content, drone, design"
       ],
+      "home": true,
+      "short": false,
+      "brief": "Palapa Tours runs tiki-boat cruises on Toronto's harbour. They needed a steady supply of footage for their website, socials and onboard screens that shows the boat, the skyline and the party, season after season.",
+      "role": "Creative direction, Content days (photo and video), Drone, Edit (16:9 and 9:16), Design (onboard TV slides, dockside signage, QR codes, website assets)",
+      "deliverables": [
+        "Website film (16:9)",
+        "Vertical reels (Reel 4, Reel 4b and earlier 9:16 cuts)",
+        "Drone footage",
+        "Edited photo sets",
+        "Onboard TV slideshow and dockside signage designs",
+        "QR codes and website assets"
+      ],
+      "cover": "/covers/rz-cover-palapa-tours.jpg",
+      "category": "commercial",
       "palette": {
         "name": "Solar",
         "stops": [
@@ -589,37 +397,949 @@
           "#FAE704"
         ]
       },
-      "cover": "/covers/rz-cover-palapa-tours.jpg",
       "gallery": "palapa-tours",
-      "video": "/videos/rz-palapa-tours.mp4",
-      "clip": "/videos/rz-palapa-tours.mp4",
-      "category": "commercial",
-      "role": "Recurring content days, drone, and website video",
+      "process": [
+        "2024: first photo set (Drive '2024 Palapa Photos', 600+ images) and client folder opened June 2024.",
+        "Early 2025: design and video project covering website assets, QR codes, onboard TV slides and dockside signage (Drive 'Optisign + Dockside Drafts', May and June 2025).",
+        "June 2025: content update with new clean videos delivered without logo or music for the client's own use.",
+        "Fall 2025: content days on September 28 and October 5 (DJI drone and camera footage, 468 finals).",
+        "Spring 2026: 9:16 reel revisions and an extra short-form reel (April 2026).",
+        "May 25 and 26, 2026: content day with drone; 93 edited finals.",
+        "May 26, 2026: Reel 4, a 25-second looping reel that follows the day from the location and decor into evening and night. Revised July 17 (Reel 4b) after client notes: open on the tiki boat under the CN Tower, fewer transitions, more sports-day footage, longer end frame.",
+        "July 26, 2026: drone content shoot for the Palapa x Finlandia creator cruise, files delivered the next night."
+      ],
+      "timeline": [
+        {
+          "date": "2024-06",
+          "event": "Client folder opened; 2024 photo set"
+        },
+        {
+          "date": "2025-01",
+          "event": "Design and video project begins"
+        },
+        {
+          "date": "2025-06",
+          "event": "Content update and signage designs"
+        },
+        {
+          "date": "2025-09-28",
+          "event": "Fall content day 1"
+        },
+        {
+          "date": "2025-10-05",
+          "event": "Fall content day 2"
+        },
+        {
+          "date": "2026-04",
+          "event": "9:16 reel revisions"
+        },
+        {
+          "date": "2026-05-25",
+          "event": "Content day (May 25 and 26)"
+        },
+        {
+          "date": "2026-05-26",
+          "event": "Reel 4 delivered"
+        },
+        {
+          "date": "2026-07-17",
+          "event": "Reel 4b delivered after client notes"
+        },
+        {
+          "date": "2026-07-26",
+          "event": "Palapa x Finlandia creator cruise drone shoot"
+        }
+      ],
+      "facts": [
+        {
+          "metric": "Repeat client",
+          "value": "Work in 2024, 2025 and 2026; the same owner also brought Rhozeland in for Saunoa."
+        }
+      ],
+      "people": [
+        {
+          "role": "Creative direction, shoot and edit",
+          "name": "Rhozeland (Michael Lé led the reel edits per email)"
+        },
+        {
+          "role": "Client",
+          "name": "Jon Jones, Palapa Tours"
+        }
+      ],
+      "outcome": "Three seasons of content days, drone and design for Toronto's tiki boat tours, including the Finlandia creator cruise."
+    },
+    {
+      "slug": "runners-club",
+      "title": "Runner's Club",
+      "client": "Runner's Club",
+      "year": "2023 to 2026",
+      "discipline": [
+        "Apparel campaigns, content days, event coverage"
+      ],
+      "home": true,
+      "short": false,
+      "brief": "Runner's Club is a Toronto apparel brand that drops collections through the year. Each drop needs a campaign: talent, wardrobe, locations, a concept video and stock photos the brand can use everywhere.",
+      "role": "Creative direction, Casting and wardrobe coordination, Content days (photo and video), Concept videos, Stock and product photography, Event coverage, Design (expo booth, posters), AI video generations",
       "deliverables": [
-        "Website video",
-        "Vertical reels",
-        "Drone",
+        "Concept videos and promo cuts",
+        "Campaign finals per drop",
+        "Stock and product photos",
+        "Event coverage",
+        "Posters and expo designs"
+      ],
+      "cover": "/images/rc2-thumb.webp",
+      "category": "commercial",
+      "palette": {
+        "stops": [
+          "#70CDA9",
+          "#7CD5F0",
+          "#F24CAE"
+        ]
+      },
+      "process": [
+        "2023: 2023 SZN campaign (gym and Yorkville shoots, Drive folder 2023 SZN).",
+        "January 7, 2024: design session for expo booth designs.",
+        "May 2025: content shoot behind 'Who Runs The World?'. June 2025: 'Telephone'.",
+        "December 13, 2025 content day for 'Who Runs The World II': a concept ad with five talent (3 men, 2 women), shot from 1 to 5 PM across the Rhozeland space (apparel detail on coloured backdrops), a speakeasy bar scene built around a globe hand-off, and a photo block on College Street, with an underground mall as backup. Finals include the main film, two promo cuts, 38 final images and 16 stock images.",
+        "April 2026: AI video generations for the brand.",
+        "July 25, 2026 content day (three edited sequences and about 45 edited photos).",
+        "August 29, 2026: event coverage with a Chrome Collection media brief.",
+        "October 17, 2026: Chrome Collection content day, 1:30 to 4 PM at 267 Brock Ave (Brockton Village) and 5 to 6 PM at Stackt Market, styled as luxury casual with chrome accessories. Finals: RC_Athletic, RC_Group, RC_Aisha and RC Stackt.",
+        "Fall 2026 stock photos (hoodie, flannels, shirts, athletic) and an October 31 event poster."
+      ],
+      "timeline": [
+        {
+          "date": "2023",
+          "event": "2023 SZN campaign (gym and Yorkville)"
+        },
+        {
+          "date": "2024-01-07",
+          "event": "Expo design session"
+        },
+        {
+          "date": "2025-05",
+          "event": "Who Runs The World? content shoot"
+        },
+        {
+          "date": "2025-06",
+          "event": "Telephone"
+        },
+        {
+          "date": "2025-12-13",
+          "event": "Who Runs The World II content day"
+        },
+        {
+          "date": "2026-04",
+          "event": "AI video generations"
+        },
+        {
+          "date": "2026-07-25",
+          "event": "Summer content day"
+        },
+        {
+          "date": "2026-08-29",
+          "event": "Event coverage"
+        },
+        {
+          "date": "2026-10-17",
+          "event": "Chrome Collection content day (Brockton Village, Stackt Market)"
+        }
+      ],
+      "facts": [
+        {
+          "metric": "Repeat client",
+          "value": "Campaign work every year from 2023 to 2026"
+        }
+      ],
+      "people": [
+        {
+          "role": "Creative direction and production",
+          "name": "Rhozeland"
+        },
+        {
+          "role": "Talent",
+          "name": "Names on file; list only with talent approval"
+        }
+      ],
+      "outcome": "Four years of campaigns for a Toronto apparel brand, from gym lookbooks to the 2026 Chrome Collection."
+    },
+    {
+      "slug": "vibrant-media-night",
+      "title": "Collectors Vault (Pokémon) by EB Trends",
+      "client": "VIBRANT for EB Trends",
+      "year": "2025",
+      "discipline": [
+        "Brand event coverage, sizzle and reels"
+      ],
+      "home": false,
+      "short": false,
+      "brief": "VIBRANT, the agency behind the launch, needed the opening of Collectors Vault by EB Trends, a Pokémon and trading card retail space at CF Toronto Eaton Centre, turned into content that sells the experience: the store, the drops, the lines and the fans.",
+      "role": "Event coverage (two nights), Storefront pass, Customer interviews, Edit (sizzle and four themed reels), Subtitled and clean versions",
+      "deliverables": [
+        "Main sizzle (V6, 60 s, 16:9) with and without subtitles, plus an alternate",
+        "Four themed reels: General, Product focus, Turn up party, Giveaway",
+        "Four customer interview edits",
+        "Storefront stills"
+      ],
+      "cover": "/media/cases/vibrant-media-night/poster.jpg",
+      "category": "event",
+      "palette": {
+        "stops": [
+          "#F78D11",
+          "#F24CAE",
+          "#FAE704"
+        ]
+      },
+      "video": "/media/cases/vibrant-media-night/reel.mp4",
+      "clip": "/media/cases/vibrant-media-night/hover.mp4",
+      "gallery": "vibrant-media-night",
+      "process": [
+        "Media night coverage on October 30 and November 1, 2025, shooting horizontal and vertical.",
+        "On-camera interviews with four customers and collectors (Eric, Jim, Mark and Rowan), cut as individual finals.",
+        "Storefront-only pass on December 2, 2025 for clean architecture shots of the store.",
+        "First renders on November 5 and 6, 2025: a main sizzle and four themed reels (General, Product focus, Turn up party, Giveaway).",
+        "The sizzle went through six versions (V2 Nov 14, V3 Nov 20, V4 Nov 25, V5 Dec 9) to the final Sizzle V6 on December 13, 2025, with subtitled, no-subtitle and alternate versions."
+      ],
+      "timeline": [
+        {
+          "date": "2025-10-30",
+          "event": "Media night coverage, night 1"
+        },
+        {
+          "date": "2025-11-01",
+          "event": "Coverage, night 2"
+        },
+        {
+          "date": "2025-11-05",
+          "event": "V1 sizzle and themed reels"
+        },
+        {
+          "date": "2025-11-14",
+          "event": "V2 of all five pieces"
+        },
+        {
+          "date": "2025-12-02",
+          "event": "Storefront pass"
+        },
+        {
+          "date": "2025-12-13",
+          "event": "Sizzle V6 final"
+        }
+      ],
+      "facts": [
+        {
+          "metric": "Repeat client",
+          "value": "VIBRANT came back in 2026 for Café Drambuie, Next Stop Japan and eBay Live."
+        }
+      ],
+      "people": [
+        {
+          "role": "Coverage, interviews and edit",
+          "name": "Rhozeland"
+        },
+        {
+          "role": "Additional interview footage",
+          "name": "Sherri (Drive folder 'Sherri Footage'; confirm full name and role)"
+        },
+        {
+          "role": "Agency",
+          "name": "VIBRANT"
+        },
+        {
+          "role": "Brand",
+          "name": "EB Trends"
+        }
+      ],
+      "films": [
+        {
+          "src": "/media/cases/vibrant-media-night/interview-1.mp4",
+          "label": "Interview 1"
+        },
+        {
+          "src": "/media/cases/vibrant-media-night/interview-2.mp4",
+          "label": "Interview 2"
+        },
+        {
+          "src": "/media/cases/vibrant-media-night/interview-3.mp4",
+          "label": "Interview 3"
+        },
+        {
+          "src": "/media/cases/vibrant-media-night/interview-4.mp4",
+          "label": "Interview 4"
+        }
+      ],
+      "outcome": "Launch coverage for a Pokémon collectors store at CF Toronto Eaton Centre: one sizzle, four themed reels and four customer interviews."
+    },
+    {
+      "slug": "cafe-drambuie",
+      "title": "Café Drambuie",
+      "client": "VIBRANT for Drambuie",
+      "year": "2026",
+      "discipline": [
+        "Brand activation capture"
+      ],
+      "home": false,
+      "short": false,
+      "brief": "VIBRANT built Café Drambuie, a pop-up at 225 King St W serving shaken espresso samplings and cocktail demonstrations on October 7 and 8, 2026. They needed content that shows the bar, the pour and the people tasting it.",
+      "role": "Shot list, Activation capture (video and photo), Edit (main reel and short cuts), Music selection, Photo editing",
+      "deliverables": [
+        "Main reel, 9:16, 30 s (four music versions)",
+        "Three short cuts",
+        "60 edited photos"
+      ],
+      "cover": "/media/cases/cafe-drambuie/poster.jpg",
+      "category": "commercial",
+      "palette": {
+        "stops": [
+          "#F78D11",
+          "#FAE704",
+          "#F24CAE"
+        ]
+      },
+      "video": "/media/cases/cafe-drambuie/reel.mp4",
+      "clip": "/media/cases/cafe-drambuie/hover.mp4",
+      "gallery": "cafe-drambuie",
+      "process": [
+        "Photo and sizzle reel shot list prepared before the day.",
+        "Content capture on October 8, 2026 on DJI and Fujifilm: the build, the bar, the shaken espresso recipe step by step, guests tasting, and the final pour.",
+        "Short cuts SC_1 to SC_3 delivered October 13; the main reel went through versions to Main Reel v4 (A to D, with different music beds) on October 19.",
+        "60 edited photos delivered."
+      ],
+      "timeline": [
+        {
+          "date": "2026-09-23",
+          "event": "Estimate approved"
+        },
+        {
+          "date": "2026-10-07",
+          "event": "Café Drambuie opens (Oct 7 and 8, 12 to 6 PM)"
+        },
+        {
+          "date": "2026-10-08",
+          "event": "Content capture"
+        },
+        {
+          "date": "2026-10-13",
+          "event": "Short cuts delivered"
+        },
+        {
+          "date": "2026-10-19",
+          "event": "Main Reel v4 delivered"
+        }
+      ],
+      "people": [
+        {
+          "role": "Capture and edit",
+          "name": "Rhozeland"
+        },
+        {
+          "role": "Agency",
+          "name": "VIBRANT"
+        },
+        {
+          "role": "Brand",
+          "name": "Drambuie"
+        }
+      ],
+      "outcome": "A two-day shaken espresso pop-up for Drambuie, captured as a vertical sizzle, three short cuts and a 60-image photo edit."
+    },
+    {
+      "slug": "ebay-live",
+      "title": "eBay Live at the Sports Card Expo",
+      "client": "VIBRANT for eBay Live",
+      "year": "2026",
+      "discipline": [
+        "Brand activation coverage"
+      ],
+      "home": false,
+      "short": false,
+      "brief": "eBay Live ran a trading card activation at the Toronto Sports Card Expo at The International Centre in November 2026: guests qualified, got a mystery bag, then ripped and revealed their cards on camera in the eBay Live pack break. VIBRANT needed the whole loop shown, plus the numbers.",
+      "role": "Shot list (26 coverage categories), Activation coverage (video and photo), Edit (main recap), Motion graphics and results titles, Photo editing",
+      "deliverables": [
+        "Main recap, 9:16, 60 s (V7)",
+        "82 edited photos"
+      ],
+      "cover": "/media/cases/ebay-live/poster.jpg",
+      "category": "event",
+      "palette": {
+        "name": "Prism",
+        "stops": [
+          "#7CD5F0",
+          "#F78D11",
+          "#70CDA9"
+        ]
+      },
+      "video": "/media/cases/ebay-live/reel.mp4",
+      "clip": "/media/cases/ebay-live/hover.mp4",
+      "gallery": "ebay-live",
+      "process": [
+        "Coverage planned as a 26-part shot list: footprint, branded plinths, displayed items, the eBay Live pack break, pack opening and reactions, recording-device entry, social contest, prize counter, mystery bags, QR scans, surveys, staff and guest atmosphere, and the wider expo.",
+        "Shot on site over the expo days; coverage window November 5 to 9, 2026 (shared with Next Stop Japan).",
+        "Main recap edited through drafts (Nov 13, 17, 19, 24, 26) to eBay Main V7 on December 1, 2026: a 60-second vertical recap that walks the three steps (qualify, get your mystery bag, rip it and reveal it) and ends on results.",
+        "82 edited photos delivered."
+      ],
+      "timeline": [
+        {
+          "date": "2026-10-27",
+          "event": "Estimate approved for Next Stop Japan and eBay Live coverage"
+        },
+        {
+          "date": "2026-11-05",
+          "event": "Coverage window opens (Nov 5 to 9)"
+        },
+        {
+          "date": "2026-11-13",
+          "event": "First draft"
+        },
+        {
+          "date": "2026-11-26",
+          "event": "v6 versions A to E"
+        },
+        {
+          "date": "2026-12-01",
+          "event": "eBay Main V7 final"
+        }
+      ],
+      "facts": [
+        {
+          "metric": "New accounts",
+          "value": "128"
+        },
+        {
+          "metric": "Surveys",
+          "value": "1,000+"
+        },
+        {
+          "metric": "Mystery bags",
+          "value": "1,030"
+        },
+        {
+          "metric": "Engagements",
+          "value": "5,000+"
+        },
+        {
+          "metric": "Impressions",
+          "value": "8,000+"
+        }
+      ],
+      "people": [
+        {
+          "role": "Coverage and edit",
+          "name": "Rhozeland"
+        },
+        {
+          "role": "Agency",
+          "name": "VIBRANT"
+        },
+        {
+          "role": "Brand",
+          "name": "eBay Live"
+        }
+      ],
+      "outcome": "Coverage of the eBay Live pack break at the Toronto Sports Card Expo, cut into a results-led recap."
+    },
+    {
+      "slug": "next-stop-japan",
+      "title": "Next Stop Japan",
+      "client": "VIBRANT",
+      "year": "2026",
+      "discipline": [
+        "Brand activation coverage"
+      ],
+      "home": false,
+      "short": false,
+      "brief": "Next Stop Japan brought Japanese shochu and awamori to Toronto with a bottle shop and marketplace at 118 The Esplanade. VIBRANT needed the media night and the consumer days captured: the talks, the tastings, the food and the people.",
+      "role": "Event coverage (video and photo), Edit (recap), Music selection, Photo editing",
+      "deliverables": [
+        "Recap, 9:16, 60 s (three music versions)",
+        "200 edited photos"
+      ],
+      "cover": "/media/cases/next-stop-japan/poster.jpg",
+      "category": "event",
+      "palette": {
+        "name": "Solar",
+        "stops": [
+          "#F24CAE",
+          "#FAE704",
+          "#7CD5F0"
+        ]
+      },
+      "video": "/media/cases/next-stop-japan/reel.mp4",
+      "clip": "/media/cases/next-stop-japan/hover.mp4",
+      "gallery": "next-stop-japan",
+      "process": [
+        "Coverage on November 5, 7 and 9, 2026 at Cirillo's Academy: opening remarks and talks, cocktail making, hands-on workshops, food, tastings and the bottle shop.",
+        "Recap edited to NSJ Recap v3 (A to C music versions) on November 20, 2026: a 60-second vertical piece with short titles ('A taste of Japan in the heart of Toronto', 'Shochu and awamori took centre stage').",
+        "200 edited photos delivered."
+      ],
+      "timeline": [
+        {
+          "date": "2026-10-27",
+          "event": "Estimate approved"
+        },
+        {
+          "date": "2026-11-05",
+          "event": "Media night"
+        },
+        {
+          "date": "2026-11-07",
+          "event": "Consumer day"
+        },
+        {
+          "date": "2026-11-09",
+          "event": "Consumer day"
+        },
+        {
+          "date": "2026-11-20",
+          "event": "Recap v3 delivered"
+        }
+      ],
+      "people": [
+        {
+          "role": "Coverage and edit",
+          "name": "Rhozeland"
+        },
+        {
+          "role": "Agency",
+          "name": "VIBRANT"
+        }
+      ],
+      "outcome": "A shochu and awamori showcase at Cirillo's Academy, covered across a media night and consumer days and cut into a vertical recap with a 200-image photo edit."
+    },
+    {
+      "slug": "holy-water-cozal",
+      "title": "Holy Water",
+      "client": "Cozal",
+      "year": "2026",
+      "discipline": [
+        "Music video and full release"
+      ],
+      "home": false,
+      "short": false,
+      "brief": "Holy Water was made as a true collaboration: Rhozeland and Cozal signed a collaboration agreement on October 10, 2025 to build the song and its visual together.",
+      "role": "Mix and audio engineering, Creative direction, Production, Direction and edit, Cover art, Release",
+      "deliverables": [
+        "Official music video",
+        "Mix",
+        "Cover art",
+        "Release package"
+      ],
+      "cover": "/images/holy-water-thumb.webp",
+      "category": "music",
+      "palette": {
+        "stops": [
+          "#7CD5F0",
+          "#70CDA9",
+          "#7CD5F0"
+        ]
+      },
+      "youtube": "VPLyATcs7fE",
+      "embed": "https://www.youtube.com/embed/VPLyATcs7fE",
+      "process": [
+        "Collaboration agreement signed October 10, 2025.",
+        "Session in October 2025 with Carina on additional vocals and an on-camera scene, with colourful wardrobe and a prayerful veil look.",
+        "Mix revisions ran alongside the picture edit; stems updated November 16, 2025.",
+        "Released on Cozal's YouTube channel on January 11, 2026."
+      ],
+      "timeline": [
+        {
+          "date": "2025-10-10",
+          "event": "Collaboration agreement"
+        },
+        {
+          "date": "2025-10",
+          "event": "Vocal and video session with Carina"
+        },
+        {
+          "date": "2025-11-16",
+          "event": "Updated stems"
+        },
+        {
+          "date": "2026-01-11",
+          "event": "Released on YouTube"
+        }
+      ],
+      "people": [
+        {
+          "role": "Produced by",
+          "name": "Rhozeland"
+        },
+        {
+          "role": "Direction and edit",
+          "name": "Michael Lé"
+        },
+        {
+          "role": "Music production",
+          "name": "Corrado Salonia"
+        },
+        {
+          "role": "Additional vocals",
+          "name": "Carina"
+        },
+        {
+          "role": "Audio engineering",
+          "name": "MARV"
+        }
+      ],
+      "outcome": "A full collaboration with Cozal from mix to music video, now past 60,000 views."
+    },
+    {
+      "slug": "lucky-charm-carina",
+      "title": "Lucky Charm",
+      "client": "Carina",
+      "year": "2026",
+      "discipline": [
+        "Green screen promo reel"
+      ],
+      "home": false,
+      "short": false,
+      "brief": "Carina needed a professional lip-sync and jam video for her released single Lucky Charm, shot on green screen so the world around her could be built in post.",
+      "role": "Pre-production, Green screen shoot, Styling support, Post effects and world building, Edit",
+      "deliverables": [
+        "Vertical promo reel",
+        "Performance takes",
+        "Post effects"
+      ],
+      "cover": "/images/carina-lucky-charm-thumb.webp",
+      "category": "music",
+      "palette": {
+        "stops": [
+          "#F24CAE",
+          "#7CD5F0",
+          "#F24CAE"
+        ]
+      },
+      "process": [
+        "Planning call April 2, 2026.",
+        "Green screen day April 16, 2026: styling, lighting, face and full-body takes.",
+        "Backgrounds designed and animated in post: chrome phones and hearts, a peony garden, a neon arcade.",
+        "Final reel (C4) delivered April 2026."
+      ],
+      "timeline": [
+        {
+          "date": "2026-02",
+          "event": "Carina starts a monthly artist development package"
+        },
+        {
+          "date": "2026-04-02",
+          "event": "Planning call"
+        },
+        {
+          "date": "2026-04-16",
+          "event": "Green screen shoot"
+        },
+        {
+          "date": "2026-07",
+          "event": "Return: content day and green screen podcast"
+        },
+        {
+          "date": "2026-10",
+          "event": "Return: content day"
+        },
+        {
+          "date": "2026-12-06",
+          "event": "Rhoze Podcast Ep 20 with Carina"
+        }
+      ],
+      "facts": [
+        {
+          "metric": "Repeat client",
+          "value": "Carina returned for content days in July, October and November 2026."
+        }
+      ],
+      "people": [
+        {
+          "role": "Shoot, effects and edit",
+          "name": "Rhozeland"
+        }
+      ],
+      "outcome": "A green screen performance reel for Carina, with three worlds built in post."
+    },
+    {
+      "slug": "mansa-musa-monee-fingaz",
+      "title": "Mansa Musa",
+      "client": "MONEE FINGAZ",
+      "year": "2026",
+      "discipline": [
+        "Music video"
+      ],
+      "home": false,
+      "short": false,
+      "brief": "MONEE FINGAZ wanted bold, high-energy visuals to keep momentum after We The Ones.",
+      "role": "Creative direction, Production, Shoot, Edit",
+      "deliverables": [
+        "Official music video"
+      ],
+      "cover": "/images/fingaz-mansa-musa-thumb.webp",
+      "category": "music",
+      "palette": {
+        "name": "Gilt",
+        "stops": [
+          "#FAE704",
+          "#F78D11",
+          "#FAE704"
+        ]
+      },
+      "youtube": "w9dYE595cBw",
+      "embed": "https://www.youtube.com/embed/w9dYE595cBw",
+      "process": [
+        "Built on recording sessions with MARV at Rhozeland from August 2025.",
+        "Released on XCLIZEE MUSIC's YouTube channel on 2026-02-13, credited 'Creative direction & production by Rhozeland'."
+      ],
+      "timeline": [
+        {
+          "date": "2026-02-13",
+          "event": "Released on YouTube"
+        }
+      ],
+      "people": [
+        {
+          "role": "Creative direction and production",
+          "name": "Rhozeland"
+        },
+        {
+          "role": "Label",
+          "name": "XCLIZEE MUSIC"
+        }
+      ],
+      "outcome": "Creative direction and production for MONEE FINGAZ, part of a five-video run since 2025."
+    },
+    {
+      "slug": "feel-like-a-superhero-monee-fingaz",
+      "title": "Feel Like A Superhero",
+      "client": "MONEE FINGAZ",
+      "year": "2026",
+      "discipline": [
+        "Music video"
+      ],
+      "home": false,
+      "short": false,
+      "brief": "MONEE FINGAZ wanted bold, high-energy visuals to keep momentum after We The Ones.",
+      "role": "Creative direction, Production, Shoot, Edit",
+      "deliverables": [
+        "Official music video"
+      ],
+      "cover": "/images/fingaz-superhero-thumb.webp",
+      "category": "music",
+      "palette": {
+        "stops": [
+          "#7CD5F0",
+          "#F24CAE",
+          "#7CD5F0"
+        ]
+      },
+      "youtube": "_4FotFv6VWc",
+      "embed": "https://www.youtube.com/embed/_4FotFv6VWc",
+      "process": [
+        "Built on recording sessions with MARV at Rhozeland from August 2025.",
+        "Released on XCLIZEE MUSIC's YouTube channel on 2026-02-28, credited 'Creative direction & production by Rhozeland'."
+      ],
+      "timeline": [
+        {
+          "date": "2026-02-28",
+          "event": "Released on YouTube"
+        }
+      ],
+      "people": [
+        {
+          "role": "Creative direction and production",
+          "name": "Rhozeland"
+        },
+        {
+          "role": "Label",
+          "name": "XCLIZEE MUSIC"
+        }
+      ],
+      "outcome": "Creative direction and production for MONEE FINGAZ, part of a five-video run since 2025."
+    },
+    {
+      "slug": "vero-media-mixer",
+      "title": "Rhozeland x Vero Media Mixer",
+      "client": "Vero Media (co-produced)",
+      "year": "2022 to 2023",
+      "discipline": [
+        "In-house event series"
+      ],
+      "home": false,
+      "short": false,
+      "brief": "Rhozeland and Vero Media wanted engineers, producers, artists and videographers in one room.",
+      "role": "Event production, Emcee and AV, Content",
+      "deliverables": [
+        "Three events",
+        "Photo set (115 images)"
+      ],
+      "cover": "/covers/rz-cover-vero-media.jpg",
+      "category": "event",
+      "palette": {
+        "name": "Prism",
+        "stops": [
+          "#7CD5F0",
+          "#F24CAE",
+          "#7CD5F0"
+        ]
+      },
+      "gallery": "vero-media",
+      "process": [
+        "Meet N Greet #1 with Vero Media promo content, December 2022.",
+        "Marketing event, March 10, 2023.",
+        "Mixer 003, June 23, 2023, 6 to 9 PM: artist submissions played on the night, DJ Prodby.Mrii, food by La Nocciolina, and a raffle for a Your Story shoot with Vero Media."
+      ],
+      "timeline": [
+        {
+          "date": "2022-12",
+          "event": "Meet N Greet #1"
+        },
+        {
+          "date": "2023-03-10",
+          "event": "Marketing event"
+        },
+        {
+          "date": "2023-06-23",
+          "event": "Mixer 003"
+        }
+      ],
+      "people": [
+        {
+          "role": "Co-producers",
+          "name": "Rhozeland and Vero Media"
+        }
+      ],
+      "outcome": "A free mixer series for Toronto musicians and creatives, co-produced with Vero Media."
+    },
+    {
+      "slug": "emote-temple-2",
+      "title": "Emote Temple 2.0",
+      "client": "Emote Temple (in-house, with Ezra Dey)",
+      "year": "2026",
+      "discipline": [
+        "In-house event"
+      ],
+      "home": false,
+      "short": false,
+      "brief": "The second Emote Temple needed a full event plan and promo that filled the room.",
+      "role": "Event planning, Hosting, Promo videos with voiceover, Event coverage",
+      "deliverables": [
+        "Promo videos",
+        "Event night",
         "Stills"
       ],
-      "brief": "Palapa Tours is a repeat brand client: content days, drone, and films for the site and socials, including the Finlandia creator cruise.",
-      "approach": "Content days at HTO Park, later drone days, and a Tiki Bar shoot. Cuts land in 16:9 and 9:16.",
-      "outcome": "An ongoing content partnership through 2026, with reels and drone delivered for the brand.",
+      "cover": "/covers/rz-cover-emote-temple-2.jpg",
+      "category": "event",
+      "palette": {
+        "stops": [
+          "#F24CAE",
+          "#7CD5F0",
+          "#F24CAE"
+        ]
+      },
+      "video": "/media/cases/emote-temple-2/reel.mp4",
+      "clip": "/media/cases/emote-temple-2/hover.mp4",
+      "gallery": "emote-temple-2",
       "process": [
-        "Content days in 2025",
-        "Drone and Tiki Bar in 2026",
-        "16:9 website film and 9:16 reels"
-      ]
+        "Event planning from July 13, 2026 and a master event blueprint (July 29).",
+        "Instagram promos with voiceover cut July 15.",
+        "Hosted August 5, 2026 at IDK Social Bar and Cafe, 172 Ossington Ave."
+      ],
+      "timeline": [
+        {
+          "date": "2026-07-13",
+          "event": "Planning starts"
+        },
+        {
+          "date": "2026-07-15",
+          "event": "Promo videos"
+        },
+        {
+          "date": "2026-08-05",
+          "event": "Event night"
+        }
+      ],
+      "people": [
+        {
+          "role": "Hosts",
+          "name": "Rhozeland and Ezra Dey"
+        }
+      ],
+      "outcome": "A Rhozeland-hosted night on Ossington, planned, promoted and documented in-house."
+    },
+    {
+      "slug": "flvmeland",
+      "title": "FLVMELAND",
+      "client": "Maison Flvme",
+      "year": "2023 to 2025",
+      "discipline": [
+        "Event coverage and artist interviews"
+      ],
+      "home": false,
+      "short": false,
+      "brief": "Maison Flvme needed each FLVMELAND edition promoted beforehand and documented on the night.",
+      "role": "Promo interviews, Event coverage, Photography, Rehearsal coverage",
+      "deliverables": [
+        "Event coverage",
+        "Artist interviews",
+        "Edited stills"
+      ],
+      "cover": "/covers/rz-cover-flvmeland.jpg",
+      "category": "event",
+      "palette": {
+        "name": "Gilt",
+        "stops": [
+          "#FAE704",
+          "#F78D11",
+          "#F24CAE"
+        ]
+      },
+      "gallery": "flvmeland",
+      "process": [
+        "FLVMELAND 2 at the Drake Hotel, December 8, 2023: product shots, rehearsal and event coverage.",
+        "FLVMELAND 3 promo interviews on May 2, 3, 9, 10 and 22, 2025 (artists including Lani, Majik, Marky, Yerim and MARV).",
+        "FLVMELAND 3 night, May 30, 2025: DJI and Fujifilm coverage and 95 edited photos."
+      ],
+      "timeline": [
+        {
+          "date": "2023-12-08",
+          "event": "FLVMELAND 2"
+        },
+        {
+          "date": "2025-05-02",
+          "event": "FLVMELAND 3 interviews begin"
+        },
+        {
+          "date": "2025-05-30",
+          "event": "FLVMELAND 3"
+        }
+      ],
+      "people": [
+        {
+          "role": "Coverage",
+          "name": "Rhozeland"
+        }
+      ],
+      "interviews": [
+        "FLVMELAND 3 interview raws in Drive; no finished edit found"
+      ],
+      "outcome": "Coverage, interviews and stills across two editions of Maison Flvme's event series."
     },
     {
       "slug": "capital-conquest",
       "title": "Capital Conquest",
       "client": "AI Buddy Catalyst Labs",
       "year": "2026",
-      "released": "2026",
       "discipline": [
-        "Event",
-        "Interviews"
+        "Event filming and interviews"
       ],
+      "home": false,
+      "short": false,
+      "brief": "AI Buddy Catalyst Labs needed Capital Conquest filmed in full, with interviews they can use long after the event.",
+      "role": "Event filming (horizontal and vertical), Drone, Interviews, Photography, Edit",
+      "deliverables": [
+        "Event coverage",
+        "Interview series",
+        "Event recap",
+        "Photos (102)"
+      ],
+      "cover": "/covers/rz-cover-capital-conquest.jpg",
+      "category": "event",
       "palette": {
         "name": "Prism",
         "stops": [
@@ -628,71 +1348,61 @@
           "#70CDA9"
         ]
       },
-      "cover": "/covers/rz-cover-capital-conquest.jpg",
       "gallery": "capital-conquest",
-      "category": "event",
-      "role": "Event filming, interviews, and recap",
-      "deliverables": [
-        "Event coverage",
-        "Interviews",
-        "Recap"
-      ],
-      "brief": "Capital Conquest is event coverage for AI Buddy Catalyst Labs, with interviews and a recap from the Ottawa plan.",
-      "approach": "Full event coverage, a long interview set, and a recap cut. The recap was still in draft when this page was written, so it is shown as coverage, not a locked film.",
-      "outcome": "Event stills, interviews, and a recap in progress for a monthly content client.",
       "process": [
-        "Event filming",
-        "Interview set",
-        "Stills",
-        "Recap draft"
-      ]
-    },
-    {
-      "slug": "cafe-drambuie",
-      "title": "Café Drambuie",
-      "client": "VIBRANT",
-      "year": "2026",
-      "released": "Oct 2026",
-      "discipline": [
-        "Commercial",
-        "Activation"
+        "Filming November 6 to 8, 2026: workshops (including an Alain workshop and a GSP workshop), BJJ, meditation, gym action, crowd and lineup, drone.",
+        "Interviews with about a dozen instructors and guests.",
+        "Interview cuts v3 and a recap cut (v2) on December 9; main versions per subject on December 14."
       ],
-      "palette": {
-        "stops": [
-          "#F78D11",
-          "#FAE704",
-          "#F24CAE"
-        ]
-      },
-      "cover": "/covers/rz-cover-cafe-drambuie.jpg",
-      "gallery": "cafe-drambuie",
-      "category": "commercial",
-      "role": "Activation capture and main reel",
-      "deliverables": [
-        "Main reel",
-        "Short cuts",
-        "Photo edits"
+      "timeline": [
+        {
+          "date": "2026-11-03",
+          "event": "Filming quote approved"
+        },
+        {
+          "date": "2026-11-06",
+          "event": "Filming begins (Nov 6 to 8)"
+        },
+        {
+          "date": "2026-12-09",
+          "event": "Interview v3 and recap draft"
+        },
+        {
+          "date": "2026-12-14",
+          "event": "Main interview versions"
+        }
       ],
-      "brief": "A Café Drambuie activation at 225 King St W, shot Oct 8 2026 for VIBRANT.",
-      "approach": "One content day: atmosphere, product, and a main reel plus short cuts, with a photo edit on the side.",
-      "outcome": "Main reel and a stills set from the activation.",
-      "process": [
-        "Shoot Oct 8 2026",
-        "Main reel",
-        "Short cuts",
-        "Photo edits"
-      ]
+      "people": [
+        {
+          "role": "Filming and edit",
+          "name": "Rhozeland"
+        }
+      ],
+      "interviews": [
+        "Interview cuts from the November 6 to 8 filming, with main versions on December 14, 2026.",
+        "Event recap from the same coverage."
+      ],
+      "outcome": "Three days of martial arts event coverage with a long interview series."
     },
     {
       "slug": "semiah-after-the-night-ends",
       "title": "After The Night Ends",
       "client": "Semiah Smith",
       "year": "2023",
-      "released": "Jun 2023",
       "discipline": [
-        "Event",
-        "Film"
+        "Artist event coverage"
       ],
+      "home": false,
+      "short": false,
+      "brief": "Semiah needed her June 30, 2023 show documented as a finished film plus short cuts.",
+      "role": "Event coverage, Performance capture, Photography, Edit",
+      "deliverables": [
+        "Event film",
+        "Three reel cuts",
+        "54 edited photos"
+      ],
+      "cover": "/covers/rz-cover-semiah-after-the-night-ends.jpg",
+      "category": "event",
       "palette": {
         "stops": [
           "#F24CAE",
@@ -700,35 +1410,53 @@
           "#231F20"
         ]
       },
-      "cover": "/covers/rz-cover-semiah-after-the-night-ends.jpg",
       "gallery": "semiah-after-the-night-ends",
-      "category": "event",
-      "role": "Full event coverage, film, and stills",
-      "deliverables": [
-        "Event film",
-        "Reel cuts",
-        "Edited stills"
-      ],
-      "brief": "Semiah Smith's After The Night Ends, Jun 30 2023: a full night of performance coverage.",
-      "approach": "Performance clips, a wide photo set, an edited stills pass, a final film, and three reel cuts.",
-      "outcome": "A finished event film and stills from the night.",
       "process": [
-        "Event night Jun 30 2023",
-        "Performance and room coverage",
-        "Edited stills",
-        "Final film and reel cuts"
-      ]
+        "Event night June 30, 2023: room and 19 performance clips.",
+        "Three reel cuts on September 2, 2023.",
+        "Final film delivered September 5, 2023; 54 edited photos."
+      ],
+      "timeline": [
+        {
+          "date": "2023-06-30",
+          "event": "Event night"
+        },
+        {
+          "date": "2023-09-02",
+          "event": "Reel cuts"
+        },
+        {
+          "date": "2023-09-05",
+          "event": "Final film"
+        }
+      ],
+      "people": [
+        {
+          "role": "Coverage and edit",
+          "name": "Rhozeland"
+        }
+      ],
+      "outcome": "A full night of performance coverage for Semiah Smith, delivered as a film, three reels and an edited photo set."
     },
     {
       "slug": "haunted-harbour",
       "title": "Haunted Harbour",
       "client": "The Haunted Walk",
       "year": "2025",
-      "released": "Sep 2025",
       "discipline": [
-        "Commercial",
-        "Brand content"
+        "Brand content shoot"
       ],
+      "home": false,
+      "short": false,
+      "brief": "The Haunted Walk needed promo footage for its Haunted Harbour experience.",
+      "role": "Content shoot, Drone, Photography, Edit",
+      "deliverables": [
+        "Main film",
+        "Drone footage",
+        "Stills"
+      ],
+      "cover": "/covers/rz-cover-haunted-harbour.jpg",
+      "category": "commercial",
       "palette": {
         "stops": [
           "#7CD5F0",
@@ -736,71 +1464,49 @@
           "#F24CAE"
         ]
       },
-      "cover": "/covers/rz-cover-haunted-harbour.jpg",
       "gallery": "haunted-harbour",
-      "category": "commercial",
-      "role": "Content shoot and main film",
-      "deliverables": [
-        "Main film",
-        "Stills",
-        "Drone"
-      ],
-      "brief": "A content shoot for The Haunted Walk's Haunted Harbour, Aug 22 2025 at 585 Queens Quay W.",
-      "approach": "One content day: camera, drone, and a photo set, finished into a main film and stills.",
-      "outcome": "Finals delivered Sep 10 2025.",
       "process": [
-        "Content shoot Aug 22 2025",
-        "Drone and stills",
-        "Main film locked Sep 2025"
-      ]
-    },
-    {
-      "slug": "jsal-rising-phoenix",
-      "title": "Rising Phoenix",
-      "client": "JSAL",
-      "year": "2026",
-      "released": "May 2026",
-      "discipline": [
-        "Event"
+        "Content day August 22, 2025 at 585 Queens Quay W: DJI camera, drone and a photo set.",
+        "Draft August 26; Main_1 final September 10, 2025."
       ],
-      "palette": {
-        "stops": [
-          "#F78D11",
-          "#F24CAE",
-          "#FAE704"
-        ]
-      },
-      "cover": "/covers/rz-cover-jsal-rising-phoenix.jpg",
-      "gallery": "jsal-rising-phoenix",
-      "category": "event",
-      "eventUrl": "https://www.eventbrite.ca/e/rising-phoenix-the-debut-album-concert-mississauga-on-tickets-1984659772806",
-      "role": "Live showcase coverage: performances, interviews, and behind-the-scenes",
-      "deliverables": [
-        "Performance coverage",
-        "Artist interviews",
-        "Behind-the-scenes",
-        "Stills"
+      "timeline": [
+        {
+          "date": "2025-08-22",
+          "event": "Content day"
+        },
+        {
+          "date": "2025-09-10",
+          "event": "Final film"
+        }
       ],
-      "brief": "Rising Phoenix is JSAL's debut album concert: a live showcase at The Rec Room Square One in Mississauga on May 2, 2026, with the artists on stage and the room around them.",
-      "approach": "Rhozeland covered the night as a live showcase. Cameras followed JSAL and the other performers, sat in on artist interviews, and kept a behind-the-scenes pass through rehearsals, the stage, and the floor.",
-      "outcome": "A photo set and a record of the performances, interviews, and production around JSAL's Rising Phoenix show.",
-      "process": [
-        "Live showcase, May 2 2026, The Rec Room Square One",
-        "Artist performances on stage",
-        "Interviews with JSAL and the lineup",
-        "Behind-the-scenes production coverage"
-      ]
+      "people": [
+        {
+          "role": "Shoot and edit",
+          "name": "Rhozeland"
+        }
+      ],
+      "outcome": "One content day on the waterfront for The Haunted Walk, finished into a main film with drone."
     },
     {
       "slug": "saunoa",
       "title": "Saunoa",
       "client": "Saunoa",
       "year": "2026",
-      "released": "2026",
       "discipline": [
-        "Commercial",
-        "Brand film"
+        "Brand hero film, drone and photo"
       ],
+      "home": false,
+      "short": false,
+      "brief": "Saunoa needed a hero film for its website and Google Ads, vertical cuts for Toronto and Ottawa, and a photo library.",
+      "role": "Content days, Hero film, Vertical cuts, Drone (day and night), Photo editing",
+      "deliverables": [
+        "Hero film",
+        "Toronto and Ottawa vertical cuts",
+        "Drone footage",
+        "150 edited photos"
+      ],
+      "cover": "/covers/rz-cover-saunoa.jpg",
+      "category": "commercial",
       "palette": {
         "stops": [
           "#7CD5F0",
@@ -808,110 +1514,64 @@
           "#F4F6F7"
         ]
       },
-      "cover": "/covers/rz-cover-saunoa.jpg",
       "gallery": "saunoa",
-      "video": "/videos/rz-saunoa.mp4",
-      "clip": "/videos/rz-saunoa.mp4",
-      "category": "commercial",
-      "role": "Hero film, vertical cuts, drone, and stills",
-      "deliverables": [
-        "Hero film",
-        "Vertical cuts",
-        "Drone",
-        "Stills"
-      ],
-      "brief": "Saunoa is a repeat brand client: a hero film for the website and ads, plus drone and edited stills.",
-      "approach": "A sauna content shoot, day and night drone, then horizontal and vertical stills and cuts for Toronto and Ottawa.",
-      "outcome": "A hero film, vertical cuts, and a photo archive for the brand.",
       "process": [
-        "Sauna content shoot",
-        "Drone day and night",
-        "Hero film",
-        "Horizontal and vertical stills"
-      ]
-    },
-    {
-      "slug": "next-stop-japan",
-      "title": "Next Stop Japan",
-      "client": "VIBRANT",
-      "year": "2026",
-      "released": "Nov 2026",
-      "discipline": [
-        "Event",
-        "Activation"
+        "Content day April 8, 2026, including a cold plunge livestream.",
+        "First drafts May 1, 2026 (three horizontal, five vertical).",
+        "Hero film for website and ads, September 18, 2026; Toronto and Ottawa 9:16 cuts September 21.",
+        "Edited photo batch October 5, 2026 (109 horizontal, 41 vertical).",
+        "Drone shoot November 14 (night) and 15 (day), 2026."
       ],
-      "palette": {
-        "name": "Solar",
-        "stops": [
-          "#F24CAE",
-          "#FAE704",
-          "#7CD5F0"
-        ]
-      },
-      "cover": "/covers/rz-cover-next-stop-japan.jpg",
-      "gallery": "next-stop-japan",
-      "category": "event",
-      "role": "Media night and consumer-day coverage",
-      "deliverables": [
-        "Recap",
-        "Reels",
-        "Photo edits"
+      "timeline": [
+        {
+          "date": "2026-04-08",
+          "event": "Content day"
+        },
+        {
+          "date": "2026-05-01",
+          "event": "First drafts"
+        },
+        {
+          "date": "2026-09-18",
+          "event": "Hero film"
+        },
+        {
+          "date": "2026-10-05",
+          "event": "Photo batch"
+        },
+        {
+          "date": "2026-11-14",
+          "event": "Drone (Nov 14 and 15)"
+        }
       ],
-      "brief": "Next Stop Japan, a Shochu and Awamori activation at 118 The Esplanade, Nov 5, 7, and 9 2026.",
-      "approach": "A media night and a consumer day with tastings and booths. Rhozeland delivered a recap, reels, and a large photo edit.",
-      "outcome": "NSJ recap and stills for the VIBRANT activation.",
-      "process": [
-        "Media night and consumer days",
-        "Atmosphere coverage",
-        "Recap and reels",
-        "Photo edits"
-      ]
-    },
-    {
-      "slug": "ebay-live",
-      "title": "eBay Live",
-      "client": "VIBRANT",
-      "year": "2026",
-      "released": "Nov 2026",
-      "discipline": [
-        "Event",
-        "Commercial"
+      "people": [
+        {
+          "role": "Shoot and edit",
+          "name": "Rhozeland"
+        }
       ],
-      "palette": {
-        "name": "Prism",
-        "stops": [
-          "#7CD5F0",
-          "#F78D11",
-          "#70CDA9"
-        ]
-      },
-      "cover": "/covers/rz-cover-ebay-live.jpg",
-      "gallery": "ebay-live",
-      "category": "event",
-      "role": "Event coverage, photo edits, and a reel",
-      "deliverables": [
-        "Main reel",
-        "Photo edits"
-      ],
-      "brief": "eBay Live at the Toronto Sports Card Expo, The International Centre, Nov 6 2026.",
-      "approach": "A shot list across the footprint, plinths, pack breaks, and the room, then a main reel and a photo edit.",
-      "outcome": "Main reel and edited photos from the expo day.",
-      "process": [
-        "Expo day Nov 6 2026",
-        "Shot list across the floor",
-        "Main reel",
-        "Photo edits"
-      ]
+      "outcome": "Website and ad hero film, city cuts, drone and a 150-image photo edit for Saunoa."
     },
     {
       "slug": "toronto-blockchain-week",
       "title": "Toronto Blockchain Week",
       "client": "Web3 TO",
       "year": "2026",
-      "released": "Nov 2026",
       "discipline": [
-        "Event"
+        "Conference coverage"
       ],
+      "home": false,
+      "short": false,
+      "brief": "Web3 TO needed every panel recorded cleanly, plus B-roll and photos, across the Digital Asset Summit and Build the Future Canada.",
+      "role": "Multi-camera session recording, Separate audio (Zoom F6), B-roll, Photography, Social edit",
+      "deliverables": [
+        "17 session recordings",
+        "B-roll",
+        "Photos",
+        "Social edit"
+      ],
+      "cover": "/covers/rz-cover-toronto-blockchain-week.jpg",
+      "category": "event",
       "palette": {
         "stops": [
           "#7CD5F0",
@@ -919,24 +1579,1187 @@
           "#F24CAE"
         ]
       },
-      "cover": "/covers/rz-cover-toronto-blockchain-week.jpg",
+      "video": "/media/cases/toronto-blockchain-week/reel.mp4",
+      "clip": "/media/cases/toronto-blockchain-week/hover.mp4",
       "gallery": "toronto-blockchain-week",
-      "category": "event",
-      "role": "Multi-camera stage coverage, speaker highlights, and founder interviews",
-      "deliverables": [
-        "Stage panel coverage",
-        "Speaker highlights",
-        "Founder interviews",
-        "Event recap"
-      ],
-      "brief": "Toronto Blockchain Week / WebTO, Nov 24–25 2026: two days of stage panels, talks, and the people building in the room.",
-      "approach": "Multi-camera coverage stayed on the stage. Rhozeland cut speaker highlights from the panels, recorded founder interviews, and shaped an event recap across both days of Toronto Blockchain Week / WebTO.",
-      "outcome": "Stage panels, speaker highlights, founder interviews, and a recap from the week.",
       "process": [
-        "Multi-camera stage panel coverage",
-        "Speaker highlights from the panels",
-        "Founder interviews",
-        "Event recap across Toronto Blockchain Week / WebTO"
+        "Day 1, November 24, 2026 (Digital Asset Summit): 9 sessions from opening remarks to prediction markets.",
+        "Day 2, November 25, 2026 (Build the Future Canada): 8 sessions ending with a federal fireside.",
+        "Same-day social edit on November 25."
+      ],
+      "timeline": [
+        {
+          "date": "2026-11-24",
+          "event": "Day 1"
+        },
+        {
+          "date": "2026-11-25",
+          "event": "Day 2"
+        }
+      ],
+      "people": [
+        {
+          "role": "Coverage",
+          "name": "Rhozeland"
+        },
+        {
+          "role": "Social edit",
+          "name": "Melissa (Rhozeland)"
+        }
+      ],
+      "outcome": "Two days and 17 sessions of stage coverage for Toronto Blockchain Week."
+    },
+    {
+      "slug": "house-of-horror-2026",
+      "title": "House of Horror 2026",
+      "client": "Rhozeland x MARV",
+      "year": "2026",
+      "discipline": [
+        "In-house event"
+      ],
+      "home": false,
+      "short": false,
+      "brief": "Rhozeland and MARV wanted to close October with a costume night that also grew the community.",
+      "role": "Event production, Promo (flyer, DJ podcast shorts, DJ mixes, stories), Ticketing and guest list, Day-of logistics",
+      "deliverables": [
+        "Event night",
+        "Promo reels",
+        "Flyer and print"
+      ],
+      "cover": "/projects/house-of-horror-2026/poster.jpg",
+      "category": "event",
+      "palette": {
+        "stops": [
+          "#F78D11",
+          "#F24CAE",
+          "#70CDA9"
+        ]
+      },
+      "video": "/projects/house-of-horror-2026/loop.mp4",
+      "ratio": "9/16",
+      "process": [
+        "Flyer posted October 2; Eventbrite page and Linktree.",
+        "Promo: SK x TWXLL podcast short, DJ mix posts, polls and zombified DJ portraits.",
+        "October 23, 2026, 11 PM to 2:30 AM, The Drake Underground, 1150 Queen St W. DJs: Wess, Andrea Miaw, SK x TWXLL."
+      ],
+      "timeline": [
+        {
+          "date": "2026-10-02",
+          "event": "Flyer and ticket launch"
+        },
+        {
+          "date": "2026-10-20",
+          "event": "Podcast promo short"
+        },
+        {
+          "date": "2026-10-23",
+          "event": "Event night"
+        }
+      ],
+      "people": [
+        {
+          "role": "Producers",
+          "name": "Rhozeland and MARV"
+        },
+        {
+          "role": "Promo",
+          "name": "Vanshika Khanna, Melissa, Michael Lé"
+        }
+      ],
+      "outcome": "A Halloween night at The Drake Underground, promoted and run by Rhozeland with MARV."
+    },
+    {
+      "slug": "toronto-wholesale-meats",
+      "title": "Toronto Wholesale Meats",
+      "client": "Toronto Wholesale Meats",
+      "year": "2026",
+      "discipline": [
+        "Product photography"
+      ],
+      "home": false,
+      "short": false,
+      "brief": "Twelve stock photographs of Toronto Wholesale Meats cuts, isolated on white for the shop and for print.",
+      "role": "Product photography",
+      "deliverables": [
+        "12 product photographs",
+        "Tomahawk poster"
+      ],
+      "category": "commercial",
+      "palette": {
+        "stops": [
+          "#F78D11",
+          "#FAE704",
+          "#70CDA9"
+        ]
+      },
+      "process": [
+        "Shot on August 7, 2026 on a Fujifilm X-H2S.",
+        "Cuts include tomahawk, back ribs, bacon-wrapped tenderloin, chicken skewers, veal cutlets, French lamb chops, NY steaks, pork sausages and marinated lamb chops.",
+        "Each frame is a clean white background, exported for the shop."
+      ],
+      "timeline": [
+        {
+          "date": "2026-08-07",
+          "event": "Product photographs shot on a Fujifilm X-H2S"
+        },
+        {
+          "date": "2026-08-09",
+          "event": "Selects sorted for delivery"
+        }
+      ],
+      "people": [
+        {
+          "role": "Product photography by Rhozeland",
+          "name": "Toronto"
+        }
+      ],
+      "outcome": "A white-background product set the shop can use as-is.",
+      "ratio": "3/2",
+      "cover": "/projects/toronto-wholesale-meats/poster.jpg",
+      "gallery": "toronto-wholesale-meats",
+      "facts": [
+        {
+          "metric": "Shot",
+          "value": "August 7, 2026"
+        },
+        {
+          "metric": "Camera",
+          "value": "Fujifilm X-H2S"
+        },
+        {
+          "metric": "Photographs",
+          "value": "12"
+        }
+      ]
+    },
+    {
+      "slug": "recess",
+      "title": "Recess",
+      "client": "MARV x Rhozeland",
+      "year": "2026",
+      "discipline": [
+        "Single"
+      ],
+      "home": false,
+      "short": false,
+      "brief": "Recess is a single by MARV x Rhozeland, released October 16, 2026. It runs 2:11.",
+      "role": "Cover art and release with Rhozeland",
+      "deliverables": [
+        "Single",
+        "Cover art"
+      ],
+      "category": "music",
+      "palette": {
+        "stops": [
+          "#7CD5F0",
+          "#F24CAE",
+          "#FAE704"
+        ]
+      },
+      "process": [
+        "Agreement signed April 25, 2026.",
+        "Released October 16, 2026 as MARV x Rhozeland.",
+        "The cover is the official artwork: two children and a heart-shaped balloon."
+      ],
+      "timeline": [
+        {
+          "date": "2026-04-25",
+          "event": "Agreement signed"
+        },
+        {
+          "date": "2026-10-16",
+          "event": "Released, 2:11"
+        }
+      ],
+      "people": [
+        {
+          "role": "Artist",
+          "name": "MARV"
+        },
+        {
+          "role": "With",
+          "name": "Rhozeland"
+        }
+      ],
+      "outcome": "The single is out. The music video will be added when the final cut is in.",
+      "released": "October 16, 2026",
+      "ratio": "1/1",
+      "cover": "/projects/recess/poster.jpg",
+      "embed": "https://open.spotify.com/embed/track/1Wf7qONEZpfX0ywY6gv7Q6",
+      "links": [
+        {
+          "label": "Listen on Apple Music",
+          "href": "https://music.apple.com/ca/album/recess/6818153845?i=6818153846"
+        }
+      ],
+      "facts": [
+        {
+          "metric": "Released",
+          "value": "October 16, 2026"
+        },
+        {
+          "metric": "Credit",
+          "value": "MARV x Rhozeland"
+        },
+        {
+          "metric": "Length",
+          "value": "2:11"
+        }
+      ]
+    },
+    {
+      "slug": "the-mask-ooak",
+      "title": "The Mask",
+      "client": "Ooak",
+      "year": "2026",
+      "discipline": [
+        "Music Video"
+      ],
+      "home": false,
+      "short": true,
+      "category": "music",
+      "palette": {
+        "stops": [
+          "#F24CAE",
+          "#7CD5F0",
+          "#F78D11"
+        ]
+      }
+    },
+    {
+      "slug": "saint-flair-west-ooak",
+      "title": "Saint Flair West",
+      "client": "Ooak",
+      "year": "2025",
+      "discipline": [
+        "EP"
+      ],
+      "home": false,
+      "short": true,
+      "category": "commercial",
+      "palette": {
+        "stops": [
+          "#F24CAE",
+          "#7CD5F0",
+          "#F78D11"
+        ]
+      }
+    },
+    {
+      "slug": "gotta-go-straightdizzy-marv",
+      "title": "Gotta Go",
+      "client": "Straightdizzy, MARV",
+      "year": "2020",
+      "discipline": [
+        "Music Video"
+      ],
+      "home": false,
+      "short": true,
+      "category": "music",
+      "palette": {
+        "stops": [
+          "#F24CAE",
+          "#7CD5F0",
+          "#F78D11"
+        ]
+      }
+    },
+    {
+      "slug": "2027-vampurp",
+      "title": "2027",
+      "client": "Vampurp",
+      "year": "2026",
+      "discipline": [
+        "Music Video"
+      ],
+      "home": false,
+      "short": true,
+      "category": "music",
+      "palette": {
+        "stops": [
+          "#F24CAE",
+          "#7CD5F0",
+          "#F78D11"
+        ]
+      }
+    },
+    {
+      "slug": "true-north-transparency-true-north-transparency",
+      "title": "True North Transparency",
+      "client": "True North Transparency",
+      "year": "sent",
+      "discipline": [
+        "Web Series"
+      ],
+      "home": false,
+      "short": true,
+      "category": "commercial",
+      "palette": {
+        "stops": [
+          "#F24CAE",
+          "#7CD5F0",
+          "#F78D11"
+        ]
+      }
+    },
+    {
+      "slug": "fate-dubzy33",
+      "title": "FATE",
+      "client": "DUBZY33",
+      "year": "2025",
+      "discipline": [
+        "Music Video"
+      ],
+      "home": false,
+      "short": true,
+      "category": "music",
+      "palette": {
+        "stops": [
+          "#F24CAE",
+          "#7CD5F0",
+          "#F78D11"
+        ]
+      }
+    },
+    {
+      "slug": "bombaaa-monee-fingaz-1cuzzmn",
+      "title": "Bombaaa",
+      "client": "MONEE FINGAZ, 1CUZZMN",
+      "year": "2025",
+      "discipline": [
+        "Music Video"
+      ],
+      "home": false,
+      "short": true,
+      "category": "music",
+      "palette": {
+        "stops": [
+          "#F24CAE",
+          "#7CD5F0",
+          "#F78D11"
+        ]
+      }
+    },
+    {
+      "slug": "in-2-deep-monee-fingaz-1cuzzmn",
+      "title": "In 2 Deep",
+      "client": "MONEE FINGAZ, 1CUZZMN",
+      "year": "2025",
+      "discipline": [
+        "Music Video"
+      ],
+      "home": false,
+      "short": true,
+      "category": "music",
+      "palette": {
+        "stops": [
+          "#F24CAE",
+          "#7CD5F0",
+          "#F78D11"
+        ]
+      }
+    },
+    {
+      "slug": "nothing-at-all-semiah",
+      "title": "Nothing At All",
+      "client": "Semiah",
+      "year": "2025",
+      "discipline": [
+        "Music Video"
+      ],
+      "home": false,
+      "short": true,
+      "category": "music",
+      "palette": {
+        "stops": [
+          "#F24CAE",
+          "#7CD5F0",
+          "#F78D11"
+        ]
+      }
+    },
+    {
+      "slug": "united-mma-sponsorship-bk-whiskey",
+      "title": "United MMA Sponsorship",
+      "client": "BK Whiskey",
+      "year": "2025",
+      "discipline": [
+        "Commercial"
+      ],
+      "home": false,
+      "short": true,
+      "category": "commercial",
+      "palette": {
+        "stops": [
+          "#F24CAE",
+          "#7CD5F0",
+          "#F78D11"
+        ]
+      }
+    },
+    {
+      "slug": "milad-zareian-bk-whiskey",
+      "title": "Milad Zareian",
+      "client": "BK Whiskey",
+      "year": "2025",
+      "discipline": [
+        "Commercial"
+      ],
+      "home": false,
+      "short": true,
+      "category": "commercial",
+      "palette": {
+        "stops": [
+          "#F24CAE",
+          "#7CD5F0",
+          "#F78D11"
+        ]
+      }
+    },
+    {
+      "slug": "salar-gholami-bk-whiskey",
+      "title": "Salar Gholami",
+      "client": "BK Whiskey",
+      "year": "2024",
+      "discipline": [
+        "Commercial"
+      ],
+      "home": false,
+      "short": true,
+      "category": "commercial",
+      "palette": {
+        "stops": [
+          "#F24CAE",
+          "#7CD5F0",
+          "#F78D11"
+        ]
+      }
+    },
+    {
+      "slug": "the-greatest-gift-cozal",
+      "title": "The Greatest Gift",
+      "client": "Cozal",
+      "year": "2025",
+      "discipline": [
+        "Full Release"
+      ],
+      "home": false,
+      "short": true,
+      "category": "commercial",
+      "palette": {
+        "stops": [
+          "#F24CAE",
+          "#7CD5F0",
+          "#F78D11"
+        ]
+      }
+    },
+    {
+      "slug": "lisa-cozal",
+      "title": "Lisa",
+      "client": "Cozal",
+      "year": "2025",
+      "discipline": [
+        "Full Release"
+      ],
+      "home": false,
+      "short": true,
+      "category": "commercial",
+      "palette": {
+        "stops": [
+          "#F24CAE",
+          "#7CD5F0",
+          "#F78D11"
+        ]
+      }
+    },
+    {
+      "slug": "show-me-something-marv",
+      "title": "Show Me Something",
+      "client": "MARV",
+      "year": "2025",
+      "discipline": [
+        "Music Video"
+      ],
+      "home": false,
+      "short": true,
+      "category": "music",
+      "palette": {
+        "stops": [
+          "#F24CAE",
+          "#7CD5F0",
+          "#F78D11"
+        ]
+      }
+    },
+    {
+      "slug": "withdrawals-semiah",
+      "title": "Withdrawals",
+      "client": "Semiah",
+      "year": "2024",
+      "discipline": [
+        "Music Video"
+      ],
+      "home": false,
+      "short": true,
+      "category": "music",
+      "palette": {
+        "stops": [
+          "#F24CAE",
+          "#7CD5F0",
+          "#F78D11"
+        ]
+      }
+    },
+    {
+      "slug": "no-one-to-love-gaeln",
+      "title": "No One To Love",
+      "client": "Gaeln",
+      "year": "2024",
+      "discipline": [
+        "Live Performance"
+      ],
+      "home": false,
+      "short": true,
+      "category": "commercial",
+      "palette": {
+        "stops": [
+          "#F24CAE",
+          "#7CD5F0",
+          "#F78D11"
+        ]
+      }
+    },
+    {
+      "slug": "surfin-straightdizzy",
+      "title": "Surfin'",
+      "client": "Straightdizzy",
+      "year": "2024",
+      "discipline": [
+        "Single"
+      ],
+      "home": false,
+      "short": true,
+      "category": "commercial",
+      "palette": {
+        "stops": [
+          "#F24CAE",
+          "#7CD5F0",
+          "#F78D11"
+        ]
+      }
+    },
+    {
+      "slug": "figure-it-out-mee-ch",
+      "title": "Figure It Out",
+      "client": "MEE$CH",
+      "year": "2024",
+      "discipline": [
+        "Artwork"
+      ],
+      "home": false,
+      "short": true,
+      "category": "commercial",
+      "palette": {
+        "stops": [
+          "#F24CAE",
+          "#7CD5F0",
+          "#F78D11"
+        ]
+      }
+    },
+    {
+      "slug": "blast-processing-julzmadethisone",
+      "title": "Blast Processing",
+      "client": "JulzMadeThisOne",
+      "year": "2018",
+      "discipline": [
+        "Full Release"
+      ],
+      "home": false,
+      "short": true,
+      "category": "commercial",
+      "palette": {
+        "stops": [
+          "#F24CAE",
+          "#7CD5F0",
+          "#F78D11"
+        ]
+      }
+    },
+    {
+      "slug": "sensimelia-julzmadethisone",
+      "title": "Sensimelia",
+      "client": "JulzMadeThisOne",
+      "year": "2018",
+      "discipline": [
+        "Full Release"
+      ],
+      "home": false,
+      "short": true,
+      "category": "commercial",
+      "palette": {
+        "stops": [
+          "#F24CAE",
+          "#7CD5F0",
+          "#F78D11"
+        ]
+      }
+    },
+    {
+      "slug": "1998-julzmadethisone",
+      "title": "1998",
+      "client": "JulzMadeThisOne",
+      "year": "2021",
+      "discipline": [
+        "Full Release"
+      ],
+      "home": false,
+      "short": true,
+      "category": "commercial",
+      "palette": {
+        "stops": [
+          "#F24CAE",
+          "#7CD5F0",
+          "#F78D11"
+        ]
+      }
+    },
+    {
+      "slug": "baby-blue-godfrey-noir",
+      "title": "Baby Blue",
+      "client": "Godfrey Noir",
+      "year": "2024",
+      "discipline": [
+        "Single"
+      ],
+      "home": false,
+      "short": true,
+      "category": "commercial",
+      "palette": {
+        "stops": [
+          "#F24CAE",
+          "#7CD5F0",
+          "#F78D11"
+        ]
+      }
+    },
+    {
+      "slug": "3561-luckz",
+      "title": "3561",
+      "client": "Luckz",
+      "year": "2024",
+      "discipline": [
+        "Album"
+      ],
+      "home": false,
+      "short": true,
+      "category": "commercial",
+      "palette": {
+        "stops": [
+          "#F24CAE",
+          "#7CD5F0",
+          "#F78D11"
+        ]
+      }
+    },
+    {
+      "slug": "bank-marv",
+      "title": "Bank",
+      "client": "MARV",
+      "year": "2024",
+      "discipline": [
+        "Single"
+      ],
+      "home": false,
+      "short": true,
+      "category": "commercial",
+      "palette": {
+        "stops": [
+          "#F24CAE",
+          "#7CD5F0",
+          "#F78D11"
+        ]
+      }
+    },
+    {
+      "slug": "60-seconds-luckz",
+      "title": "60 Seconds",
+      "client": "Luckz",
+      "year": "2023",
+      "discipline": [
+        "Single"
+      ],
+      "home": false,
+      "short": true,
+      "category": "commercial",
+      "palette": {
+        "stops": [
+          "#F24CAE",
+          "#7CD5F0",
+          "#F78D11"
+        ]
+      }
+    },
+    {
+      "slug": "envy-luckz",
+      "title": "Envy",
+      "client": "Luckz",
+      "year": "2023",
+      "discipline": [
+        "Single"
+      ],
+      "home": false,
+      "short": true,
+      "category": "commercial",
+      "palette": {
+        "stops": [
+          "#F24CAE",
+          "#7CD5F0",
+          "#F78D11"
+        ]
+      }
+    },
+    {
+      "slug": "bet-the-house-lex-carter",
+      "title": "Bet The House",
+      "client": "Lex Carter",
+      "year": "2023",
+      "discipline": [
+        "Music Video"
+      ],
+      "home": false,
+      "short": true,
+      "category": "music",
+      "palette": {
+        "stops": [
+          "#F24CAE",
+          "#7CD5F0",
+          "#F78D11"
+        ]
+      }
+    },
+    {
+      "slug": "night-come-luckz",
+      "title": "Night Come",
+      "client": "Luckz",
+      "year": "2023",
+      "discipline": [
+        "Music Video"
+      ],
+      "home": false,
+      "short": true,
+      "category": "music",
+      "palette": {
+        "stops": [
+          "#F24CAE",
+          "#7CD5F0",
+          "#F78D11"
+        ]
+      }
+    },
+    {
+      "slug": "on-my-own-luckz",
+      "title": "On My Own",
+      "client": "Luckz",
+      "year": "2023",
+      "discipline": [
+        "Song & Artwork"
+      ],
+      "home": false,
+      "short": true,
+      "category": "commercial",
+      "palette": {
+        "stops": [
+          "#F24CAE",
+          "#7CD5F0",
+          "#F78D11"
+        ]
+      }
+    },
+    {
+      "slug": "for-the-dot-luckz",
+      "title": "For The Dot",
+      "client": "Luckz",
+      "year": "2023",
+      "discipline": [
+        "Full Release"
+      ],
+      "home": false,
+      "short": true,
+      "category": "commercial",
+      "palette": {
+        "stops": [
+          "#F24CAE",
+          "#7CD5F0",
+          "#F78D11"
+        ]
+      }
+    },
+    {
+      "slug": "dead-2-me-maizy-f",
+      "title": "Dead 2 Me",
+      "client": "Maizy F",
+      "year": "2024",
+      "discipline": [
+        "Song & Artwork"
+      ],
+      "home": false,
+      "short": true,
+      "category": "commercial",
+      "palette": {
+        "stops": [
+          "#F24CAE",
+          "#7CD5F0",
+          "#F78D11"
+        ]
+      }
+    },
+    {
+      "slug": "indigo-son-indigo-son",
+      "title": "Indigo Son",
+      "client": "Indigo Son",
+      "year": "2022",
+      "discipline": [
+        "Photography"
+      ],
+      "home": false,
+      "short": true,
+      "category": "commercial",
+      "palette": {
+        "stops": [
+          "#F24CAE",
+          "#7CD5F0",
+          "#F78D11"
+        ]
+      }
+    },
+    {
+      "slug": "be-someone-indigo-son",
+      "title": "Be Someone",
+      "client": "Indigo Son",
+      "year": "2023",
+      "discipline": [
+        "Music Video"
+      ],
+      "home": false,
+      "short": true,
+      "category": "music",
+      "palette": {
+        "stops": [
+          "#F24CAE",
+          "#7CD5F0",
+          "#F78D11"
+        ]
+      }
+    },
+    {
+      "slug": "sonic-boy-sonicrealm",
+      "title": "Sonic Boy",
+      "client": "Sonicrealm",
+      "year": "2023",
+      "discipline": [
+        "Full Release"
+      ],
+      "home": false,
+      "short": true,
+      "category": "commercial",
+      "palette": {
+        "stops": [
+          "#F24CAE",
+          "#7CD5F0",
+          "#F78D11"
+        ]
+      }
+    },
+    {
+      "slug": "ella-quiere-baila-p-j-c",
+      "title": "ELLA QUIERE BAILA",
+      "client": "P.J.C",
+      "year": "2020",
+      "discipline": [
+        "Music Video"
+      ],
+      "home": false,
+      "short": true,
+      "category": "music",
+      "palette": {
+        "stops": [
+          "#F24CAE",
+          "#7CD5F0",
+          "#F78D11"
+        ]
+      }
+    },
+    {
+      "slug": "m-c-marv",
+      "title": "M C",
+      "client": "MARV",
+      "year": "2023",
+      "discipline": [
+        "EP"
+      ],
+      "home": false,
+      "short": true,
+      "category": "commercial",
+      "palette": {
+        "stops": [
+          "#F24CAE",
+          "#7CD5F0",
+          "#F78D11"
+        ]
+      }
+    },
+    {
+      "slug": "swish-straightdizzy",
+      "title": "Swish",
+      "client": "Straightdizzy",
+      "year": "2022",
+      "discipline": [
+        "Single"
+      ],
+      "home": false,
+      "short": true,
+      "category": "commercial",
+      "palette": {
+        "stops": [
+          "#F24CAE",
+          "#7CD5F0",
+          "#F78D11"
+        ]
+      }
+    },
+    {
+      "slug": "on-your-own-straightdizzy",
+      "title": "On Your Own",
+      "client": "Straightdizzy",
+      "year": "2022",
+      "discipline": [
+        "Single"
+      ],
+      "home": false,
+      "short": true,
+      "category": "commercial",
+      "palette": {
+        "stops": [
+          "#F24CAE",
+          "#7CD5F0",
+          "#F78D11"
+        ]
+      }
+    },
+    {
+      "slug": "sonicboy-2-sonicrealm-gk-marv",
+      "title": "Sonicboy 2",
+      "client": "Sonicrealm, GK, MARV",
+      "year": "2025",
+      "discipline": [
+        "Single"
+      ],
+      "home": false,
+      "short": true,
+      "category": "commercial",
+      "palette": {
+        "stops": [
+          "#F24CAE",
+          "#7CD5F0",
+          "#F78D11"
+        ]
+      }
+    },
+    {
+      "slug": "home-for-the-holidays-3-lex-carter-marv",
+      "title": "Home For The Holidays 3",
+      "client": "Lex Carter, MARV",
+      "year": "2024",
+      "discipline": [
+        "EP"
+      ],
+      "home": false,
+      "short": true,
+      "category": "commercial",
+      "palette": {
+        "stops": [
+          "#F24CAE",
+          "#7CD5F0",
+          "#F78D11"
+        ]
+      }
+    },
+    {
+      "slug": "on-my-mind-marv-julz",
+      "title": "On My Mind",
+      "client": "MARV, Julz",
+      "year": "2024",
+      "discipline": [
+        "Music Video"
+      ],
+      "home": false,
+      "short": true,
+      "category": "music",
+      "palette": {
+        "stops": [
+          "#F24CAE",
+          "#7CD5F0",
+          "#F78D11"
+        ]
+      }
+    },
+    {
+      "slug": "7pm-on-college-st-lex-carter-marv",
+      "title": "7PM on College St.",
+      "client": "Lex Carter, MARV",
+      "year": "2024",
+      "discipline": [
+        "Music Video"
+      ],
+      "home": false,
+      "short": true,
+      "category": "music",
+      "palette": {
+        "stops": [
+          "#F24CAE",
+          "#7CD5F0",
+          "#F78D11"
+        ]
+      }
+    },
+    {
+      "slug": "iceland-pickups-yeriim-straightdizzy",
+      "title": "Iceland / PickUps",
+      "client": "Yeriim, Straightdizzy",
+      "year": "2024",
+      "discipline": [
+        "Visualizer"
+      ],
+      "home": false,
+      "short": true,
+      "category": "commercial",
+      "palette": {
+        "stops": [
+          "#F24CAE",
+          "#7CD5F0",
+          "#F78D11"
+        ]
+      }
+    },
+    {
+      "slug": "solstalgia-mall",
+      "title": "Solstalgia Mall",
+      "client": "Rhozeland",
+      "year": "2026",
+      "home": false,
+      "short": false,
+      "discipline": [
+        "In-house"
+      ],
+      "palette": {
+        "stops": [
+          "#F24CAE",
+          "#7CD5F0",
+          "#FAE704"
+        ]
+      },
+      "cover": "/projects/solstalgia-mall/poster.jpg",
+      "video": "/projects/solstalgia-mall/loop.mp4",
+      "gallery": "solstalgia-mall",
+      "category": "commercial",
+      "brief": "Solstalgia Mall is a playable liminal horror game, set in a 1990s department-store mall that never reopened. It runs in the browser and was made in Toronto as a Rhozeland in-house production.",
+      "role": "Concept and creative direction, game production, trailers, livestreams, and merch design",
+      "deliverables": [
+        "Browser game",
+        "Trailers and reels",
+        "Stills",
+        "Shop collection"
+      ],
+      "process": [
+        "First mall images and reels in September 2026.",
+        "Design variations and apparel art from October 17 to 22, 2026.",
+        "Launch livestream on October 31, 2026.",
+        "A second livestream with players in the room on November 9, 2026."
+      ],
+      "timeline": [
+        {
+          "date": "2026-09-13",
+          "event": "First mall images and reels"
+        },
+        {
+          "date": "2026-10-31",
+          "event": "Launch livestream"
+        },
+        {
+          "date": "2026-11-09",
+          "event": "Livestream with players in the room"
+        }
+      ],
+      "people": [
+        {
+          "role": "Produced by Rhozeland",
+          "name": "In-house production, Toronto"
+        }
+      ]
+    },
+    {
+      "slug": "server-incognito",
+      "title": "Server Incognito",
+      "client": "Rhozeland",
+      "year": "2025",
+      "home": false,
+      "short": false,
+      "discipline": [
+        "Installation"
+      ],
+      "palette": {
+        "stops": [
+          "#7CD5F0",
+          "#F24CAE",
+          "#231F20"
+        ]
+      },
+      "cover": "/projects/server-incognito/poster.jpg",
+      "video": "/projects/server-incognito/loop.mp4",
+      "gallery": "server-incognito",
+      "category": "event",
+      "brief": "Server Incognito is a temporary digital installation: a website that only exists when the connection is lost. It was shown in the window gallery at InterAccess, Toronto, as part of Vector Festival 2025, co-presented with LIFT.",
+      "role": "Concept and production, the interactive upload gallery and website, installation design, and documentation",
+      "deliverables": [
+        "Window installation",
+        "Interactive upload gallery",
+        "Press photos"
+      ],
+      "process": [
+        "Concept, build and test from March to June 2025.",
+        "The festival opened at InterAccess on July 10, 2025.",
+        "InterAccess lists the exhibition from July 10 to August 9, 2025.",
+        "Press photos of the window are by Liam Mackenzie Photography."
+      ],
+      "timeline": [
+        {
+          "date": "2025-07-07",
+          "event": "Rhozeland announced the installation"
+        },
+        {
+          "date": "2025-07-10",
+          "event": "Vector Festival opening at InterAccess"
+        },
+        {
+          "date": "2025-08-09",
+          "event": "Exhibition run listed through this date"
+        }
+      ],
+      "people": [
+        {
+          "role": "Artist",
+          "name": "Michael Lé"
+        },
+        {
+          "role": "Photos",
+          "name": "Liam Mackenzie Photography"
+        },
+        {
+          "role": "Presented with",
+          "name": "LIFT, at InterAccess"
+        }
       ]
     }
   ],
@@ -949,12 +2772,10 @@
     "Drambuie activation (content capture, 2026)",
     "House of Horror 2026 (event services)",
     "Toronto Wholesale Meats (photo and video content day, 2026)",
-    "World Cup Anthem Campaign (marketing campaign, 2026)",
     "Recess (music video shoot and edit, 2026)",
     "Vibrant Media Night (sizzle reels)",
     "Haunted Harbour (content shoot)",
     "BK Whiskey (reels, cocktail recipes, United MMA sponsorship)",
-    "True North Transparency (web series episodes)",
-    "Kid Logi (Canadian Dream package)"
+    "True North Transparency (web series episodes)"
   ]
 }

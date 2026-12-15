@@ -1,7 +1,8 @@
 // Work-with-us brief: validation, reference-link reading and the plain summary the team receives.
 // Briefs are stored through the existing public intake path (intake_requests); no payment or account is involved.
+// The vibe picker and SmartBoard are not part of this brief.
 import { z } from "zod";
-import { PALETTES, youtubeId, type CaseStudy } from "@/create/case-study";
+import { youtubeId, type CaseStudy } from "@/create/case-study";
 
 export const WHO = ["artist", "brand"] as const;
 export const TYPES = ["Music video", "Release", "Brand content", "Event coverage", "Artist development", "Other"] as const;
@@ -22,21 +23,21 @@ export const projectSchema = z.object({
   timeline: z.enum(TIMELINES, { errorMap: () => ({ message: "Choose a timeline." }) }),
   budget: z.enum(BUDGETS).optional(),
 });
+// References, pasted links and uploaded image paths. No vibe and no SmartBoard.
 export const moodSchema = z.object({
-  palette: z.enum(PALETTES).optional(),
   links: z.array(link).max(MAX_LINKS, `Add up to ${MAX_LINKS} links.`),
   references: z.array(z.string().regex(/^[a-z0-9-]{1,80}$/)).max(MAX_REFS, `Pick up to ${MAX_REFS} references.`),
   images: z.array(z.string().max(300)).max(MAX_IMAGES),
 });
 export const briefSchema = whoSchema.merge(projectSchema).merge(moodSchema).extend({ ref: z.string().regex(/^[a-z0-9-]{0,80}$/).optional() });
 export type Brief = z.infer<typeof briefSchema>;
-export type Draft = { who: string; name: string; email: string; type: string; idea: string; timeline: string; budget: string; palette: string; links: string[]; references: string[]; ref: string };
-export const EMPTY: Draft = { who: "", name: "", email: "", type: "", idea: "", timeline: "", budget: "", palette: "", links: [], references: [], ref: "" };
+export type Draft = { who: string; name: string; email: string; type: string; idea: string; timeline: string; budget: string; links: string[]; references: string[]; ref: string };
+export const EMPTY: Draft = { who: "", name: "", email: "", type: "", idea: "", timeline: "", budget: "", links: [], references: [], ref: "" };
 
 /** First message for each field that fails the step's rules. */
 export function stepErrors(step: number, d: Draft): Record<string, string> {
   const schema = step === 0 ? whoSchema : step === 1 ? projectSchema : moodSchema;
-  const result = schema.safeParse({ ...d, budget: d.budget || undefined, palette: d.palette || undefined, images: [] });
+  const result = schema.safeParse({ ...d, budget: d.budget || undefined, images: [] });
   const out: Record<string, string> = {};
   if (!result.success) for (const issue of result.error.issues) { const key = String(issue.path[0]); if (!out[key]) out[key] = issue.message; }
   return out;
@@ -57,16 +58,15 @@ export function readLink(raw: string): LinkTile | null {
 }
 
 const TYPE_FOR: [RegExp, (typeof TYPES)[number]][] = [[/music video/i, "Music video"], [/event/i, "Event coverage"], [/artist development/i, "Artist development"], [/brand|content|commercial/i, "Brand content"], [/release|single|album|ep/i, "Release"]];
-/** Starting point when the visitor arrives from a case study (?ref=slug): its type, palette and itself as a reference. */
+/** Starting point when the visitor arrives from a case study (?ref=slug): its type and itself as a reference. */
 export function prefillFrom(study: CaseStudy | undefined, d: Draft): Draft {
   if (!study) return d;
   const type = (study.discipline || []).map((x) => TYPE_FOR.find(([re]) => re.test(x))?.[1]).find(Boolean);
-  const palette = String(study.palette?.name || "").toLowerCase();
-  return { ...d, ref: study.slug, type: d.type || type || "", palette: d.palette || ((PALETTES as readonly string[]).includes(palette) ? palette : ""), references: d.references.includes(study.slug) ? d.references : [study.slug, ...d.references].slice(0, MAX_REFS) };
+  return { ...d, ref: study.slug, type: d.type || type || "", references: d.references.includes(study.slug) ? d.references : [study.slug, ...d.references].slice(0, MAX_REFS) };
 }
 
 /** Pitch link for RhozeOS. The brief travels in the query. Email stays on this site. */
-export function briefPitchUrl(appBase: string, b: { who: string; name: string; type: string; idea: string; timeline: string; budget?: string; palette?: string; references?: string[]; ref?: string }): string {
+export function briefPitchUrl(appBase: string, b: { who: string; name: string; type: string; idea: string; timeline: string; budget?: string; references?: string[]; ref?: string }): string {
   const base = String(appBase || "https://app.rhozeland.com").replace(/\/+$/, "");
   const params = new URLSearchParams();
   params.set("from", "rhozeland");
@@ -77,7 +77,6 @@ export function briefPitchUrl(appBase: string, b: { who: string; name: string; t
   params.set("p", b.idea.slice(0, 140));
   if (b.timeline) params.set("when", b.timeline.slice(0, 40));
   if (b.budget) params.set("budget", b.budget.slice(0, 20));
-  if (b.palette) params.set("vibe", b.palette.slice(0, 20));
   if (b.ref) params.set("ref", b.ref.slice(0, 80));
   if (b.references?.length) params.set("like", b.references.slice(0, 4).join(",").slice(0, 200));
   return `${base}/pitch?${params}`;
@@ -91,20 +90,21 @@ export function briefMessage(b: Brief, titles: Record<string, string> = {}): str
     `Idea: ${b.idea}`,
     `Timeline: ${b.timeline}`,
     b.budget && `Budget: ${b.budget}`,
-    b.palette && `Vibe palette: ${b.palette[0].toUpperCase()}${b.palette.slice(1)}`,
     b.references.length && `More like: ${b.references.map((s) => titles[s] || s).join(", ")}`,
     b.links.length && `Reference links:\n${b.links.map((l) => `- ${l}`).join("\n")}`,
-    b.images.length && `SmartBoard images: ${b.images.length} attached`,
+    b.images.length && `Images: ${b.images.length} attached`,
     b.ref && `Started from: ${titles[b.ref] || b.ref}`,
   ].filter(Boolean).join("\n");
 }
 
-/** One question per slide. `part` is the section (1 to 4) shown in the counter; `auto` slides move on once a choice is made. */
+/** One question per slide. `part` is the section shown in the counter; `auto` slides move on once a choice is made. */
 export const SLIDES = [
   { key: "who", part: 0, auto: true }, { key: "name", part: 0 }, { key: "email", part: 0 },
   { key: "type", part: 1, auto: true }, { key: "idea", part: 1 }, { key: "timeline", part: 1, auto: true }, { key: "budget", part: 1, auto: true },
-  { key: "palette", part: 2, auto: true }, { key: "references", part: 2 }, { key: "links", part: 2 }, { key: "images", part: 2 },
-  { key: "review", part: 3 },
+  { key: "references", part: 2 }, { key: "links", part: 2 },
+  // File upload is its own step. It is not a SmartBoard.
+  { key: "images", part: 3 },
+  { key: "review", part: 4 },
 ] as const;
 export type SlideKey = (typeof SLIDES)[number]["key"];
 export const REVIEW = SLIDES.length - 1;

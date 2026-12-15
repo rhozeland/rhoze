@@ -208,7 +208,7 @@
     fetch('/shop-catalog.json').then(function(r){ return r.ok ? r.json() : null; }).then(function(data){
       var rows = ((data && data.products) || []).filter(function(p){ return p && p.images && p.images[0] && !/indol/i.test(p.title + p.handle + (p.collection || '')); }).slice(0, 4);
       if (!rows.length) return;
-      box.innerHTML = rows.map(function(p){ return '<img src="' + esc(p.images[0].src) + '" alt="' + esc(p.title) + '" loading="lazy" decoding="async" />'; }).join('');
+      box.innerHTML = rows.map(function(p){ var src = String(p.images[0].src); if (!/[?&]width=/.test(src)) src += (src.indexOf('?') >= 0 ? '&' : '?') + 'width=800'; return '<img src="' + esc(src) + '" alt="' + esc(p.title) + '" loading="lazy" decoding="async" />'; }).join('');
     }).catch(function(){});
   }
   function start(){

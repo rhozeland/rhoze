@@ -6,7 +6,7 @@ import ProjectStory from "./ProjectStory";
 import { ArrowLeft, ArrowRight, Share2, MessageCircle, Plus } from 'lucide-react';
 import { archiveStatus } from './ProjectHero';
 import './project-paper.css';
-import { CaseGallery, CaseIndex, CaseMedia, CaseSection, HowWeMadeIt, MusicEmbed, RhozeosCard, SourceLink, btsIcon, paletteStyle } from './CaseStudy';
+import { CaseChapters, CaseGallery, CaseIndex, CaseMedia, CaseSection, HowWeMadeIt, MusicEmbed, RhozeosCard, SourceLink, btsIcon, paletteStyle } from './CaseStudy';
 import { MUSIC_EMBEDS, MUSIC_NOTES, YOUTUBE_VIEWS, artistsOf, houseCopy, moreFrom, paletteFor, safeEmbed, safeEventUrl, viewsLabel, visibleCredit, youtubeId, type CaseStudy, type RhozeosRecord } from './case-study';
 import { RHOZEOS_APP_BASE } from './distribution';
 import { COVERS } from '@/data/covers';
@@ -152,7 +152,8 @@ export default function PortfolioPage({ slug }: { slug: string }) {
         <CaseMedia youtube={headerYt} video={headerYt ? "" : film} cover={poster} ratio={spec?.fit === "contain" ? "3/2" : (study?.ratio || entry?.ratio)} title={title} fit={spec?.fit} />
       </header>
       {slug === "solstalgia-mall" && pack.game && <iframe className="rz-cs-game" src={`/projects/${slug}/index.html`} title="Solstalgia Mall" />}
-      {frames.length > 0 && <CaseGallery images={frames} title={title} product={slug === "toronto-wholesale-meats"} />}
+      {!!study?.chapters?.length && <CaseChapters chapters={study.chapters} />}
+      {frames.length > 0 && !study?.chapters?.length && <CaseGallery images={frames} title={title} product={slug === "toronto-wholesale-meats"} />}
       {editing && entry && <section className="rz-ws"><h2>Edit project record</h2>{([['story', 'The story'], ['cultural_context', 'Cultural context'], ['rhozeland_contribution', "Rhozeland's contribution"]] as const).map(([key, label]) => <label key={key}>{label}<textarea className="rz-in" rows={4} value={details[key]} onChange={e => setDetails({ ...details, [key]: e.target.value })} /></label>)}<Button variant="outline" disabled={busy} onClick={saveDetails}>{busy ? 'Saving…' : 'Save project record'}</Button>{error && <p role="alert">{error}</p>}</section>}
       <div className="rz-cs-body">
         <CaseIndex items={index} />

@@ -144,6 +144,19 @@
 .rz-portfolio.rz-cs .rz-cs-os dd button:focus-visible{outline:2px solid var(--rz-ink);outline-offset:2px}
 @media(max-width:520px){.rz-cs-os .rz-pill{flex:1 1 auto}}
 
+/* A case told as shoots. The film keeps its own shape so a vertical piece is not stuck in a wide bar. */
+.rz-cs-chapters{display:grid;gap:clamp(28px,4vw,48px);margin:0 0 clamp(28px,4vw,48px)}
+.rz-cs-chapter{display:grid;gap:12px}
+.rz-cs-chapter header{display:grid;gap:6px}
+.rz-cs-chapter h2{margin:0;font:500 clamp(1.6rem,3vw,2.4rem)/1 var(--rz-display);letter-spacing:-.03em;color:var(--rz-ink)}
+.rz-cs-chapter header p{margin:0;max-width:62ch}
+.rz-cs-chapter-films{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.rz-cs-chapter-films figure{margin:0;display:grid;gap:8px;min-width:0}
+.rz-cs-chapter-films video,.rz-cs-chapter-films img{width:100%;object-fit:cover;border-radius:18px;background:#161214;display:block}
+.rz-cs-chapter-photos{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0;padding:0}
+.rz-cs-chapter-photos img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:14px;display:block;background:#161214}
+@media(max-width:800px){.rz-cs-chapter-photos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 /* Photo grid and the lightbox that opens from any frame. */
 .rz-cs-gallery{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin:0 0 clamp(28px,4vw,48px);padding:0}
 .rz-cs-gallery.is-product{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:16px;background:#fff;border-radius:24px}

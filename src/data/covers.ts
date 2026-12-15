@@ -10,7 +10,7 @@ export const COVERS: Record<string, CoverEntry> = {
   "sefra-cozal": { poster: "/hero/sefra.jpg", loop: "/hero/sefra.mp4" },
   "jsal-rising-phoenix": { poster: "/hero/jsal.jpg", loop: "/hero/jsal.mp4" },
   "palapa-tours": { poster: "/hero/palapa.jpg", loop: "/hero/palapa.mp4" },
-  "runners-club": { poster: "/hero/runners-club.jpg", loop: "/hero/runners-club.mp4" },
+  "runners-club": { poster: "/covers/rc-chrome-athletic.jpg", loop: "/hero/runners-club.mp4" },
   // Product cutouts sit whole in the frame. Cover-crop was slicing the meat off the edges.
   "toronto-wholesale-meats": { poster: "/galleries/toronto-wholesale-meats/08.jpg", fit: "contain" },
   "house-of-horror-2026": { poster: "/projects/house-of-horror-2026/poster.jpg", loop: "/projects/house-of-horror-2026/loop.mp4" },

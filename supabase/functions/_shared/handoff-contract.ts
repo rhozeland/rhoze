@@ -24,6 +24,17 @@ export type HandoffClaims = {
   schema_version: number;
   exp: number;
   jti: string;
+  points_balance?: number;
+};
+
+export type RhozeosSignInClaims = {
+  iss: "rhozeos";
+  aud: "rhozeland.com";
+  email: string;
+  email_verified: true;
+  exp: number;
+  sub?: string;
+  jti?: string;
 };
 
 const b64url = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -60,6 +71,23 @@ export async function verifyHandoff(secret: string, token: string): Promise<Hand
   return json;
 }
 
+export async function verifyRhozeosSignIn(secret: string, token: string): Promise<RhozeosSignInClaims | null> {
+  const [h, p, s] = token.split(".");
+  if (!h || !p || !s || !secret) return null;
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${h}.${p}`)));
+  const expect = btoa(String.fromCharCode(...sig)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  if (expect.length !== s.length) return null;
+  let diff = 0;
+  for (let i = 0; i < expect.length; i++) diff |= expect.charCodeAt(i) ^ s.charCodeAt(i);
+  if (diff) return null;
+  const pad = p.length % 4 === 0 ? "" : "=".repeat(4 - (p.length % 4));
+  const json = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(p.replace(/-/g, "+").replace(/_/g, "/") + pad), (c) => c.charCodeAt(0)))) as RhozeosSignInClaims;
+  if (json.iss !== "rhozeos" || json.aud !== "rhozeland.com" || json.email_verified !== true) return null;
+  if (!json.email || json.exp * 1000 < Date.now()) return null;
+  return json;
+}
+
 type Source = {
   release_id: string;
   title: string;
@@ -74,7 +102,7 @@ type Source = {
 };
 
 /** Builds the payload RhozeOS imports. Unticked groups are omitted. Amounts stay out of public fields. */
-export function buildSnapshot(src: Source, ticks: HandoffTicks) {
+export function buildSnapshot(src: Source, ticks: HandoffTicks, account?: { user_id: string; email: string; points_balance: number }) {
   const snapshot = {
     schema_version: HANDOFF_SCHEMA_VERSION,
     source: "rhozeland",
@@ -95,6 +123,7 @@ export function buildSnapshot(src: Source, ticks: HandoffTicks) {
     team: ticks.team ? src.team.map(({ name, role }) => ({ name, role: role || "" })) : [],
     files: src.files.filter((f) => ticks.files.includes(f.id)).map(({ id, name, url, kind }) => ({ id, name, url, kind })),
     payments: ticks.payments ? src.payments.map((p) => ({ ...p, visibility: "owner" as const, source: "square" as const })) : [],
+    account: account ? { user_id: account.user_id, email: account.email, points_balance: account.points_balance } : undefined,
   };
   return snapshot;
 }

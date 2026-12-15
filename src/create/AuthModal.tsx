@@ -39,13 +39,13 @@ export default function AuthModal({ onClose, onDone, redirectTo, intro, inline =
       } else {
         const { data, error } = await withTimeout(supabase.auth.signUp({ email: em, password, options: { emailRedirectTo: redirectTo } }));
         if (error) {
-          if (/registered|exists/i.test(error.message)) { switchTo("login"); return setErr("You already have an account with this email. Log in instead."); }
+          if (/registered|exists/i.test(error.message)) { switchTo("login"); return setErr("You already have an account with this email. It is the same login as RhozeOS. Log in, or email yourself a link."); }
           if (/weak|password/i.test(error.message)) return setErr(error.message);
           return setErr(error.message || "We couldn't create your account. Please try again.");
         }
         // An existing email comes back with no identities and no session.
         if (!data.session && data.user && (data.user.identities?.length ?? 0) === 0) {
-          switchTo("login"); return setErr("You already have an account with this email. Log in instead.");
+          switchTo("login"); return setErr("You already have an account with this email. It is the same login as RhozeOS. Log in, or email yourself a link.");
         }
         if (data.session) onDone(); else setSent(true);
       }
@@ -54,6 +54,16 @@ export default function AuthModal({ onClose, onDone, redirectTo, intro, inline =
     } finally {
       setBusy(false);
     }
+  };
+
+  const emailLink = async () => {
+    const em = email.trim().toLowerCase();
+    if (!/^\S+@\S+\.\S+$/.test(em)) return setErr("Type your email above first, then ask for a link.");
+    setBusy(true); setErr("");
+    const { error } = await supabase.auth.signInWithOtp({ email: em, options: { emailRedirectTo: redirectTo } });
+    setBusy(false);
+    if (error) return setErr(error.message || "We couldn't send the sign-in link.");
+    setInfo(`We sent a sign-in link to ${em}. The same email works on RhozeOS.`);
   };
 
   const forgot = async () => {
@@ -100,7 +110,7 @@ export default function AuthModal({ onClose, onDone, redirectTo, intro, inline =
             <div className="rz-note" style={{ margin: "0 0 .7rem" }}>or use your email</div>
             <div className="rz-field" style={{ marginBottom: ".7rem" }}><label htmlFor={inline ? "leaderboard-email" : "auth-email"}>Email</label><input id={inline ? "leaderboard-email" : "auth-email"} className="rz-in" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></div>
             <div className="rz-field"><label htmlFor={inline ? "leaderboard-password" : "auth-password"}>Password</label><input id={inline ? "leaderboard-password" : "auth-password"} className="rz-in" type="password" autoComplete={mode === "signup" ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} />
-              {mode === "login" && <div style={{ textAlign: "right", marginTop: ".3rem" }}><Button variant="outline" type="button" className="rz-textlink" onClick={forgot} disabled={busy}>Forgot password?</Button></div>}
+              {mode === "login" && <div style={{ textAlign: "right", marginTop: ".3rem" }}><Button variant="outline" type="button" className="rz-textlink" onClick={emailLink} disabled={busy}>Email me a link</Button> <Button variant="outline" type="button" className="rz-textlink" onClick={forgot} disabled={busy}>Forgot password?</Button></div>}
             </div>
             {err && <div className="rz-err">{err}</div>}
             {info && <div className="rz-note">{info}</div>}

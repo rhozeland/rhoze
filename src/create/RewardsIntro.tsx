@@ -45,6 +45,7 @@ export default function RewardsIntro({ userId, onSignIn }: { userId?: string | n
         <span className="rz-mono">Your balance</span>
         <strong>{balance === null ? "…" : n(balance)}<small> points</small></strong>
         {level && <span className="rz-mono"><Award size={13} aria-hidden /> {level.title} · Level {level.level}</span>}
+        <span className="rz-mono">1 point is 1 cent toward a RhozeOS pledge, up to half the pledge.</span>
       </div> : userId === null ? <button type="button" className="rz-pill" onClick={onSignIn}>Sign in to see your points</button> : <span className="rz-mono">Loading your account…</span>}
     </header>
 

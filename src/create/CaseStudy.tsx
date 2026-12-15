@@ -1,7 +1,7 @@
 // Presentational pieces of the v2 project page (case study and lighter archive form). No data access here.
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { BadgeCheck, Check, Copy, Camera, Clapperboard, Film, Handshake, Instagram, Layers, Mic, Play, Scissors, Sparkles, Users, ArrowUpRight, type LucideIcon } from "lucide-react";
-import { coverChain, shortKey, type BtsClip, type BtsStep, type RhozeosStamp } from "./case-study";
+import { coverChain, shortKey, type BtsClip, type BtsStep, type CaseChapter, type RhozeosStamp } from "./case-study";
 import "./case-study.css";
 
 /**
@@ -171,6 +171,20 @@ export function MusicEmbed({ url, title, note }: { url: string; title: string; n
     <iframe src={url} title={`Listen to ${title}`} loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowFullScreen />
     {note && <a className="rz-cs-player-note" href="/project/meesch-rhoze-podcast-ep17"><img src={note.image} alt="" /><span>{note.label}</span></a>}
   </div>;
+}
+
+/** One shoot at a time. Each block is the date, the stills, and the film. */
+export function CaseChapters({ chapters }: { chapters: CaseChapter[] }) {
+  return <div className="rz-cs-chapters">{chapters.map((chapter) => <section key={chapter.title} className="rz-cs-chapter">
+    <header><p className="rz-mono">{chapter.date}</p><h2>{chapter.title}</h2>{chapter.note && <p>{chapter.note}</p>}</header>
+    {!!chapter.films?.length && <div className="rz-cs-chapter-films">{chapter.films.map((film) => <figure key={film.poster}>
+      {film.src
+        ? <video src={film.src} poster={film.poster} controls playsInline preload="metadata" aria-label={film.label} style={{ aspectRatio: (film.ratio || "16/9").replace("/", " / ") }} />
+        : <img src={film.poster} alt={film.label} style={{ aspectRatio: (film.ratio || "16/9").replace("/", " / ") }} />}
+      <figcaption className="rz-mono">{film.label}</figcaption>
+    </figure>)}</div>}
+    {!!chapter.photos.length && <ul className="rz-cs-chapter-photos">{chapter.photos.map((src) => <li key={src}><img src={src} alt="" loading="lazy" decoding="async" /></li>)}</ul>}
+  </section>)}</div>;
 }
 
 /** "How we made it": numbered steps, each with its real footage. */

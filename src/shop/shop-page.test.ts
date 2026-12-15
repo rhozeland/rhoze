@@ -18,6 +18,8 @@ describe("shop page", () => {
     expect(source).toContain("Shop rhozeland.shop");
     expect(source).not.toContain("Toybox Series and Solstalgia Mall");
     expect(source).toContain("!/indol/i.test");
+    expect(source).toContain("/products.json");
+    expect(source).toContain("width");
   });
   it("accepts only a real email for Notify me", () => {
     expect(notifyEmail.safeParse(" Ada@Example.com ").success && notifyEmail.parse(" Ada@Example.com ")).toBe("ada@example.com");

@@ -73,3 +73,12 @@ verify_jwt = true
 
 [functions.handoff-export]
 verify_jwt = false
+
+[functions.points-balance]
+verify_jwt = false
+
+[functions.points-redeem]
+verify_jwt = false
+
+[functions.auth-handoff]
+verify_jwt = false

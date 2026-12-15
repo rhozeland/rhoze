@@ -57,6 +57,10 @@ Deno.serve(async (req) => {
     });
     const secret = Deno.env.get("RHOZEOS_HANDOFF_SECRET") || "";
     if (!secret) return json({ error: "Handoff signing is not configured" }, 500);
+    const { data: bal, error: balError } = await sb.rpc("rz_points_balance", { p_user_id: user.id });
+    const pointsBalance = !balError && Number.isFinite(Number(bal)) ? Number(bal) : 0;
+    const account = { user_id: user.id, email: user.email, points_balance: pointsBalance };
+    Object.assign(snapshot, { account });
     const hash = await sha256Hex(JSON.stringify(snapshot));
     const exp = new Date(Date.now() + 15 * 60 * 1000).toISOString();
     const { data: row } = await sb.from("rz_handoffs").insert({
@@ -65,6 +69,7 @@ Deno.serve(async (req) => {
     const claims: HandoffClaims = {
       iss: "rhozeland.com", aud: "rhozeos", sub: user.id, email: user.email, email_verified: true,
       handoff_id: row.id, snapshot_hash: hash, schema_version: 1, exp: Math.floor(Date.now() / 1000) + 15 * 60, jti: row.id,
+      points_balance: account.points_balance,
     };
     const token = await signHandoff(secret, claims);
     const base = Deno.env.get("RHOZEOS_APP_BASE") || "https://app.rhozeland.com";

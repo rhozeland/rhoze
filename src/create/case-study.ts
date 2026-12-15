@@ -13,6 +13,13 @@ export const PROJECT_SLUG_ALIASES: Record<string, string> = {
 };
 /** These project addresses now send people to the work page. */
 export const PROJECTS_GONE = new Set(["the-mask-ooak", "saint-flair-west-ooak", "true-north-transparency-true-north-transparency"]);
+export type CaseChapter = {
+  title: string;
+  date: string;
+  note?: string;
+  photos: string[];
+  films?: { src?: string; poster: string; label: string; ratio?: string }[];
+};
 export type CaseStudy = {
   slug: string; title: string; client: string; year?: string; released?: string; discipline?: string[];
   palette?: { name: string; stops: string[] }; cover?: string | null; youtube?: string; instagram?: string; /** The project's own video file, used when there is no YouTube id. */ video?: string;
@@ -41,6 +48,8 @@ export type CaseStudy = {
   /** Archive pages stay a short brief. Full cases add timeline, credits and results. */
   short?: boolean;
   timeline?: { date: string; event: string }[];
+  /** One block per real shoot. Photos and films only. No text timeline. */
+  chapters?: CaseChapter[];
   people?: { role: string; name: string }[];
   facts?: { metric: string; value: string }[];
   interviews?: string[];

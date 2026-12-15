@@ -44,7 +44,7 @@ html.rz-home-page:not(:has(body.r-inline-active,body.workspace-active)) .spectru
 .rz-stage-name{display:block;font:500 clamp(1.35rem,2.4vw,2.1rem)/1.05 var(--rz-display);letter-spacing:-.02em}
 .rz-stage-who{display:block;margin-top:4px;font:400 .95rem/1.3 var(--rz-body)}
 .rz-stage-views{font:500 .75rem/1.2 var(--rz-mono);letter-spacing:.08em;text-transform:uppercase}
-.rz-stage-thumbs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:10px}
+.rz-stage-thumbs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:16px}
 .rz-stage-thumbs button{position:relative;padding:0;border:0;border-radius:12px;overflow:hidden;aspect-ratio:var(--rz-cover-ratio, 16 / 9);background:#161214;cursor:pointer}
 .rz-stage-thumbs img{width:100%;height:100%;object-fit:cover;display:block}
 /* Every hero frame stays 16:9. A vertical file is cropped, never given its own card shape. */
@@ -95,7 +95,8 @@ html.rz-home-page:not(:has(body.r-inline-active,body.workspace-active)) .spectru
 .rz-filters button{height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--rz-line);background:var(--rz-card);color:var(--rz-ink);font:500 .875rem/1 var(--rz-body);cursor:pointer;transition:transform .5s cubic-bezier(.34,1.56,.64,1),background .2s,color .2s}
 .rz-filters button[aria-pressed="true"]{background:var(--rz-ink);color:var(--rz-paper);transform:scale(1.06)}
 .rz-filters button:focus-visible{outline:2px solid var(--rz-ink);outline-offset:3px}
-html.rz-home-page body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:linear-gradient(120deg,rgba(242,76,174,.16),rgba(124,213,240,.2),rgba(247,141,17,.14),rgba(112,205,169,.16),rgba(250,231,4,.14));background-size:320% 320%;animation:rz-drift 46s ease-in-out infinite}
+/* A still wash of the house colours. No drifting rainbow. That read as a screensaver. */
+html.rz-home-page body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(165deg,rgba(242,76,174,.07),rgba(124,213,240,.08) 42%,rgba(247,141,17,.06));animation:none}
 @keyframes rz-drift{0%{background-position:0% 40%}50%{background-position:100% 60%}100%{background-position:0% 40%}}
 .dark.rz-home-page body::before{opacity:.45}
 @media(max-width:700px){.rz-cyl-stage{height:min(78vw,340px);min-height:240px}.rz-cyl-hit{left:10%;right:10%;bottom:24%}.rz-home .rz-cyl-nav{bottom:14%}.rz-cyl-fallback .is-side{display:none}.rz-cyl-fallback .is-center{width:86%;height:86%;transform:none}}
@@ -126,11 +127,10 @@ html.rz-home-page body::before{content:"";position:fixed;inset:-20%;z-index:-1;p
 .rz-os-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
 .rz-glass-chip{position:absolute;left:14px;bottom:14px;display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 13px;border-radius:var(--rz-r-ctrl);background:rgba(255,255,255,.62);-webkit-backdrop-filter:var(--rz-glass-blur);backdrop-filter:var(--rz-glass-blur);border:1px solid rgba(255,255,255,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.7);color:#231F20;font:400 11px/1 var(--rz-mono);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
 
-/* 2. Flagship case studies: bento on desktop, snap carousel on phones */
-.rz-bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px}
-.rz-case{position:relative;grid-column:span 4;display:flex;padding:0;border:1px solid var(--rz-line);border-radius:var(--rz-r-card);background:var(--rz-card);box-shadow:var(--rz-shadow);--rz-spectral-strength:0;transition:box-shadow .4s var(--rz-ease)}
-.rz-case:nth-child(1){grid-column:span 7}
-.rz-case:nth-child(2){grid-column:span 5}
+/* 2. Project cards share one size. A phone still slides them one at a time. */
+.rz-bento{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.rz-case{position:relative;grid-column:auto;display:flex;padding:0;border:1px solid var(--rz-line);border-radius:var(--rz-r-card);background:var(--rz-card);box-shadow:var(--rz-shadow);--rz-spectral-strength:0;transition:box-shadow .45s var(--rz-ease),transform .45s var(--rz-ease)}
+.rz-case:nth-child(1),.rz-case:nth-child(2){grid-column:auto}
 .rz-case:hover,.rz-case:focus-visible{--rz-spectral-strength:.5;box-shadow:var(--rz-bezel),var(--rz-ambient)}
 .rz-case:focus-visible{outline:2px solid var(--rz-focus);outline-offset:3px}
 .rz-case-in{position:relative;display:flex;flex-direction:column;flex:1;min-width:0;overflow:hidden;border-radius:var(--rz-r-sm);background:var(--rz-card);box-shadow:0 0 0 1px var(--rz-line)}
@@ -150,7 +150,7 @@ html.rz-home-page body::before{content:"";position:fixed;inset:-20%;z-index:-1;p
 .rz-case-body{display:flex;flex-direction:column;gap:2px;padding:10px 14px 12px}
 .rz-case-cat{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--rz-mute)}
 .rz-case-title{font:500 clamp(1.25rem,1.7vw,1.625rem)/1.05 var(--rz-display);letter-spacing:-.02em;color:var(--rz-ink)}
-.rz-case:nth-child(-n+2) .rz-case-title{font-size:clamp(1.5rem,2.4vw,2.25rem)}
+.rz-case:nth-child(-n+2) .rz-case-title{font-size:clamp(1.25rem,1.7vw,1.625rem)}
 .rz-case-client{font:300 .9375rem/1.3 var(--rz-body);color:var(--rz-mute)}
 .rz-chips{display:none}
 .rz-chips span{display:inline-flex;align-items:center;height:26px;padding:0 10px;border:1px solid var(--rz-line);border-radius:var(--rz-r-ctrl);font:500 .75rem/1 var(--rz-body);color:var(--rz-ink-2);white-space:nowrap}

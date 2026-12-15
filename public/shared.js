@@ -657,7 +657,7 @@ window.rzMatchesWork = function(card, filter){
     window.dispatchEvent(new Event('rz-work-painted'));
   }).catch(function(){});
 })();
-// Work cards borrow their still from covers.json when that project has one. The frame stays 16:9.
+// Work cards borrow the 16:10 still from covers.json. The homepage uses the 16:9 hero still instead.
 fetch('/covers.json').then(function(r){ return r.ok ? r.json() : {}; }).catch(function(){ return {}; }).then(function(covers){
   window.RZ_COVERS = Object.assign(window.RZ_COVERS || {}, covers || {});
   document.querySelectorAll('a.work-card[href*="/project/"]').forEach(function(card){

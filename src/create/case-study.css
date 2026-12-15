@@ -22,8 +22,9 @@
 .rz-cs-cover.is-square{display:flex;justify-content:center}
 .rz-cs-cover.is-square .rz-cs-frame{width:min(520px,100%);max-height:none;background:#111;box-shadow:var(--rz-shadow)}
 .rz-cs-game{display:block;width:100%;height:min(78vh,720px);border:0;border-radius:24px;margin:0 0 28px;background:#161214}
-.rz-cs-gallery img.rz-pillar,.rz-cs-frame img.rz-pillar{object-fit:cover!important;object-position:center!important;transform:scale(2.25)!important}
-.rz-cs-gallery button:hover img.rz-pillar{transform:scale(2.25)!important}
+/* A pillar class used to zoom the picture. Uniform covers fill the frame without that scale. */
+.rz-cs-gallery img.rz-pillar,.rz-cs-frame img.rz-pillar{object-fit:cover!important;object-position:center!important;transform:none!important}
+.rz-cs-gallery button:hover img.rz-pillar{transform:none!important}
 .rz-cs-frame img,.rz-cs-frame video{view-transition-name:rz-cover;position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;image-rendering:auto}
 .rz-cs-frame video{background:transparent}
 /* Cover cards never letterbox, even if an older class still asks for contain. */
@@ -146,26 +147,28 @@
 @media(max-width:520px){.rz-cs-os .rz-pill{flex:1 1 auto}}
 
 /* A case told as shoots. The film keeps its own shape so a vertical piece is not stuck in a wide bar. */
-.rz-cs-chapters{display:grid;gap:clamp(28px,4vw,48px);margin:0 0 clamp(28px,4vw,48px)}
-.rz-cs-chapter{display:grid;gap:12px}
-.rz-cs-chapter header{display:grid;gap:6px}
-.rz-cs-chapter h2{margin:0;font:500 clamp(1.6rem,3vw,2.4rem)/1 var(--rz-display);letter-spacing:-.03em;color:var(--rz-ink)}
-.rz-cs-chapter header p{margin:0;max-width:62ch}
-.rz-cs-chapter-films{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-.rz-cs-chapter-films figure{margin:0;display:grid;gap:8px;min-width:0}
+.rz-cs-chapters{display:grid;gap:clamp(64px,9vw,112px);margin:0 0 clamp(40px,6vw,72px)}
+.rz-cs-chapter{display:grid;gap:20px}
+.rz-cs-chapter header{display:grid;gap:8px}
+.rz-cs-chapter h2{margin:0;font:500 clamp(1.85rem,3.2vw,2.75rem)/1 var(--rz-display);letter-spacing:-.03em;color:var(--rz-ink)}
+.rz-cs-chapter header p{margin:0;max-width:58ch}
+.rz-cs-chapter-films{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.rz-cs-chapter-films figure{margin:0;display:grid;gap:10px;min-width:0}
 .rz-cs-chapter-films video,.rz-cs-chapter-films img{width:100%;object-fit:cover;border-radius:18px;background:#161214;display:block}
-.rz-cs-chapter-photos{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0;padding:0}
-.rz-cs-chapter-photos img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:14px;display:block;background:#161214}
+.rz-cs-chapter-films figcaption{font:400 .9rem/1.4 var(--rz-body);color:var(--rz-ink-2);letter-spacing:0;text-transform:none}
+.rz-cs-chapter-photos{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0;padding:0}
+.rz-cs-chapter-photos img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:16px;display:block;background:#161214;transition:transform .6s var(--rz-ease)}
 .rz-cs-promo{margin:0 0 16px;display:grid;gap:8px;max-width:360px}
 .rz-cs-promo video{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:18px;background:#161214}
 @media(max-width:800px){.rz-cs-chapter-photos{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* Photo grid and the lightbox that opens from any frame. */
-.rz-cs-gallery{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin:0 0 clamp(28px,4vw,48px);padding:0}
-.rz-cs-gallery.is-product{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:16px;background:#fff;border-radius:24px}
+/* Stills share the cover frame, three across, so a row of thumbs does not shrink into a filmstrip. */
+.rz-cs-gallery{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:8px 0 clamp(36px,5vw,64px);padding:0}
+.rz-cs-gallery.is-product{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:22px;background:#fff;border-radius:24px}
 .rz-cs-gallery.is-product button{aspect-ratio:3/2;background:#fff}
 .rz-cs-gallery.is-product img{object-fit:contain;background:#fff}
-.rz-cs-gallery button{display:block;width:100%;padding:0;border:0;border-radius:16px;overflow:hidden;background:var(--rz-paper);cursor:pointer;aspect-ratio:4/3}
+.rz-cs-gallery button{display:block;width:100%;padding:0;border:0;border-radius:16px;overflow:hidden;background:#161214;cursor:pointer;aspect-ratio:var(--rz-cover-ratio, 16 / 9)}
 .rz-cs-gallery img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .45s cubic-bezier(.22,1,.36,1)}
 .rz-cs-gallery button:hover img{transform:scale(1.04)}
 .rz-cs-gallery button:focus-visible{outline:2px solid var(--rz-ink);outline-offset:3px}

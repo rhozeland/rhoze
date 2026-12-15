@@ -1,55 +1,335 @@
 {
-  "just-call-me-ess-b": {
-    "poster": "/hero/ess-b.jpg",
-    "loop": "/hero/ess-b.mp4"
-  },
-  "we-the-ones-monee-fingaz-1cuzzmn": {
-    "poster": "/hero/we-the-ones.jpg",
-    "loop": "/hero/we-the-ones.mp4"
+  "runners-club": {
+    "poster": "/covers/runners-club.webp",
+    "hero": "/covers/runners-club-16x9.webp",
+    "loop": "/covers/runners-club.mp4",
+    "loop16x9": "/covers/runners-club-16x9.mp4"
   },
   "sefra-cozal": {
-    "poster": "/hero/sefra.jpg",
-    "loop": "/hero/sefra.mp4"
+    "poster": "/covers/sefra-cozal.webp",
+    "hero": "/covers/sefra-cozal-16x9.webp",
+    "loop": "/covers/sefra-cozal.mp4",
+    "loop16x9": "/covers/sefra-cozal-16x9.mp4"
   },
-  "jsal-rising-phoenix": {
-    "poster": "/hero/jsal.jpg",
-    "loop": "/hero/jsal.mp4"
+  "just-call-me-ess-b": {
+    "poster": "/covers/just-call-me-ess-b.webp",
+    "hero": "/covers/just-call-me-ess-b-16x9.webp",
+    "loop": "/covers/just-call-me-ess-b.mp4",
+    "loop16x9": "/covers/just-call-me-ess-b-16x9.mp4"
   },
-  "palapa-tours": {
-    "poster": "/hero/palapa.jpg",
-    "loop": "/hero/palapa.mp4"
+  "mansa-musa-monee-fingaz": {
+    "poster": "/covers/mansa-musa-monee-fingaz.webp",
+    "hero": "/covers/mansa-musa-monee-fingaz-16x9.webp"
   },
-  "runners-club": {
-    "poster": "/hero/runners-club.jpg",
-    "loop": "/hero/runners-club.mp4"
-  },
-  "toronto-wholesale-meats": {
-    "poster": "/covers/toronto-wholesale-meats.jpg"
-  },
-  "house-of-horror-2026": {
-    "poster": "/covers/house-of-horror-2026.jpg"
-  },
-  "cafe-drambuie": {
-    "poster": "/media/cases/cafe-drambuie/poster.jpg",
-    "loop": "/media/cases/cafe-drambuie/hover.mp4"
-  },
-  "ebay-live": {
-    "poster": "/media/cases/ebay-live/poster.jpg",
-    "loop": "/media/cases/ebay-live/reel.mp4"
-  },
-  "vibrant-media-night": {
-    "poster": "/media/cases/vibrant-media-night/poster.jpg",
-    "loop": "/media/cases/vibrant-media-night/reel.mp4"
+  "who-runs-the-world-runner-s-club": {
+    "poster": "/covers/who-runs-the-world-runner-s-club.webp",
+    "hero": "/covers/who-runs-the-world-runner-s-club-16x9.webp",
+    "weak": true
   },
   "solstalgia-mall": {
-    "poster": "/projects/solstalgia-mall/poster.jpg",
-    "loop": "/projects/solstalgia-mall/loop.mp4"
+    "poster": "/covers/solstalgia-mall.webp",
+    "hero": "/covers/solstalgia-mall-16x9.webp",
+    "loop": "/covers/solstalgia-mall.mp4",
+    "loop16x9": "/covers/solstalgia-mall-16x9.mp4"
   },
-  "server-incognito": {
-    "poster": "/projects/server-incognito/poster.jpg",
-    "loop": "/projects/server-incognito/loop.mp4"
+  "house-of-horror-2026": {
+    "poster": "/covers/house-of-horror-2026.webp",
+    "hero": "/covers/house-of-horror-2026-16x9.webp"
+  },
+  "toronto-wholesale-meats": {
+    "poster": "/covers/toronto-wholesale-meats.webp",
+    "hero": "/covers/toronto-wholesale-meats-16x9.webp"
   },
   "recess": {
-    "poster": "/projects/recess/poster.jpg"
+    "poster": "/covers/recess.webp",
+    "hero": "/covers/recess-16x9.webp"
+  },
+  "fus": {
+    "poster": "/covers/fus.webp",
+    "hero": "/covers/fus-16x9.webp"
+  },
+  "feel-like-a-superhero-monee-fingaz": {
+    "poster": "/covers/feel-like-a-superhero-monee-fingaz.webp",
+    "hero": "/covers/feel-like-a-superhero-monee-fingaz-16x9.webp"
+  },
+  "gotta-go-straightdizzy-marv": {
+    "poster": "/covers/gotta-go-straightdizzy-marv.webp",
+    "hero": "/covers/gotta-go-straightdizzy-marv-16x9.webp",
+    "weak": true
+  },
+  "2027-vampurp": {
+    "poster": "/covers/2027-vampurp.webp",
+    "hero": "/covers/2027-vampurp-16x9.webp",
+    "weak": true
+  },
+  "holy-water-cozal": {
+    "poster": "/covers/holy-water-cozal.webp",
+    "hero": "/covers/holy-water-cozal-16x9.webp"
+  },
+  "fate-dubzy33": {
+    "poster": "/covers/fate-dubzy33.webp",
+    "hero": "/covers/fate-dubzy33-16x9.webp"
+  },
+  "lucky-charm-carina": {
+    "poster": "/covers/lucky-charm-carina.webp",
+    "hero": "/covers/lucky-charm-carina-16x9.webp",
+    "weak": true
+  },
+  "bombaaa-monee-fingaz-1cuzzmn": {
+    "poster": "/covers/bombaaa-monee-fingaz-1cuzzmn.webp",
+    "hero": "/covers/bombaaa-monee-fingaz-1cuzzmn-16x9.webp",
+    "weak": true
+  },
+  "we-the-ones-monee-fingaz-1cuzzmn": {
+    "poster": "/covers/we-the-ones-monee-fingaz-1cuzzmn.webp",
+    "hero": "/covers/we-the-ones-monee-fingaz-1cuzzmn-16x9.webp",
+    "loop": "/covers/we-the-ones-monee-fingaz-1cuzzmn.mp4",
+    "loop16x9": "/covers/we-the-ones-monee-fingaz-1cuzzmn-16x9.mp4"
+  },
+  "in-2-deep-monee-fingaz-1cuzzmn": {
+    "poster": "/covers/in-2-deep-monee-fingaz-1cuzzmn.webp",
+    "hero": "/covers/in-2-deep-monee-fingaz-1cuzzmn-16x9.webp"
+  },
+  "nothing-at-all-semiah": {
+    "poster": "/covers/nothing-at-all-semiah.webp",
+    "hero": "/covers/nothing-at-all-semiah-16x9.webp",
+    "weak": true
+  },
+  "united-mma-sponsorship-bk-whiskey": {
+    "poster": "/covers/united-mma-sponsorship-bk-whiskey.webp",
+    "hero": "/covers/united-mma-sponsorship-bk-whiskey-16x9.webp",
+    "weak": true
+  },
+  "milad-zareian-bk-whiskey": {
+    "poster": "/covers/milad-zareian-bk-whiskey.webp",
+    "hero": "/covers/milad-zareian-bk-whiskey-16x9.webp",
+    "weak": true
+  },
+  "salar-gholami-bk-whiskey": {
+    "poster": "/covers/salar-gholami-bk-whiskey.webp",
+    "hero": "/covers/salar-gholami-bk-whiskey-16x9.webp",
+    "weak": true
+  },
+  "the-greatest-gift-cozal": {
+    "poster": "/covers/the-greatest-gift-cozal.webp",
+    "hero": "/covers/the-greatest-gift-cozal-16x9.webp"
+  },
+  "lisa-cozal": {
+    "poster": "/covers/lisa-cozal.webp",
+    "hero": "/covers/lisa-cozal-16x9.webp"
+  },
+  "show-me-something-marv": {
+    "poster": "/covers/show-me-something-marv.webp",
+    "hero": "/covers/show-me-something-marv-16x9.webp"
+  },
+  "2025-2026-development-toronto-palapa-tours": {
+    "poster": "/covers/2025-2026-development-toronto-palapa-tours.webp",
+    "hero": "/covers/2025-2026-development-toronto-palapa-tours-16x9.webp",
+    "weak": true
+  },
+  "withdrawals-semiah": {
+    "poster": "/covers/withdrawals-semiah.webp",
+    "hero": "/covers/withdrawals-semiah-16x9.webp"
+  },
+  "no-one-to-love-gaeln": {
+    "poster": "/covers/no-one-to-love-gaeln.webp",
+    "hero": "/covers/no-one-to-love-gaeln-16x9.webp",
+    "weak": true
+  },
+  "surfin-straightdizzy": {
+    "poster": "/covers/surfin-straightdizzy.webp",
+    "hero": "/covers/surfin-straightdizzy-16x9.webp"
+  },
+  "figure-it-out-mee-ch": {
+    "poster": "/covers/figure-it-out-mee-ch.webp",
+    "hero": "/covers/figure-it-out-mee-ch-16x9.webp"
+  },
+  "blast-processing-julzmadethisone": {
+    "poster": "/covers/blast-processing-julzmadethisone.webp",
+    "hero": "/covers/blast-processing-julzmadethisone-16x9.webp"
+  },
+  "sensimelia-julzmadethisone": {
+    "poster": "/covers/sensimelia-julzmadethisone.webp",
+    "hero": "/covers/sensimelia-julzmadethisone-16x9.webp"
+  },
+  "1998-julzmadethisone": {
+    "poster": "/covers/1998-julzmadethisone.webp",
+    "hero": "/covers/1998-julzmadethisone-16x9.webp"
+  },
+  "baby-blue-godfrey-noir": {
+    "poster": "/covers/baby-blue-godfrey-noir.webp",
+    "hero": "/covers/baby-blue-godfrey-noir-16x9.webp"
+  },
+  "3561-luckz": {
+    "poster": "/covers/3561-luckz.webp",
+    "hero": "/covers/3561-luckz-16x9.webp",
+    "weak": true
+  },
+  "bank-marv": {
+    "poster": "/covers/bank-marv.webp",
+    "hero": "/covers/bank-marv-16x9.webp"
+  },
+  "60-seconds-luckz": {
+    "poster": "/covers/60-seconds-luckz.webp",
+    "hero": "/covers/60-seconds-luckz-16x9.webp"
+  },
+  "envy-luckz": {
+    "poster": "/covers/envy-luckz.webp",
+    "hero": "/covers/envy-luckz-16x9.webp",
+    "weak": true
+  },
+  "bet-the-house-lex-carter": {
+    "poster": "/covers/bet-the-house-lex-carter.webp",
+    "hero": "/covers/bet-the-house-lex-carter-16x9.webp"
+  },
+  "night-come-luckz": {
+    "poster": "/covers/night-come-luckz.webp",
+    "hero": "/covers/night-come-luckz-16x9.webp"
+  },
+  "on-my-own-luckz": {
+    "poster": "/covers/on-my-own-luckz.webp",
+    "hero": "/covers/on-my-own-luckz-16x9.webp",
+    "weak": true
+  },
+  "for-the-dot-luckz": {
+    "poster": "/covers/for-the-dot-luckz.webp",
+    "hero": "/covers/for-the-dot-luckz-16x9.webp",
+    "weak": true
+  },
+  "dead-2-me-maizy-f": {
+    "poster": "/covers/dead-2-me-maizy-f.webp",
+    "hero": "/covers/dead-2-me-maizy-f-16x9.webp"
+  },
+  "indigo-son-indigo-son": {
+    "poster": "/covers/indigo-son-indigo-son.webp",
+    "hero": "/covers/indigo-son-indigo-son-16x9.webp"
+  },
+  "be-someone-indigo-son": {
+    "poster": "/covers/be-someone-indigo-son.webp",
+    "hero": "/covers/be-someone-indigo-son-16x9.webp"
+  },
+  "sonic-boy-sonicrealm": {
+    "poster": "/covers/sonic-boy-sonicrealm.webp",
+    "hero": "/covers/sonic-boy-sonicrealm-16x9.webp",
+    "weak": true
+  },
+  "ella-quiere-baila-p-j-c": {
+    "poster": "/covers/ella-quiere-baila-p-j-c.webp",
+    "hero": "/covers/ella-quiere-baila-p-j-c-16x9.webp"
+  },
+  "m-c-marv": {
+    "poster": "/covers/m-c-marv.webp",
+    "hero": "/covers/m-c-marv-16x9.webp",
+    "weak": true
+  },
+  "privilege-jevy": {
+    "poster": "/covers/privilege-jevy.webp",
+    "hero": "/covers/privilege-jevy-16x9.webp",
+    "weak": true
+  },
+  "swish-straightdizzy": {
+    "poster": "/covers/swish-straightdizzy.webp",
+    "hero": "/covers/swish-straightdizzy-16x9.webp",
+    "weak": true
+  },
+  "lost-straightdizzy": {
+    "poster": "/covers/lost-straightdizzy.webp",
+    "hero": "/covers/lost-straightdizzy-16x9.webp",
+    "weak": true
+  },
+  "on-your-own-straightdizzy": {
+    "poster": "/covers/on-your-own-straightdizzy.webp",
+    "hero": "/covers/on-your-own-straightdizzy-16x9.webp",
+    "weak": true
+  },
+  "sonicboy-2-sonicrealm-gk-marv": {
+    "poster": "/covers/sonicboy-2-sonicrealm-gk-marv.webp",
+    "hero": "/covers/sonicboy-2-sonicrealm-gk-marv-16x9.webp",
+    "weak": true
+  },
+  "home-for-the-holidays-3-lex-carter-marv": {
+    "poster": "/covers/home-for-the-holidays-3-lex-carter-marv.webp",
+    "hero": "/covers/home-for-the-holidays-3-lex-carter-marv-16x9.webp",
+    "weak": true
+  },
+  "on-my-mind-marv-julz": {
+    "poster": "/covers/on-my-mind-marv-julz.webp",
+    "hero": "/covers/on-my-mind-marv-julz-16x9.webp"
+  },
+  "7pm-on-college-st-lex-carter-marv": {
+    "poster": "/covers/7pm-on-college-st-lex-carter-marv.webp",
+    "hero": "/covers/7pm-on-college-st-lex-carter-marv-16x9.webp"
+  },
+  "iceland-pickups": {
+    "poster": "/covers/iceland-pickups.webp",
+    "hero": "/covers/iceland-pickups-16x9.webp"
+  },
+  "server-incognito": {
+    "poster": "/covers/server-incognito.webp",
+    "hero": "/covers/server-incognito-16x9.webp",
+    "loop": "/covers/server-incognito.mp4",
+    "loop16x9": "/covers/server-incognito-16x9.mp4"
+  },
+  "jsal-rising-phoenix": {
+    "poster": "/covers/jsal-rising-phoenix.webp",
+    "hero": "/covers/jsal-rising-phoenix-16x9.webp",
+    "loop": "/covers/jsal-rising-phoenix.mp4",
+    "loop16x9": "/covers/jsal-rising-phoenix-16x9.mp4"
+  },
+  "palapa-tours": {
+    "poster": "/covers/palapa-tours.webp",
+    "hero": "/covers/palapa-tours-16x9.webp",
+    "loop": "/covers/palapa-tours.mp4",
+    "loop16x9": "/covers/palapa-tours-16x9.mp4"
+  },
+  "vibrant-media-night": {
+    "poster": "/covers/vibrant-media-night.webp",
+    "hero": "/covers/vibrant-media-night-16x9.webp",
+    "loop": "/covers/vibrant-media-night.mp4",
+    "loop16x9": "/covers/vibrant-media-night-16x9.mp4"
+  },
+  "cafe-drambuie": {
+    "poster": "/covers/cafe-drambuie.webp",
+    "hero": "/covers/cafe-drambuie-16x9.webp",
+    "loop": "/covers/cafe-drambuie.mp4",
+    "loop16x9": "/covers/cafe-drambuie-16x9.mp4"
+  },
+  "ebay-live": {
+    "poster": "/covers/ebay-live.webp",
+    "hero": "/covers/ebay-live-16x9.webp",
+    "loop": "/covers/ebay-live.mp4",
+    "loop16x9": "/covers/ebay-live-16x9.mp4"
+  },
+  "next-stop-japan": {
+    "poster": "/covers/next-stop-japan.webp",
+    "hero": "/covers/next-stop-japan-16x9.webp"
+  },
+  "vero-media-mixer": {
+    "poster": "/covers/vero-media-mixer.webp",
+    "hero": "/covers/vero-media-mixer-16x9.webp"
+  },
+  "emote-temple-2": {
+    "poster": "/covers/emote-temple-2.webp",
+    "hero": "/covers/emote-temple-2-16x9.webp"
+  },
+  "flvmeland": {
+    "poster": "/covers/flvmeland.webp",
+    "hero": "/covers/flvmeland-16x9.webp"
+  },
+  "capital-conquest": {
+    "poster": "/covers/capital-conquest.webp",
+    "hero": "/covers/capital-conquest-16x9.webp"
+  },
+  "semiah-after-the-night-ends": {
+    "poster": "/covers/semiah-after-the-night-ends.webp",
+    "hero": "/covers/semiah-after-the-night-ends-16x9.webp"
+  },
+  "haunted-harbour": {
+    "poster": "/covers/haunted-harbour.webp",
+    "hero": "/covers/haunted-harbour-16x9.webp"
+  },
+  "toronto-blockchain-week": {
+    "poster": "/covers/toronto-blockchain-week.webp",
+    "hero": "/covers/toronto-blockchain-week-16x9.webp"
   }
 }

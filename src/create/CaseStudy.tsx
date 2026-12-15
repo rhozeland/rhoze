@@ -175,15 +175,17 @@ export function MusicEmbed({ url, title, note }: { url: string; title: string; n
   </div>;
 }
 
-/** One shoot at a time. Each block is the date, the stills, and the film. */
+/** One shoot at a time. A shoot with no pictures is left out, so the page never shows an empty block. */
 export function CaseChapters({ chapters }: { chapters: CaseChapter[] }) {
-  return <div className="rz-cs-chapters">{chapters.map((chapter) => <section key={chapter.title} className="rz-cs-chapter">
+  const reduced = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const shown = chapters.filter((chapter) => chapter.photos?.length || chapter.films?.length);
+  return <div className="rz-cs-chapters">{shown.map((chapter) => <section key={chapter.title} className="rz-cs-chapter">
     <header><p className="rz-mono">{chapter.date}</p><h2>{chapter.title}</h2>{chapter.note && <p>{chapter.note}</p>}</header>
     {!!chapter.films?.length && <div className="rz-cs-chapter-films">{chapter.films.map((film) => <figure key={film.poster}>
       {film.src
-        ? <video src={film.src} poster={film.poster} controls playsInline preload="metadata" aria-label={film.label} style={{ aspectRatio: (film.ratio || "16/9").replace("/", " / ") }} />
+        ? <video src={film.src} poster={film.poster} muted loop playsInline autoPlay={!reduced} controls={reduced} preload="metadata" aria-label={film.label} style={{ aspectRatio: (film.ratio || "16/9").replace("/", " / ") }} />
         : <img src={film.poster} alt={film.label} style={{ aspectRatio: (film.ratio || "16/9").replace("/", " / ") }} />}
-      <figcaption className="rz-mono">{film.label}</figcaption>
+      <figcaption>{film.label}</figcaption>
     </figure>)}</div>}
     {!!chapter.photos.length && <ul className="rz-cs-chapter-photos">{chapter.photos.map((src) => <li key={src}><img src={src} alt="" loading="lazy" decoding="async" /></li>)}</ul>}
   </section>)}</div>;

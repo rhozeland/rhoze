@@ -86,8 +86,9 @@ export default function PortfolioPage({ slug }: { slug: string }) {
   const outcome = pack.outcome || say(study?.outcome);
   // Curated poster and loop win. Product pages stay still when the manifest has no loop.
   const spec = COVERS[slug];
-  const film = spec ? (spec.loop || "") : (slug === "toronto-wholesale-meats" ? "" : (pack.loop || study?.video || entry?.video));
-  const poster = spec?.poster || pack.poster || study?.cover || entry?.image;
+  // The project header is a 16:9 frame, so it uses the 16:9 still and loop. The Work grid keeps the 16:10 poster.
+  const film = spec ? (spec.loop16x9 || spec.loop || "") : (slug === "toronto-wholesale-meats" ? "" : (pack.loop || study?.video || entry?.video));
+  const poster = spec?.hero || spec?.poster || pack.poster || study?.cover || entry?.image;
   const frames = [...(study?.stills || []), ...pack.stills, ...photos];
   const yt = study?.youtube || youtubeId(entry?.source_url);
   const source = study?.instagram ? (/^https?:/.test(study.instagram) ? study.instagram : '') : !yt ? entry?.source_url || '' : '';

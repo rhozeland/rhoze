@@ -22,7 +22,8 @@
     var media;
     if (c.youtube || c.cover) {
       var cover = (window.RZ_COVERS && window.RZ_COVERS[c.slug]) || {};
-      if (cover.poster) c = Object.assign({}, c, { cover: cover.poster });
+      // Home cards use the 16:9 still. The 16:10 poster is for the Work grid.
+      if (cover.hero || cover.poster) c = Object.assign({}, c, { cover: cover.hero || cover.poster });
       var src = c.cover || (c.youtube ? 'https://i.ytimg.com/vi/' + encodeURIComponent(c.youtube) + '/hqdefault.jpg' : '');
       var fit = ''; // Every project card crops to the same frame. contain would letterbox.
       media = '<span class="rz-case-media rz-spectral' + fit + '"><img src="' + esc(src) + '" alt="' + esc(c.title + (c.client ? ' by ' + c.client : '')) + '" loading="lazy" decoding="async" data-stage="' + (c.cover ? 'local' : 'hq') + '"'
@@ -53,6 +54,7 @@
     var seenClient = {};
     var cases = ((data && data.caseStudies) || []).filter(function(c){
       if (!c || !c.slug || !c.title || c.home === false) return false;
+      if (/saunoa/i.test(c.slug + ' ' + c.title + ' ' + (c.client || ''))) return false;
       if (window.rzIsArchiveOnly && window.rzIsArchiveOnly(c)) return false;
       var key = String(c.client || '').toLowerCase();
       if (!key || seenClient[key]) return false;
@@ -125,7 +127,8 @@
   function count(n){ return n ? n.toLocaleString('en-CA') + ' YouTube views' : ''; }
   function postersOf(item){
     // covers.json wins, so a new still can replace a card without a layout change.
-    var listed = window.RZ_COVERS && window.RZ_COVERS[item.slug] && window.RZ_COVERS[item.slug].poster;
+    var cover = window.RZ_COVERS && window.RZ_COVERS[item.slug];
+    var listed = cover && (cover.hero || cover.poster);
     var list = listed ? [listed] : [];
     list.push('/hero/' + item.file + '.jpg');
     if (item.yt) list.push('https://i.ytimg.com/vi/' + item.yt + '/hqdefault.jpg');
@@ -156,13 +159,19 @@
     var views = box.querySelector('.rz-stage-views');
     var thumbs = box.querySelector('.rz-stage-thumbs');
     video.muted = true; video.defaultMuted = true; video.setAttribute('playsinline', '');
-    thumbs.innerHTML = REEL.map(function(item, n){
+    // Weak stills stay off this row. Saunoa is never a hero.
+    var row = REEL.filter(function(item){
+      var cover = window.RZ_COVERS && window.RZ_COVERS[item.slug];
+      return !(cover && cover.weak) && !/saunoa/i.test(item.slug);
+    });
+    if (!row.length) return;
+    thumbs.innerHTML = row.map(function(item, n){
       return '<button type="button" role="tab" data-i="' + n + '" aria-pressed="' + (n === 0 ? 'true' : 'false') + '" aria-label="' + esc(item.title + ', ' + item.who) + '"><img alt="" style="object-position:center" /></button>';
     }).join('');
     function paintPoster(item){ advancePoster(poster, postersOf(item), { n: 0 }); }
     function show(n){
-      i = (n + REEL.length) % REEL.length;
-      var item = REEL[i];
+      i = (n + row.length) % row.length;
+      var item = row[i];
       // Vertical films get a 9:16 panel. Landscape films stay a wide stage. No side bars either way.
       box.classList.remove('is-tall');
       frame.style.setProperty('--focus', 'center');
@@ -175,7 +184,7 @@
       Array.prototype.forEach.call(thumbs.children, function(btn, k){
         btn.setAttribute('aria-pressed', k === i ? 'true' : 'false');
         var img = btn.querySelector('img');
-        if (!img.getAttribute('src')) advancePoster(img, postersOf(REEL[k]), { n: 0 });
+        if (!img.getAttribute('src')) advancePoster(img, postersOf(row[k]), { n: 0 });
       });
       video.onerror = function(){
         var local = item.video;
@@ -185,7 +194,8 @@
       if (still) { video.removeAttribute('src'); video.classList.remove('is-on'); return; }
       video.classList.remove('is-on');
       video.poster = poster.currentSrc || poster.src || '';
-      var loop = window.RZ_COVERS && window.RZ_COVERS[item.slug] && window.RZ_COVERS[item.slug].loop;
+      var cover = window.RZ_COVERS && window.RZ_COVERS[item.slug];
+      var loop = cover && (cover.loop16x9 || cover.loop);
       video.src = loop || ('/hero/' + item.file + '.mp4');
       var play = video.play(); if (play && play.catch) play.catch(function(){});
     }
@@ -216,10 +226,12 @@
   }
   function start(){
     if (!document.querySelector('.rz-home')) return;
-    names(); reel(); shopTeaser();
+    names(); shopTeaser();
     var os = document.querySelector('[data-rz-rhozeos]'); if (os && window.rzRhozeosUrl) os.href = window.rzRhozeosUrl;
+    // Covers load before the hero, so a weak flag can keep a still off the row and the 16:9 file is the one that plays.
     fetch('/covers.json').then(function(r){ return r.ok ? r.json() : {}; }).catch(function(){ return {}; }).then(function(covers){
       window.RZ_COVERS = covers || {};
+      reel();
       return fetch('/case-studies.json').then(function(r){ return r.ok ? r.json() : null; });
     }).then(build).catch(function(){});
   }

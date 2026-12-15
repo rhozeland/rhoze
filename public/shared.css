@@ -2899,16 +2899,18 @@ html:not(.dark) .cm-app__play {
   box-shadow: 0 2px 8px hsl(240 30% 20% / 0.25);
 }
 
-/* One cover frame everywhere. Portrait, square and wide modifiers no longer change the card. */
-:root { --rz-cover-ratio: 16 / 9; }
+/* Work cards are 16:10. Homepage hero and home cards stay 16:9 (--rz-cover-ratio). */
+:root { --rz-cover-ratio: 16 / 9; --rz-work-ratio: 16 / 10; }
 .projects-grid { grid-auto-rows: auto !important; grid-auto-flow: row; }
 .projects-grid .work-card,
 .projects-grid .work-card.work-card--portrait,
 .projects-grid .work-card.work-card--square,
 .projects-grid .work-card.work-card--mask,
-.projects-grid .work-card.work-card--band {
+.projects-grid .work-card.work-card--band,
+.projects-grid .work-card.work-card--contain {
   grid-row: span 1 !important;
-  aspect-ratio: var(--rz-cover-ratio) !important;
+  grid-column: auto !important;
+  aspect-ratio: var(--rz-work-ratio) !important;
   height: auto !important;
 }
 .work-card img,
@@ -2918,3 +2920,11 @@ html:not(.dark) .cm-app__play {
   object-position: center !important;
 }
 .work-card .work-body { position: absolute; left: 0; right: 0; bottom: 0; }
+/* Uniform cards need air. A phone gets one full-width frame, and the name stays readable without a hover. */
+.projects-grid { gap: clamp(14px, 1.5vw, 22px) !important; }
+@media (max-width: 860px) {
+  .projects-grid { grid-template-columns: 1fr !important; gap: 16px !important; }
+}
+@media (hover: none) {
+  .projects-grid .work-body { opacity: 1; transform: none; background: linear-gradient(to top, rgba(0,0,0,.7) 0%, transparent 72%); }
+}

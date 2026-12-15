@@ -70,12 +70,13 @@
   .page-projects .projects-grid.is-list .work-body h3{font-size:1rem!important}
 }
 
-/* Ultrawide Runner's Club stills keep their own ratio across the row, instead of a 16:9 crop. */
-.page-projects .projects-grid .work-card.work-card--band{grid-column:1/-1}
-.page-projects .projects-grid .work-card.work-card--band>img,.page-projects .projects-grid .work-card.work-card--band>.work-video{aspect-ratio:var(--band,21/9)!important;object-fit:cover!important;height:auto!important}
-/* Portrait stills that were exported inside a blurred 16:9 plate. The zoom drops the bars. */
-.page-projects .projects-grid .work-card>img.rz-pillar{object-fit:cover!important;object-position:center!important;transform:scale(2.05)!important}
-.page-projects .projects-grid .work-card:hover>img.rz-pillar{transform:scale(2.05)!important}
+/* Every work card is the same 16:10 frame. Band, contain and pillar zoom no longer change the size. */
+.page-projects .projects-grid .work-card.work-card--band,
+.page-projects .projects-grid .work-card.work-card--contain{grid-column:auto;grid-row:span 1}
+.page-projects .projects-grid .work-card.work-card--band>img,
+.page-projects .projects-grid .work-card.work-card--band>.work-video,
+.page-projects .projects-grid .work-card.work-card--contain>img,
+.page-projects .projects-grid .work-card>img.rz-pillar{aspect-ratio:16/10!important;object-fit:cover!important;object-position:center!important;transform:none!important;background:transparent}
 .rz-live{max-width:1600px;margin:0 auto;padding:8px 40px 48px}
 .rz-live h2{font:500 clamp(1.75rem,3vw,2.5rem)/1.05 var(--rz-display);letter-spacing:-.03em;margin:0 0 16px}
 .rz-live-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
@@ -83,7 +84,5 @@
 .rz-live figcaption{display:flex;justify-content:space-between;gap:12px;padding:8px 2px 0;font:500 .9rem/1.3 var(--rz-body)}
 .rz-live figcaption span{color:var(--rz-mute)}
 @media(max-width:700px){.rz-live{padding-inline:20px}.rz-live-grid{grid-template-columns:minmax(0,1fr)}}
-/* Covers whose artwork carries its own title: shown whole on a matching backdrop instead of cropped. */
-.page-projects .projects-grid .work-card.work-card--contain>img{object-fit:contain!important;background:var(--fit-bg,#F4F6F7);animation:none!important;transform:none!important}
 /* Cards are never hidden waiting on a scroll fade: the entrance is the kinetic slide only, so no card can stay blank. */
 .page-projects .projects-grid .work-card{opacity:1!important}

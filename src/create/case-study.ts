@@ -10,6 +10,8 @@ export const PROJECT_SLUG_ALIASES: Record<string, string> = {
   "fus-rhozeland-indolestic-straightdizzy-roosevelth-marv": "fus",
   "iceland-pickups-yeriim-straightdizzy-indolestic": "iceland-pickups",
   "iceland-pickups-yeriim-straightdizzy": "iceland-pickups",
+  // The old address named a person who is off the public site.
+  "server-incognito-indolestic": "server-incognito",
 };
 /** These project addresses now send people to the work page. */
 export const PROJECTS_GONE = new Set(["the-mask-ooak", "saint-flair-west-ooak", "true-north-transparency-true-north-transparency"]);
@@ -73,7 +75,7 @@ export const YOUTUBE_VIEWS: Record<string, number> = {
   "feel-like-a-superhero-monee-fingaz": 193,
 };
 export const viewsLabel = (n: number) => `${n.toLocaleString("en-CA")} YouTube views`;
-/** Indoléstic stays off the credits of these four pages. */
+/** A barred credit stays off these pages. */
 const CREDIT_PAGES = new Set(["sefra-cozal", "fus"]);
 export const visibleCredit = (name: string) => !/indol[eé]stic|\booak\b/i.test(name);
 /** Project-page sentences: drop a barred credit, and never call Rhozeland a studio on FUS. */

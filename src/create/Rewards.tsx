@@ -32,23 +32,7 @@ const KIND_LABEL: Record<string, string> = {
   release_published: "Release published",
   project_like: "Liked a project",
   role_application: "Role application",
-  pledge_debit: "Used on a RhozeOS pledge",
 };
-
-export function AccountPoints({ userId }: { userId: string }) {
-  const [balance, setBalance] = useState<number | null>(null);
-  useEffect(() => {
-    let off = false;
-    db.rpc("my_rewards").then(({ data }: any) => {
-      if (off) return;
-      const row = Array.isArray(data) ? data[0] : data;
-      setBalance(Number(row?.balance ?? 0));
-    });
-    return () => { off = true; };
-  }, [userId]);
-  const label = balance === null ? "…" : balance.toLocaleString("en-CA");
-  return <p className="rz-pf-meta"><a href="/rewards?tab=balance">{label} points</a>. The same email is your RhozeOS account.</p>;
-}
 
 export function rewardEntryLabel(entry: Pick<RewardEntry, "kind" | "reason">): string {
   return entry.reason || KIND_LABEL[entry.kind] || entry.kind;

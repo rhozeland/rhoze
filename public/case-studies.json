@@ -236,7 +236,7 @@
         },
         {
           "role": "Direction and edit",
-          "name": "Michael Lé"
+          "name": "Michael L\u00e9"
         },
         {
           "role": "Video model",
@@ -461,7 +461,7 @@
       "people": [
         {
           "role": "Creative direction, shoot and edit",
-          "name": "Rhozeland (Michael Lé led the reel edits per email)"
+          "name": "Rhozeland (Michael L\u00e9 led the reel edits per email)"
         },
         {
           "role": "Client",
@@ -779,7 +779,7 @@
     },
     {
       "slug": "vibrant-media-night",
-      "title": "Collectors Vault (Pokémon) by EB Trends",
+      "title": "Collectors Vault (Pok\u00e9mon) by EB Trends",
       "client": "VIBRANT for EB Trends",
       "year": "2025",
       "discipline": [
@@ -787,7 +787,7 @@
       ],
       "home": false,
       "short": false,
-      "brief": "VIBRANT, the agency behind the launch, needed the opening of Collectors Vault by EB Trends, a Pokémon and trading card retail space at CF Toronto Eaton Centre, turned into content that sells the experience: the store, the drops, the lines and the fans.",
+      "brief": "VIBRANT, the agency behind the launch, needed the opening of Collectors Vault by EB Trends, a Pok\u00e9mon and trading card retail space at CF Toronto Eaton Centre, turned into content that sells the experience: the store, the drops, the lines and the fans.",
       "role": "Event coverage (two nights), Storefront pass, Customer interviews, Edit (sizzle and four themed reels), Subtitled and clean versions",
       "deliverables": [
         "Main sizzle (V6, 60 s, 16:9) with and without subtitles, plus an alternate",
@@ -843,7 +843,7 @@
       "facts": [
         {
           "metric": "Repeat client",
-          "value": "VIBRANT came back in 2026 for Café Drambuie, Next Stop Japan and eBay Live."
+          "value": "VIBRANT came back in 2026 for Caf\u00e9 Drambuie, Next Stop Japan and eBay Live."
         }
       ],
       "people": [
@@ -882,11 +882,11 @@
           "label": "Interview 4"
         }
       ],
-      "outcome": "Launch coverage for a Pokémon collectors store at CF Toronto Eaton Centre: one sizzle, four themed reels and four customer interviews."
+      "outcome": "Launch coverage for a Pok\u00e9mon collectors store at CF Toronto Eaton Centre: one sizzle, four themed reels and four customer interviews."
     },
     {
       "slug": "cafe-drambuie",
-      "title": "Café Drambuie",
+      "title": "Caf\u00e9 Drambuie",
       "client": "VIBRANT for Drambuie",
       "year": "2026",
       "discipline": [
@@ -894,7 +894,7 @@
       ],
       "home": true,
       "short": false,
-      "brief": "VIBRANT built Café Drambuie, a pop-up at 225 King St W serving shaken espresso samplings and cocktail demonstrations on October 7 and 8, 2026. They needed content that shows the bar, the pour and the people tasting it.",
+      "brief": "VIBRANT built Caf\u00e9 Drambuie, a pop-up at 225 King St W serving shaken espresso samplings and cocktail demonstrations on October 7 and 8, 2026. They needed content that shows the bar, the pour and the people tasting it.",
       "role": "Shot list, Activation capture (video and photo), Edit (main reel and short cuts), Music selection, Photo editing",
       "deliverables": [
         "Main reel, 9:16, 30 s (four music versions)",
@@ -926,7 +926,7 @@
         },
         {
           "date": "2026-10-07",
-          "event": "Café Drambuie opens (Oct 7 and 8, 12 to 6 PM)"
+          "event": "Caf\u00e9 Drambuie opens (Oct 7 and 8, 12 to 6 PM)"
         },
         {
           "date": "2026-10-08",
@@ -1180,7 +1180,7 @@
         },
         {
           "role": "Direction and edit",
-          "name": "Michael Lé"
+          "name": "Michael L\u00e9"
         },
         {
           "role": "Music production",
@@ -2894,12 +2894,12 @@
     {
       "slug": "server-incognito",
       "title": "Server Incognito",
-      "client": "Rhozeland",
+      "client": "Michael L\u00e9",
       "year": "2025",
       "home": false,
       "short": false,
       "discipline": [
-        "Installation"
+        "Art Installation"
       ],
       "palette": {
         "stops": [
@@ -2910,10 +2910,9 @@
       },
       "cover": "/projects/server-incognito/poster.jpg",
       "video": "/projects/server-incognito/loop.mp4",
-      "gallery": "server-incognito",
       "category": "event",
-      "brief": "Server Incognito is a temporary digital installation: a website that only exists when the connection is lost. It was shown in the window gallery at InterAccess, Toronto, as part of Vector Festival 2025, co-presented with LIFT.",
-      "role": "Concept and production, the interactive upload gallery and website, installation design, and documentation",
+      "brief": "Server Incognito Window Activation, presented with LIFT, July 10 to August 9, 2025, part of Vector Festival 2025: 404_not_found by InterAccess. A website that only exists when connection is lost.",
+      "role": "Concept, the window installation, and the website that only exists when the connection is lost.",
       "deliverables": [
         "Window installation",
         "Interactive upload gallery",
@@ -2942,7 +2941,7 @@
       "people": [
         {
           "role": "Artist",
-          "name": "Michael Lé"
+          "name": "Michael L\u00e9"
         },
         {
           "role": "Photos",
@@ -2952,6 +2951,15 @@
           "role": "Presented with",
           "name": "LIFT, at InterAccess"
         }
+      ],
+      "stills": [
+        "/media/cases/server-incognito/installation-p005.jpg",
+        "/media/cases/server-incognito/installation-p009.jpg",
+        "/media/cases/server-incognito/installation-p024.jpg",
+        "/media/cases/server-incognito/installation-p010.jpg",
+        "/media/cases/server-incognito/installation-p021.jpg",
+        "/media/cases/server-incognito/installation-p023.jpg",
+        "/media/cases/server-incognito/installation-p012.jpg"
       ]
     }
   ],

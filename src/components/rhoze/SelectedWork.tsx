@@ -102,7 +102,7 @@ const projects = [
   },
   {
     title: "LeLongLegs",
-    artist: "Indolestic",
+    artist: "Michael Lé",
     tag: "Digital",
     type: "Web Series",
     icons: ["camera"],
@@ -139,11 +139,11 @@ const projects = [
   },
   {
     title: "Server Incognito",
-    artist: "Indoléstic",
+    artist: "Michael Lé",
     tag: "Visual",
     type: "Art Installation",
     icons: ["camera"],
-    href: "https://vectorfestival.org/window-activation",
+    href: "/project/server-incognito",
     image: "https://cdn.prod.website-files.com/68953b64959803ee0c77db20/68ac7c1a22a5a13554dd92dd_AdobeExpress-ServerIncognito1-ezgif.com-resize.gif",
   },
   {

@@ -16,7 +16,6 @@ import "@/index.css";
 import WaitlistPage from "@/waitlist/WaitlistPage";
 import StartIntake from "@/start/StartIntake";
 import ShopPage from "@/shop/ShopPage";
-import AuthHandoff from "@/create/AuthHandoff";
 import { GetFeaturedPage, MySubmissionsPage } from "@/create/GetFeatured";
 import ClientDashboard from "@/create/ClientDashboard";
 
@@ -32,14 +31,7 @@ const profileMatch = location.pathname.match(/^\/(creator|brand)\/([^/]+)\/?$/);
 
 const acctMatch = location.pathname.match(/^\/(saved|messages)\/?$/);
 const productMatch = location.pathname.match(/^\/product\/([^/]+)\/?$/);
-if (/^\/auth\/handoff\/?$/.test(location.pathname)) {
-  // RhozeOS sends people here with a signed token. The page opens their rhozeland.com session.
-  document.documentElement.classList.add("release-mode");
-  const el = document.createElement("div");
-  el.id = "profile-root";
-  document.body.appendChild(el);
-  createRoot(el).render(<AuthHandoff />);
-} else if (/^\/(get-featured|submissions)\/?$/.test(location.pathname)) {
+if (/^\/(get-featured|submissions)\/?$/.test(location.pathname)) {
   document.documentElement.classList.add("release-mode");
   const el = document.createElement("div");
   el.id = "profile-root";

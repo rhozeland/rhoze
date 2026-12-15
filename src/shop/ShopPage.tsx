@@ -1,4 +1,4 @@
-// /shop lists the current rhozeland.shop collections. Indoléstic never appears.
+// /shop lists the current rhozeland.shop collections. A banned name never appears.
 // Live Shopify JSON is tried first. The committed catalog is the fallback.
 import { useEffect, useState } from "react";
 import { ArrowUpRight } from "lucide-react";

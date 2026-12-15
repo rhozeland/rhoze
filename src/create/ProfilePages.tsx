@@ -13,8 +13,6 @@ import { ProfileProgress } from "./CreatorPass";
 import { ProfileDepth } from "./ProfileDepth";
 import ProfileSections from "./ProfileSections";
 import { useHandoffs, HandoffBadge } from "./SendToDistribution";
-import { AccountPoints } from "./Rewards";
-
 export const slugify = (t: string) => (t || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 const db = supabase as any;
 const fromSlug = () => new URLSearchParams(location.search).get("from");
@@ -222,7 +220,6 @@ export function CreatorProfile({ slug }: { slug: string }) {
                 <h1>{c.display_name}</h1>
                 {c.bio?.trim() && <p className="rz-pf-bio rz-profile-intro">{c.bio}</p>}
                 {c.user_id && <ProfileProgress userId={c.user_id} />}
-                {isSelf && uid && <AccountPoints userId={uid} />}
                 {!!c.disciplines?.length && <div className="rz-pf-tags">{c.disciplines.map((d) => <span key={d}>{d}</span>)}</div>}
                 {(!fan || c.rating != null) && <p className="rz-pf-meta">{!fan && <b>{rate}</b>}{!fan && c.rating != null && " · "}{c.rating != null && <>{Number(c.rating).toFixed(1)}<StarIcon size={12} aria-hidden style={{ display: "inline", verticalAlign: "-1px", marginLeft: 3 }} /></>}</p>}
                 {(c.city || c.country) && (
@@ -452,7 +449,6 @@ export function BrandProfile({ slug }: { slug: string }) {
               <div className="rz-pf-id">
                 <h1>{name}</h1>
                 {brand?.user_id && <ProfileProgress userId={brand.user_id} />}
-                {isSelf && uid && <AccountPoints userId={uid} />}
                 <div className="rz-pf-tags"><span>{brand?.category || "Brand"}</span></div>
                 {brand?.bio?.trim() && <p className="rz-pf-bio" style={{ margin: ".4rem 0 .7rem" }}>{brand.bio}</p>}
                 <ProfileTools kind="brand" slug={slug} name={name} photo={brand?.logo_url} isOwner={canEdit}

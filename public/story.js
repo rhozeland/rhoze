@@ -6,7 +6,7 @@ if(film)film.addEventListener('click',function(){
  film.replaceWith(fr);
 });
 
-// Story proof tiles and the moving strip use flagship projects only (case-studies.json). Indoléstic, Toronto EMC,
+// Story proof tiles and the moving strip use flagship projects only (case-studies.json). Toronto EMC,
 // Angry Mortgage and Young $teelo stay in the /work archive only.
 var skip=/indol[eé]stic|toronto[- ]emc|academy of emc|angry[- ]mortgage|teelo/i;
 var track=document.querySelector('.story-work-track'), tiles=document.querySelector('[data-flagship-tiles]');

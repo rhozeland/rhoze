@@ -2,7 +2,7 @@ import { Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const TEAM = [
-  { name: "Michael Lé", role: "Visual Specialist", alias: "Indoléstic", photo: "michael" },
+  { name: "Michael Lé", role: "Visual Specialist", alias: "", photo: "michael" },
   { name: "Marvin Ceron", role: "Creative Lead", alias: "MARV", photo: "marvin" },
   { name: "David Migueles", role: "Sound Specialist", alias: "Straightdizzy", photo: "david" },
   { name: "Daniel Charles", role: "Full Stack Developer", alias: "", photo: "daniel" },

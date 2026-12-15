@@ -109,14 +109,15 @@ export default function PortfolioPage({ slug }: { slug: string }) {
   useEffect(() => {
     let on = true;
     // Packshot pages keep the old white-background set out of the main photo row.
-    const key = study?.packshots?.length ? "" : (study?.gallery || slug);
+    // A page that brings its own stills or packshots does not also load the old folder.
+    const key = study?.packshots?.length || study?.stills?.length ? "" : (study?.gallery || slug);
     fetch("/galleries/manifest.json").then((r) => (r.ok ? r.json() : {})).then((m: Record<string, string[]>) => { if (on) setPhotos(Array.isArray(m?.[key]) ? m[key] : []); }).catch(() => { if (on) setPhotos([]); });
     // Only files that are actually in the repo. Probing missing paths 404s on the live site.
     const known = PROJECT_FILES[slug];
     if (known) setPack({ stills: [], game: false, poster: known.poster, loop: known.loop });
     else setPack({ stills: [], game: false });
     return () => { on = false; };
-  }, [slug, study?.gallery, study?.packshots?.length]);
+  }, [slug, study?.gallery, study?.packshots?.length, study?.stills?.length]);
   const facts = (study?.facts || []).filter((f) => f.value && !/missing/i.test(f.value));
   const people = (study?.people || []).filter((p) => visibleCredit(p.name) && !/missing/i.test(p.name));
   const index = ([['listen', 'Listen', !!listen], ['results', 'Results', views != null || facts.length], ['brief', 'Brief', brief], ['role', 'Our role', role || study?.deliverables?.length], ['process', 'Process', !study?.short && (approach || study?.process?.length)], ['timeline', 'Timeline', !study?.short && study?.timeline?.length], ['outcome', 'Outcome', outcome], ['interviews', 'Interviews', study?.interviews?.length || study?.films?.length], ['made', 'How we made it', study?.bts_media?.length], ['versions', 'Versions', study?.versions?.length], ['bts', 'Behind the scenes', study?.bts?.length], ['credits', 'Credits', true], ['on-rhozeos', 'RhozeOS', true]] as [string, string, unknown][]).filter(([, , has]) => has).map(([id, label]) => [id, label] as [string, string]);

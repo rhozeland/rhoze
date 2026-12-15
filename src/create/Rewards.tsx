@@ -2,7 +2,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import "./rewards.css";
-import { Button } from "@/components/ui/button";
 import "./pass.css";
 
 const db = supabase as any;
@@ -42,28 +41,6 @@ export function RewardsCard({ userId, hideEmpty = false }: { userId: string; hid
   const [balance, setBalance] = useState<number | null>(null);
   const [entries, setEntries] = useState<RewardEntry[]>([]);
   const [err, setErr] = useState(false);
-  const [sends, setSends] = useState<{ id: string; amount: number; status: string; tx_signature: string | null; created_at: string }[]>([]);
-  const [amt, setAmt] = useState("");
-  const [wallet, setWallet] = useState("");
-  const [sendMsg, setSendMsg] = useState("");
-  const [tick, setTick] = useState(0);
-  const [sending,setSending] = useState(false);
-
-  useEffect(() => {
-    db.from("rhoze_send_requests").select("id,amount,status,tx_signature,created_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(10).then(({ data }: any) => setSends(data || []));
-  }, [userId, tick]);
-
-  const requestSend = async () => {
-    setSendMsg("");
-    const n = Number(amt);
-    if (!Number.isSafeInteger(n) || n < 1) { setSendMsg("Enter a whole number of $RHOZE to send."); return; }
-    if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(wallet.trim())) { setSendMsg("Enter a valid Solana wallet address."); return; }
-    setSending(true);
-    const { error } = await db.rpc("request_rhoze_send", { p_amount: n, p_wallet: wallet.trim() });
-    setSending(false);
-    if (error) { setSendMsg(error.message.includes("insufficient") ? "That's more than your balance." : "Couldn't send the request. Try again."); return; }
-    setAmt(""); setSendMsg("Request sent. The team will send your $RHOZE and post the transaction here."); setTick((t) => t + 1);
-  };
 
   useEffect(() => {
     let off = false;
@@ -75,9 +52,9 @@ export function RewardsCard({ userId, hideEmpty = false }: { userId: string; hid
       setEntries((row?.entries ?? []) as RewardEntry[]);
     });
     return () => { off = true; };
-  }, [userId, tick]);
+  }, [userId]);
 
-  if (hideEmpty && (balance === null || (balance === 0 && !entries.length && !sends.length))) return null;
+  if (hideEmpty && (balance === null || (balance === 0 && !entries.length))) return null;
   return (
     <section className="rz-pf-sec rz-rewards-card" aria-label="$RHOZE rewards">
       <h2>Rewards balance</h2>
@@ -117,26 +94,7 @@ export function RewardsCard({ userId, hideEmpty = false }: { userId: string; hid
         </ul>
       </div>
 
-      <div className="rz-sup-block">
-        <h3>Send to my wallet</h3>
-        <div className="rz-rewards-wallet-row">
-          <input className="rz-in" type="number" min={1} placeholder="Amount" value={amt} onChange={(e) => setAmt(e.target.value)} aria-label="Amount of $RHOZE" />
-          <input className="rz-in" placeholder="Solana wallet address" value={wallet} onChange={(e) => setWallet(e.target.value)} aria-label="Solana wallet address" />
-          <Button type="button" variant="outline" className="rz-btn pri" disabled={sending} onClick={requestSend}>{sending ? "Requesting…" : "Request"}</Button>
-        </div>
-        {sendMsg && <p className="rz-pf-empty">{sendMsg}</p>}
-        {sends.length > 0 && (
-          <ul className="rz-rewards-list">
-            {sends.map((s) => (
-              <li key={s.id}>
-                <span>{formatRhoze(s.amount)} · {s.status === "pending" ? "Waiting for team" : s.status === "sent" ? "Sent" : "Declined, returned"}</span>
-                {s.tx_signature && <a href={`https://solscan.io/tx/${s.tx_signature}`} target="_blank" rel="noreferrer">View transaction</a>}
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-      <p className="rz-rewards-note">Real $RHOZE is sent on Solana by the Rhozeland team after review.</p>
+      {/* Payout requests stay off the public site. The balance and how-to-earn list remain. */}
     </section>
   );
 }

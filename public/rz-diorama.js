@@ -36,8 +36,8 @@
     var total = root.offsetHeight - window.innerHeight;
     var scrolled = Math.min(Math.max(-root.getBoundingClientRect().top, 0), Math.max(total, 1));
     var t = total > 0 ? scrolled / total : 0;
-    // Stay full size. Only the vertical slide changes, so the word never shrinks into a fragment.
-    if (word) word.style.transform = 'translate3d(-50%,' + (t * 48) + 'vh,0)';
+    // Stay centred and full size. Scroll only sinks the word behind him.
+    if (word) word.style.transform = 'translate3d(-50%,' + (t * 46) + 'vh,0)';
     var fade = String(Math.max(0, 1 - t * 5));
     cards.forEach(function (card) { card.style.opacity = fade; });
     var head = document.querySelector('header.rz-hd');
@@ -62,7 +62,7 @@
   gl.attachShader(prog, sh(gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'));
   // Brand Guide 2025 colours, slow and faint, and only in the sky (the top of the frame).
   // Separate bands, so the five colours stay colours instead of averaging to grey.
-  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, 'precision mediump float;uniform float t;uniform vec2 r;void main(){vec2 u=gl_FragCoord.xy/r;float sky=smoothstep(.08,.7,u.y);float w=t*.18;vec3 pink=vec3(.949,.298,.682);vec3 aqua=vec3(.486,.835,.941);vec3 orange=vec3(.969,.553,.067);vec3 mint=vec3(.439,.804,.663);vec3 yellow=vec3(.980,.906,.016);float x=u.x*6.283+w;vec3 col=mix(pink,aqua,smoothstep(-.2,.8,sin(x)));col=mix(col,orange,smoothstep(.35,1.,sin(x*0.7+2.)));col=mix(col,mint,smoothstep(.45,1.,sin(x*1.3+4.)));col=mix(col,yellow,smoothstep(.55,1.,sin(x*1.8+1.)));gl_FragColor=vec4(col,.42*sky);}'));
+  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, 'precision mediump float;uniform float t;uniform vec2 r;void main(){vec2 u=gl_FragCoord.xy/r;float sky=smoothstep(.08,.7,u.y);float w=t*.18;vec3 pink=vec3(.949,.298,.682);vec3 aqua=vec3(.486,.835,.941);vec3 orange=vec3(.969,.553,.067);vec3 mint=vec3(.439,.804,.663);vec3 yellow=vec3(.980,.906,.016);float x=u.x*6.283+w;vec3 col=mix(pink,aqua,smoothstep(-.2,.8,sin(x)));col=mix(col,orange,smoothstep(.35,1.,sin(x*0.7+2.)));col=mix(col,mint,smoothstep(.45,1.,sin(x*1.3+4.)));col=mix(col,yellow,smoothstep(.55,1.,sin(x*1.8+1.)));gl_FragColor=vec4(col,.32*sky);}'));
   gl.linkProgram(prog);
   var buf = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, buf);

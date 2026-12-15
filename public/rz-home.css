@@ -313,9 +313,9 @@ html.rz-home-page header.is-on-light .rz-logo-l{display:block}
 .rz-light.is-tall video{height:86dvh;width:auto;aspect-ratio:9/16;object-fit:cover;background:#000}
 .rz-light button{position:absolute;top:16px;right:16px;z-index:2;height:40px;padding:0 14px;border:0;border-radius:999px;background:#fff;cursor:pointer}
 @media(max-width:760px){
-  /* A little smaller than full-bleed so the scarf top and the chin both stay in frame. */
-  .rz-diorama-bg,.rz-diorama-fg{top:5vh;left:50%;width:94%;height:auto;transform:translateX(-50%)}
-  .rz-diorama-bg img,.rz-diorama-fg img{width:100%;height:auto;max-height:88vh;object-fit:contain;object-position:center top}
+  /* Fill the phone screen. Side wall is cropped; the scarf top and the chin stay in frame. */
+  .rz-diorama-bg,.rz-diorama-fg{top:0;left:0;width:100%;height:100%;transform:none}
+  .rz-diorama-bg img,.rz-diorama-fg img{width:100%;height:100%;max-height:none;object-fit:cover;object-position:center center}
   .rz-wordmark{left:50%;right:auto;top:72px;font-size:15vw;letter-spacing:-.075em;color:#231F20}
   .rz-float.rz-hero-card{bottom:12px}
   .rz-now{display:none}

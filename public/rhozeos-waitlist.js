@@ -6,10 +6,11 @@
   var API = "https://hdlpvcsxyxirywjkhsui.supabase.co/rest/v1/rhozeos_waitlist";
   var ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhkbHB2Y3N4eXhpcnl3amtoc3VpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc0MTAwMzQsImV4cCI6MjA5Mjk4NjAzNH0.mfI7RcFIMUEH3QzxhtYI7Z2gkm-V2VdKAcGaF6p523w";
   // Three real pitches. Live Run leads, and the backing sheet names its goal only.
+  // Bright, centered frames. Live Run uses Cozal's daylight still. The others are cropped to the mark you can actually read.
   var PITCHES = [
-    ["Live Run", "Cozal", "/covers/rz-cover-cozal-sefra.jpg"],
-    ["Solstalgia Mall", "A night drop in the city.", "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/26952f901df341af9969ac7b56441c70.png?v=1792762249"],
-    ["Server Incognito", "A record, played in the dark.", "https://cdn.prod.website-files.com/68953b64959803ee0c77db20/68ac7c1a22a5a13554dd92dd_AdobeExpress-ServerIncognito1-ezgif.com-resize.gif"]
+    ["Live Run", "Cozal", "/images/waitlist-live-run.jpg", "center top"],
+    ["Solstalgia Mall", "A night drop in the city.", "/images/waitlist-solstalgia.jpg", "center top"],
+    ["Server Incognito", "A record, played in the dark.", "/images/waitlist-server-incognito.jpg", "center top"]
   ];
 
   function el(tag, attrs, text) {
@@ -40,8 +41,8 @@
   }
 
   function mount(node) {
-    var host = document.getElementById("release-root") || document.getElementById("discover-root") || document.getElementById("profile-root") || document.body;
-    host.appendChild(node);
+    // On the body, so the scrim covers the floating header. A filtered page shell would trap a fixed layer underneath it.
+    document.body.appendChild(node);
   }
 
   function phone(showBack) {
@@ -51,7 +52,7 @@
     var stack = el("div", { "class": "rz-flow" });
     PITCHES.forEach(function (row, i) {
       var card = el("article", { "class": "rz-pitch", style: "--i:" + i });
-      var img = el("img", { src: row[2], alt: "" });
+      var img = el("img", { src: row[2], alt: "", style: "object-position:" + (row[3] || "center") });
       var copy = el("div", { "class": "rz-pitch-copy" });
       copy.appendChild(el("strong", {}, row[0]));
       copy.appendChild(el("span", {}, row[1]));
@@ -96,9 +97,11 @@
     var scroll = el("div", { "class": "rz-os-scroll" });
     var close = el("button", { "class": "rz-os-x", type: "button", "aria-label": "Close" }, "\u00d7");
     function shut() {
+      document.documentElement.classList.remove("rz-os-open");
       back.remove();
       document.removeEventListener("keydown", onKey);
     }
+    document.documentElement.classList.add("rz-os-open");
     function onKey(e) { if (e.key === "Escape") shut(); }
     close.onclick = shut;
     back.addEventListener("click", function (e) { if (e.target === back) shut(); });

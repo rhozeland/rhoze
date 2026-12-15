@@ -129,7 +129,6 @@
     var box = el("div", { "class": "rz-os-done" });
     box.appendChild(el("h3", {}, "You're on the list."));
     box.appendChild(el("p", {}, "We'll reach out when your spot opens."));
-    box.appendChild(el("a", { href: "https://rhozeland.app", target: "_blank", rel: "noopener", "data-rz-skip-waitlist": "" }, "Open RhozeOS"));
     return box;
   }
 

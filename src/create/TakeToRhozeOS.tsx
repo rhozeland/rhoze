@@ -42,15 +42,15 @@ export default function TakeToRhozeOS({ project, startOpen = false, embed = fals
   );
 
   const opener = asCard
-    ? <button type="button" className="rz-backers" onClick={() => setOpen(true)}><span><b>Continue</b><span>Open RhozeOS</span></span></button>
-    : <button type="button" className="rz-pill" onClick={() => setOpen(true)}>Open RhozeOS</button>;
+    ? <button type="button" className="rz-backers" onClick={() => setOpen(true)}><span><b>Continue</b></span></button>
+    : <button type="button" className="rz-pill" onClick={() => setOpen(true)}>Continue</button>;
   const sheet = (
     <>
       {opener}
       {open && createPortal(
         <div className="rz-modal-back" style={{ position: "fixed", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }} onClick={() => setOpen(false)}>
         <form className="rz-modal" style={{ position: "fixed", left: "50%", top: "50%", transform: "translate(-50%, -50%)", margin: 0 }} onClick={(e) => e.stopPropagation()} onSubmit={(e) => { e.preventDefault(); send(); }}>
-          <h2>Open RhozeOS</h2>
+          <h2>Continue</h2>
           <p>This opens a private draft. Nothing is public until you publish it.</p>
           <label><input type="checkbox" checked disabled /> Project details and cover</label>
           <label><input type="checkbox" checked={roadmap} onChange={(e) => setRoadmap(e.target.checked)} /> Roadmap and milestones</label>

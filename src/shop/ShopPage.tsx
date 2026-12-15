@@ -9,7 +9,8 @@ export const STORE_URL = "https://rhozeland.shop";
 type Shot = { src: string; w: number; h: number };
 type Piece = { title: string; handle: string; collection: string; price: string; images: Shot[] };
 const FILTERS = ["All", "Toybox Series", "Solstalgia Mall"] as const;
-const HERO_FALLBACK = "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/516198ba40fe441ab81f840b3e1dfbc3.jpg?v=1797137630&width=1600";
+// A sharp packshot. The night lifestyle photo was too grainy for the header.
+const HERO_FALLBACK = "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/473fc2690d094fbebed8538f46013f01.png?v=1797138948&width=1600";
 
 /** Shopify's CDN. width=800 is the size that actually paints. The full file was leaving grey cards. */
 export function shopImage(src: string, width: number) {
@@ -66,8 +67,8 @@ export default function ShopPage() {
           seen.add(product.handle);
           const piece = shape(product, col.title);
           if (piece.images[0]?.src) rows.push(piece);
-          if (!life && /solstalgia-mall-fleeced/i.test(product.handle)) {
-            const shot = product.images?.find((img) => /\.jpe?g(\?|$)/i.test(img.src));
+          if (!life && /gradient hoodie/i.test(product.title)) {
+            const shot = product.images?.find((img) => /\.png(\?|$)/i.test(img.src));
             if (shot?.src) life = shot.src;
           }
         }
@@ -82,38 +83,44 @@ export default function ShopPage() {
       .catch(() => fromFile().then((file) => { if (on) { setPieces(file.rows); setHero(file.hero); } }).catch(() => { if (on) setFailed(true); }));
     return () => { on = false; };
   }, []);
-  const shown = pieces.filter((p) => filter === "All" || p.collection === filter);
+  // All shows each collection on its own. A chosen chip shows just that collection.
+  const groups = (filter === "All" ? ["Toybox Series", "Solstalgia Mall"] : [filter])
+    .map((name) => ({ name, rows: pieces.filter((p) => p.collection === name) }))
+    .filter((group) => group.rows.length);
+  const shownCount = groups.reduce((n, group) => n + group.rows.length, 0);
   return <Shell className="rz-shop2-shell"><div className="rz-shop2">
     <section className="rz-shop2-drop" aria-labelledby="shop-drop">
-      <img src={hero} alt="" />
       <div>
         <p className="rz-mono">rhozeland.shop</p>
         <h1 id="shop-drop">The shop.</h1>
-        <p className="rz-shop2-lead">Toybox Series. Solstalgia Mall.</p>
-        <ul className="rz-shop2-names"><li>Toybox Series</li><li>Solstalgia Mall</li></ul>
+        <p className="rz-shop2-lead">Apparel and objects by Rhozeland.</p>
         <a className="rz-pill" href={STORE_URL} target="_blank" rel="noopener noreferrer">Shop rhozeland.shop <ArrowUpRight aria-hidden /></a>
       </div>
+      <img src={hero} alt="" />
     </section>
     <section aria-labelledby="shop-grid" className="rz-shop2-sec">
       <header>
-        <div><p className="rz-mono">{shown.length} pieces</p><h2 id="shop-grid">The collection</h2></div>
+        <div><p className="rz-mono">{shownCount} pieces</p><h2 id="shop-grid">The collection</h2></div>
       </header>
       <div className="rz-shop2-filters" role="group" aria-label="Collections">
         {FILTERS.map((name) => <button key={name} type="button" aria-pressed={filter === name} onClick={() => setFilter(name)}>{name}</button>)}
       </div>
       {failed && <p role="alert">The shop list didn't load. You can still browse rhozeland.shop.</p>}
-      <ul className="rz-shop2-grid">{shown.map((p, i) => {
-        const main = p.images[0];
-        return <li key={p.handle}><a href={`${STORE_URL}/products/${p.handle}`} target="_blank" rel="noopener noreferrer">
-          <span className="rz-shop2-img">
-            {main && <img src={main.src} alt={p.title} width={main.w || undefined} height={main.h || undefined} loading={i < 4 ? "eager" : "lazy"} decoding="async" />}
-          </span>
-          <span className="rz-mono">{p.collection}</span>
-          <b>{p.title}</b>
-          <span className="rz-shop2-price">{money(p.price)}</span>
-          <span className="rz-pill rz-pill--glass">View on rhozeland.shop <ArrowUpRight aria-hidden /></span>
-        </a></li>;
-      })}</ul>
+      {groups.map((group) => <section key={group.name} className="rz-shop2-group" aria-label={group.name}>
+        <h3>{group.name}</h3>
+        <ul className="rz-shop2-grid">{group.rows.map((p, i) => {
+          const main = p.images[0];
+          return <li key={p.handle}><a href={`${STORE_URL}/products/${p.handle}`} target="_blank" rel="noopener noreferrer">
+            <span className="rz-shop2-img">
+              {main && <img src={main.src} alt={p.title} width={main.w || undefined} height={main.h || undefined} loading={i < 4 ? "eager" : "lazy"} decoding="async" />}
+            </span>
+            <span className="rz-mono">{p.collection}</span>
+            <b>{p.title}</b>
+            <span className="rz-shop2-price">{money(p.price)}</span>
+            <span className="rz-pill rz-pill--glass">View on rhozeland.shop <ArrowUpRight aria-hidden /></span>
+          </a></li>;
+        })}</ul>
+      </section>)}
     </section>
   </div></Shell>;
 }

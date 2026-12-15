@@ -56,7 +56,7 @@ For every milestone:
 - Make adjacent milestones meaningfully different; do not repeat the same deliverable in different words.
 - Set amount_cents as a whole number. All milestone amounts must sum EXACTLY to ${budget_cents}.
 
-Example specificity: instead of “Approved music video,” write “One 3–4 minute colour-graded 4K master, one vertical 30-second cutdown, captions, and two review rounds before final export.”`;
+Example specificity: instead of “Approved film,” write “One 3–4 minute colour-graded 4K master, one vertical 30-second cutdown, captions, and two review rounds before final export.”`;
 
     const upstream = await fetch("https://ai.gateway.lovable.dev/v1/responses", {
       method: "POST",

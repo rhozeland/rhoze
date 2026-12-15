@@ -246,7 +246,7 @@ html.rz-home-page body::before{content:"";position:fixed;inset:0;z-index:-1;poin
 /* Homepage diorama. The page frame drops away so the photograph can run edge to edge. */
 html.rz-home-page body:has(.rz-diorama){padding:0!important;background:#F4F6F7!important}
 html.rz-home-page body:has(.rz-diorama) .page-shell{max-width:none!important;border:0!important;border-radius:0!important;overflow:visible!important}
-html.rz-home-page header.site-nav.rz-hd{position:fixed!important;top:16px;left:50%;transform:translateX(-50%);width:min(1120px,calc(100% - 28px));z-index:50;height:64px!important;padding:0 10px 0 16px!important;border-radius:999px;background:transparent!important}
+html.rz-home-page header.site-nav.rz-hd{position:fixed!important;top:16px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 28px);z-index:50;height:64px!important;padding:0 8px 0 14px!important;border:0!important;border-radius:0;background:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.rz-home-page .rz-hd-pill{background:#fff;border:0;box-shadow:0 10px 28px rgba(35,31,32,.12);padding:6px;gap:2px}
 html.rz-home-page .rz-ib-text{width:auto;height:40px;padding:0 14px;display:inline-flex;align-items:center;gap:8px;color:#231F20!important;font:500 .92rem/1 Inter,"Helvetica Neue",Helvetica,Arial,sans-serif}
 html.rz-home-page .rz-nav-label{display:inline}
@@ -260,10 +260,13 @@ html.rz-home-page header.is-on-light .rz-logo-l{display:block}
 .rz-diorama{height:190vh;position:relative}
 .rz-diorama-pin{position:sticky;top:0;height:100dvh;overflow:hidden;background:#c9d4dc}
 .rz-diorama-bg,.rz-diorama-fg{position:absolute;inset:0;display:block}
-.rz-diorama-bg img,.rz-diorama-fg img{width:100%;height:100%;object-fit:cover;object-position:center 42%;display:block}
+.rz-diorama-bg img,.rz-diorama-fg img{width:100%;height:100%;object-fit:cover;object-position:right top;display:block}
 .rz-diorama-bg{z-index:1}
-.rz-diorama-light{position:absolute;inset:0;z-index:2;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen;opacity:.42}
-.rz-wordmark{position:absolute;z-index:3;left:4vw;top:18vh;margin:0;color:#231F20;font:500 clamp(4.6rem,16vw,13.5rem)/.78 Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.07em;text-transform:lowercase;will-change:transform;pointer-events:none;white-space:nowrap}
+/* Soft-light, not screen: the sky is pale, and screen blend would disappear into it. */
+/* Multiply tints a pale sky. Screen and soft-light both vanish into white. */
+.rz-diorama-light{position:absolute;inset:0;z-index:2;width:100%;height:100%;pointer-events:none;mix-blend-mode:normal;opacity:.85}
+/* White word, almost the full width of the screen, sitting in the open sky behind the tower. */
+.rz-wordmark{position:absolute;z-index:3;left:50%;top:7vh;margin:0;color:#fff;font:500 clamp(5.2rem,18.5vw,20rem)/.78 Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.08em;text-transform:lowercase;white-space:nowrap;text-shadow:0 2px 22px rgba(20,16,18,.38);transform:translateX(-50%);will-change:transform;pointer-events:none}
 .rz-diorama-fg{z-index:4;pointer-events:none}
 .rz-float{position:absolute;z-index:5;display:flex;align-items:center;gap:12px;padding:10px 16px 10px 10px;border-radius:18px;background:rgba(255,255,255,.86);color:#231F20;text-decoration:none;box-shadow:0 12px 32px rgba(35,31,32,.16);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transition:opacity .35s ease}
 .rz-now{left:22px;bottom:22px;max-width:min(360px,calc(100% - 44px))}
@@ -298,10 +301,10 @@ html.rz-home-page header.is-on-light .rz-logo-l{display:block}
 .rz-light-blur{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(28px) brightness(.45);transform:scale(1.08)}
 .rz-light figure{position:relative;z-index:1;margin:0;max-height:86dvh}
 .rz-light video{display:block;max-height:86dvh;max-width:min(1100px,92vw);background:#000}
-.rz-light.is-tall video{height:86dvh;width:auto;aspect-ratio:9/16}
+.rz-light.is-tall video{height:86dvh;width:auto;aspect-ratio:9/16;object-fit:cover;background:#000}
 .rz-light button{position:absolute;top:16px;right:16px;z-index:2;height:40px;padding:0 14px;border:0;border-radius:999px;background:#fff;cursor:pointer}
 @media(max-width:760px){
-  .rz-wordmark{font-size:22vw;top:16vh}
+  .rz-wordmark{font-size:17vw;top:10vh}
   .rz-now{left:12px;right:12px;bottom:78px;max-width:none}
   .rz-go{left:12px;right:auto;bottom:16px}
   .rz-cols{grid-template-columns:1fr}

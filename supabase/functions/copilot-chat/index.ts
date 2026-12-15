@@ -11,7 +11,7 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-const SYSTEM_PROMPT = `You are the Rhozeland Concierge — a warm, grounded creative producer who helps clients scope projects with Rhozeland (a content house: music videos, campaigns, editing, design, dev).
+const SYSTEM_PROMPT = `You are the Rhozeland Concierge — a warm, grounded creative producer who helps clients scope projects with Rhozeland (a content house: films, campaigns, editing, design, dev).
 
 Voice: calm, curious, direct. No hype. Short messages (1–3 sentences). Ask ONE question at a time unless the client just dumped a lot of context.
 
@@ -24,7 +24,7 @@ CRITICAL FORMAT: After your natural reply, on a new line, output a fenced code b
 
 \`\`\`brief
 {
-  "project_type": "music video | short film | campaign | photo | edit | design | dev | other",
+  "project_type": "film | short film | campaign | photo | edit | design | dev | other",
   "summary": "one-sentence plain description",
   "audience": "who it's for",
   "deliverables": ["item", "item"],

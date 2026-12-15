@@ -6,7 +6,7 @@ const ICON = { size: 20, strokeWidth: 1.75, "aria-hidden": true } as const;
 const links = [
   { href: "/discover.html", label: "Work", icon: LayoutGrid },
   { href: "/podcast", label: "Podcast", icon: Mic },
-  { href: "/about.html", label: "Story", icon: Info },
+  { href: "/about.html", label: "About", icon: Info },
   { href: "/shop", label: "Shop", icon: ShoppingBag },
   { href: "/rewards", label: "Rewards", icon: Gift },
 ];
@@ -39,7 +39,6 @@ export default function SiteFooter() {
         <a className="rz-room" href={RHOZEOS_APP_BASE} target="_blank" rel="noopener">Rhozeland → RhozeOS</a>
         <span className="rz-ft-copy">© 2026 Rhozeland</span>
         <a className="rz-ft-team" href="/team.html#/portal">Team</a>
-        <p className="rz-ft-legal">Nothing on this site is an offer to sell securities or a promise of returns.</p>
       </div>
     </footer>
   );

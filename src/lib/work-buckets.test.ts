@@ -9,7 +9,13 @@ describe("work buckets", () => {
     expect(workBuckets(item)).not.toContain("music");
   });
 
-  it("keeps a promo reel out of the music-video label", () => {
+  it("turns a stored music video category into Music", () => {
+    expect(workLabel({ discipline: ["Music Video"] })).toBe("Music");
+    expect(workLabel({ tag: "musicvideo" })).toBe("Music");
+    expect(workBuckets({ kind: "music", category: "visual" })).toEqual(expect.arrayContaining(["videos", "music"]));
+  });
+
+  it("keeps a promo reel out of the music label", () => {
     const item = { title: "Lucky Charm", category: "music", discipline: ["Promo reel", "Green screen"] };
     expect(workLabel(item)).toBe("Promo reel");
     expect(workBuckets(item)).toContain("videos");

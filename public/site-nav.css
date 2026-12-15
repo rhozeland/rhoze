@@ -45,7 +45,7 @@ header.site-nav.rz-hd.is-stuck{background:color-mix(in srgb,var(--rz-paper) 80%,
 .rz-hd-pill .rz-ib:not([aria-current]):hover{color:var(--rz-ink)!important}
 .rz-hd-div{width:1px;height:20px;margin:0 4px;background:var(--rz-line)}
 .rz-ib{position:relative;display:inline-grid;place-items:center;width:40px;height:40px;padding:0;flex:none;border:0;border-radius:var(--rz-r-ctrl);background:transparent;color:var(--rz-ink)!important;cursor:pointer;text-decoration:none!important;transition:background-color .15s ease,color .15s ease}
-.rz-nav-label{display:none}
+.rz-hd-pill .rz-nav-label{display:inline;font:500 .92rem/1 Inter,"Helvetica Neue",Helvetica,Arial,sans-serif}
 .rz-ib:hover{background:color-mix(in srgb,var(--rz-ink) 7%,transparent)}
 .rz-ib[aria-current="page"]{background:var(--rz-ink);color:var(--rz-paper)!important}
 .rz-ib img{width:28px;height:28px;border-radius:var(--rz-r-ctrl);object-fit:cover}
@@ -116,15 +116,17 @@ html.site-embedded :is(.rz-hd,.rz-sheet,.rz-tabbar,.rz-ft),.rz-release-embedded>
 @media(prefers-reduced-motion:reduce){.rz-sheet-panel,.rz-sheet-row{animation:none;opacity:1}.rz-cta,.rz-ib,.rz-ib::after,header.site-nav.rz-hd{transition:none}}
 
 /* ---- Design system v2: the header is one floating frosted-glass pill, the footer a bezel panel ---- */
-header.site-nav.rz-hd,header.site-nav.rz-hd.is-stuck{top:16px;width:fit-content;max-width:calc(100% - 24px);height:56px!important;min-height:56px!important;margin:16px auto 0!important;padding:0 8px 0 18px!important;gap:.5rem;border:1px solid var(--rz-line)!important;border-radius:var(--rz-r-ctrl)!important;background:var(--rz-glass)!important;-webkit-backdrop-filter:var(--rz-glass-blur);backdrop-filter:var(--rz-glass-blur);box-shadow:var(--rz-glass-edge),var(--rz-ambient)!important}
+/* The bar is only the logo, the white word pill and the black button. No empty glass stretch. */
+header.site-nav.rz-hd,header.site-nav.rz-hd.is-stuck{top:16px;width:max-content;max-width:calc(100% - 24px);height:56px!important;min-height:56px!important;margin:16px auto 0!important;padding:0 8px 0 14px!important;gap:.5rem;border:0!important;border-radius:0!important;background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
 .rz-hd .rz-brand{font-size:1.0625rem;font-weight:500;letter-spacing:-.04em;margin-right:.25rem}
 .rz-hd .rz-brand img{width:26px;height:26px}
-.rz-hd .rz-hd-pill{position:static;transform:none;padding:0;border:0;background:transparent}
+.rz-hd .rz-hd-pill{position:static;transform:none;padding:6px;gap:2px;border:0;border-radius:999px;background:#fff;box-shadow:0 10px 28px rgba(35,31,32,.12)}
+.rz-hd-pill .rz-ib{width:auto;height:40px;padding:0 14px;display:inline-flex;align-items:center;gap:8px}
 .rz-hd .rz-hd-right{margin-left:0}
 .rz-hd .rz-cta{height:40px;padding:0 1.1rem;transition:transform .3s var(--rz-ease),box-shadow .3s var(--rz-ease)}
 .rz-hd .rz-cta svg{display:none}
 .rz-hd .rz-cta:hover{transform:translateY(-2px);box-shadow:var(--rz-ambient)}
-@media(max-width:1023.98px){header.site-nav.rz-hd,header.site-nav.rz-hd.is-stuck{width:calc(100% - 24px);top:12px;margin-top:12px!important}.rz-hd .rz-hd-right{margin-left:auto}.rz-hd .rz-cta{width:auto;padding:0 1rem;font-size:.8125rem}.rz-hd .rz-cta span{display:inline}}
+@media(max-width:1023.98px){header.site-nav.rz-hd,header.site-nav.rz-hd.is-stuck{width:max-content;top:12px;margin-top:12px!important}.rz-hd .rz-hd-right{margin-left:auto}.rz-hd .rz-cta{width:auto;padding:0 1rem;font-size:.8125rem}.rz-hd .rz-cta span{display:inline}}
 .rz-ft{margin:clamp(12px,2vw,24px);padding:clamp(28px,4vw,48px);border:1px solid var(--rz-line);border-radius:var(--rz-r-xl);background:var(--rz-card);box-shadow:var(--rz-bezel)}
 .rz-ft .rz-brand{font-weight:500;letter-spacing:-.04em}
 .rz-ft-copy{font-family:var(--rz-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase}

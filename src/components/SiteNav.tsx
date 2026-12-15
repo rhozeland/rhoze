@@ -1,19 +1,19 @@
 import { Fragment, useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import AuthModal from "@/create/AuthModal";
-import { RHOZEOS_APP_BASE } from "@/create/distribution";
-import { Menu, X, MessageCircle, Plus, LayoutGrid, FolderKanban, Users, Info, Orbit, CircleUser, LogOut, ShoppingBag, Mic } from "lucide-react";
+import { Menu, X, MessageCircle, Plus, LayoutGrid, FolderKanban, Users, Info, CircleUser, LogOut, ShoppingBag, Mic } from "lucide-react";
 import { hasTeamAccess } from "@/team/lib/adminRules";
 
 // Shared header (design spec section 5). public/shared.js builds the same markup for static pages.
 const ICON = { size: 20, strokeWidth: 1.75, "aria-hidden": true } as const;
 const CREATE = "/create.html?new=1";
 type Props = { extra?: ReactNode; signIn?: () => void; signedIn?: boolean };
+// Same four words on every page. RhozeOS stays in the footer, not this bar.
 const links = [
   { href: "/discover.html", label: "Work", icon: LayoutGrid },
-  { href: "/podcast", label: "Podcast", icon: Mic },
-  { href: "/about.html", label: "Story", icon: Info },
   { href: "/shop", label: "Shop", icon: ShoppingBag },
+  { href: "/podcast", label: "Podcast", icon: Mic },
+  { href: "/about.html", label: "About", icon: Info },
 ];
 export default function SiteNav({ extra, signIn, signedIn = false }: Props) {
   const [open, setOpen] = useState(false);
@@ -118,7 +118,6 @@ export default function SiteNav({ extra, signIn, signedIn = false }: Props) {
     : null;
   const sheetRows: { key: string; node: (i: number) => ReactNode }[] = [
     ...links.map(({ href, label, icon: Icon }) => ({ key: href, node: (i: number) => <a className="rz-sheet-row" style={{ "--i": i } as CSSProperties} href={href} aria-current={current(href)} onClick={() => setOpen(false)}><Icon size={24} strokeWidth={1.75} aria-hidden="true" />{label}</a> })),
-    { key: "rhozeos", node: (i) => <a className="rz-sheet-row" style={{ "--i": i } as CSSProperties} href={RHOZEOS_APP_BASE} target="_blank" rel="noopener"><Orbit size={24} strokeWidth={1.75} aria-hidden="true" />RhozeOS</a> },
     { key: "start", node: (i) => <a className="rz-sheet-row" style={{ "--i": i } as CSSProperties} href="/start" onClick={() => setOpen(false)}><Plus size={24} strokeWidth={1.75} aria-hidden="true" />Start a project</a> },
     ...(isSignedIn ? [
       { key: "profile", node: (i: number) => <a className="rz-sheet-row" style={{ "--i": i } as CSSProperties} href="/me"><CircleUser size={24} strokeWidth={1.75} aria-hidden="true" />Profile</a> },
@@ -129,7 +128,7 @@ export default function SiteNav({ extra, signIn, signedIn = false }: Props) {
   ];
   const tabs = [
     { href: "/discover.html", label: "Work", icon: LayoutGrid },
-    { href: "/about.html", label: "Story", icon: Info },
+    { href: "/about.html", label: "About", icon: Info },
     { href: CREATE, label: "Create", icon: Plus },
     { href: "/messages", label: "Messages", icon: MessageCircle },
     { href: "/me", label: "Profile", icon: CircleUser },
@@ -139,8 +138,7 @@ export default function SiteNav({ extra, signIn, signedIn = false }: Props) {
     <header className={`site-nav rz-hd${stuck ? " is-stuck" : ""}`}>
       {brand}
       <nav className="rz-hd-pill" aria-label="Primary">
-        {links.map(({ href, label, icon: Icon }) => <a key={href} className="rz-ib" href={href} aria-label={label} data-tip={label} aria-current={current(href)}><Icon {...ICON} /><span className="rz-nav-label">{label}</span></a>)}
-        <a className="rz-ib" href={RHOZEOS_APP_BASE} target="_blank" rel="noopener" aria-label="RhozeOS" data-tip="RhozeOS"><Orbit {...ICON} /><span className="rz-nav-label">RhozeOS</span></a>
+        {links.map(({ href, label, icon: Icon }) => <a key={href} className="rz-ib rz-ib-text" href={href} aria-label={label} aria-current={current(href)}><Icon {...ICON} /><span className="rz-nav-label">{label}</span></a>)}
       </nav>
       <div className="rz-hd-right">
         {extra && <div className="rz-hd-extra">{extra}</div>}

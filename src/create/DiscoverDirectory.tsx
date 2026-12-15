@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowUpRight, Search, Shuffle, LayoutGrid, List, Clapperboard, Sparkles, CalendarDays, Music } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import './discover-directory.css';
-/** One set of pills for the Work grid. Broad buckets, so a podcast is not forced into Music Videos. */
+/** One set of pills for the Work grid. Broad buckets, so a podcast is not forced into Musics. */
 const WORK_FILTERS = [
   { id: 'portfolio', label: 'All', icon: LayoutGrid },
   { id: 'videos', label: 'Videos', icon: Clapperboard },

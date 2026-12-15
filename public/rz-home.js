@@ -32,7 +32,7 @@
     } else {
       media = '<span class="rz-case-media rz-spectral is-empty"><span class="rz-case-big">' + esc(c.title) + '</span></span>';
     }
-    // The visible label follows the work itself. A podcast is never called a music video.
+    // The visible label follows the work itself. A podcast is never called a film.
     // The house is not a music-video shop. A music piece is labeled Music. A campaign stays a campaign.
     var cat = c.category === 'event' ? 'Event' : c.category === 'commercial' ? 'Campaign' : c.category === 'music' ? 'Music' : (window.rzWorkLabel ? window.rzWorkLabel(c) : ((c.discipline && c.discipline[0]) || ''));
     return '<a class="rz-case" data-rz-kin data-rz-vt href="/project/' + encodeURIComponent(c.slug) + '"><span class="rz-case-in">'

@@ -58,13 +58,13 @@ const Navbar = () => {
   ];
 
   const producePool = [
-    { img: "/images/fingaz-mansa-musa-thumb.webp", tag: "Music Video", title: "Mansa Musa", artist: "MONEE FINGAZ" },
+    { img: "/images/fingaz-mansa-musa-thumb.webp", tag: "Music", title: "Mansa Musa", artist: "MONEE FINGAZ" },
     { img: "/images/rhozeland-fus-thumb.webp", tag: "EP", title: "FUS", artist: "Rhozeland" },
-    { img: "/images/holy-water-thumb.webp", tag: "Music Video", title: "Holy Water", artist: "Cozal" },
-    { img: "/images/vampurp-2027-thumb.webp", tag: "Music Video", title: "2027", artist: "Vampurp" },
-    { img: "/images/fingaz-superhero-thumb.webp", tag: "Music Video", title: "Feel Like A Superhero", artist: "MONEE FINGAZ" },
-    { img: "/images/carina-lucky-charm-thumb.webp", tag: "Music Video", title: "Lucky Charm", artist: "Carina" },
-    { img: "/images/straightdizzy-the-only-reason-thumb.webp", tag: "Music Video", title: "The Only Reason", artist: "Straightdizzy" },
+    { img: "/images/holy-water-thumb.webp", tag: "Music", title: "Holy Water", artist: "Cozal" },
+    { img: "/images/vampurp-2027-thumb.webp", tag: "Music", title: "2027", artist: "Vampurp" },
+    { img: "/images/fingaz-superhero-thumb.webp", tag: "Music", title: "Feel Like A Superhero", artist: "MONEE FINGAZ" },
+    { img: "/images/carina-lucky-charm-thumb.webp", tag: "Music", title: "Lucky Charm", artist: "Carina" },
+    { img: "/images/straightdizzy-the-only-reason-thumb.webp", tag: "Music", title: "The Only Reason", artist: "Straightdizzy" },
     { img: "/images/bk-whiskey-mma-thumb.webp", tag: "Campaign", title: "United MMA", artist: "BK Whiskey" },
   ];
   const [produceSlides, setProduceSlides] = useState(() => pickRandom(producePool, 3));

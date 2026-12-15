@@ -11,7 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { unlockConciergeForGuest, type Conversation } from "./copilotClient";
 import { Sparkles, Loader2 } from "lucide-react";
 
-const TYPES = ["Music video", "Campaign", "Short film", "Photo", "Edit", "Design", "Dev", "Other"];
+const TYPES = ["Music", "Campaign", "Short film", "Photo", "Edit", "Design", "Dev", "Other"];
 const TIMELINES = ["ASAP", "2–4 weeks", "1–3 months", "Flexible"];
 const BUDGETS = ["<$3k", "$3k–$10k", "$10k–$25k", "$25k+"];
 
@@ -77,7 +77,7 @@ export default function ConciergeForm({
           value={desc}
           onChange={(e) => setDesc(e.target.value)}
           rows={2}
-          placeholder="e.g. 90s Miami-heat music video for a bilingual EP, need editor + colorist"
+          placeholder="e.g. 90s Miami-heat film for a bilingual EP, need editor + colorist"
           className="mt-1"
         />
       </div>

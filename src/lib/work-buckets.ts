@@ -1,5 +1,5 @@
-// Broad public work buckets. A piece can sit in more than one, so a music video is
-// not forced out of Videos and a podcast is never labeled a music video.
+// Broad public work buckets. A piece can sit in more than one, so a film is
+// not forced out of Videos and a podcast is never labeled a film.
 export type WorkBits = {
   title?: string;
   category?: string;
@@ -21,7 +21,7 @@ export function workLabel(item: WorkBits = {}): string {
   if (tag && !/^project$/i.test(tag)) return tag;
   const kind = text(item.kind).toLowerCase();
   if (kind.includes("event")) return "Event";
-  if (kind.includes("music")) return "Music video";
+  if (kind.includes("music")) return "Music";
   if (kind === "photography") return "Photography";
   if (kind.includes("artwork")) return "Artwork";
   if (kind === "release") return "Release";
@@ -37,10 +37,10 @@ export function workBuckets(item: WorkBits = {}): WorkBucket[] {
   const out: WorkBucket[] = [];
   const add = (b: WorkBucket) => { if (!out.includes(b)) out.push(b); };
   const podcast = blob.includes("podcast");
-  if (podcast || /music video|promo reel|\breel\b|commercial|brand film|\bfilm\b|visualizer|documentary|web series|sizzle|\bvideo\b/.test(blob)) add("videos");
+  if (podcast || /\bmusic\b|film|promo reel|\breel\b|commercial|brand film|\bfilm\b|visualizer|documentary|web series|sizzle|\bvideo\b/.test(blob)) add("videos");
   if (cat === "event" || /\bevent\b|experience|live performance/.test(blob)) add("experiences");
   if (/rebrand|artwork|photography|\bdesign\b|development/.test(blob) || kind.includes("artwork") || kind === "photography") add("design");
-  if (!podcast && /music video|full release|\bsingle\b|\balbum\b|\bep\b|song & artwork|\brelease\b/.test(blob)) add("music");
+  if (!podcast && !/promo reel|\breel\b/.test(blob) && /\bmusic\b|full release|\bsingle\b|\balbum\b|\bep\b|song & artwork|\brelease\b/.test(blob)) add("music");
   if (!podcast && cat === "music" && !/promo reel|\breel\b|podcast/.test(blob)) add("music");
   if (cat === "commercial" || /commercial|brand film/.test(blob)) add("videos");
   if (kind === "brand") {

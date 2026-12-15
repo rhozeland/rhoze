@@ -6,14 +6,14 @@
       "client": "Ess B",
       "year": "2026",
       "discipline": [
-        "Music video"
+        "Music"
       ],
       "home": true,
       "short": false,
       "brief": "Ess B needed a clean, confident visual to carry the single Just Call Me, built around her live performance and her soulful sound.",
       "role": "Production, Shoot (live performance), Edit, Finishing and release edit, Raw footage archive",
       "deliverables": [
-        "Official music video (16:9)",
+        "Film (16:9)",
         "Review cut v1",
         "Organised raw footage archive"
       ],
@@ -77,7 +77,7 @@
           "name": "Direction, camera and edit"
         }
       ],
-      "outcome": "A live-performance music video for Ess B that passed 168,000 views on YouTube."
+      "outcome": "A live-performance film for Ess B that passed 168,000 views on YouTube."
     },
     {
       "slug": "we-the-ones-monee-fingaz-1cuzzmn",
@@ -85,14 +85,14 @@
       "client": "MONEE FINGAZ x 1CUZZMN",
       "year": "2025",
       "discipline": [
-        "Music video"
+        "Music"
       ],
       "home": true,
       "short": false,
       "brief": "MONEE FINGAZ and 1CUZZMN wanted a video that matched the weight of the record and gave their run of 2025 releases a centrepiece.",
       "role": "Creative direction, Production, Shoot, Edit",
       "deliverables": [
-        "Official music video (16:9)"
+        "Film (16:9)"
       ],
       "category": "music",
       "palette": {
@@ -163,14 +163,14 @@
       "client": "Cozal",
       "year": "2026",
       "discipline": [
-        "Music video"
+        "Music"
       ],
       "home": true,
       "short": false,
       "brief": "Sefra was the flagship visual for Cozal's 2026 run, part of a long-term artist development partnership with Rhozeland. The song needed a story film, not a performance clip: a young woman's day, from leaving home to a late night with a friend.",
       "role": "Creative direction, Production, Casting and wardrobe, Location planning, Direction, Edit, Grade and finishing, Social cut-downs",
       "deliverables": [
-        "Official music video (16:9)",
+        "Film (16:9)",
         "Mastered picture with final audio",
         "Four short-form cut-downs (C1 to C4)",
         "Release support"
@@ -263,7 +263,7 @@
           "name": "Vanshika Khanna (Marketing Lead)"
         }
       ],
-      "outcome": "A narrative music video for Cozal, shot across Toronto in one winter day, now past 101,000 views."
+      "outcome": "A narrative film for Cozal, shot across Toronto in one winter day, now past 101,000 views."
     },
     {
       "slug": "jsal-rising-phoenix",
@@ -1126,14 +1126,14 @@
       "client": "Cozal",
       "year": "2026",
       "discipline": [
-        "Music video and full release"
+        "Music and full release"
       ],
       "home": false,
       "short": false,
       "brief": "Holy Water was made as a true collaboration: Rhozeland and Cozal signed a collaboration agreement on October 10, 2025 to build the song and its visual together.",
       "role": "Mix and audio engineering, Creative direction, Production, Direction and edit, Cover art, Release",
       "deliverables": [
-        "Official music video",
+        "Film",
         "Mix",
         "Cover art",
         "Release package"
@@ -1195,7 +1195,7 @@
           "name": "MARV"
         }
       ],
-      "outcome": "A full collaboration with Cozal from mix to music video, now past 60,000 views."
+      "outcome": "A full collaboration with Cozal from mix to film, now past 60,000 views."
     },
     {
       "slug": "lucky-charm-carina",
@@ -1275,14 +1275,14 @@
       "client": "MONEE FINGAZ",
       "year": "2026",
       "discipline": [
-        "Music video"
+        "Music"
       ],
       "home": false,
       "short": false,
       "brief": "MONEE FINGAZ wanted bold, high-energy visuals to keep momentum after We The Ones.",
       "role": "Creative direction, Production, Shoot, Edit",
       "deliverables": [
-        "Official music video"
+        "Film"
       ],
       "cover": "/images/fingaz-mansa-musa-thumb.webp",
       "category": "music",
@@ -1324,14 +1324,14 @@
       "client": "MONEE FINGAZ",
       "year": "2026",
       "discipline": [
-        "Music video"
+        "Music"
       ],
       "home": false,
       "short": false,
       "brief": "MONEE FINGAZ wanted bold, high-energy visuals to keep momentum after We The Ones.",
       "role": "Creative direction, Production, Shoot, Edit",
       "deliverables": [
-        "Official music video"
+        "Film"
       ],
       "cover": "/images/fingaz-superhero-thumb.webp",
       "category": "music",
@@ -2029,7 +2029,7 @@
           "name": "Rhozeland"
         }
       ],
-      "outcome": "The single is out. The music video will be added when the final cut is in.",
+      "outcome": "The single is out. The film will be added when the final cut is in.",
       "released": "October 16, 2026",
       "ratio": "1/1",
       "cover": "/projects/recess/poster.jpg",
@@ -2061,7 +2061,7 @@
       "client": "Straightdizzy, MARV",
       "year": "2020",
       "discipline": [
-        "Music Video"
+        "Music"
       ],
       "home": false,
       "short": true,
@@ -2080,7 +2080,7 @@
       "client": "Vampurp",
       "year": "2026",
       "discipline": [
-        "Music Video"
+        "Music"
       ],
       "home": false,
       "short": true,
@@ -2099,7 +2099,7 @@
       "client": "DUBZY33",
       "year": "2025",
       "discipline": [
-        "Music Video"
+        "Music"
       ],
       "home": false,
       "short": true,
@@ -2118,7 +2118,7 @@
       "client": "MONEE FINGAZ, 1CUZZMN",
       "year": "2025",
       "discipline": [
-        "Music Video"
+        "Music"
       ],
       "home": false,
       "short": true,
@@ -2137,7 +2137,7 @@
       "client": "MONEE FINGAZ, 1CUZZMN",
       "year": "2025",
       "discipline": [
-        "Music Video"
+        "Music"
       ],
       "home": false,
       "short": true,
@@ -2156,7 +2156,7 @@
       "client": "Semiah",
       "year": "2025",
       "discipline": [
-        "Music Video"
+        "Music"
       ],
       "home": false,
       "short": true,
@@ -2270,7 +2270,7 @@
       "client": "MARV",
       "year": "2025",
       "discipline": [
-        "Music Video"
+        "Music"
       ],
       "home": false,
       "short": true,
@@ -2289,7 +2289,7 @@
       "client": "Semiah",
       "year": "2024",
       "discipline": [
-        "Music Video"
+        "Music"
       ],
       "home": false,
       "short": true,
@@ -2517,7 +2517,7 @@
       "client": "Lex Carter",
       "year": "2023",
       "discipline": [
-        "Music Video"
+        "Music"
       ],
       "home": false,
       "short": true,
@@ -2536,7 +2536,7 @@
       "client": "Luckz",
       "year": "2023",
       "discipline": [
-        "Music Video"
+        "Music"
       ],
       "home": false,
       "short": true,
@@ -2631,7 +2631,7 @@
       "client": "Indigo Son",
       "year": "2023",
       "discipline": [
-        "Music Video"
+        "Music"
       ],
       "home": false,
       "short": true,
@@ -2669,7 +2669,7 @@
       "client": "P.J.C",
       "year": "2020",
       "discipline": [
-        "Music Video"
+        "Music"
       ],
       "home": false,
       "short": true,
@@ -2783,7 +2783,7 @@
       "client": "MARV, Julz",
       "year": "2024",
       "discipline": [
-        "Music Video"
+        "Music"
       ],
       "home": false,
       "short": true,
@@ -2802,7 +2802,7 @@
       "client": "Lex Carter, MARV",
       "year": "2024",
       "discipline": [
-        "Music Video"
+        "Music"
       ],
       "home": false,
       "short": true,
@@ -2970,7 +2970,7 @@
     "Palapa Tours x Finlandia Creator Cruise (drone content, 2026)",
     "Drambuie activation (content capture, 2026)",
     "House of Horror 2026 (event services)",
-    "Recess (music video shoot and edit, 2026)",
+    "Recess (film shoot and edit, 2026)",
     "Vibrant Media Night (sizzle reels)",
     "Haunted Harbour (content shoot)",
     "BK Whiskey (reels, cocktail recipes, United MMA sponsorship)",

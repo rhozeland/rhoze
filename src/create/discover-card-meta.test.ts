@@ -3,7 +3,7 @@ import { projectCardMeta } from '../../public/discover-card-meta.js';
 
 describe('Discover public project metadata', () => {
   it('recognizes delivered archive work without treating an ongoing series as completed', () => {
-    expect(projectCardMeta({ tag: 'Music Video', date: 'Jul 2026', categories: 'visual,audio', artist: 'Cozal' }, true).status).toBe('Completed');
+    expect(projectCardMeta({ tag: 'Music', date: 'Jul 2026', categories: 'visual,audio', artist: 'Cozal' }, true).status).toBe('Completed');
     expect(projectCardMeta({ tag: 'Web Series', date: 'Jun 2024 — Present' }, true).status).toBe('Ongoing');
   });
   it('leaves unknown status and credits empty instead of showing a placeholder', () => {

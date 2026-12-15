@@ -5,7 +5,7 @@ import { z } from "zod";
 import { youtubeId, type CaseStudy } from "@/create/case-study";
 
 export const WHO = ["artist", "brand"] as const;
-export const TYPES = ["Music video", "Release", "Brand content", "Event coverage", "Artist development", "Other"] as const;
+export const TYPES = ["Music", "Release", "Brand content", "Event coverage", "Artist development", "Other"] as const;
 export const TIMELINES = ["As soon as possible", "Within a month", "1 to 3 months", "Flexible"] as const;
 export const BUDGETS = ["Under 1k", "1-5k", "5-15k", "15k+", "Not sure"] as const;
 export const MAX_LINKS = 8, MAX_IMAGES = 6, MAX_REFS = 4, MAX_IMAGE_BYTES = 8 * 1024 * 1024;
@@ -57,7 +57,7 @@ export function readLink(raw: string): LinkTile | null {
   return { url: parsed.data, kind: "link", label: host, thumb: "" };
 }
 
-const TYPE_FOR: [RegExp, (typeof TYPES)[number]][] = [[/music video/i, "Music video"], [/event/i, "Event coverage"], [/artist development/i, "Artist development"], [/brand|content|commercial/i, "Brand content"], [/release|single|album|ep/i, "Release"]];
+const TYPE_FOR: [RegExp, (typeof TYPES)[number]][] = [[/film/i, "Music"], [/event/i, "Event coverage"], [/artist development/i, "Artist development"], [/brand|content|commercial/i, "Brand content"], [/release|single|album|ep/i, "Release"]];
 /** Starting point when the visitor arrives from a case study (?ref=slug): its type and itself as a reference. */
 export function prefillFrom(study: CaseStudy | undefined, d: Draft): Draft {
   if (!study) return d;

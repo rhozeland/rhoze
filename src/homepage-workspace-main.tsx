@@ -17,13 +17,14 @@ import WaitlistPage from "@/waitlist/WaitlistPage";
 import StartIntake from "@/start/StartIntake";
 import ShopPage from "@/shop/ShopPage";
 import { GetFeaturedPage, MySubmissionsPage } from "@/create/GetFeatured";
+import ClientDashboard from "@/create/ClientDashboard";
 
 const releaseMatch = location.pathname.match(/^\/release\/([^/]+)\/?$/);
 
 const exclusiveMatch = location.pathname.match(/^\/release\/([^/]+)\/exclusive\/?$/);
 
 const discoverMatch = location.pathname.match(/^\/(discover|projects)\/?$/);
-const workspaceMatch = location.pathname.match(/^\/workspace\/([^/]+)\/?$/);
+const workspaceMatch = location.pathname.match(/^\/workspace\/([^/]+)(?:\/pay\/[^/]+)?\/?$/);
 const portfolioMatch = location.pathname.match(/^\/project\/([^/]+)\/?$/);
 
 const profileMatch = location.pathname.match(/^\/(creator|brand)\/([^/]+)\/?$/);
@@ -36,7 +37,7 @@ if (/^\/(get-featured|submissions)\/?$/.test(location.pathname)) {
   el.id = "profile-root";
   document.body.appendChild(el);
   createRoot(el).render(location.pathname.startsWith("/get-featured") ? <GetFeaturedPage /> : <MySubmissionsPage />);
-} else if (/^\/(start|shop)\/?$/.test(location.pathname)) {
+} else if (/^\/start(\/|$)/.test(location.pathname) || /^\/shop\/?$/.test(location.pathname)) {
   // Clean addresses for the Start and Shop entries (start.html / shop.html serve the same pages).
   document.documentElement.classList.add("release-mode");
   const el = document.createElement("div");
@@ -83,6 +84,13 @@ if (/^\/(get-featured|submissions)\/?$/.test(location.pathname)) {
   el.id = "profile-root";
   document.body.appendChild(el);
   createRoot(el).render(acctMatch[1] === "saved" ? <SavedPage /> : <MessagesPage />);
+} else if (/^\/dashboard\/?$/.test(location.pathname)) {
+  document.documentElement.classList.add("release-mode");
+  const el = document.createElement("div");
+  el.id = "release-root";
+  document.body.appendChild(el);
+  const demo = new URLSearchParams(location.search).get("demo") === "1";
+  createRoot(el).render(<ClientDashboard demo={demo} />);
 } else if (/^\/me\/?$/.test(location.pathname)) {
   document.documentElement.classList.add("release-mode");
   const el = document.createElement("div");

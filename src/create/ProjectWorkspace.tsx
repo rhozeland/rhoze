@@ -12,7 +12,7 @@ import type { TeamPerson } from "./project-flow";
 import { money, uid } from "./shared";
 import "./workspace.css";
 import "./create-flow.css";
-import ProjectBoard from "./ProjectBoard";
+import LiquidBoard from "./liquid-board";
 import ProjectContent from "./ProjectContent";
 import { tokenPairingError, TOKEN_PAIRING_NOTICE } from "./token-pairing";
 import TeamRoster from "./TeamRoster";
@@ -169,27 +169,13 @@ export default function ProjectWorkspace({ r, onSaved, activeTab, onTabChange, e
       <div className="rz-ws-top"><div><div className="rz-ws-eyebrow">{r.status === "published" ? "Public project" : "Private space"} · {milestones.length} {milestones.length === 1 ? "phase" : "phases"}</div><h1 className="rz-ws-title">{title || "Untitled project"}</h1></div>
       {coinLaunchRequested({ coin_mint: mint, answers: r.answers }) && <div className="rz-split" role="status" style={{ marginBottom: ".9rem" }}><div className="rz-split-row" style={{ gridTemplateColumns: "1fr" }}><b>Coin launch requested</b></div></div>}
       <div className="rz-ws-tabs" role="tablist" aria-label="Project workspace">
-        {([...[["content", "Content"], ["overview", "Details"], ["plan", "Roadmap"], ["team", "People"], ["money", "Money"]], ...extraTabs] as [string, string][]).map(([k, label]) => (
-          <Button variant="outline" key={k} type="button" className="rz-ws-tab" role="tab" aria-selected={tab === k || (k === "content" && tab === "board") || (k === "money" && tab === "payments")} onClick={() => setTab(k)}>{WS_TAB_ICON[k] && (() => { const I = WS_TAB_ICON[k]; return <I size={16} aria-hidden />; })()}{label}</Button>
+        {([...[["content", "Content"], ["board", "Creator Board"], ["overview", "Details"], ["plan", "Roadmap"], ["team", "People"], ["money", "Money"]], ...extraTabs] as [string, string][]).map(([k, label]) => (
+          <Button variant="outline" key={k} type="button" className="rz-ws-tab" role="tab" aria-selected={tab === k || (k === "money" && tab === "payments")} onClick={() => setTab(k)}>{WS_TAB_ICON[k] && (() => { const I = WS_TAB_ICON[k]; return <I size={16} aria-hidden />; })()}{label}</Button>
         ))}
       </div></div>
       <ProjectCall releaseId={r.id} />
-      {(tab === "content" || tab === "board") && <ProjectContent r={r} />}
-      {(tab === "content" || tab === "board") && (
-        <details className="rz-ct-notes"><summary>Private notes board · sticky notes and moodboard only you can see</summary><div className="rz-board-layout">
-          <ProjectBoard releaseId={r.id} />
-          <aside className="rz-board-side">
-            <div className="rz-side-card"><h4>Roadmap</h4><div className="rz-side-big">{milestones.filter((m) => m.done).length}/{milestones.length}</div>
-              {milestones.map((m, i) => <div className="rz-side-row" key={m.id ?? i}><span>{m.title || `Phase ${i + 1}`}</span><small>{m.done ? "Done" : money(m.amount_cents || 0)}</small></div>)}
-              {!milestones.length && <Button variant="outline" type="button" className="rz-btn" onClick={() => setTab("plan")}>Add the first phase</Button>}
-            </div>
-            <div className="rz-side-card"><h4>Optional coin pairing</h4>
-              {mint ? <p>Paired with {ticker ? `$${ticker}` : "a coin"}.</p> : coinLaunchRequested({ coin_mint: mint, answers: r.answers }) ? <p>Coin launch requested. Rhozeland will add the coin once it's live.</p> : <><p>Optional. Pairing a coin unlocks holder-only content. Token launches move to RhozeOS.</p>
-              <Button variant="outline" type="button" className="rz-btn" onClick={() => setTab("money")}>Have us run it</Button></>}
-            </div>
-          </aside>
-        </div></details>
-      )}
+      {tab === "content" && <ProjectContent r={r} />}
+      {tab === "board" && <LiquidBoard releaseId={r.id} />}
 
       {tab === "overview" && (
         <div>

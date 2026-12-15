@@ -33,6 +33,7 @@ const adminNav = [
   { to: "/featured", label: "Get Featured", icon: Star },
   { to: "/team-admin", label: "Admin portal", icon: Shield },
   { to: "/intake", label: "Intake", icon: Inbox },
+  { to: "/client-projects", label: "Client projects", icon: FolderKanban },
   { to: "/requests", label: "Credit requests", icon: MessageSquare },
   { to: "/catalog", label: "Catalog", icon: Package },
   { to: "/rewards", label: "$RHOZE Rewards", icon: Sparkles },

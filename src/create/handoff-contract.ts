@@ -1,0 +1,102 @@
+// Signed handoff from rhozeland.com to RhozeOS. The snapshot carries only what was ticked.
+// Payment rows stay owner-private. Public fields never include amounts or rates.
+
+export const HANDOFF_SCHEMA_VERSION = 1;
+
+export type HandoffTicks = {
+  roadmap: boolean;
+  team: boolean;
+  files: string[];
+  payments: boolean;
+  goalCad: number | null;
+  deadline: string | null;
+  backersGet: string;
+};
+
+export type HandoffClaims = {
+  iss: "rhozeland.com";
+  aud: "rhozeos";
+  sub: string;
+  email: string;
+  email_verified: true;
+  handoff_id: string;
+  snapshot_hash: string;
+  schema_version: number;
+  exp: number;
+  jti: string;
+};
+
+const b64url = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const b64urlJson = (value: unknown) => b64url(new TextEncoder().encode(JSON.stringify(value)));
+
+export async function sha256Hex(text: string) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function hmac(secret: string, data: string) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(data));
+  return b64url(new Uint8Array(sig));
+}
+
+export async function signHandoff(secret: string, claims: HandoffClaims) {
+  const body = `${b64urlJson({ alg: "HS256", typ: "JWT" })}.${b64urlJson(claims)}`;
+  return `${body}.${await hmac(secret, body)}`;
+}
+
+export async function verifyHandoff(secret: string, token: string): Promise<HandoffClaims | null> {
+  const [h, p, s] = token.split(".");
+  if (!h || !p || !s) return null;
+  const expect = await hmac(secret, `${h}.${p}`);
+  if (expect.length !== s.length) return null;
+  let diff = 0;
+  for (let i = 0; i < expect.length; i++) diff |= expect.charCodeAt(i) ^ s.charCodeAt(i);
+  if (diff) return null;
+  const pad = p.length % 4 === 0 ? "" : "=".repeat(4 - (p.length % 4));
+  const json = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(p.replace(/-/g, "+").replace(/_/g, "/") + pad), (c) => c.charCodeAt(0)))) as HandoffClaims;
+  if (json.iss !== "rhozeland.com" || json.aud !== "rhozeos" || json.email_verified !== true) return null;
+  if (json.exp * 1000 < Date.now()) return null;
+  return json;
+}
+
+type Source = {
+  release_id: string;
+  title: string;
+  making: string;
+  creator_name: string;
+  cover_url: string | null;
+  categories: string[];
+  phases: { title: string; deliverable?: string | null; due_on?: string | null; status: string; amount_cents?: number }[];
+  team: { name: string; role?: string; email?: string | null }[];
+  files: { id: string; name: string; url: string; kind: string }[];
+  payments: { label: string; status: string; paid_at: string | null; amount_cents: number }[];
+};
+
+/** Builds the payload RhozeOS imports. Unticked groups are omitted. Amounts stay out of public fields. */
+export function buildSnapshot(src: Source, ticks: HandoffTicks) {
+  const snapshot = {
+    schema_version: HANDOFF_SCHEMA_VERSION,
+    source: "rhozeland",
+    source_ref: src.release_id,
+    project: {
+      title: src.title.slice(0, 120),
+      summary: src.making.slice(0, 4000),
+      creator_name: src.creator_name.slice(0, 80),
+      cover_url: src.cover_url && /^https:\/\//i.test(src.cover_url) ? src.cover_url : null,
+      categories: src.categories.slice(0, 8),
+    },
+    pitch: {
+      goal_cad: ticks.goalCad,
+      deadline_at: ticks.deadline,
+      backers_get: ticks.backersGet.slice(0, 2000),
+    },
+    roadmap: ticks.roadmap ? src.phases.map(({ title, deliverable, due_on, status }) => ({ title, deliverable: deliverable || "", due_on, status })) : [],
+    team: ticks.team ? src.team.map(({ name, role }) => ({ name, role: role || "" })) : [],
+    files: src.files.filter((f) => ticks.files.includes(f.id)).map(({ id, name, url, kind }) => ({ id, name, url, kind })),
+    payments: ticks.payments ? src.payments.map((p) => ({ ...p, visibility: "owner" as const, source: "square" as const })) : [],
+  };
+  return snapshot;
+}
+
+export const handoffRedirect = (appBase: string, token: string) => `${appBase.replace(/\/+$/, "")}/handoff?token=${encodeURIComponent(token)}`;

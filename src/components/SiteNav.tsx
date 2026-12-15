@@ -48,6 +48,13 @@ export default function SiteNav({ extra, signIn, signedIn = false }: Props) {
       script.setAttribute("data-rz-fx", "");
       document.head.appendChild(script);
     }
+    // RhozeOS icon opens the waitlist sheet. The same script is added from shared.js on static pages.
+    if (!document.querySelector('script[data-rz-os-wait]')) {
+      const wait = document.createElement("script");
+      wait.src = "/rhozeos-waitlist.js";
+      wait.setAttribute("data-rz-os-wait", "");
+      document.head.appendChild(wait);
+    }
     if (!document.querySelector('script[src="/project-view.js"]')) {
       const script = document.createElement("script");
       script.src = "/project-view.js";

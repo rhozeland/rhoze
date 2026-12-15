@@ -18,6 +18,7 @@ import Projects from "./pages/Projects";
 import ProjectDetail from "./pages/ProjectDetail";
 import Catalog from "./pages/Catalog";
 import Intake from "./pages/Intake";
+import ClientProjects from "./pages/ClientProjects";
 import Requests from "./pages/Requests";
 import TimeAndPay from "./pages/TimeAndPay";
 import ClientPortal from "./pages/ClientPortal";
@@ -110,6 +111,7 @@ export default function TeamApp() {
         <Route path="projects/:id" element={<ProjectDetail />} />
         <Route path="catalog" element={<Catalog />} />
         <Route path="intake" element={<Intake />} />
+        <Route path="client-projects" element={<RequireSection path="/client-projects"><ClientProjects /></RequireSection>} />
         <Route path="requests" element={<Requests />} />
         <Route path="time" element={<RequireSection path="/time"><TimeAndPay /></RequireSection>} />
         {/* Legacy URLs */}

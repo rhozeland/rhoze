@@ -55,3 +55,21 @@ verify_jwt = false
 
 [functions.release-checkout]
 verify_jwt = false
+
+[functions.square-webhook]
+verify_jwt = false
+
+[functions.square-create-invoice]
+verify_jwt = true
+
+[functions.square-sync]
+verify_jwt = false
+
+[functions.square-client-pay-link]
+verify_jwt = true
+
+[functions.handoff-create]
+verify_jwt = true
+
+[functions.handoff-export]
+verify_jwt = false

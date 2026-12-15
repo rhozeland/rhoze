@@ -1,0 +1,76 @@
+// Issues a one-time signed handoff. The browser only receives a short token, not the snapshot.
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { buildSnapshot, handoffRedirect, sha256Hex, signHandoff, type HandoffClaims } from "../../../src/create/handoff-contract.ts";
+
+const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  try {
+    const auth = req.headers.get("Authorization") || "";
+    const url = Deno.env.get("SUPABASE_URL")!;
+    const userClient = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: auth } } });
+    const { data: { user } } = await userClient.auth.getUser();
+    if (!user?.email || !user.email_confirmed_at) return json({ error: "Confirm your email before linking RhozeOS" }, 401);
+    const body = await req.json();
+    const releaseId = String(body.release_id || "");
+    const sb = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const { data: release } = await sb.from("releases").select("id,title,creator_name,cover_url,answers,user_id,kind,client_status,status").eq("id", releaseId).maybeSingle();
+    if (!release) return json({ error: "Project not found" }, 404);
+    const { data: team } = await sb.rpc("is_team_member", { _user_id: user.id });
+    const owner = release.user_id === user.id;
+    if (!owner && !(team && body.owner_consent)) return json({ error: "Only the owner can send this" }, 403);
+    const ready = release.kind !== "client" || ["active", "paused", "completed"].includes(release.client_status);
+    if (!ready) return json({ error: "Pay the deposit before taking this to RhozeOS" }, 409);
+
+    const { data: existing } = await sb.from("rz_handoffs").select("status,rhozeos_url").eq("release_id", releaseId).eq("status", "imported").maybeSingle();
+    if (existing?.rhozeos_url) return json({ redirect: existing.rhozeos_url, already: true });
+
+    const ticks = body.ticks || {};
+    const [{ data: phases }, { data: members }, { data: files }, { data: payments }] = await Promise.all([
+      sb.from("rz_milestones").select("title,deliverable,due_on,status,amount_cents").eq("release_id", releaseId),
+      sb.from("release_team_members").select("display_name,email").eq("release_id", releaseId),
+      sb.from("rz_files").select("id,name,storage_path,kind").eq("release_id", releaseId),
+      sb.from("rz_invoices").select("kind,status,paid_at,amount_cents").eq("release_id", releaseId),
+    ]);
+    const wantedFiles = ticks.files ? (files || []).map((f) => f.id) : [];
+    const snapshot = buildSnapshot({
+      release_id: releaseId,
+      title: release.title || "",
+      making: String(release.answers?.making || release.answers?.description || ""),
+      creator_name: release.creator_name || "",
+      cover_url: release.cover_url,
+      categories: Array.isArray(release.answers?.categories) ? release.answers.categories : [],
+      phases: phases || [],
+      team: (members || []).map((m) => ({ name: m.display_name, email: m.email })),
+      files: (files || []).map((f) => ({ id: f.id, name: f.name || "File", url: f.storage_path, kind: f.kind })),
+      payments: (payments || []).map((p) => ({ label: p.kind, status: p.status, paid_at: p.paid_at, amount_cents: p.amount_cents })),
+    }, {
+      roadmap: !!ticks.roadmap,
+      team: !!ticks.team,
+      files: wantedFiles,
+      payments: !!ticks.payments,
+      goalCad: ticks.goal_cad == null ? null : Number(ticks.goal_cad),
+      deadline: ticks.deadline || null,
+      backersGet: String(ticks.backers_get || ""),
+    });
+    const secret = Deno.env.get("RHOZEOS_HANDOFF_SECRET") || "";
+    if (!secret) return json({ error: "Handoff signing is not configured" }, 500);
+    const hash = await sha256Hex(JSON.stringify(snapshot));
+    const exp = new Date(Date.now() + 15 * 60 * 1000).toISOString();
+    const { data: row } = await sb.from("rz_handoffs").insert({
+      release_id: releaseId, user_id: user.id, snapshot_hash: hash, snapshot, selected: ticks, status: "issued", expires_at: exp,
+    }).select("id").single();
+    const claims: HandoffClaims = {
+      iss: "rhozeland.com", aud: "rhozeos", sub: user.id, email: user.email, email_verified: true,
+      handoff_id: row.id, snapshot_hash: hash, schema_version: 1, exp: Math.floor(Date.now() / 1000) + 15 * 60, jti: row.id,
+    };
+    const token = await signHandoff(secret, claims);
+    const base = Deno.env.get("RHOZEOS_APP_BASE") || "https://app.rhozeland.com";
+    return json({ redirect: handoffRedirect(base, token), handoff_id: row.id });
+  } catch (e) {
+    console.error("handoff-create", e);
+    return json({ error: "We couldn't take this over. Nothing was sent." }, 500);
+  }
+});

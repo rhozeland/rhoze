@@ -367,7 +367,7 @@ function ReleaseInner({ slug, connErr, setConnErr }: { slug: string; connErr: bo
               ) : <span className="rz-chip"><small>No coin attached yet</small></span>}
             </div>
 
-             {pubs.money && <p className="rz-note">Planning budget: {r.answers?.need_quote ? "estimate requested" : budget ? money(budget) : "not set yet"} · payment status is tracked in the private workspace.</p>}
+             {pubs.money && <p className="rz-note">{r.answers?.need_quote ? "An estimate was requested." : "Planning figures stay in the private workspace."}</p>}
 
             <div className="rz-actions" style={{ marginTop: "1rem", marginBottom: "1.4rem" }}>
               <Button variant="outline" className="rz-btn" onClick={openExclusive}>Open workspace</Button>
@@ -394,9 +394,9 @@ function ReleaseInner({ slug, connErr, setConnErr }: { slug: string; connErr: bo
                 {showMoney && goal > 0 && <>
                   <h2 className="rz-h2">Funding progress</h2>
                   <div className="rz-split" style={{ marginBottom: "1rem" }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: ".85rem", fontWeight: 500 }}><span>{money(fundedCents)} raised</span><span>of {money(goal)}</span></div>
+                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: ".85rem", fontWeight: 500 }}><span>{pct}% of the plan</span></div>
                     <div className="rz-bar" aria-label={`${pct}% funded`}><i className="rz-c-a" style={{ width: `${pct}%` }} /></div>
-                    {ms.map((m, i) => <div className="rz-split-row" key={i} style={{ gridTemplateColumns: "1fr auto auto" }}><span>{m.title}</span><span className="rz-amt">{money(m.amount_cents)}</span><span>{pill(statuses[i] || "Upcoming")}</span></div>)}
+                    {ms.map((m, i) => <div className="rz-split-row" key={i} style={{ gridTemplateColumns: "1fr auto" }}><span>{m.title}</span><span>{pill(statuses[i] || "Upcoming")}</span></div>)}
                     <p className="rz-note" style={{ marginTop: ".6rem" }}>Where the money goes: {Number(r.artist_pct)}% to the artist, {Number(r.fee_pct)}% Rhozeland fee{Number(r.cause_pct) ? `, ${Number(r.cause_pct)}% to ${r.cause_name || "the project"}` : ""}.</p>
                   </div>
                 </>}
@@ -406,12 +406,12 @@ function ReleaseInner({ slug, connErr, setConnErr }: { slug: string; connErr: bo
             {show("roadmap") && pubs.plan && <>
             <h2 className="rz-h2">Roadmap &amp; deliverables</h2>
             <div className="rz-inv">
-              <div className="rz-inv-h" style={{ gridTemplateColumns: "1.6rem 1fr 1.4fr 7rem" }}><span>#</span><span>Milestone</span><span>Deliverable</span><span style={{ textAlign: "right" }}>Amount</span></div>
+              <div className="rz-inv-h" style={{ gridTemplateColumns: "1.6rem 1fr 1.4fr 7rem" }}><span>#</span><span>Milestone</span><span>Deliverable</span><span style={{ textAlign: "right" }}>Status</span></div>
               {(r.milestones || []).map((m: any, i: number) => (
                 <div key={i} className="rz-row" style={{ gridTemplateColumns: "1.6rem 1fr auto", fontSize: ".78rem" }}>
                   <span className="rz-num" style={{ paddingTop: 0 }}>{String(i + 1).padStart(2, "0")}</span>
                   <div><b>{m.title}</b> {statuses[i] && pill(statuses[i])}<div style={{ color: "hsl(var(--mut))", fontSize: ".72rem", marginTop: ".15rem" }}>{m.deliverable}</div></div>
-                  <span className="rz-amt">{money(m.amount_cents)}</span>
+                  <span>{statuses[i] || "Upcoming"}</span>
                 </div>
               ))}
             </div>
@@ -424,7 +424,7 @@ function ReleaseInner({ slug, connErr, setConnErr }: { slug: string; connErr: bo
                 <div className="rz-roles-list">
                   {r.answers.roles.map((role: any, i: number) => (
                     <article key={i} id={`open-role-${i}`} className={`rz-role-card${roleTarget.index === i ? ' rz-role-target' : ''}`}>
-                      <div><h3>{role.name}</h3><span className="meta"><Users size={16} aria-hidden />{Number(role.count) || 1} {(Number(role.count) || 1) === 1 ? "spot" : "spots"}{role.rate ? ` · ${role.rate}` : ""}</span></div>
+                      <div><h3>{role.name}</h3><span className="meta"><Users size={16} aria-hidden />{Number(role.count) || 1} {(Number(role.count) || 1) === 1 ? "spot" : "spots"}</span></div>
                       <button type="button" className="rz-role-apply" aria-label={`Apply for ${role.name}`} onClick={() => openApply(i)}>Apply</button>
                       {String(role.description || "").trim() && <p className="brief">{String(role.description).trim()}</p>}
                       {(role.requirements || role.location || role.timing) && <details><summary>Role details</summary><div className="rz-opening-details"><RoleDetails role={role}/></div></details>}
@@ -486,7 +486,7 @@ function ReleaseInner({ slug, connErr, setConnErr }: { slug: string; connErr: bo
                 <p>{r.coin_mint ? <>Holders of <b>{ticker ? `$${ticker}` : "the project coin"}</b> unlock exclusive posts.</> : "Follow updates in the project's workspace."}</p>
               </div>
               {rolesVisible && Array.isArray(r.answers?.roles) && r.answers.roles.length > 0 && <button type="button" className="rz-side-card rz-rd-side" onClick={() => setTab("people")}><h4>Open roles</h4>
-                {r.answers.roles.slice(0, 4).map((role: any, i: number) => <div className="rz-side-row" key={i}><span>{role.name}</span><small>{role.rate || `${role.count || 1} spot`}</small></div>)}
+                {r.answers.roles.slice(0, 4).map((role: any, i: number) => <div className="rz-side-row" key={i}><span>{role.name}</span><small>{`${role.count || 1} spot`}</small></div>)}
               </button>}
             </aside>}
             </div>
@@ -498,7 +498,7 @@ function ReleaseInner({ slug, connErr, setConnErr }: { slug: string; connErr: bo
       {r && <RelatedProjects href={`/release/${slug}`} artist={r.creator_name} categories={r.answers?.category} />}
 
       {applyIdx !== null && r && (
-        <RzSheet title={`Apply: ${r.answers.roles[applyIdx]?.name || "role"}`} sub={`${r.title}${r.answers.roles[applyIdx]?.rate ? ` · ${r.answers.roles[applyIdx].rate}` : ""}`} busy={applyBusy} onClose={() => setApplyIdx(null)}>
+        <RzSheet title={`Apply: ${r.answers.roles[applyIdx]?.name || "role"}`} sub={r.title} busy={applyBusy} onClose={() => setApplyIdx(null)}>
           {applyDone ? (
             <div className="rz-psheet-done" role="status">
               <div className="rz-psheet-msg ok"><CircleCheck size={20} aria-hidden /><span>Application sent to the project owner.</span></div>

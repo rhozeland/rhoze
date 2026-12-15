@@ -36,8 +36,8 @@
     var total = root.offsetHeight - window.innerHeight;
     var scrolled = Math.min(Math.max(-root.getBoundingClientRect().top, 0), Math.max(total, 1));
     var t = total > 0 ? scrolled / total : 0;
-    // At rest the word stays put, fully readable. Scroll slides it left and down, behind the tower.
-    if (word) word.style.transform = 'translate3d(' + (-t * 24) + 'vw,' + (t * 38) + 'vh,0)';
+    // Stay centred and full size. Scroll only sinks the word behind the runners.
+    if (word) word.style.transform = 'translate3d(-50%,' + (t * 46) + 'vh,0)';
     var fade = String(Math.max(0, 1 - t * 5));
     cards.forEach(function (card) { card.style.opacity = fade; });
     var head = document.querySelector('header.rz-hd');

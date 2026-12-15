@@ -317,14 +317,22 @@
   font: 400 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
   color: #e8e8e8;
 }
-.rz-road { overflow: hidden; }
-.rz-road-head { position: absolute; left: 22px; top: 16px; z-index: 3; color: #231f20; }
+.rz-road { overflow: hidden; background: transparent; }
+.rz-road-head { position: absolute; left: 22px; top: 14px; z-index: 3; color: #231f20; pointer-events: none; }
 .rz-road-head b { display: block; font-size: 1.55rem; font-weight: 500; letter-spacing: -.03em; }
 .rz-road-head span { font-weight: 300; font-size: .95rem; }
-.rz-road-scroll { position: absolute; left: 0; right: 0; top: 78px; bottom: 14px; overflow-x: auto; overflow-y: hidden; }
-/* Fixed height so the glass drawing lines up with the cards in front of it. */
-.rz-road-track { position: relative; height: 360px; }
-.rz-road-card { position: absolute; top: 8px; border-radius: 26px; overflow: hidden; }
+.rz-road-scroll { position: absolute; inset: 0; overflow-x: auto; overflow-y: hidden; }
+.rz-road-track { position: relative; min-height: 100%; }
+.rz-road-card { position: absolute; border-radius: 26px; overflow: hidden; }
+.rz-road-foot { position: absolute; left: 20px; right: 20px; bottom: 14px; z-index: 4; display: flex; justify-content: flex-start; }
+.rz-road-chip {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; height: 32px; padding: 0 12px;
+  width: fit-content; border-radius: 999px; background: #fff; color: #231f20; font: 500 13px/1 var(--rz-display), Inter, sans-serif;
+}
+.rz-road-chip::before {
+  content: ""; width: 12px; height: 7px; border-left: 2px solid #231f20; border-bottom: 2px solid #231f20;
+  transform: rotate(-45deg) translateY(-1px);
+}
 .rz-road-card.is-now { z-index: 2; box-shadow: 0 0 0 3px #fff, 0 0 0 7px #231f20; }
 .rz-road-scrim {
   position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px;

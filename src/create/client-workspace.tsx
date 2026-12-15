@@ -109,10 +109,13 @@ export default function ClientWorkspace({ project, preview = false }: { project:
   const cardW = 248;
   const cardH = 332;
   const gap = 18;
-  const trackW = Math.max(640, 28 + cards.length * (cardW + gap));
+  const cardTop = 76;
+  const footH = 72;
+  const panelH = cardTop + cardH + 12 + footH;
+  const trackW = Math.max(1100, 28 + cards.length * (cardW + gap));
   const plates = useMemo(() => cards.map((c, i) => ({
     id: c.id, kind: "shape" as const, shape: "card" as const,
-    x: 20 + i * (cardW + gap), y: 8, w: cardW, h: cardH, radius: 26,
+    x: 20 + i * (cardW + gap), y: cardTop, w: cardW, h: cardH, radius: 26,
     refraction: c.status === "in_progress" ? 110 : 72,
     dispersion: 24, blur: 0,
   })), [cards]);
@@ -159,31 +162,42 @@ export default function ClientWorkspace({ project, preview = false }: { project:
         </div>
         {err && <p role="alert" style={{ margin: 0 }}>{err}</p>}
         {tab === "overview" && (
-          <div className="rz-artboard rz-road" style={{ width: "min(1100px, calc(100vw - 32px))", height: 520 }}>
-            <div className="rz-road-head">
-              <b>Roadmap</b>
-              <span>{cards.length ? `Phase ${phaseIndex} of ${cards.length}` : "No phases yet"}{current ? ` · ${current.title}` : ""}</span>
-            </div>
-            {cards.length === 0 && <p className="rz-status">The roadmap appears here when Rhozeland publishes the plan.</p>}
+          <div className="rz-artboard rz-road" style={{ width: "min(1100px, calc(100vw - 32px))", height: panelH }}>
             <div className="rz-road-scroll">
-              <div className="rz-road-track" style={{ width: trackW }}>
-                <GlassStage width={trackW} height={360} mode="live" playing plates={plates} />
-                {cards.map((c, i) => (
-                  <article key={c.id} className={`rz-road-card${c.status === "in_progress" ? " is-now" : ""}`} style={{ left: 20 + i * (cardW + gap), width: cardW, height: cardH }}>
+              <div className="rz-road-track" style={{ width: trackW, height: panelH }}>
+                {/* The dune painting covers the whole panel, including the space under the cards. */}
+                <GlassStage width={trackW} height={panelH} mode="live" playing plates={plates} />
+                {cards.map((c, i) => {
+                  const approved = c.status === "approved" || c.status === "done";
+                  return (
+                  <article key={c.id} className={`rz-road-card${c.status === "in_progress" ? " is-now" : ""}`} style={{ left: 20 + i * (cardW + gap), top: cardTop, width: cardW, height: cardH }}>
                     <div className="rz-road-scrim">
                       <p className="rz-road-kicker">Phase {i + 1}</p>
                       <h3>{c.title}</h3>
                       <p className="rz-road-date">{fmt(c.due)}</p>
                       <p className="rz-road-state">{statusWord[c.status] || "Upcoming"}</p>
-                      <div className="rz-road-actions">
-                        <button type="button" disabled={!c.mile || c.status === "approved"} onClick={() => c.mile && decide(c.mile, "approved")}>Approve</button>
-                        <button type="button" className="quiet" disabled={!c.mile} onClick={() => c.mile && decide(c.mile, "changes_requested")}>Change</button>
-                      </div>
+                      {approved ? <span className="rz-road-chip">Approved</span> : (
+                        <div className="rz-road-actions">
+                          <button type="button" disabled={!c.mile} onClick={() => c.mile && decide(c.mile, "approved")}>Approve</button>
+                          <button type="button" className="quiet" disabled={!c.mile} onClick={() => c.mile && decide(c.mile, "changes_requested")}>Change</button>
+                        </div>
+                      )}
                     </div>
                   </article>
-                ))}
+                  );
+                })}
               </div>
             </div>
+            <div className="rz-road-head">
+              <b>Roadmap</b>
+              <span>{cards.length ? `Phase ${phaseIndex} of ${cards.length}` : "No phases yet"}{current ? ` · ${current.title}` : ""}</span>
+            </div>
+            {cards.length === 0 && <p className="rz-status">The roadmap appears here when Rhozeland publishes the plan.</p>}
+            {paid && (
+              <div className="rz-road-foot">
+                <TakeToRhozeOS project={project} startOpen={sheetOpen} embed />
+              </div>
+            )}
           </div>
         )}
         {tab === "payments" && (
@@ -246,7 +260,7 @@ export default function ClientWorkspace({ project, preview = false }: { project:
             <a className="rz-pill" href={`/create.html?draft=${project.id}`}>Edit details</a>
           </section>
         )}
-        {paid && tab !== "board" && <TakeToRhozeOS project={project} startOpen={sheetOpen} />}
+        {paid && tab !== "board" && tab !== "overview" && <TakeToRhozeOS project={project} startOpen={sheetOpen} />}
       </div>
     </div>
   );

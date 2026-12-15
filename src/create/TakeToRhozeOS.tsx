@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { pitchUrl, defaultHandoffForm } from "./distribution";
 
-export default function TakeToRhozeOS({ project, startOpen = false }: { project: any; startOpen?: boolean }) {
+export default function TakeToRhozeOS({ project, startOpen = false, embed = false }: { project: any; startOpen?: boolean; embed?: boolean }) {
   const [open, setOpen] = useState(startOpen);
   const [roadmap, setRoadmap] = useState(true);
   const [team, setTeam] = useState(false);
@@ -41,8 +41,8 @@ export default function TakeToRhozeOS({ project, startOpen = false }: { project:
     defaultHandoffForm(String(project.answers?.making || project.answers?.description || "").slice(0, 140)),
   );
 
-  return (
-    <section style={{ width: "min(720px, 100%)" }}>
+  const sheet = (
+    <>
       <button type="button" className="rz-pill" onClick={() => setOpen(true)}>Raise backing for this project</button>
       {open && createPortal(
         <div className="rz-modal-back" style={{ position: "fixed", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }} onClick={() => setOpen(false)}>
@@ -69,6 +69,9 @@ export default function TakeToRhozeOS({ project, startOpen = false }: { project:
         </div>,
         document.getElementById("release-root") || document.body
       )}
-    </section>
+    </>
   );
+  // Inside the roadmap the button lines up with the panel. Elsewhere it keeps its own row.
+  if (embed) return sheet;
+  return <section style={{ width: "min(720px, 100%)" }}>{sheet}</section>;
 }

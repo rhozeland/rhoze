@@ -5,11 +5,11 @@
 
   var API = "https://hdlpvcsxyxirywjkhsui.supabase.co/rest/v1/rhozeos_waitlist";
   var ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhkbHB2Y3N4eXhpcnl3amtoc3VpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc0MTAwMzQsImV4cCI6MjA5Mjk4NjAzNH0.mfI7RcFIMUEH3QzxhtYI7Z2gkm-V2VdKAcGaF6p523w";
+  // Three real pitches. Live Run leads, and the backing sheet names its goal only.
   var PITCHES = [
+    ["Live Run", "Cozal", "/covers/rz-cover-cozal-sefra.jpg"],
     ["Solstalgia Mall", "A night drop in the city.", "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/26952f901df341af9969ac7b56441c70.png?v=1792762249"],
-    ["Server Incognito", "A record, played in the dark.", "https://cdn.prod.website-files.com/68953b64959803ee0c77db20/68ac7c1a22a5a13554dd92dd_AdobeExpress-ServerIncognito1-ezgif.com-resize.gif"],
-    ["Cozal", "Sefra, a new piece.", "/covers/rz-cover-cozal-sefra.jpg"],
-    ["Ooak", "The Mask.", "/images/ooak-the-mask-thumb.webp"]
+    ["Server Incognito", "A record, played in the dark.", "https://cdn.prod.website-files.com/68953b64959803ee0c77db20/68ac7c1a22a5a13554dd92dd_AdobeExpress-ServerIncognito1-ezgif.com-resize.gif"]
   ];
 
   function el(tag, attrs, text) {
@@ -47,10 +47,11 @@
   function phone(showBack) {
     var frame = el("div", { "class": showBack ? "rz-phone is-backed" : "rz-phone" });
     var screen = el("div", { "class": "rz-phone-screen", "aria-hidden": "true" });
+    screen.appendChild(el("span", { "class": "rz-phone-tag" }, "Preview"));
     var stack = el("div", { "class": "rz-flow" });
     PITCHES.forEach(function (row, i) {
       var card = el("article", { "class": "rz-pitch", style: "--i:" + i });
-      var img = el("img", { src: row[2], alt: "", style: i === 0 ? "object-position:center 28%" : "" });
+      var img = el("img", { src: row[2], alt: "" });
       var copy = el("div", { "class": "rz-pitch-copy" });
       copy.appendChild(el("strong", {}, row[0]));
       copy.appendChild(el("span", {}, row[1]));
@@ -61,16 +62,11 @@
     });
     var cad = el("div", { "class": "rz-cad" });
     cad.appendChild(el("p", {}, "Back this"));
-    cad.appendChild(el("strong", {}, "Solstalgia Mall"));
-    var amts = el("div", { "class": "rz-cad-amts" });
-    ["CAD 25", "CAD 80", "CAD 200"].forEach(function (n, i) {
-      amts.appendChild(el("span", i === 1 ? { "class": "on" } : {}, n));
-    });
-    cad.appendChild(amts);
-    var bar = el("div", { "class": "rz-cad-bar" });
-    bar.appendChild(el("i"));
-    cad.appendChild(bar);
-    cad.appendChild(el("p", {}, "62% of the goal"));
+    cad.appendChild(el("strong", {}, "Live Run"));
+    cad.appendChild(el("p", {}, "Goal"));
+    cad.appendChild(el("b", {}, "CAD 10,000"));
+    // Empty track. The preview does not invent how much has been pledged.
+    cad.appendChild(el("div", { "class": "rz-cad-bar" }));
     screen.appendChild(stack);
     screen.appendChild(cad);
     frame.appendChild(screen);

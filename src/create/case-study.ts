@@ -1,6 +1,12 @@
 // Case-study data helpers for /project/:slug. Facts come only from public/case-studies.json and the archive.
 /** Old project links that now live on one combined page. */
-export const PROJECT_SLUG_ALIASES: Record<string, string> = { "flvmeland-2": "flvmeland", "flvmeland-3": "flvmeland" };
+export const PROJECT_SLUG_ALIASES: Record<string, string> = {
+  "flvmeland-2": "flvmeland",
+  "flvmeland-3": "flvmeland",
+  // Telephone and Who Runs The World II are one Runner's Club case.
+  "telephone-runner-s-club": "runners-club",
+  "who-runs-the-world-ii-runner-s-club": "runners-club",
+};
 export type CaseStudy = {
   slug: string; title: string; client: string; year?: string; released?: string; discipline?: string[];
   palette?: { name: string; stops: string[] }; cover?: string | null; youtube?: string; instagram?: string; /** The project's own video file, used when there is no YouTube id. */ video?: string;
@@ -22,7 +28,29 @@ export type CaseStudy = {
   category?: "music" | "commercial" | "event";
   /** Short looping preview used on cards and the home carousel. */
   clip?: string;
+  /** Extra stills that are not in /galleries (native-ratio bands included). */
+  stills?: string[];
+  /** False keeps a real case off the homepage flagship row. It still has a project page. */
+  home?: boolean;
 };
+/** YouTube view counts checked 15 Dec 2026. Label them "YouTube views". No other numbers. */
+export const YOUTUBE_VIEWS: Record<string, number> = {
+  "just-call-me-ess-b": 168560,
+  "we-the-ones-monee-fingaz-1cuzzmn": 167272,
+  "sefra-cozal": 101029,
+  "holy-water-cozal": 60087,
+};
+export const viewsLabel = (n: number) => `${n.toLocaleString("en-CA")} YouTube views`;
+/** Indoléstic stays off the credits of these four pages. */
+const CREDIT_PAGES = new Set(["sefra-cozal", "the-mask-ooak", "saint-flair-west-ooak", "fus-rhozeland-indolestic-straightdizzy-roosevelth-marv"]);
+export const visibleCredit = (name: string) => !/indol[eé]stic/i.test(name);
+/** Project-page sentences: drop a barred credit, and never call Rhozeland a studio on FUS. */
+export function houseCopy(slug: string, text: string): string {
+  let s = String(text || "");
+  if (CREDIT_PAGES.has(slug)) s = s.replace(/,?\s*indol[eé]stic/gi, "").replace(/indol[eé]stic,?\s*/gi, "");
+  if (slug.includes("fus-")) s = s.replace(/\bstudio\b/gi, "creative house");
+  return s.replace(/\s{2,}/g, " ").replace(/\s+([,.;])/g, "$1").trim();
+}
 /** Inline players for music pages, including archive entries that are not full case studies. */
 export const MUSIC_EMBEDS: Record<string, string> = {
   "1998-julzmadethisone": "https://open.spotify.com/embed/album/11nuL3YFvOwkKS6Zm6CpS4",

@@ -28,25 +28,18 @@
     "tag": "EP"
   },
   {
+    "title": "Runner's Club",
+    "artist": "Runner's Club",
+    "image": "/images/rc2-thumb.webp",
+    "href": "/project/runners-club",
+    "tag": "Brand film"
+  },
+  {
     "title": "Mansa Musa",
     "artist": "MONEE FINGAZ",
     "image": "/images/fingaz-mansa-musa-thumb.webp",
     "href": "/project/mansa-musa-monee-fingaz",
     "tag": "Music Video"
-  },
-  {
-    "title": "Telephone",
-    "artist": "Runner's Club",
-    "image": "/images/rc4-thumb.webp",
-    "href": "/project/telephone-runner-s-club",
-    "tag": "Project"
-  },
-  {
-    "title": "Who Runs The World II",
-    "artist": "Runner's Club",
-    "image": "/images/rc2-thumb.webp",
-    "href": "/project/who-runs-the-world-ii-runner-s-club",
-    "tag": "Project"
   },
   {
     "title": "FUS",

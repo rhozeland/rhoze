@@ -33,12 +33,27 @@
       + media
       + '<span class="rz-case-body"><span class="rz-mono rz-case-cat">' + esc(cat) + '</span><span class="rz-case-title" data-rz-split>' + esc(c.title) + '</span><span class="rz-case-client">' + esc(c.client) + (c.year || c.released ? ' \u00b7 ' + esc(c.year || c.released) : '') + '</span></span></span></a>';
   }
+  // The recent strip links a name only when that project has a real page.
+  var RECENT_PAGES = { 'house of horror 2026': '/project/house-of-horror-2026', 'toronto wholesale meats': '/project/toronto-wholesale-meats', 'recess': '/project/recess' };
   function recentPill(item){
+    if (/kid logi|world cup anthem/i.test(String(item))) return '';
     var m = /^(.*?)\s*\((.*)\)\s*$/.exec(String(item));
-    return '<span class="rz-recent-pill rz-glass"><b>' + esc(m ? m[1] : item) + '</b>' + (m ? '<span class="rz-mono">' + esc(m[2]) + '</span>' : '') + '</span>';
+    var name = m ? m[1] : String(item);
+    var href = RECENT_PAGES[name.toLowerCase()];
+    var inner = '<b>' + esc(name) + '</b>' + (m ? '<span class="rz-mono">' + esc(m[2]) + '</span>' : '');
+    return href ? '<a class="rz-recent-pill rz-glass" href="' + href + '">' + inner + '</a>' : '<span class="rz-recent-pill rz-glass">' + inner + '</span>';
   }
   function build(data){
-    var cases = ((data && data.caseStudies) || []).filter(function(c){ return c && c.slug && c.title && !(window.rzIsArchiveOnly && window.rzIsArchiveOnly(c)); });
+    // One piece per client on this row. A case marked home:false stays on its own page.
+    var seenClient = {};
+    var cases = ((data && data.caseStudies) || []).filter(function(c){
+      if (!c || !c.slug || !c.title || c.home === false) return false;
+      if (window.rzIsArchiveOnly && window.rzIsArchiveOnly(c)) return false;
+      var key = String(c.client || '').toLowerCase();
+      if (!key || seenClient[key]) return false;
+      seenClient[key] = 1;
+      return true;
+    });
     var grid = document.getElementById('rzCases');
     if (grid) {
       // Same three categories as Discover, with a spring on the pressed pill.
@@ -69,209 +84,119 @@
       });
       paint();
     }
-    var recent = document.getElementById('rzRecent'), items = (data && data.recentClientWork) || [];
+    var recent = document.getElementById('rzRecent');
+    var seenRecent = {};
+    var items = ((data && data.recentClientWork) || []).filter(function(item){
+      if (/kid logi|world cup anthem/i.test(String(item))) return false;
+      var name = String(item).split('(')[0].trim().toLowerCase();
+      if (seenRecent[name]) return false;
+      seenRecent[name] = 1;
+      return true;
+    });
     if (recent && items.length) {
       var row = items.map(recentPill).join('');
       recent.innerHTML = '<div class="rz-marquee-track"><div class="rz-marquee-set">' + row + '</div><div class="rz-marquee-set" aria-hidden="true">' + row + '</div></div>';
     }
     if (window.rzFxScan) window.rzFxScan();
   }
-  // Hero carousel. Landscape loops and verified covers only. Archive-only work never goes in this list.
-  // Each poster is the same image as that project's card cover. No podcasts and no portrait images padded with blur.
-  // Mix: brand films, Carina's set (visual direction), a live show, and flagship covers. No holiday stills are in the repo.
-  var REEL = [
-    ['/videos/rz-palapa-tours.mp4', 'Palapa Tours', 'Palapa Tours', 'palapa-tours', '/covers/rz-cover-palapa-tours.jpg'],
-    ['', 'Saunoa', 'Saunoa', 'saunoa', '/covers/rz-cover-saunoa.jpg'],
-    ['', 'Rising Phoenix', 'JSAL', 'jsal-rising-phoenix', '/covers/rz-cover-jsal-rising-phoenix.jpg'],
-    ['', 'Sefra', 'Cozal', 'sefra-cozal', '/covers/rz-cover-cozal-sefra.jpg'],
-    ['', 'Vibrant Media Night', 'VIBRANT', 'vibrant-media-night', '/covers/rz-cover-vibrant-media-night.jpg'],
-    ['', 'Toronto Blockchain Week', 'Web3 TO', 'toronto-blockchain-week', '/covers/rz-cover-toronto-blockchain-week.jpg']
-  ];
-  var NAMES = ['Cozal', 'MONEE FINGAZ', 'Carina', 'Ess B', 'Ooak', 'Vampurp', 'BK Whiskey', 'Lex Carter', 'Vero Media', 'Maison Flvme', 'JSAL', 'Palapa Tours'];
+  // Name strip under the film. Each name once.
+  var NAMES = ['Cozal', 'MONEE FINGAZ', 'Carina', 'Ess B', 'Ooak', 'Vampurp', 'BK Whiskey', 'Lex Carter', 'Vero Media', 'Maison Flvme', 'JSAL', 'Palapa Tours', "Runner's Club"];
   function names(){
     var el = document.getElementById('rzNames'); if (!el) return;
     var row = NAMES.map(function(n){ return '<span>' + esc(n) + '</span>'; }).join('');
     el.innerHTML = '<div class="rz-names-set">' + row + '</div><div class="rz-names-set" aria-hidden="true">' + row + '</div>';
   }
-  // Three cards: a crisp flat center, flanking cards on a concave cylinder with depth-of-field blur.
-  // The position is a spring, so rapid prev/next clicks ease from wherever the carousel already is.
+  // One full-width film. Six thumbnails switch it. One piece per artist.
+  // HD files in /hero/<slug> win. The paths below are the fallback already in the repo.
+  // View counts were checked 15 Dec 2026. Brands and JSAL have no public count.
+  var REEL = [
+    { file: 'ess-b', title: 'Just Call Me', who: 'Ess B', slug: 'just-call-me-ess-b', views: 168560, yt: '2Nuyr57Xe3o', video: '/videos/ess-b-just-call-me.mp4', poster: '/images/ess-b-just-call-me-thumb.webp' },
+    { file: 'we-the-ones', title: 'We The Ones', who: 'MONEE FINGAZ x 1CUZZMN', slug: 'we-the-ones-monee-fingaz-1cuzzmn', views: 167272, yt: 'IDnaGbAzRlk', video: '/videos/fingaz-we-the-ones.mp4', poster: '/images/fingaz-we-the-ones-poster.jpg' },
+    { file: 'sefra', title: 'Sefra', who: 'Cozal', slug: 'sefra-cozal', views: 101029, yt: 'WLpDRh8JsxY', video: '/__l5e/assets-v1/c61cdc0d-14ef-4698-a361-3cbe05ac8be6/cozal-sefra.mp4', poster: '/covers/rz-cover-cozal-sefra.jpg' },
+    { file: 'jsal', title: 'Rising Phoenix', who: 'JSAL', slug: 'jsal-rising-phoenix', views: 0, yt: '', video: '/videos/rz-jsal-rising-phoenix.mp4', poster: '/covers/rz-cover-jsal-rising-phoenix.jpg' },
+    { file: 'palapa', title: 'Palapa Tours', who: 'Palapa Tours', slug: 'palapa-tours', views: 0, yt: '', video: '/videos/rz-palapa-tours.mp4', poster: '/covers/rz-cover-palapa-tours.jpg' },
+    { file: 'runners-club', title: "Runner's Club", who: "Runner's Club", slug: 'runners-club', views: 0, yt: '', video: '/videos/rc1.mp4', poster: '/images/rc1-thumb.webp' }
+  ];
+  function count(n){ return n ? n.toLocaleString('en-CA') + ' YouTube views' : ''; }
+  function postersOf(item){
+    // HD poster first, then YouTube's largest still. A 120px YouTube placeholder is skipped later.
+    var list = ['/hero/' + item.file + '.jpg'];
+    if (item.yt) {
+      list.push('https://i.ytimg.com/vi/' + item.yt + '/maxresdefault.jpg');
+      list.push('https://i.ytimg.com/vi/' + item.yt + '/sddefault.jpg');
+      list.push('https://i.ytimg.com/vi/' + item.yt + '/hqdefault.jpg');
+    }
+    if (item.poster) list.push(item.poster);
+    return list;
+  }
+  function advancePoster(img, chain, at){
+    function step(){
+      if (at.n >= chain.length) return;
+      img.src = chain[at.n++];
+    }
+    img.onerror = step;
+    img.onload = function(){ if (img.naturalWidth && img.naturalWidth <= 120) step(); };
+    step();
+  }
+  // The stage plays one reel. A poster shows until the file can play. HD in /hero wins over the older clip.
   function reel(){
     var box = document.getElementById('rzReel'); if (!box) return;
     var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var n = REEL.length, target = 0, pos = 0, vel = 0, playing = !still, dragging = false, inView = true, shown = false, named = '';
-    var autoAt = 0, last = 0, raf = 0, wheelAcc = 0, fallbackKey = '';
-    var chevL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6 9 12l6 6"/></svg>';
-    var chevR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
-    var icoPause = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12"/><path d="M15 6v12"/></svg>';
-    var icoPlay = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
-    box.classList.add('rz-cyl'); box.tabIndex = 0;
-    box.innerHTML = '<div class="rz-cyl-glow" aria-hidden="true"></div><div class="rz-cyl-stage">'
-      + '<canvas class="rz-cyl-gl" aria-hidden="true"></canvas><div class="rz-cyl-fallback"></div>'
-      + '<a class="rz-cyl-hit" href="/project/' + REEL[0][3] + '" aria-label="Open ' + esc(REEL[0][1]) + '"></a>'
-      + '<div class="rz-cyl-nav" role="group" aria-label="Featured work">'
-      + '<button type="button" class="rz-cyl-btn" data-dir="-1" aria-label="Previous project">' + chevL + '</button>'
-      + '<a class="rz-cyl-title" href="/project/' + REEL[0][3] + '"><span>' + esc(REEL[0][1]) + '</span></a>'
-      + '<button type="button" class="rz-cyl-btn" data-dir="1" aria-label="Next project">' + chevR + '</button>'
-      + '<button type="button" class="rz-cyl-pause" aria-pressed="' + (playing ? 'false' : 'true') + '" aria-label="' + (playing ? 'Pause' : 'Play') + ' slideshow">' + (playing ? icoPause : icoPlay) + '</button>'
-      + '</div></div>';
-    var stage = box.querySelector('.rz-cyl-stage'), canvas = box.querySelector('canvas'), fallback = box.querySelector('.rz-cyl-fallback');
-    var title = box.querySelector('.rz-cyl-title'), hit = box.querySelector('.rz-cyl-hit'), pauseBtn = box.querySelector('.rz-cyl-pause'), labelGen = 0;
-    var vids = REEL.map(function(c){
-      var v = document.createElement('video');
-      v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', '');
-      if (c[0]) { v.preload = still ? 'none' : 'metadata'; v.poster = c[4]; if (!still) v.src = c[0]; }
-      return v;
-    });
-    function wrap(i){ return ((i % n) + n) % n; }
-    function label(i){
-      var c = REEL[wrap(i)];
-      var next = c[1];
-      title.href = '/project/' + c[3];
-      hit.href = title.href;
-      hit.setAttribute('aria-label', 'Open ' + c[1]);
-      title.setAttribute('aria-label', c[1] + ', ' + c[2]);
-      if (named === next) return;
-      named = next;
-      var span = title.querySelector('span');
-      if (still) { span.textContent = next; return; }
-      var gen = ++labelGen;
-      title.classList.add('is-swap');
-      window.setTimeout(function(){ if (gen !== labelGen) return; span.textContent = next; title.classList.remove('is-swap'); }, 110);
-    }
-    function drawFallback(){
-      var center = Math.round(pos);
-      fallback.innerHTML = [-1, 0, 1].map(function(off){
-        var c = REEL[wrap(center + off)];
-        var t = (center + off) - pos;
-        return '<a class="' + (off === 0 ? 'is-center' : 'is-side') + '" href="/project/' + c[3] + '" style="--i:' + t.toFixed(3) + ';--blur:' + Math.min(Math.abs(t), 1).toFixed(3) + '"><img src="' + esc(c[4]) + '" alt="' + esc(c[1] + ': ' + c[2]) + '" /></a>';
-      }).join('');
-    }
-    function syncMedia(){
-      var center = Math.round(pos), hot = {};
-      for (var k = -1; k <= 1; k++) hot[wrap(center + k)] = 1;
-      vids.forEach(function(v, i){
-        if (still || !REEL[i][0] || !hot[i]) { if (!v.paused) v.pause(); return; }
-        var p = v.play(); if (p && p.catch) p.catch(function(){});
+    var i = 0, alive = true;
+    box.className = 'rz-stage';
+    box.innerHTML = '<div class="rz-stage-frame"><img class="rz-stage-poster" alt="" /><video class="rz-stage-video" muted loop playsinline autoplay></video><div class="rz-stage-meta"><a class="rz-stage-link"><b class="rz-stage-name"></b><span class="rz-stage-who"></span></a><span class="rz-stage-views"></span></div></div><div class="rz-stage-thumbs" role="tablist" aria-label="Featured films"></div>';
+    var frame = box.querySelector('.rz-stage-frame');
+    var poster = box.querySelector('.rz-stage-poster');
+    var video = box.querySelector('.rz-stage-video');
+    var link = box.querySelector('.rz-stage-link');
+    var views = box.querySelector('.rz-stage-views');
+    var thumbs = box.querySelector('.rz-stage-thumbs');
+    video.muted = true; video.defaultMuted = true; video.setAttribute('playsinline', '');
+    thumbs.innerHTML = REEL.map(function(item, n){
+      return '<button type="button" role="tab" data-i="' + n + '" aria-pressed="' + (n === 0 ? 'true' : 'false') + '" aria-label="' + esc(item.title + ', ' + item.who) + '"><img alt="" /></button>';
+    }).join('');
+    function paintPoster(item){ advancePoster(poster, postersOf(item), { n: 0 }); }
+    function show(n){
+      i = (n + REEL.length) % REEL.length;
+      var item = REEL[i];
+      paintPoster(item);
+      link.href = '/project/' + item.slug;
+      link.querySelector('.rz-stage-name').textContent = item.title;
+      link.querySelector('.rz-stage-who').textContent = item.who;
+      views.textContent = count(item.views);
+      views.hidden = !item.views;
+      Array.prototype.forEach.call(thumbs.children, function(btn, k){
+        btn.setAttribute('aria-pressed', k === i ? 'true' : 'false');
+        var img = btn.querySelector('img');
+        if (!img.getAttribute('src')) advancePoster(img, postersOf(REEL[k]), { n: 0 });
       });
+      video.onerror = function(){
+        var local = item.video;
+        if (video.getAttribute('src') !== local && local) { video.src = local; var p = video.play(); if (p && p.catch) p.catch(function(){}); }
+        else { video.removeAttribute('src'); video.classList.remove('is-on'); }
+      };
+      if (still) { video.removeAttribute('src'); video.classList.remove('is-on'); return; }
+      video.classList.remove('is-on');
+      video.poster = poster.currentSrc || poster.src || '';
+      video.src = '/hero/' + item.file + '.mp4';
+      var play = video.play(); if (play && play.catch) play.catch(function(){});
     }
-    function go(step){ target += step; autoAt = performance.now(); if (still) { pos = target; vel = 0; label(target); drawFallback(); } }
-    function setPlaying(on){
-      playing = on;
-      pauseBtn.setAttribute('aria-pressed', on ? 'false' : 'true');
-      pauseBtn.setAttribute('aria-label', (on ? 'Pause' : 'Play') + ' slideshow');
-      pauseBtn.innerHTML = on ? icoPause : icoPlay;
-      autoAt = performance.now();
-    }
-    box.addEventListener('click', function(e){
-      var btn = e.target.closest('button');
-      if (!btn) return;
-      e.preventDefault();
-      if (btn === pauseBtn) setPlaying(!playing);
-      else go(Number(btn.getAttribute('data-dir')) || 0);
+    video.addEventListener('playing', function(){ video.classList.add('is-on'); });
+    thumbs.addEventListener('click', function(e){
+      var btn = e.target.closest('button'); if (!btn) return;
+      show(Number(btn.getAttribute('data-i')) || 0);
     });
-    stage.addEventListener('click', function(e){
-      if (e.target.closest('a,button')) return;
-      var r = stage.getBoundingClientRect();
-      var x = (e.clientX - r.left) / r.width;
-      if (x < 0.28) go(-1); else if (x > 0.72) go(1);
-    });
-    var ptr = null;
-    stage.addEventListener('pointerdown', function(e){
-      if (e.target.closest('a,button') || e.button) return;
-      ptr = { x: e.clientX, y: e.clientY, id: e.pointerId }; dragging = true;
-    });
-    window.addEventListener('pointerup', function(e){
-      if (!ptr || e.pointerId !== ptr.id) return;
-      var dx = e.clientX - ptr.x, dy = e.clientY - ptr.y;
-      ptr = null; dragging = false; autoAt = performance.now();
-      if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? 1 : -1);
-    });
-    box.addEventListener('wheel', function(e){
-      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
-      e.preventDefault();
-      wheelAcc += e.deltaX;
-      if (Math.abs(wheelAcc) > 48) { go(wheelAcc > 0 ? 1 : -1); wheelAcc = 0; }
-    }, { passive: false });
     box.addEventListener('keydown', function(e){
-      if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
-      else if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); show(i + 1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); show(i - 1); }
     });
-    label(0); drawFallback();
-    if (still) return;
-    var gl = null;
-    try { gl = canvas.getContext('webgl', { premultipliedAlpha: true, alpha: true }); } catch (e) { gl = null; }
-    var prog = null, buf = null, tex = null, posters = null, locU = null, locC = null, locS = null;
-    if (gl) {
-      var vs = 'attribute vec2 a; uniform vec4 u; uniform float c; uniform float s; varying vec2 v; varying float k;'
-        + 'void main(){ float along = s == 0.0 ? 0.5 : (a.x * s + 1.0) * 0.5; float yScale = mix(1.0 - c * 0.34, 1.0 + c * 0.12, along);'
-        + 'float pinch = s * c * 0.16 * (1.0 - a.x * s) * 0.5; vec2 p = vec2(a.x - pinch, a.y * yScale);'
-        + 'gl_Position = vec4(u.xy + p * u.zw, 0.0, 1.0); v = a * 0.5 + 0.5; k = c; }';
-      var fs = 'precision mediump float; uniform sampler2D t; varying vec2 v; varying float k;'
-        + 'void main(){ vec2 q = abs(v - 0.5); float rad = 0.075; vec2 b = vec2(0.5 - rad); vec2 dd = q - b;'
-        + 'float dist = length(max(dd, 0.0)) + min(max(dd.x, dd.y), 0.0) - rad; if (dist > 0.0) discard;'
-        + 'float blur = k * k * 0.016; vec4 col = texture2D(t, v);'
-        + 'col += texture2D(t, v + vec2(blur, 0.0)); col += texture2D(t, v - vec2(blur, 0.0));'
-        + 'col += texture2D(t, v + vec2(0.0, blur * 0.7)); col += texture2D(t, v - vec2(0.0, blur * 0.7));'
-        + 'col *= 0.2; col.rgb *= mix(1.0, 0.8, k);'
-        + 'float scrim = smoothstep(0.42, 0.0, v.y) * (1.0 - k); col.rgb = mix(col.rgb, col.rgb * 0.42, scrim);'
-        + 'gl_FragColor = col; }';
-      function sh(type, src){ var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) return null; return s; }
-      prog = gl.createProgram(); var vert = sh(gl.VERTEX_SHADER, vs), frag = sh(gl.FRAGMENT_SHADER, fs);
-      if (vert && frag) {
-        gl.attachShader(prog, vert); gl.attachShader(prog, frag); gl.bindAttribLocation(prog, 0, 'a'); gl.linkProgram(prog);
-        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) prog = null;
-      } else prog = null;
-      if (prog) {
-        buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
-        tex = REEL.map(function(){ var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; });
-        posters = REEL.map(function(c){ var img = new Image(); img.src = c[4]; return img; });
-        locU = gl.getUniformLocation(prog, 'u'); locC = gl.getUniformLocation(prog, 'c'); locS = gl.getUniformLocation(prog, 's');
-      }
-    }
-    function upload(i){
-      if (!gl || !prog) return;
-      var v = vids[i], img = posters[i], src = (REEL[i][0] && v.readyState >= 2) ? v : (img.complete && img.naturalWidth ? img : null);
-      if (!src) return;
-      gl.bindTexture(gl.TEXTURE_2D, tex[i]);
-      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-      try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); } catch (e) {}
-    }
-    function paintGl(){
-      if (!gl || !prog) return;
-      var w = stage.clientWidth, h = stage.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
-      if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) { canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr); }
-      gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.useProgram(prog); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-      var base = Math.floor(pos), slots = [];
-      for (var i = base - 1; i <= base + 2; i++) {
-        var t = i - pos; if (t < -1.25 || t > 1.25) continue;
-        var ad = Math.min(Math.abs(t), 1);
-        slots.push({ i: wrap(i), t: t, x: t * 0.58, w: 0.44 - ad * 0.12, h: 0.8 - ad * 0.14, c: ad, s: t < -0.02 ? -1 : t > 0.02 ? 1 : 0 });
-      }
-      slots.sort(function(a, b){ return Math.abs(b.t) - Math.abs(a.t); });
-      slots.forEach(function(s){
-        upload(s.i);
-        gl.uniform4f(locU, s.x, 0, s.w, s.h); gl.uniform1f(locC, s.c); gl.uniform1f(locS, s.s);
-        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      });
-      if (!shown && ((REEL[wrap(Math.round(pos))][0] && vids[wrap(Math.round(pos))].readyState >= 2) || (posters[wrap(Math.round(pos))] && posters[wrap(Math.round(pos))].complete))) { box.classList.add('is-gl'); shown = true; }
-    }
-    function frame(now){
-      raf = requestAnimationFrame(frame);
-      if (!inView || document.hidden) return;
-      var dt = Math.min(0.034, last ? (now - last) / 1000 : 0.016); last = now;
-      if (playing && !dragging && Math.abs(target - pos) < 0.03 && Math.abs(vel) < 0.08 && now - autoAt > 2000) { target += 1; autoAt = now; }
-      var acc = (target - pos) * 46 - vel * 14;
-      vel += acc * dt; pos += vel * dt;
-      if (Math.abs(target - pos) < 0.0008 && Math.abs(vel) < 0.01) { pos = target; vel = 0; }
-      label(Math.round(pos));
-      if (!box.classList.contains('is-gl')) { var key = Math.round(pos * 24) + ':' + Math.round(target); if (key !== fallbackKey) { fallbackKey = key; drawFallback(); } }
-      syncMedia(); paintGl();
-    }
-    autoAt = performance.now();
-    document.addEventListener('visibilitychange', function(){ if (!document.hidden) autoAt = performance.now(); });
-    if ('IntersectionObserver' in window) new IntersectionObserver(function(es){ inView = es[es.length - 1].isIntersecting; if (inView) autoAt = performance.now(); }, { threshold: .15 }).observe(box);
-    raf = requestAnimationFrame(frame);
+    box.tabIndex = 0;
+    if ('IntersectionObserver' in window) new IntersectionObserver(function(es){
+      alive = es[es.length - 1].isIntersecting;
+      if (!alive && !video.paused) video.pause();
+      else if (alive && !still && video.src) { var p = video.play(); if (p && p.catch) p.catch(function(){}); }
+    }, { threshold: 0.2 }).observe(frame);
+    show(0);
   }
   function start(){
     if (!document.querySelector('.rz-home')) return;

@@ -28,7 +28,7 @@
       ],
       "brief": "Cozal came to Rhozeland as a long-term artist development partner. Sefra was the flagship visual for the 2026 run: a song that needed a film, not just a clip.",
       "approach": "Shot and cut in rounds. We moved from a rough v3 cut to a mastered picture, then a final 2026 version, tightening pacing and grade at every pass while Cozal reviewed each version.",
-      "outcome": "Released on YouTube in July 2026 as part of Cozal's ongoing artist development with Rhozeland.",
+      "outcome": "Released on YouTube in July 2026 with 101,029 views, as part of Cozal's ongoing artist development with Rhozeland.",
       "versions": [
         {
           "label": "Sefra_v3",
@@ -771,6 +771,7 @@
         ]
       },
       "cover": "/covers/rz-cover-jsal-rising-phoenix.jpg",
+      "video": "/videos/rz-jsal-rising-phoenix.mp4",
       "gallery": "jsal-rising-phoenix",
       "category": "event",
       "eventUrl": "https://www.eventbrite.ca/e/rising-phoenix-the-debut-album-concert-mississauga-on-tickets-1984659772806",
@@ -938,7 +939,101 @@
         "Founder interviews",
         "Event recap across Toronto Blockchain Week / WebTO"
       ]
+    },
+    {
+      "slug": "runners-club",
+      "title": "Runner's Club",
+      "client": "Runner's Club",
+      "year": "2025",
+      "released": "2025",
+      "discipline": ["Brand film"],
+      "palette": {"stops": ["#70CDA9", "#7CD5F0", "#F24CAE"]},
+      "cover": "/images/rc2-thumb.webp",
+      "video": "/videos/rc1.mp4",
+      "ratio": "618/548",
+      "stills": ["/images/rc2-thumb.webp", "/images/rc4-thumb.webp", "/images/rc1-thumb.webp", "/images/rc3-thumb.webp"],
+      "category": "commercial",
+      "role": "Brand films and stills",
+      "deliverables": ["Telephone", "Who Runs The World II", "Stills"],
+      "brief": "Runner's Club came to Rhozeland for brand films. Telephone landed in June 2025 and Who Runs The World II in December 2025.",
+      "approach": "Two films from the same brand, cut from the shoots already in the house, with the ultrawide stills kept at their own shape.",
+      "outcome": "One case for the brand, with both films and the stills from those shoots.",
+      "process": ["Telephone, June 2025", "Who Runs The World II, December 2025", "Stills from the same shoots"],
+      "bts_media": [{"step": "Who Runs The World II", "caption": "December 2025.", "media": [{"src": "/videos/rc3.mp4", "poster": "/images/rc3-thumb.webp", "ratio": "520/834", "label": "Runner's Club"}]}]
+    },
+    {
+      "slug": "solstalgia-mall",
+      "title": "Solstalgia Mall",
+      "client": "Rhozeland",
+      "year": "2026",
+      "released": "2026",
+      "home": false,
+      "discipline": ["In-house", "Game"],
+      "palette": {"stops": ["#F24CAE", "#7CD5F0", "#FAE704"]},
+      "cover": "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/Girl_-_hoodie_dead_mall_night_exterior.png?v=1793061802",
+      "category": "commercial",
+      "role": "Concept, art direction, world design, music and content",
+      "deliverables": ["Browser game", "World", "Shop collection"],
+      "brief": "Solstalgia Mall is a playable 90s liminal mall game in the browser, produced in-house by Rhozeland in Toronto.",
+      "approach": "Rhozeland handled concept, art direction, world design, music and content. The world is a quiet mall after hours.",
+      "outcome": "An in-house game, with a clothing collection in the Shop under the same name.",
+      "process": ["Concept and world design in Toronto", "Art direction, music and content", "Shop collection: Solstalgia Mall"]
+    },
+    {
+      "slug": "house-of-horror-2026",
+      "title": "House of Horror 2026",
+      "client": "House of Horror",
+      "year": "2026",
+      "released": "2026",
+      "home": false,
+      "discipline": ["Event"],
+      "palette": {"stops": ["#F78D11", "#F24CAE", "#70CDA9"]},
+      "cover": "/projects/house-of-horror-2026/poster.jpg",
+      "video": "/projects/house-of-horror-2026/loop.mp4",
+      "category": "event",
+      "role": "Event services",
+      "deliverables": ["Event services"],
+      "brief": "Event services for House of Horror 2026.",
+      "approach": "Rhozeland covered the event. The film, poster and stills go on this page as they are delivered.",
+      "outcome": "Event services for the 2026 edition."
+    },
+    {
+      "slug": "toronto-wholesale-meats",
+      "title": "Toronto Wholesale Meats",
+      "client": "Toronto Wholesale Meats",
+      "year": "2026",
+      "released": "2026",
+      "home": false,
+      "discipline": ["Brand content"],
+      "palette": {"stops": ["#F78D11", "#FAE704", "#70CDA9"]},
+      "cover": "/projects/toronto-wholesale-meats/poster.jpg",
+      "video": "/projects/toronto-wholesale-meats/loop.mp4",
+      "category": "commercial",
+      "role": "Photo and video content day",
+      "deliverables": ["Photo", "Video"],
+      "brief": "A photo and video content day for Toronto Wholesale Meats in 2026.",
+      "approach": "One content day. The loop, poster and stills sit on this page once the finals are in.",
+      "outcome": "Photo and video from the content day."
+    },
+    {
+      "slug": "recess",
+      "title": "Recess",
+      "client": "Recess",
+      "year": "2026",
+      "released": "2026",
+      "home": false,
+      "discipline": ["Music video"],
+      "palette": {"stops": ["#7CD5F0", "#F24CAE", "#FAE704"]},
+      "cover": "/projects/recess/poster.jpg",
+      "video": "/projects/recess/loop.mp4",
+      "category": "music",
+      "role": "Music video shoot and edit",
+      "deliverables": ["Shoot", "Edit"],
+      "brief": "A music video shoot and edit in 2026.",
+      "approach": "Rhozeland shot and cut the video. Poster, loop and stills fill this page when the files arrive.",
+      "outcome": "A music video from the 2026 shoot."
     }
+
   ],
   "recentClientWork": [
     "Toronto Blockchain Week (event coverage, Nov 2026)",
@@ -949,12 +1044,10 @@
     "Drambuie activation (content capture, 2026)",
     "House of Horror 2026 (event services)",
     "Toronto Wholesale Meats (photo and video content day, 2026)",
-    "World Cup Anthem Campaign (marketing campaign, 2026)",
     "Recess (music video shoot and edit, 2026)",
     "Vibrant Media Night (sizzle reels)",
     "Haunted Harbour (content shoot)",
     "BK Whiskey (reels, cocktail recipes, United MMA sponsorship)",
-    "True North Transparency (web series episodes)",
-    "Kid Logi (Canadian Dream package)"
+    "True North Transparency (web series episodes)"
   ]
 }

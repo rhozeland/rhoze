@@ -12,7 +12,7 @@ window.rzIsHiddenPublic = function(){
 };
 window.rzIsHiddenProfile = function(name){ return /\(sample\)|@/i.test(String(name || '')); };
 // Archive-only work: real projects that stay in the archive but never take a home, hero, flagship or story spot.
-window.RZ_ARCHIVE_ONLY = ["toronto academy of emc", "toronto-academy-of-emc", "teelo", "steelo", "indoléstic", "indolestic", "solstalgia"];
+window.RZ_ARCHIVE_ONLY = ["toronto academy of emc", "toronto-academy-of-emc", "teelo", "steelo", "indoléstic", "indolestic", "flaundy", "summer daydream", "summer-daydream"];
 window.rzIsArchiveOnly = function(){
   var text = Array.prototype.slice.call(arguments).map(function(v){ return v && typeof v === 'object' ? [v.title, v.name, v.slug, v.href, v.artist, v.client].join(' ') : String(v == null ? '' : v); }).join(' ').toLowerCase();
   return window.RZ_ARCHIVE_ONLY.some(function(k){ return text.indexOf(k) >= 0; });
@@ -31,6 +31,7 @@ window.rzIsArchiveOnly = function(){
   window.rzSweepHidden = sweep;
 })();
 (function(){var s=document.createElement('script');s.src='/project-view.js';document.head.appendChild(s);})();
+(function(){var s=document.createElement('script');s.src='/rz-frames.js';document.head.appendChild(s);})();
 // Embedded sections inherit the outer homepage frame instead of adding a second gutter.
 (function(){
   var embedded = new URLSearchParams(location.search).get('embed') === '1';

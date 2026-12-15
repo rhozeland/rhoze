@@ -3,7 +3,7 @@
 export const HIDDEN_PUBLIC: string[] = ["teelo", "steelo", "songwriting camp", "annabelle", "pump.fun", "pumpfun", "1st spliff", "1st-spliff"];
 export const HIDDEN_PUBLIC_EXACT: string[] = ["d", "lala", "fefe", "jean-collection-1e8a", "winter", "winter-blues", "rhozeland-01de", "rc-runner-s-club", "u-outta-know-young-teelo", "sofina-young-teelo", "photoshoot-young-teelo", "photoshoot-young-teelo-2", "my-love-young-teelo", "angry-mortgage-podcast-indolestic-marv", "who-runs-the-world-runner-s-club", "true-north-transparency-true-north-transparency", "server-incognito-indolestic", "privilege-jevy", "lost-straightdizzy", "collection-2-straightdizzy-indolestic", "89-32-rhozeland-roosevelth-straightdizzy-indolestic"];
 /** Archive-only work: shown in the archive, never in home, hero, flagship or story spots. Mirrors window.RZ_ARCHIVE_ONLY. */
-export const ARCHIVE_ONLY = ["toronto academy of emc", "toronto-academy-of-emc", "teelo", "steelo", "indoléstic", "indolestic", "solstalgia"];
+export const ARCHIVE_ONLY = ["toronto academy of emc", "toronto-academy-of-emc", "teelo", "steelo", "indoléstic", "indolestic", "flaundy", "summer daydream", "summer-daydream"];
 
 type Probe = string | null | undefined | { title?: unknown; name?: unknown; slug?: unknown; href?: unknown; artist?: unknown; id?: unknown; client?: unknown };
 

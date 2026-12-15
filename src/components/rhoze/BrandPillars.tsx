@@ -71,7 +71,7 @@ export default function BrandPillars() {
               <span className="h-2.5 w-2.5 rounded-full bg-foreground" aria-hidden />
             </div>
             <p className="text-sm text-muted-foreground border-l-2 border-foreground/60 pl-3 mb-6">
-              A creative house — artists, podcasts, vlogs, livestreams, brand partners, and the
+              A content house. Artists, podcasts, vlogs, livestreams, brand partners, and the
               production team behind it all.
             </p>
             <ul className="divide-y divide-border text-sm">

@@ -32,7 +32,7 @@ describe("verified counts and credits", () => {
     expect(visibleCredit("Indoléstic")).toBe(false);
     expect(visibleCredit("Cozal")).toBe(true);
     expect(visibleCredit("Ooak")).toBe(false);
-    expect(houseCopy("fus", "Cut at the studio with Indoléstic")).toBe("Cut at the creative house with");
+    expect(houseCopy("fus", "Cut at the studio with Indoléstic")).toBe("Cut at the content house with");
     expect(PROJECT_SLUG_ALIASES["fus-rhozeland-indolestic-straightdizzy-roosevelth-marv"]).toBe("fus");
     expect(PROJECT_SLUG_ALIASES["iceland-pickups-yeriim-straightdizzy-indolestic"]).toBe("iceland-pickups");
   });

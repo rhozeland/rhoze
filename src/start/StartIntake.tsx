@@ -1,21 +1,21 @@
-// Work with us: one question per slide, with a live SmartBoard (mood board). Saves through the existing public intake path; SmartBoard
-// images go to the signed-in visitor's own private folder, so image upload asks for sign-in inline (never a popup).
+// Work with us: one question per slide. Saves through the existing public intake path.
+// Images go to the signed-in visitor's own private folder, so image upload asks for sign-in inline (never a popup).
+// No vibe picker and no SmartBoard.
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Check, ImagePlus, Link2, Mic2, Building2, X, Instagram, Youtube, Pin } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, ImagePlus, Mic2, Building2, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Shell } from "@/create/shared";
 import AuthModal from "@/create/AuthModal";
 import { RHOZEOS_APP_BASE } from "@/create/distribution";
-import { PALETTES, coverChain, type CaseStudy } from "@/create/case-study";
+import { coverChain, type CaseStudy } from "@/create/case-study";
 import { BUDGETS, IMAGE_TYPES, MAX_IMAGES, MAX_IMAGE_BYTES, MAX_LINKS, MAX_REFS, REVIEW, SLIDES, TIMELINES, TYPES, briefMessage, briefPitchUrl, briefSchema, prefillFrom, readLink, readSaved, slideErrors, slideIndex, type Draft, type LinkTile, type SlideKey } from "./start-intake";
 import "./start-intake.css";
 
-const PARTS = ["Who you are", "The project", "SmartBoard (Mood Board)", "Review and send"] as const;
+const PARTS = ["Who you are", "The project", "References", "Upload images", "Review and send"] as const;
 const KEY = "rz-start-brief-v2";
 const AUTO_MS = 250;
 const pad = (n: number) => String(n).padStart(2, "0");
 type Shot = { id: string; file: File; url: string };
-const LINK_ICON = { youtube: Youtube, instagram: Instagram, pinterest: Pin, link: Link2 } as const;
 const ASK: Record<SlideKey, [string, string]> = {
   who: ["Who are you here as?", "Pick one · it moves on by itself"],
   name: ["What's your name?", "Enter to continue"],
@@ -24,10 +24,9 @@ const ASK: Record<SlideKey, [string, string]> = {
   idea: ["What's the idea?", "A line or two · Shift+Enter for a new line"],
   timeline: ["When do you need it?", "Pick one"],
   budget: ["Do you have a budget range?", "Optional · Enter to skip"],
-  palette: ["What's the vibe?", "Optional · pick a palette"],
   references: ["Any of our work like it?", `Optional · pick up to ${MAX_REFS}`],
-  links: ["SmartBoard (Mood Board)", "Drop links and images that show the look and feel. This becomes your SmartBoard on RhozeOS."],
-  images: ["Add images to your SmartBoard?", `Optional · JPG, PNG or WebP · up to ${MAX_IMAGES}`],
+  links: ["Any reference links?", `Optional · up to ${MAX_LINKS}`],
+  images: ["Upload images", `Optional · JPG, PNG or WebP · up to ${MAX_IMAGES}`],
   review: ["Review and send.", "Sending a brief costs nothing"],
 };
 
@@ -97,7 +96,7 @@ export default function StartIntake() {
   const addLink = () => {
     const tile = readLink(linkText);
     if (!tile) { setErrors({ links: "Paste a full link starting with https://" }); return false; }
-    if (d.links.includes(tile.url)) { setErrors({ links: "That link is already on the board." }); return false; }
+    if (d.links.includes(tile.url)) { setErrors({ links: "That link is already added." }); return false; }
     if (d.links.length >= MAX_LINKS) { setErrors({ links: `Add up to ${MAX_LINKS} links.` }); return false; }
     set({ links: [...d.links, tile.url] }); setLinkText(""); setErrors({});
     return true;
@@ -153,26 +152,20 @@ export default function StartIntake() {
         if (error) throw new Error("upload");
         images.push(path);
       }
-      const brief = briefSchema.parse({ ...d, budget: d.budget || undefined, palette: d.palette || undefined, ref: d.ref || undefined, images });
+      const brief = briefSchema.parse({ ...d, budget: d.budget || undefined, ref: d.ref || undefined, images });
       const { error } = await supabase.from("intake_requests").insert({
         contact_name: brief.name, contact_email: brief.email, status: "pending",
         message: briefMessage(brief, titles), cart: [{ kind: "brief", version: 1, ...brief }],
       });
       if (error) throw new Error("save");
-      void supabase.functions.invoke("submit-public-lead", { body: { source: "start", name: brief.name, email: brief.email, message: briefMessage(brief, titles), fields: { type: brief.type, idea: brief.idea, timeline: brief.timeline, budget: brief.budget || "", palette: brief.palette || "", references: brief.references, ref: brief.ref || "" } } }).catch(() => { /* the brief is already saved; RhozeOS still opens from the link */ });
+      // Lead copy matches the brief. No vibe and no SmartBoard fields.
+      void supabase.functions.invoke("submit-public-lead", { body: { source: "start", name: brief.name, email: brief.email, message: briefMessage(brief, titles), fields: { type: brief.type, idea: brief.idea, timeline: brief.timeline, budget: brief.budget || "", references: brief.references, ref: brief.ref || "" } } }).catch(() => { /* the brief is already saved; RhozeOS still opens from the link */ });
       try { localStorage.removeItem(KEY); } catch { /* nothing stored */ }
       setSent(true);
     } catch (e) {
       setFailure((e as Error).message === "upload" ? "Your images couldn't upload. Remove them or try again." : "We couldn't send your brief. Check your connection and try again.");
     } finally { setBusy(false); }
   };
-
-  const board = <div className="rz-si-board" aria-label="SmartBoard preview">
-    <div className="rz-si-tile is-vibe rz-spectral" data-palette={d.palette || "bloom"}><span className="rz-mono">Look</span><b>{d.idea || "Your idea"}</b></div>
-    {shots.map((s) => <figure key={s.id} className="rz-si-tile"><img src={s.url} alt="Your SmartBoard image" /><button type="button" aria-label="Remove image" onClick={() => dropShot(s.id)}><X size={14} /></button></figure>)}
-    {tiles.map((t) => { const Icon = LINK_ICON[t.kind]; return <figure key={t.url} className={`rz-si-tile is-link${t.thumb ? "" : " rz-spectral"}`} data-palette={t.thumb ? undefined : d.palette || "bloom"}>{t.thumb && <img src={t.thumb} alt="" loading="lazy" />}<figcaption className="rz-mono"><Icon size={14} aria-hidden />{t.label}</figcaption><button type="button" aria-label={`Remove ${t.label} link`} onClick={() => set({ links: d.links.filter((l) => l !== t.url) })}><X size={14} /></button></figure>; })}
-    {refs.map((c) => { const cover = coverChain(c.youtube, c.cover).slice(-2)[0]; return <figure key={c.slug} className={`rz-si-tile is-ref${cover ? "" : " rz-spectral"}`} style={cover ? undefined : ({ "--s1": c.palette?.stops[0], "--s2": c.palette?.stops[1], "--s3": c.palette?.stops[2] } as CSSProperties)}>{cover && <img src={cover} alt="" loading="lazy" />}<figcaption className="rz-mono">More like · {c.title}</figcaption></figure>; })}
-  </div>;
 
   const err = (key: string) => errors[key] && <p id={`si-${key}-err`} className="rz-si-err" role="alert">{errors[key]}</p>;
   const chips = (key: "type" | "timeline" | "budget", options: readonly string[], optional = false) => <div className="rz-si-chips" role="group" aria-labelledby={`si-q-${key}`}>
@@ -187,29 +180,31 @@ export default function StartIntake() {
       case "idea": return <><textarea id="si-idea" className="rz-si-big" aria-labelledby="si-q-idea" rows={3} maxLength={200} value={d.idea} onChange={(e) => set({ idea: e.target.value })} aria-invalid={errors.idea ? true : undefined} aria-describedby="si-idea-count" /><p id="si-idea-count" className="rz-mono">{d.idea.length}/200</p></>;
       case "timeline": return chips("timeline", TIMELINES);
       case "budget": return chips("budget", BUDGETS, true);
-      case "palette": return <div className="rz-si-swatches" role="group" aria-labelledby="si-q-palette">{PALETTES.map((p) => <button key={p} type="button" className="rz-si-swatch" data-palette={p} aria-label="Color" aria-pressed={d.palette === p} onClick={() => { const off = d.palette === p; pick({ palette: off ? "" : p }, !off); }}><i aria-hidden /></button>)}</div>;
       case "references": return cases.length ? <div className="rz-si-refs" role="group" aria-labelledby="si-q-references">{cases.map((c) => { const cover = coverChain(c.youtube, c.cover).slice(-2)[0]; return <button key={c.slug} type="button" aria-pressed={d.references.includes(c.slug)} onClick={() => toggleRef(c.slug)} className={cover ? "" : "rz-spectral"} style={cover ? undefined : ({ "--s1": c.palette?.stops[0], "--s2": c.palette?.stops[1], "--s3": c.palette?.stops[2] } as CSSProperties)}>{cover && <img src={cover} alt="" loading="lazy" width={160} height={90} />}<span>{c.title}</span></button>; })}</div> : <p className="rz-si-note">Our case studies couldn't load. Continue, or paste a link on the next slide.</p>;
-      case "links": return <div className="rz-si-linkrow"><input id="si-link" aria-labelledby="si-q-links" type="url" inputMode="url" placeholder="Paste a link" maxLength={500} value={linkText} onChange={(e) => setLinkText(e.target.value)} aria-invalid={errors.links ? true : undefined} aria-describedby={errors.links ? "si-links-err" : undefined} /><button type="button" className="rz-pill rz-pill--glass" onClick={addLink}>Add</button></div>;
+      case "links": return <>
+        <div className="rz-si-linkrow"><input id="si-link" aria-labelledby="si-q-links" type="url" inputMode="url" placeholder="Paste a link" maxLength={500} value={linkText} onChange={(e) => setLinkText(e.target.value)} aria-invalid={errors.links ? true : undefined} aria-describedby={errors.links ? "si-links-err" : undefined} /><button type="button" className="rz-pill rz-pill--glass" onClick={addLink}>Add</button></div>
+        {tiles.length > 0 && <div className="rz-si-chips">{tiles.map((t) => <button key={t.url} type="button" className="rz-si-chip" aria-label={`Remove ${t.label} link`} onClick={() => set({ links: d.links.filter((l) => l !== t.url) })}>{t.label} <X size={14} aria-hidden /></button>)}</div>}
+      </>;
       case "images": return <>
         <div className={`rz-si-drop${over ? " is-over" : ""}`} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); addFiles(e.dataTransfer.files); }}>
           <ImagePlus size={22} strokeWidth={1.75} aria-hidden /><p>Drop images here, or</p>
           <button type="button" className="rz-pill rz-pill--glass" aria-describedby="si-q-images" onClick={() => picker.current?.click()}>Choose images</button>
           <input ref={picker} type="file" accept={IMAGE_TYPES.join(",")} multiple hidden onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />
         </div>
-        {shots.length > 0 && !uid && <div className="rz-si-signin"><p><b>Sign in to send your images.</b> Links, vibe and references send without an account; images need one so they stay private to you and the team.</p><AuthModal inline action="" intro="Your brief stays as you left it." redirectTo={`${location.origin}/start`} onClose={() => {}} onDone={() => {}} /></div>}
+        {/* Thumbnails stay on this slide so a file can be removed without a mood board. */}
+        {shots.length > 0 && <div className="rz-si-board" aria-label="Uploaded images">{shots.map((s) => <figure key={s.id} className="rz-si-tile"><img src={s.url} alt="Uploaded image" /><button type="button" aria-label="Remove image" onClick={() => dropShot(s.id)}><X size={14} /></button></figure>)}</div>}
+        {shots.length > 0 && !uid && <div className="rz-si-signin"><p><b>Sign in to send your images.</b> Links and references send without an account; images need one so they stay private to you and the team.</p><AuthModal inline action="" intro="Your brief stays as you left it." redirectTo={`${location.origin}/start`} onClose={() => {}} onDone={() => {}} /></div>}
       </>;
       case "review": {
         const rows: [SlideKey, string, ReactNode][] = [
           ["who", "Here as", d.who === "brand" ? "Brand" : "Artist"], ["name", "Name", d.name], ["email", "Email", d.email],
           ["type", "Project", d.type], ["idea", "Idea", d.idea], ["timeline", "Timeline", d.timeline], ["budget", "Budget", d.budget || "Not set"],
-          ["palette", "Vibe", d.palette ? "Chosen" : "Not set"], ["references", "More like", refs.map((c) => c.title).join(", ") || "None picked"],
-          ["links", "SmartBoard links", tiles.length ? `${tiles.length} link${tiles.length > 1 ? "s" : ""}` : "None added"], ["images", "SmartBoard images", shots.length ? `${shots.length} image${shots.length > 1 ? "s" : ""}` : "None added"],
+          ["references", "More like", refs.map((c) => c.title).join(", ") || "None picked"],
+          ["links", "Reference links", tiles.length ? `${tiles.length} link${tiles.length > 1 ? "s" : ""}` : "None added"], ["images", "Images", shots.length ? `${shots.length} image${shots.length > 1 ? "s" : ""}` : "None added"],
         ];
         return <>
           <dl className="rz-si-summary">{rows.map(([key, label, value]) => <div key={key}><dt className="rz-mono">{label}</dt><dd>{value}</dd><button type="button" aria-label={`Edit ${label.toLowerCase()}`} onClick={() => go(slideIndex(key), true)}>Edit</button></div>)}</dl>
-          <p className="rz-mono">Your SmartBoard</p>
-          {board}
-          {shots.length > 0 && !uid && <p className="rz-si-note">You're not signed in, so your {shots.length > 1 ? "images" : "image"} won't be sent. Edit SmartBoard images to sign in, or send without them.</p>}
+          {shots.length > 0 && !uid && <p className="rz-si-note">You're not signed in, so your {shots.length > 1 ? "images" : "image"} won't be sent. Edit images to sign in, or send without them.</p>}
           <p className="rz-si-note">Every project is custom-quoted by scope and complexity.</p>
           {failure && <p className="rz-si-err" role="alert">{failure}</p>}
         </>;
@@ -218,7 +213,6 @@ export default function StartIntake() {
   };
   const renderSlide = (index: number, current: boolean) => {
     const key = SLIDES[index].key;
-    const mood = SLIDES[index].part === 2;
     return <section key={`${index}-${current ? nav.n : "out"}`} className={`rz-si-slide ${current ? "is-in" : "is-out"} ${nav.dir > 0 ? "is-fwd" : "is-back"}${nav.n ? "" : " is-first"}`} data-current={current ? "" : undefined} data-slide={key}
       aria-hidden={current ? undefined : true} ref={current ? undefined : (el) => el?.setAttribute("inert", "")}
       onAnimationEnd={current ? undefined : (e) => { if (e.target === e.currentTarget) setNav((p) => ({ ...p, prev: -1 })); }}>
@@ -226,11 +220,10 @@ export default function StartIntake() {
       <p className="rz-mono">{ASK[key][1]}</p>
       {started && key === "who" && <p className="rz-si-note">Starting from the {started.title} case study.</p>}
       <div className="rz-si-answer">{answer(key)}{key !== "review" && err(key)}</div>
-      {mood && <div className="rz-si-preview"><p className="rz-mono">Live SmartBoard</p>{board}</div>}
     </section>;
   };
 
-  return <Shell className="rz-si-shell"><div className="rz-si rz-spectral" data-palette={d.palette || "bloom"}>
+  return <Shell className="rz-si-shell"><div className="rz-si rz-spectral" data-palette="bloom">
     {sent ? <section className="rz-si-sheet rz-glass rz-si-done" aria-live="polite">
       <span className="rz-si-check" aria-hidden><Check size={22} /></span>
       <h1 ref={done} tabIndex={-1}>Brief received.</h1>

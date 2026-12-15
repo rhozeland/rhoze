@@ -23,7 +23,6 @@
 .rz-si-chips{display:flex;flex-wrap:wrap;gap:8px}
 .rz-si-chip{height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--rz-line);background:var(--rz-card);color:var(--rz-ink);font:500 .9375rem/1 var(--rz-body);box-shadow:var(--rz-bezel);cursor:pointer;transition:transform .3s var(--rz-ease),background .3s var(--rz-ease),color .3s var(--rz-ease)}
 .rz-si-inputs{display:grid;gap:22px;min-width:0}
-.rz-si-preview{display:grid;gap:10px;min-width:0;margin-top:8px}
 .rz-si-drop{display:grid;gap:10px;justify-items:center;text-align:center;padding:22px;border-radius:24px;border:1.5px dashed color-mix(in srgb,var(--rz-ink) 28%,transparent);background:color-mix(in srgb,var(--rz-card) 60%,transparent);color:var(--rz-ink);transition:border-color .3s var(--rz-ease),background .3s var(--rz-ease)}
 .rz-si-drop.is-over{border-color:var(--rz-ink);background:var(--rz-card)}
 .rz-si-drop p{margin:0;font:400 .9375rem/1.4 var(--rz-body)}
@@ -31,12 +30,6 @@
 .rz-si-signin>p{margin:0;font:400 .9375rem/1.5 var(--rz-body);color:var(--rz-ink-2)}
 .rz-si-linkrow{display:flex;gap:8px}
 .rz-si-linkrow input{flex:1;min-width:0}
-.rz-si-swatches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.rz-si-swatch{display:grid;gap:8px;padding:8px 8px 10px;border-radius:14px;border:1px solid var(--rz-line);background:var(--rz-card);box-shadow:var(--rz-bezel);cursor:pointer;text-align:left;transition:transform .3s var(--rz-ease)}
-.rz-si-swatch i{display:block;height:40px;border-radius:9px;background:radial-gradient(90% 120% at 10% 20%,var(--s1),transparent 62%),radial-gradient(90% 120% at 90% 20%,var(--s2),transparent 62%),radial-gradient(120% 120% at 50% 110%,var(--s3),transparent 70%),var(--rz-card)}
-.rz-si-swatch:hover{transform:translateY(-2px)}
-.rz-si-swatch[aria-pressed=true]{border-color:var(--rz-ink);box-shadow:0 0 0 1px var(--rz-ink)}
-.rz-si .rz-si-swatch[aria-pressed=true] .rz-mono{color:var(--rz-ink)}
 .rz-si-refs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .rz-si-refs button{position:relative;display:grid;align-content:end;aspect-ratio:16/11;padding:0;border-radius:14px;border:1px solid var(--rz-line);background:var(--rz-card);overflow:hidden;cursor:pointer;color:#fff;text-align:left}
 .rz-si-refs img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -44,9 +37,6 @@
 .rz-si-refs button[aria-pressed=true]{outline:2px solid var(--rz-ink);outline-offset:2px}
 .rz-si-board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:92px;grid-auto-flow:dense;gap:8px}
 .rz-si-tile{position:relative;margin:0;border-radius:14px;overflow:hidden;border:1px solid var(--rz-line);background:var(--rz-card);grid-column:span 2}
-.rz-si-tile.is-vibe{grid-column:span 4;grid-row:span 2;display:grid;align-content:end;gap:8px;padding:16px}
-.rz-si-tile.is-vibe b{font:500 clamp(1.25rem,2.4vw,1.875rem)/1.05 var(--rz-display);letter-spacing:-.03em;color:var(--rz-ink);overflow-wrap:anywhere}
-.rz-si .rz-si-tile.is-vibe .rz-mono{color:var(--rz-ink-2)}
 .rz-si-tile:nth-child(3n){grid-row:span 2}
 .rz-si-tile img{width:100%;height:100%;object-fit:cover;display:block}
 .rz-si .rz-si-tile figcaption{position:absolute;left:6px;bottom:6px;display:inline-flex;align-items:center;gap:6px;max-width:calc(100% - 12px);padding:5px 8px;border-radius:999px;background:rgba(255,255,255,.86);color:#231F20;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}
@@ -74,7 +64,7 @@
   .rz-si-foot .rz-pill{flex:1}
   .rz-si-who button{height:64px;font-size:1.0625rem}
 }
-@media(prefers-reduced-motion:reduce){.rz-si-bar i,.rz-si-who button,.rz-si-chip,.rz-si-swatch{transition:none;transform:none!important}}
+@media(prefers-reduced-motion:reduce){.rz-si-bar i,.rz-si-who button,.rz-si-chip{transition:none;transform:none!important}}
 /* Keep the sheet inside its canvas on narrow screens: grid children may not grow past the column. */
 .rz-si{grid-template-columns:minmax(0,1fr)}
 .rz-si-sheet,.rz-si-body,.rz-si-field,.rz-si-signin{min-width:0;max-width:100%}

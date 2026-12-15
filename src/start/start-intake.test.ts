@@ -27,13 +27,14 @@ describe("work-with-us brief", () => {
     expect(readLink("https://pin.it/abc")?.kind).toBe("pinterest");
     expect(readLink("https://example.com/board")).toMatchObject({ kind: "link", label: "example.com" });
   });
-  it("prefills type, palette and reference from a case study", () => {
+  it("prefills type and reference from a case study", () => {
     const d = prefillFrom({ slug: "sefra-cozal", title: "Sefra", client: "Cozal", discipline: ["Music video"], palette: { name: "Ember", stops: [] } }, EMPTY);
-    expect(d).toMatchObject({ ref: "sefra-cozal", type: "Music video", palette: "ember", references: ["sefra-cozal"] });
+    expect(d).toMatchObject({ ref: "sefra-cozal", type: "Music video", references: ["sefra-cozal"] });
+    expect("palette" in d).toBe(false);
     expect(prefillFrom(undefined, EMPTY)).toEqual(EMPTY);
   });
   it("hands the brief to RhozeOS without putting the email in the link", () => {
-    const url = new URL(briefPitchUrl("https://app.rhozeland.com", { ...full, budget: "1-5k", palette: "ember", references: ["sefra-cozal"], ref: "sefra-cozal" }));
+    const url = new URL(briefPitchUrl("https://app.rhozeland.com", { ...full, budget: "1-5k", references: ["sefra-cozal"], ref: "sefra-cozal" }));
     expect(url.origin + url.pathname).toBe("https://app.rhozeland.com/pitch");
     expect(url.searchParams.get("from")).toBe("rhozeland");
     expect(url.searchParams.get("who")).toBe("artist");
@@ -41,21 +42,25 @@ describe("work-with-us brief", () => {
     expect(url.searchParams.get("t")).toBe("A night drive film");
     expect(url.searchParams.get("type")).toBe("Music video");
     expect(url.searchParams.get("like")).toBe("sefra-cozal");
+    expect(url.searchParams.has("vibe")).toBe(false);
     expect(url.search).not.toContain("ada@example.com");
   });
   it("writes a summary without empty lines or invented details", () => {
-    const b = briefSchema.parse({ ...full, budget: undefined, palette: undefined, links: [], references: [], images: [] });
+    const b = briefSchema.parse({ ...full, budget: undefined, links: [], references: [], images: [] });
     expect(briefMessage(b)).toBe("Brief from Ada (Artist)\nProject: Music video\nIdea: A night drive film\nTimeline: Flexible");
+    const withFiles = briefSchema.parse({ ...full, budget: undefined, links: ["https://example.com/a"], references: ["sefra-cozal"], images: ["path/a.jpg"] });
+    expect(briefMessage(withFiles, { "sefra-cozal": "Sefra" })).toBe("Brief from Ada (Artist)\nProject: Music video\nIdea: A night drive film\nTimeline: Flexible\nMore like: Sefra\nReference links:\n- https://example.com/a\nImages: 1 attached");
+    expect(briefMessage(withFiles)).not.toMatch(/SmartBoard|Vibe/);
   });
-  it("asks one question per slide across the four parts and ends on review", () => {
-    expect(SLIDES.map((s) => s.key)).toEqual(["who", "name", "email", "type", "idea", "timeline", "budget", "palette", "references", "links", "images", "review"]);
-    expect([...new Set(SLIDES.map((s) => s.part))]).toEqual([0, 1, 2, 3]);
-    expect(SLIDES.filter((s) => "auto" in s).map((s) => s.key)).toEqual(["who", "type", "timeline", "budget", "palette"]);
+  it("asks one question per slide across the five parts and ends on review", () => {
+    expect(SLIDES.map((s) => s.key)).toEqual(["who", "name", "email", "type", "idea", "timeline", "budget", "references", "links", "images", "review"]);
+    expect([...new Set(SLIDES.map((s) => s.part))]).toEqual([0, 1, 2, 3, 4]);
+    expect(SLIDES.filter((s) => "auto" in s).map((s) => s.key)).toEqual(["who", "type", "timeline", "budget"]);
   });
   it("blocks only the slide whose own answer is missing; optional slides never block", () => {
     expect(slideErrors(slideIndex("name"), EMPTY)).toEqual({ name: "Add your name." });
     expect(slideErrors(slideIndex("name"), { ...EMPTY, name: "Ada" })).toEqual({});
-    for (const key of ["budget", "palette", "references", "links", "images", "review"] as const) expect(slideErrors(slideIndex(key), EMPTY)).toEqual({});
+    for (const key of ["budget", "references", "links", "images", "review"] as const) expect(slideErrors(slideIndex(key), EMPTY)).toEqual({});
   });
   it("resumes a refresh on the saved slide, but never past an unanswered question", () => {
     const saved = readSaved(JSON.stringify({ draft: full, slide: slideIndex("links") }));

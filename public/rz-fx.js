@@ -1,4 +1,4 @@
-/* Rhoze visual layer: Spectrum background (port of the Indolestic Spectrum engine, raw WebGL, no dependencies)
+/* Rhoze visual layer: Spectrum background (raw WebGL, no dependencies)
    fixed behind every page, palette per section via data-spectrum, plus .rv scroll reveals. */
 (function(){
   if (window.__rzFx) return; window.__rzFx = true;

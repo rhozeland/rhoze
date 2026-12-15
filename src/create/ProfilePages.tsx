@@ -13,7 +13,6 @@ import { ProfileProgress } from "./CreatorPass";
 import { ProfileDepth } from "./ProfileDepth";
 import ProfileSections from "./ProfileSections";
 import { useHandoffs, HandoffBadge } from "./SendToDistribution";
-
 export const slugify = (t: string) => (t || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 const db = supabase as any;
 const fromSlug = () => new URLSearchParams(location.search).get("from");

@@ -58,7 +58,6 @@ const Navbar = () => {
   ];
 
   const producePool = [
-    { img: "/images/ooak-the-mask-thumb.webp", tag: "Music Video", title: "The Mask", artist: "" },
     { img: "/images/fingaz-mansa-musa-thumb.webp", tag: "Music Video", title: "Mansa Musa", artist: "MONEE FINGAZ" },
     { img: "/images/rhozeland-fus-thumb.webp", tag: "EP", title: "FUS", artist: "Rhozeland" },
     { img: "/images/holy-water-thumb.webp", tag: "Music Video", title: "Holy Water", artist: "Cozal" },
@@ -67,7 +66,6 @@ const Navbar = () => {
     { img: "/images/carina-lucky-charm-thumb.webp", tag: "Music Video", title: "Lucky Charm", artist: "Carina" },
     { img: "/images/straightdizzy-the-only-reason-thumb.webp", tag: "Music Video", title: "The Only Reason", artist: "Straightdizzy" },
     { img: "/images/bk-whiskey-mma-thumb.webp", tag: "Campaign", title: "United MMA", artist: "BK Whiskey" },
-    { img: "/images/ooak-saint-flair-west-thumb.webp", tag: "Album", title: "Saint Flair West", artist: "" },
   ];
   const [produceSlides, setProduceSlides] = useState(() => pickRandom(producePool, 3));
 

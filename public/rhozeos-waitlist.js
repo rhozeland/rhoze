@@ -111,12 +111,12 @@
     grid.appendChild(phone(opts && opts.frame === "back"));
     var copy = el("div", { "class": "rz-os-copy" });
     copy.appendChild(el("h2", { id: "rz-os-title" }, "Got an idea? Get it backed."));
-    copy.appendChild(el("p", {}, "RhozeOS is where artists and brands pitch their projects and people back them. Swipe through what's being made, follow the people behind it, and back what you believe in."));
+    copy.appendChild(el("p", {}, "RhozeOS is where a finished project can find its people. Swipe through what's being made and follow the people behind it."));
     var lines = el("ul", { "class": "rz-os-lines" });
     [
       ["Pitch your project", ["M12 20h9", "M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"]],
       ["Get backed in Canadian dollars", ["M12 1v22", "M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"]],
-      ["Make it with Rhozeland", ["m15 10 5 5-5 5", "M4 4v7a4 4 0 0 0 4 4h12"]]
+      ["Start a project", ["m15 10 5 5-5 5", "M4 4v7a4 4 0 0 0 4 4h12"]]
     ].forEach(function (row) {
       var li = el("li");
       li.appendChild(icon(row[1]));

@@ -1,5 +1,5 @@
-// /shop lists the live rhozeland.shop collections. Photos, prices, and handles come from shop-catalog.json
-// (Toybox Series and Solstalgia Mall only). Each card opens the real product page in a new tab.
+// /shop lists the current rhozeland.shop collections. A banned name never appears.
+// Live Shopify JSON is tried first. The committed catalog is the fallback.
 import { useEffect, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { Shell } from "@/create/shared";
@@ -9,6 +9,15 @@ export const STORE_URL = "https://rhozeland.shop";
 type Shot = { src: string; w: number; h: number };
 type Piece = { title: string; handle: string; collection: string; price: string; images: Shot[] };
 const FILTERS = ["All", "Toybox Series", "Solstalgia Mall"] as const;
+const HERO_FALLBACK = "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/516198ba40fe441ab81f840b3e1dfbc3.jpg?v=1797137630&width=1600";
+
+/** Shopify's CDN. width=800 is the size that actually paints. The full file was leaving grey cards. */
+export function shopImage(src: string, width: number) {
+  const [path, query = ""] = src.split("#")[0].split("?");
+  const params = new URLSearchParams(query);
+  params.set("width", String(width));
+  return `${path}?${params.toString()}`;
+}
 
 function money(price: string) {
   const n = Number(price);
@@ -24,24 +33,47 @@ export default function ShopPage() {
     return (FILTERS as readonly string[]).includes(asked) ? (asked as (typeof FILTERS)[number]) : "All";
   });
   const [failed, setFailed] = useState(false);
+  const [hero, setHero] = useState(HERO_FALLBACK);
   useEffect(() => { document.title = "Shop | Rhozeland"; }, []);
   useEffect(() => {
     let on = true;
-    fetch("/shop-catalog.json").then((r) => { if (!r.ok) throw Error(); return r.json(); }).then((data: { products?: Piece[] }) => {
-      if (!on) return;
-      // A second guard: Indoléstic never renders, even if a catalog file is edited by hand.
-      const rows = (data.products || []).filter((p) => p && p.handle && p.title && !/indol/i.test(`${p.title} ${p.handle} ${p.collection}`));
-      setPieces(rows);
-    }).catch(() => { if (on) setFailed(true); });
+    const clean = (rows: Piece[]) => rows.filter((p) => p && p.handle && p.title && p.images?.[0]?.src && !/indol/i.test(`${p.title} ${p.handle} ${p.collection}`));
+    const shape = (p: { title: string; handle: string; images?: { src: string; width?: number; height?: number }[]; variants?: { price: string }[] }, collection?: string): Piece => ({
+      title: p.title,
+      handle: p.handle,
+      collection: collection || (/solstalgia/i.test(`${p.title} ${p.handle}`) ? "Solstalgia Mall" : "Toybox Series"),
+      price: p.variants?.[0]?.price || "",
+      // First photo only. A product with no file is left out of the grid.
+      images: (p.images || []).slice(0, 1).filter((img) => img.src).map((img) => ({ src: shopImage(img.src, 800), w: img.width || 0, h: img.height || 0 })),
+    });
+    const fromShopify = async (): Promise<{ rows: Piece[]; hero: string }> => {
+      const res = await fetch(`${STORE_URL}/products.json?limit=250`);
+      if (!res.ok) throw Error();
+      const data = await res.json();
+      const products = (data.products || []) as { title: string; handle: string; images?: { src: string; width?: number; height?: number }[]; variants?: { price: string }[] }[];
+      const rows = clean(products.map((p) => shape(p)));
+      const life = products.find((p) => /solstalgia-mall-fleeced/i.test(p.handle))?.images?.find((img) => /\.jpe?g(\?|$)/i.test(img.src));
+      return { rows, hero: life?.src ? shopImage(life.src, 1600) : HERO_FALLBACK };
+    };
+    const fromFile = () => fetch("/shop-catalog.json").then((r) => { if (!r.ok) throw Error(); return r.json(); }).then((data: { products?: Piece[]; hero?: { src: string } }) => ({
+      rows: clean((data.products || []).map((p) => ({ ...p, images: (p.images || []).slice(0, 1).map((img) => ({ ...img, src: shopImage(img.src, 800) })) }))),
+      hero: data.hero?.src ? shopImage(data.hero.src, 1600) : HERO_FALLBACK,
+    }));
+    fromShopify().then((pack) => { if (!on) return; if (pack.rows.length) { setPieces(pack.rows); setHero(pack.hero); } else return fromFile().then((file) => { if (on) { setPieces(file.rows); setHero(file.hero); } }); })
+      .catch(() => fromFile().then((file) => { if (on) { setPieces(file.rows); setHero(file.hero); } }).catch(() => { if (on) setFailed(true); }));
     return () => { on = false; };
   }, []);
   const shown = pieces.filter((p) => filter === "All" || p.collection === filter);
   return <Shell className="rz-shop2-shell"><div className="rz-shop2">
-    <section className="rz-shop2-drop rz-spectral" data-palette="gilt" aria-labelledby="shop-drop">
-      <p className="rz-mono">rhozeland.shop</p>
-      <h1 id="shop-drop">Shop</h1>
-      <p className="rz-shop2-lead">Toybox Series and Solstalgia Mall, the same pieces as the live store.</p>
-      <a className="rz-pill" href={STORE_URL} target="_blank" rel="noopener noreferrer">Visit rhozeland.shop <ArrowUpRight aria-hidden /></a>
+    <section className="rz-shop2-drop" aria-labelledby="shop-drop">
+      <img src={hero} alt="" />
+      <div>
+        <p className="rz-mono">rhozeland.shop</p>
+        <h1 id="shop-drop">The shop.</h1>
+        <p className="rz-shop2-lead">Toybox Series. Solstalgia Mall.</p>
+        <ul className="rz-shop2-names"><li>Toybox Series</li><li>Solstalgia Mall</li></ul>
+        <a className="rz-pill" href={STORE_URL} target="_blank" rel="noopener noreferrer">Shop rhozeland.shop <ArrowUpRight aria-hidden /></a>
+      </div>
     </section>
     <section aria-labelledby="shop-grid" className="rz-shop2-sec">
       <header>
@@ -53,11 +85,9 @@ export default function ShopPage() {
       {failed && <p role="alert">The shop list didn't load. You can still browse rhozeland.shop.</p>}
       <ul className="rz-shop2-grid">{shown.map((p, i) => {
         const main = p.images[0];
-        const alt = p.images[1];
         return <li key={p.handle}><a href={`${STORE_URL}/products/${p.handle}`} target="_blank" rel="noopener noreferrer">
           <span className="rz-shop2-img">
-            {main && <img src={main.src} alt={p.title} width={main.w || undefined} height={main.h || undefined} loading={i < 3 ? "eager" : "lazy"} decoding="async" />}
-            {alt && <img className="rz-shop2-alt" src={alt.src} alt="" width={alt.w || undefined} height={alt.h || undefined} loading="lazy" decoding="async" />}
+            {main && <img src={main.src} alt={p.title} width={main.w || undefined} height={main.h || undefined} loading={i < 4 ? "eager" : "lazy"} decoding="async" />}
           </span>
           <span className="rz-mono">{p.collection}</span>
           <b>{p.title}</b>

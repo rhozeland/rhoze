@@ -1,7 +1,7 @@
 // Presentational pieces of the v2 project page (case study and lighter archive form). No data access here.
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { BadgeCheck, Check, Copy, Camera, Clapperboard, Film, Handshake, Instagram, Layers, Mic, Play, Scissors, Sparkles, Users, ArrowUpRight, type LucideIcon } from "lucide-react";
-import { coverChain, shortKey, type BtsClip, type BtsStep, type RhozeosStamp } from "./case-study";
+import { coverChain, shortKey, type BtsClip, type BtsStep, type CaseChapter, type RhozeosStamp } from "./case-study";
 import "./case-study.css";
 
 /**
@@ -24,12 +24,13 @@ export function CaseMedia({ youtube, video, cover, ratio, title, fit }: { youtub
   const poster = i < chain.length ? chain[i] : "";
   // A dead file must not erase the frame. The poster stays and fills it.
   if (!poster && !youtube && (!video || dead)) return null;
-  const shape = hint || (youtube ? 16 / 9 : size ? Math.min(Math.max(size.w / size.h, 9 / 16), 2.4) : 16 / 9);
+  // The cover frame is always 16:9. A tall or wide file is cropped, not letterboxed.
+  const shape = 16 / 9;
   const still = <img className="rz-cs-poster" src={poster} alt="" decoding="async" onError={() => setI(i + 1)}
     onLoad={(e) => { const el = e.currentTarget; if (el.naturalWidth <= 120 && i + 1 < chain.length) setI(i + 1); else if (el.naturalWidth) setSize({ w: el.naturalWidth, h: el.naturalHeight }); }} />;
   const playLocal = Boolean(video && !youtube && !dead);
   return <figure className={`rz-cs-cover rz-cs-stage${shape < 0.99 ? " is-tall" : ""}${shape > 2 ? " is-band" : ""}${Math.abs(shape - 1) < 0.04 ? " is-square" : ""}`}>
-    <div className={`rz-cs-frame${fit === "contain" ? " is-contain" : ""}`} style={{ "--r": shape } as CSSProperties}>
+    <div className="rz-cs-frame" style={{ "--r": shape } as CSSProperties}>
       {poster && still}
       {playLocal && <video src={video} poster={poster || undefined} autoPlay={!reduced} muted loop playsInline preload="metadata" aria-label={title} onError={() => setDead(true)} />}
       {youtube && on && <iframe src={`https://www.youtube-nocookie.com/embed/${youtube}?autoplay=1&mute=1&rel=0&playsinline=1`} title={title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen />}
@@ -135,7 +136,8 @@ function GalleryFrame({ src, title, index, onOpen }: { src: string; title: strin
 
 /** Real photo set. Clicking a frame opens a lightbox. Gallery folders, project stills, and Runner's Club thumbs only. */
 export function CaseGallery({ images, title, product }: { images: string[]; title: string; product?: boolean }) {
-  const photos = images.filter((src) => /^\/galleries\/[a-z0-9-]+\/[a-z0-9._-]+$/i.test(src) || /^\/projects\/[a-z0-9-]+\/stills\/[a-z0-9._-]+$/i.test(src) || /^\/images\/rc\d-thumb\.webp$/i.test(src));
+  // Finals live under /media/cases as well as the older gallery folders.
+  const photos = images.filter((src) => /^\/galleries\/[a-z0-9-]+\/[a-z0-9._-]+$/i.test(src) || /^\/projects\/[a-z0-9-]+\/stills\/[a-z0-9._-]+$/i.test(src) || /^\/media\/cases\/[a-z0-9-]+\/(?:[a-z0-9-]+\/)?[a-z0-9._-]+$/i.test(src) || /^\/images\/rc\d-thumb\.webp$/i.test(src));
   const [open, setOpen] = useState<number | null>(null);
   useEffect(() => {
     if (open == null) return;
@@ -171,6 +173,22 @@ export function MusicEmbed({ url, title, note }: { url: string; title: string; n
     <iframe src={url} title={`Listen to ${title}`} loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowFullScreen />
     {note && <a className="rz-cs-player-note" href="/project/meesch-rhoze-podcast-ep17"><img src={note.image} alt="" /><span>{note.label}</span></a>}
   </div>;
+}
+
+/** One shoot at a time. A shoot with no pictures is left out, so the page never shows an empty block. */
+export function CaseChapters({ chapters }: { chapters: CaseChapter[] }) {
+  const reduced = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const shown = chapters.filter((chapter) => chapter.photos?.length || chapter.films?.length);
+  return <div className="rz-cs-chapters">{shown.map((chapter) => <section key={chapter.title} className="rz-cs-chapter">
+    <header><p className="rz-mono">{chapter.date}</p><h2>{chapter.title}</h2>{chapter.note && <p>{chapter.note}</p>}</header>
+    {!!chapter.films?.length && <div className="rz-cs-chapter-films">{chapter.films.map((film) => <figure key={film.poster}>
+      {film.src
+        ? <video src={film.src} poster={film.poster} muted loop playsInline autoPlay={!reduced} controls={reduced} preload="metadata" aria-label={film.label} style={{ aspectRatio: (film.ratio || "16/9").replace("/", " / ") }} />
+        : <img src={film.poster} alt={film.label} style={{ aspectRatio: (film.ratio || "16/9").replace("/", " / ") }} />}
+      <figcaption>{film.label}</figcaption>
+    </figure>)}</div>}
+    {!!chapter.photos.length && <ul className="rz-cs-chapter-photos">{chapter.photos.map((src) => <li key={src}><img src={src} alt="" loading="lazy" decoding="async" /></li>)}</ul>}
+  </section>)}</div>;
 }
 
 /** "How we made it": numbered steps, each with its real footage. */

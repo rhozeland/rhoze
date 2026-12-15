@@ -1,26 +1,8 @@
 // Frames with baked-in side blur zoom to the sharp centre. Interviews stay hidden until a real YouTube id is listed.
 (function () {
   function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
-  // These exports are a portrait (or a wide shot) sitting inside a blurred 16:9 plate.
-  var PILLAR = [
-    /jsal-rising-phoenix\/0[1-4]\./,
-    /ebay-live\/0[3-5]\./,
-    /haunted-harbour\/0[3-5]\./,
-    /palapa-tours\/0[4-5]\./,
-    /emote-temple-2\//,
-    /solana-summit-canada\//,
-    /vero-media\//,
-    /cafe-drambuie\//,
-    /saunoa\/02\./,
-    /luckz-(?:night-come|forthedot|on-my-own|3561|60-seconds|envy)/,
-    /bet-the-house|lisa-cozal|indigo-son/
-  ];
-  function mark(img) {
-    if (!img || img.closest('.rz-cs-light')) return;
-    var src = img.getAttribute('src') || '';
-    var href = (img.closest('a') && img.closest('a').getAttribute('href')) || '';
-    if (!PILLAR.some(function (re) { return re.test(src) || re.test(href); })) return;
-    img.classList.add('rz-pillar');
+  function mark() {
+    // Uniform covers already fill the card. The old pillar zoom cropped them a second time.
   }
   function scan() { document.querySelectorAll('img').forEach(mark); }
   // Project pages paint their photos after this file loads, so keep watching.

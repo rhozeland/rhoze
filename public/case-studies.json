@@ -236,7 +236,7 @@
         },
         {
           "role": "Direction and edit",
-          "name": "Michael Lé"
+          "name": "Michael L\u00e9"
         },
         {
           "role": "Video model",
@@ -461,7 +461,7 @@
       "people": [
         {
           "role": "Creative direction, shoot and edit",
-          "name": "Rhozeland (Michael Lé led the reel edits per email)"
+          "name": "Rhozeland (Michael L\u00e9 led the reel edits per email)"
         },
         {
           "role": "Client",
@@ -480,7 +480,7 @@
       ],
       "home": true,
       "short": false,
-      "brief": "Runner's Club is a Toronto apparel brand that drops collections through the year. Each drop needs a campaign: talent, wardrobe, locations, a concept video and stock photos the brand can use everywhere.",
+      "brief": "Runner's Club is a Toronto apparel brand. Each drop is its own shoot: talent, wardrobe, a film and stills the brand can use.",
       "role": "Creative direction, Casting and wardrobe coordination, Content days (photo and video), Concept videos, Stock and product photography, Event coverage, Design (expo booth, posters), AI video generations",
       "deliverables": [
         "Concept videos and promo cuts",
@@ -489,7 +489,7 @@
         "Event coverage",
         "Posters and expo designs"
       ],
-      "cover": "/images/rc2-thumb.webp",
+      "cover": "/hero/runners-club.jpg",
       "category": "commercial",
       "palette": {
         "stops": [
@@ -498,55 +498,6 @@
           "#F24CAE"
         ]
       },
-      "process": [
-        "2023: 2023 SZN campaign (gym and Yorkville shoots, Drive folder 2023 SZN).",
-        "January 7, 2024: design session for expo booth designs.",
-        "May 2025: content shoot behind 'Who Runs The World?'. June 2025: 'Telephone'.",
-        "December 13, 2025 content day for 'Who Runs The World II': a concept ad with five talent (3 men, 2 women), shot from 1 to 5 PM across the Rhozeland space (apparel detail on coloured backdrops), a speakeasy bar scene built around a globe hand-off, and a photo block on College Street, with an underground mall as backup. Finals include the main film, two promo cuts, 38 final images and 16 stock images.",
-        "April 2026: AI video generations for the brand.",
-        "July 25, 2026 content day (three edited sequences and about 45 edited photos).",
-        "August 29, 2026: event coverage with a Chrome Collection media brief.",
-        "October 17, 2026: Chrome Collection content day, 1:30 to 4 PM at 267 Brock Ave (Brockton Village) and 5 to 6 PM at Stackt Market, styled as luxury casual with chrome accessories. Finals: RC_Athletic, RC_Group, RC_Aisha and RC Stackt.",
-        "Fall 2026 stock photos (hoodie, flannels, shirts, athletic) and an October 31 event poster."
-      ],
-      "timeline": [
-        {
-          "date": "2023",
-          "event": "2023 SZN campaign (gym and Yorkville)"
-        },
-        {
-          "date": "2024-01-07",
-          "event": "Expo design session"
-        },
-        {
-          "date": "2025-05",
-          "event": "Who Runs The World? content shoot"
-        },
-        {
-          "date": "2025-06",
-          "event": "Telephone"
-        },
-        {
-          "date": "2025-12-13",
-          "event": "Who Runs The World II content day"
-        },
-        {
-          "date": "2026-04",
-          "event": "AI video generations"
-        },
-        {
-          "date": "2026-07-25",
-          "event": "Summer content day"
-        },
-        {
-          "date": "2026-08-29",
-          "event": "Event coverage"
-        },
-        {
-          "date": "2026-10-17",
-          "event": "Chrome Collection content day (Brockton Village, Stackt Market)"
-        }
-      ],
       "facts": [
         {
           "metric": "Repeat client",
@@ -563,11 +514,272 @@
           "name": "Names on file; list only with talent approval"
         }
       ],
-      "outcome": "Four years of campaigns for a Toronto apparel brand, from gym lookbooks to the 2026 Chrome Collection."
+      "outcome": "Four years of campaigns for a Toronto apparel brand, from gym lookbooks to the 2026 Chrome Collection.",
+      "chapters": [
+        {
+          "title": "2023 SZN campaign",
+          "date": "2023",
+          "note": "Campaign films and stills from the April and August shoots.",
+          "photos": [
+            "/media/cases/runners-club/2023-szn-campaign/photo-01.jpg",
+            "/media/cases/runners-club/2023-szn-campaign/photo-02.jpg",
+            "/media/cases/runners-club/2023-szn-campaign/photo-03.jpg",
+            "/media/cases/runners-club/2023-szn-campaign/photo-04.jpg",
+            "/media/cases/runners-club/2023-szn-campaign/photo-05.jpg",
+            "/media/cases/runners-club/2023-szn-campaign/photo-06.jpg",
+            "/media/cases/runners-club/2023-szn-campaign/photo-07.jpg",
+            "/media/cases/runners-club/2023-szn-campaign/photo-08.jpg"
+          ],
+          "films": [
+            {
+              "src": "/media/cases/runners-club/2023-szn-campaign/rc-final-1-loop.mp4",
+              "poster": "/media/cases/runners-club/2023-szn-campaign/rc-final-1-poster.jpg",
+              "label": "Concept video 1 (1920x1080)",
+              "ratio": "16/9"
+            },
+            {
+              "src": "/media/cases/runners-club/2023-szn-campaign/rc-final-2-loop.mp4",
+              "poster": "/media/cases/runners-club/2023-szn-campaign/rc-final-2-poster.jpg",
+              "label": "Concept video 2 (1920x1080)",
+              "ratio": "16/9"
+            },
+            {
+              "src": "/media/cases/runners-club/2023-szn-campaign/rc-final-3-loop.mp4",
+              "poster": "/media/cases/runners-club/2023-szn-campaign/rc-final-3-poster.jpg",
+              "label": "Concept video 3 (vertical)",
+              "ratio": "9/16"
+            },
+            {
+              "src": "/media/cases/runners-club/2023-szn-campaign/reel-3-loop.mp4",
+              "poster": "/media/cases/runners-club/2023-szn-campaign/reel-3-poster.jpg",
+              "label": "Reel 3 from April 22 shoot (720p source)",
+              "ratio": "16/9"
+            }
+          ]
+        },
+        {
+          "title": "Expo design session",
+          "date": "January 7, 2024",
+          "note": "Artwork for the expo booth.",
+          "photos": [
+            "/media/cases/runners-club/expo-design-session-2024-01-07/photo-01.jpg",
+            "/media/cases/runners-club/expo-design-session-2024-01-07/photo-02.jpg",
+            "/media/cases/runners-club/expo-design-session-2024-01-07/photo-03.jpg",
+            "/media/cases/runners-club/expo-design-session-2024-01-07/photo-04.jpg"
+          ],
+          "films": []
+        },
+        {
+          "title": "Campaign 2024 (April 6 shoot)",
+          "date": "April 6, 2024",
+          "note": "Final stills from the April 6 shoot.",
+          "photos": [
+            "/media/cases/runners-club/campaign-2024-04-06/photo-01.jpg",
+            "/media/cases/runners-club/campaign-2024-04-06/photo-02.jpg",
+            "/media/cases/runners-club/campaign-2024-04-06/photo-03.jpg",
+            "/media/cases/runners-club/campaign-2024-04-06/photo-04.jpg",
+            "/media/cases/runners-club/campaign-2024-04-06/photo-05.jpg",
+            "/media/cases/runners-club/campaign-2024-04-06/photo-06.jpg",
+            "/media/cases/runners-club/campaign-2024-04-06/photo-07.jpg",
+            "/media/cases/runners-club/campaign-2024-04-06/photo-08.jpg"
+          ],
+          "films": []
+        },
+        {
+          "title": "Club Des Couriers (Dec 7 Campaign 2024)",
+          "date": "December 7, 2024",
+          "note": "Lifestyle photos for the Club Des Couriers drop.",
+          "photos": [
+            "/media/cases/runners-club/club-des-couriers-2024-12-07/photo-01.jpg",
+            "/media/cases/runners-club/club-des-couriers-2024-12-07/photo-02.jpg",
+            "/media/cases/runners-club/club-des-couriers-2024-12-07/photo-03.jpg",
+            "/media/cases/runners-club/club-des-couriers-2024-12-07/photo-04.jpg",
+            "/media/cases/runners-club/club-des-couriers-2024-12-07/photo-05.jpg",
+            "/media/cases/runners-club/club-des-couriers-2024-12-07/photo-06.jpg",
+            "/media/cases/runners-club/club-des-couriers-2024-12-07/photo-07.jpg",
+            "/media/cases/runners-club/club-des-couriers-2024-12-07/photo-08.jpg"
+          ],
+          "films": []
+        },
+        {
+          "title": "Who Runs The World?",
+          "date": "May 2025",
+          "note": "Finals from the May campaign shoot.",
+          "photos": [
+            "/media/cases/runners-club/who-runs-the-world-2025-05/photo-01.jpg",
+            "/media/cases/runners-club/who-runs-the-world-2025-05/photo-02.jpg",
+            "/media/cases/runners-club/who-runs-the-world-2025-05/photo-03.jpg",
+            "/media/cases/runners-club/who-runs-the-world-2025-05/photo-04.jpg",
+            "/media/cases/runners-club/who-runs-the-world-2025-05/photo-05.jpg",
+            "/media/cases/runners-club/who-runs-the-world-2025-05/photo-06.jpg",
+            "/media/cases/runners-club/who-runs-the-world-2025-05/photo-07.jpg",
+            "/media/cases/runners-club/who-runs-the-world-2025-05/photo-08.jpg"
+          ],
+          "films": [
+            {
+              "src": "/media/cases/runners-club/who-runs-the-world-2025-05/rc-final-7a-loop.mp4",
+              "poster": "/media/cases/runners-club/who-runs-the-world-2025-05/rc-final-7a-poster.jpg",
+              "label": "RC Final 7A (alt of the website cut; same scene)",
+              "ratio": "9/16"
+            },
+            {
+              "src": "/media/cases/runners-club/who-runs-the-world-2025-05/website-final-loop.mp4",
+              "poster": "/media/cases/runners-club/who-runs-the-world-2025-05/website-final-poster.jpg",
+              "label": "Website final video (vertical)",
+              "ratio": "9/16"
+            }
+          ]
+        },
+        {
+          "title": "Who Runs The World II",
+          "date": "December 13, 2025",
+          "note": "Content day across the house, a bar scene and College Street.",
+          "photos": [
+            "/media/cases/runners-club/who-runs-the-world-ii-2025-12-13/photo-01.jpg",
+            "/media/cases/runners-club/who-runs-the-world-ii-2025-12-13/photo-02.jpg",
+            "/media/cases/runners-club/who-runs-the-world-ii-2025-12-13/photo-03.jpg",
+            "/media/cases/runners-club/who-runs-the-world-ii-2025-12-13/photo-04.jpg",
+            "/media/cases/runners-club/who-runs-the-world-ii-2025-12-13/photo-05.jpg",
+            "/media/cases/runners-club/who-runs-the-world-ii-2025-12-13/photo-06.jpg",
+            "/media/cases/runners-club/who-runs-the-world-ii-2025-12-13/photo-07.jpg",
+            "/media/cases/runners-club/who-runs-the-world-ii-2025-12-13/photo-08.jpg"
+          ],
+          "films": []
+        },
+        {
+          "title": "AI clips",
+          "date": "April 2026",
+          "note": "Short films made for the brand. These clips are AI.",
+          "photos": [],
+          "films": [
+            {
+              "src": "/media/cases/runners-club/ai-video-generations-2026-04/ai-3-loop.mp4",
+              "poster": "/media/cases/runners-club/ai-video-generations-2026-04/ai-3-poster.jpg",
+              "label": "AI",
+              "ratio": "16/9"
+            },
+            {
+              "src": "/media/cases/runners-club/ai-video-generations-2026-04/ai-4-loop.mp4",
+              "poster": "/media/cases/runners-club/ai-video-generations-2026-04/ai-4-poster.jpg",
+              "label": "AI",
+              "ratio": "16/9"
+            },
+            {
+              "src": "/media/cases/runners-club/ai-video-generations-2026-04/ai-5-loop.mp4",
+              "poster": "/media/cases/runners-club/ai-video-generations-2026-04/ai-5-poster.jpg",
+              "label": "AI",
+              "ratio": "16/9"
+            },
+            {
+              "src": "/media/cases/runners-club/ai-video-generations-2026-04/ai-7-loop.mp4",
+              "poster": "/media/cases/runners-club/ai-video-generations-2026-04/ai-7-poster.jpg",
+              "label": "AI",
+              "ratio": "16/9"
+            },
+            {
+              "src": "/media/cases/runners-club/ai-video-generations-2026-04/ai-8-loop.mp4",
+              "poster": "/media/cases/runners-club/ai-video-generations-2026-04/ai-8-poster.jpg",
+              "label": "AI",
+              "ratio": "16/9"
+            }
+          ]
+        },
+        {
+          "title": "Summer content day",
+          "date": "July 25, 2026",
+          "note": "Edited stills from the July content day.",
+          "photos": [
+            "/media/cases/runners-club/summer-content-day-2026-07-25/photo-01.jpg",
+            "/media/cases/runners-club/summer-content-day-2026-07-25/photo-02.jpg",
+            "/media/cases/runners-club/summer-content-day-2026-07-25/photo-03.jpg",
+            "/media/cases/runners-club/summer-content-day-2026-07-25/photo-04.jpg",
+            "/media/cases/runners-club/summer-content-day-2026-07-25/photo-05.jpg",
+            "/media/cases/runners-club/summer-content-day-2026-07-25/photo-06.jpg",
+            "/media/cases/runners-club/summer-content-day-2026-07-25/photo-07.jpg",
+            "/media/cases/runners-club/summer-content-day-2026-07-25/photo-08.jpg"
+          ],
+          "films": []
+        },
+        {
+          "title": "Event coverage (Aug 29)",
+          "date": "August 29, 2026",
+          "note": "Event coverage with the Chrome Collection brief.",
+          "photos": [
+            "/media/cases/runners-club/event-coverage-2026-08-29/photo-01.jpg",
+            "/media/cases/runners-club/event-coverage-2026-08-29/photo-02.jpg",
+            "/media/cases/runners-club/event-coverage-2026-08-29/photo-03.jpg",
+            "/media/cases/runners-club/event-coverage-2026-08-29/photo-04.jpg",
+            "/media/cases/runners-club/event-coverage-2026-08-29/photo-05.jpg",
+            "/media/cases/runners-club/event-coverage-2026-08-29/photo-06.jpg",
+            "/media/cases/runners-club/event-coverage-2026-08-29/photo-07.jpg",
+            "/media/cases/runners-club/event-coverage-2026-08-29/photo-08.jpg"
+          ],
+          "films": []
+        },
+        {
+          "title": "Chrome Collection content day",
+          "date": "October 17, 2026",
+          "note": "Four vertical films from Brockton Village and Stackt Market.",
+          "photos": [],
+          "films": [
+            {
+              "src": "/media/cases/runners-club/chrome-collection-2026-10-17/aisha-loop.mp4",
+              "poster": "/media/cases/runners-club/chrome-collection-2026-10-17/aisha-poster.jpg",
+              "label": "RC_Aisha Final",
+              "ratio": "9/16"
+            },
+            {
+              "src": "/media/cases/runners-club/chrome-collection-2026-10-17/athletic-loop.mp4",
+              "poster": "/media/cases/runners-club/chrome-collection-2026-10-17/athletic-poster.jpg",
+              "label": "RC_Athletic Final",
+              "ratio": "9/16"
+            },
+            {
+              "src": "/media/cases/runners-club/chrome-collection-2026-10-17/group-loop.mp4",
+              "poster": "/media/cases/runners-club/chrome-collection-2026-10-17/group-poster.jpg",
+              "label": "RC_Group Final",
+              "ratio": "9/16"
+            },
+            {
+              "src": "/media/cases/runners-club/chrome-collection-2026-10-17/stackt-loop.mp4",
+              "poster": "/media/cases/runners-club/chrome-collection-2026-10-17/stackt-poster.jpg",
+              "label": "RC Stackt Final (No Text)",
+              "ratio": "9/16"
+            }
+          ]
+        },
+        {
+          "title": "Fall 2026 stock photos",
+          "date": "Fall 2026",
+          "note": "Hoodies, flannels, shirts and athletic stock.",
+          "photos": [
+            "/media/cases/runners-club/fall-2026-stock-photos/photo-01.jpg",
+            "/media/cases/runners-club/fall-2026-stock-photos/photo-02.jpg",
+            "/media/cases/runners-club/fall-2026-stock-photos/photo-03.jpg",
+            "/media/cases/runners-club/fall-2026-stock-photos/photo-04.jpg",
+            "/media/cases/runners-club/fall-2026-stock-photos/photo-05.jpg",
+            "/media/cases/runners-club/fall-2026-stock-photos/photo-06.jpg",
+            "/media/cases/runners-club/fall-2026-stock-photos/photo-07.jpg",
+            "/media/cases/runners-club/fall-2026-stock-photos/photo-08.jpg"
+          ],
+          "films": []
+        },
+        {
+          "title": "Runner's Club Pop Up Toronto poster",
+          "date": "October 31, 2026",
+          "note": "Poster for the October 31 pop-up at Stackt Market.",
+          "photos": [
+            "/media/cases/runners-club/oct31-event-poster/poster-01.jpg"
+          ],
+          "films": []
+        }
+      ],
+      "video": "/hero/runners-club.mp4",
+      "ratio": "9/16"
     },
     {
       "slug": "vibrant-media-night",
-      "title": "Collectors Vault (Pokémon) by EB Trends",
+      "title": "Collectors Vault (Pok\u00e9mon) by EB Trends",
       "client": "VIBRANT for EB Trends",
       "year": "2025",
       "discipline": [
@@ -575,7 +787,7 @@
       ],
       "home": false,
       "short": false,
-      "brief": "VIBRANT, the agency behind the launch, needed the opening of Collectors Vault by EB Trends, a Pokémon and trading card retail space at CF Toronto Eaton Centre, turned into content that sells the experience: the store, the drops, the lines and the fans.",
+      "brief": "VIBRANT, the agency behind the launch, needed the opening of Collectors Vault by EB Trends, a Pok\u00e9mon and trading card retail space at CF Toronto Eaton Centre, turned into content that sells the experience: the store, the drops, the lines and the fans.",
       "role": "Event coverage (two nights), Storefront pass, Customer interviews, Edit (sizzle and four themed reels), Subtitled and clean versions",
       "deliverables": [
         "Main sizzle (V6, 60 s, 16:9) with and without subtitles, plus an alternate",
@@ -631,7 +843,7 @@
       "facts": [
         {
           "metric": "Repeat client",
-          "value": "VIBRANT came back in 2026 for Café Drambuie, Next Stop Japan and eBay Live."
+          "value": "VIBRANT came back in 2026 for Caf\u00e9 Drambuie, Next Stop Japan and eBay Live."
         }
       ],
       "people": [
@@ -670,19 +882,19 @@
           "label": "Interview 4"
         }
       ],
-      "outcome": "Launch coverage for a Pokémon collectors store at CF Toronto Eaton Centre: one sizzle, four themed reels and four customer interviews."
+      "outcome": "Launch coverage for a Pok\u00e9mon collectors store at CF Toronto Eaton Centre: one sizzle, four themed reels and four customer interviews."
     },
     {
       "slug": "cafe-drambuie",
-      "title": "Café Drambuie",
+      "title": "Caf\u00e9 Drambuie",
       "client": "VIBRANT for Drambuie",
       "year": "2026",
       "discipline": [
         "Brand activation capture"
       ],
-      "home": false,
+      "home": true,
       "short": false,
-      "brief": "VIBRANT built Café Drambuie, a pop-up at 225 King St W serving shaken espresso samplings and cocktail demonstrations on October 7 and 8, 2026. They needed content that shows the bar, the pour and the people tasting it.",
+      "brief": "VIBRANT built Caf\u00e9 Drambuie, a pop-up at 225 King St W serving shaken espresso samplings and cocktail demonstrations on October 7 and 8, 2026. They needed content that shows the bar, the pour and the people tasting it.",
       "role": "Shot list, Activation capture (video and photo), Edit (main reel and short cuts), Music selection, Photo editing",
       "deliverables": [
         "Main reel, 9:16, 30 s (four music versions)",
@@ -714,7 +926,7 @@
         },
         {
           "date": "2026-10-07",
-          "event": "Café Drambuie opens (Oct 7 and 8, 12 to 6 PM)"
+          "event": "Caf\u00e9 Drambuie opens (Oct 7 and 8, 12 to 6 PM)"
         },
         {
           "date": "2026-10-08",
@@ -968,7 +1180,7 @@
         },
         {
           "role": "Direction and edit",
-          "name": "Michael Lé"
+          "name": "Michael L\u00e9"
         },
         {
           "role": "Music production",
@@ -1619,16 +1831,17 @@
       "discipline": [
         "In-house event"
       ],
-      "home": false,
+      "home": true,
       "short": false,
-      "brief": "Rhozeland and MARV wanted to close October with a costume night that also grew the community.",
-      "role": "Event production, Promo (flyer, DJ podcast shorts, DJ mixes, stories), Ticketing and guest list, Day-of logistics",
+      "brief": "Rhozeland and MARV closed October with a costume night at The Drake Underground.",
+      "role": "Event production with MARV, promo, ticketing and the night itself",
       "deliverables": [
-        "Event night",
-        "Promo reels",
-        "Flyer and print"
+        "Flyer",
+        "DJ and crowd promo photos",
+        "Podcast promo short",
+        "The night at The Drake Underground"
       ],
-      "cover": "/projects/house-of-horror-2026/poster.jpg",
+      "cover": "/covers/house-of-horror-2026.jpg",
       "category": "event",
       "palette": {
         "stops": [
@@ -1637,12 +1850,11 @@
           "#70CDA9"
         ]
       },
-      "video": "/projects/house-of-horror-2026/loop.mp4",
-      "ratio": "9/16",
+      "ratio": "3/4",
       "process": [
-        "Flyer posted October 2; Eventbrite page and Linktree.",
-        "Promo: SK x TWXLL podcast short, DJ mix posts, polls and zombified DJ portraits.",
-        "October 23, 2026, 11 PM to 2:30 AM, The Drake Underground, 1150 Queen St W. DJs: Wess, Andrea Miaw, SK x TWXLL."
+        "Flyer posted October 2, with tickets on Eventbrite.",
+        "Promo around the DJs: Wess, Andrea Miaw, and SK x TWXLL. The podcast short below is a promo clip, not footage from the night.",
+        "October 23, 2026, 11 PM to 2:30 AM, The Drake Underground, 1150 Queen St W."
       ],
       "timeline": [
         {
@@ -1650,12 +1862,8 @@
           "event": "Flyer and ticket launch"
         },
         {
-          "date": "2026-10-20",
-          "event": "Podcast promo short"
-        },
-        {
           "date": "2026-10-23",
-          "event": "Event night"
+          "event": "The Drake Underground"
         }
       ],
       "people": [
@@ -1664,11 +1872,34 @@
           "name": "Rhozeland and MARV"
         },
         {
-          "role": "Promo",
-          "name": "Vanshika Khanna, Melissa, Michael Lé"
+          "role": "DJs",
+          "name": "Wess, Andrea Miaw, SK x TWXLL"
         }
       ],
-      "outcome": "A Halloween night at The Drake Underground, promoted and run by Rhozeland with MARV."
+      "outcome": "A Halloween night at The Drake Underground, promoted and run by Rhozeland with MARV.",
+      "stills": [
+        "/media/cases/house-of-horror-2026/dj-booth-01.jpg",
+        "/media/cases/house-of-horror-2026/dj-purple-02.jpg",
+        "/media/cases/house-of-horror-2026/dj-03.jpg",
+        "/media/cases/house-of-horror-2026/dj-set-04.jpg",
+        "/media/cases/house-of-horror-2026/crowd-05.jpg",
+        "/media/cases/house-of-horror-2026/dj-decks-06.jpg"
+      ],
+      "promo": {
+        "src": "/media/cases/house-of-horror-2026/podcast-short-loop.mp4",
+        "poster": "/media/cases/house-of-horror-2026/podcast-short-poster.jpg",
+        "label": "Promo: SK x TWXLL podcast short"
+      },
+      "facts": [
+        {
+          "metric": "When",
+          "value": "October 23, 2026, 11 PM to 2:30 AM"
+        },
+        {
+          "metric": "Where",
+          "value": "The Drake Underground, 1150 Queen St W"
+        }
+      ]
     },
     {
       "slug": "toronto-wholesale-meats",
@@ -1678,13 +1909,14 @@
       "discipline": [
         "Product photography"
       ],
-      "home": false,
+      "home": true,
       "short": false,
-      "brief": "Twelve stock photographs of Toronto Wholesale Meats cuts, isolated on white for the shop and for print.",
-      "role": "Product photography",
+      "brief": "A content day at the shop: the butcher at work, the store, and a set of packshots for the counter.",
+      "role": "Photo and video at the shop, plus product photography",
       "deliverables": [
-        "12 product photographs",
-        "Tomahawk poster"
+        "Butcher and shop photographs",
+        "Packshot grid",
+        "Storefront film"
       ],
       "category": "commercial",
       "palette": {
@@ -1695,9 +1927,8 @@
         ]
       },
       "process": [
-        "Shot on August 7, 2026 on a Fujifilm X-H2S.",
-        "Cuts include tomahawk, back ribs, bacon-wrapped tenderloin, chicken skewers, veal cutlets, French lamb chops, NY steaks, pork sausages and marinated lamb chops.",
-        "Each frame is a clean white background, exported for the shop."
+        "Shot in early August 2026.",
+        "The cover is Dave at the block. The white frames below are packshots for the shop, kept in their own grid."
       ],
       "timeline": [
         {
@@ -1715,23 +1946,38 @@
           "name": "Toronto"
         }
       ],
-      "outcome": "A white-background product set the shop can use as-is.",
-      "ratio": "3/2",
-      "cover": "/projects/toronto-wholesale-meats/poster.jpg",
-      "gallery": "toronto-wholesale-meats",
+      "outcome": "A full-frame photograph of the butcher at work, plus a packshot grid the shop can use.",
+      "ratio": "9/16",
+      "cover": "/covers/toronto-wholesale-meats.jpg",
       "facts": [
         {
           "metric": "Shot",
-          "value": "August 7, 2026"
+          "value": "Early August 2026"
         },
         {
-          "metric": "Camera",
-          "value": "Fujifilm X-H2S"
-        },
-        {
-          "metric": "Photographs",
-          "value": "12"
+          "metric": "Packshots",
+          "value": "8"
         }
+      ],
+      "clip": "/covers/toronto-wholesale-meats.mp4",
+      "stills": [
+        "/media/cases/toronto-wholesale-meats/butcher-at-work/photo-10.jpg",
+        "/media/cases/toronto-wholesale-meats/butcher-at-work/photo-11.jpg",
+        "/media/cases/toronto-wholesale-meats/butcher-at-work/photo-12.jpg",
+        "/media/cases/toronto-wholesale-meats/storefront/photo-13.jpg",
+        "/media/cases/toronto-wholesale-meats/storefront/photo-14.jpg",
+        "/media/cases/toronto-wholesale-meats/storefront/photo-15.jpg",
+        "/media/cases/toronto-wholesale-meats/storefront/photo-16.jpg"
+      ],
+      "packshots": [
+        "/media/cases/toronto-wholesale-meats/product-shots/photo-01.jpg",
+        "/media/cases/toronto-wholesale-meats/product-shots/photo-02.jpg",
+        "/media/cases/toronto-wholesale-meats/product-shots/photo-03.jpg",
+        "/media/cases/toronto-wholesale-meats/product-shots/photo-04.jpg",
+        "/media/cases/toronto-wholesale-meats/product-shots/photo-05.jpg",
+        "/media/cases/toronto-wholesale-meats/product-shots/photo-06.jpg",
+        "/media/cases/toronto-wholesale-meats/product-shots/photo-07.jpg",
+        "/media/cases/toronto-wholesale-meats/product-shots/photo-08.jpg"
       ]
     },
     {
@@ -1810,44 +2056,6 @@
       ]
     },
     {
-      "slug": "the-mask-ooak",
-      "title": "The Mask",
-      "client": "",
-      "year": "2026",
-      "discipline": [
-        "Music Video"
-      ],
-      "home": false,
-      "short": true,
-      "category": "music",
-      "palette": {
-        "stops": [
-          "#F24CAE",
-          "#7CD5F0",
-          "#F78D11"
-        ]
-      }
-    },
-    {
-      "slug": "saint-flair-west-ooak",
-      "title": "Saint Flair West",
-      "client": "",
-      "year": "2025",
-      "discipline": [
-        "EP"
-      ],
-      "home": false,
-      "short": true,
-      "category": "commercial",
-      "palette": {
-        "stops": [
-          "#F24CAE",
-          "#7CD5F0",
-          "#F78D11"
-        ]
-      }
-    },
-    {
       "slug": "gotta-go-straightdizzy-marv",
       "title": "Gotta Go",
       "client": "Straightdizzy, MARV",
@@ -1877,25 +2085,6 @@
       "home": false,
       "short": true,
       "category": "music",
-      "palette": {
-        "stops": [
-          "#F24CAE",
-          "#7CD5F0",
-          "#F78D11"
-        ]
-      }
-    },
-    {
-      "slug": "true-north-transparency-true-north-transparency",
-      "title": "True North Transparency",
-      "client": "True North Transparency",
-      "year": "sent",
-      "discipline": [
-        "Web Series"
-      ],
-      "home": false,
-      "short": true,
-      "category": "commercial",
       "palette": {
         "stops": [
           "#F24CAE",
@@ -2627,7 +2816,7 @@
       }
     },
     {
-      "slug": "iceland-pickups-yeriim-straightdizzy",
+      "slug": "iceland-pickups",
       "title": "Iceland / PickUps",
       "client": "Yeriim, Straightdizzy",
       "year": "2024",
@@ -2643,7 +2832,8 @@
           "#7CD5F0",
           "#F78D11"
         ]
-      }
+      },
+      "cover": "/images/yeriim-iceland-pickups-thumb.jpg"
     },
     {
       "slug": "solstalgia-mall",
@@ -2704,12 +2894,12 @@
     {
       "slug": "server-incognito",
       "title": "Server Incognito",
-      "client": "Rhozeland",
+      "client": "Michael L\u00e9",
       "year": "2025",
       "home": false,
       "short": false,
       "discipline": [
-        "Installation"
+        "Art Installation"
       ],
       "palette": {
         "stops": [
@@ -2720,10 +2910,9 @@
       },
       "cover": "/projects/server-incognito/poster.jpg",
       "video": "/projects/server-incognito/loop.mp4",
-      "gallery": "server-incognito",
       "category": "event",
-      "brief": "Server Incognito is a temporary digital installation: a website that only exists when the connection is lost. It was shown in the window gallery at InterAccess, Toronto, as part of Vector Festival 2025, co-presented with LIFT.",
-      "role": "Concept and production, the interactive upload gallery and website, installation design, and documentation",
+      "brief": "Server Incognito Window Activation, presented with LIFT, July 10 to August 9, 2025, part of Vector Festival 2025: 404_not_found by InterAccess. A website that only exists when connection is lost.",
+      "role": "Concept, the window installation, and the website that only exists when the connection is lost.",
       "deliverables": [
         "Window installation",
         "Interactive upload gallery",
@@ -2752,7 +2941,7 @@
       "people": [
         {
           "role": "Artist",
-          "name": "Michael Lé"
+          "name": "Michael L\u00e9"
         },
         {
           "role": "Photos",
@@ -2762,6 +2951,15 @@
           "role": "Presented with",
           "name": "LIFT, at InterAccess"
         }
+      ],
+      "stills": [
+        "/media/cases/server-incognito/installation-p005.jpg",
+        "/media/cases/server-incognito/installation-p009.jpg",
+        "/media/cases/server-incognito/installation-p024.jpg",
+        "/media/cases/server-incognito/installation-p010.jpg",
+        "/media/cases/server-incognito/installation-p021.jpg",
+        "/media/cases/server-incognito/installation-p023.jpg",
+        "/media/cases/server-incognito/installation-p012.jpg"
       ]
     }
   ],
@@ -2769,15 +2967,13 @@
     "Toronto Blockchain Week (event coverage, Nov 2026)",
     "Next Stop Japan + eBay Live (coverage, Nov 2026)",
     "Capital Conquest (filming, 2026)",
-    "Saunoa (hero video, drone and content days, 2026)",
     "Palapa Tours x Finlandia Creator Cruise (drone content, 2026)",
     "Drambuie activation (content capture, 2026)",
     "House of Horror 2026 (event services)",
-    "Toronto Wholesale Meats (photo and video content day, 2026)",
     "Recess (music video shoot and edit, 2026)",
     "Vibrant Media Night (sizzle reels)",
     "Haunted Harbour (content shoot)",
     "BK Whiskey (reels, cocktail recipes, United MMA sponsorship)",
-    "True North Transparency (web series episodes)"
+    "Toronto Wholesale Meats (photo and video, 2026)"
   ]
 }

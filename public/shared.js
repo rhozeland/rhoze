@@ -43,7 +43,6 @@ window.rzIsArchiveOnly = function(){
 (function(){
   // Pool of recent projects — 3 random are picked each time the modal opens
   var producePool = [
-    { img: '/images/ooak-the-mask-thumb.webp', tag: 'Music Video', title: 'The Mask', artist: '' },
     { img: '/images/fingaz-mansa-musa-thumb.webp', tag: 'Music Video', title: 'Mansa Musa', artist: 'MONEE FINGAZ' },
     { img: '/images/rhozeland-fus-thumb.webp', tag: 'EP', title: 'FUS', artist: 'Rhozeland' },
     { img: '/images/holy-water-thumb.webp', tag: 'Music Video', title: 'Holy Water', artist: 'Cozal' },
@@ -51,8 +50,7 @@ window.rzIsArchiveOnly = function(){
     { img: '/images/fingaz-superhero-thumb.webp', tag: 'Music Video', title: 'Feel Like A Superhero', artist: 'MONEE FINGAZ' },
     { img: '/images/carina-lucky-charm-thumb.webp', tag: 'Reel', title: 'Lucky Charm', artist: 'Carina' },
     { img: '/images/straightdizzy-the-only-reason-thumb.webp', tag: 'Music Video', title: 'The Only Reason', artist: 'Straightdizzy' },
-    { img: '/images/bk-whiskey-mma-thumb.webp', tag: 'Campaign', title: 'United MMA', artist: 'BK Whiskey' },
-    { img: '/images/ooak-saint-flair-west-thumb.webp', tag: 'Album', title: 'Saint Flair West', artist: '' }
+    { img: '/images/bk-whiskey-mma-thumb.webp', tag: 'Campaign', title: 'United MMA', artist: 'BK Whiskey' }
   ];
   var produceSlides = pickRandom(producePool, 3);
   function pickRandom(arr, n){
@@ -535,7 +533,7 @@ setupHoverVideos();
       var f = document.createElement('footer');
       f.className = 'rz-ft';
       f.innerHTML = '<div class="rz-ft-cols">'
-        + '<div><a class="rz-brand" href="/" aria-label="Rhozeland home"><img class="rz-logo-l" src="/images/logo-black.webp" width="1099" height="1049" alt="" /><img class="rz-logo-d" src="/images/logo-white.webp" width="1099" height="1049" alt="" /><span>Rhozeland</span></a><p class="rz-ft-mission">Toronto creative house for independent artists and brands.</p></div>'
+        + '<div><a class="rz-brand" href="/" aria-label="Rhozeland home"><img class="rz-logo-l" src="/images/logo-black.webp" width="1099" height="1049" alt="" /><img class="rz-logo-d" src="/images/logo-white.webp" width="1099" height="1049" alt="" /><span>Rhozeland</span></a><p class="rz-ft-mission">Toronto content house. Video and content for brands, artists and culture.</p></div>'
         + '<nav class="rz-ft-links" aria-label="Footer">' + FOOT.map(function(n){ return '<a href="' + n[2] + '">' + ic(n[0], 20) + n[1] + '</a>'; }).join('')
         + '<a href="' + RHOZEOS + '" target="_blank" rel="noopener">' + ic('external', 20) + 'RhozeOS</a></nav>'
         + '<div class="rz-ft-contact"><div class="rz-ft-social"><a class="rz-ib" href="https://www.instagram.com/rhozeland/" target="_blank" rel="noopener" aria-label="Instagram">' + ic('instagram', 20) + '</a><a class="rz-ib" href="https://www.youtube.com/@Rhozeland" target="_blank" rel="noopener" aria-label="YouTube">' + ic('youtube', 20) + '</a><a class="rz-ib" href="https://www.tiktok.com/@rhozeland" target="_blank" rel="noopener" aria-label="TikTok">' + ic('music', 20) + '</a></div>'
@@ -636,7 +634,10 @@ window.rzMatchesWork = function(card, filter){
     var have = {};
     Array.prototype.forEach.call(grid.querySelectorAll('a[href]'), function(a){ have[a.getAttribute('href')] = 1; });
     studies.forEach(function(c){
-      if (!c || !c.slug || (window.rzIsArchiveOnly && window.rzIsArchiveOnly(c))) return;
+      // No empty cards, and no pages we have taken off the work grid.
+      if (!c || !c.slug || !c.cover) return;
+      if (/^(the-mask-ooak|saint-flair-west-ooak|saunoa|true-north-transparency-true-north-transparency)$/.test(c.slug)) return;
+      if (window.rzIsArchiveOnly && window.rzIsArchiveOnly(c)) return;
       var href = '/project/' + encodeURIComponent(c.slug);
       if (have[href]) return;
       var label = window.rzWorkLabel(c);
@@ -656,6 +657,20 @@ window.rzMatchesWork = function(card, filter){
     window.dispatchEvent(new Event('rz-work-painted'));
   }).catch(function(){});
 })();
+// Work cards borrow the 16:10 still from covers.json. The homepage uses the 16:9 hero still instead.
+fetch('/covers.json').then(function(r){ return r.ok ? r.json() : {}; }).catch(function(){ return {}; }).then(function(covers){
+  window.RZ_COVERS = Object.assign(window.RZ_COVERS || {}, covers || {});
+  document.querySelectorAll('a.work-card[href*="/project/"]').forEach(function(card){
+    var slug = (card.getAttribute('href') || '').split('/project/')[1] || '';
+    slug = decodeURIComponent(slug.split(/[?#]/)[0].replace(/\/$/, ''));
+    var cover = window.RZ_COVERS[slug];
+    if (!cover || !cover.poster) return;
+    var img = card.querySelector('img');
+    if (img) img.src = cover.poster;
+    var video = card.querySelector('video');
+    if (video) { video.poster = cover.poster; if (cover.loop) video.src = cover.loop; }
+  });
+});
 // The early access popup is retired (v2: no popups). RhozeOS links open the waitlist sheet instead.
 if (!document.querySelector('script[data-rz-os-wait]')) {
   var rzOsWait = document.createElement('script');

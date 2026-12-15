@@ -6,7 +6,13 @@ export const PROJECT_SLUG_ALIASES: Record<string, string> = {
   // Telephone and Who Runs The World II are one Runner's Club case.
   "telephone-runner-s-club": "runners-club",
   "who-runs-the-world-ii-runner-s-club": "runners-club",
+  // Old addresses that named a person who is off the public site.
+  "fus-rhozeland-indolestic-straightdizzy-roosevelth-marv": "fus",
+  "iceland-pickups-yeriim-straightdizzy-indolestic": "iceland-pickups",
+  "iceland-pickups-yeriim-straightdizzy": "iceland-pickups",
 };
+/** These project addresses now send people to the work page. */
+export const PROJECTS_GONE = new Set(["the-mask-ooak", "saint-flair-west-ooak", "true-north-transparency-true-north-transparency"]);
 export type CaseStudy = {
   slug: string; title: string; client: string; year?: string; released?: string; discipline?: string[];
   palette?: { name: string; stops: string[] }; cover?: string | null; youtube?: string; instagram?: string; /** The project's own video file, used when there is no YouTube id. */ video?: string;
@@ -55,7 +61,7 @@ export const YOUTUBE_VIEWS: Record<string, number> = {
 };
 export const viewsLabel = (n: number) => `${n.toLocaleString("en-CA")} YouTube views`;
 /** Indoléstic stays off the credits of these four pages. */
-const CREDIT_PAGES = new Set(["sefra-cozal", "the-mask-ooak", "saint-flair-west-ooak", "fus-rhozeland-indolestic-straightdizzy-roosevelth-marv"]);
+const CREDIT_PAGES = new Set(["sefra-cozal", "fus"]);
 export const visibleCredit = (name: string) => !/indol[eé]stic|\booak\b/i.test(name);
 /** Project-page sentences: drop a barred credit, and never call Rhozeland a studio on FUS. */
 export function houseCopy(slug: string, text: string): string {
@@ -63,7 +69,7 @@ export function houseCopy(slug: string, text: string): string {
   if (CREDIT_PAGES.has(slug)) s = s.replace(/,?\s*indol[eé]stic/gi, "").replace(/indol[eé]stic,?\s*/gi, "");
   // Drop the barred artist name wherever a sentence still carries it.
   s = s.replace(/\booak\b/gi, "");
-  if (slug.includes("fus-")) s = s.replace(/\bstudio\b/gi, "creative house");
+  if (slug === "fus" || slug.includes("fus-")) s = s.replace(/\bstudio\b/gi, "creative house");
   return s.replace(/\s{2,}/g, " ").replace(/\s+([,.;])/g, "$1").trim();
 }
 /** Inline players for music pages, including archive entries that are not full case studies. */
@@ -75,9 +81,7 @@ export const MUSIC_EMBEDS: Record<string, string> = {
   "mansa-musa-monee-fingaz": "https://www.youtube.com/embed/w9dYE595cBw",
   "bombaaa-monee-fingaz-1cuzzmn": "https://www.youtube.com/embed/QSFF9jI8f4g",
   "feel-like-a-superhero-monee-fingaz": "https://www.youtube.com/embed/_4FotFv6VWc",
-  "the-mask-ooak": "https://www.youtube.com/embed/Ht1RPGlJBZg",
-  "saint-flair-west-ooak": "https://www.youtube.com/embed/videoseries?list=OLAK5uy_nEqURlEWs2C0dJXjln2XYNJS2KjS3kHSM",
-  "iceland-pickups-yeriim-straightdizzy-indolestic": "https://www.youtube.com/embed/cQ7W37Qznl4",
+  "iceland-pickups": "https://www.youtube.com/embed/cQ7W37Qznl4",
 };
 /** Optional cover shown beside a music player. No podcast covers (owner ruling). */
 export const MUSIC_NOTES: Record<string, { image: string; label: string }> = {

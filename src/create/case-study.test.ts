@@ -4,8 +4,8 @@ import { PROJECT_SLUG_ALIASES, YOUTUBE_VIEWS, coverChain, houseCopy, moreFrom, p
 
 describe("case-study helpers", () => {
   it("picks the same named palette for a slug every time", () => {
-    expect(paletteFor("the-mask-ooak")).toBe(paletteFor("the-mask-ooak"));
-    expect(PALETTES).toContain(paletteFor("the-mask-ooak"));
+    expect(paletteFor("sefra-cozal")).toBe(paletteFor("sefra-cozal"));
+    expect(PALETTES).toContain(paletteFor("sefra-cozal"));
   });
   it("reads YouTube ids and ignores other links", () => {
     expect(youtubeId("https://www.youtube.com/watch?v=tsW5qU0Qx-I&t=2s")).toBe("tsW5qU0Qx-I");
@@ -32,7 +32,9 @@ describe("verified counts and credits", () => {
     expect(visibleCredit("Indoléstic")).toBe(false);
     expect(visibleCredit("Cozal")).toBe(true);
     expect(visibleCredit("Ooak")).toBe(false);
-    expect(houseCopy("fus-rhozeland-indolestic-straightdizzy-roosevelth-marv", "Cut at the studio with Indoléstic")).toBe("Cut at the creative house with");
+    expect(houseCopy("fus", "Cut at the studio with Indoléstic")).toBe("Cut at the creative house with");
+    expect(PROJECT_SLUG_ALIASES["fus-rhozeland-indolestic-straightdizzy-roosevelth-marv"]).toBe("fus");
+    expect(PROJECT_SLUG_ALIASES["iceland-pickups-yeriim-straightdizzy-indolestic"]).toBe("iceland-pickups");
   });
   it("does not name Kid Logi or the World Cup campaign", () => {
     const raw = readFileSync("public/case-studies.json", "utf8");

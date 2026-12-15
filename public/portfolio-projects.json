@@ -32,26 +32,6 @@
     "categories": "visual,audio"
   },
   {
-    "slug": "the-mask-ooak",
-    "title": "The Mask",
-    "artist": "",
-    "image": "/images/ooak-the-mask-thumb.webp",
-    "source_url": "https://www.youtube.com/watch?v=Ht1RPGlJBZg",
-    "tag": "Music Video",
-    "date": "Feb 2026",
-    "categories": "visual"
-  },
-  {
-    "slug": "saint-flair-west-ooak",
-    "title": "Saint Flair West",
-    "artist": "",
-    "image": "/images/ooak-saint-flair-west-thumb.webp",
-    "source_url": "https://www.youtube.com/playlist?list=OLAK5uy_nEqURlEWs2C0dJXjln2XYNJS2KjS3kHSM",
-    "tag": "EP",
-    "date": "Dec 2025",
-    "categories": "audio"
-  },
-  {
     "slug": "mansa-musa-monee-fingaz",
     "title": "Mansa Musa",
     "artist": "MONEE FINGAZ",
@@ -114,7 +94,7 @@
     "video": ""
   },
   {
-    "slug": "fus-rhozeland-indolestic-straightdizzy-roosevelth-marv",
+    "slug": "fus",
     "title": "FUS",
     "artist": "Rhozeland,Straightdizzy,Roosevelth,MARV",
     "image": "/images/rhozeland-fus-thumb.webp",
@@ -161,16 +141,6 @@
     "source_url": "https://www.youtube.com/watch?v=VPLyATcs7fE",
     "tag": "Full Release",
     "date": "Jan 2026",
-    "categories": "visual"
-  },
-  {
-    "slug": "true-north-transparency-true-north-transparency",
-    "title": "True North Transparency",
-    "artist": "True North Transparency",
-    "image": "https://cdn.prod.website-files.com/68953b64959803ee0c77db20/69aef6d8134a3f18311f8d27_admin-ajax.png",
-    "source_url": "https://www.youtube.com/@truenorthtransparency",
-    "tag": "Web Series",
-    "date": "Jun 2024 \u2014 Present",
     "categories": "visual"
   },
   {
@@ -608,7 +578,7 @@
     "backdrop": "#130B2B"
   },
   {
-    "slug": "iceland-pickups-yeriim-straightdizzy-indolestic",
+    "slug": "iceland-pickups",
     "title": "Iceland / PickUps",
     "artist": "Yeriim,Straightdizzy",
     "image": "/images/yeriim-iceland-pickups-thumb.jpg",

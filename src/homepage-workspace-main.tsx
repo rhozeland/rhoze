@@ -6,7 +6,7 @@ import StartPage from "@/start/StartPage";
 import ReleasePage from "@/create/ReleasePage";
 import PrivateWorkspace from "@/create/PrivateWorkspace";
 import PortfolioPage from "@/create/PortfolioPage";
-import { PROJECT_SLUG_ALIASES } from "@/create/case-study";
+import { PROJECT_SLUG_ALIASES, PROJECTS_GONE } from "@/create/case-study";
 import RewardsPage from "@/create/RewardsPage";
 import { ShopProductPage } from "@/shop/Shop";
 import { CreatorProfile, BrandProfile, MyProfile } from "@/create/ProfilePages";
@@ -70,7 +70,8 @@ if (/^\/(get-featured|submissions)\/?$/.test(location.pathname)) {
   document.body.appendChild(el);
   const portfolioSlug = decodeURIComponent(portfolioMatch[1]);
   // Merged projects keep their old links working.
-  if (PROJECT_SLUG_ALIASES[portfolioSlug]) location.replace(`/project/${PROJECT_SLUG_ALIASES[portfolioSlug]}${location.search}${location.hash}`);
+  if (PROJECTS_GONE.has(portfolioSlug)) location.replace("/discover.html");
+  else if (PROJECT_SLUG_ALIASES[portfolioSlug]) location.replace(`/project/${PROJECT_SLUG_ALIASES[portfolioSlug]}${location.search}${location.hash}`);
   else createRoot(el).render(<PortfolioPage slug={portfolioSlug} />);
 } else if (workspaceMatch) {
   document.documentElement.classList.add("release-mode");

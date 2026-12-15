@@ -43,7 +43,6 @@ window.rzIsArchiveOnly = function(){
 (function(){
   // Pool of recent projects — 3 random are picked each time the modal opens
   var producePool = [
-    { img: '/images/ooak-the-mask-thumb.webp', tag: 'Music Video', title: 'The Mask', artist: '' },
     { img: '/images/fingaz-mansa-musa-thumb.webp', tag: 'Music Video', title: 'Mansa Musa', artist: 'MONEE FINGAZ' },
     { img: '/images/rhozeland-fus-thumb.webp', tag: 'EP', title: 'FUS', artist: 'Rhozeland' },
     { img: '/images/holy-water-thumb.webp', tag: 'Music Video', title: 'Holy Water', artist: 'Cozal' },
@@ -51,8 +50,7 @@ window.rzIsArchiveOnly = function(){
     { img: '/images/fingaz-superhero-thumb.webp', tag: 'Music Video', title: 'Feel Like A Superhero', artist: 'MONEE FINGAZ' },
     { img: '/images/carina-lucky-charm-thumb.webp', tag: 'Reel', title: 'Lucky Charm', artist: 'Carina' },
     { img: '/images/straightdizzy-the-only-reason-thumb.webp', tag: 'Music Video', title: 'The Only Reason', artist: 'Straightdizzy' },
-    { img: '/images/bk-whiskey-mma-thumb.webp', tag: 'Campaign', title: 'United MMA', artist: 'BK Whiskey' },
-    { img: '/images/ooak-saint-flair-west-thumb.webp', tag: 'Album', title: 'Saint Flair West', artist: '' }
+    { img: '/images/bk-whiskey-mma-thumb.webp', tag: 'Campaign', title: 'United MMA', artist: 'BK Whiskey' }
   ];
   var produceSlides = pickRandom(producePool, 3);
   function pickRandom(arr, n){
@@ -636,7 +634,10 @@ window.rzMatchesWork = function(card, filter){
     var have = {};
     Array.prototype.forEach.call(grid.querySelectorAll('a[href]'), function(a){ have[a.getAttribute('href')] = 1; });
     studies.forEach(function(c){
-      if (!c || !c.slug || (window.rzIsArchiveOnly && window.rzIsArchiveOnly(c))) return;
+      // No empty cards, and no pages we have taken off the work grid.
+      if (!c || !c.slug || !c.cover) return;
+      if (/^(the-mask-ooak|saint-flair-west-ooak|saunoa|true-north-transparency-true-north-transparency)$/.test(c.slug)) return;
+      if (window.rzIsArchiveOnly && window.rzIsArchiveOnly(c)) return;
       var href = '/project/' + encodeURIComponent(c.slug);
       if (have[href]) return;
       var label = window.rzWorkLabel(c);

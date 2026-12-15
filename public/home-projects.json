@@ -14,20 +14,6 @@
     "tag": "Music Video"
   },
   {
-    "title": "The Mask",
-    "artist": "",
-    "image": "/images/ooak-the-mask-thumb.webp",
-    "href": "/project/the-mask-ooak",
-    "tag": "Music Video"
-  },
-  {
-    "title": "Saint Flair West",
-    "artist": "",
-    "image": "/images/ooak-saint-flair-west-thumb.webp",
-    "href": "/project/saint-flair-west-ooak",
-    "tag": "EP"
-  },
-  {
     "title": "Runner's Club",
     "artist": "Runner's Club",
     "image": "/images/rc2-thumb.webp",
@@ -45,7 +31,7 @@
     "title": "FUS",
     "artist": "Rhozeland,Straightdizzy,Roosevelth,MARV",
     "image": "/images/rhozeland-fus-thumb.webp",
-    "href": "/project/fus-rhozeland-indolestic-straightdizzy-roosevelth-marv",
+    "href": "/project/fus",
     "tag": "EP"
   },
   {

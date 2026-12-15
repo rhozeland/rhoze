@@ -1810,44 +1810,6 @@
       ]
     },
     {
-      "slug": "the-mask-ooak",
-      "title": "The Mask",
-      "client": "",
-      "year": "2026",
-      "discipline": [
-        "Music Video"
-      ],
-      "home": false,
-      "short": true,
-      "category": "music",
-      "palette": {
-        "stops": [
-          "#F24CAE",
-          "#7CD5F0",
-          "#F78D11"
-        ]
-      }
-    },
-    {
-      "slug": "saint-flair-west-ooak",
-      "title": "Saint Flair West",
-      "client": "",
-      "year": "2025",
-      "discipline": [
-        "EP"
-      ],
-      "home": false,
-      "short": true,
-      "category": "commercial",
-      "palette": {
-        "stops": [
-          "#F24CAE",
-          "#7CD5F0",
-          "#F78D11"
-        ]
-      }
-    },
-    {
       "slug": "gotta-go-straightdizzy-marv",
       "title": "Gotta Go",
       "client": "Straightdizzy, MARV",
@@ -1877,25 +1839,6 @@
       "home": false,
       "short": true,
       "category": "music",
-      "palette": {
-        "stops": [
-          "#F24CAE",
-          "#7CD5F0",
-          "#F78D11"
-        ]
-      }
-    },
-    {
-      "slug": "true-north-transparency-true-north-transparency",
-      "title": "True North Transparency",
-      "client": "True North Transparency",
-      "year": "sent",
-      "discipline": [
-        "Web Series"
-      ],
-      "home": false,
-      "short": true,
-      "category": "commercial",
       "palette": {
         "stops": [
           "#F24CAE",
@@ -2627,7 +2570,7 @@
       }
     },
     {
-      "slug": "iceland-pickups-yeriim-straightdizzy",
+      "slug": "iceland-pickups",
       "title": "Iceland / PickUps",
       "client": "Yeriim, Straightdizzy",
       "year": "2024",
@@ -2643,7 +2586,8 @@
           "#7CD5F0",
           "#F78D11"
         ]
-      }
+      },
+      "cover": "/images/yeriim-iceland-pickups-thumb.jpg"
     },
     {
       "slug": "solstalgia-mall",
@@ -2769,7 +2713,6 @@
     "Toronto Blockchain Week (event coverage, Nov 2026)",
     "Next Stop Japan + eBay Live (coverage, Nov 2026)",
     "Capital Conquest (filming, 2026)",
-    "Saunoa (hero video, drone and content days, 2026)",
     "Palapa Tours x Finlandia Creator Cruise (drone content, 2026)",
     "Drambuie activation (content capture, 2026)",
     "House of Horror 2026 (event services)",
@@ -2777,7 +2720,6 @@
     "Recess (music video shoot and edit, 2026)",
     "Vibrant Media Night (sizzle reels)",
     "Haunted Harbour (content shoot)",
-    "BK Whiskey (reels, cocktail recipes, United MMA sponsorship)",
-    "True North Transparency (web series episodes)"
+    "BK Whiskey (reels, cocktail recipes, United MMA sponsorship)"
   ]
 }

@@ -24,16 +24,6 @@ const projects = [
     video: "/videos/ess-b-just-call-me.mp4",
   },
   {
-    title: "The Mask",
-    artist: "",
-    tag: "Audio & Visual",
-    type: "Music Video",
-    icons: ["music", "camera"],
-    href: "https://www.youtube.com/watch?v=Ht1RPGlJBZg",
-    image: "/images/ooak-the-mask-thumb.webp",
-    video: "/videos/ooak-the-mask.mp4",
-  },
-  {
     title: "Mansa Musa",
     artist: "MONEE FINGAZ",
     tag: "Audio & Visual",
@@ -146,15 +136,6 @@ const projects = [
     icons: ["music"],
     href: "https://www.youtube.com/watch?v=7-nqVh05kZ8",
     image: "/images/godfrey-noir-baby-blue.webp",
-  },
-  {
-    title: "Saint Flair West",
-    artist: "",
-    tag: "Audio",
-    type: "EP",
-    icons: ["music"],
-    href: "https://www.youtube.com/playlist?list=OLAK5uy_nEqURlEWs2C0dJXjln2XYNJS2KjS3kHSM",
-    image: "/images/ooak-saint-flair-west-thumb.webp",
   },
   {
     title: "Server Incognito",

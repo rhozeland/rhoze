@@ -5,8 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import GlassStage from "./glass-stage";
 import LiquidBoard, { demoBoard } from "./liquid-board";
 import TakeToRhozeOS from "./TakeToRhozeOS";
-import { DeliverablePanel, DepositGate, LiveMessages, MessageThread, NextLine, PayHistory, StatusPath, UpdateFeed } from "./portal-panels";
-import { statusLabel } from "./portal-model";
+import { DeliverablePanel, DepositGate, LiveMessages, MessageThread, NextCard, PayHistory, StatusPath, UpdateFeed } from "./portal-panels";
 import "./liquid-board.css";
 import "./portal.css";
 
@@ -117,8 +116,7 @@ export default function ClientWorkspace({ project, preview = false }: { project:
   const cardH = 332;
   const gap = 18;
   const cardTop = 76;
-  const footH = 72;
-  const panelH = cardTop + cardH + 12 + footH;
+  const panelH = cardTop + cardH + 24;
   const trackW = Math.max(1100, 28 + cards.length * (cardW + gap));
   const plates = useMemo(() => cards.map((c, i) => ({
     id: c.id, kind: "shape" as const, shape: "card" as const,
@@ -159,7 +157,7 @@ export default function ClientWorkspace({ project, preview = false }: { project:
 
   return (
     <div className="rz-lab">
-      <div className="rz-lab-page" style={{ paddingBottom: 48 }}>
+      <div className={`rz-lab-page${tab === "messages" ? " is-chat" : ""}`} style={{ paddingBottom: tab === "messages" ? 12 : 48 }}>
         <div className="rz-toolbar" role="tablist" aria-label="Workspace">
           {TABS.map(([id, label]) => (
             <button key={id} type="button" role="tab" aria-selected={tab === id} aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>
@@ -169,10 +167,9 @@ export default function ClientWorkspace({ project, preview = false }: { project:
         </div>
         {err && <p role="alert" style={{ margin: 0 }}>{err}</p>}
         {tab === "overview" && (
-          <div className="rz-portal" style={{ width: "min(1100px, calc(100vw - 32px))" }}>
+          <div className="rz-overview">
             <StatusPath status={project.client_status || "in_production"} />
-            <NextLine status={project.client_status || "in_production"} />
-            <p style={{ margin: 0 }}>{statusLabel(project.client_status || "in_production")}</p>
+            <NextCard status={project.client_status || "in_production"} onAct={() => { if ((project.client_status || "") === "accepted") setDepositOpen(true); }} />
           </div>
         )}
         {tab === "overview" && (
@@ -207,13 +204,9 @@ export default function ClientWorkspace({ project, preview = false }: { project:
               <span>{cards.length ? `Phase ${phaseIndex} of ${cards.length}` : "No phases yet"}{current ? ` · ${current.title}` : ""}</span>
             </div>
             {cards.length === 0 && <p className="rz-status">The roadmap appears here when Rhozeland publishes the plan.</p>}
-            {paid && (
-              <div className="rz-road-foot">
-                <TakeToRhozeOS project={project} startOpen={sheetOpen} embed />
-              </div>
-            )}
           </div>
         )}
+        {tab === "overview" && paid && <TakeToRhozeOS project={project} startOpen={sheetOpen} asCard />}
         {tab === "messages" && (preview ? <MessageThread /> : <LiveMessages releaseId={project.id} />)}
         {tab === "deliverables" && (preview ? <DeliverablePanel /> : <p>Deliverables appear here when Rhozeland posts them.</p>)}
         {tab === "updates" && (preview ? <UpdateFeed /> : <p>Updates from Rhozeland appear here.</p>)}
@@ -244,16 +237,6 @@ export default function ClientWorkspace({ project, preview = false }: { project:
             </div>
           </section>
         )}
-        {tab === "edit" && (
-          <section className="rz-bezel" style={{ width: "min(720px, 100%)", background: "#fff", borderRadius: 22, padding: 20 }}>
-            <h2 style={{ marginTop: 0, fontWeight: 500 }}>Edit project</h2>
-            <p>The project is locked in. Change the words here. This does not start the brief over.</p>
-            <p><b style={{ fontWeight: 500 }}>{project.title}</b></p>
-            <p>{project.answers?.making || project.answers?.description || "No description yet."}</p>
-            <a className="rz-pill" href={`/create.html?draft=${project.id}`}>Edit details</a>
-          </section>
-        )}
-        {paid && tab !== "board" && tab !== "overview" && <TakeToRhozeOS project={project} startOpen={sheetOpen} />}
         <DepositGate open={depositOpen} onClose={() => setDepositOpen(false)} />
       </div>
     </div>

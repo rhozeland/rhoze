@@ -1,67 +1,159 @@
-/* Client portal. Glass cards on the same dotted paper as the workspace. */
-.rz-portal { width: min(1100px, calc(100vw - 32px)); display: grid; gap: 18px; padding: 8px 0 48px; }
-.rz-portal-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
-.rz-portal-top h1 { margin: 0; font-size: clamp(2rem, 4vw, 3rem); font-weight: 500; letter-spacing: -0.04em; }
-.rz-portal-top p { margin: 6px 0 0; font-weight: 300; max-width: 42ch; }
+/* Client portal. Same glass language as the Creator Board: soft paper, frost, one black pill. */
+.rz-portal { width: min(1100px, calc(100vw - 32px)); display: grid; gap: 18px; padding: 8px 0 40px; }
+.rz-portal-top { display: grid; grid-template-columns: 1fr minmax(240px, 340px) auto; align-items: center; gap: 16px; }
+.rz-portal-top h1 { margin: 0; font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 500; letter-spacing: -0.04em; }
+.rz-portal-top p { margin: 4px 0 0; font-weight: 300; }
 .rz-bell { position: relative; }
-.rz-bell > button { height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(35,31,32,.16); background: rgba(255,255,255,.8); font: 500 13px/1 inherit; cursor: pointer; }
-.rz-bell-pop { position: absolute; right: 0; top: 48px; width: min(280px, 80vw); padding: 12px; border-radius: 16px; background: rgba(255,255,255,.92); box-shadow: 0 16px 40px rgba(35,31,32,.16); display: grid; gap: 8px; z-index: 5; }
-.rz-bell-pop p { margin: 0; font-size: .92rem; }
-.rz-dash-grid { display: grid; grid-template-columns: 1.4fr .8fr; gap: 16px; align-items: start; }
-.rz-dash-list { display: grid; gap: 14px; }
-.rz-dash-card {
-  display: grid; grid-template-columns: 148px 1fr; min-height: 148px; border-radius: 24px; overflow: hidden;
-  background: rgba(255,255,255,.72); backdrop-filter: blur(16px); box-shadow: 0 16px 40px rgba(35,31,32,.08);
-  color: inherit; text-decoration: none;
+.rz-bell > button {
+  width: 44px; height: 44px; border: 0; border-radius: 999px; cursor: pointer; color: #231f20;
+  background: rgba(255,255,255,.72); box-shadow: inset 0 0 0 1px rgba(35,31,32,.08), 0 8px 24px rgba(35,31,32,.06);
+  backdrop-filter: blur(12px); display: grid; place-items: center;
 }
-.rz-dash-cover { background: linear-gradient(160deg, #7cd5f0, #f78d11 70%, #f24cae); min-height: 148px; }
-.rz-dash-cover img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
-.rz-dash-body { padding: 16px 18px; display: grid; align-content: center; gap: 8px; }
-.rz-dash-body h2 { margin: 0; font-size: 1.45rem; font-weight: 500; letter-spacing: -.03em; }
-.rz-pill-soft { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 999px; background: #231f20; color: #fff; font-size: 12px; font-weight: 500; width: fit-content; }
-.rz-dash-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-weight: 300; }
-.rz-ring { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 500; background: conic-gradient(#231f20 var(--p), rgba(35,31,32,.12) 0); }
+.rz-bell > button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.75; }
+.rz-bell-dot { position: absolute; top: 8px; right: 8px; width: 8px; height: 8px; border-radius: 50%; background: #f24cae; }
+.rz-bell-pop { position: absolute; right: 0; top: 52px; width: min(280px, 80vw); padding: 14px; border-radius: 18px; background: rgba(255,255,255,.94); box-shadow: 0 18px 50px rgba(35,31,32,.16); display: grid; gap: 8px; z-index: 6; }
+.rz-bell-pop p { margin: 0; font-size: .92rem; font-weight: 300; }
+
+.rz-dash-grid { display: grid; grid-template-columns: 1fr 280px; gap: 16px; align-items: start; }
+.rz-dash-list { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.rz-dash-card {
+  display: flex; flex-direction: column; height: 100%; border-radius: 28px; overflow: hidden; text-decoration: none; color: inherit;
+  background: rgba(255,255,255,.78); box-shadow: 0 1px 0 rgba(255,255,255,.8) inset, 0 18px 40px rgba(35,31,32,.08);
+  backdrop-filter: blur(16px);
+}
+.rz-dash-cover { height: 168px; background: linear-gradient(160deg, #7cd5f0, #f78d11 62%, #f24cae); position: relative; }
+.rz-dash-cover img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
+.rz-dash-cover .rz-badge { position: absolute; top: 12px; right: 12px; }
+.rz-dash-body { padding: 16px 16px 18px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.rz-dash-body h2 { margin: 0; font-size: 1.35rem; font-weight: 500; letter-spacing: -.03em; }
+.rz-dash-row { display: flex; align-items: center; gap: 10px; }
+.rz-pill-soft { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 999px; background: rgba(35,31,32,.08); color: #231f20; font-size: 12px; font-weight: 500; }
+.rz-ring { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 500; background: conic-gradient(#231f20 var(--p), rgba(35,31,32,.12) 0); flex: none; }
 .rz-ring span { width: 32px; height: 32px; border-radius: 50%; background: #fff; display: grid; place-items: center; }
 .rz-badge { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: #f24cae; color: #fff; font-size: 12px; font-weight: 500; display: inline-grid; place-items: center; }
+.rz-dash-body .rz-pill { margin-top: auto; align-self: flex-start; height: 40px; }
+
 .rz-points {
-  position: relative; padding: 18px; border-radius: 24px; overflow: hidden; color: #231f20;
-  background: linear-gradient(180deg, rgba(255,255,255,.8), rgba(244,246,247,.92));
-  box-shadow: 0 16px 40px rgba(35,31,32,.08);
+  position: relative; padding: 18px 18px 16px; border-radius: 28px; overflow: hidden; color: #231f20; min-height: 168px;
+  background:
+    radial-gradient(80% 80% at 0% 0%, rgba(124,213,240,.45), transparent 60%),
+    radial-gradient(70% 80% at 100% 100%, rgba(250,231,4,.35), transparent 55%),
+    rgba(255,255,255,.72);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.8), 0 18px 40px rgba(35,31,32,.08);
+  backdrop-filter: blur(18px);
 }
-.rz-points b { display: block; font-size: 2.4rem; font-weight: 500; letter-spacing: -.04em; }
-.rz-points .lvl { font-weight: 500; letter-spacing: .08em; text-transform: uppercase; font-size: 12px; }
-.rz-points p { margin: 8px 0 0; font-weight: 300; }
-.rz-points.is-earn { box-shadow: 0 0 0 2px #fff, 0 0 32px rgba(250,231,4,.85); }
-.rz-steps { display: flex; gap: 6px; overflow-x: auto; margin: 0; padding: 0 0 4px; }
-.rz-thread form { display: flex; gap: 8px; align-items: center; }
-.rz-thread input, .rz-deliver textarea { width: 100%; border-radius: 12px; border: 1px solid rgba(35,31,32,.16); padding: 10px 12px; font: inherit; }
-.rz-steps li { list-style: none; min-width: 92px; padding: 8px 10px; border-radius: 14px; background: rgba(255,255,255,.55); font-size: 12px; font-weight: 500; }
-.rz-steps li.on { background: #231f20; color: #fff; }
-.rz-steps li.done { background: rgba(255,255,255,.85); }
-.rz-thread { display: grid; gap: 10px; width: min(720px, 100%); }
-.rz-bubble { max-width: 78%; padding: 12px 14px; border-radius: 18px; background: rgba(255,255,255,.8); }
-.rz-bubble.mine { margin-left: auto; background: #231f20; color: #fff; }
-.rz-bubble small { display: block; opacity: .7; margin-top: 4px; font-weight: 300; }
+.rz-points .lvl { display: inline-flex; height: 24px; align-items: center; padding: 0 10px; border-radius: 999px; background: #231f20; color: #fff; font-size: 11px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; }
+.rz-points b { display: block; margin-top: 10px; font-size: 2.6rem; font-weight: 500; letter-spacing: -.04em; line-height: 1; }
+.rz-points p { margin: 8px 0 10px; font-weight: 300; font-size: .92rem; }
+.rz-level-bar { height: 4px; border-radius: 999px; background: rgba(35,31,32,.1); overflow: hidden; }
+.rz-level-bar i { display: block; height: 100%; width: var(--p); background: linear-gradient(90deg, #7cd5f0, #231f20); }
+.rz-points.is-earn { box-shadow: inset 0 0 0 1px #fff, 0 0 36px rgba(250,231,4,.75); }
+
+.rz-overview { width: min(1100px, calc(100vw - 32px)); display: grid; gap: 14px; }
+.rz-steps {
+  display: flex; gap: 4px; margin: 0; padding: 6px; list-style: none; overflow-x: auto;
+  border-radius: 999px; background: rgba(255,255,255,.55); box-shadow: inset 0 0 0 1px rgba(255,255,255,.7);
+  backdrop-filter: blur(14px);
+}
+.rz-steps li { flex: 1; min-width: 88px; text-align: center; padding: 8px 8px; border-radius: 999px; font-size: 12px; font-weight: 500; color: rgba(35,31,32,.55); }
+.rz-steps li.done { color: #231f20; }
+.rz-steps li.done::before { content: "✓ "; }
+.rz-steps li.on { background: #fff; color: #231f20; box-shadow: 0 0 0 1px rgba(35,31,32,.06), 0 0 22px rgba(124,213,240,.85); }
+.rz-next {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 18px; border-radius: 22px;
+  background: rgba(255,255,255,.78); box-shadow: 0 12px 32px rgba(35,31,32,.06);
+}
+.rz-next p { margin: 0; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; font-weight: 500; }
+.rz-next h2 { margin: 2px 0 0; font-size: 1.35rem; font-weight: 500; letter-spacing: -.03em; }
+.rz-backers {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; text-align: left;
+  padding: 16px 18px; border: 0; border-radius: 22px; cursor: pointer; color: #231f20;
+  background: rgba(255,255,255,.62); box-shadow: inset 0 0 0 1px rgba(35,31,32,.08);
+}
+.rz-backers b { display: block; font-weight: 500; }
+.rz-backers span { font-weight: 300; }
+
+.rz-flow:has(.is-chat) > .rz-ft { display: none; }
+.rz-chat {
+  width: min(860px, 100%); height: calc(100vh - 230px); min-height: 420px; display: flex; flex-direction: column;
+  border-radius: 28px; overflow: hidden; background: rgba(255,255,255,.62);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.8), 0 18px 40px rgba(35,31,32,.06);
+  backdrop-filter: blur(16px);
+}
+.rz-chat-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid rgba(35,31,32,.06); }
+.rz-avatars { display: flex; }
+.rz-avatars i, .rz-bubble i {
+  width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 500;
+  background: #231f20; color: #fff; border: 2px solid #fff;
+}
+.rz-avatars i + i { margin-left: -8px; background: #7cd5f0; color: #231f20; }
+.rz-chat-head b { font-weight: 500; }
+.rz-chat-head small { display: block; font-weight: 300; color: #756f70; }
+.rz-chat-log { flex: 1; overflow: auto; display: flex; flex-direction: column; gap: 10px; padding: 16px; }
+.rz-day { align-self: center; font-size: 12px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: #756f70; }
+.rz-bubble { display: flex; gap: 8px; max-width: 78%; align-items: flex-end; }
+.rz-bubble.mine { align-self: flex-end; flex-direction: row-reverse; }
+.rz-bubble .txt { padding: 10px 12px; border-radius: 18px; background: #fff; }
+.rz-bubble.mine .txt { background: #231f20; color: #fff; }
+.rz-bubble strong { display: block; font-size: 12px; font-weight: 500; margin-bottom: 2px; }
+.rz-bubble p { margin: 0; font-weight: 300; }
+.rz-bubble small { display: block; opacity: .65; margin-top: 4px; font-weight: 300; }
+.rz-filechip { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.rz-filechip img { width: 42px; height: 42px; object-fit: cover; border-radius: 8px; }
+.rz-composer { display: flex; gap: 8px; align-items: center; padding: 12px; border-top: 1px solid rgba(35,31,32,.06); }
+.rz-composer input { flex: 1; height: 44px; border: 0; border-radius: 999px; padding: 0 16px; background: rgba(35,31,32,.05); font: inherit; }
+.rz-composer button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: #231f20; color: #fff; cursor: pointer; display: grid; place-items: center; }
+.rz-composer button.quiet { background: transparent; color: #231f20; }
+.rz-composer svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.75; }
+
 .rz-deliver { width: min(860px, 100%); display: grid; gap: 12px; }
-.rz-player { position: relative; border-radius: 24px; overflow: hidden; background: #111; aspect-ratio: 16/10; }
+.rz-player { position: relative; border-radius: 28px; overflow: hidden; background: #111; aspect-ratio: 16/10; }
 .rz-player img { width: 100%; height: 100%; object-fit: cover; }
 .rz-player button { position: absolute; left: 16px; bottom: 16px; }
 .rz-versions { display: flex; gap: 8px; flex-wrap: wrap; }
-.rz-versions span, .rz-comment { padding: 8px 12px; border-radius: 12px; background: rgba(255,255,255,.75); font-size: .92rem; }
-.rz-pay-row, .rz-note { display: grid; gap: 4px; padding: 14px 16px; border-radius: 18px; background: rgba(255,255,255,.78); }
-.rz-note img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 12px; }
-.rz-deposit {
-  position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; background: rgba(35,31,32,.35); padding: 16px;
+.rz-versions span, .rz-comment { padding: 8px 12px; border-radius: 12px; background: rgba(255,255,255,.8); font-size: .92rem; }
+.rz-invoice {
+  display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; align-items: center;
+  padding: 16px 18px; border-radius: 20px; background: rgba(255,255,255,.82);
+  box-shadow: inset 0 0 0 1px rgba(35,31,32,.06);
 }
-.rz-deposit form { width: min(440px, 100%); padding: 22px; border-radius: 24px; background: rgba(255,255,255,.94); display: grid; gap: 10px; }
-.rz-deposit h2 { margin: 0; font-weight: 500; letter-spacing: -.03em; }
-.rz-deposit strong { font-size: 2rem; font-weight: 500; }
+.rz-invoice b { font-weight: 500; }
+.rz-invoice span { font-weight: 300; }
+.rz-chip { justify-self: end; height: 26px; padding: 0 10px; border-radius: 999px; display: inline-flex; align-items: center; font-size: 12px; font-weight: 500; background: rgba(35,31,32,.08); }
+.rz-chip.paid { background: #e7f6ef; color: #146c43; }
+.rz-chip.due { background: #231f20; color: #fff; }
+.rz-invoice .rz-pill { grid-column: 1 / -1; }
+.rz-paylist { width: min(720px, 100%); display: grid; gap: 10px; }
+.rz-note { display: grid; gap: 8px; padding: 14px; border-radius: 20px; background: rgba(255,255,255,.8); }
+.rz-note img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 14px; }
+.rz-deposit { position: fixed; inset: 0; z-index: 80; display: flex; align-items: flex-end; justify-content: center; background: rgba(20,16,14,.42); backdrop-filter: blur(16px); }
+.rz-deposit form {
+  width: min(440px, 100%); margin: 0; padding: 10px 22px 28px; border-radius: 28px 28px 0 0;
+  background: rgba(255,255,255,.96); box-shadow: 0 -24px 70px rgba(0,0,0,.28); display: grid; gap: 8px;
+}
+.rz-grab { width: 40px; height: 5px; border-radius: 99px; background: rgba(35,31,32,.16); margin: 4px auto 8px; }
+.rz-deposit h2 { margin: 0; font-weight: 500; letter-spacing: -.03em; font-size: 1.15rem; }
+.rz-deposit p { margin: 0; font-weight: 300; }
+.rz-deposit strong { font-size: 2.6rem; font-weight: 500; letter-spacing: -.04em; }
+.rz-deposit .rz-pill { height: 52px; width: 100%; }
+@media (min-width: 800px) {
+  .rz-deposit { align-items: center; }
+  .rz-deposit form { border-radius: 28px; padding-top: 22px; }
+  .rz-grab { display: none; }
+}
 @media (max-width: 800px) {
-  .rz-dash-grid, .rz-dash-card { grid-template-columns: 1fr; }
-  .rz-dash-cover { min-height: 160px; }
+  .rz-portal-top, .rz-dash-list { grid-template-columns: 1fr; }
+  .rz-dash-cover { height: 190px; }
+  .rz-steps li { min-width: 108px; }
+  .rz-next { flex-direction: column; align-items: flex-start; }
+  .rz-chat { height: calc(100vh - 210px); min-height: 360px; }
 }
-html.dark .rz-dash-card, html.dark .rz-points, html.dark .rz-bubble, html.dark .rz-pay-row, html.dark .rz-note, html.dark .rz-deposit form {
+html.dark .rz-dash-card, html.dark .rz-points, html.dark .rz-next, html.dark .rz-chat, html.dark .rz-invoice, html.dark .rz-note, html.dark .rz-deposit form, html.dark .rz-steps, html.dark .rz-backers {
   background: rgba(28,26,24,.92); color: #f3f1ec;
 }
-html.dark .rz-bubble.mine { background: #f3f1ec; color: #231f20; }
-@media (prefers-reduced-motion: reduce) { .rz-points.is-earn { box-shadow: none; } }
+html.dark .rz-bubble .txt { background: #2a2624; color: #f3f1ec; }
+html.dark .rz-bubble.mine .txt { background: #f3f1ec; color: #231f20; }
+html.dark .rz-steps li.on { background: #3a342f; color: #fff; }
+@media (prefers-reduced-motion: reduce) {
+  .rz-points.is-earn, .rz-steps li.on { box-shadow: none; }
+}

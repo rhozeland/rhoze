@@ -8,7 +8,7 @@
   // Three real pitches. Live Run leads, and the backing sheet names its goal only.
   // Bright, centered frames. Live Run uses Cozal's daylight still. The others are cropped to the mark you can actually read.
   var PITCHES = [
-    ["Live Run", "Cozal", "/images/waitlist-live-run.jpg", "center top"],
+    ["Live Run", "Cozal", "/images/cozal-holy-water-thumb.webp", "center"],
     ["Solstalgia Mall", "A night drop in the city.", "/images/waitlist-solstalgia.jpg", "center top"],
     ["Server Incognito", "A record, played in the dark.", "/images/waitlist-server-incognito.jpg", "center top"]
   ];

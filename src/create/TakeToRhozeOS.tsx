@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { pitchUrl, defaultHandoffForm } from "./distribution";
 
-export default function TakeToRhozeOS({ project, startOpen = false, embed = false }: { project: any; startOpen?: boolean; embed?: boolean }) {
+export default function TakeToRhozeOS({ project, startOpen = false, embed = false, asCard = false }: { project: any; startOpen?: boolean; embed?: boolean; asCard?: boolean }) {
   const [open, setOpen] = useState(startOpen);
   const [roadmap, setRoadmap] = useState(true);
   const [team, setTeam] = useState(false);
@@ -41,9 +41,12 @@ export default function TakeToRhozeOS({ project, startOpen = false, embed = fals
     defaultHandoffForm(String(project.answers?.making || project.answers?.description || "").slice(0, 140)),
   );
 
+  const opener = asCard
+    ? <button type="button" className="rz-backers" onClick={() => setOpen(true)}><span><b>Want backers for this?</b><span>Take it to RhozeOS</span></span></button>
+    : <button type="button" className="rz-pill" onClick={() => setOpen(true)}>Raise backing for this project</button>;
   const sheet = (
     <>
-      <button type="button" className="rz-pill" onClick={() => setOpen(true)}>Raise backing for this project</button>
+      {opener}
       {open && createPortal(
         <div className="rz-modal-back" style={{ position: "fixed", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }} onClick={() => setOpen(false)}>
         <form className="rz-modal" style={{ position: "fixed", left: "50%", top: "50%", transform: "translate(-50%, -50%)", margin: 0 }} onClick={(e) => e.stopPropagation()} onSubmit={(e) => { e.preventDefault(); send(); }}>
@@ -71,7 +74,7 @@ export default function TakeToRhozeOS({ project, startOpen = false, embed = fals
       )}
     </>
   );
-  // Inside the roadmap the button lines up with the panel. Elsewhere it keeps its own row.
-  if (embed) return sheet;
+  // Overview uses the quiet card. The black pill stays for any other caller.
+  if (embed || asCard) return sheet;
   return <section style={{ width: "min(720px, 100%)" }}>{sheet}</section>;
 }

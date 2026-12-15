@@ -40,6 +40,13 @@ export function levelFor(points: number) {
   return "Bronze";
 }
 
+/** How far the balance is toward the next level. Gold stays full. */
+export function levelTrack(points: number) {
+  if (points >= 250) return { level: "Gold", next: "Gold", pct: 100, remain: 0 };
+  if (points >= 100) return { level: "Silver", next: "Gold", pct: Math.round(((points - 100) / 150) * 100), remain: 250 - points };
+  return { level: "Bronze", next: "Silver", pct: Math.round((points / 100) * 100), remain: 100 - points };
+}
+
 export function progressOf(status: string) {
   return Math.round((statusIndex(status) / (PIPELINE.length - 1)) * 100);
 }
@@ -57,20 +64,21 @@ export const DEMO_POINTS = 180;
 
 export const DEMO_PROJECTS: DashProject[] = [
   { id: "preview", title: "Night Drive", status: "in_production", cover: null, unread: 2, next: "Approve roadmap" },
-  { id: "live-run", title: "Live Run", status: "proposal_sent", cover: "/images/waitlist-live-run.jpg", unread: 0, next: "Review proposal" },
-  { id: "solstalgia", title: "Solstalgia Mall", status: "delivered", cover: "/images/waitlist-solstalgia.jpg", unread: 1, next: "Review deliverable" },
+  { id: "live-run", title: "Live Run", status: "proposal_sent", cover: "/images/cozal-holy-water-thumb.webp", unread: 0, next: "Review proposal" },
+  { id: "solstalgia", title: "Solstalgia Mall", status: "delivered", cover: "/images/waitlist-solstalgia-card.jpg", unread: 1, next: "Review deliverable" },
 ];
 
 export const DEMO_MESSAGES = [
-  { id: "a", mine: false, body: "The opening shot is in. Have a look when you can.", time: "Tue 9:14", read: true },
-  { id: "b", mine: true, body: "Love the colour. Can the sky sit a little lower?", time: "Tue 9:40", read: true },
-  { id: "c", mine: false, body: "Done. The new version is in Deliverables.", time: "Tue 11:02", read: false, file: "Opening-v2.jpg" },
+  { id: "day", day: "Tuesday" },
+  { id: "a", mine: false, name: "Rhozeland", body: "The opening shot is in. Have a look when you can.", time: "9:14", read: true },
+  { id: "b", mine: true, name: "Ada", body: "Love the colour. Can the sky sit a little lower?", time: "9:40", read: true },
+  { id: "c", mine: false, name: "Rhozeland", body: "Done. The new version is in Deliverables.", time: "11:02", read: false, file: "Opening-v2.jpg", thumb: "/images/cozal-holy-water-thumb.webp" },
 ];
 
 export const DEMO_DELIVERABLE = {
   title: "Opening shot",
   version: 2,
-  image: "/images/waitlist-live-run.jpg",
+  image: "/images/cozal-holy-water-thumb.webp",
   versions: ["Version 2 · today", "Version 1 · Monday"],
   comments: [{ at: "0:12", body: "Hold the opening one beat longer." }],
 };

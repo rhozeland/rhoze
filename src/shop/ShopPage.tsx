@@ -47,13 +47,32 @@ export default function ShopPage() {
       images: (p.images || []).slice(0, 1).filter((img) => img.src).map((img) => ({ src: shopImage(img.src, 800), w: img.width || 0, h: img.height || 0 })),
     });
     const fromShopify = async (): Promise<{ rows: Piece[]; hero: string }> => {
-      const res = await fetch(`${STORE_URL}/products.json?limit=250`);
-      if (!res.ok) throw Error();
-      const data = await res.json();
-      const products = (data.products || []) as { title: string; handle: string; images?: { src: string; width?: number; height?: number }[]; variants?: { price: string }[] }[];
-      const rows = clean(products.map((p) => shape(p)));
-      const life = products.find((p) => /solstalgia-mall-fleeced/i.test(p.handle))?.images?.find((img) => /\.jpe?g(\?|$)/i.test(img.src));
-      return { rows, hero: life?.src ? shopImage(life.src, 1600) : HERO_FALLBACK };
+      // Collections come from the live shop. The banned collection is skipped before any product is read.
+      const colRes = await fetch(`${STORE_URL}/collections.json?limit=50`);
+      if (!colRes.ok) throw Error();
+      const colData = await colRes.json();
+      const cols = ((colData.collections || []) as { handle: string; title: string; products_count?: number }[])
+        .filter((c) => c.handle && (c.products_count || 0) > 0 && !/indol/i.test(`${c.handle} ${c.title}`));
+      const seen = new Set<string>();
+      const rows: Piece[] = [];
+      let life = "";
+      for (const col of cols) {
+        const res = await fetch(`${STORE_URL}/collections/${col.handle}/products.json?limit=250`);
+        if (!res.ok) continue;
+        const data = await res.json();
+        const products = (data.products || []) as { title: string; handle: string; images?: { src: string; width?: number; height?: number }[]; variants?: { price: string }[] }[];
+        for (const product of products) {
+          if (seen.has(product.handle)) continue;
+          seen.add(product.handle);
+          const piece = shape(product, col.title);
+          if (piece.images[0]?.src) rows.push(piece);
+          if (!life && /solstalgia-mall-fleeced/i.test(product.handle)) {
+            const shot = product.images?.find((img) => /\.jpe?g(\?|$)/i.test(img.src));
+            if (shot?.src) life = shot.src;
+          }
+        }
+      }
+      return { rows: clean(rows), hero: life ? shopImage(life, 1600) : HERO_FALLBACK };
     };
     const fromFile = () => fetch("/shop-catalog.json").then((r) => { if (!r.ok) throw Error(); return r.json(); }).then((data: { products?: Piece[]; hero?: { src: string } }) => ({
       rows: clean((data.products || []).map((p) => ({ ...p, images: (p.images || []).slice(0, 1).map((img) => ({ ...img, src: shopImage(img.src, 800) })) }))),

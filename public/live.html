@@ -184,20 +184,20 @@ function setHTML(id,v){var el=document.getElementById(id);if(el&&v!=null)el.inne
 function safeFactText(v){return esc(v||'').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')}
 
 var PORTFOLIO=[
-  {t:'Sefra',a:'Cozal',tag:'Music Video',img:'/covers/rz-cover-cozal-sefra.jpg',video:'/videos/cozal-sefra.mp4'},
-  {t:'Just Call Me',a:'Ess B',tag:'Music Video',img:'/images/ess-b-just-call-me-thumb.webp',video:'/videos/ess-b-just-call-me.mp4'},
-  {t:'Mansa Musa',a:'Monee Fingaz',tag:'Music Video',img:'/images/fingaz-mansa-musa-thumb.webp',video:'/videos/fingaz-mansa-musa.mp4'},
-  {t:'Bombaaa',a:'Monee Fingaz × 1Cuzzmn',tag:'Music Video',img:'/images/fingaz-bombaaa-thumb.webp',video:'/videos/fingaz-bombaaa-v2.mp4'},
+  {t:'Sefra',a:'Cozal',tag:'Music',img:'/covers/rz-cover-cozal-sefra.jpg',video:'/videos/cozal-sefra.mp4'},
+  {t:'Just Call Me',a:'Ess B',tag:'Music',img:'/images/ess-b-just-call-me-thumb.webp',video:'/videos/ess-b-just-call-me.mp4'},
+  {t:'Mansa Musa',a:'Monee Fingaz',tag:'Music',img:'/images/fingaz-mansa-musa-thumb.webp',video:'/videos/fingaz-mansa-musa.mp4'},
+  {t:'Bombaaa',a:'Monee Fingaz × 1Cuzzmn',tag:'Music',img:'/images/fingaz-bombaaa-thumb.webp',video:'/videos/fingaz-bombaaa-v2.mp4'},
   {t:'Feel Like Superhero',a:'Monee Fingaz',tag:'Single',img:'/images/fingaz-superhero-thumb.webp',video:'/videos/fingaz-superhero.mp4'},
-  {t:'Holy Water',a:'Cozal',tag:'Music Video',img:'/images/cozal-holy-water-thumb.webp',video:'/videos/cozal-holy-water.mp4'},
-  {t:'FATE',a:'Dubzy33',tag:'Music Video',img:'/images/dubzy-fate-thumb.webp',video:'/videos/dubzy-fate.mp4'},
+  {t:'Holy Water',a:'Cozal',tag:'Music',img:'/images/cozal-holy-water-thumb.webp',video:'/videos/cozal-holy-water.mp4'},
+  {t:'FATE',a:'Dubzy33',tag:'Music',img:'/images/dubzy-fate-thumb.webp',video:'/videos/dubzy-fate.mp4'},
   {t:'United MMA',a:'BK Whiskey',tag:'Commercial',img:'/images/bk-whiskey-mma-thumb.webp',video:'/videos/bk-whiskey-mma.mp4'},
   {t:'Telephone',a:'Runner’s Club',tag:'Release',img:'/images/rc4-thumb.webp',video:'/videos/rc4.mp4'},
-  {t:'Withdrawals',a:'Semiah',tag:'Music Video',img:'/images/semiah-withdrawals-thumb.webp',video:'/videos/semiah-withdrawals.mp4'},
+  {t:'Withdrawals',a:'Semiah',tag:'Music',img:'/images/semiah-withdrawals-thumb.webp',video:'/videos/semiah-withdrawals.mp4'},
   {t:'Sensimelia',a:'JulzMadeThisOne',tag:'Full Release',img:'/images/julz-sensimelia.webp'},
   {t:'Baby Blue',a:'Godfrey Noir',tag:'Single',img:'/images/godfrey-noir-baby-blue.webp'},
   {t:'Surfin’',a:'MARV × Straightdizzy',tag:'Single',img:'/images/surfin-thumb.webp'},
-  {t:'Night Come',a:'Luckz ft. MARV',tag:'Music Video',img:'/images/luckz-night-come-thumb.webp',video:'/videos/luckz-night-come.mp4'},
+  {t:'Night Come',a:'Luckz ft. MARV',tag:'Music',img:'/images/luckz-night-come-thumb.webp',video:'/videos/luckz-night-come.mp4'},
   {t:'Lucky Charm',a:'Carina',tag:'Reel',img:'/images/carina-lucky-charm-thumb.webp',video:'/videos/carina-lucky-charm.mp4'},
   {t:'89-32',a:'Rhozeland',tag:'Podcast',img:'/images/rhozeland-89-32-thumb.webp'},
   {t:'FUS Rollout',a:'Rhozeland',tag:'Campaign',img:'/images/rhozeland-fus-thumb.webp'},
@@ -216,8 +216,8 @@ var PORTFOLIO=[
   {t:'ETHDenver',a:'Rhozeland',tag:'Hackathon',img:'/images/ethdenver-hacking-tower-thumb.webp',video:'/videos/ethdenver-hacking-tower.mp4'},
   {t:'Milad Session',a:'BK',tag:'Session',img:'/images/bk-milad-thumb.webp',video:'/videos/bk-milad.mp4'},
   {t:'Salar Session',a:'BK',tag:'Session',img:'/images/bk-salar-thumb.webp',video:'/videos/bk-salar.mp4'},
-  {t:'Gotta Go',a:'Straightdizzy',tag:'Music Video',img:'/images/straightdizzy-gotta-go-thumb.webp',video:'/videos/straightdizzy-gotta-go.mp4'},
-  {t:'The Only Reason',a:'Straightdizzy',tag:'Music Video',img:'/images/straightdizzy-the-only-reason-thumb.webp',video:'/videos/straightdizzy-the-only-reason.mp4'},
+  {t:'Gotta Go',a:'Straightdizzy',tag:'Music',img:'/images/straightdizzy-gotta-go-thumb.webp',video:'/videos/straightdizzy-gotta-go.mp4'},
+  {t:'The Only Reason',a:'Straightdizzy',tag:'Music',img:'/images/straightdizzy-the-only-reason-thumb.webp',video:'/videos/straightdizzy-the-only-reason.mp4'},
   {t:'2027',a:'Vampurp',tag:'Release',img:'/images/vampurp-2027-thumb.webp',video:'/videos/vampurp-2027.mp4'}
 ];
 function dedupeProjects(items){var titles={},imgs={};return (items||[]).filter(function(p){var key=(p.t||p.title||'').toLowerCase().replace(/[^a-z0-9]+/g,'')+'|'+(p.a||p.artist||'').toLowerCase().replace(/[^a-z0-9]+/g,'');var img=p.img||p.image||'';if(!key.replace('|','')||/creator os/i.test((p.t||p.title||'')+' '+(p.a||p.artist||''))||titles[key]||imgs[img])return false;titles[key]=1;if(img)imgs[img]=1;return true})}

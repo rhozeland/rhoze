@@ -1,6 +1,6 @@
 // Enrich the existing artwork cards using their own public records, never private team lists.
 const text = value => typeof value === 'string' ? value.trim() : '';
-const deliveredTypes = new Set(['music video', 'ep', 'album', 'single', 'song & artwork', 'artwork', 'reel', 'visualizer', 'photography', 'commercial', 'documentary', 'art installation', 'live performance', 'full release', 'rebrand']);
+const deliveredTypes = new Set(['film', 'ep', 'album', 'single', 'song & artwork', 'artwork', 'reel', 'visualizer', 'photography', 'commercial', 'documentary', 'art installation', 'live performance', 'full release', 'rebrand']);
 
 export function projectCardMeta(record = {}, archive = false) {
   const answers = record.answers || {};

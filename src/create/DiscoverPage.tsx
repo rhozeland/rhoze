@@ -44,7 +44,7 @@ const EMPTY_LABEL: Record<Filter, string> = {
 };
 
 const MUSIC_WORDS = /\b(music|song|ep|album|single|track|mixtape|beat|record|audio|songwriter|rap|trap|singer|singing|melody|lyrics)\b/i;
-const FILM_WORDS = /\b(film|movie|short film|documentary|doc|video|music video|clip|trailer|cinema|cinematic|animation|animated|shoot|photoshoot|director|editing)\b/i;
+const FILM_WORDS = /\b(film|movie|short film|documentary|doc|video|film|clip|trailer|cinema|cinematic|animation|animated|shoot|photoshoot|director|editing)\b/i;
 const ART_WORDS = /\b(art|artwork|painting|paint|illustration|illustrate|drawing|sketch|poster|mural|exhibition|gallery|sculpture|graphic|design|designer)\b/i;
 const FASHION_WORDS = /\b(fashion|clothing|apparel|streetwear|collection|hoodie|tee|jersey|jean|jeans|denim|jacket|coat|sneaker|shoe|boot|jewelry|accessory|accessories|lookbook|runway|outfit|textile|couture)\b/i;
 

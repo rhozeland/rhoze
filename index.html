@@ -3200,27 +3200,38 @@
 
 
       <div class="rz-home">
-        <section class="rz-hero" aria-labelledby="homepage-title">
-          <div class="rz-hero-copy">
-            <h1 id="homepage-title">We make content that launches culture.</h1>
-            <div class="rz-hero-side">
-              <p class="lead rz-hero-rise" style="--d:1">Brand campaigns, events, podcasts, music and social. Shot, edited and delivered from Toronto.</p>
-              <div class="rz-hero-actions rz-hero-rise" style="--d:2">
-                <a class="rz-pill" href="/start">Start a project</a>
-                <a class="rz-pill rz-pill--line" href="/discover.html">See the work</a>
-              </div>
-            </div>
+        <!-- Diorama: skyline behind the word, the boat in front. Scroll moves the word between those layers. -->
+        <div class="rz-diorama" id="rzDiorama">
+          <div class="rz-diorama-pin">
+            <picture class="rz-diorama-bg">
+              <source media="(max-width: 760px)" srcset="/hero/diorama/background-mobile.webp" />
+              <img src="/hero/diorama/background.webp" alt="" width="2560" height="1440" fetchpriority="high" decoding="async" />
+            </picture>
+            <canvas class="rz-diorama-light" id="rzLight" aria-hidden="true"></canvas>
+            <p class="rz-wordmark" id="rzWordmark" aria-hidden="true">rhozeland</p>
+            <picture class="rz-diorama-fg">
+              <source media="(max-width: 760px)" srcset="/hero/diorama/foreground-mobile.webp" />
+              <img src="/hero/diorama/foreground.webp" alt="" width="2560" height="1440" fetchpriority="high" decoding="async" />
+            </picture>
+            <a class="rz-float rz-now" id="rzNow" href="/project/runners-club">
+              <video muted loop playsinline preload="metadata" poster="/covers/runners-club-16x9.webp" src="/covers/runners-club-16x9.mp4"></video>
+              <span><small>Now playing</small><b id="rzNowName">Runner's Club</b><em id="rzNowCat">Campaign</em></span>
+            </a>
+            <a class="rz-float rz-go" href="/start">Start a project <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
           </div>
-          <!-- One film, full width. rz-home.js swaps the six thumbnails. This poster is the first paint. -->
-          <div class="rz-stage rz-hero-rise" id="rzReel" style="--d:3">
-            <div class="rz-stage-frame">
-              <div class="rz-stage-media"><img class="rz-stage-poster" src="/hero/ess-b.jpg" alt="Just Call Me by Ess B" width="1920" height="1080" decoding="async" fetchpriority="high" /></div>
-              <div class="rz-stage-meta"><a class="rz-stage-link" href="/project/just-call-me-ess-b"><b class="rz-stage-name">Just Call Me</b><span class="rz-stage-who">Ess B</span></a><span class="rz-stage-views">168,560 YouTube views</span></div>
-            </div>
+        </div>
+        <section class="rz-statement" aria-labelledby="homepage-title">
+          <h1 id="homepage-title">We make content that launches culture.</h1>
+          <p class="lead">Brand campaigns, events, podcasts, music and social. Shot, edited and delivered from Toronto.</p>
+          <div class="rz-cols">
+            <article><h2>Campaigns</h2><p>Brand campaigns and social, from the idea through the pictures people actually see.</p></article>
+            <article><h2>Events</h2><p>Live coverage, recaps and activations, cut while the night is still warm.</p></article>
+            <article><h2>Podcasts and music</h2><p>Shows, visuals and releases, made with the people in front of the camera.</p></article>
           </div>
-          <div class="rz-names" aria-label="Artists and clients we have worked with">
-            <div class="rz-names-track" id="rzNames"></div>
-          </div>
+        </section>
+        <section class="rz-slider-sec" aria-label="Selected work">
+          <div class="rz-slider" id="rzSlider" tabindex="0"></div>
+          <div class="rz-workgrid" id="rzWorkGrid"></div>
         </section>
 
         <section class="rz-sec rz-cases" id="work" aria-labelledby="work-title">
@@ -4581,6 +4592,8 @@
   </script>
   <script type="module" src="/src/homepage-workspace-main.tsx"></script>
 <script type="module" src="/src/home-workflow-previews.ts"></script>
+<script src="/rz-diorama.js" defer></script>
+<script src="/rz-slider.js" defer></script>
 <script src="/rz-home.js" defer></script>
 </body>
 </html>

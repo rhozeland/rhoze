@@ -21,7 +21,7 @@ export function ProjectPills({ pills }: { pills: Pill[] }) {
   return <ul className="rz-ph-pills" aria-label="Project details">{real.map(([Icon, label]) => <li key={String(label)}><Icon size={18} strokeWidth={1.75} aria-hidden />{label}</li>)}</ul>;
 }
 
-const DELIVERED = new Set(["music video", "ep", "album", "single", "song & artwork", "artwork", "reel", "visualizer", "photography", "commercial", "documentary", "art installation", "live performance", "full release", "rebrand"]);
+const DELIVERED = new Set(["film", "ep", "album", "single", "song & artwork", "artwork", "reel", "visualizer", "photography", "commercial", "documentary", "art installation", "live performance", "full release", "rebrand"]);
 /** Same rule as the Discover cards: only say Completed or Ongoing when the record supports it. */
 export function archiveStatus(tag?: string, date?: string): string {
   if (/present|ongoing/i.test(date || "")) return "Ongoing";

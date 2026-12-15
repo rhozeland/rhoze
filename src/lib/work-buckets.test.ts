@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { workBuckets, workLabel } from "./work-buckets";
 
 describe("work buckets", () => {
-  it("labels the MEE$CH podcast as a podcast, never a music video", () => {
+  it("labels the MEE$CH podcast as a podcast, never a film", () => {
     const item = { title: "MEE$CH Rhoze Podcast Ep 17", category: "music", discipline: ["Podcast", "Music"] };
     expect(workLabel(item)).toBe("Podcast");
     expect(workBuckets(item)).toEqual(["videos"]);
@@ -16,9 +16,9 @@ describe("work buckets", () => {
     expect(workBuckets(item)).not.toContain("music");
   });
 
-  it("lets a music video live in Videos and Music", () => {
-    const item = { title: "Sefra", category: "music", discipline: ["Music video", "Artist development"] };
-    expect(workLabel(item)).toBe("Music video");
+  it("lets a film live in Videos and Music", () => {
+    const item = { title: "Sefra", category: "music", discipline: ["Music", "Artist development"] };
+    expect(workLabel(item)).toBe("Music");
     expect(workBuckets(item)).toEqual(expect.arrayContaining(["videos", "music"]));
   });
 

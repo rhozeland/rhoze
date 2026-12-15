@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Shell } from "./shared";
 import ProjectStory from "./ProjectStory";
-import { ArrowLeft, ArrowRight, Share2, MessageCircle, Plus } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, Share2, MessageCircle, Plus } from 'lucide-react';
 import { archiveStatus } from './ProjectHero';
 import './project-paper.css';
 import { CaseChapters, CaseGallery, CaseIndex, CaseMedia, CaseSection, HowWeMadeIt, MusicEmbed, RhozeosCard, SourceLink, btsIcon, paletteStyle } from './CaseStudy';
@@ -122,6 +122,8 @@ export default function PortfolioPage({ slug }: { slug: string }) {
   const people = (study?.people || []).filter((p) => visibleCredit(p.name) && !/missing/i.test(p.name));
   const index = ([['listen', 'Listen', !!listen], ['results', 'Results', views != null || facts.length], ['brief', 'Brief', brief], ['role', 'Our role', role || study?.deliverables?.length], ['process', 'Process', !study?.short && (approach || study?.process?.length)], ['timeline', 'Timeline', !study?.short && study?.timeline?.length], ['outcome', 'Outcome', outcome], ['interviews', 'Interviews', study?.interviews?.length || study?.films?.length], ['made', 'How we made it', study?.bts_media?.length], ['versions', 'Versions', study?.versions?.length], ['bts', 'Behind the scenes', study?.bts?.length], ['credits', 'Credits', true], ['on-rhozeos', 'RhozeOS', true]] as [string, string, unknown][]).filter(([, , has]) => has).map(([id, label]) => [id, label] as [string, string]);
   const names = (linked: boolean) => artists.map((name, i) => { const profile = linked ? profileOf(name) : null; return <span key={name}>{i > 0 && ' · '}{profile ? <a href={`/creator/${profile}`}>{name}</a> : name}</span>; });
+  // These four pages already have a pitch. The link is only the name, with no explanation.
+  const pitch = ({ "solstalgia-mall": "solstalgia-mall", "server-incognito": "server-incognito", "holy-water-cozal": "cozal-live-run", fus: "fus-freestyles-season-2" } as Record<string, string>)[slug];
   const credits = <>
     <dl className="rz-cs-facts">
       {people.map((p) => <div key={p.role + p.name}><dt className="rz-mono">{say(p.role)}</dt><dd>{say(p.name)}</dd></div>)}
@@ -162,7 +164,7 @@ export default function PortfolioPage({ slug }: { slug: string }) {
       <div className="rz-cs-body">
         <CaseIndex items={index} />
         <div className="rz-cs-main">
-          {listen && <CaseSection id="listen" label="Listen"><MusicEmbed url={listen} title={title} note={note} />{slug === "recess" && !film && <p className="rz-cs-note">The music video will play here when the final cut is in.</p>}</CaseSection>}
+          {listen && <CaseSection id="listen" label="Listen"><MusicEmbed url={listen} title={title} note={note} />{slug === "recess" && !film && <p className="rz-cs-note">The film will play here when the final cut is in.</p>}</CaseSection>}
           {brief && <CaseSection id="brief" label="Brief"><p className="rz-cs-lede">{brief}</p></CaseSection>}
           {study && (role || !!study.deliverables?.length) && <CaseSection id="role" label="Our role">{role && <p>{role}</p>}{!!study.deliverables?.length && <ul className="rz-cs-chips">{study.deliverables.map(d => <li key={d}>{say(d)}</li>)}</ul>}</CaseSection>}
           {study && !study.short && (approach || !!study.process?.length || study.promo) && <CaseSection id="process" label="Process">{study.promo && <figure className="rz-cs-promo"><video src={study.promo.src} poster={study.promo.poster} controls playsInline preload="metadata" aria-label={study.promo.label} /><figcaption className="rz-mono">{study.promo.label}</figcaption></figure>}{approach && <p>{approach}</p>}{!!study.process?.length && <ol className="rz-cs-process">{study.process.map((step, i) => <li key={step}><span className="rz-mono">{String(i + 1).padStart(2, "0")}</span>{say(step)}</li>)}</ol>}</CaseSection>}
@@ -173,7 +175,7 @@ export default function PortfolioPage({ slug }: { slug: string }) {
           {!!study?.versions?.length && <CaseSection id="versions" label="Versions and prototypes"><ol className="rz-cs-steps" style={{ '--n': study.versions.length } as React.CSSProperties}>{study.versions.map((v, n) => <li key={v.label}><i className="rz-mono">{`V${n + 1}`}</i><b className="rz-mono">{v.label}</b>{v.note && <span>{v.note}</span>}</li>)}</ol></CaseSection>}
           {!!study?.bts?.length && <CaseSection id="bts" label="Behind the scenes"><ul className="rz-cs-bts">{study.bts.map((t, n) => { const Icon = btsIcon(t, n); return <li className="rz-glass" key={t}><Icon size={20} strokeWidth={1.75} aria-hidden /><span>{t}</span></li>; })}</ul></CaseSection>}
           {hasStory && <PublicProjectCanvas><ProjectStory story={{ ...saved, story: say(saved.story) || "", cultural_context: say(saved.cultural_context) || "", rhozeland_contribution: say(saved.rhozeland_contribution) || "" }} /></PublicProjectCanvas>}
-          <CaseSection id="credits" label="Credits">{credits}</CaseSection>
+          <CaseSection id="credits" label="Credits">{credits}{pitch && <a className="rz-os-follow" href={`https://rhozeland.app/pitch/${pitch}`}>Follow the project on RhozeOS <ArrowUpRight size={14} aria-hidden /></a>}</CaseSection>
           <CaseSection id="on-rhozeos" label="RhozeOS"><RhozeosCard stamp={null} appBase={RHOZEOS_APP_BASE} /></CaseSection>
         </div>
       </div>
@@ -183,10 +185,15 @@ export default function PortfolioPage({ slug }: { slug: string }) {
         <div className="rz-cs-more-row">{more.map(m => <a key={m.slug} href={`/project/${m.slug}`}><img src={m.image} alt="" loading="lazy" /><b>{m.title}</b><span className="rz-mono">{[m.tag, m.date].filter(Boolean).join(' · ')}</span></a>)}</div>
       </section>}
       {entry && more.length === 0 && <RelatedProjects href={`/project/${slug}`} artist={entry.artist} categories={entry.categories || entry.tag} />}
-      <section className="rz-cs-cta rz-spectral" data-palette="bloom">
-        <h2>Launch yours.</h2>
-        <p>Bring us the idea. We make it and launch it.</p>
-        <div className="rz-cs-actions"><a className="rz-pill" href={`/start?ref=${encodeURIComponent(slug)}`}>Start a project</a></div>
+      <section className="rz-cs-launch">
+        {(film || poster) && (film
+          ? <video src={film} poster={poster || undefined} muted loop playsInline autoPlay />
+          : <img src={poster || ''} alt="" />)}
+        <div className="rz-cs-launch-glass">
+          <h2>Launch yours.</h2>
+          <p>Bring us the idea. We make it and launch it.</p>
+          <a className="rz-pill" href={`/start?ref=${encodeURIComponent(slug)}`}>Start a project</a>
+        </div>
       </section>
     </>}
   </article></Shell>;

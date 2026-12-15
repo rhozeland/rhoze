@@ -43,13 +43,13 @@ window.rzIsArchiveOnly = function(){
 (function(){
   // Pool of recent projects — 3 random are picked each time the modal opens
   var producePool = [
-    { img: '/images/fingaz-mansa-musa-thumb.webp', tag: 'Music Video', title: 'Mansa Musa', artist: 'MONEE FINGAZ' },
+    { img: '/images/fingaz-mansa-musa-thumb.webp', tag: 'Music', title: 'Mansa Musa', artist: 'MONEE FINGAZ' },
     { img: '/images/rhozeland-fus-thumb.webp', tag: 'EP', title: 'FUS', artist: 'Rhozeland' },
-    { img: '/images/holy-water-thumb.webp', tag: 'Music Video', title: 'Holy Water', artist: 'Cozal' },
-    { img: '/images/vampurp-2027-thumb.webp', tag: 'Music Video', title: '2027', artist: 'Vampurp' },
-    { img: '/images/fingaz-superhero-thumb.webp', tag: 'Music Video', title: 'Feel Like A Superhero', artist: 'MONEE FINGAZ' },
+    { img: '/images/holy-water-thumb.webp', tag: 'Music', title: 'Holy Water', artist: 'Cozal' },
+    { img: '/images/vampurp-2027-thumb.webp', tag: 'Music', title: '2027', artist: 'Vampurp' },
+    { img: '/images/fingaz-superhero-thumb.webp', tag: 'Music', title: 'Feel Like A Superhero', artist: 'MONEE FINGAZ' },
     { img: '/images/carina-lucky-charm-thumb.webp', tag: 'Reel', title: 'Lucky Charm', artist: 'Carina' },
-    { img: '/images/straightdizzy-the-only-reason-thumb.webp', tag: 'Music Video', title: 'The Only Reason', artist: 'Straightdizzy' },
+    { img: '/images/straightdizzy-the-only-reason-thumb.webp', tag: 'Music', title: 'The Only Reason', artist: 'Straightdizzy' },
     { img: '/images/bk-whiskey-mma-thumb.webp', tag: 'Campaign', title: 'United MMA', artist: 'BK Whiskey' }
   ];
   var produceSlides = pickRandom(producePool, 3);
@@ -448,12 +448,11 @@ setupHoverVideos();
   function ic(name, size){ return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" aria-hidden="true">' + I[name] + '</svg>'; }
   function esc(s){ return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
   // Header essentials: four links only. The footer also carries Rewards and the waitlist.
-  var NAV = [
-    ['work', 'Work', '/discover.html'],
-    ['podcast', 'Podcast', '/podcast'],
-    ['about', 'Story', '/about.html'],
-    ['shop', 'Shop', '/shop']
-  ];
+  var HOME = /^\/(|index\.html)$/.test(location.pathname);
+  // The homepage pill is four words. Other pages keep the icon row.
+  var NAV = HOME
+    ? [['work', 'Work', '/discover.html'], ['shop', 'Shop', '/shop'], ['podcast', 'Podcast', '/podcast'], ['about', 'About', '/about.html']]
+    : [['work', 'Work', '/discover.html'], ['podcast', 'Podcast', '/podcast'], ['about', 'Story', '/about.html'], ['shop', 'Shop', '/shop']];
   var FOOT = NAV.concat([['rewards', 'Rewards', '/rewards']]);
   function isActive(href){
     var t = new URL(href, location.origin), p = location.pathname.replace(/\/index\.html$/, '').replace(/\/$/, '').replace(/\.html$/, '');
@@ -468,8 +467,11 @@ setupHoverVideos();
   function header(sess){
     var old = document.querySelector('nav.site-nav:not(.rz-hd)');
     if (!old || document.querySelector('header.rz-hd')) return;
-    var pill = NAV.map(function(n){ return '<a class="rz-ib" href="' + n[2] + '" aria-label="' + n[1] + '" data-tip="' + n[1] + '"' + cur(n[2]) + '>' + ic(n[0], 20) + '</a>'; }).join('')
-      + '<a class="rz-ib" href="' + RHOZEOS + '" target="_blank" rel="noopener" aria-label="RhozeOS" data-tip="RhozeOS">' + ic('rhozeos', 20) + '</a>';
+    var pill = NAV.map(function(n){
+      if (HOME) return '<a class="rz-ib rz-ib-text" href="' + n[2] + '"' + cur(n[2]) + '>' + ic(n[0], 16) + '<span class="rz-nav-label">' + n[1] + '</span></a>';
+      return '<a class="rz-ib" href="' + n[2] + '" aria-label="' + n[1] + '" data-tip="' + n[1] + '"' + cur(n[2]) + '>' + ic(n[0], 20) + '</a>';
+    }).join('');
+    if (!HOME) pill += '<a class="rz-ib" href="' + RHOZEOS + '" target="_blank" rel="noopener" aria-label="RhozeOS" data-tip="RhozeOS">' + ic('rhozeos', 20) + '</a>';
     var account = sess
       ? '<div class="rz-acct"><a class="rz-ib" href="/me" aria-label="Profile" data-rz-avatar>' + ic('profile', 20) + '</a>'
         + '<div class="rz-acct-menu"><div data-rz-acct-menu><a href="/me">' + ic('profile', 16) + 'My profile</a><a href="/create.html?new=1">' + ic('create', 16) + 'Create a project</a><a href="/messages">' + ic('messages', 16) + 'Messages</a><a href="/submissions">' + ic('projects', 16) + 'My submissions</a><button type="button" data-rz-signout>' + ic('signout', 16) + 'Sign out</button></div></div></div>'
@@ -486,7 +488,8 @@ setupHoverVideos();
     old.classList.remove('site-nav'); old.classList.add('rz-legacy-nav'); old.setAttribute('aria-hidden', 'true');
 
     var rows = NAV.map(function(n){ return [n[0], n[1], n[2], false]; });
-    rows.push(['rhozeos', 'RhozeOS', RHOZEOS, true], ['create', 'Start a project', '/start', false]);
+    if (!HOME) rows.push(['rhozeos', 'RhozeOS', RHOZEOS, true]);
+    rows.push(['create', 'Start a project', '/start', false]);
     if (sess) rows.push(['profile', 'Profile', '/me', false]);
     var sheet = document.createElement('div');
     sheet.className = 'rz-sheet'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-label', 'Menu');
@@ -581,7 +584,7 @@ window.rzWorkLabel = function(item){
   if (tag && !/^project$/i.test(tag)) return tag;
   var kind = String(item.kind || '').toLowerCase();
   if (kind.indexOf('event') >= 0) return 'Event';
-  if (kind.indexOf('music') >= 0) return 'Music video';
+  if (kind.indexOf('music') >= 0) return 'Music';
   if (kind === 'photography') return 'Photography';
   if (kind.indexOf('artwork') >= 0) return 'Artwork';
   if (kind === 'release') return 'Release';
@@ -597,10 +600,10 @@ window.rzWorkBuckets = function(item){
   var out = [];
   function add(b){ if (out.indexOf(b) < 0) out.push(b); }
   var podcast = blob.indexOf('podcast') >= 0;
-  if (podcast || /music video|promo reel|\breel\b|commercial|brand film|\bfilm\b|visualizer|documentary|web series|sizzle|\bvideo\b/.test(blob)) add('videos');
+  if (podcast || /\bmusic\b|film|promo reel|\breel\b|commercial|brand film|\bfilm\b|visualizer|documentary|web series|sizzle|\bvideo\b/.test(blob)) add('videos');
   if (cat === 'event' || /\bevent\b|experience|live performance/.test(blob)) add('experiences');
   if (/rebrand|artwork|photography|\bdesign\b|development/.test(blob) || kind.indexOf('artwork') >= 0 || kind === 'photography') add('design');
-  if (!podcast && /music video|full release|\bsingle\b|\balbum\b|\bep\b|song & artwork|\brelease\b/.test(blob)) add('music');
+  if (!podcast && !/promo reel|\breel\b/.test(blob) && /\bmusic\b|full release|\bsingle\b|\balbum\b|\bep\b|song & artwork|\brelease\b/.test(blob)) add('music');
   if (!podcast && cat === 'music' && !/promo reel|\breel\b|podcast/.test(blob)) add('music');
   if (cat === 'commercial' || /commercial|brand film/.test(blob)) add('videos');
   if (kind === 'brand') { if (cat.indexOf('development') >= 0 || /rebrand|design/.test(blob)) add('design'); else add('videos'); }
@@ -644,7 +647,7 @@ window.rzMatchesWork = function(card, filter){
       if (have[href]) return;
       var label = window.rzWorkLabel(c);
       var buckets = window.rzWorkBuckets(c);
-      var kind = /podcast/i.test(label) ? 'podcast' : buckets.indexOf('music') >= 0 && /music video/i.test(label) ? 'music-video' : buckets.indexOf('experiences') >= 0 ? 'event' : buckets.indexOf('design') >= 0 ? 'artwork' : 'brand';
+      var kind = /podcast/i.test(label) ? 'podcast' : buckets.indexOf('music') >= 0 && /film/i.test(label) ? 'music-video' : buckets.indexOf('experiences') >= 0 ? 'event' : buckets.indexOf('design') >= 0 ? 'artwork' : 'brand';
       var a = document.createElement('a');
       a.href = href; a.className = 'work-card fade-in visible'; a.setAttribute('data-kind', kind); a.setAttribute('data-category', c.category || '');
       a.setAttribute('data-label', label); a.setAttribute('data-buckets', buckets.join(',')); a.setAttribute('data-discipline', (c.discipline || []).join('|'));

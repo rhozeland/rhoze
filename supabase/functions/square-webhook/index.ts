@@ -43,7 +43,16 @@ Deno.serve(async (req) => {
           }, { onConflict: "square_payment_id" });
         }
         if (row && next === "paid" && row.kind === "deposit") {
-          await sb.from("releases").update({ client_status: "active" }).eq("id", row.release_id);
+          const advanced = await sb.rpc("rz_on_deposit_paid", { p_release: row.release_id });
+          if (advanced.error) await sb.from("releases").update({ client_status: "in_production" }).eq("id", row.release_id);
+          const { data: rel } = await sb.from("releases").select("creator_email,title").eq("id", row.release_id).maybeSingle();
+          if (rel?.creator_email) {
+            await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/send-transactional-email`, {
+              method: "POST",
+              headers: { Authorization: `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`, "Content-Type": "application/json" },
+              body: JSON.stringify({ templateName: "portal-update", recipientEmail: rel.creator_email, templateData: { title: rel.title || "Your project", line: "Your deposit is in. The project is in production." } }),
+            }).catch(() => {});
+          }
         }
         if (row?.milestone_id && next === "paid") {
           await sb.from("rz_milestones").update({ status: "approved" }).eq("id", row.milestone_id).eq("status", "submitted");

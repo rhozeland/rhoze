@@ -17,6 +17,7 @@ import WaitlistPage from "@/waitlist/WaitlistPage";
 import StartIntake from "@/start/StartIntake";
 import ShopPage from "@/shop/ShopPage";
 import { GetFeaturedPage, MySubmissionsPage } from "@/create/GetFeatured";
+import ClientDashboard from "@/create/ClientDashboard";
 
 const releaseMatch = location.pathname.match(/^\/release\/([^/]+)\/?$/);
 
@@ -83,6 +84,13 @@ if (/^\/(get-featured|submissions)\/?$/.test(location.pathname)) {
   el.id = "profile-root";
   document.body.appendChild(el);
   createRoot(el).render(acctMatch[1] === "saved" ? <SavedPage /> : <MessagesPage />);
+} else if (/^\/dashboard\/?$/.test(location.pathname)) {
+  document.documentElement.classList.add("release-mode");
+  const el = document.createElement("div");
+  el.id = "release-root";
+  document.body.appendChild(el);
+  const demo = new URLSearchParams(location.search).get("demo") === "1";
+  createRoot(el).render(<ClientDashboard demo={demo} />);
 } else if (/^\/me\/?$/.test(location.pathname)) {
   document.documentElement.classList.add("release-mode");
   const el = document.createElement("div");

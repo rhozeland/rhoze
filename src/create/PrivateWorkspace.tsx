@@ -34,7 +34,8 @@ export default function PrivateWorkspace({ id }: { id: string }) {
   };
   // Client briefs use the glass workspace. Preview is a local look at that layout.
   if (id === "preview" || project?.kind === "client" || project?.answers?.flow === "designlab") {
-    const model = id === "preview" ? { id: "preview", title: "Night Drive", client_status: "active", kind: "client", answers: { making: "A night film, told in one drive.", flow: "designlab" }, creator_name: "", cover_url: null, slug: null } : project;
+    const wanted = typeof location !== "undefined" ? new URLSearchParams(location.search).get("status") : "";
+    const model = id === "preview" ? { id: "preview", title: "Night Drive", client_status: wanted || "in_production", kind: "client", answers: { making: "A night film, told in one drive.", flow: "designlab" }, creator_name: "", cover_url: null, slug: null } : project;
     return <Shell><ClientWorkspace project={model} preview={id === "preview"} /></Shell>;
   }
   return <Shell><div className="rz-private-head">

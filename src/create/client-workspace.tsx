@@ -5,7 +5,10 @@ import { supabase } from "@/integrations/supabase/client";
 import GlassStage from "./glass-stage";
 import LiquidBoard, { demoBoard } from "./liquid-board";
 import TakeToRhozeOS from "./TakeToRhozeOS";
+import { DeliverablePanel, DepositGate, LiveMessages, MessageThread, NextLine, PayHistory, StatusPath, UpdateFeed } from "./portal-panels";
+import { statusLabel } from "./portal-model";
 import "./liquid-board.css";
+import "./portal.css";
 
 export type Phase = { id: string; position: number; title: string; starts_on: string | null; due_on: string | null; status: string };
 export type Mile = { id: string; phase_id: string | null; position: number; title: string; deliverable: string | null; due_on: string | null; status: string; approval_required: boolean };
@@ -15,10 +18,12 @@ export type UpdateRow = { id: string; body: string | null; audience: string; cre
 
 const TABS = [
   ["overview", "Overview"],
+  ["messages", "Messages"],
   ["board", "Board"],
-  ["feed", "Feed"],
+  ["deliverables", "Deliverables"],
   ["files", "Files"],
   ["payments", "Pay"],
+  ["updates", "Updates"],
 ] as const;
 
 const statusWord: Record<string, string> = {
@@ -66,8 +71,10 @@ export function previewModel() {
 export default function ClientWorkspace({ project, preview = false }: { project: any; preview?: boolean }) {
   const [tab, setTab] = useState<(typeof TABS)[number][0]>(() => {
     const wanted = typeof location !== "undefined" ? new URLSearchParams(location.search).get("tab") : "";
-    return (TABS.find(([id]) => id === wanted)?.[0] ?? "overview");
+    const alias = wanted === "feed" ? "updates" : wanted;
+    return (TABS.find(([id]) => id === alias)?.[0] ?? "overview");
   });
+  const [depositOpen, setDepositOpen] = useState(() => typeof location !== "undefined" && new URLSearchParams(location.search).get("sheet") === "deposit");
   const [phases, setPhases] = useState<Phase[]>(preview ? previewModel().phases : []);
   const [miles, setMiles] = useState<Mile[]>(preview ? previewModel().miles : []);
   const [invoices, setInvoices] = useState<Invoice[]>(preview ? previewModel().invoices : []);
@@ -77,7 +84,7 @@ export default function ClientWorkspace({ project, preview = false }: { project:
   const [note, setNote] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState("");
-  const paid = ["active", "paused", "completed"].includes(project.client_status) || preview;
+  const paid = ["deposit_paid", "in_production", "delivered", "complete", "active", "paused", "completed"].includes(project.client_status) || preview;
 
   useEffect(() => {
     if (preview) return;
@@ -162,6 +169,13 @@ export default function ClientWorkspace({ project, preview = false }: { project:
         </div>
         {err && <p role="alert" style={{ margin: 0 }}>{err}</p>}
         {tab === "overview" && (
+          <div className="rz-portal" style={{ width: "min(1100px, calc(100vw - 32px))" }}>
+            <StatusPath status={project.client_status || "in_production"} />
+            <NextLine status={project.client_status || "in_production"} />
+            <p style={{ margin: 0 }}>{statusLabel(project.client_status || "in_production")}</p>
+          </div>
+        )}
+        {tab === "overview" && (
           <div className="rz-artboard rz-road" style={{ width: "min(1100px, calc(100vw - 32px))", height: panelH }}>
             <div className="rz-road-scroll">
               <div className="rz-road-track" style={{ width: trackW, height: panelH }}>
@@ -200,43 +214,22 @@ export default function ClientWorkspace({ project, preview = false }: { project:
             )}
           </div>
         )}
-        {tab === "payments" && (
-          <section id="payments" className="rz-pay" style={{ width: "min(720px, calc(100vw - 32px))" }}>
-            <div className="rz-toolbar" aria-label="Payments">
-              <button type="button" aria-pressed>Payments</button>
-              <span style={{ color: "rgba(255,255,255,.75)", padding: "0 10px", fontWeight: 300 }}>Square invoices for this project. Amounts stay with you and Rhozeland.</span>
-            </div>
-            <div style={{ display: "grid", gap: 10, marginTop: 12 }}>
-              {invoices.length === 0 && <p>No invoices yet. Rhozeland sends a custom estimate, then a deposit invoice.</p>}
-              {invoices.map((inv) => (
-                <div key={inv.id} className="rz-pay-card">
-                  <div>
-                    <b style={{ fontWeight: 500 }}>{inv.kind === "deposit" ? "Deposit" : inv.kind === "change_order" ? "Change" : "Milestone"}</b>
-                    <div style={{ color: "#756f70" }}>{statusWord[inv.status] || inv.status}{inv.due_on ? ` · ${fmt(inv.due_on)}` : ""}</div>
-                  </div>
-                  {inv.status !== "paid" && <button type="button" className="rz-pill" disabled={busy === inv.id} onClick={() => pay(inv)}>{busy === inv.id ? "Opening" : "Pay"}</button>}
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-        {tab === "board" && <div style={{ width: "min(1100px, 100%)" }}><LiquidBoard releaseId={preview ? undefined : project.id} seed={preview ? demoBoard() : undefined} shapeOpen={preview} /></div>}
-        {tab === "feed" && (
-          <section style={{ width: "min(720px, 100%)", display: "grid", gap: 12 }}>
-            <form className="rz-panel" style={{ position: "relative", right: "auto", top: "auto" }} onSubmit={(e) => { e.preventDefault(); post(); }}>
-              <h2>Update</h2>
-              <label>Note for the team<textarea value={note} maxLength={2000} onChange={(e) => setNote(e.target.value)} /></label>
-              <button className="done" type="submit">Post</button>
-            </form>
-            {updates.length === 0 && <p>No updates yet.</p>}
-            {updates.map((u) => (
-              <article key={u.id} className="rz-bezel" style={{ background: "#fff", borderRadius: 18, padding: 16 }}>
-                <p style={{ margin: 0 }}>{u.body}</p>
-                <small style={{ color: "#756f70" }}>{new Date(u.created_at).toLocaleString()}</small>
+        {tab === "messages" && (preview ? <MessageThread /> : <LiveMessages releaseId={project.id} />)}
+        {tab === "deliverables" && (preview ? <DeliverablePanel /> : <p>Deliverables appear here when Rhozeland posts them.</p>)}
+        {tab === "updates" && (preview ? <UpdateFeed /> : <p>Updates from Rhozeland appear here.</p>)}
+        {tab === "payments" && (preview ? <PayHistory onDeposit={() => setDepositOpen(true)} /> : (
+          <section className="rz-thread" aria-label="Payments">
+            {invoices.length === 0 && <p>No invoices yet.</p>}
+            {invoices.map((inv) => (
+              <article key={inv.id} className="rz-pay-row">
+                <b style={{ fontWeight: 500 }}>{inv.kind === "deposit" ? "Deposit" : inv.kind === "balance" ? "Final balance" : "Milestone"}</b>
+                <span>{statusWord[inv.status] || inv.status}</span>
+                {inv.status !== "paid" && <button type="button" className="rz-pill" disabled={busy === inv.id} onClick={() => pay(inv)}>{busy === inv.id ? "Opening" : "Pay"}</button>}
               </article>
             ))}
           </section>
-        )}
+        ))}
+        {tab === "board" && <div style={{ width: "min(1100px, 100%)" }}><LiquidBoard releaseId={preview ? undefined : project.id} seed={preview ? demoBoard() : undefined} shapeOpen={preview} /></div>}
         {tab === "files" && (
           <section style={{ width: "min(1100px, 100%)" }}>
             {files.length === 0 && <p>No files yet. References and finals land here.</p>}
@@ -261,6 +254,7 @@ export default function ClientWorkspace({ project, preview = false }: { project:
           </section>
         )}
         {paid && tab !== "board" && tab !== "overview" && <TakeToRhozeOS project={project} startOpen={sheetOpen} />}
+        <DepositGate open={depositOpen} onClose={() => setDepositOpen(false)} />
       </div>
     </div>
   );

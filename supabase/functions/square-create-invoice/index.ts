@@ -58,7 +58,8 @@ Deno.serve(async (req) => {
       if (customerId) await sb.from("releases").update({ square_customer_id: customerId }).eq("id", releaseId);
     }
 
-    const location = Deno.env.get("SQUARE_LOCATION_ID") || "";
+    // Toronto Square location. An env value still wins when one is set.
+    const location = Deno.env.get("SQUARE_LOCATION_ID") || "DDWDTXBFW3T4R";
     if (!location || !customerId) return json({ error: "Square location or customer is missing" }, 500);
     const order = await square("/v2/orders", {
       idempotency_key: `${idem.slice(0, 40)}o`,

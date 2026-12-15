@@ -1,0 +1,67 @@
+/* Client portal. Glass cards on the same dotted paper as the workspace. */
+.rz-portal { width: min(1100px, calc(100vw - 32px)); display: grid; gap: 18px; padding: 8px 0 48px; }
+.rz-portal-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.rz-portal-top h1 { margin: 0; font-size: clamp(2rem, 4vw, 3rem); font-weight: 500; letter-spacing: -0.04em; }
+.rz-portal-top p { margin: 6px 0 0; font-weight: 300; max-width: 42ch; }
+.rz-bell { position: relative; }
+.rz-bell > button { height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(35,31,32,.16); background: rgba(255,255,255,.8); font: 500 13px/1 inherit; cursor: pointer; }
+.rz-bell-pop { position: absolute; right: 0; top: 48px; width: min(280px, 80vw); padding: 12px; border-radius: 16px; background: rgba(255,255,255,.92); box-shadow: 0 16px 40px rgba(35,31,32,.16); display: grid; gap: 8px; z-index: 5; }
+.rz-bell-pop p { margin: 0; font-size: .92rem; }
+.rz-dash-grid { display: grid; grid-template-columns: 1.4fr .8fr; gap: 16px; align-items: start; }
+.rz-dash-list { display: grid; gap: 14px; }
+.rz-dash-card {
+  display: grid; grid-template-columns: 148px 1fr; min-height: 148px; border-radius: 24px; overflow: hidden;
+  background: rgba(255,255,255,.72); backdrop-filter: blur(16px); box-shadow: 0 16px 40px rgba(35,31,32,.08);
+  color: inherit; text-decoration: none;
+}
+.rz-dash-cover { background: linear-gradient(160deg, #7cd5f0, #f78d11 70%, #f24cae); min-height: 148px; }
+.rz-dash-cover img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
+.rz-dash-body { padding: 16px 18px; display: grid; align-content: center; gap: 8px; }
+.rz-dash-body h2 { margin: 0; font-size: 1.45rem; font-weight: 500; letter-spacing: -.03em; }
+.rz-pill-soft { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 999px; background: #231f20; color: #fff; font-size: 12px; font-weight: 500; width: fit-content; }
+.rz-dash-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-weight: 300; }
+.rz-ring { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 500; background: conic-gradient(#231f20 var(--p), rgba(35,31,32,.12) 0); }
+.rz-ring span { width: 32px; height: 32px; border-radius: 50%; background: #fff; display: grid; place-items: center; }
+.rz-badge { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: #f24cae; color: #fff; font-size: 12px; font-weight: 500; display: inline-grid; place-items: center; }
+.rz-points {
+  position: relative; padding: 18px; border-radius: 24px; overflow: hidden; color: #231f20;
+  background: linear-gradient(180deg, rgba(255,255,255,.8), rgba(244,246,247,.92));
+  box-shadow: 0 16px 40px rgba(35,31,32,.08);
+}
+.rz-points b { display: block; font-size: 2.4rem; font-weight: 500; letter-spacing: -.04em; }
+.rz-points .lvl { font-weight: 500; letter-spacing: .08em; text-transform: uppercase; font-size: 12px; }
+.rz-points p { margin: 8px 0 0; font-weight: 300; }
+.rz-points.is-earn { box-shadow: 0 0 0 2px #fff, 0 0 32px rgba(250,231,4,.85); }
+.rz-steps { display: flex; gap: 6px; overflow-x: auto; margin: 0; padding: 0 0 4px; }
+.rz-thread form { display: flex; gap: 8px; align-items: center; }
+.rz-thread input, .rz-deliver textarea { width: 100%; border-radius: 12px; border: 1px solid rgba(35,31,32,.16); padding: 10px 12px; font: inherit; }
+.rz-steps li { list-style: none; min-width: 92px; padding: 8px 10px; border-radius: 14px; background: rgba(255,255,255,.55); font-size: 12px; font-weight: 500; }
+.rz-steps li.on { background: #231f20; color: #fff; }
+.rz-steps li.done { background: rgba(255,255,255,.85); }
+.rz-thread { display: grid; gap: 10px; width: min(720px, 100%); }
+.rz-bubble { max-width: 78%; padding: 12px 14px; border-radius: 18px; background: rgba(255,255,255,.8); }
+.rz-bubble.mine { margin-left: auto; background: #231f20; color: #fff; }
+.rz-bubble small { display: block; opacity: .7; margin-top: 4px; font-weight: 300; }
+.rz-deliver { width: min(860px, 100%); display: grid; gap: 12px; }
+.rz-player { position: relative; border-radius: 24px; overflow: hidden; background: #111; aspect-ratio: 16/10; }
+.rz-player img { width: 100%; height: 100%; object-fit: cover; }
+.rz-player button { position: absolute; left: 16px; bottom: 16px; }
+.rz-versions { display: flex; gap: 8px; flex-wrap: wrap; }
+.rz-versions span, .rz-comment { padding: 8px 12px; border-radius: 12px; background: rgba(255,255,255,.75); font-size: .92rem; }
+.rz-pay-row, .rz-note { display: grid; gap: 4px; padding: 14px 16px; border-radius: 18px; background: rgba(255,255,255,.78); }
+.rz-note img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 12px; }
+.rz-deposit {
+  position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; background: rgba(35,31,32,.35); padding: 16px;
+}
+.rz-deposit form { width: min(440px, 100%); padding: 22px; border-radius: 24px; background: rgba(255,255,255,.94); display: grid; gap: 10px; }
+.rz-deposit h2 { margin: 0; font-weight: 500; letter-spacing: -.03em; }
+.rz-deposit strong { font-size: 2rem; font-weight: 500; }
+@media (max-width: 800px) {
+  .rz-dash-grid, .rz-dash-card { grid-template-columns: 1fr; }
+  .rz-dash-cover { min-height: 160px; }
+}
+html.dark .rz-dash-card, html.dark .rz-points, html.dark .rz-bubble, html.dark .rz-pay-row, html.dark .rz-note, html.dark .rz-deposit form {
+  background: rgba(28,26,24,.92); color: #f3f1ec;
+}
+html.dark .rz-bubble.mine { background: #f3f1ec; color: #231f20; }
+@media (prefers-reduced-motion: reduce) { .rz-points.is-earn { box-shadow: none; } }

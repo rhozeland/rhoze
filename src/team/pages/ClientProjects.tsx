@@ -1,66 +1,67 @@
-// Team view of client projects: estimate link, deposit status, and the Square invoice button.
+// Team desk for client work. Move the status, and write the proposal the client reviews.
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PIPELINE } from "@/create/portal-model";
+
+const STEPS = PIPELINE.map(([id]) => id);
 
 export default function ClientProjects() {
-  const [ref, setRef] = useState("");
-  const [cents, setCents] = useState("");
-  const [summary, setSummary] = useState("");
-  const [active, setActive] = useState<string | null>(null);
+  const [scope, setScope] = useState("");
+  const [price, setPrice] = useState("");
   const [note, setNote] = useState("");
   const { data, refetch } = useQuery({
     queryKey: ["rz-client-projects"],
     queryFn: async () => {
       const db = supabase as any;
       const { data: rows } = await db.from("releases").select("id,title,client_status,kind,creator_email,updated_at").eq("kind", "client").order("updated_at", { ascending: false });
-      const ids = (rows || []).map((r) => r.id);
-      const { data: invoices } = ids.length ? await db.from("rz_invoices").select("id,release_id,kind,status,amount_cents,public_url").in("release_id", ids) : { data: [] };
-      return { rows: rows || [], invoices: (invoices || []) as { id: string; release_id: string; kind: string; status: string; amount_cents: number; public_url: string | null }[] };
+      return { rows: rows || [] };
     },
   });
 
-  const paste = async (id: string) => {
+  const move = async (id: string, status: string) => {
     setNote("");
-    const { error } = await supabase.rpc("rz_paste_estimate" as never, { p_release: id, p_ref: ref, p_total_cents: Math.round(Number(cents) || 0), p_summary: summary } as never);
-    setNote(error ? "The estimate did not save." : "Estimate saved.");
+    const { error } = await supabase.rpc("rz_set_client_status" as never, { p_release: id, p_status: status } as never);
+    setNote(error ? "That status did not save." : "Status updated.");
     refetch();
   };
 
-  const invoice = async (id: string, email: string | null) => {
+  const propose = async (id: string) => {
     setNote("");
-    const { data: res, error } = await supabase.functions.invoke("square-create-invoice", { body: { release_id: id, kind: "deposit", amount_cents: Math.round(Number(cents) || 0), title: "Project deposit", email } });
-    setNote(error || !res?.public_url ? "Square did not create the invoice. Check the location and the amount." : "Invoice sent.");
+    const cents = Math.round(Number(price) * 100);
+    const { error } = await supabase.rpc("rz_send_proposal" as never, { p_release: id, p_scope: scope, p_roadmap: [], p_price_cents: Number.isFinite(cents) ? cents : 0 } as never);
+    setNote(error ? "The proposal did not send." : "Proposal sent.");
     refetch();
   };
 
   return (
     <div className="p-6 max-w-5xl">
       <h1 className="text-2xl font-medium mb-2">Client projects</h1>
-      <p className="text-muted-foreground mb-4">Paste the Square estimate link, then send the deposit invoice. Estimates are created in Square. This page only records them.</p>
+      <p className="text-muted-foreground mb-4">Write the scope, the roadmap, and the price in Canadian dollars. The client accepts it, then pays the full deposit in Square.</p>
       <div className="flex flex-wrap gap-2 mb-4">
-        <Input placeholder="Square estimate link" value={ref} onChange={(e) => setRef(e.target.value)} />
-        <Input placeholder="Amount in cents" value={cents} onChange={(e) => setCents(e.target.value)} />
-        <Input placeholder="Scope summary" value={summary} onChange={(e) => setSummary(e.target.value)} />
+        <Input placeholder="Scope" value={scope} onChange={(e) => setScope(e.target.value)} />
+        <Input placeholder="Deposit in dollars" value={price} onChange={(e) => setPrice(e.target.value)} />
       </div>
       {note && <p>{note}</p>}
       <ul className="divide-y">
-        {(data?.rows || []).map((r) => (
-          <li key={r.id} className="py-3 flex flex-wrap items-center justify-between gap-2">
+        {(data?.rows || []).map((r: any) => (
+          <li key={r.id} className="py-3 grid gap-2">
             <div>
               <b>{r.title || "Untitled"}</b>
-              <div className="text-sm text-muted-foreground">{r.client_status} · {(data?.invoices || []).filter((i) => i.release_id === r.id).map((i) => `${i.kind} ${i.status}`).join(", ") || "no invoice"}</div>
+              <div className="text-sm text-muted-foreground">{r.client_status}</div>
             </div>
-            <div className="flex gap-2">
-              <Button variant="outline" onClick={() => { setActive(r.id); paste(r.id); }}>Save estimate</Button>
-              <Button onClick={() => invoice(r.id, r.creator_email)}>Send deposit invoice</Button>
+            <div className="flex flex-wrap gap-2">
+              {STEPS.map((step) => (
+                <Button key={step} variant={r.client_status === step ? "default" : "outline"} onClick={() => move(r.id, step)}>{step.replaceAll("_", " ")}</Button>
+              ))}
+              <Button onClick={() => propose(r.id)}>Send proposal</Button>
             </div>
           </li>
         ))}
       </ul>
-      {active === null && !(data?.rows || []).length && <p>No client projects yet.</p>}
+      {!(data?.rows || []).length && <p>No client projects yet.</p>}
     </div>
   );
 }

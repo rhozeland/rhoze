@@ -113,8 +113,8 @@
     { file: 'ess-b', title: 'Just Call Me', who: 'Ess B', slug: 'just-call-me-ess-b', views: 168560, yt: '2Nuyr57Xe3o', video: '/videos/ess-b-just-call-me.mp4', poster: '/images/ess-b-just-call-me-thumb.webp' },
     { file: 'we-the-ones', title: 'We The Ones', who: 'MONEE FINGAZ x 1CUZZMN', slug: 'we-the-ones-monee-fingaz-1cuzzmn', views: 167272, yt: 'IDnaGbAzRlk', video: '/videos/fingaz-we-the-ones.mp4', poster: '/images/fingaz-we-the-ones-poster.jpg' },
     { file: 'sefra', title: 'Sefra', who: 'Cozal', slug: 'sefra-cozal', views: 101029, yt: 'WLpDRh8JsxY', video: '/__l5e/assets-v1/c61cdc0d-14ef-4698-a361-3cbe05ac8be6/cozal-sefra.mp4', poster: '/covers/rz-cover-cozal-sefra.jpg' },
-    { file: 'jsal', title: 'Rising Phoenix', who: 'JSAL', slug: 'jsal-rising-phoenix', views: 0, yt: '', video: '/videos/rz-jsal-rising-phoenix.mp4', poster: '/covers/rz-cover-jsal-rising-phoenix.jpg' },
-    { file: 'palapa', title: 'Palapa Tours', who: 'Palapa Tours', slug: 'palapa-tours', views: 0, yt: '', video: '/videos/rz-palapa-tours.mp4', poster: '/covers/rz-cover-palapa-tours.jpg' },
+    { file: 'jsal', title: 'Rising Phoenix', who: 'JSAL', slug: 'jsal-rising-phoenix', views: 0, yt: '', video: '/videos/rz-jsal-rising-phoenix.mp4', poster: '/covers/rz-cover-jsal-rising-phoenix.jpg', tall: true, focus: 'center 34%' },
+    { file: 'palapa', title: 'Palapa Tours', who: 'Palapa Tours', slug: 'palapa-tours', views: 0, yt: '', video: '/videos/rz-palapa-tours.mp4', poster: '/covers/rz-cover-palapa-tours.jpg', tall: true, focus: 'center 30%', thumbFocus: 'center 62%' },
     { file: 'runners-club', title: "Runner's Club", who: "Runner's Club", slug: 'runners-club', views: 0, yt: '', video: '/videos/rc1.mp4', poster: '/images/rc1-thumb.webp' }
   ];
   function count(n){ return n ? n.toLocaleString('en-CA') + ' YouTube views' : ''; }
@@ -144,7 +144,8 @@
     var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var i = 0, alive = true;
     box.className = 'rz-stage';
-    box.innerHTML = '<div class="rz-stage-frame"><img class="rz-stage-poster" alt="" /><video class="rz-stage-video" muted loop playsinline autoplay></video><div class="rz-stage-meta"><a class="rz-stage-link"><b class="rz-stage-name"></b><span class="rz-stage-who"></span></a><span class="rz-stage-views"></span></div></div><div class="rz-stage-thumbs" role="tablist" aria-label="Featured films"></div>';
+    // Media sits in its own panel so a vertical film can stand beside the title on a wide screen.
+    box.innerHTML = '<div class="rz-stage-frame"><div class="rz-stage-media"><img class="rz-stage-poster" alt="" /><video class="rz-stage-video" muted loop playsinline autoplay></video></div><div class="rz-stage-meta"><a class="rz-stage-link"><b class="rz-stage-name"></b><span class="rz-stage-who"></span></a><span class="rz-stage-views"></span></div></div><div class="rz-stage-thumbs" role="tablist" aria-label="Featured films"></div>';
     var frame = box.querySelector('.rz-stage-frame');
     var poster = box.querySelector('.rz-stage-poster');
     var video = box.querySelector('.rz-stage-video');
@@ -153,12 +154,15 @@
     var thumbs = box.querySelector('.rz-stage-thumbs');
     video.muted = true; video.defaultMuted = true; video.setAttribute('playsinline', '');
     thumbs.innerHTML = REEL.map(function(item, n){
-      return '<button type="button" role="tab" data-i="' + n + '" aria-pressed="' + (n === 0 ? 'true' : 'false') + '" aria-label="' + esc(item.title + ', ' + item.who) + '"><img alt="" /></button>';
+      return '<button type="button" role="tab" data-i="' + n + '"' + (item.tall ? ' class="is-tall"' : '') + ' aria-pressed="' + (n === 0 ? 'true' : 'false') + '" aria-label="' + esc(item.title + ', ' + item.who) + '"><img alt="" style="object-position:' + (item.thumbFocus || item.focus || 'center') + '" /></button>';
     }).join('');
     function paintPoster(item){ advancePoster(poster, postersOf(item), { n: 0 }); }
     function show(n){
       i = (n + REEL.length) % REEL.length;
       var item = REEL[i];
+      // Vertical films get a 9:16 panel. Landscape films stay a wide stage. No side bars either way.
+      box.classList.toggle('is-tall', !!item.tall);
+      frame.style.setProperty('--focus', item.focus || 'center');
       paintPoster(item);
       link.href = '/project/' + item.slug;
       link.querySelector('.rz-stage-name').textContent = item.title;

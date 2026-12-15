@@ -44,7 +44,6 @@ export function RhozeosCard({ stamp, appBase }: { stamp: RhozeosStamp | null; ap
   const [copied, setCopied] = useState("");
   const copy = async (v: string) => { try { await navigator.clipboard.writeText(v); setCopied(v); setTimeout(() => setCopied(""), 1800); } catch { /* clipboard blocked */ } };
   if (!stamp) return <div className="rz-cs-os">
-    <p>Take this project to RhozeOS for distribution and backing.</p>
     <a className="rz-pill rz-pill--glass" href={appBase} target="_blank" rel="noopener noreferrer">Open RhozeOS <ArrowUpRight aria-hidden /></a>
   </div>;
   const rows = [["Mint", stamp.mint], ["Signature", stamp.signature]].filter(([, v]) => v);

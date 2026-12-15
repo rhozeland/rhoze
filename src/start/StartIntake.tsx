@@ -404,7 +404,7 @@ function Done({ kind, email, releaseId }: { kind: "brief" | "live" | "private"; 
       <h1>Your project is live</h1>
       <p>Your project has been successfully created and is now visible on Rhozeland.</p>
       <a className="rz-pill" href={workspace}>Open project workspace</a>
-      <a className="rz-pill rz-pill--glass" href={workspace}>Raise backing for this project</a>
+      <a className="rz-pill rz-pill--glass" href={workspace}>Open your project</a>
     </section>
   );
   return (

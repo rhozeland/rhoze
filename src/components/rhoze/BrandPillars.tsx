@@ -21,7 +21,7 @@ const techItems = [
   { label: "Rhoze App", href: "/start.html", badge: "Beta" },
   { label: "Rewards", href: "/rewards" },
   { label: "Community Leaderboard", href: "/leaderboard.html", badge: "Live" },
-  { label: "RhozeOS distribution", href: "/about.html#rhozeos" },
+  { label: "RhozeOS", href: "/about.html#rhozeos" },
 ];
 
 export default function BrandPillars() {

@@ -389,7 +389,7 @@ function ReleaseInner({ slug, connErr, setConnErr }: { slug: string; connErr: bo
                 <div className="rz-funding-ways">
                   <div className="rz-funding-way"><b>Follow the journey</b><p>See updates, behind-the-scenes and progress in the project's workspace.</p><Button size="sm" variant="outline" className="rz-btn" onClick={openExclusive}>Open workspace</Button></div>
                   {r.coin_mint && <div className="rz-funding-way"><b>Coin holders</b><p>Already hold {ticker ? `$${ticker}` : "the project coin"}? Holders unlock exclusive posts and files.</p><Button size="sm" variant="outline" onClick={openExclusive}>Verify holder access</Button></div>}
-                  <div className="rz-funding-way"><b>Backers (via RhozeOS)</b><p>Backing moves to RhozeOS, our distribution platform. Coming soon.</p><Button size="sm" variant="outline" asChild><a href="/about.html#rhozeos">How it works</a></Button></div>
+                  <div className="rz-funding-way"><b>RhozeOS</b><p>Coming soon.</p></div>
                 </div>
                 {showMoney && goal > 0 && <>
                   <h2 className="rz-h2">Funding progress</h2>
@@ -468,7 +468,7 @@ function ReleaseInner({ slug, connErr, setConnErr }: { slug: string; connErr: bo
               </p>
             )}
 
-            <p className="rz-note" style={{ marginTop: "1.6rem" }}>Coin pairing here only unlocks holder content. Backing a project moves to RhozeOS. Nothing here is an offer or a promise of returns.</p>
+            <p className="rz-note" style={{ marginTop: "1.6rem" }}>Coin pairing here only unlocks holder content. Nothing here is an offer or a promise of returns.</p>
             </>}
             {show("overview") && <ProjectDiscussion releaseId={r.id} />}
             </PublicProjectCanvas></div>

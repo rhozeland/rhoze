@@ -54,7 +54,7 @@ export default function ClientProjects() {
             </div>
             <div className="flex flex-wrap gap-2">
               {STEPS.map((step) => (
-                <Button key={step} variant={r.client_status === step ? "default" : "outline"} onClick={() => move(r.id, step)}>{step.replaceAll("_", " ")}</Button>
+                <Button key={step} variant={r.client_status === step ? "default" : "outline"} onClick={() => move(r.id, step)}>{step.replace(/_/g, " ")}</Button>
               ))}
               <Button onClick={() => propose(r.id)}>Send proposal</Button>
             </div>

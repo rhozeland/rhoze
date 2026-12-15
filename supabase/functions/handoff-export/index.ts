@@ -1,7 +1,7 @@
 // RhozeOS calls this once with the signed token and receives the snapshot. A second call is refused.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
-import { verifyHandoff } from "../../../src/create/handoff-contract.ts";
+import { verifyHandoff } from "../_shared/handoff-contract.ts";
 
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 

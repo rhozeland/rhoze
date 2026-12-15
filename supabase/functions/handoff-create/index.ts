@@ -1,7 +1,7 @@
 // Issues a one-time signed handoff. The browser only receives a short token, not the snapshot.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
-import { buildSnapshot, handoffRedirect, sha256Hex, signHandoff, type HandoffClaims } from "../../../src/create/handoff-contract.ts";
+import { buildSnapshot, handoffRedirect, sha256Hex, signHandoff, type HandoffClaims } from "../_shared/handoff-contract.ts";
 
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 

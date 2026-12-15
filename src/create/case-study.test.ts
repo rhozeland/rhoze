@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { PROJECT_SLUG_ALIASES, YOUTUBE_VIEWS, coverChain, houseCopy, moreFrom, paletteFor, PALETTES, rhozeosStamp, shortKey, visibleCredit, youtubeId } from "./case-study";
+import { PROJECT_SLUG_ALIASES, YOUTUBE_VIEWS, coverChain, houseCopy, moreFrom, paletteFor, PALETTES, publicSlugRedirect, rhozeosStamp, shortKey, visibleCredit, youtubeId } from "./case-study";
 
 describe("case-study helpers", () => {
   it("picks the same named palette for a slug every time", () => {
@@ -35,6 +35,9 @@ describe("verified counts and credits", () => {
     expect(houseCopy("fus", "Cut at the studio with Indoléstic")).toBe("Cut at the content house with");
     expect(PROJECT_SLUG_ALIASES["fus-rhozeland-indolestic-straightdizzy-roosevelth-marv"]).toBe("fus");
     expect(PROJECT_SLUG_ALIASES["iceland-pickups-yeriim-straightdizzy-indolestic"]).toBe("iceland-pickups");
+    expect(publicSlugRedirect("/project/server-incognito-indolestic")).toBe("/project/server-incognito");
+    expect(publicSlugRedirect("/project/angry-mortgage-podcast-indolestic-marv")).toBe("/podcast");
+    expect(publicSlugRedirect("/release/collection-2-straightdizzy-indolestic")).toBe("/discover.html");
   });
   it("does not name Kid Logi or the World Cup campaign", () => {
     const raw = readFileSync("public/case-studies.json", "utf8");

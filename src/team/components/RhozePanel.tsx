@@ -187,16 +187,16 @@ export function RhozePanel({ projectId, mode }: { projectId: string; mode: "clie
         <Dialog open={walletOpen} onOpenChange={(v) => { setWalletOpen(v); if (v) setWalletInput(balance?.solana_wallet ?? ""); }}>
           <DialogTrigger asChild>
             <Button size="sm">
-              <Wallet size={14} /> {balance?.solana_wallet ? "Update wallet" : "Link wallet"}
+              <Wallet size={14} /> {balance?.solana_wallet ? "Update payout address" : "Link payout address"}
             </Button>
           </DialogTrigger>
           <DialogContent>
-            <DialogHeader><DialogTitle>Link Solana wallet</DialogTitle></DialogHeader>
+            <DialogHeader><DialogTitle>Link payout address</DialogTitle></DialogHeader>
             <div className="space-y-2 text-sm">
-              <Label>Wallet address</Label>
+              <Label>Payout address</Label>
               <Input value={walletInput} onChange={(e) => setWalletInput(e.target.value)} placeholder="e.g. 7Np...x9F" />
               <p className="text-xs text-muted-foreground">
-                We'll send your $RHOZE here when you request a payout. Use a wallet you control (Phantom, Solflare).
+                Payouts you request are sent to this address.
               </p>
             </div>
             <DialogFooter>
@@ -312,7 +312,7 @@ export function RhozePanel({ projectId, mode }: { projectId: string; mode: "clie
         </div>
       ) : (
         <div className="text-[11px] text-muted-foreground">
-          Link a Solana wallet to receive on-chain payouts.
+          Link a payout address to receive payouts.
         </div>
       )}
 

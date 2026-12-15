@@ -12,7 +12,23 @@ export const PROJECT_SLUG_ALIASES: Record<string, string> = {
   "iceland-pickups-yeriim-straightdizzy": "iceland-pickups",
   // The old address named a person who is off the public site.
   "server-incognito-indolestic": "server-incognito",
+  "angry-mortgage-podcast-indolestic-marv": "podcast",
+  "collection-2-straightdizzy-indolestic": "discover",
+  "89-32-rhozeland-roosevelth-straightdizzy-indolestic": "podcast",
 };
+
+/** Old addresses that still name a person who is off the public site. */
+export function publicSlugRedirect(pathname: string): string | null {
+  const parts = pathname.split("/").filter(Boolean);
+  const raw = parts.find((part) => /indolestic/i.test(decodeURIComponent(part)));
+  if (!raw) return null;
+  const slug = decodeURIComponent(raw).toLowerCase();
+  const mapped = PROJECT_SLUG_ALIASES[slug];
+  if (mapped === "podcast") return "/podcast";
+  if (mapped === "discover") return "/discover.html";
+  if (mapped) return pathname.replace(raw, mapped);
+  return "/discover.html";
+}
 /** These project addresses now send people to the work page. */
 export const PROJECTS_GONE = new Set(["the-mask-ooak", "saint-flair-west-ooak", "true-north-transparency-true-north-transparency"]);
 export type CaseChapter = {

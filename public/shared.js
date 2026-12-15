@@ -13,6 +13,18 @@ window.rzIsHiddenPublic = function(){
 window.rzIsHiddenProfile = function(name){ return /\(sample\)|@/i.test(String(name || '')); };
 // Archive-only work: real projects that stay in the archive but never take a home, hero, flagship or story spot.
 window.RZ_ARCHIVE_ONLY = ["toronto academy of emc", "toronto-academy-of-emc", "teelo", "steelo", "indoléstic", "indolestic", "flaundy", "summer daydream", "summer-daydream"];
+// Old public addresses that still name someone who is off the site.
+(function () {
+  if (!/indolestic/i.test(location.pathname)) return;
+  var slug = decodeURIComponent((location.pathname.split("/").filter(Boolean).pop() || "")).toLowerCase();
+  var map = {
+    "fus-rhozeland-indolestic-straightdizzy-roosevelth-marv": "fus",
+    "iceland-pickups-yeriim-straightdizzy-indolestic": "iceland-pickups",
+    "server-incognito-indolestic": "server-incognito"
+  };
+  var dest = map[slug] ? location.pathname.replace(/[^/]*indolestic[^/]*/i, map[slug]) : (/angry-mortgage|^89-32/.test(slug) ? "/podcast" : "/discover.html");
+  if (dest !== location.pathname) location.replace(dest + location.search + location.hash);
+})();
 window.rzIsArchiveOnly = function(){
   var text = Array.prototype.slice.call(arguments).map(function(v){ return v && typeof v === 'object' ? [v.title, v.name, v.slug, v.href, v.artist, v.client].join(' ') : String(v == null ? '' : v); }).join(' ').toLowerCase();
   return window.RZ_ARCHIVE_ONLY.some(function(k){ return text.indexOf(k) >= 0; });

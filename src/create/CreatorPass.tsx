@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from "react";
-import { Award, ArrowUpRight, Sparkles, Folder, Heart, Users, Zap, Banknote, ShoppingBag, CalendarClock, Rocket } from "lucide-react";
+import { Award, ArrowUpRight, Sparkles, Folder, Heart, Users, Zap, ShoppingBag, CalendarClock, Rocket } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { passLevel, earnedBadges, type CreatorProgress } from "./pass-logic";
 import "./pass.css";
@@ -45,7 +45,6 @@ export function CreatorPass({ userId }: { userId: string }) {
   </section>;
 }
 const PASS_BENEFITS = [
-  { icon: Banknote, label: "Send to wallet", copy: "Move your $RHOZE to a Solana wallet.", href: "/rewards?tab=balance" },
   { icon: ShoppingBag, label: "Rhozeland merch", copy: "Objects and apparel in the Shop.", href: "/shop" },
   { icon: CalendarClock, label: "Book sessions", copy: "Credits cover a 20-minute call with the team.", href: "/create.html" },
   { icon: Rocket, label: "Fund your project", copy: "Put rewards toward your own project’s budget.", href: "/create.html" },

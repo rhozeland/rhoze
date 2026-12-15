@@ -6,7 +6,7 @@ import StartPage from "@/start/StartPage";
 import ReleasePage from "@/create/ReleasePage";
 import PrivateWorkspace from "@/create/PrivateWorkspace";
 import PortfolioPage from "@/create/PortfolioPage";
-import { PROJECT_SLUG_ALIASES, PROJECTS_GONE } from "@/create/case-study";
+import { PROJECT_SLUG_ALIASES, PROJECTS_GONE, publicSlugRedirect } from "@/create/case-study";
 import RewardsPage from "@/create/RewardsPage";
 import { ShopProductPage } from "@/shop/Shop";
 import { CreatorProfile, BrandProfile, MyProfile } from "@/create/ProfilePages";
@@ -20,6 +20,8 @@ import PodcastApp from "@/podcast/PodcastPages";
 import { GetFeaturedPage, MySubmissionsPage } from "@/create/GetFeatured";
 import ClientDashboard from "@/create/ClientDashboard";
 
+const bannedSlug = publicSlugRedirect(location.pathname);
+
 const releaseMatch = location.pathname.match(/^\/release\/([^/]+)\/?$/);
 
 const exclusiveMatch = location.pathname.match(/^\/release\/([^/]+)\/exclusive\/?$/);
@@ -32,7 +34,9 @@ const profileMatch = location.pathname.match(/^\/(creator|brand)\/([^/]+)\/?$/);
 
 const acctMatch = location.pathname.match(/^\/(saved|messages)\/?$/);
 const productMatch = location.pathname.match(/^\/product\/([^/]+)\/?$/);
-if (/^\/(get-featured|submissions)\/?$/.test(location.pathname)) {
+if (bannedSlug) {
+  location.replace(bannedSlug + location.search + location.hash);
+} else if (/^\/(get-featured|submissions)\/?$/.test(location.pathname)) {
   document.documentElement.classList.add("release-mode");
   const el = document.createElement("div");
   el.id = "profile-root";

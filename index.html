@@ -3200,19 +3200,21 @@
 
 
       <div class="rz-home">
-        <!-- Diorama: skyline behind the word, the boat in front. Scroll moves the word between those layers. -->
+        <!-- One harbour photograph. The tower matte sits in front of the word so scroll can hide it. -->
         <div class="rz-diorama" id="rzDiorama">
           <div class="rz-diorama-pin">
             <picture class="rz-diorama-bg">
-              <source media="(max-width: 760px)" srcset="/hero/diorama/background-mobile.webp" />
-              <img src="/hero/diorama/background.webp" alt="" width="2560" height="1440" fetchpriority="high" decoding="async" />
+              <img src="/hero/diorama/background.webp" alt="" width="1920" height="1080" fetchpriority="high" decoding="async" />
             </picture>
             <canvas class="rz-diorama-light" id="rzLight" aria-hidden="true"></canvas>
             <p class="rz-wordmark" id="rzWordmark" aria-hidden="true">rhozeland</p>
             <picture class="rz-diorama-fg">
-              <source media="(max-width: 760px)" srcset="/hero/diorama/foreground-mobile.webp" />
-              <img src="/hero/diorama/foreground.webp" alt="" width="2560" height="1440" fetchpriority="high" decoding="async" />
+              <img src="/hero/diorama/foreground.webp" alt="" width="1920" height="1080" decoding="async" />
             </picture>
+            <div class="rz-float rz-hero-card">
+              <h1 id="homepage-title">We make content that launches culture.</h1>
+              <p>Brand campaigns, events, podcasts, music and social. Shot, edited and delivered from Toronto.</p>
+            </div>
             <a class="rz-float rz-now" id="rzNow" href="/project/runners-club">
               <video muted loop playsinline preload="metadata" poster="/covers/runners-club-16x9.webp" src="/covers/runners-club-16x9.mp4"></video>
               <span><small>Now playing</small><b id="rzNowName">Runner's Club</b><em id="rzNowCat">Campaign</em></span>
@@ -3220,9 +3222,7 @@
             <a class="rz-float rz-go" href="/start">Start a project <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
           </div>
         </div>
-        <section class="rz-statement" aria-labelledby="homepage-title">
-          <h1 id="homepage-title">We make content that launches culture.</h1>
-          <p class="lead">Brand campaigns, events, podcasts, music and social. Shot, edited and delivered from Toronto.</p>
+        <section class="rz-statement" aria-label="What we make">
           <div class="rz-cols">
             <article><h2>Campaigns</h2><p>Brand campaigns and social, from the idea through the pictures people actually see.</p></article>
             <article><h2>Events</h2><p>Live coverage, recaps and activations, cut while the night is still warm.</p></article>

@@ -260,13 +260,20 @@ html.rz-home-page header.is-on-light .rz-logo-l{display:block}
 .rz-diorama{height:190vh;position:relative}
 .rz-diorama-pin{position:sticky;top:0;height:100dvh;overflow:hidden;background:#c9d4dc}
 .rz-diorama-bg,.rz-diorama-fg{position:absolute;inset:0;display:block}
-.rz-diorama-bg img,.rz-diorama-fg img{width:100%;height:100%;object-fit:cover;object-position:right top;display:block}
+/* Native 1920 frame. Cover crops the edges; it does not invent new pixels. */
+.rz-diorama-bg img,.rz-diorama-fg img{width:100%;height:100%;object-fit:cover;object-position:center 18%;display:block}
 .rz-diorama-bg{z-index:1}
 /* Soft-light, not screen: the sky is pale, and screen blend would disappear into it. */
 /* Multiply tints a pale sky. Screen and soft-light both vanish into white. */
-.rz-diorama-light{position:absolute;inset:0;z-index:2;width:100%;height:100%;pointer-events:none;mix-blend-mode:normal;opacity:.85}
-/* White word, almost the full width of the screen, sitting in the open sky behind the tower. */
-.rz-wordmark{position:absolute;z-index:3;left:50%;top:7vh;margin:0;color:#fff;font:500 clamp(5.2rem,18.5vw,20rem)/.78 Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.08em;text-transform:lowercase;white-space:nowrap;text-shadow:0 2px 22px rgba(20,16,18,.38);transform:translateX(-50%);will-change:transform;pointer-events:none}
+/* A light wash on the real sky. The photograph stays the picture. */
+.rz-diorama-light{position:absolute;inset:0;z-index:2;width:100%;height:100%;pointer-events:none;mix-blend-mode:soft-light;opacity:.75}
+/* Sits in the open sky, clear of the tower, until the scroll carries it behind the shaft. */
+.rz-wordmark{position:absolute;z-index:3;left:44%;top:12vh;margin:0;color:#fff;font:500 clamp(2.8rem,6.4vw,6.4rem)/.82 Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.065em;text-transform:lowercase;white-space:nowrap;text-shadow:0 2px 16px rgba(20,16,18,.28);will-change:transform;pointer-events:none}
+/* The shared float rule is a row. This card stacks the headline over the line. */
+.rz-float.rz-hero-card{display:grid;align-items:start;justify-items:start;gap:8px;left:22px;bottom:22px;z-index:7;max-width:min(420px,38vw);padding:16px 18px;border-radius:20px;background:rgba(255,255,255,.94);color:#231F20;box-shadow:0 14px 36px rgba(35,31,32,.16)}
+.rz-float.rz-hero-card h1{margin:0;font:500 clamp(1.35rem,2.1vw,1.9rem)/1.08 Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.035em;color:#231F20}
+.rz-float.rz-hero-card p{margin:0;font:400 .95rem/1.4 Inter,Helvetica,sans-serif;color:#3c3834}
+.rz-diorama .rz-now{left:auto;right:210px;bottom:22px}
 .rz-diorama-fg{z-index:4;pointer-events:none}
 .rz-float{position:absolute;z-index:5;display:flex;align-items:center;gap:12px;padding:10px 16px 10px 10px;border-radius:18px;background:rgba(255,255,255,.86);color:#231F20;text-decoration:none;box-shadow:0 12px 32px rgba(35,31,32,.16);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transition:opacity .35s ease}
 .rz-now{left:22px;bottom:22px;max-width:min(360px,calc(100% - 44px))}
@@ -304,9 +311,12 @@ html.rz-home-page header.is-on-light .rz-logo-l{display:block}
 .rz-light.is-tall video{height:86dvh;width:auto;aspect-ratio:9/16;object-fit:cover;background:#000}
 .rz-light button{position:absolute;top:16px;right:16px;z-index:2;height:40px;padding:0 14px;border:0;border-radius:999px;background:#fff;cursor:pointer}
 @media(max-width:760px){
-  .rz-wordmark{font-size:17vw;top:10vh}
-  .rz-now{left:12px;right:12px;bottom:78px;max-width:none}
-  .rz-go{left:12px;right:auto;bottom:16px}
+  .rz-diorama-bg img,.rz-diorama-fg img{object-position:30% 28%}
+  .rz-wordmark{left:auto;right:3vw;top:13vh;font-size:8.2vw}
+  .rz-now{display:none}
+  .rz-float.rz-hero-card{left:12px;right:12px;bottom:16px;max-width:none}
+  .rz-now{left:12px;right:12px;bottom:168px;max-width:none}
+  .rz-go{display:none}
   .rz-cols{grid-template-columns:1fr}
   .rz-workgrid{grid-template-columns:1fr}
   html.rz-home-page .rz-hd-pill{display:none}

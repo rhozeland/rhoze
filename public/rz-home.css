@@ -259,10 +259,11 @@ html.rz-home-page header.is-on-light .rz-brand{color:#231F20!important;text-shad
 html.rz-home-page header.is-on-light .rz-logo-d{display:none}
 html.rz-home-page header.is-on-light .rz-logo-l{display:block}
 .rz-diorama{height:190vh;position:relative}
-.rz-diorama-pin{position:sticky;top:0;height:100dvh;overflow:hidden;background:#c9d4dc}
-.rz-diorama-bg,.rz-diorama-fg{position:absolute;inset:0;display:block}
-/* Fuji frame, downscaled from the original. He sits right of centre. */
-.rz-diorama-bg img,.rz-diorama-fg img{width:100%;height:100%;object-fit:cover;object-position:18% 0%;display:block}
+/* Wall continues past the photo. Lighter toward the top left, like the real falloff. */
+.rz-diorama-pin{position:sticky;top:0;height:100dvh;overflow:hidden;background:linear-gradient(108deg,#c6c5bd 0%,#b5b4ac 34%,#8f8e86 100%)}
+/* The portrait keeps its own height. It is not stretched to the width of the screen. */
+.rz-diorama-bg,.rz-diorama-fg{position:absolute;top:0;left:66%;height:105vh;width:auto;transform:translateX(-54.7%);display:block}
+.rz-diorama-bg img,.rz-diorama-fg img{width:auto;height:105vh;max-width:none;object-fit:contain;object-position:center top;display:block}
 .rz-diorama-bg{z-index:1}
 /* Soft-light, not screen: the sky is pale, and screen blend would disappear into it. */
 /* Multiply tints a pale sky. Screen and soft-light both vanish into white. */
@@ -312,8 +313,10 @@ html.rz-home-page header.is-on-light .rz-logo-l{display:block}
 .rz-light.is-tall video{height:86dvh;width:auto;aspect-ratio:9/16;object-fit:cover;background:#000}
 .rz-light button{position:absolute;top:16px;right:16px;z-index:2;height:40px;padding:0 14px;border:0;border-radius:999px;background:#fff;cursor:pointer}
 @media(max-width:760px){
-  .rz-diorama-bg img,.rz-diorama-fg img{object-position:center 28%}
-  .rz-wordmark{left:50%;right:auto;top:100px;font-size:16vw;letter-spacing:-.075em;color:#231F20}
+  /* A little smaller than full-bleed so the scarf top and the chin both stay in frame. */
+  .rz-diorama-bg,.rz-diorama-fg{top:5vh;left:50%;width:94%;height:auto;transform:translateX(-50%)}
+  .rz-diorama-bg img,.rz-diorama-fg img{width:100%;height:auto;max-height:88vh;object-fit:contain;object-position:center top}
+  .rz-wordmark{left:50%;right:auto;top:72px;font-size:15vw;letter-spacing:-.075em;color:#231F20}
   .rz-float.rz-hero-card{bottom:12px}
   .rz-now{display:none}
   .rz-float.rz-hero-card{left:12px;right:12px;bottom:16px;max-width:none}

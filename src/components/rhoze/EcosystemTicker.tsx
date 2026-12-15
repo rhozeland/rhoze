@@ -11,7 +11,7 @@ type Tick = { tag: string; label: string; href: string; live?: boolean };
 
 const ticks: Tick[] = [
   { tag: "Live", label: "Community Leaderboard · weekly snapshot", href: "/leaderboard.html", live: true },
-  { tag: "Drop", label: "Saint Flair West · Ooak", href: "/projects.html" },
+  { tag: "Drop", label: "Saint Flair West", href: "/projects.html" },
   { tag: "Podcast", label: "The Angry Mortgage · new episode", href: "https://www.youtube.com/@angrymortgage" },
   { tag: "Vlog", label: "Sessions: 004", href: "/projects.html" },
   { tag: "Rewards", label: "Earned by collaborating", href: "/rewards" },

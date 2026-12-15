@@ -25,7 +25,7 @@ const projects = [
   },
   {
     title: "The Mask",
-    artist: "Ooak",
+    artist: "",
     tag: "Audio & Visual",
     type: "Music Video",
     icons: ["music", "camera"],
@@ -149,7 +149,7 @@ const projects = [
   },
   {
     title: "Saint Flair West",
-    artist: "Ooak",
+    artist: "",
     tag: "Audio",
     type: "EP",
     icons: ["music"],

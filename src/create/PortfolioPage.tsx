@@ -20,28 +20,14 @@ import './leaderboard.css';
 import './board.css';
 import PublicProjectCanvas from './PublicProjectCanvas';
 type Entry = { slug: string; title: string; artist: string; image: string; source_url: string; tag: string; date: string; categories: string; video?: string; ratio?: string; rhozeos?: RhozeosRecord; story?: string; cultural_context?: string; rhozeland_contribution?: string };
-/** brief.md may be one block of copy, or headed sections. Unknown files stay out of the page. */
-function parseProjectBrief(md: string): { brief?: string; role?: string; approach?: string; outcome?: string } {
-  const text = md.trim();
-  if (!text) return {};
-  const parts = text.split(/^##\s+/m);
-  if (parts.length === 1) {
-    const brief = parts[0].replace(/^#.+$/m, "").replace(/^client:\s*.+$/im, "").trim();
-    return brief ? { brief } : {};
-  }
-  const out: { brief?: string; role?: string; approach?: string; outcome?: string } = {};
-  for (const part of parts.slice(1)) {
-    const [head, ...rest] = part.split("\n");
-    const key = head.trim().toLowerCase();
-    const body = rest.join("\n").trim();
-    if (!body) continue;
-    if (key.startsWith("brief")) out.brief = body;
-    else if (key.startsWith("role")) out.role = body;
-    else if (key.startsWith("process")) out.approach = body;
-    else if (key.startsWith("outcome")) out.outcome = body;
-  }
-  return out;
-}
+/** Project folders that really have a poster or a loop. Anything else is not requested. */
+const PROJECT_FILES: Record<string, { poster?: string; loop?: string }> = {
+  "house-of-horror-2026": { poster: "/projects/house-of-horror-2026/poster.jpg", loop: "/projects/house-of-horror-2026/loop.mp4" },
+  "solstalgia-mall": { poster: "/projects/solstalgia-mall/poster.jpg", loop: "/projects/solstalgia-mall/loop.mp4" },
+  "server-incognito": { poster: "/projects/server-incognito/poster.jpg", loop: "/projects/server-incognito/loop.mp4" },
+  "toronto-wholesale-meats": { poster: "/projects/toronto-wholesale-meats/poster.jpg" },
+  "recess": { poster: "/projects/recess/poster.jpg" },
+};
 export default function PortfolioPage({ slug }: { slug: string }) {
   const [entry, setEntry] = useState<Entry | null | undefined>();
   const [study, setStudy] = useState<CaseStudy | null | undefined>();
@@ -99,6 +85,7 @@ export default function PortfolioPage({ slug }: { slug: string }) {
   const outcome = pack.outcome || say(study?.outcome);
   // Wholesale Meats is photography only. A missing loop must not become a blank player.
   const film = slug === "toronto-wholesale-meats" ? "" : (pack.loop || study?.video || entry?.video);
+  // A local HD file is the picture. YouTube stays a link, not the frame, when that file exists.
   const poster = pack.poster || study?.cover || entry?.image;
   const frames = [...(study?.stills || []), ...pack.stills, ...photos];
   const yt = study?.youtube || youtubeId(entry?.source_url);
@@ -113,7 +100,7 @@ export default function PortfolioPage({ slug }: { slug: string }) {
   const embed = safeEmbed(study?.embed || MUSIC_EMBEDS[slug]);
   // A single YouTube film plays in the header. A playlist or music embed stays in Listen.
   const embedId = (embed.match(/\/embed\/([\w-]{11})(?:\?|$)/) || [])[1] || "";
-  const headerYt = embedId || yt;
+  const headerYt = film && String(film).startsWith("/hero/") ? "" : (embedId || yt);
   const listen = embedId ? "" : embed;
   const eventUrl = safeEventUrl(study?.eventUrl);
   const note = MUSIC_NOTES[slug] || null;
@@ -121,21 +108,10 @@ export default function PortfolioPage({ slug }: { slug: string }) {
     let on = true;
     const key = study?.gallery || slug;
     fetch("/galleries/manifest.json").then((r) => (r.ok ? r.json() : {})).then((m: Record<string, string[]>) => { if (on) setPhotos(Array.isArray(m?.[key]) ? m[key] : []); }).catch(() => { if (on) setPhotos([]); });
-    const base = `/projects/${slug}`;
-    // A missing file on this site can come back as the homepage. Only a real file counts.
-    const fileUrl = (url: string) => fetch(url, { method: "HEAD" }).then((r) => r.ok && !(r.headers.get("content-type") || "").includes("text/html") ? url : "");
-    Promise.all([
-      fetch(`${base}/brief.md`).then(async (r) => { const t = r.ok ? await r.text() : ""; return /^\s*</.test(t) ? "" : t; }),
-      fileUrl(`${base}/poster.jpg`),
-      fileUrl(`${base}/loop.mp4`),
-      fetch(`${base}/stills.json`).then(async (r) => { if (!r.ok || (r.headers.get("content-type") || "").includes("text/html")) return []; return r.json(); }),
-      fileUrl(`${base}/index.html`).then((url) => !!url),
-    ]).then(([md, poster, loop, stills, game]) => {
-      if (!on) return;
-      const parsed = parseProjectBrief(String(md || ""));
-      const frames = Array.isArray(stills) ? stills.filter((s) => typeof s === "string") : [];
-      setPack({ ...parsed, poster: poster || undefined, loop: loop || undefined, stills: frames, game });
-    }).catch(() => { if (on) setPack({ stills: [], game: false }); });
+    // Only files that are actually in the repo. Probing missing paths 404s on the live site.
+    const known = PROJECT_FILES[slug];
+    if (known) setPack({ stills: [], game: false, poster: known.poster, loop: known.loop });
+    else setPack({ stills: [], game: false });
     return () => { on = false; };
   }, [slug, study?.gallery]);
   const facts = (study?.facts || []).filter((f) => f.value && !/missing/i.test(f.value));

@@ -19,7 +19,7 @@ const mediaItems = [
 
 const techItems = [
   { label: "Rhoze App", href: "/start.html", badge: "Beta" },
-  { label: "$RHOZE Rewards", href: "/rewards" },
+  { label: "Rewards", href: "/rewards" },
   { label: "Community Leaderboard", href: "/leaderboard.html", badge: "Live" },
   { label: "RhozeOS distribution", href: "/about.html#rhozeos" },
 ];
@@ -109,8 +109,7 @@ export default function BrandPillars() {
               <span className="h-2.5 w-2.5 rounded-full border border-foreground" aria-hidden />
             </div>
             <p className="text-sm text-muted-foreground mb-6">
-              The tools behind the work: the creator app, community leaderboard and $RHOZE
-              rewards for the people doing the work.
+              The tools behind the work: the creator app, the community leaderboard, and rewards for the people doing the work.
             </p>
             <ul className="divide-y divide-border text-sm">
               {techItems.map((it) => (

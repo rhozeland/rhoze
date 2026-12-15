@@ -14,7 +14,7 @@ const ticks: Tick[] = [
   { tag: "Drop", label: "Saint Flair West · Ooak", href: "/projects.html" },
   { tag: "Podcast", label: "The Angry Mortgage · new episode", href: "https://www.youtube.com/@angrymortgage" },
   { tag: "Vlog", label: "Sessions: 004", href: "/projects.html" },
-  { tag: "Rewards", label: "$RHOZE · earned by collaborating", href: "/rewards" },
+  { tag: "Rewards", label: "Earned by collaborating", href: "/rewards" },
   { tag: "Event", label: "Land Sessions · LA", href: "/events.html" },
   { tag: "Build", label: "Rhoze App · Beta open", href: "/start.html" },
 ];

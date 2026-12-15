@@ -23,7 +23,7 @@ const releaseMatch = location.pathname.match(/^\/release\/([^/]+)\/?$/);
 const exclusiveMatch = location.pathname.match(/^\/release\/([^/]+)\/exclusive\/?$/);
 
 const discoverMatch = location.pathname.match(/^\/(discover|projects)\/?$/);
-const workspaceMatch = location.pathname.match(/^\/workspace\/([^/]+)\/?$/);
+const workspaceMatch = location.pathname.match(/^\/workspace\/([^/]+)(?:\/pay\/[^/]+)?\/?$/);
 const portfolioMatch = location.pathname.match(/^\/project\/([^/]+)\/?$/);
 
 const profileMatch = location.pathname.match(/^\/(creator|brand)\/([^/]+)\/?$/);
@@ -36,7 +36,7 @@ if (/^\/(get-featured|submissions)\/?$/.test(location.pathname)) {
   el.id = "profile-root";
   document.body.appendChild(el);
   createRoot(el).render(location.pathname.startsWith("/get-featured") ? <GetFeaturedPage /> : <MySubmissionsPage />);
-} else if (/^\/(start|shop)\/?$/.test(location.pathname)) {
+} else if (/^\/start(\/|$)/.test(location.pathname) || /^\/shop\/?$/.test(location.pathname)) {
   // Clean addresses for the Start and Shop entries (start.html / shop.html serve the same pages).
   document.documentElement.classList.add("release-mode");
   const el = document.createElement("div");

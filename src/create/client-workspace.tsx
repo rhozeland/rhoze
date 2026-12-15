@@ -1,0 +1,229 @@
+// Client project workspace. Same tool language as the Creator Board: dotted paper,
+// a rounded artboard, glass cards, and a black pill. Not an admin table.
+import { useEffect, useMemo, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import GlassStage from "./glass-stage";
+import LiquidBoard from "./liquid-board";
+import TakeToRhozeOS from "./TakeToRhozeOS";
+import "./liquid-board.css";
+
+export type Phase = { id: string; position: number; title: string; starts_on: string | null; due_on: string | null; status: string };
+export type Mile = { id: string; phase_id: string | null; position: number; title: string; deliverable: string | null; due_on: string | null; status: string; approval_required: boolean };
+export type Invoice = { id: string; kind: string; amount_cents: number; currency: string; status: string; due_on: string | null; public_url: string | null; milestone_id: string | null };
+export type FileRow = { id: string; name: string | null; kind: string; audience: string };
+export type UpdateRow = { id: string; body: string | null; audience: string; created_at: string };
+
+const TABS = [
+  ["overview", "Overview"],
+  ["board", "Board"],
+  ["feed", "Feed"],
+  ["files", "Files"],
+  ["edit", "Edit"],
+] as const;
+
+const statusWord: Record<string, string> = {
+  done: "Done", approved: "Approved", in_progress: "In progress", submitted: "In review",
+  planned: "Upcoming", upcoming: "Upcoming", changes_requested: "Changes", cancelled: "Cancelled",
+  paid: "Paid", unpaid: "Due", draft: "Draft",
+};
+
+function fmt(d: string | null) {
+  if (!d) return "Date open";
+  const day = new Date(d + (d.length === 10 ? "T12:00:00" : ""));
+  if (Number.isNaN(day.getTime())) return d;
+  return day.toLocaleDateString("en-CA", { month: "short", day: "numeric" });
+}
+
+/** Preview layout so the tool can be reviewed before a brief exists. Dev only. */
+export function previewModel() {
+  const phases: Phase[] = [
+    { id: "p1", position: 1, title: "Concept", starts_on: "2026-11-17", due_on: "2026-11-21", status: "done" },
+    { id: "p2", position: 2, title: "Pre-production", starts_on: "2026-11-24", due_on: "2026-12-05", status: "in_progress" },
+    { id: "p3", position: 3, title: "Production", starts_on: "2026-12-08", due_on: "2026-12-09", status: "upcoming" },
+    { id: "p4", position: 4, title: "Edit and colour", starts_on: "2026-12-10", due_on: "2026-12-15", status: "upcoming" },
+    { id: "p5", position: 5, title: "Delivery", starts_on: "2026-12-16", due_on: "2026-12-19", status: "upcoming" },
+  ];
+  const miles: Mile[] = phases.map((p, i) => ({
+    id: `m${i}`, phase_id: p.id, position: i, title: p.title, deliverable: i === 2 ? "Shoot day" : p.title,
+    due_on: p.due_on, status: i === 0 ? "approved" : i === 1 ? "in_progress" : "planned", approval_required: true,
+  }));
+  const invoices: Invoice[] = [{ id: "inv1", kind: "deposit", amount_cents: 0, currency: "CAD", status: "unpaid", due_on: "2026-12-20", public_url: "", milestone_id: null }];
+  return { phases, miles, invoices, files: [] as FileRow[], updates: [] as UpdateRow[] };
+}
+
+export default function ClientWorkspace({ project, preview = false }: { project: any; preview?: boolean }) {
+  const [tab, setTab] = useState<(typeof TABS)[number][0]>("overview");
+  const [phases, setPhases] = useState<Phase[]>(preview ? previewModel().phases : []);
+  const [miles, setMiles] = useState<Mile[]>(preview ? previewModel().miles : []);
+  const [invoices, setInvoices] = useState<Invoice[]>(preview ? previewModel().invoices : []);
+  const [files, setFiles] = useState<FileRow[]>([]);
+  const [updates, setUpdates] = useState<UpdateRow[]>([]);
+  const [note, setNote] = useState("");
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState("");
+  const paid = ["active", "paused", "completed"].includes(project.client_status) || preview;
+
+  useEffect(() => {
+    if (preview) return;
+    const id = project.id;
+    Promise.all([
+      supabase.from("rz_phases" as never).select("id,position,title,starts_on,due_on,status").eq("release_id", id).order("position"),
+      supabase.from("rz_milestones" as never).select("id,phase_id,position,title,deliverable,due_on,status,approval_required").eq("release_id", id).order("position"),
+      supabase.from("rz_invoices" as never).select("id,kind,amount_cents,currency,status,due_on,public_url,milestone_id").eq("release_id", id),
+      supabase.from("rz_files" as never).select("id,name,kind,audience").eq("release_id", id),
+      supabase.from("rz_updates" as never).select("id,body,audience,created_at").eq("release_id", id).order("created_at", { ascending: false }),
+    ]).then(([a, b, c, d, e]) => {
+      if (a.data) setPhases(a.data as Phase[]);
+      if (b.data) setMiles(b.data as Mile[]);
+      if (c.data) setInvoices(c.data as Invoice[]);
+      if (d.data) setFiles(d.data as FileRow[]);
+      if (e.data) setUpdates(e.data as UpdateRow[]);
+    });
+  }, [project.id, preview]);
+
+  const current = phases.find((p) => p.status === "in_progress") || phases.find((p) => p.status !== "done");
+  const phaseIndex = current ? phases.findIndex((p) => p.id === current.id) + 1 : phases.length;
+  const plates = useMemo(() => miles.slice(0, 8).map((m, i) => ({
+    id: m.id, kind: "shape" as const, shape: "card" as const, x: 36 + i * 250, y: 150, w: 220, h: 280, radius: 28,
+    refraction: 80, dispersion: 40, blur: 0,
+  })), [miles]);
+
+  const pay = async (invoice: Invoice) => {
+    if (preview) { setErr("A Square invoice link appears here after the team sends it."); return; }
+    setBusy(invoice.id);
+    const { data, error } = await supabase.functions.invoke("square-client-pay-link", { body: { invoice_id: invoice.id } });
+    setBusy("");
+    const url = data?.public_url || invoice.public_url;
+    if (error || !url) { setErr("The pay link is not ready yet. Ask Rhozeland to send the invoice."); return; }
+    window.open(url, "_blank", "noopener,noreferrer");
+  };
+
+  const decide = async (mile: Mile, decision: "approved" | "changes_requested") => {
+    if (preview) { setMiles((list) => list.map((m) => m.id === mile.id ? { ...m, status: decision === "approved" ? "approved" : "changes_requested" } : m)); return; }
+    const { error } = await supabase.rpc("rz_decide" as never, { p_release: project.id, p_subject: "milestone", p_subject_id: mile.id, p_decision: decision, p_note: note } as never);
+    if (error) { setErr("That approval did not save."); return; }
+    setMiles((list) => list.map((m) => m.id === mile.id ? { ...m, status: decision === "approved" ? "approved" : "changes_requested" } : m));
+    setNote("");
+  };
+
+  const post = async () => {
+    const body = note.trim();
+    if (!body) return;
+    if (preview) { setUpdates((u) => [{ id: uid(), body, audience: "team_and_client", created_at: new Date().toISOString() }, ...u]); setNote(""); return; }
+    const { data: user } = await supabase.auth.getUser();
+    if (!user.user) { setErr("Sign in to post an update."); return; }
+    const { error } = await supabase.from("rz_updates" as never).insert({ release_id: project.id, author_id: user.user.id, body, audience: "team_and_client" } as never);
+    if (error) { setErr("The update did not post."); return; }
+    setUpdates((u) => [{ id: uid(), body, audience: "team_and_client", created_at: new Date().toISOString() }, ...u]);
+    setNote("");
+  };
+
+  return (
+    <div className="rz-lab">
+      <div className="rz-lab-page" style={{ paddingBottom: 48 }}>
+        <div className="rz-toolbar" role="tablist" aria-label="Workspace">
+          {TABS.map(([id, label]) => (
+            <button key={id} type="button" role="tab" aria-selected={tab === id} aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>
+          ))}
+          <i className="split" />
+          <span className="readout" style={{ color: "#fff", padding: "0 12px", fontWeight: 500 }}>{project.title || "Project"}</span>
+        </div>
+        {err && <p role="alert" style={{ margin: 0 }}>{err}</p>}
+        {tab === "overview" && (
+          <div className="rz-artboard" style={{ width: "min(1100px, calc(100vw - 32px))", aspectRatio: "16 / 9" }}>
+            <GlassStage width={1100} height={619} mode="live" playing plates={plates} />
+            <div className="rz-card-layer">
+              <div style={{ position: "absolute", left: 28, top: 22, color: "#fff" }}>
+                <div style={{ fontWeight: 500, letterSpacing: "-0.03em", fontSize: "1.6rem" }}>Roadmap</div>
+                <div style={{ fontWeight: 300, opacity: 0.9 }}>{phases.length ? `Phase ${phaseIndex} of ${phases.length}` : "No phases yet"}{current ? ` · ${current.title}` : ""}</div>
+              </div>
+              {miles.length === 0 && <p className="rz-status" style={{ top: "46%" }}>The roadmap appears here when Rhozeland publishes the plan.</p>}
+              {miles.map((m, i) => (
+                <article key={m.id} className="rz-gcard" style={{ left: 36 + i * 250, top: 150, width: 220, height: 280, borderRadius: 28, padding: 18, cursor: "default" }}>
+                  <div className="copy" style={{ justifyContent: "space-between" }}>
+                    <div>
+                      <p style={{ letterSpacing: "0.08em", textTransform: "uppercase", fontSize: 11, fontWeight: 500 }}>{statusWord[m.status] || "Upcoming"}</p>
+                      <h3 style={{ fontSize: "1.7rem" }}>{m.title}</h3>
+                    </div>
+                    <div>
+                      <p>{m.deliverable}</p>
+                      <p>{fmt(m.due_on)}</p>
+                      {m.approval_required && m.status !== "approved" && (
+                        <span style={{ display: "flex", gap: 8, marginTop: 8 }}>
+                          <button type="button" className="done" onClick={() => decide(m, "approved")}>Approve</button>
+                          <button type="button" className="ghost" onClick={() => decide(m, "changes_requested")}>Change</button>
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        )}
+        {tab === "overview" && (
+          <section id="payments" style={{ width: "min(1100px, calc(100vw - 32px))" }}>
+            <div className="rz-toolbar" aria-label="Payments">
+              <button type="button" aria-pressed>Payments</button>
+              <span style={{ color: "rgba(255,255,255,.75)", padding: "0 10px", fontWeight: 300 }}>Square invoices for this project. Amounts stay with you and Rhozeland.</span>
+            </div>
+            <div style={{ display: "grid", gap: 10, marginTop: 12 }}>
+              {invoices.length === 0 && <p>No invoices yet. Rhozeland sends a custom estimate, then a deposit invoice.</p>}
+              {invoices.map((inv) => (
+                <div key={inv.id} className="rz-bezel" style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "center", padding: "14px 16px", background: "#fff", borderRadius: 18 }}>
+                  <div>
+                    <b style={{ fontWeight: 500 }}>{inv.kind === "deposit" ? "Deposit" : inv.kind === "change_order" ? "Change" : "Milestone"}</b>
+                    <div style={{ color: "#756f70" }}>{statusWord[inv.status] || inv.status}{inv.due_on ? ` · ${fmt(inv.due_on)}` : ""}</div>
+                  </div>
+                  {inv.status !== "paid" && <button type="button" className="rz-pill" disabled={busy === inv.id} onClick={() => pay(inv)}>{busy === inv.id ? "Opening" : "Pay"}</button>}
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+        {tab === "board" && <div style={{ width: "min(1100px, 100%)" }}><LiquidBoard releaseId={preview ? undefined : project.id} /></div>}
+        {tab === "feed" && (
+          <section style={{ width: "min(720px, 100%)", display: "grid", gap: 12 }}>
+            <form className="rz-panel" style={{ position: "relative", right: "auto", top: "auto" }} onSubmit={(e) => { e.preventDefault(); post(); }}>
+              <h2>Update</h2>
+              <label>Note for the team<textarea value={note} maxLength={2000} onChange={(e) => setNote(e.target.value)} /></label>
+              <button className="done" type="submit">Post</button>
+            </form>
+            {updates.length === 0 && <p>No updates yet.</p>}
+            {updates.map((u) => (
+              <article key={u.id} className="rz-bezel" style={{ background: "#fff", borderRadius: 18, padding: 16 }}>
+                <p style={{ margin: 0 }}>{u.body}</p>
+                <small style={{ color: "#756f70" }}>{new Date(u.created_at).toLocaleString()}</small>
+              </article>
+            ))}
+          </section>
+        )}
+        {tab === "files" && (
+          <section style={{ width: "min(1100px, 100%)" }}>
+            {files.length === 0 && <p>No files yet. References and finals land here.</p>}
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))", gap: 12 }}>
+              {files.map((f) => (
+                <figure key={f.id} className="rz-bezel" style={{ margin: 0, background: "#fff", borderRadius: 18, overflow: "hidden", minHeight: 140, padding: 14 }}>
+                  <figcaption style={{ fontWeight: 500 }}>{f.name || "File"}</figcaption>
+                  <small style={{ color: "#756f70" }}>{f.kind}</small>
+                </figure>
+              ))}
+            </div>
+          </section>
+        )}
+        {tab === "edit" && (
+          <section className="rz-bezel" style={{ width: "min(720px, 100%)", background: "#fff", borderRadius: 22, padding: 20 }}>
+            <h2 style={{ marginTop: 0, fontWeight: 500 }}>Edit project</h2>
+            <p>The project is locked in. Change the words here. This does not start the brief over.</p>
+            <p><b style={{ fontWeight: 500 }}>{project.title}</b></p>
+            <p>{project.answers?.making || project.answers?.description || "No description yet."}</p>
+            <a className="rz-pill" href={`/create.html?draft=${project.id}`}>Edit details</a>
+          </section>
+        )}
+        {paid && <TakeToRhozeOS project={project} />}
+      </div>
+    </div>
+  );
+}
+
+const uid = () => Math.random().toString(36).slice(2);

@@ -3254,7 +3254,7 @@
           <h2 id="start-title">Make it with Rhozeland.</h2>
           <div class="rz-start-actions">
             <a class="rz-pill" href="/start">Start your brief<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
-            <a class="rz-pill rz-pill--glass" href="https://app.rhozeland.com" target="_blank" rel="noopener" data-rz-rhozeos>Take it to RhozeOS<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+            <a class="rz-pill rz-pill--glass" href="https://app.rhozeland.com" target="_blank" rel="noopener" data-rz-rhozeos>Raise backing for this project<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
           </div>
           <p class="rz-mono">Part 2 · Pitch brands · Rally backers · Distribute</p>
         </section>
@@ -3264,7 +3264,7 @@
             <span class="rz-mono">Loyalty</span>
             <span class="rz-ico"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg></span>
             <h2>Rhoze Rewards</h2>
-            <p>Earn $RHOZE for collaborating, finishing projects and referrals.</p>
+            <p>Earn rewards for collaborating, finishing projects and referrals.</p>
             <span class="rz-duo-go">Open Rewards<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
           </a>
           <a class="rz-duo-card rz-duo-shop rz-bezel rv" href="/shop">
@@ -3341,7 +3341,7 @@
           var hud = document.getElementById('rHudRhoze');
           if (!cr) return;
           var bal = hud && hud.textContent && hud.textContent.trim() !== '—' ? hud.textContent.trim() : null;
-          cr.textContent = bal ? bal + ' $RHOZE' : 'Sign in';
+          cr.textContent = bal ? bal + ' rewards' : 'Sign in';
         }
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', move);
         else move();
@@ -3786,7 +3786,7 @@
     })();
   </script>
   <script>
-    /* === Rhozeland homepage: YouTube channel + live $RHOZE ticker === */
+    /* === Rhozeland homepage: YouTube channel + rewards chip === */
     (function(){
       var FEED_API = 'https://hdlpvcsxyxirywjkhsui.functions.supabase.co/youtube-feed';
       var FALLBACK_VIDEOS = [

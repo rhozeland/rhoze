@@ -21,7 +21,7 @@ const pillars = [
   {
     href: "/start.html",
     label: "Development",
-    desc: "Tools, web3, the app.",
+    desc: "Tools and the app.",
     Icon: Activity,
     gradient: "linear-gradient(135deg, hsl(50 100% 88%), hsl(45 95% 78%))",
   },
@@ -46,7 +46,7 @@ const eventArchive = [
 const tickerItems = [
   { tag: "Leaderboard", label: "Weekly snapshot · live", href: "/leaderboard.html" },
   { tag: "Next Event", label: "Land Sessions · LA", href: "/events.html" },
-  { tag: "Rewards", label: "Earn $RHOZE by collaborating", href: "/rewards" },
+  { tag: "Rewards", label: "Earn rewards by collaborating", href: "/rewards" },
   { tag: "Drop", label: "Saint Flair West · Ooak", href: "/projects.html" },
   { tag: "Podcast", label: "Rhoze Podcast Ep. 6", href: "https://www.youtube.com/@Rhozeland" },
 ];
@@ -117,7 +117,7 @@ const Hero = () => {
           <div className="flex items-center gap-3 border-b border-border px-4 py-3 md:border-b-0 md:border-r">
             <span className="h-2.5 w-2.5 rounded-full bg-primary" aria-hidden="true" />
             <span>Network</span>
-            <strong className="text-sm tracking-normal text-foreground">Rhozeland · Solana</strong>
+            <strong className="text-sm tracking-normal text-foreground">Rhozeland</strong>
           </div>
           <div className="relative flex items-center overflow-hidden py-3">
             <div
@@ -269,7 +269,7 @@ const Hero = () => {
             <div className="border-b border-foreground p-5">
               <div className="mb-4 flex items-end justify-between gap-3">
                 <span className="text-[0.68rem] font-black uppercase tracking-[0.18em] text-muted-foreground">
-                  $RHOZE · Rewards
+                  Rewards
                 </span>
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-2">

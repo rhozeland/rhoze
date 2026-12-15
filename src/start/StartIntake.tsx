@@ -1,263 +1,403 @@
-// Work with us: one question per slide. Saves through the existing public intake path.
-// Images go to the signed-in visitor's own private folder, so image upload asks for sign-in inline (never a popup).
-// No vibe picker and no SmartBoard.
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Check, ImagePlus, Mic2, Building2, X } from "lucide-react";
+// Create Project intake. One question group per screen, rising into place.
+// Hire stays private. The Creator Board is not part of this form.
+import { useEffect, useMemo, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowLeft, ArrowRight, Bookmark, CircleHelp, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Shell } from "@/create/shared";
 import AuthModal from "@/create/AuthModal";
-import { RHOZEOS_APP_BASE } from "@/create/distribution";
-import { coverChain, type CaseStudy } from "@/create/case-study";
-import { BUDGETS, IMAGE_TYPES, MAX_IMAGES, MAX_IMAGE_BYTES, MAX_LINKS, MAX_REFS, REVIEW, SLIDES, TIMELINES, TYPES, briefMessage, briefPitchUrl, briefSchema, prefillFrom, readLink, readSaved, slideErrors, slideIndex, type Draft, type LinkTile, type SlideKey } from "./start-intake";
+import { callDays, fmtTime, slotsForDay } from "@/create/call-slots";
+import {
+  CALL_LINE, CATEGORIES, CURRENCIES, EMPTY, HELP, HIRE_BUTTON, RATE_UNITS, SKIP_LINE,
+  applyIntent, briefMessage, publicAnswers, publicRole, readSaved, roleErrors, stepErrors, stepLabel, stepsFor,
+  type Draft, type Role, type StepId,
+} from "./create-project-flow";
+import "@/create/liquid-board.css";
 import "./start-intake.css";
 
-const PARTS = ["Who you are", "The project", "References", "Upload images", "Review and send"] as const;
-const KEY = "rz-start-brief-v2";
-const AUTO_MS = 250;
-const pad = (n: number) => String(n).padStart(2, "0");
-type Shot = { id: string; file: File; url: string };
-const ASK: Record<SlideKey, [string, string]> = {
-  who: ["Who are you here as?", "Pick one · it moves on by itself"],
-  name: ["What's your name?", "Enter to continue"],
-  email: ["Where can we reach you?", "Your custom quote comes to this email"],
-  type: ["What are we making?", "Pick one"],
-  idea: ["What's the idea?", "A line or two · Shift+Enter for a new line"],
-  timeline: ["When do you need it?", "Pick one"],
-  budget: ["Do you have a budget range?", "Optional · Enter to skip"],
-  references: ["Any of our work like it?", `Optional · pick up to ${MAX_REFS}`],
-  links: ["Any reference links?", `Optional · up to ${MAX_LINKS}`],
-  images: ["Upload images", `Optional · JPG, PNG or WebP · up to ${MAX_IMAGES}`],
-  review: ["Review and send.", "Sending a brief costs nothing"],
-};
+const KEY = "rz-create-project-v1";
+const ease = [0.2, 0.8, 0.2, 1] as const;
+
+const newRole = (): Role => ({
+  id: crypto.randomUUID(), title: "", count: "1", timing: "", amount: "", currency: "CAD",
+  rateUnit: "per day", discuss: false, location: "", responsibilities: "", skills: "",
+});
 
 export default function StartIntake() {
   const saved = useMemo(() => { try { return readSaved(localStorage.getItem(KEY)); } catch { return readSaved(null); } }, []);
+  const sentPath = typeof location !== "undefined" && (location.pathname.includes("brief-sent") || location.hash.includes("brief-sent"));
   const [d, setD] = useState<Draft>(saved.draft);
-  const [nav, setNav] = useState({ i: saved.slide, prev: -1, dir: 1, n: 0 });
+  const [index, setIndex] = useState(saved.index);
+  const [dir, setDir] = useState(1);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [cases, setCases] = useState<CaseStudy[]>([]);
-  const [shots, setShots] = useState<Shot[]>([]);
-  const [linkText, setLinkText] = useState("");
-  const [over, setOver] = useState(false);
-  const [uid, setUid] = useState<string | null>(null);
+  const [help, setHelp] = useState(false);
+  const [role, setRole] = useState<Role | null>(null);
+  const [roleErr, setRoleErr] = useState<Record<string, string>>({});
+  const [person, setPerson] = useState("");
+  const [day, setDay] = useState(() => callDays()[0] || "");
+  const [sessionEmail, setSessionEmail] = useState("");
+  const [uid, setUid] = useState("");
   const [busy, setBusy] = useState(false);
-  const [failure, setFailure] = useState("");
-  const [sent, setSent] = useState(false);
-  const [editing, setEditing] = useState(false); // arrived from an Edit link: the next step returns to review
-  const draft = useRef(d);
-  const stage = useRef<HTMLDivElement>(null);
-  const done = useRef<HTMLHeadingElement>(null);
-  const picker = useRef<HTMLInputElement>(null);
-  const timer = useRef<number>();
-  const step = nav.i;
-  const slide = SLIDES[step];
-  const set = (patch: Partial<Draft>) => { draft.current = { ...draft.current, ...patch }; setD(draft.current); };
+  const [done, setDone] = useState<"brief" | "live" | "private" | "">(sentPath ? "brief" : "");
+  const [releaseId, setReleaseId] = useState("");
+  const [ai, setAi] = useState("");
+  const reduce = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  useEffect(() => { document.title = "Start a project | Rhozeland"; }, []);
-  useEffect(() => { draft.current = d; }, [d]);
-  useEffect(() => { if (sent) return; try { localStorage.setItem(KEY, JSON.stringify({ draft: d, slide: step })); } catch { /* private mode: the form still works */ } }, [d, step, sent]);
+  const steps = stepsFor(d);
+  const step = steps[Math.min(index, steps.length - 1)];
+  const hire = d.intent === "hire";
+
+  useEffect(() => { localStorage.setItem(KEY, JSON.stringify({ draft: d, index })); }, [d, index]);
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setUid(data.session?.user.id ?? null));
-    const { data } = supabase.auth.onAuthStateChange((_e, s) => setUid(s?.user.id ?? null));
-    return () => data.subscription.unsubscribe();
+    supabase.auth.getSession().then(({ data }) => {
+      setUid(data.session?.user.id || "");
+      setSessionEmail(data.session?.user.email || "");
+    });
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => {
+      setUid(s?.user.id || "");
+      setSessionEmail(s?.user.email || "");
+    });
+    return () => sub.subscription.unsubscribe();
   }, []);
-  useEffect(() => {
-    let on = true;
-    fetch("/case-studies.json").then((r) => (r.ok ? r.json() : { caseStudies: [] })).then((data: { caseStudies?: CaseStudy[] }) => {
-      if (!on) return;
-      const list = data.caseStudies || [];
-      setCases(list);
-      const ref = new URLSearchParams(location.search).get("ref") || "";
-      if (ref) setD((prev) => prefillFrom(list.find((c) => c.slug === ref), prev));
-    }).catch(() => { /* references are optional */ });
-    return () => { on = false; };
-  }, []);
-  useEffect(() => () => { window.clearTimeout(timer.current); shots.forEach((s) => URL.revokeObjectURL(s.url)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  // Focus follows the slide: the first field (or the chosen chip) of the slide that just came in.
-  useEffect(() => {
-    if (!nav.n) return;
-    const root = stage.current?.querySelector<HTMLElement>("[data-current]");
-    const target = root?.querySelector<HTMLElement>("input:not([hidden]),textarea,[aria-pressed=true]") || root?.querySelector<HTMLElement>("button,[tabindex]");
-    target?.focus({ preventScroll: true });
-    if (stage.current && stage.current.getBoundingClientRect().top < 0) stage.current.scrollIntoView({ block: "start" });
-  }, [nav.n]);
-  useEffect(() => { if (sent) done.current?.focus(); }, [sent]);
 
-  const titles = useMemo(() => Object.fromEntries(cases.map((c) => [c.slug, c.title])), [cases]);
-  const tiles = useMemo(() => d.links.map(readLink).filter(Boolean) as LinkTile[], [d.links]);
-  const refs = cases.filter((c) => d.references.includes(c.slug));
-  const started = cases.find((c) => c.slug === d.ref);
-
-  const go = (next: number, edit = false) => {
-    window.clearTimeout(timer.current);
-    setErrors({}); setFailure(""); setEditing(edit);
-    setNav((p) => (p.i === next ? p : { i: next, prev: p.i, dir: next > p.i ? 1 : -1, n: p.n + 1 }));
-  };
-  const addLink = () => {
-    const tile = readLink(linkText);
-    if (!tile) { setErrors({ links: "Paste a full link starting with https://" }); return false; }
-    if (d.links.includes(tile.url)) { setErrors({ links: "That link is already added." }); return false; }
-    if (d.links.length >= MAX_LINKS) { setErrors({ links: `Add up to ${MAX_LINKS} links.` }); return false; }
-    set({ links: [...d.links, tile.url] }); setLinkText(""); setErrors({});
-    return true;
-  };
-  const forward = () => {
-    if (step === REVIEW) return void send();
-    if (slide.key === "links" && linkText.trim() && !addLink()) return;
-    const e = slideErrors(step, draft.current);
-    setErrors(e);
-    if (!Object.keys(e).length) go(editing ? REVIEW : step + 1);
-  };
-  const back = () => { if (step > 0) go(step - 1); };
-  /** A chip answer: save it, then move on by itself after a beat. */
-  const pick = (patch: Partial<Draft>, advance: boolean) => {
-    set(patch); setErrors({});
-    window.clearTimeout(timer.current);
-    if (advance) timer.current = window.setTimeout(forward, AUTO_MS);
-  };
-  const onKey = (e: KeyboardEvent) => {
-    if (busy || (e.target as HTMLElement).closest(".rz-si-signin")) return;
-    if (e.key === "Escape") { e.preventDefault(); back(); return; }
-    if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return;
-    const el = e.target as HTMLElement;
-    if (el.closest("button,a")) return; // buttons and links keep their own Enter
-    e.preventDefault();
-    if (el.id === "si-link" && linkText.trim()) { addLink(); return; }
-    forward();
+  const patch = (p: Partial<Draft>) => setD((cur) => ({ ...cur, ...p }));
+  const go = (next: number) => {
+    const errs = stepErrors(step, d);
+    if (next > index && Object.keys(errs).length) { setErrors(errs); return; }
+    setErrors({});
+    setDir(next > index ? 1 : -1);
+    setIndex(Math.max(0, Math.min(steps.length - 1, next)));
   };
 
-  const addFiles = (files: FileList | File[] | null) => {
-    const list = Array.from(files || []);
-    const ok = list.filter((f) => IMAGE_TYPES.includes(f.type) && f.size <= MAX_IMAGE_BYTES);
-    const room = Math.max(0, MAX_IMAGES - shots.length);
-    setErrors(ok.length < list.length ? { images: "Use JPG, PNG or WebP images under 8 MB." } : ok.length > room ? { images: `Add up to ${MAX_IMAGES} images.` } : {});
-    setShots((prev) => [...prev, ...ok.slice(0, room).map((file) => ({ id: crypto.randomUUID(), file, url: URL.createObjectURL(file) }))]);
-  };
-  const dropShot = (id: string) => setShots((prev) => { const s = prev.find((x) => x.id === id); if (s) URL.revokeObjectURL(s.url); return prev.filter((x) => x.id !== id); });
-  const toggleRef = (slug: string) => {
-    if (d.references.includes(slug)) return set({ references: d.references.filter((s) => s !== slug) });
-    if (d.references.length >= MAX_REFS) return setErrors({ references: `Pick up to ${MAX_REFS} references.` });
-    set({ references: [...d.references, slug] }); setErrors({});
+  const saveRole = () => {
+    if (!role) return;
+    const errs = roleErrors(role);
+    if (Object.keys(errs).length) { setRoleErr(errs); return; }
+    patch({ roles: [...d.roles.filter((r) => r.id !== role.id), role] });
+    setRole(null); setRoleErr({});
   };
 
-  const send = async () => {
-    for (let i = 0; i < REVIEW; i++) { const e = slideErrors(i, draft.current); if (Object.keys(e).length) { go(i, true); setErrors(e); return; } }
-    setBusy(true); setFailure("");
-    try {
-      const images: string[] = [];
-      if (uid) for (const shot of shots) {
-        const ext = shot.file.type === "image/png" ? "png" : shot.file.type === "image/webp" ? "webp" : "jpg";
-        const path = `${uid}/briefs/${crypto.randomUUID()}.${ext}`;
-        const { error } = await supabase.storage.from("featured-submissions").upload(path, shot.file, { contentType: shot.file.type });
-        if (error) throw new Error("upload");
-        images.push(path);
-      }
-      const brief = briefSchema.parse({ ...d, budget: d.budget || undefined, ref: d.ref || undefined, images });
-      const { error } = await supabase.from("intake_requests").insert({
-        contact_name: brief.name, contact_email: brief.email, status: "pending",
-        message: briefMessage(brief, titles), cart: [{ kind: "brief", version: 1, ...brief }],
-      });
-      if (error) throw new Error("save");
-      // Lead copy matches the brief. No vibe and no SmartBoard fields.
-      void supabase.functions.invoke("submit-public-lead", { body: { source: "start", name: brief.name, email: brief.email, message: briefMessage(brief, titles), fields: { type: brief.type, idea: brief.idea, timeline: brief.timeline, budget: brief.budget || "", references: brief.references, ref: brief.ref || "" } } }).catch(() => { /* the brief is already saved; RhozeOS still opens from the link */ });
-      try { localStorage.removeItem(KEY); } catch { /* nothing stored */ }
-      setSent(true);
-    } catch (e) {
-      setFailure((e as Error).message === "upload" ? "Your images couldn't upload. Remove them or try again." : "We couldn't send your brief. Check your connection and try again.");
-    } finally { setBusy(false); }
+  const suggest = async () => {
+    const { data, error } = await supabase.functions.invoke("release-brief", { body: { title: d.title || "Project", project_type: "artist", seed: d.making } });
+    if (error || !data?.text && !data?.brief) { setAi(d.making); return; }
+    setAi(String(data.text || data.brief || data.description || ""));
   };
 
-  const err = (key: string) => errors[key] && <p id={`si-${key}-err`} className="rz-si-err" role="alert">{errors[key]}</p>;
-  const chips = (key: "type" | "timeline" | "budget", options: readonly string[], optional = false) => <div className="rz-si-chips" role="group" aria-labelledby={`si-q-${key}`}>
-    {options.map((o) => <button key={o} type="button" className="rz-si-chip" aria-pressed={d[key] === o} onClick={() => { const off = optional && d[key] === o; pick({ [key]: off ? "" : o }, !off); }}>{o}</button>)}
-  </div>;
-  const answer = (key: SlideKey): ReactNode => {
-    switch (key) {
-      case "who": return <div className="rz-si-who" role="group" aria-labelledby="si-q-who">{([["artist", "Artist", Mic2], ["brand", "Brand", Building2]] as const).map(([v, label, Icon]) => <button key={v} type="button" aria-pressed={d.who === v} onClick={() => pick({ who: v }, true)}><Icon size={22} strokeWidth={1.75} aria-hidden />{label}</button>)}</div>;
-      case "name": return <input id="si-name" className="rz-si-big" aria-labelledby="si-q-name" autoComplete="name" maxLength={100} value={d.name} onChange={(e) => set({ name: e.target.value })} aria-invalid={errors.name ? true : undefined} aria-describedby={errors.name ? "si-name-err" : undefined} />;
-      case "email": return <input id="si-email" className="rz-si-big" aria-labelledby="si-q-email" type="email" inputMode="email" autoComplete="email" maxLength={254} value={d.email} onChange={(e) => set({ email: e.target.value })} aria-invalid={errors.email ? true : undefined} aria-describedby={errors.email ? "si-email-err" : undefined} />;
-      case "type": return chips("type", TYPES);
-      case "idea": return <><textarea id="si-idea" className="rz-si-big" aria-labelledby="si-q-idea" rows={3} maxLength={200} value={d.idea} onChange={(e) => set({ idea: e.target.value })} aria-invalid={errors.idea ? true : undefined} aria-describedby="si-idea-count" /><p id="si-idea-count" className="rz-mono">{d.idea.length}/200</p></>;
-      case "timeline": return chips("timeline", TIMELINES);
-      case "budget": return chips("budget", BUDGETS, true);
-      case "references": return cases.length ? <div className="rz-si-refs" role="group" aria-labelledby="si-q-references">{cases.map((c) => { const cover = coverChain(c.youtube, c.cover).slice(-2)[0]; return <button key={c.slug} type="button" aria-pressed={d.references.includes(c.slug)} onClick={() => toggleRef(c.slug)} className={cover ? "" : "rz-spectral"} style={cover ? undefined : ({ "--s1": c.palette?.stops[0], "--s2": c.palette?.stops[1], "--s3": c.palette?.stops[2] } as CSSProperties)}>{cover && <img src={cover} alt="" loading="lazy" width={160} height={90} />}<span>{c.title}</span></button>; })}</div> : <p className="rz-si-note">Our case studies couldn't load. Continue, or paste a link on the next slide.</p>;
-      case "links": return <>
-        <div className="rz-si-linkrow"><input id="si-link" aria-labelledby="si-q-links" type="url" inputMode="url" placeholder="Paste a link" maxLength={500} value={linkText} onChange={(e) => setLinkText(e.target.value)} aria-invalid={errors.links ? true : undefined} aria-describedby={errors.links ? "si-links-err" : undefined} /><button type="button" className="rz-pill rz-pill--glass" onClick={addLink}>Add</button></div>
-        {tiles.length > 0 && <div className="rz-si-chips">{tiles.map((t) => <button key={t.url} type="button" className="rz-si-chip" aria-label={`Remove ${t.label} link`} onClick={() => set({ links: d.links.filter((l) => l !== t.url) })}>{t.label} <X size={14} aria-hidden /></button>)}</div>}
-      </>;
-      case "images": return <>
-        <div className={`rz-si-drop${over ? " is-over" : ""}`} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); addFiles(e.dataTransfer.files); }}>
-          <ImagePlus size={22} strokeWidth={1.75} aria-hidden /><p>Drop images here, or</p>
-          <button type="button" className="rz-pill rz-pill--glass" aria-describedby="si-q-images" onClick={() => picker.current?.click()}>Choose images</button>
-          <input ref={picker} type="file" accept={IMAGE_TYPES.join(",")} multiple hidden onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />
+  const finish = async () => {
+    if (!uid) return;
+    setBusy(true); setErrors({});
+    const token = localStorage.getItem("rz_release_token") || crypto.randomUUID().replace(/-/g, "") + crypto.randomUUID().replace(/-/g, "").slice(0, 8);
+    localStorage.setItem("rz_release_token", token);
+    const email = sessionEmail;
+    const answers = publicAnswers(d);
+    const payload = {
+      intent: d.intent || "create",
+      title: d.title.trim(),
+      creator_name: d.creatorName.trim(),
+      creator_email: email,
+      answers,
+      budget_cents: d.budgetUnsure ? 0 : Math.round(Number(d.budget) * 100) || 0,
+      milestones: d.nextMilestone.trim() ? [{ title: d.nextMilestone.trim(), deliverable: "", amount_cents: 0 }] : [],
+      roles: d.roles,
+      people: d.people,
+      reference_link: d.referenceLink.trim(),
+      call_slot: d.slot,
+      help: d.help,
+      message: briefMessage(d, email),
+      publish: d.intent === "create" && d.visibility === "public",
+    };
+    const { data, error } = await supabase.rpc("rz_finalize_project" as never, { p_token: token, p_data: payload } as never);
+    setBusy(false);
+    if (error || !data) { setErrors({ form: "We couldn't save this yet. Your draft is still on this device." }); return; }
+    const id = String((data as { release_id?: string }).release_id || data);
+    setReleaseId(id);
+    localStorage.removeItem(KEY);
+    if (hire) {
+      setDone("brief");
+      if (!location.pathname.includes("brief-sent")) history.pushState({}, "", "/start/brief-sent");
+    } else setDone(d.visibility === "public" ? "live" : "private");
+  };
+
+  const slots = day ? slotsForDay(day, []).slice(0, 8) : [];
+
+  return (
+    <Shell className="rz-lab">
+      <div className="rz-cp">
+        {done ? <Done kind={done} email={sessionEmail} releaseId={releaseId} /> : (
+          <>
+            <header className="rz-cp-bar">
+              <div className="rz-cp-progress" aria-label="Progress">
+                {steps.map((id, i) => (
+                  <button key={id} type="button" aria-label={stepLabel(id)} aria-current={i === index ? "step" : undefined} className={i === index ? "on" : i < index ? "done" : ""} onClick={() => i < index && go(i)}>
+                    <i />
+                    {i === index && <span>{stepLabel(id)}</span>}
+                  </button>
+                ))}
+              </div>
+              <div className="rz-cp-icons">
+                <button type="button" aria-label="Save draft" onClick={() => { localStorage.setItem(KEY, JSON.stringify({ draft: d, index })); }}><Bookmark size={18} /></button>
+                <button type="button" aria-label="Help" onClick={() => setHelp(true)}><CircleHelp size={18} /></button>
+                <a href="/discover.html" aria-label="Exit"><X size={18} /></a>
+              </div>
+            </header>
+            <AnimatePresence mode="wait" custom={dir}>
+              <motion.section
+                key={step}
+                custom={dir}
+                initial={reduce ? { opacity: 0 } : { opacity: 0, y: 56 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduce ? { opacity: 0 } : { opacity: 0, y: -28 }}
+                transition={{ duration: reduce ? 0.01 : 0.55, ease }}
+                className="rz-cp-sheet"
+              >
+                <p className="rz-cp-count">Step {index + 1} of {steps.length}</p>
+                <StepBody step={step} d={d} hire={hire} errors={errors} patch={patch} setD={setD} role={role} setRole={setRole} roleErr={roleErr} saveRole={saveRole} person={person} setPerson={setPerson} day={day} setDay={setDay} slots={slots} suggest={suggest} ai={ai} setAi={setAi} />
+                {errors.form && <p role="alert">{errors.form}</p>}
+                {step === "confirm" && !uid && <AuthModal inline onClose={() => {}} onDone={() => {}} redirectTo={location.href} action={hire ? " and send your brief" : " and continue"} />}
+                {step === "confirm" && uid && (
+                  <button type="button" className="rz-pill" disabled={busy} onClick={finish}>
+                    {busy ? "Saving" : hire ? HIRE_BUTTON : d.visibility === "public" ? "Publish Project" : "Create private project"}
+                  </button>
+                )}
+              </motion.section>
+            </AnimatePresence>
+            <footer className="rz-cp-foot">
+              <button type="button" className="rz-pill rz-pill--glass" onClick={() => go(index - 1)} disabled={index === 0} aria-label="Back"><ArrowLeft size={18} /></button>
+              {step !== "confirm" && <button type="button" className="rz-pill" onClick={() => go(index + 1)}>{step === "conversation" && d.intent === "create" && d.visibility === "public" ? "Continue to publishing review" : "Continue"} <ArrowRight size={18} /></button>}
+            </footer>
+          </>
+        )}
+        {help && (
+          <div className="rz-modal-back" onClick={() => setHelp(false)}>
+            <div className="rz-modal" onClick={(e) => e.stopPropagation()}>
+              <h2>Help</h2>
+              <p>You can leave a field blank when it says optional. Nothing here is published until you choose that on the last step. Hiring Rhozeland does not commit you to a price.</p>
+              <a className="rz-pill" href="mailto:collab@rhozeland.com">collab@rhozeland.com</a>
+              <button type="button" className="ghost" onClick={() => setHelp(false)}>Close</button>
+            </div>
+          </div>
+        )}
+      </div>
+    </Shell>
+  );
+}
+
+function Field({ label, hint, error, children }: { label: string; hint?: string; error?: string; children: React.ReactNode }) {
+  return <label className="rz-cp-field"><span>{label}</span>{hint && <small>{hint}</small>}{children}{error && <em role="alert">{error}</em>}</label>;
+}
+
+function StepBody(props: {
+  step: StepId; d: Draft; hire: boolean; errors: Record<string, string>; patch: (p: Partial<Draft>) => void; setD: React.Dispatch<React.SetStateAction<Draft>>;
+  role: Role | null; setRole: (r: Role | null) => void; roleErr: Record<string, string>; saveRole: () => void;
+  person: string; setPerson: (s: string) => void; day: string; setDay: (s: string) => void; slots: Date[];
+  suggest: () => void; ai: string; setAi: (s: string) => void;
+}) {
+  const { step, d, hire, errors, patch, setD, role, setRole, roleErr, saveRole, person, setPerson, day, setDay, slots, suggest, ai, setAi } = props;
+  if (step === "start") return (
+    <>
+      <h1>What would you like to do?</h1>
+      <p className="lead">Choose the closest starting point.</p>
+      <div className="rz-cp-choices">
+        <button type="button" aria-pressed={d.intent === "create"} onClick={() => setD(applyIntent(d, "create"))}><b>Create project</b><span>I have an idea and want a clear place to develop it.</span></button>
+        <button type="button" aria-pressed={d.intent === "hire"} onClick={() => setD(applyIntent(d, "hire"))}><b>Discuss hiring Rhozeland</b><span>I want to explore working with Rhozeland's creative team.</span></button>
+      </div>
+      {errors.intent && <p role="alert">{errors.intent}</p>}
+      <p className="quiet">You can change this later. Requesting help does not commit you to hiring.</p>
+      <p className="quiet">You can start here without an account. We'll ask you to sign in or create one later.</p>
+    </>
+  );
+  if (step === "idea") return (
+    <>
+      <h1>Tell us what you're making</h1>
+      <p className="lead">Start with what you know. Your project stays private until you choose to publish it.</p>
+      <div className="rz-cp-grid">
+        <Field label="Project name" hint="Required" error={errors.title}><input value={d.title} placeholder="Name your project" maxLength={120} onChange={(e) => patch({ title: e.target.value })} /></Field>
+        <Field label="Creator or organization name" hint="Optional"><input value={d.creatorName} placeholder="Your name or organization" maxLength={100} onChange={(e) => patch({ creatorName: e.target.value })} /></Field>
+      </div>
+      <Field label="What are you creating, and what do you hope to achieve?" hint="Required. Write a short description, record a video, or do both." error={errors.making}>
+        <textarea value={d.making} placeholder="Write a few sentences about your project" maxLength={4000} rows={5} onChange={(e) => patch({ making: e.target.value })} />
+      </Field>
+      <div className="rz-cp-row">
+        <button type="button" className="rz-pill rz-pill--glass" onClick={suggest}>Refine with AI</button>
+      </div>
+      {ai && (
+        <div className="rz-cp-ai">
+          <p className="eyebrow">AI suggestion</p>
+          <p>Suggested revision. Your original stays unchanged until you choose a version.</p>
+          <p>{ai}</p>
+          <button type="button" className="rz-pill" onClick={() => { patch({ making: ai }); setAi(""); }}>Use suggestion</button>
+          <button type="button" className="rz-pill rz-pill--glass" onClick={() => setAi("")}>Keep my original</button>
         </div>
-        {/* Thumbnails stay on this slide so a file can be removed without a mood board. */}
-        {shots.length > 0 && <div className="rz-si-board" aria-label="Uploaded images">{shots.map((s) => <figure key={s.id} className="rz-si-tile"><img src={s.url} alt="Uploaded image" /><button type="button" aria-label="Remove image" onClick={() => dropShot(s.id)}><X size={14} /></button></figure>)}</div>}
-        {shots.length > 0 && !uid && <div className="rz-si-signin"><p><b>Sign in to send your images.</b> Links and references send without an account; images need one so they stay private to you and the team.</p><AuthModal inline action="" intro="Your brief stays as you left it." redirectTo={`${location.origin}/start`} onClose={() => {}} onDone={() => {}} /></div>}
-      </>;
-      case "review": {
-        const rows: [SlideKey, string, ReactNode][] = [
-          ["who", "Here as", d.who === "brand" ? "Brand" : "Artist"], ["name", "Name", d.name], ["email", "Email", d.email],
-          ["type", "Project", d.type], ["idea", "Idea", d.idea], ["timeline", "Timeline", d.timeline], ["budget", "Budget", d.budget || "Not set"],
-          ["references", "More like", refs.map((c) => c.title).join(", ") || "None picked"],
-          ["links", "Reference links", tiles.length ? `${tiles.length} link${tiles.length > 1 ? "s" : ""}` : "None added"], ["images", "Images", shots.length ? `${shots.length} image${shots.length > 1 ? "s" : ""}` : "None added"],
-        ];
-        return <>
-          <dl className="rz-si-summary">{rows.map(([key, label, value]) => <div key={key}><dt className="rz-mono">{label}</dt><dd>{value}</dd><button type="button" aria-label={`Edit ${label.toLowerCase()}`} onClick={() => go(slideIndex(key), true)}>Edit</button></div>)}</dl>
-          {shots.length > 0 && !uid && <p className="rz-si-note">You're not signed in, so your {shots.length > 1 ? "images" : "image"} won't be sent. Edit images to sign in, or send without them.</p>}
-          <p className="rz-si-note">Every project is custom-quoted by scope and complexity.</p>
-          {failure && <p className="rz-si-err" role="alert">{failure}</p>}
-        </>;
-      }
-    }
-  };
-  const renderSlide = (index: number, current: boolean) => {
-    const key = SLIDES[index].key;
-    return <section key={`${index}-${current ? nav.n : "out"}`} className={`rz-si-slide ${current ? "is-in" : "is-out"} ${nav.dir > 0 ? "is-fwd" : "is-back"}${nav.n ? "" : " is-first"}`} data-current={current ? "" : undefined} data-slide={key}
-      aria-hidden={current ? undefined : true} ref={current ? undefined : (el) => el?.setAttribute("inert", "")}
-      onAnimationEnd={current ? undefined : (e) => { if (e.target === e.currentTarget) setNav((p) => ({ ...p, prev: -1 })); }}>
-      <h1 id={`si-q-${key}`} tabIndex={-1}>{ASK[key][0]}</h1>
-      <p className="rz-mono">{ASK[key][1]}</p>
-      {started && key === "who" && <p className="rz-si-note">Starting from the {started.title} case study.</p>}
-      <div className="rz-si-answer">{answer(key)}{key !== "review" && err(key)}</div>
-    </section>;
-  };
+      )}
+      <Field label="Category" hint="Optional. Select all that apply">
+        <div className="rz-cp-chips">{CATEGORIES.map((c) => <button type="button" key={c} aria-pressed={d.categories.includes(c)} onClick={() => patch({ categories: d.categories.includes(c) ? d.categories.filter((x) => x !== c) : [...d.categories, c] })}>{c}</button>)}</div>
+      </Field>
+      <Field label="Project banner" hint="Optional. Appears at the top of your workspace and can be used on your public project page.">
+        <input type="range" min={0} max={100} value={d.bannerPosition} aria-label="Vertical position" onChange={(e) => patch({ bannerPosition: Number(e.target.value) })} />
+      </Field>
+      <Field label="Share your inspiration" hint="Optional. Private references. Only you and our team can see these." error={errors.referenceLink}>
+        <input value={d.referenceLink} placeholder="Paste a link" onChange={(e) => patch({ referenceLink: e.target.value })} />
+      </Field>
+    </>
+  );
+  if (step === "details") return (
+    <>
+      <h1>What do you know so far?</h1>
+      <p className="lead">{hire ? "Add any planning details you know. This brief stays private." : "Add any planning details you know, then choose a visibility option. Your draft stays private until you choose to publish."}</p>
+      <Field label="Estimated budget" hint="Optional. What do you expect the whole project to cost? A rough estimate is fine.">
+        <div className="rz-cp-row">
+          <input inputMode="decimal" value={d.budget} disabled={d.budgetUnsure} placeholder="Amount" onChange={(e) => patch({ budget: e.target.value })} />
+          <select value={d.currency} aria-label="Currency" onChange={(e) => patch({ currency: e.target.value })}>{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</select>
+        </div>
+        <label className="check"><input type="checkbox" checked={d.budgetUnsure} onChange={(e) => patch({ budgetUnsure: e.target.checked })} /> Not sure yet</label>
+      </Field>
+      <label className="check"><input type="checkbox" checked={d.estimateHelp} onChange={(e) => patch({ estimateHelp: e.target.checked })} /> Request help with an estimate. The Rhozeland team can help you work through an estimate.</label>
+      <h2>Timing and place</h2>
+      <Field label="Estimated release date or timeframe" hint="Optional"><input value={d.timing} placeholder="e.g. Fall 2026 or not sure yet" onChange={(e) => patch({ timing: e.target.value })} /></Field>
+      <label className="check"><input type="checkbox" checked={d.timingFlexible} onChange={(e) => patch({ timingFlexible: e.target.checked })} /> My timing is flexible</label>
+      <Field label="Location or remote preference" hint="Optional"><input value={d.place} placeholder="City, region, or remote" onChange={(e) => patch({ place: e.target.value })} /></Field>
+      {!hire && (
+        <Field label="Project visibility" hint="Required. Choose how your project should appear when you publish. You can change this later." error={errors.visibility}>
+          <div className="rz-cp-choices">
+            <button type="button" aria-pressed={d.visibility === "public"} onClick={() => patch({ visibility: "public" })}><b>Public project</b><span>Visible on Rhozeland after publishing.</span></button>
+            <button type="button" aria-pressed={d.visibility === "private"} onClick={() => patch({ visibility: "private" })}><b>Private project</b><span>Only visible to you and people you invite.</span></button>
+          </div>
+        </Field>
+      )}
+    </>
+  );
+  if (step === "team") {
+    const options = hire
+      ? [["just_me", "Just me for now"], ["known", "Add people I know"], ["rhozeland", "Request help from Rhozeland"]]
+      : [["just_me", "Just me for now"], ["known", "Add people I know"], ["open_roles", "Find collaborators through open roles"], ["rhozeland", "Request help from Rhozeland"]];
+    return (
+      <>
+        <h1>Who's involved?</h1>
+        <p className="lead">Work on your own, list people you know, outline open roles, or ask Rhozeland for support.</p>
+        <div className="rz-cp-chips">{options.map(([id, label]) => <button type="button" key={id} aria-pressed={d.team.includes(id)} onClick={() => patch({ team: d.team.includes(id) ? d.team.filter((t) => t !== id) : [...d.team, id] })}>{label}</button>)}</div>
+        {errors.team && <p role="alert">{errors.team}</p>}
+        {d.team.includes("known") && (
+          <Field label="People you know" hint="Not invited yet. Invitations are a later step." error={errors.people}>
+            <div className="rz-cp-row">
+              <input value={person} placeholder="Name or email" onChange={(e) => setPerson(e.target.value)} />
+              <button type="button" className="rz-pill rz-pill--glass" onClick={() => { if (!person.trim()) return; patch({ people: [...d.people, person.trim()] }); setPerson(""); }}>Add</button>
+            </div>
+            {d.people.map((p) => <span key={p} className="rz-cp-person">{p} <button type="button" aria-label={`Remove ${p}`} onClick={() => patch({ people: d.people.filter((x) => x !== p) })}>Remove</button></span>)}
+          </Field>
+        )}
+        {!hire && d.team.includes("open_roles") && (
+          <div>
+            <div className="rz-cp-row"><h2>Open roles</h2><button type="button" className="rz-pill rz-pill--glass" onClick={() => setRole(newRole())}>Add open role</button></div>
+            {errors.roles && <p role="alert">{errors.roles}</p>}
+            {d.roles.map((r) => <article key={r.id} className="rz-cp-role"><b>{r.title}</b><span>{r.count} {Number(r.count) === 1 ? "person" : "people"}</span><p>{r.responsibilities}</p><button type="button" onClick={() => setRole(r)}>Edit</button><button type="button" onClick={() => patch({ roles: d.roles.filter((x) => x.id !== r.id) })}>Remove</button></article>)}
+            {role && (
+              <div className="rz-cp-ai">
+                <h2>Add an open role</h2>
+                <Field label="Role title" hint="Required" error={roleErr.title}><input value={role.title} placeholder="Editor" onChange={(e) => setRole({ ...role, title: e.target.value })} /></Field>
+                <Field label="Number of people" hint="Required" error={roleErr.count}><input value={role.count} onChange={(e) => setRole({ ...role, count: e.target.value })} /></Field>
+                <Field label="Timing or commitment" hint="Optional"><input value={role.timing} placeholder="Approximately two days" onChange={(e) => setRole({ ...role, timing: e.target.value })} /></Field>
+                <Field label="Compensation amount" error={roleErr.amount}><input value={role.amount} disabled={role.discuss} onChange={(e) => setRole({ ...role, amount: e.target.value })} /></Field>
+                <div className="rz-cp-row">
+                  <select aria-label="Currency" value={role.currency} onChange={(e) => setRole({ ...role, currency: e.target.value })}>{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</select>
+                  <select aria-label="Rate unit" value={role.rateUnit} onChange={(e) => setRole({ ...role, rateUnit: e.target.value })}>{RATE_UNITS.map((c) => <option key={c}>{c}</option>)}</select>
+                </div>
+                <label className="check"><input type="checkbox" checked={role.discuss} onChange={(e) => setRole({ ...role, discuss: e.target.checked })} /> Compensation to be discussed</label>
+                <Field label="Location or remote arrangement" hint="Required" error={roleErr.location}><input value={role.location} placeholder="Remote, with collaborators in Toronto" onChange={(e) => setRole({ ...role, location: e.target.value })} /></Field>
+                <Field label="Responsibilities" hint="Required. What will this person do?" error={roleErr.responsibilities}><textarea value={role.responsibilities} onChange={(e) => setRole({ ...role, responsibilities: e.target.value })} /></Field>
+                <Field label="Skills or requirements" hint="Optional for drafts"><textarea value={role.skills} onChange={(e) => setRole({ ...role, skills: e.target.value })} /></Field>
+                <div className="rz-cp-row"><button type="button" className="rz-pill" onClick={saveRole}>Save role</button><button type="button" className="rz-pill rz-pill--glass" onClick={() => setRole(null)}>Cancel</button></div>
+              </div>
+            )}
+          </div>
+        )}
+      </>
+    );
+  }
+  if (step === "conversation") return (
+    <>
+      <h1>Would you like to schedule a call with Rhozeland?</h1>
+      <p className="lead">Talk through your project with the team, or go straight to review.</p>
+      <div className="rz-cp-choices">
+        <button type="button" aria-pressed={d.call === "schedule"} onClick={() => patch({ call: "schedule" })}><b>Schedule a call</b><span>{CALL_LINE}</span></button>
+        <button type="button" aria-pressed={d.call === "skip"} onClick={() => patch({ call: "skip", slot: "" })}><b>Skip the call for now</b><span>{SKIP_LINE}</span></button>
+      </div>
+      {errors.call && <p role="alert">{errors.call}</p>}
+      {d.call === "skip" && <p className="quiet">If you skip, your project can still be published and managed normally. You can request support or schedule a call later from your workspace.</p>}
+      <Field label="Where might you need help?" hint="Optional. Select all that apply">
+        <div className="rz-cp-chips">{HELP.map((h) => <button type="button" key={h} aria-pressed={d.help.includes(h)} onClick={() => patch({ help: d.help.includes(h) ? d.help.filter((x) => x !== h) : [...d.help, h] })}>{h}</button>)}</div>
+      </Field>
+      {d.call === "schedule" && (
+        <div className="rz-cp-cal">
+          <div className="rz-cp-chips">{callDays().slice(0, 10).map((k) => <button type="button" key={k} aria-pressed={day === k} onClick={() => setDay(k)}>{k.slice(5)}</button>)}</div>
+          <p>Time zone: Eastern Time (ET)</p>
+          <div className="rz-cp-chips">{slots.map((s) => <button type="button" key={s.toISOString()} aria-pressed={d.slot === s.toISOString()} onClick={() => patch({ slot: s.toISOString() })}>{fmtTime(s)}</button>)}</div>
+          {errors.slot && <p role="alert">{errors.slot}</p>}
+          {d.slot && <p>Selected time: {new Date(d.slot).toLocaleString("en-US", { timeZone: "America/New_York", dateStyle: "full", timeStyle: "short" })} ET</p>}
+        </div>
+      )}
+    </>
+  );
+  if (step === "review") return (
+    <>
+      <h1>Review before publishing</h1>
+      <p className="lead">Give supporters a clear idea of where the project is headed and one concrete way to help now. Everything else can wait.</p>
+      <p>{d.title || "This project"} is private now. It becomes public when you publish.</p>
+      <Field label="What's happening next?" hint="Required. Show your current phase or next milestone." error={errors.nextMilestone}>
+        <input value={d.nextMilestone} placeholder="Current phase or next milestone" onChange={(e) => patch({ nextMilestone: e.target.value })} />
+      </Field>
+      <Field label="How can someone get involved right now?" hint="Required. Add at least one." error={errors.involve}>
+        <div className="rz-cp-chips">
+          {["Funding", "A perk", ...d.roles.map((r) => r.title || "Open role")].map((label) => <button type="button" key={label} aria-pressed={d.involve.includes(label)} onClick={() => patch({ involve: d.involve.includes(label) ? d.involve.filter((x) => x !== label) : [...d.involve, label] })}>{label}</button>)}
+        </div>
+      </Field>
+      <h2>Not needed to publish</h2>
+      <p className="quiet">Estimated budget, release date, and a video introduction can stay blank.</p>
+    </>
+  );
+  const vis = hire || d.visibility !== "public";
+  return (
+    <>
+      <h1>Confirm Project</h1>
+      <p className="lead">{vis ? "Check your details and make any edits before creating your private project." : "Check what you're sharing before making your project public."}</p>
+      <p>{vis ? "This project will remain private and visible only to you and people you invite." : "This project will be visible on Rhozeland after publishing."}</p>
+      <ul className="rz-cp-summary">
+        <li><b>Project information</b><span>{d.title || "Not added yet"}</span><span>{d.making || "Not added yet · Optional"}</span></li>
+        <li><b>Planning details</b><span>{d.budgetUnsure || !d.budget ? "Estimated budget: Not decided yet · Optional" : "Budget noted privately"}</span><span>{d.estimateHelp ? "Estimate help: requested" : "Estimate help: not requested"}</span></li>
+        <li><b>Open roles</b><span>{d.roles.length ? d.roles.map((r) => publicRole(r).name).join(", ") : "Not added yet · Optional"}</span></li>
+        <li><b>Roadmap</b><span>{d.nextMilestone || "Your roadmap and milestones can be planned in your project workspace."}</span></li>
+        <li><b>Rhozeland consultation</b><span>{d.slot ? `Requested: ${new Date(d.slot).toLocaleString("en-US", { timeZone: "America/New_York" })} ET` : "No booking confirmed · Optional"}</span>{d.help.length ? <span>Help with: {d.help.join(", ")}</span> : null}</li>
+      </ul>
+      {vis ? <p>Ready to create your private project? Sign in or create an account on the next screen to open your private workspace.</p> : <p>Your draft stays private until you select Publish Project.</p>}
+    </>
+  );
+}
 
-  return <Shell className="rz-si-shell"><div className="rz-si rz-spectral" data-palette="bloom">
-    {sent ? <section className="rz-si-sheet rz-glass rz-si-done" aria-live="polite">
-      <span className="rz-si-check" aria-hidden><Check size={22} /></span>
-      <h1 ref={done} tabIndex={-1}>Brief received.</h1>
-      <p>We'll quote it through Square. Continue in RhozeOS with this project.</p>
-      {/* Square: estimates, deposits and invoices are sent by the team from Square. When a real Square estimate or
-          invoice URL exists for a request, link it from step 02/03 here. Nothing calls Square from this page today. */}
-      <div className="rz-si-next">
-        <h2 className="rz-mono">Estimate &amp; lock-in via Square</h2>
-        <ol>
-          <li><span className="rz-mono">01</span><div><b>We review your brief</b></div></li>
-          <li><span className="rz-mono">02</span><div><b>You get a custom estimate</b><small>From Rhozeland through Square, priced to your scope, sent to {d.email || "the email you gave us"}.</small></div></li>
-          <li><span className="rz-mono">03</span><div><b>Accept and pay the deposit</b><small>Paid upfront in Square to lock your dates and start work. Then, optionally, take it to RhozeOS.</small></div></li>
-        </ol>
-        <p className="rz-si-assure">Work begins once the deposit is received.</p>
-        <a className="rz-si-ask rz-mono" href="mailto:collab@rhozeland.com">Questions? collab@rhozeland.com</a>
-      </div>
-      <div className="rz-si-part2 rz-spectral" data-palette="prism">
-        <p className="rz-mono">Next</p>
-        <h2>Continue in RhozeOS</h2>
-        <p>Your brief is on the link: who you are, the idea, the timeline, and the work it should feel like. Open the pitch room and pick it up there.</p>
-        <a className="rz-pill" href={briefPitchUrl(RHOZEOS_APP_BASE, d)} target="_blank" rel="noopener noreferrer">Continue in RhozeOS <ArrowUpRight aria-hidden /></a>
-      </div>
-      <a className="rz-pill rz-pill--glass" href="/discover.html">Back to the work</a>
-    </section> : <div className="rz-si-sheet rz-glass" role="group" aria-label="Project brief" onKeyDown={onKey}>
-      <div className="rz-si-bar" role="progressbar" aria-label="Brief progress" aria-valuemin={1} aria-valuemax={SLIDES.length} aria-valuenow={step + 1}><i style={{ width: `${((step + 1) / SLIDES.length) * 100}%` }} /></div>
-      <p className="rz-mono rz-si-count" aria-live="polite">{pad(slide.part + 1)} / {pad(PARTS.length)} · {PARTS[slide.part]}</p>
-      <div className="rz-si-stage" ref={stage}>
-        {nav.prev >= 0 && renderSlide(nav.prev, false)}
-        {renderSlide(step, true)}
-      </div>
-      <footer className="rz-si-foot">
-        {step > 0 ? <button type="button" className="rz-pill rz-pill--glass" onClick={back}><ArrowLeft aria-hidden />Back</button> : <span />}
-        <button type="button" className="rz-pill" disabled={busy} onClick={forward}>{step < REVIEW ? <>{editing ? "Done" : "Continue"} <ArrowRight aria-hidden /></> : busy ? "Sending…" : <>Send brief <ArrowRight aria-hidden /></>}</button>
-      </footer>
-    </div>}
-  </div></Shell>;
+function Done({ kind, email, releaseId }: { kind: "brief" | "live" | "private"; email: string; releaseId: string }) {
+  const workspace = releaseId ? `/workspace/${releaseId}` : "/start";
+  if (kind === "brief") return (
+    <section className="rz-cp-sheet">
+      <h1>Brief received.</h1>
+      <ol className="rz-cp-steps">
+        <li><b>We review your brief</b></li>
+        <li><b>You get a custom estimate</b><span>From Rhozeland through Square, sent to {email || "the email you gave us"}.</span></li>
+        <li><b>Accept and pay the deposit</b><span>Full deposit upfront in Square. Work begins once it is received.</span></li>
+      </ol>
+      <a className="rz-pill" href={workspace}>Open project workspace</a>
+    </section>
+  );
+  if (kind === "live") return (
+    <section className="rz-cp-sheet">
+      <h1>Your project is live</h1>
+      <p>Your project has been successfully created and is now visible on Rhozeland.</p>
+      <a className="rz-pill" href={workspace}>Open project workspace</a>
+      <a className="rz-pill rz-pill--glass" href={workspace}>Raise backing for this project</a>
+    </section>
+  );
+  return (
+    <section className="rz-cp-sheet">
+      <h1>Your project has been created</h1>
+      <p>Your private workspace is ready. Only you and people you invite can see it. Add milestones as the project develops.</p>
+      <a className="rz-pill" href={workspace}>Open project workspace</a>
+    </section>
+  );
 }

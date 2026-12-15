@@ -2,7 +2,7 @@ import { Fragment, useEffect, useState, type CSSProperties, type ReactNode } fro
 import { supabase } from "@/integrations/supabase/client";
 import AuthModal from "@/create/AuthModal";
 import { RHOZEOS_APP_BASE } from "@/create/distribution";
-import { Menu, X, MessageCircle, Plus, LayoutGrid, FolderKanban, Users, Info, Orbit, CircleUser, LogOut, ShoppingBag } from "lucide-react";
+import { Menu, X, MessageCircle, Plus, LayoutGrid, FolderKanban, Users, Info, Orbit, CircleUser, LogOut, ShoppingBag, Mic } from "lucide-react";
 import { hasTeamAccess } from "@/team/lib/adminRules";
 
 // Shared header (design spec section 5). public/shared.js builds the same markup for static pages.
@@ -11,6 +11,7 @@ const CREATE = "/create.html?new=1";
 type Props = { extra?: ReactNode; signIn?: () => void; signedIn?: boolean };
 const links = [
   { href: "/discover.html", label: "Work", icon: LayoutGrid },
+  { href: "/podcast", label: "Podcast", icon: Mic },
   { href: "/about.html", label: "Story", icon: Info },
   { href: "/shop", label: "Shop", icon: ShoppingBag },
 ];
@@ -96,6 +97,7 @@ export default function SiteNav({ extra, signIn, signedIn = false }: Props) {
     const target = new URL(href, window.location.origin);
     const path = window.location.pathname.replace(/\/$/, "").replace(/\.html$/, "");
     const view = new URLSearchParams(window.location.search).get("view");
+    if (target.pathname === "/podcast" && (path === "/podcast" || path.startsWith("/podcast/"))) return "page" as const;
     return path === target.pathname.replace(/\.html$/, "") && view === target.searchParams.get("view") ? "page" as const : undefined;
   };
   const startSignIn = () => { setOpen(false); if (signIn) signIn(); else setAuthOpen(true); };

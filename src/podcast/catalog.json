@@ -1,0 +1,356 @@
+{
+  "series": "The Rhoze Podcast",
+  "library_id": 843596,
+  "embed_base": "https://iframe.mediadelivery.net/embed/843596",
+  "host": "Michael Lé",
+  "blurb": "A long-form interview show from Rhozeland, a Toronto content house. Michael Lé sits down with artists, founders and community builders.",
+  "hero": "/podcast/thumbs/ep01-michael-vanshika.jpg",
+  "episodes": [
+    {
+      "number": 1,
+      "season": 1,
+      "slug": "ep01-michael-vanshika",
+      "title": "From a creative house to a tech ecosystem",
+      "guest": "Michael Lé, Vanshika Khanna",
+      "guests": [
+        "Michael Lé",
+        "Vanshika Khanna"
+      ],
+      "duration": "36:45",
+      "duration_seconds": 2204,
+      "guid": "43f4ef09-706c-40fb-b785-d10e9adf8169",
+      "embed_url": "https://iframe.mediadelivery.net/embed/843596/43f4ef09-706c-40fb-b785-d10e9adf8169",
+      "thumbnail": "/podcast/thumbs/ep01-michael-vanshika.jpg",
+      "description": "The premiere episode. Rhozeland founder Michael and marketing lead Vanshika talk about their own creative journeys, how Rhozeland grew over a decade from a neighbourhood friend group, and its move into a tech platform for creators.",
+      "published": "2026-05-17",
+      "status": "finished"
+    },
+    {
+      "number": 2,
+      "season": 1,
+      "slug": "ep02-ezra",
+      "title": "Creating an AI Solar Punk TV Show",
+      "guest": "Ezra Dey",
+      "guests": [
+        "Ezra Dey"
+      ],
+      "duration": "39:28",
+      "duration_seconds": 2368,
+      "guid": "922501fa-6c4d-4c52-9107-758a69cebffd",
+      "embed_url": "https://iframe.mediadelivery.net/embed/843596/922501fa-6c4d-4c52-9107-758a69cebffd",
+      "thumbnail": "/podcast/thumbs/ep02-ezra.jpg",
+      "description": "Michael talks with Ezra, founder and CEO of Emote AI, about creative ecosystems and tech, and Emote AI's move from a research lab to a solar punk brand built on privacy and positive technology. They also cover building in Toronto, AI in education, and the Emote Temple 2.0 event.",
+      "published": "2026-05-24",
+      "status": "finished"
+    },
+    {
+      "number": 3,
+      "season": 1,
+      "slug": "ep03-marv-julz",
+      "title": "From High School Friends to Business Collaborators",
+      "guest": "Marvin Ceron, Julian (Julz) Wilson",
+      "guests": [
+        "Marvin Ceron",
+        "Julian (Julz) Wilson"
+      ],
+      "duration": "30:43",
+      "duration_seconds": 1842,
+      "guid": "5d7a1e8d-8493-47f7-b592-397f9f826e51",
+      "embed_url": "https://iframe.mediadelivery.net/embed/843596/5d7a1e8d-8493-47f7-b592-397f9f826e51",
+      "thumbnail": "/podcast/thumbs/ep03-marv-julz.jpg",
+      "description": "Rhozeland senior members Michael, Marv and Julz look back at how Rhozeland started as a group of high school friends with a shared love of creative arts and culture, and how it grew into a platform and community for creators.",
+      "published": "2026-05-31",
+      "status": "finished"
+    },
+    {
+      "number": 4,
+      "season": 1,
+      "slug": "ep04-seunga-kaan",
+      "title": "AI Founders Cohort",
+      "guest": "Kaan Un, Seunga Lee",
+      "guests": [
+        "Kaan Un",
+        "Seunga Lee"
+      ],
+      "duration": "37:51",
+      "duration_seconds": 2270,
+      "guid": "b3203308-bf58-4d25-ba35-b54fdd34ab8c",
+      "embed_url": "https://iframe.mediadelivery.net/embed/843596/b3203308-bf58-4d25-ba35-b54fdd34ab8c",
+      "thumbnail": "/podcast/thumbs/ep04-seunga-kaan.jpg",
+      "description": "Michael is joined by Kaan Un of Double Down and Seunga Lee of MUsT to talk about what it is like to be an AI founder right now, from current trends to the obstacles they had to get past.",
+      "published": "2026-06-07",
+      "status": "finished"
+    },
+    {
+      "number": 5,
+      "season": 1,
+      "slug": "ep05-sina",
+      "title": "Growing a Music Collective in Toronto",
+      "guest": "Sina Kassaian",
+      "guests": [
+        "Sina Kassaian"
+      ],
+      "duration": "30:15",
+      "duration_seconds": 1814,
+      "guid": "8715662a-eae8-4d2d-8e94-1b0bb02407f3",
+      "embed_url": "https://iframe.mediadelivery.net/embed/843596/8715662a-eae8-4d2d-8e94-1b0bb02407f3",
+      "thumbnail": "/podcast/thumbs/ep05-sina.jpg",
+      "description": "Sina Kassaian, co-founder of Toronto Musicians' Hub, explains why he started the Hub so musicians could find collaborators, how its networking events work, and what he thinks Toronto's music scene needs to reach a world-class level.",
+      "published": "2026-06-15",
+      "status": "finished"
+    },
+    {
+      "number": 7,
+      "season": 1,
+      "slug": "ep07-lex-carter",
+      "title": "From Island Time to International Aspirations",
+      "guest": "Lex Carter",
+      "guests": [
+        "Lex Carter"
+      ],
+      "duration": "36:22",
+      "duration_seconds": 2182,
+      "guid": "8bec8e13-591f-4780-98eb-0607036e2e8a",
+      "embed_url": "https://iframe.mediadelivery.net/embed/843596/8bec8e13-591f-4780-98eb-0607036e2e8a",
+      "thumbnail": "/podcast/thumbs/ep07-lex-carter.jpg",
+      "description": "Lex Carter shares growing up in Barbados, moving to Canada for sports, and finding rap and dancehall. He talks about skateboarding and failure, staying authentic, and his goals across Canada and the Caribbean.",
+      "published": "2026-06-28",
+      "status": "finished"
+    },
+    {
+      "number": 8,
+      "season": 1,
+      "slug": "ep08-dubzy",
+      "title": "The Truth About the Toronto Music Scene",
+      "guest": "Dubzy (Dubzy33)",
+      "guests": [
+        "Dubzy (Dubzy33)"
+      ],
+      "duration": "47:43",
+      "duration_seconds": 2862,
+      "guid": "9565b4d4-ad72-4d94-9f6e-c64728d4ed57",
+      "embed_url": "https://iframe.mediadelivery.net/embed/843596/9565b4d4-ad72-4d94-9f6e-c64728d4ed57",
+      "thumbnail": "/podcast/thumbs/ep08-dubzy.jpg",
+      "description": "Toronto rapper Dubzy talks about his sound, his DJ beginnings, the PCV movement, and gives advice for rappers from how to carry a session to release strategy. The conversation ends on how music scenes compare around the world.",
+      "published": "2026-07-06",
+      "status": "finished"
+    },
+    {
+      "number": 9,
+      "season": 1,
+      "slug": "ep09-chelss",
+      "title": "The Art of Being Alone, Solo Travel, & Building",
+      "guest": "Chelss (Chelssology)",
+      "guests": [
+        "Chelss (Chelssology)"
+      ],
+      "duration": "33:58",
+      "duration_seconds": 2037,
+      "guid": "6e44f0e4-0fb2-4eda-8efe-f76a896162dc",
+      "embed_url": "https://iframe.mediadelivery.net/embed/843596/6e44f0e4-0fb2-4eda-8efe-f76a896162dc",
+      "thumbnail": "/podcast/thumbs/ep09-chelss.jpg",
+      "description": "Singer-songwriter Chelss talks about life as a digital nomad, how solo travel changed her, and comparing Canada and LA as places to build a music career. She also shares going from criminology student to artist and her upcoming EP.",
+      "published": "2026-07-12",
+      "status": "finished"
+    },
+    {
+      "number": 10,
+      "season": 1,
+      "slug": "ep10-mobi-mawla",
+      "title": "The Importance of Creative Freedom & Returning to Your Roots",
+      "guest": "Mobi Mawla",
+      "guests": [
+        "Mobi Mawla"
+      ],
+      "duration": "46:10",
+      "duration_seconds": 2770,
+      "guid": "76d036c3-3eec-45f1-814c-1ece21bca645",
+      "embed_url": "https://iframe.mediadelivery.net/embed/843596/76d036c3-3eec-45f1-814c-1ece21bca645",
+      "thumbnail": "/podcast/thumbs/ep10-mobi-mawla.jpg",
+      "description": "Mobi Mawla and Michael, who reconnected after their university days, talk about his path as an independent artist from burning CDs to streaming, dealing with expectations, and going back to Bangladesh to perform and create.",
+      "published": "2026-07-19",
+      "status": "finished"
+    },
+    {
+      "number": 11,
+      "season": 1,
+      "slug": "ep11-mike-merkur",
+      "title": "The Mind of an Unapologetic Toy Inventor & The Purple Cow Effect",
+      "guest": "Mike Merkur",
+      "guests": [
+        "Mike Merkur"
+      ],
+      "duration": "35:28",
+      "duration_seconds": 2127,
+      "guid": "32088354-0c18-49df-9f75-b50d4dcbcb14",
+      "embed_url": "https://iframe.mediadelivery.net/embed/843596/32088354-0c18-49df-9f75-b50d4dcbcb14",
+      "thumbnail": "/podcast/thumbs/ep11-mike-merkur.jpg",
+      "description": "Recorded in Mike Merkur's basement, this episode follows a toy inventor who turns songs into puzzles. Mike talks about building a brand from scratch, patents, handling criticism, and standing out with the \"Purple Cow Effect\".",
+      "published": "2026-07-26",
+      "status": "finished"
+    },
+    {
+      "number": 12,
+      "season": 1,
+      "slug": "ep12-yeriim",
+      "title": "Curating Culture, Immigrant Realities, and the Future of Human Art",
+      "guest": "Yeriim",
+      "guests": [
+        "Yeriim"
+      ],
+      "duration": "35:03",
+      "duration_seconds": 2103,
+      "guid": "1e4b7713-ff82-40d7-9cea-c49e93b99361",
+      "embed_url": "https://iframe.mediadelivery.net/embed/843596/1e4b7713-ff82-40d7-9cea-c49e93b99361",
+      "thumbnail": "/podcast/thumbs/ep12-yeriim.jpg",
+      "description": "Yeriim, a Toronto music artist and event curator, talks about moving from the Ivory Coast to Canada, building community through events like Maison Flame, and keeping human expression alive as technology changes.",
+      "published": "2026-08-10",
+      "status": "processing"
+    },
+    {
+      "number": 13,
+      "season": 1,
+      "slug": "ep13-navreet-pabla",
+      "title": "Bridging Poetry, Community, and \"Spiritual Tech\"",
+      "guest": "Navreet Pabla",
+      "guests": [
+        "Navreet Pabla"
+      ],
+      "duration": "31:03",
+      "duration_seconds": 1863,
+      "guid": "622464d8-e08e-45db-8c50-a1463dc70361",
+      "embed_url": "https://iframe.mediadelivery.net/embed/843596/622464d8-e08e-45db-8c50-a1463dc70361",
+      "thumbnail": "/podcast/thumbs/ep13-navreet-pabla.jpg",
+      "description": "Author and creative Navreet Pabla talks about turning personal history into poetry, building online communities, and bringing spirituality and AI together. He also reads from his book and previews Emote Temple 2.0.",
+      "published": "2026-08-16",
+      "status": "processing"
+    },
+    {
+      "number": 14,
+      "season": 1,
+      "slug": "ep14-marv",
+      "title": "The Reality of Live Sound Engineering & Why Creative AI is Backwards",
+      "guest": "MARV (Marvin Ceron)",
+      "guests": [
+        "MARV (Marvin Ceron)"
+      ],
+      "duration": "44:45",
+      "duration_seconds": 2685,
+      "guid": "4f99d97d-ed49-464c-b7e6-b6561b9597d8",
+      "embed_url": "https://iframe.mediadelivery.net/embed/843596/4f99d97d-ed49-464c-b7e6-b6561b9597d8",
+      "thumbnail": "/podcast/thumbs/ep14-marv.jpg",
+      "description": "Michael catches up with MARV, Rhozeland partner and live sound engineer, about the pressure of live AV production and troubleshooting on the job. They also talk about AI in music and design, and MARV argues AI should take over chores so people can keep the soul of creative work.",
+      "published": "2026-08-24",
+      "status": "processing"
+    },
+    {
+      "number": 15,
+      "season": 2,
+      "slug": "ep15-ezra-dey",
+      "title": "Are AI Influencers Real? Exploring the Dark Side & Future of AI",
+      "guest": "Ezra Dey",
+      "guests": [
+        "Ezra Dey"
+      ],
+      "duration": "34:41",
+      "duration_seconds": 2081,
+      "guid": "d0e424ca-719f-4d4e-b245-b7ed17d814dc",
+      "embed_url": "https://iframe.mediadelivery.net/embed/843596/d0e424ca-719f-4d4e-b245-b7ed17d814dc",
+      "thumbnail": "/podcast/thumbs/ep15-ezra-dey.jpg",
+      "description": "Season 2 opener. Ezra Dey of Emote AI returns to talk about making their sci-fi TV series Emote with real actors and practical sets instead of AI visuals, and about AI ethics, deepfakes and AI influencers.",
+      "published": "2026-09-27",
+      "status": "processing"
+    },
+    {
+      "number": 16,
+      "season": 2,
+      "slug": "ep16-chose2",
+      "title": "What Does It Take to Drop a Project and Build a World Around It?",
+      "guest": "Chose2",
+      "guests": [
+        "Chose2"
+      ],
+      "duration": "31:39",
+      "duration_seconds": 1899,
+      "guid": "ea49799a-11cf-4080-b428-a8ac605ff5d2",
+      "embed_url": "https://iframe.mediadelivery.net/embed/843596/ea49799a-11cf-4080-b428-a8ac605ff5d2",
+      "thumbnail": "/podcast/thumbs/ep16-chose2.jpg",
+      "description": "Michael talks with Chose2, the artist and streamer behind Never Needed You, Rotation and the new project Moon Lord, about what it takes to drop a project and build a world around it.",
+      "published": "2026-10-05",
+      "status": "processing"
+    },
+    {
+      "number": 17,
+      "season": 2,
+      "slug": "ep17-meesch",
+      "title": "Community Building, Authenticity, & Creative Evolution",
+      "guest": "Meesch (Michelle Linares)",
+      "guests": [
+        "Meesch (Michelle Linares)"
+      ],
+      "duration": "50:45",
+      "duration_seconds": 3045,
+      "guid": "28dcaa20-6de4-487b-a09a-5889226e6a48",
+      "embed_url": "https://iframe.mediadelivery.net/embed/843596/28dcaa20-6de4-487b-a09a-5889226e6a48",
+      "thumbnail": "/podcast/thumbs/ep17-meesch.jpg",
+      "description": "Michael sits down with Meesch, a creative, community builder and artist, about building community spaces like Civilian, validation and spirituality, and moving into music. She also talks about content creation versus music and shares unreleased tracks.",
+      "published": "2026-10-11",
+      "status": "processing"
+    },
+    {
+      "number": 18,
+      "season": 2,
+      "slug": "ep18-sk-twxll",
+      "title": "B2B Synergy, Toronto Music Scene, & The DJ Landscape",
+      "guest": "SK, TWXLL",
+      "guests": [
+        "SK",
+        "TWXLL"
+      ],
+      "duration": "52:56",
+      "duration_seconds": 3176,
+      "guid": "d9c9b952-2d9c-43e0-871d-05157c4b00fe",
+      "embed_url": "https://iframe.mediadelivery.net/embed/843596/d9c9b952-2d9c-43e0-871d-05157c4b00fe",
+      "thumbnail": "/podcast/thumbs/ep18-sk-twxll.jpg",
+      "description": "Toronto DJs SK and TWXLL talk about their journeys, how they started doing back-to-back sets, and finding flow on stage. They also cover the DJ landscape, content and marketing, and the Toronto music scene.",
+      "published": "2026-10-20",
+      "status": "processing"
+    },
+    {
+      "number": 19,
+      "season": 2,
+      "slug": "ep19-kaan-un",
+      "title": "GTM Engineering, Sales vs Marketing, & AI Agents",
+      "guest": "Kaan Un",
+      "guests": [
+        "Kaan Un"
+      ],
+      "duration": "51:27",
+      "duration_seconds": 3087,
+      "guid": "5bdba9c7-92c5-4b51-a6e8-388df229d86e",
+      "embed_url": "https://iframe.mediadelivery.net/embed/843596/5bdba9c7-92c5-4b51-a6e8-388df229d86e",
+      "thumbnail": "/podcast/thumbs/ep19-kaan-un.jpg",
+      "description": "Returning guest Kaan, founder of Traction and a go-to-market engineer, talks about data enrichment, how GTM engineering helps startups grow, and using AI agents for daily work. They also compare sales and marketing and discuss building an outbound sales funnel.",
+      "published": "2026-10-26",
+      "status": "processing"
+    },
+    {
+      "number": 20,
+      "season": 2,
+      "slug": "ep20-carina",
+      "title": "Developing A Brand, Independent Artist Advice & The \"Carina-Verse\"",
+      "guest": "Carina",
+      "guests": [
+        "Carina"
+      ],
+      "duration": "39:55",
+      "duration_seconds": 2395,
+      "guid": "6f2c2ccd-e6fd-42f9-9364-0e126bb6e4df",
+      "embed_url": "https://iframe.mediadelivery.net/embed/843596/6f2c2ccd-e6fd-42f9-9364-0e126bb6e4df",
+      "thumbnail": "/podcast/thumbs/ep20-carina.jpg",
+      "description": "Carina, a Toronto pop artist, singer, dancer and choreographer, opens up about her music journey, her personal brand, and what it takes to get by as an independent artist.",
+      "published": "2026-12-14",
+      "status": "processing"
+    }
+  ]
+}

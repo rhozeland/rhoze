@@ -20,6 +20,12 @@ export default defineConfig(({ mode }) => ({
         if (req.url && /^\/discover\/?(?:\?|$)/.test(req.url)) req.url = req.url.replace(/^\/discover\/?/, "/discover.html");
         if (req.url && /^\/work\/?(?:\?|$)/.test(req.url)) req.url = req.url.replace(/^\/work\/?/, "/discover.html");
         if (req.url && /^\/about\/?(?:\?|$)/.test(req.url)) req.url = req.url.replace(/^\/about\/?/, "/about.html");
+        // /podcast and /podcast/episode-name are the public show. Picture files keep their own addresses.
+        const podcastPath = (req.url || "").split("?")[0];
+        if (podcastPath === "/podcast" || podcastPath === "/podcast/" || /^\/podcast\/[^/.]+\/?$/.test(podcastPath)) {
+          const query = (req.url || "").includes("?") ? (req.url || "").slice((req.url || "").indexOf("?")) : "";
+          req.url = "/podcast.html" + query;
+        }
         next();
       });
     },
@@ -54,6 +60,7 @@ export default defineConfig(({ mode }) => ({
         team: path.resolve(__dirname, "team.html"),
         start: path.resolve(__dirname, "start.html"),
         shop: path.resolve(__dirname, "shop.html"),
+        podcast: path.resolve(__dirname, "podcast.html"),
         invest: path.resolve(__dirname, "invest.html"),
         create: path.resolve(__dirname, "create.html"),
         discover: path.resolve(__dirname, "discover.html"),

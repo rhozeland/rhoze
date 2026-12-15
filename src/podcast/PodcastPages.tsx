@@ -1,0 +1,117 @@
+// The Rhoze Podcast is public. Anyone can open /podcast and an episode. There is no sign-in.
+import { useEffect } from "react";
+import { Shell } from "@/create/shared";
+import { PODCAST, episodeBySlug, episodeNeighbors, episodesInSeason, type Episode } from "./catalog";
+import "./podcast.css";
+
+function EpisodeCard({ episode }: { episode: Episode }) {
+  return (
+    <a className="rz-pod-card" href={`/podcast/${episode.slug}`}>
+      <img src={episode.thumbnail} alt="" width={640} height={360} loading="lazy" decoding="async" />
+      <span className="rz-mono">Episode {episode.number} · {episode.duration}</span>
+      <b>{episode.title}</b>
+      <span className="rz-pod-guest">{episode.guest}</span>
+    </a>
+  );
+}
+
+function SeasonRail({ season }: { season: number }) {
+  const episodes = episodesInSeason(season);
+  return (
+    <section className="rz-pod-season" aria-labelledby={`season-${season}`}>
+      <header>
+        <p className="rz-mono">Season {season}</p>
+        <h2 id={`season-${season}`}>{episodes.length} episodes</h2>
+      </header>
+      <ul className="rz-pod-rail">
+        {episodes.map((episode) => <li key={episode.slug}><EpisodeCard episode={episode} /></li>)}
+      </ul>
+    </section>
+  );
+}
+
+export function PodcastHome() {
+  useEffect(() => { document.title = "The Rhoze Podcast | Rhozeland"; }, []);
+  return (
+    <Shell className="rz-pod-shell">
+      <div className="rz-pod">
+        <section className="rz-pod-hero" aria-labelledby="pod-title">
+          <img src={PODCAST.hero} alt="Michael Lé and Vanshika Khanna on The Rhoze Podcast" />
+          <div>
+            <p className="rz-mono">The Rhoze Podcast</p>
+            <h1 id="pod-title">Conversations from the house.</h1>
+            <p>{PODCAST.blurb}</p>
+            <p className="rz-pod-host">Hosted by {PODCAST.host}. Open to everyone.</p>
+          </div>
+        </section>
+        <SeasonRail season={1} />
+        <SeasonRail season={2} />
+      </div>
+    </Shell>
+  );
+}
+
+function canEmbed() {
+  // Bunny only plays on rhozeland.com and Lovable previews. Anywhere else, keep the still so the frame is not an error page.
+  return /(^|\.)rhozeland\.com$|\.lovable\.app$/.test(location.hostname);
+}
+
+function BunnyPlayer({ episode }: { episode: Episode }) {
+  // The still is the poster. The Bunny player sits on top of it once the host is allowed to embed.
+  const src = `${episode.embed_url}?autoplay=false&preload=true`;
+  return (
+    <div className="rz-pod-player">
+      <img className="rz-pod-poster" src={episode.thumbnail} alt="" />
+      {canEmbed() && (
+        <iframe
+          src={src}
+          title={`${episode.title}, video`}
+          loading="lazy"
+          allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture; fullscreen"
+          allowFullScreen
+        />
+      )}
+    </div>
+  );
+}
+
+export function EpisodePage({ slug }: { slug: string }) {
+  const episode = episodeBySlug(slug);
+  const { prev, next } = episodeNeighbors(slug);
+  useEffect(() => {
+    document.title = episode ? `${episode.title} | The Rhoze Podcast` : "The Rhoze Podcast | Rhozeland";
+  }, [episode]);
+  if (!episode) {
+    return (
+      <Shell className="rz-pod-shell">
+        <div className="rz-pod rz-pod-missing">
+          <h1>That episode is not on the show.</h1>
+          <a className="rz-pill" href="/podcast">Back to the podcast</a>
+        </div>
+      </Shell>
+    );
+  }
+  return (
+    <Shell className="rz-pod-shell">
+      <article className="rz-pod rz-pod-episode">
+        <p className="rz-mono"><a href="/podcast">The Rhoze Podcast</a> · Season {episode.season} · Episode {episode.number}</p>
+        <h1>{episode.title}</h1>
+        <p className="rz-pod-guest">{episode.guest} · {episode.duration}</p>
+        <BunnyPlayer episode={episode} />
+        {episode.status !== "finished" && <p className="rz-pod-wait">This episode is still finishing its upload. Press play when the picture appears.</p>}
+        <p className="rz-pod-copy">{episode.description}</p>
+        <nav className="rz-pod-turn" aria-label="More episodes">
+          {prev ? <a href={`/podcast/${prev.slug}`}><span className="rz-mono">Previous</span><b>{prev.title}</b><span>{prev.guest}</span></a> : <span />}
+          {next ? <a href={`/podcast/${next.slug}`}><span className="rz-mono">Next</span><b>{next.title}</b><span>{next.guest}</span></a> : <span />}
+        </nav>
+      </article>
+    </Shell>
+  );
+}
+
+/** /podcast is the series. /podcast/slug is one episode. Both are public. */
+export default function PodcastApp() {
+  const match = location.pathname.match(/^\/podcast\/([^/]+)\/?$/);
+  if (match) return <EpisodePage slug={decodeURIComponent(match[1])} />;
+  return <PodcastHome />;
+}

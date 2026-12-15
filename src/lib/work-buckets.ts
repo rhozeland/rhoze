@@ -15,10 +15,12 @@ const text = (v: unknown) => String(v || "").trim();
 export function workLabel(item: WorkBits = {}): string {
   const disc = (item.discipline || []).map((s) => text(s)).filter(Boolean);
   const blob = [item.title, item.category, item.tag, item.kind, ...disc].join(" ").toLowerCase();
+  // A stored "music video" category must never reach the screen.
+  const shown = (s: string) => (/music\s*video|musicvideo/i.test(s) ? "Music" : s);
   if (blob.includes("podcast")) return "Podcast";
-  if (disc[0]) return disc[0];
+  if (disc[0]) return shown(disc[0]);
   const tag = text(item.tag);
-  if (tag && !/^project$/i.test(tag)) return tag;
+  if (tag && !/^project$/i.test(tag)) return shown(tag);
   const kind = text(item.kind).toLowerCase();
   if (kind.includes("event")) return "Event";
   if (kind.includes("music")) return "Music";
@@ -47,7 +49,7 @@ export function workBuckets(item: WorkBits = {}): WorkBucket[] {
     if (cat.includes("development") || /rebrand|design/.test(blob)) add("design");
     else add("videos");
   }
-  if (kind.includes("music-video") && !podcast) { add("videos"); add("music"); }
+  if ((kind === "music" || kind.includes("music-video")) && !podcast) { add("videos"); add("music"); }
   if (kind.includes("event")) add("experiences");
   if (kind === "photography" || kind.includes("artwork")) add("design");
   if (kind === "release" || kind.includes("release")) {

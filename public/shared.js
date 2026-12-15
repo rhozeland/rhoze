@@ -442,17 +442,13 @@ setupHoverVideos();
     + ".then(function(r){ return r.ok ? r.json() : []; }).then(function(rows){ pairs = indexCoinPairs(rows); paint(); }).catch(function(){});";
   document.head.appendChild(boot);
   // Homepage footer stays quiet. Chain and token details do not belong in the main page.
-  var LEGAL = 'Nothing on this site is an offer to sell securities or a promise of returns.';
   // Lucide icon paths (stroke 1.75 is set in site-nav.css).
   var I = {"podcast":"<path d=\"M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z\"/><path d=\"M19 10v2a7 7 0 0 1-14 0v-2\"/><path d=\"M12 19v3\"/>","shop":"<path d=\"M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z\"/><path d=\"M3 6h18\"/><path d=\"M16 10a4 4 0 0 1-8 0\"/>","bell":"<path d=\"M19.3 14.8C20.1 16.4 21 17 21 17H3s3-2 3-9c0-3.3 2.7-6 6-6 1 0 1.9.2 2.8.7\"/><path d=\"M10.3 21a1.94 1.94 0 0 0 3.4 0\"/><path d=\"M15 8h6\"/><path d=\"M18 5v6\"/>","work":"<rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"/>","projects":"<path d=\"M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z\"/><path d=\"M8 10v4\"/><path d=\"M12 10v2\"/><path d=\"M16 10v6\"/>","people":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><path d=\"M16 3.13a4 4 0 0 1 0 7.75\"/>","rewards":"<rect x=\"3\" y=\"8\" width=\"18\" height=\"4\" rx=\"1\"/><path d=\"M12 8v13\"/><path d=\"M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7\"/><path d=\"M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5\"/>","about":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/>","create":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","search":"<circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/>","messages":"<path d=\"M7.9 20A9 9 0 1 0 4 16.1L2 22Z\"/>","profile":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/><path d=\"M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662\"/>","rhozeos":"<circle cx=\"12\" cy=\"12\" r=\"3\"/><circle cx=\"19\" cy=\"5\" r=\"2\"/><circle cx=\"5\" cy=\"19\" r=\"2\"/><path d=\"M10.4 21.9a10 10 0 0 0 9.941-15.416\"/><path d=\"M13.5 2.1a10 10 0 0 0-9.841 15.416\"/>","theme":"<path d=\"M12 8a2.83 2.83 0 0 0 4 4 4 4 0 1 1-4-4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.9 4.9 1.4 1.4\"/><path d=\"m17.7 17.7 1.4 1.4\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.3 17.7-1.4 1.4\"/><path d=\"m19.1 4.9-1.4 1.4\"/>","external":"<path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/>","menu":"<line x1=\"4\" x2=\"20\" y1=\"12\" y2=\"12\"/><line x1=\"4\" x2=\"20\" y1=\"6\" y2=\"6\"/><line x1=\"4\" x2=\"20\" y1=\"18\" y2=\"18\"/>","close":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","instagram":"<rect width=\"20\" height=\"20\" x=\"2\" y=\"2\" rx=\"5\" ry=\"5\"/><path d=\"M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z\"/><line x1=\"17.5\" x2=\"17.51\" y1=\"6.5\" y2=\"6.5\"/>","youtube":"<path d=\"M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17\"/><path d=\"m10 15 5-3-5-3z\"/>","music":"<path d=\"M9 18V5l12-2v13\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><circle cx=\"18\" cy=\"16\" r=\"3\"/>","signout":"<path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/><polyline points=\"16 17 21 12 16 7\"/><line x1=\"21\" x2=\"9\" y1=\"12\" y2=\"12\"/>"};
   function ic(name, size){ return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" aria-hidden="true">' + I[name] + '</svg>'; }
   function esc(s){ return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
   // Header essentials: four links only. The footer also carries Rewards and the waitlist.
-  var HOME = /^\/(|index\.html)$/.test(location.pathname);
-  // The homepage pill is four words. Other pages keep the icon row.
-  var NAV = HOME
-    ? [['work', 'Work', '/discover.html'], ['shop', 'Shop', '/shop'], ['podcast', 'Podcast', '/podcast'], ['about', 'About', '/about.html']]
-    : [['work', 'Work', '/discover.html'], ['podcast', 'Podcast', '/podcast'], ['about', 'Story', '/about.html'], ['shop', 'Shop', '/shop']];
+  // Same four words on every page. RhozeOS stays a quiet footer link, not a nav item.
+  var NAV = [['work', 'Work', '/discover.html'], ['shop', 'Shop', '/shop'], ['podcast', 'Podcast', '/podcast'], ['about', 'About', '/about.html']];
   var FOOT = NAV.concat([['rewards', 'Rewards', '/rewards']]);
   function isActive(href){
     var t = new URL(href, location.origin), p = location.pathname.replace(/\/index\.html$/, '').replace(/\/$/, '').replace(/\.html$/, '');
@@ -468,10 +464,8 @@ setupHoverVideos();
     var old = document.querySelector('nav.site-nav:not(.rz-hd)');
     if (!old || document.querySelector('header.rz-hd')) return;
     var pill = NAV.map(function(n){
-      if (HOME) return '<a class="rz-ib rz-ib-text" href="' + n[2] + '"' + cur(n[2]) + '>' + ic(n[0], 16) + '<span class="rz-nav-label">' + n[1] + '</span></a>';
-      return '<a class="rz-ib" href="' + n[2] + '" aria-label="' + n[1] + '" data-tip="' + n[1] + '"' + cur(n[2]) + '>' + ic(n[0], 20) + '</a>';
+      return '<a class="rz-ib rz-ib-text" href="' + n[2] + '"' + cur(n[2]) + '>' + ic(n[0], 16) + '<span class="rz-nav-label">' + n[1] + '</span></a>';
     }).join('');
-    if (!HOME) pill += '<a class="rz-ib" href="' + RHOZEOS + '" target="_blank" rel="noopener" aria-label="RhozeOS" data-tip="RhozeOS">' + ic('rhozeos', 20) + '</a>';
     var account = sess
       ? '<div class="rz-acct"><a class="rz-ib" href="/me" aria-label="Profile" data-rz-avatar>' + ic('profile', 20) + '</a>'
         + '<div class="rz-acct-menu"><div data-rz-acct-menu><a href="/me">' + ic('profile', 16) + 'My profile</a><a href="/create.html?new=1">' + ic('create', 16) + 'Create a project</a><a href="/messages">' + ic('messages', 16) + 'Messages</a><a href="/submissions">' + ic('projects', 16) + 'My submissions</a><button type="button" data-rz-signout>' + ic('signout', 16) + 'Sign out</button></div></div></div>'
@@ -488,7 +482,6 @@ setupHoverVideos();
     old.classList.remove('site-nav'); old.classList.add('rz-legacy-nav'); old.setAttribute('aria-hidden', 'true');
 
     var rows = NAV.map(function(n){ return [n[0], n[1], n[2], false]; });
-    if (!HOME) rows.push(['rhozeos', 'RhozeOS', RHOZEOS, true]);
     rows.push(['create', 'Start a project', '/start', false]);
     if (sess) rows.push(['profile', 'Profile', '/me', false]);
     var sheet = document.createElement('div');
@@ -543,7 +536,7 @@ setupHoverVideos();
         + '<a href="' + RHOZEOS + '" target="_blank" rel="noopener">' + ic('external', 20) + 'RhozeOS</a></nav>'
         + '<div class="rz-ft-contact"><div class="rz-ft-social"><a class="rz-ib" href="https://www.instagram.com/rhozeland/" target="_blank" rel="noopener" aria-label="Instagram">' + ic('instagram', 20) + '</a><a class="rz-ib" href="https://www.youtube.com/@Rhozeland" target="_blank" rel="noopener" aria-label="YouTube">' + ic('youtube', 20) + '</a><a class="rz-ib" href="https://www.tiktok.com/@rhozeland" target="_blank" rel="noopener" aria-label="TikTok">' + ic('music', 20) + '</a></div>'
         + '<a class="rz-ft-mail" href="mailto:collab@rhozeland.com">collab@rhozeland.com</a></div></div>'
-        + '<div class="rz-ft-bottom"><a class="rz-room" href="' + RHOZEOS + '" target="_blank" rel="noopener">Rhozeland \u2192 RhozeOS</a><span class="rz-ft-copy">\u00a9 2026 Rhozeland</span><a class="rz-ft-team" href="/team.html#/portal">Team</a><p class="rz-ft-legal">' + LEGAL + '</p></div>';
+        + '<div class="rz-ft-bottom"><a class="rz-room" href="' + RHOZEOS + '" target="_blank" rel="noopener">Rhozeland \u2192 RhozeOS</a><span class="rz-ft-copy">\u00a9 2026 Rhozeland</span><a class="rz-ft-team" href="/team.html#/portal">Team</a></div>';
       old.replaceWith(f);
     });
   }
@@ -579,9 +572,11 @@ window.rzWorkLabel = function(item){
   var disc = (item.discipline || []).map(function(s){ return String(s || '').trim(); }).filter(Boolean);
   var blob = [item.title, item.category, item.tag, item.kind].concat(disc).join(' ').toLowerCase();
   if (blob.indexOf('podcast') >= 0) return 'Podcast';
-  if (disc.length) return disc[0];
+  // A stored "music video" category must never reach the screen.
+  function shown(s){ return /music\s*video|musicvideo/i.test(s) ? 'Music' : s; }
+  if (disc.length) return shown(disc[0]);
   var tag = String(item.tag || '').trim();
-  if (tag && !/^project$/i.test(tag)) return tag;
+  if (tag && !/^project$/i.test(tag)) return shown(tag);
   var kind = String(item.kind || '').toLowerCase();
   if (kind.indexOf('event') >= 0) return 'Event';
   if (kind.indexOf('music') >= 0) return 'Music';
@@ -607,7 +602,7 @@ window.rzWorkBuckets = function(item){
   if (!podcast && cat === 'music' && !/promo reel|\breel\b|podcast/.test(blob)) add('music');
   if (cat === 'commercial' || /commercial|brand film/.test(blob)) add('videos');
   if (kind === 'brand') { if (cat.indexOf('development') >= 0 || /rebrand|design/.test(blob)) add('design'); else add('videos'); }
-  if (kind.indexOf('music-video') >= 0 && !podcast) { add('videos'); add('music'); }
+  if ((kind === 'music' || kind.indexOf('music-video') >= 0) && !podcast) { add('videos'); add('music'); }
   if (kind.indexOf('event') >= 0) add('experiences');
   if (kind === 'photography' || kind.indexOf('artwork') >= 0) add('design');
   if (kind === 'release' || kind.indexOf('release') >= 0) { add('music'); if (cat.indexOf('visual') >= 0 && !podcast) add('videos'); }
@@ -647,7 +642,7 @@ window.rzMatchesWork = function(card, filter){
       if (have[href]) return;
       var label = window.rzWorkLabel(c);
       var buckets = window.rzWorkBuckets(c);
-      var kind = /podcast/i.test(label) ? 'podcast' : buckets.indexOf('music') >= 0 && /film/i.test(label) ? 'music-video' : buckets.indexOf('experiences') >= 0 ? 'event' : buckets.indexOf('design') >= 0 ? 'artwork' : 'brand';
+      var kind = /podcast/i.test(label) ? 'podcast' : buckets.indexOf('music') >= 0 && /film/i.test(label) ? 'music' : buckets.indexOf('experiences') >= 0 ? 'event' : buckets.indexOf('design') >= 0 ? 'artwork' : 'brand';
       var a = document.createElement('a');
       a.href = href; a.className = 'work-card fade-in visible'; a.setAttribute('data-kind', kind); a.setAttribute('data-category', c.category || '');
       a.setAttribute('data-label', label); a.setAttribute('data-buckets', buckets.join(',')); a.setAttribute('data-discipline', (c.discipline || []).join('|'));

@@ -1,15 +1,15 @@
 /* /shop in the v2 system: Gilt drop panel, bezel product cards. */
-.rz-shop2{display:grid;gap:clamp(36px,6vw,80px);color:var(--rz-ink)}
+.rz-shop2{display:grid;gap:22px;color:var(--rz-ink)}
 .rz-shop2 .rz-mono{font-family:var(--rz-mono);font-size:11px;font-weight:500;line-height:1.3;letter-spacing:.12em;text-transform:uppercase;color:var(--rz-mute);margin:0}
-.rz-shop2-drop{position:relative;display:grid;gap:16px;justify-items:start;align-content:end;min-height:min(78svh,760px);padding:clamp(22px,5vw,64px);border-radius:32px;overflow:hidden;background:#1a1614;color:#fff}
-.rz-shop2-drop::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(to top,rgba(16,12,14,.82),rgba(16,12,14,.18) 58%)}
+/* Short header so the collection grid starts immediately under it. The product photo stays sharp. */
+.rz-shop2-drop{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(180px,.7fr);gap:16px;align-items:center;min-height:0;padding:clamp(18px,3vw,36px);border-radius:28px;overflow:hidden;background:#F4F6F7;color:#231F20}
 .rz-shop2-drop > :not(img){position:relative;z-index:2}
-.rz-shop2-drop img{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;object-position:center 20%}
+.rz-shop2-drop img{position:relative;z-index:0;width:100%;height:min(34vh,320px);object-fit:contain;object-position:center}
 .rz-shop2-names{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
 .rz-shop2-names li{padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:rgba(16,12,14,.35);font:500 .875rem/1 var(--rz-body)}
-.rz-shop2 .rz-shop2-drop .rz-mono{color:rgba(255,255,255,.8)}
-.rz-shop2-drop h1{font:500 clamp(3.5rem,11vw,8rem)/.9 var(--rz-display);letter-spacing:-.045em;margin:0;color:#fff}
-.rz-shop2-lead{margin:0;max-width:28ch;font:500 clamp(1.125rem,2vw,1.5rem)/1.3 var(--rz-display);letter-spacing:-.015em;color:#fff}
+.rz-shop2 .rz-shop2-drop .rz-mono{color:#5c564f}
+.rz-shop2-drop h1{font:500 clamp(2.6rem,6vw,4.6rem)/.9 var(--rz-display);letter-spacing:-.045em;margin:0;color:#231F20}
+.rz-shop2-lead{margin:0;max-width:28ch;font:500 clamp(1.05rem,2vw,1.35rem)/1.3 var(--rz-display);letter-spacing:-.015em;color:#231F20}
 .rz-shop2-notify{display:grid;gap:8px;width:min(100%,520px);padding:14px;border-radius:24px;border:1px solid var(--rz-line);background:var(--rz-glass);-webkit-backdrop-filter:var(--rz-glass-blur);backdrop-filter:var(--rz-glass-blur);box-shadow:var(--rz-glass-edge),var(--rz-ambient);box-sizing:border-box}
 .rz-shop2-notify label{font:500 .9375rem/1.3 var(--rz-body);color:var(--rz-ink);padding:2px 6px}
 .rz-shop2-notify div{display:flex;gap:8px}
@@ -21,7 +21,9 @@
 .rz-shop2-err{margin:0;padding:0 6px;font:500 .875rem/1.4 var(--rz-body);color:#B3261E}
 .dark .rz-shop2-err{color:#FF8A7A}
 .rz-shop2-done{display:inline-flex;align-items:center;gap:8px;margin:0;padding:14px 18px;border-radius:999px;background:var(--rz-glass);border:1px solid var(--rz-line);font:500 1rem/1.3 var(--rz-body);color:var(--rz-ink)}
-.rz-shop2-sec{display:grid;gap:22px}
+.rz-shop2-sec{display:grid;gap:18px}
+.rz-shop2-group{display:grid;gap:12px}
+.rz-shop2-group h3{margin:0;font:500 1.35rem/1.1 var(--rz-display);letter-spacing:-.03em}
 .rz-shop2-sec header{display:flex;flex-wrap:wrap;gap:14px;align-items:end;justify-content:space-between}
 .rz-shop2-sec header>div{display:grid;gap:12px}
 .rz-shop2-sec h2{font:500 clamp(2rem,4.6vw,3.75rem)/.95 var(--rz-display);letter-spacing:-.04em;margin:0;color:var(--rz-ink)}
@@ -43,7 +45,7 @@
 html:has(.rz-shop2-shell){overflow-x:clip}
 html.site-embedded .rz-shop2-shell > header.site-nav.rz-hd,
 .rz-shop2-shell > header.site-nav.rz-hd,
-.rz-shop2-shell > header.site-nav.rz-hd.is-stuck{display:flex!important;width:100%!important;max-width:100%!important;min-width:0!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box!important;overflow:hidden}
+.rz-shop2-shell > header.site-nav.rz-hd.is-stuck{display:flex!important;width:max-content!important;max-width:calc(100% - 24px)!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box!important;background:transparent!important;border:0!important;box-shadow:none!important}
 .rz-shop2,.rz-shop2-filters,.rz-shop2-grid,.rz-shop2-shell{max-width:100%;min-width:0}
 @media(max-width:720px){
   .rz-shop2-shell > header.site-nav.rz-hd{height:auto!important;min-height:56px!important;flex-wrap:wrap!important;row-gap:8px;padding-bottom:10px!important}
@@ -59,7 +61,7 @@ html:not(.site-embedded) body:has(.site-nav) .rz-flow.rz-shop2-shell{overflow:vi
 .rz-shop2-grid .rz-pill{justify-self:start;margin:4px 8px 0;height:42px;font-size:.875rem}
 @media(max-width:1000px){.rz-shop2-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){
-  .rz-shop2-drop{border-radius:24px}
+  .rz-shop2-drop{grid-template-columns:1fr;border-radius:24px}
   .rz-shop2-grid{grid-template-columns:minmax(0,1fr)}
   .rz-shop2-notify div{flex-direction:column}
   .rz-shop2-notify .rz-pill,.rz-shop2-grid .rz-pill{width:100%;box-sizing:border-box;justify-self:stretch}

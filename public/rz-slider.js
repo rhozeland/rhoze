@@ -146,7 +146,8 @@
     var video = light.querySelector('video');
     light.classList.toggle('is-tall', item.ratio < 1);
     light.querySelector('.rz-light-blur').src = item.poster;
-    video.poster = item.poster;
+    // A wide poster inside the tall film would letterbox. The 9:16 file paints its own frame.
+    video.poster = item.ratio < 1 ? '' : item.poster;
     video.src = item.play;
     video.style.aspectRatio = item.ratio;
     light.hidden = false;

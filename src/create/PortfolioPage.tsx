@@ -97,7 +97,8 @@ export default function PortfolioPage({ slug }: { slug: string }) {
   const role = pack.role || say(study?.role);
   const approach = pack.approach || say(study?.approach);
   const outcome = pack.outcome || say(study?.outcome);
-  const film = pack.loop || study?.video || entry?.video;
+  // Wholesale Meats is photography only. A missing loop must not become a blank player.
+  const film = slug === "toronto-wholesale-meats" ? "" : (pack.loop || study?.video || entry?.video);
   const poster = pack.poster || study?.cover || entry?.image;
   const frames = [...(study?.stills || []), ...pack.stills, ...photos];
   const yt = study?.youtube || youtubeId(entry?.source_url);
@@ -169,23 +170,23 @@ export default function PortfolioPage({ slug }: { slug: string }) {
           <p className="rz-cs-client">{study ? say(study.client) : names(true)}</p>
           {(views != null || facts.length > 0) && <div id="results">{views != null && <p className="rz-cs-results"><span className="rz-mono">Results</span><b>{views.toLocaleString("en-CA")}</b><span>{viewsLabel(views).replace(/^\S+\s/, "")}</span></p>}{facts.length > 0 && <ul className="rz-cs-facts-list">{facts.map((f) => <li key={f.metric}><span className="rz-mono">{say(f.metric)}</span><b>{say(f.value)}</b></li>)}</ul>}</div>}
           {tags.length > 0 && <ul className="rz-cs-tags" aria-label={study ? 'Deliverables' : 'Project details'}>{tags.map(t => <li className="rz-mono" key={t}>{t}</li>)}</ul>}
-          {(source || eventUrl || slug === "solstalgia-mall") && <div className="rz-cs-actions">{source && <SourceLink url={source} />}{eventUrl && <a className="rz-pill" href={eventUrl} target="_blank" rel="noopener noreferrer">Event page</a>}{slug === "solstalgia-mall" && <a className="rz-pill" href="/shop?collection=Solstalgia%20Mall">Shop the collection</a>}</div>}
+          {(source || eventUrl || slug === "solstalgia-mall" || !!study?.links?.length) && <div className="rz-cs-actions">{source && !(slug === "solstalgia-mall" && source.includes("/shop")) && <SourceLink url={source} />}{eventUrl && <a className="rz-pill" href={eventUrl} target="_blank" rel="noopener noreferrer">Event page</a>}{study?.links?.map((l) => <a key={l.href} className="rz-pill" href={l.href} target="_blank" rel="noopener noreferrer">{l.label}</a>)}{slug === "solstalgia-mall" && <a className="rz-pill" href="https://solstalgia.online" target="_blank" rel="noopener noreferrer">Play the game</a>}{slug === "solstalgia-mall" && <a className="rz-pill" href="/shop?collection=Solstalgia%20Mall">Shop the collection</a>}</div>}
         </div>
-        <CaseMedia youtube={headerYt} video={headerYt ? "" : film} cover={poster} ratio={study?.ratio || entry?.ratio} title={title} />
+        <CaseMedia youtube={headerYt} video={headerYt ? "" : film} cover={poster} ratio={study?.ratio || entry?.ratio} title={title} fit={slug === "toronto-wholesale-meats" ? "contain" : undefined} />
       </header>
       {slug === "solstalgia-mall" && pack.game && <iframe className="rz-cs-game" src={`/projects/${slug}/index.html`} title="Solstalgia Mall" />}
-      {frames.length > 0 && <CaseGallery images={frames} title={title} />}
+      {frames.length > 0 && <CaseGallery images={frames} title={title} product={slug === "toronto-wholesale-meats"} />}
       {editing && entry && <section className="rz-ws"><h2>Edit project record</h2>{([['story', 'The story'], ['cultural_context', 'Cultural context'], ['rhozeland_contribution', "Rhozeland's contribution"]] as const).map(([key, label]) => <label key={key}>{label}<textarea className="rz-in" rows={4} value={details[key]} onChange={e => setDetails({ ...details, [key]: e.target.value })} /></label>)}<Button variant="outline" disabled={busy} onClick={saveDetails}>{busy ? 'Saving…' : 'Save project record'}</Button>{error && <p role="alert">{error}</p>}</section>}
       <div className="rz-cs-body">
         <CaseIndex items={index} />
         <div className="rz-cs-main">
-          {listen && <CaseSection id="listen" label="Listen"><MusicEmbed url={listen} title={title} note={note} /></CaseSection>}
+          {listen && <CaseSection id="listen" label="Listen"><MusicEmbed url={listen} title={title} note={note} />{slug === "recess" && !film && <p className="rz-cs-note">The music video will play here when the final cut is in.</p>}</CaseSection>}
           {brief && <CaseSection id="brief" label="Brief"><p className="rz-cs-lede">{brief}</p></CaseSection>}
           {study && (role || !!study.deliverables?.length) && <CaseSection id="role" label="Our role">{role && <p>{role}</p>}{!!study.deliverables?.length && <ul className="rz-cs-chips">{study.deliverables.map(d => <li key={d}>{say(d)}</li>)}</ul>}</CaseSection>}
           {study && !study.short && (approach || !!study.process?.length) && <CaseSection id="process" label="Process">{approach && <p>{approach}</p>}{!!study.process?.length && <ol className="rz-cs-process">{study.process.map((step, i) => <li key={step}><span className="rz-mono">{String(i + 1).padStart(2, "0")}</span>{say(step)}</li>)}</ol>}</CaseSection>}
           {study && !study.short && !!study.timeline?.length && <CaseSection id="timeline" label="Timeline"><ol className="rz-cs-process">{study.timeline.map((step) => <li key={step.date + step.event}><span className="rz-mono">{step.date}</span>{say(step.event)}</li>)}</ol></CaseSection>}
           {outcome && <CaseSection id="outcome" label="Outcome"><p className="rz-cs-lede">{outcome}</p></CaseSection>}
-          {(!!study?.interviews?.length || !!study?.films?.length) && <CaseSection id="interviews" label="Interviews">{!!study?.films?.length && <div className="rz-cs-films">{study.films.map((f) => <video key={f.src} src={f.src} controls playsInline preload="metadata" aria-label={f.label} />)}{study.films.map((f) => <p key={f.label} className="rz-mono">{f.label}</p>)}</div>}{!!study?.interviews?.length && <ul className="rz-cs-process">{study.interviews.map((line) => <li key={line}>{say(line)}</li>)}</ul>}</CaseSection>}
+          {(!!study?.interviews?.length || !!study?.films?.length) && <CaseSection id="interviews" label="Interviews">{!!study?.films?.length && <div className="rz-cs-films">{study.films.map((f) => <figure key={f.src}><video src={f.src} poster={poster || undefined} controls playsInline preload="metadata" aria-label={f.label} onError={(e) => { e.currentTarget.hidden = true; }} /><figcaption className="rz-mono">{f.label}</figcaption></figure>)}</div>}{!!study?.interviews?.length && <ul className="rz-cs-process">{study.interviews.map((line) => <li key={line}>{say(line)}</li>)}</ul>}</CaseSection>}
           {!!study?.bts_media?.length && <CaseSection id="made" label="How we made it"><HowWeMadeIt steps={study.bts_media} /></CaseSection>}
           {!!study?.versions?.length && <CaseSection id="versions" label="Versions and prototypes"><ol className="rz-cs-steps" style={{ '--n': study.versions.length } as React.CSSProperties}>{study.versions.map((v, n) => <li key={v.label}><i className="rz-mono">{`V${n + 1}`}</i><b className="rz-mono">{v.label}</b>{v.note && <span>{v.note}</span>}</li>)}</ol></CaseSection>}
           {!!study?.bts?.length && <CaseSection id="bts" label="Behind the scenes"><ul className="rz-cs-bts">{study.bts.map((t, n) => { const Icon = btsIcon(t, n); return <li className="rz-glass" key={t}><Icon size={20} strokeWidth={1.75} aria-hidden /><span>{t}</span></li>; })}</ul></CaseSection>}

@@ -40,6 +40,8 @@ export type CaseStudy = {
   interviews?: string[];
   /** Extra films on the page, such as a cleared interview edit. */
   films?: { src: string; label: string }[];
+  /** Extra official links, such as Apple Music beside a Spotify player. */
+  links?: { label: string; href: string }[];
 };
 /** YouTube view counts checked 15 Dec 2026. Label them "YouTube views". No other numbers. */
 export const YOUTUBE_VIEWS: Record<string, number> = {

@@ -1674,15 +1674,15 @@
       "client": "Toronto Wholesale Meats",
       "year": "2026",
       "discipline": [
-        "Product and storefront content day"
+        "Product photography"
       ],
       "home": false,
       "short": false,
-      "brief": "Toronto Wholesale Meats needed clean product shots and shop footage they could use across print and social.",
-      "role": "Photo and video content day, Product photography, Storefront b-roll",
+      "brief": "Twelve stock photographs of Toronto Wholesale Meats cuts, isolated on white for the shop and for print.",
+      "role": "Product photography",
       "deliverables": [
-        "Product photo library",
-        "Storefront b-roll"
+        "12 product photographs",
+        "Tomahawk poster"
       ],
       "category": "commercial",
       "palette": {
@@ -1693,42 +1693,60 @@
         ]
       },
       "process": [
-        "Content day in early August 2026 (files uploaded August 9).",
-        "24 products shot, from tomahawk and NY steak to marinated lamb chops and chicken skewers (268 product files).",
-        "Shop and storefront coverage, including 153 b-roll clips. Post-production was scoped to the client."
+        "Shot on August 7, 2026 on a Fujifilm X-H2S.",
+        "Cuts include tomahawk, back ribs, bacon-wrapped tenderloin, chicken skewers, veal cutlets, French lamb chops, NY steaks, pork sausages and marinated lamb chops.",
+        "Each frame is a clean white background, exported for the shop."
       ],
       "timeline": [
         {
-          "date": "2026-08-06",
-          "event": "Scope confirmed"
+          "date": "2026-08-07",
+          "event": "Product photographs shot on a Fujifilm X-H2S"
         },
         {
           "date": "2026-08-09",
-          "event": "Files delivered to Drive"
+          "event": "Selects sorted for delivery"
         }
       ],
       "people": [
         {
-          "role": "Shoot",
-          "name": "Rhozeland"
+          "role": "Product photography by Rhozeland",
+          "name": "Toronto"
         }
       ],
-      "outcome": "A full product library for a Toronto butcher: 24 products shot plus storefront b-roll."
+      "outcome": "A white-background product set the shop can use as-is.",
+      "ratio": "3/2",
+      "cover": "/projects/toronto-wholesale-meats/poster.jpg",
+      "gallery": "toronto-wholesale-meats",
+      "facts": [
+        {
+          "metric": "Shot",
+          "value": "August 7, 2026"
+        },
+        {
+          "metric": "Camera",
+          "value": "Fujifilm X-H2S"
+        },
+        {
+          "metric": "Photographs",
+          "value": "12"
+        }
+      ]
     },
     {
       "slug": "recess",
       "title": "Recess",
-      "client": "MARV (Rhozeland in-house label)",
+      "client": "MARV x Rhozeland",
       "year": "2026",
       "discipline": [
-        "Single and music video (in production)"
+        "Single"
       ],
       "home": false,
       "short": false,
-      "brief": "Recess is a MARV single under Rhozeland's in-house label, with a merch-led music video planned.",
-      "role": "Artist development, Mix and master coordination, Music video production",
+      "brief": "Recess is a single by MARV x Rhozeland, released October 16, 2026. It runs 2:11.",
+      "role": "Cover art and release with Rhozeland",
       "deliverables": [
-        "Single (mixed and mastered)"
+        "Single",
+        "Cover art"
       ],
       "category": "music",
       "palette": {
@@ -1739,9 +1757,9 @@
         ]
       },
       "process": [
-        "Single and music video agreement signed April 25, 2026.",
-        "Mix and master completed June 2026.",
-        "Music video shoot and edit booked July 27, 2026; the August 21 shoot was cancelled and the video was not finished as of November 22, 2026."
+        "Agreement signed April 25, 2026.",
+        "Released October 16, 2026 as MARV x Rhozeland.",
+        "The cover is the official artwork: two children and a heart-shaped balloon."
       ],
       "timeline": [
         {
@@ -1749,12 +1767,8 @@
           "event": "Agreement signed"
         },
         {
-          "date": "2026-06",
-          "event": "Mix and master"
-        },
-        {
-          "date": "2026-08-21",
-          "event": "Planned shoot (cancelled)"
+          "date": "2026-10-16",
+          "event": "Released, 2:11"
         }
       ],
       "people": [
@@ -1763,11 +1777,35 @@
           "name": "MARV"
         },
         {
-          "role": "Label",
+          "role": "With",
           "name": "Rhozeland"
         }
       ],
-      "outcome": "An in-house single for MARV, mixed and mastered, with the music video still in production."
+      "outcome": "The single is out. The music video will be added when the final cut is in.",
+      "released": "October 16, 2026",
+      "ratio": "1/1",
+      "cover": "/projects/recess/poster.jpg",
+      "embed": "https://open.spotify.com/embed/track/1Wf7qONEZpfX0ywY6gv7Q6",
+      "links": [
+        {
+          "label": "Listen on Apple Music",
+          "href": "https://music.apple.com/ca/album/recess/6818153845?i=6818153846"
+        }
+      ],
+      "facts": [
+        {
+          "metric": "Released",
+          "value": "October 16, 2026"
+        },
+        {
+          "metric": "Credit",
+          "value": "MARV x Rhozeland"
+        },
+        {
+          "metric": "Length",
+          "value": "2:11"
+        }
+      ]
     },
     {
       "slug": "the-mask-ooak",

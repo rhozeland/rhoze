@@ -95,21 +95,23 @@
     "slug": "toronto-wholesale-meats",
     "title": "Toronto Wholesale Meats",
     "artist": "Toronto Wholesale Meats",
-    "image": "",
+    "image": "/projects/toronto-wholesale-meats/poster.jpg",
     "source_url": "",
     "tag": "Content day",
     "date": "2026",
-    "categories": "visual"
+    "categories": "visual",
+    "video": ""
   },
   {
     "slug": "recess",
     "title": "Recess",
-    "artist": "Recess",
-    "image": "",
+    "artist": "MARV x Rhozeland",
+    "image": "/projects/recess/poster.jpg",
     "source_url": "",
     "tag": "Music Video",
     "date": "2026",
-    "categories": "visual"
+    "categories": "visual",
+    "video": ""
   },
   {
     "slug": "fus-rhozeland-indolestic-straightdizzy-roosevelth-marv",

@@ -1,6 +1,8 @@
 /** One list of public posters and loops. Swap a path here when a curated final is ready.
  *  The static homepage reads the same object from public/covers.json. A test keeps the two in step.
- *  Frames are never chosen in code. */
+ *  Every cover card uses the same frame, --rz-cover-ratio (16 / 9), and crops with object-fit: cover.
+ *  Dropping a new file into covers.json does not change that frame. */
+export const COVER_RATIO = "16 / 9";
 export type CoverFit = "cover" | "contain";
 export type CoverEntry = { poster?: string; loop?: string; fit?: CoverFit };
 
@@ -10,10 +12,10 @@ export const COVERS: Record<string, CoverEntry> = {
   "sefra-cozal": { poster: "/hero/sefra.jpg", loop: "/hero/sefra.mp4" },
   "jsal-rising-phoenix": { poster: "/hero/jsal.jpg", loop: "/hero/jsal.mp4" },
   "palapa-tours": { poster: "/hero/palapa.jpg", loop: "/hero/palapa.mp4" },
-  "runners-club": { poster: "/covers/rc-chrome-athletic.jpg", loop: "/hero/runners-club.mp4" },
-  // Product cutouts sit whole in the frame. Cover-crop was slicing the meat off the edges.
-  "toronto-wholesale-meats": { poster: "/galleries/toronto-wholesale-meats/08.jpg", fit: "contain" },
-  "house-of-horror-2026": { poster: "/projects/house-of-horror-2026/poster.jpg", loop: "/projects/house-of-horror-2026/loop.mp4" },
+  "runners-club": { poster: "/hero/runners-club.jpg", loop: "/hero/runners-club.mp4" },
+  // The cover is the butcher at the block. Packshots stay in their own grid.
+  "toronto-wholesale-meats": { poster: "/covers/toronto-wholesale-meats.jpg" },
+  "house-of-horror-2026": { poster: "/covers/house-of-horror-2026.jpg" },
   "cafe-drambuie": { poster: "/media/cases/cafe-drambuie/poster.jpg", loop: "/media/cases/cafe-drambuie/hover.mp4" },
   "ebay-live": { poster: "/media/cases/ebay-live/poster.jpg", loop: "/media/cases/ebay-live/reel.mp4" },
   "vibrant-media-night": { poster: "/media/cases/vibrant-media-night/poster.jpg", loop: "/media/cases/vibrant-media-night/reel.mp4" },

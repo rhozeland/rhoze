@@ -20,16 +20,14 @@
     "loop": "/hero/palapa.mp4"
   },
   "runners-club": {
-    "poster": "/covers/rc-chrome-athletic.jpg",
+    "poster": "/hero/runners-club.jpg",
     "loop": "/hero/runners-club.mp4"
   },
   "toronto-wholesale-meats": {
-    "poster": "/galleries/toronto-wholesale-meats/08.jpg",
-    "fit": "contain"
+    "poster": "/covers/toronto-wholesale-meats.jpg"
   },
   "house-of-horror-2026": {
-    "poster": "/projects/house-of-horror-2026/poster.jpg",
-    "loop": "/projects/house-of-horror-2026/loop.mp4"
+    "poster": "/covers/house-of-horror-2026.jpg"
   },
   "cafe-drambuie": {
     "poster": "/media/cases/cafe-drambuie/poster.jpg",

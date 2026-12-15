@@ -107,14 +107,15 @@ export default function PortfolioPage({ slug }: { slug: string }) {
   const note = MUSIC_NOTES[slug] || null;
   useEffect(() => {
     let on = true;
-    const key = study?.gallery || slug;
+    // Packshot pages keep the old white-background set out of the main photo row.
+    const key = study?.packshots?.length ? "" : (study?.gallery || slug);
     fetch("/galleries/manifest.json").then((r) => (r.ok ? r.json() : {})).then((m: Record<string, string[]>) => { if (on) setPhotos(Array.isArray(m?.[key]) ? m[key] : []); }).catch(() => { if (on) setPhotos([]); });
     // Only files that are actually in the repo. Probing missing paths 404s on the live site.
     const known = PROJECT_FILES[slug];
     if (known) setPack({ stills: [], game: false, poster: known.poster, loop: known.loop });
     else setPack({ stills: [], game: false });
     return () => { on = false; };
-  }, [slug, study?.gallery]);
+  }, [slug, study?.gallery, study?.packshots?.length]);
   const facts = (study?.facts || []).filter((f) => f.value && !/missing/i.test(f.value));
   const people = (study?.people || []).filter((p) => visibleCredit(p.name) && !/missing/i.test(p.name));
   const index = ([['listen', 'Listen', !!listen], ['results', 'Results', views != null || facts.length], ['brief', 'Brief', brief], ['role', 'Our role', role || study?.deliverables?.length], ['process', 'Process', !study?.short && (approach || study?.process?.length)], ['timeline', 'Timeline', !study?.short && study?.timeline?.length], ['outcome', 'Outcome', outcome], ['interviews', 'Interviews', study?.interviews?.length || study?.films?.length], ['made', 'How we made it', study?.bts_media?.length], ['versions', 'Versions', study?.versions?.length], ['bts', 'Behind the scenes', study?.bts?.length], ['credits', 'Credits', true], ['on-rhozeos', 'RhozeOS', true]] as [string, string, unknown][]).filter(([, , has]) => has).map(([id, label]) => [id, label] as [string, string]);
@@ -153,7 +154,8 @@ export default function PortfolioPage({ slug }: { slug: string }) {
       </header>
       {slug === "solstalgia-mall" && pack.game && <iframe className="rz-cs-game" src={`/projects/${slug}/index.html`} title="Solstalgia Mall" />}
       {!!study?.chapters?.length && <CaseChapters chapters={study.chapters} />}
-      {frames.length > 0 && !study?.chapters?.length && <CaseGallery images={frames} title={title} product={slug === "toronto-wholesale-meats"} />}
+      {!!study?.packshots?.length && <CaseGallery images={study.packshots} title={`${title} products`} product />}
+      {frames.length > 0 && !study?.chapters?.length && <CaseGallery images={frames} title={title} />}
       {editing && entry && <section className="rz-ws"><h2>Edit project record</h2>{([['story', 'The story'], ['cultural_context', 'Cultural context'], ['rhozeland_contribution', "Rhozeland's contribution"]] as const).map(([key, label]) => <label key={key}>{label}<textarea className="rz-in" rows={4} value={details[key]} onChange={e => setDetails({ ...details, [key]: e.target.value })} /></label>)}<Button variant="outline" disabled={busy} onClick={saveDetails}>{busy ? 'Saving…' : 'Save project record'}</Button>{error && <p role="alert">{error}</p>}</section>}
       <div className="rz-cs-body">
         <CaseIndex items={index} />
@@ -161,7 +163,7 @@ export default function PortfolioPage({ slug }: { slug: string }) {
           {listen && <CaseSection id="listen" label="Listen"><MusicEmbed url={listen} title={title} note={note} />{slug === "recess" && !film && <p className="rz-cs-note">The music video will play here when the final cut is in.</p>}</CaseSection>}
           {brief && <CaseSection id="brief" label="Brief"><p className="rz-cs-lede">{brief}</p></CaseSection>}
           {study && (role || !!study.deliverables?.length) && <CaseSection id="role" label="Our role">{role && <p>{role}</p>}{!!study.deliverables?.length && <ul className="rz-cs-chips">{study.deliverables.map(d => <li key={d}>{say(d)}</li>)}</ul>}</CaseSection>}
-          {study && !study.short && (approach || !!study.process?.length) && <CaseSection id="process" label="Process">{approach && <p>{approach}</p>}{!!study.process?.length && <ol className="rz-cs-process">{study.process.map((step, i) => <li key={step}><span className="rz-mono">{String(i + 1).padStart(2, "0")}</span>{say(step)}</li>)}</ol>}</CaseSection>}
+          {study && !study.short && (approach || !!study.process?.length || study.promo) && <CaseSection id="process" label="Process">{study.promo && <figure className="rz-cs-promo"><video src={study.promo.src} poster={study.promo.poster} controls playsInline preload="metadata" aria-label={study.promo.label} /><figcaption className="rz-mono">{study.promo.label}</figcaption></figure>}{approach && <p>{approach}</p>}{!!study.process?.length && <ol className="rz-cs-process">{study.process.map((step, i) => <li key={step}><span className="rz-mono">{String(i + 1).padStart(2, "0")}</span>{say(step)}</li>)}</ol>}</CaseSection>}
           {study && !study.short && !!study.timeline?.length && <CaseSection id="timeline" label="Timeline"><ol className="rz-cs-process">{study.timeline.map((step) => <li key={step.date + step.event}><span className="rz-mono">{step.date}</span>{say(step.event)}</li>)}</ol></CaseSection>}
           {outcome && <CaseSection id="outcome" label="Outcome"><p className="rz-cs-lede">{outcome}</p></CaseSection>}
           {(!!study?.interviews?.length || !!study?.films?.length) && <CaseSection id="interviews" label="Interviews">{!!study?.films?.length && <div className="rz-cs-films">{study.films.map((f) => <figure key={f.src}><video src={f.src} poster={poster || undefined} controls playsInline preload="metadata" aria-label={f.label} onError={(e) => { e.currentTarget.hidden = true; }} /><figcaption className="rz-mono">{f.label}</figcaption></figure>)}</div>}{!!study?.interviews?.length && <ul className="rz-cs-process">{study.interviews.map((line) => <li key={line}>{say(line)}</li>)}</ul>}</CaseSection>}

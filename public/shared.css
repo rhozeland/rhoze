@@ -750,7 +750,6 @@ button { background: none; border: 0; cursor: pointer; }
   transition: transform 0.45s ease, opacity 0.35s ease;
 }
 /* Product cutouts stay whole. Cover-crop was slicing the meat off the card. */
-.work-card[href="/project/toronto-wholesale-meats"] img{object-fit:contain;background:#fff}
 
 .work-card .work-video {
   opacity: 0;
@@ -2899,3 +2898,23 @@ html:not(.dark) .cm-app__play {
   color: hsl(0 0% 98%);
   box-shadow: 0 2px 8px hsl(240 30% 20% / 0.25);
 }
+
+/* One cover frame everywhere. Portrait, square and wide modifiers no longer change the card. */
+:root { --rz-cover-ratio: 16 / 9; }
+.projects-grid { grid-auto-rows: auto !important; grid-auto-flow: row; }
+.projects-grid .work-card,
+.projects-grid .work-card.work-card--portrait,
+.projects-grid .work-card.work-card--square,
+.projects-grid .work-card.work-card--mask,
+.projects-grid .work-card.work-card--band {
+  grid-row: span 1 !important;
+  aspect-ratio: var(--rz-cover-ratio) !important;
+  height: auto !important;
+}
+.work-card img,
+.work-card .work-video,
+.project-card-thumb {
+  object-fit: cover !important;
+  object-position: center !important;
+}
+.work-card .work-body { position: absolute; left: 0; right: 0; bottom: 0; }

@@ -26,8 +26,9 @@
 .rz-cs-gallery button:hover img.rz-pillar{transform:scale(2.25)!important}
 .rz-cs-frame img,.rz-cs-frame video{view-transition-name:rz-cover;position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;image-rendering:auto}
 .rz-cs-frame video{background:transparent}
-.rz-cs-frame.is-contain{background:#fff}
-.rz-cs-frame.is-contain img{object-fit:contain;background:#fff}
+/* Cover cards never letterbox, even if an older class still asks for contain. */
+.rz-cs-frame.is-contain{background:#161214}
+.rz-cs-frame.is-contain img{object-fit:cover;background:#161214}
 .rz-cs-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .rz-portfolio.rz-cs .rz-cs-frame button{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;border-radius:0;background:var(--rz-card);color:var(--rz-ink);cursor:pointer}
 .rz-portfolio.rz-cs .rz-cs-frame button:focus-visible{outline:2px solid var(--rz-ink);outline-offset:-4px}
@@ -74,7 +75,7 @@
 .rz-cs-more-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,260px);gap:16px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x proximity;scrollbar-width:thin}
 .rz-portfolio.rz-cs .rz-cs-more-row a{display:grid;gap:6px;padding:8px 8px 16px;border-radius:24px;border:1px solid var(--rz-line);background:var(--rz-card);box-shadow:var(--rz-bezel),var(--rz-shadow);text-decoration:none;color:var(--rz-ink);scroll-snap-align:start;transition:transform .35s var(--rz-ease),box-shadow .35s var(--rz-ease)}
 .rz-cs-more-row a:hover{transform:translateY(-2px);box-shadow:var(--rz-bezel),var(--rz-shadow-lift)}
-.rz-cs-more-row img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:17px;background:var(--rz-paper)}
+.rz-cs-more-row img{width:100%;aspect-ratio:var(--rz-cover-ratio, 16 / 9);object-fit:cover;border-radius:17px;background:#161214}
 .rz-cs-more-row b{padding:6px 8px 0;font:500 1.0625rem/1.2 var(--rz-display);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rz-cs-more-row span{padding:0 8px}
 
@@ -155,6 +156,8 @@
 .rz-cs-chapter-films video,.rz-cs-chapter-films img{width:100%;object-fit:cover;border-radius:18px;background:#161214;display:block}
 .rz-cs-chapter-photos{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0;padding:0}
 .rz-cs-chapter-photos img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:14px;display:block;background:#161214}
+.rz-cs-promo{margin:0 0 16px;display:grid;gap:8px;max-width:360px}
+.rz-cs-promo video{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:18px;background:#161214}
 @media(max-width:800px){.rz-cs-chapter-photos{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* Photo grid and the lightbox that opens from any frame. */

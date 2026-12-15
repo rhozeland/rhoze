@@ -24,12 +24,13 @@ export function CaseMedia({ youtube, video, cover, ratio, title, fit }: { youtub
   const poster = i < chain.length ? chain[i] : "";
   // A dead file must not erase the frame. The poster stays and fills it.
   if (!poster && !youtube && (!video || dead)) return null;
-  const shape = hint || (youtube ? 16 / 9 : size ? Math.min(Math.max(size.w / size.h, 9 / 16), 2.4) : 16 / 9);
+  // The cover frame is always 16:9. A tall or wide file is cropped, not letterboxed.
+  const shape = 16 / 9;
   const still = <img className="rz-cs-poster" src={poster} alt="" decoding="async" onError={() => setI(i + 1)}
     onLoad={(e) => { const el = e.currentTarget; if (el.naturalWidth <= 120 && i + 1 < chain.length) setI(i + 1); else if (el.naturalWidth) setSize({ w: el.naturalWidth, h: el.naturalHeight }); }} />;
   const playLocal = Boolean(video && !youtube && !dead);
   return <figure className={`rz-cs-cover rz-cs-stage${shape < 0.99 ? " is-tall" : ""}${shape > 2 ? " is-band" : ""}${Math.abs(shape - 1) < 0.04 ? " is-square" : ""}`}>
-    <div className={`rz-cs-frame${fit === "contain" ? " is-contain" : ""}`} style={{ "--r": shape } as CSSProperties}>
+    <div className="rz-cs-frame" style={{ "--r": shape } as CSSProperties}>
       {poster && still}
       {playLocal && <video src={video} poster={poster || undefined} autoPlay={!reduced} muted loop playsInline preload="metadata" aria-label={title} onError={() => setDead(true)} />}
       {youtube && on && <iframe src={`https://www.youtube-nocookie.com/embed/${youtube}?autoplay=1&mute=1&rel=0&playsinline=1`} title={title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen />}
@@ -135,7 +136,8 @@ function GalleryFrame({ src, title, index, onOpen }: { src: string; title: strin
 
 /** Real photo set. Clicking a frame opens a lightbox. Gallery folders, project stills, and Runner's Club thumbs only. */
 export function CaseGallery({ images, title, product }: { images: string[]; title: string; product?: boolean }) {
-  const photos = images.filter((src) => /^\/galleries\/[a-z0-9-]+\/[a-z0-9._-]+$/i.test(src) || /^\/projects\/[a-z0-9-]+\/stills\/[a-z0-9._-]+$/i.test(src) || /^\/images\/rc\d-thumb\.webp$/i.test(src));
+  // Finals live under /media/cases as well as the older gallery folders.
+  const photos = images.filter((src) => /^\/galleries\/[a-z0-9-]+\/[a-z0-9._-]+$/i.test(src) || /^\/projects\/[a-z0-9-]+\/stills\/[a-z0-9._-]+$/i.test(src) || /^\/media\/cases\/[a-z0-9-]+\/(?:[a-z0-9-]+\/)?[a-z0-9._-]+$/i.test(src) || /^\/images\/rc\d-thumb\.webp$/i.test(src));
   const [open, setOpen] = useState<number | null>(null);
   useEffect(() => {
     if (open == null) return;

@@ -50,6 +50,10 @@ export type CaseStudy = {
   timeline?: { date: string; event: string }[];
   /** One block per real shoot. Photos and films only. No text timeline. */
   chapters?: CaseChapter[];
+  /** White-background product photos. They sit in their own grid, never as the cover. */
+  packshots?: string[];
+  /** A promo clip that belongs in Process, not in the main film. */
+  promo?: { src: string; poster: string; label: string };
   people?: { role: string; name: string }[];
   facts?: { metric: string; value: string }[];
   interviews?: string[];

@@ -657,6 +657,20 @@ window.rzMatchesWork = function(card, filter){
     window.dispatchEvent(new Event('rz-work-painted'));
   }).catch(function(){});
 })();
+// Work cards borrow their still from covers.json when that project has one. The frame stays 16:9.
+fetch('/covers.json').then(function(r){ return r.ok ? r.json() : {}; }).catch(function(){ return {}; }).then(function(covers){
+  window.RZ_COVERS = Object.assign(window.RZ_COVERS || {}, covers || {});
+  document.querySelectorAll('a.work-card[href*="/project/"]').forEach(function(card){
+    var slug = (card.getAttribute('href') || '').split('/project/')[1] || '';
+    slug = decodeURIComponent(slug.split(/[?#]/)[0].replace(/\/$/, ''));
+    var cover = window.RZ_COVERS[slug];
+    if (!cover || !cover.poster) return;
+    var img = card.querySelector('img');
+    if (img) img.src = cover.poster;
+    var video = card.querySelector('video');
+    if (video) { video.poster = cover.poster; if (cover.loop) video.src = cover.loop; }
+  });
+});
 // The early access popup is retired (v2: no popups). RhozeOS links open the waitlist sheet instead.
 if (!document.querySelector('script[data-rz-os-wait]')) {
   var rzOsWait = document.createElement('script');

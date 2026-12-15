@@ -46,5 +46,8 @@ export function episodeNeighbors(slug: string) {
 }
 
 export function episodesInSeason(season: number) {
-  return PODCAST.episodes.filter((episode) => episode.season === season);
+  const list = PODCAST.episodes.filter((episode) => episode.season === season);
+  // Season 2 reads newest first, so the latest guest is at the top of the row.
+  if (season === 2) return [...list].sort((a, b) => (b.published || "").localeCompare(a.published || "") || b.number - a.number);
+  return list;
 }

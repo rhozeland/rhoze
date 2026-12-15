@@ -18,17 +18,27 @@
     img.addEventListener('load', check);
     if (img.complete) { if (img.naturalWidth) check(); else nextCover(img); }
   }
+  // Sharp stills already used on the page. A card always has a picture, never a black box.
+  var STILLS = {
+    'just-call-me-ess-b': '/hero/ess-b.jpg',
+    'we-the-ones-monee-fingaz-1cuzzmn': '/images/fingaz-we-the-ones-poster.jpg',
+    'sefra-cozal': '/covers/sefra-cozal.webp',
+    'jsal-rising-phoenix': '/hero/jsal.jpg',
+    'palapa-tours': '/covers/palapa-tours.webp',
+    'runners-club': '/hero/runners-club.jpg',
+    'cafe-drambuie': '/media/cases/cafe-drambuie/poster.jpg',
+    'house-of-horror-2026': '/projects/house-of-horror-2026/poster.jpg',
+    'toronto-wholesale-meats': '/projects/toronto-wholesale-meats/poster.jpg'
+  };
   function caseCard(c, i, total){
     var media;
-    if (c.youtube || c.cover) {
+    var still = STILLS[c.slug];
+    if (still || c.youtube || c.cover) {
       var cover = (window.RZ_COVERS && window.RZ_COVERS[c.slug]) || {};
-      // Home cards use the 16:9 still. The 16:10 poster is for the Work grid.
-      if (cover.hero || cover.poster) c = Object.assign({}, c, { cover: cover.hero || cover.poster });
-      var src = c.cover || (c.youtube ? 'https://i.ytimg.com/vi/' + encodeURIComponent(c.youtube) + '/hqdefault.jpg' : '');
-      var fit = ''; // Every project card crops to the same frame. contain would letterbox.
-      media = '<span class="rz-case-media rz-spectral' + fit + '"><img src="' + esc(src) + '" alt="' + esc(c.title + (c.client ? ' by ' + c.client : '')) + '" loading="lazy" decoding="async" data-stage="' + (c.cover ? 'local' : 'hq') + '"'
-        + (c.youtube ? ' data-yt="' + esc(c.youtube) + '"' : '') + (c.cover ? ' data-local="' + esc(c.cover) + '"' : '') + ' />'
-        + (c.clip ? '<video class="rz-loop rz-case-clip" data-rz-loop="hover" muted loop playsinline preload="none" src="' + esc(c.clip) + '" tabindex="-1" aria-hidden="true" disablepictureinpicture></video>' : '') + '</span>'; // hover-to-play only where a clip is listed
+      if (!still && (cover.poster || cover.hero)) still = cover.poster || cover.hero;
+      if (!still && c.cover) still = c.cover;
+      var src = still || (c.youtube ? 'https://i.ytimg.com/vi/' + encodeURIComponent(c.youtube) + '/hqdefault.jpg' : '');
+      media = '<span class="rz-case-media"><img src="' + esc(src) + '" alt="' + esc(c.title + (c.client ? ' by ' + c.client : '')) + '" decoding="async" /></span>';
     } else {
       media = '<span class="rz-case-media rz-spectral is-empty"><span class="rz-case-big">' + esc(c.title) + '</span></span>';
     }
@@ -221,7 +231,7 @@
   function shopTeaser(){
     var box = document.getElementById('rzShopTeaser'); if (!box) return;
     fetch('/shop-catalog.json').then(function(r){ return r.ok ? r.json() : null; }).then(function(data){
-      var rows = ((data && data.products) || []).filter(function(p){ return p && p.images && p.images[0] && !/indol/i.test(p.title + p.handle + (p.collection || '')); }).slice(0, 4);
+      var rows = ((data && data.products) || []).filter(function(p){ return p && p.images && p.images[0] && /^https:/.test(String(p.images[0].src)) && !/indol/i.test(p.title + p.handle + (p.collection || '')); }).slice(0, 3);
       if (!rows.length) return;
       box.innerHTML = rows.map(function(p){ var src = String(p.images[0].src); if (!/[?&]width=/.test(src)) src += (src.indexOf('?') >= 0 ? '&' : '?') + 'width=800'; return '<img src="' + esc(src) + '" alt="' + esc(p.title) + '" loading="lazy" decoding="async" />'; }).join('');
     }).catch(function(){});

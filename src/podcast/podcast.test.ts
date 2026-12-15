@@ -9,6 +9,8 @@ describe("public podcast catalog", () => {
     expect(PODCAST.episodes).toHaveLength(19);
     expect(episodesInSeason(1)).toHaveLength(13);
     expect(episodesInSeason(2)).toHaveLength(6);
+    expect(episodesInSeason(2)[0]?.slug).toBe("ep20-carina");
+    expect(episodesInSeason(2)[0]?.guid).toBe("6f2c2ccd-e6fd-42f9-9364-0e126bb6e4df");
     const blob = JSON.stringify(PODCAST);
     expect(blob).not.toContain(HIDDEN_GUID);
     expect(blob.toLowerCase()).not.toMatch(/ooak|indol|studio/);

@@ -545,7 +545,7 @@ setupHoverVideos();
       f.innerHTML = '<div class="rz-ft-cols">'
         + '<div><a class="rz-brand" href="/" aria-label="Rhozeland home"><img class="rz-logo-l" src="/images/logo-black.webp" width="1099" height="1049" alt="" /><img class="rz-logo-d" src="/images/logo-white.webp" width="1099" height="1049" alt="" /><span>Rhozeland</span></a><p class="rz-ft-mission">Toronto content house. Video and content for brands, artists and culture.</p></div>'
         + '<nav class="rz-ft-links" aria-label="Footer">' + FOOT.map(function(n){ return '<a href="' + n[2] + '">' + ic(n[0], 20) + n[1] + '</a>'; }).join('')
-        + '<a href="' + RHOZEOS + '" target="_blank" rel="noopener">' + ic('external', 20) + 'RhozeOS</a></nav>'
+        + '<a href="https://rhozeland.app" target="_blank" rel="noopener">RhozeOS</a></nav>'
         + '<div class="rz-ft-contact"><div class="rz-ft-social"><a class="rz-ib" href="https://www.instagram.com/rhozeland/" target="_blank" rel="noopener" aria-label="Instagram">' + ic('instagram', 20) + '</a><a class="rz-ib" href="https://www.youtube.com/@Rhozeland" target="_blank" rel="noopener" aria-label="YouTube">' + ic('youtube', 20) + '</a><a class="rz-ib" href="https://www.tiktok.com/@rhozeland" target="_blank" rel="noopener" aria-label="TikTok">' + ic('music', 20) + '</a></div>'
         + '<a class="rz-ft-mail" href="mailto:collab@rhozeland.com">collab@rhozeland.com</a></div></div>'
         + '<div class="rz-ft-bottom"><span class="rz-ft-copy">\u00a9 2026 Rhozeland</span><a class="rz-ft-team" href="/team.html#/portal">Team</a></div>';
@@ -683,11 +683,4 @@ fetch('/covers.json').then(function(r){ return r.ok ? r.json() : {}; }).catch(fu
     if (video) { video.poster = cover.poster; if (cover.loop) video.src = cover.loop; }
   });
 });
-// The early access popup is retired (v2: no popups). RhozeOS links open the waitlist sheet instead.
-if (!document.querySelector('script[data-rz-os-wait]')) {
-  var rzOsWait = document.createElement('script');
-  rzOsWait.src = '/rhozeos-waitlist.js';
-  rzOsWait.defer = true;
-  rzOsWait.setAttribute('data-rz-os-wait', '');
-  document.head.appendChild(rzOsWait);
-}
+// RhozeOS links leave this site. No waitlist sheet on rhozeland.com.

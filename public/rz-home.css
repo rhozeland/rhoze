@@ -291,16 +291,21 @@ html.rz-home-page header.is-on-light .rz-logo-l{display:block}
 .rz-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:clamp(28px,5vw,56px)}
 .rz-cols h2{margin:0 0 8px;font:500 1.35rem/1.15 Inter,Helvetica,sans-serif;letter-spacing:-.03em}
 .rz-cols p{margin:0;font:400 1rem/1.5 Inter,Helvetica,sans-serif;color:#3c3834}
-.rz-slider-sec{background:#F4F6F7;padding:8px 0 64px}
-.rz-slider{position:relative;height:min(78vh,820px);background:#161214;overflow:hidden;outline:none}
-.rz-slider canvas{width:100%;height:100%;display:block}
-.rz-slider-ui{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:28px;color:#fff;pointer-events:none}
-.rz-slider-name{margin:0;font:500 clamp(2rem,5vw,4.2rem)/.95 Inter,Helvetica,sans-serif;letter-spacing:-.04em}
-.rz-slider-meta{font:400 1rem/1.3 Inter,Helvetica,sans-serif;opacity:.85}
-.rz-slider-bars{display:flex;gap:6px;pointer-events:auto}
-.rz-slider-bars button{width:36px;height:3px;padding:8px 0;border:0;background:transparent;cursor:pointer}
-.rz-slider-bars i{display:block;height:3px;border-radius:2px;background:rgba(255,255,255,.35)}
-.rz-slider-bars button[aria-current] i{background:#fff}
+/* Selected work is a still grid. No liquid slide, so the title cannot lag the picture. */
+.rz-picks{width:min(1400px,calc(100% - 2 * var(--pad)));margin:96px auto;box-sizing:border-box}
+.rz-picks h2{margin:0 0 28px;font:500 clamp(2rem,4vw,3.2rem)/1.05 "Neue Haas Grotesk Display Pro","Helvetica Neue",Inter,sans-serif;letter-spacing:-.035em;color:#231F20}
+.rz-picks-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.rz-picks-grid a{display:grid;gap:10px;color:#231F20;text-decoration:none}
+.rz-picks-grid img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:20px;display:block;background:#e7e9eb}
+.rz-picks-grid b{display:block;font:500 .95rem/1.2 Inter,Helvetica,sans-serif;letter-spacing:-.02em}
+.rz-picks-grid em{display:block;margin-top:2px;font:400 .8rem/1.3 Inter,Helvetica,sans-serif;font-style:normal;opacity:.6}
+.rz-house{background:#F4F6F7;padding:96px 0;margin:96px 0 0}
+.rz-house-inner{width:min(1400px,calc(100% - 2 * var(--pad)));margin:0 auto}
+.rz-house h2{margin:0 0 32px;max-width:16ch;font:500 clamp(2rem,4vw,3.4rem)/1.05 "Neue Haas Grotesk Display Pro","Helvetica Neue",Inter,sans-serif;letter-spacing:-.035em;color:#231F20}
+.rz-house-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.rz-house-grid img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:20px;display:block;background:#e7e9eb}
+.rz-house-grid h3{margin:12px 0 0;font:500 1.05rem/1.2 Inter,Helvetica,sans-serif;letter-spacing:-.02em;color:#231F20}
+.rz-house-grid p{margin:4px 0 0;font:400 .9rem/1.4 Inter,Helvetica,sans-serif;color:#3c3834}
 .rz-workgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:18px clamp(16px,3vw,28px) 0}
 .rz-workgrid a{position:relative;display:block;aspect-ratio:16/10;overflow:hidden;border-radius:16px;background:#161214}
 .rz-workgrid img,.rz-workgrid video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -314,6 +319,9 @@ html.rz-home-page header.is-on-light .rz-logo-l{display:block}
 @media(max-width:760px){
   .rz-plain{padding:112px 16px 56px}
   .rz-plain-row{grid-template-columns:1fr 1fr;gap:12px;margin-top:40px}
+  .rz-picks,.rz-house{margin-top:48px}
+  .rz-house{padding:64px 0}
+  .rz-picks-grid,.rz-house-grid{grid-template-columns:1fr}
   .rz-cols{grid-template-columns:1fr}
   .rz-workgrid{grid-template-columns:1fr}
   html.rz-home-page .rz-hd-pill{display:none}

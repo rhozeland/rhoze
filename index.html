@@ -3223,9 +3223,17 @@
             <article><h2>Podcasts and music</h2><p>Shows, visuals and releases, made with the people in front of the camera.</p></article>
           </div>
         </section>
-        <section class="rz-slider-sec" aria-label="Selected work">
-          <div class="rz-slider" id="rzSlider" tabindex="0"></div>
-          <div class="rz-workgrid" id="rzWorkGrid"></div>
+        <!-- Still cards only. Title and picture come from the same line, so they cannot drift apart. -->
+        <section class="rz-picks" aria-label="Selected work">
+          <h2>Selected work</h2>
+          <div class="rz-picks-grid">
+            <a href="/project/runners-club"><img src="/hero/runners-club.jpg" alt="" width="800" height="500" /><span><b>Runner's Club</b><em>Campaign</em></span></a>
+            <a href="/project/just-call-me-ess-b"><img src="/hero/ess-b.jpg" alt="" width="800" height="500" /><span><b>Ess B</b><em>Music</em></span></a>
+            <a href="/project/jsal-rising-phoenix"><img src="/hero/jsal.jpg" alt="" width="800" height="500" /><span><b>JSAL</b><em>Live</em></span></a>
+            <a href="/project/cafe-drambuie"><img src="/media/cases/cafe-drambuie/poster.jpg" alt="" width="800" height="500" /><span><b>Café Drambuie</b><em>Brand</em></span></a>
+            <a href="/project/house-of-horror-2026"><img src="/projects/house-of-horror-2026/poster.jpg" alt="" width="800" height="500" /><span><b>House of Horror</b><em>Event</em></span></a>
+            <a href="/project/ebay-live"><img src="/covers/ebay-live.webp" alt="" width="800" height="500" /><span><b>eBay Live</b><em>Campaign</em></span></a>
+          </div>
         </section>
 
         <section class="rz-sec rz-cases" id="work" aria-labelledby="work-title">
@@ -3251,19 +3259,19 @@
           </div>
         </section>
 
-        <section class="rz-sec rz-make" aria-labelledby="services-title">
-          <header class="rz-sec-head">
-            <div><span class="rz-mono">The house</span><h2 id="services-title">What we make</h2></div>
-          </header>
-          <div class="rz-make-grid">
-            <article class="rz-make"><video src="/hero/ess-b.mp4" poster="/hero/ess-b.jpg" muted loop playsinline autoplay></video><div><h3>Video production and campaigns</h3><p>Films and spots, shot and finished.</p></div></article>
-            <article class="rz-make"><video src="/media/cases/cafe-drambuie/hover.mp4" poster="/media/cases/cafe-drambuie/poster.jpg" muted loop playsinline autoplay></video><div><h3>Brand and social content</h3><p>Campaigns, social and the pieces between.</p></div></article>
-            <article class="rz-make"><video src="/hero/jsal.mp4" poster="/hero/jsal.jpg" muted loop playsinline autoplay></video><div><h3>Events and live coverage</h3><p>The night, the room, the cut that follows.</p></div></article>
-            <article class="rz-make"><img src="/covers/rz-cover-meesch-rhoze-podcast-ep17.jpg" alt="" /><div><h3>Podcasts and long-form</h3><p>Series, conversations and films that take their time.</p></div></article>
-            <article class="rz-make"><video src="/hero/sefra.mp4" poster="/hero/sefra.jpg" muted loop playsinline autoplay></video><div><h3>Music and artist content</h3><p>Records, performances and the pictures around them.</p></div></article>
-            <article class="rz-make"><img src="/hero/runners-club.jpg" alt="" /><div><h3>Photo</h3><p>Stills for the shop, the press and the campaign.</p></div></article>
+        <!-- Light band. The old class painted this whole block black and pushed the cards down. -->
+        <section class="rz-house" aria-labelledby="services-title">
+          <div class="rz-house-inner">
+            <h2 id="services-title">Every project is quoted to the work.</h2>
+            <div class="rz-house-grid">
+              <article><img src="/hero/ess-b.jpg" alt="" width="800" height="500" /><h3>Video production and campaigns</h3><p>Films and spots, shot and finished.</p></article>
+              <article><img src="/media/cases/cafe-drambuie/poster.jpg" alt="" width="800" height="500" /><h3>Brand and social content</h3><p>Campaigns, social and the pieces between.</p></article>
+              <article><img src="/hero/jsal.jpg" alt="" width="800" height="500" /><h3>Events and live coverage</h3><p>The night, the room, and the cut that follows.</p></article>
+              <article><img src="/covers/rz-cover-meesch-rhoze-podcast-ep17.jpg" alt="" width="800" height="500" /><h3>Podcasts and long-form</h3><p>Series, conversations and films that take their time.</p></article>
+              <article><img src="/hero/sefra.jpg" alt="" width="800" height="500" /><h3>Music and artist content</h3><p>Records, performances and the pictures around them.</p></article>
+              <article><img src="/hero/runners-club.jpg" alt="" width="800" height="500" /><h3>Photo</h3><p>Stills for the shop, the press and the campaign.</p></article>
+            </div>
           </div>
-          <p class="rz-make-note">Every project is quoted to the work.</p>
         </section>
 
         <section class="rz-close" id="start" aria-labelledby="start-title">
@@ -4579,7 +4587,6 @@
   </script>
   <script type="module" src="/src/homepage-workspace-main.tsx"></script>
 <script type="module" src="/src/home-workflow-previews.ts"></script>
-<script src="/rz-slider.js" defer></script>
 <script src="/rz-home.js" defer></script>
 </body>
 </html>

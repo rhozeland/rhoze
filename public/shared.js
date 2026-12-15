@@ -654,4 +654,11 @@ window.rzMatchesWork = function(card, filter){
     window.dispatchEvent(new Event('rz-work-painted'));
   }).catch(function(){});
 })();
-// The early access popup is retired (v2: no popups); RhozeOS is live, so no page carries a sign-up form now.
+// The early access popup is retired (v2: no popups). RhozeOS links open the waitlist sheet instead.
+if (!document.querySelector('script[data-rz-os-wait]')) {
+  var rzOsWait = document.createElement('script');
+  rzOsWait.src = '/rhozeos-waitlist.js';
+  rzOsWait.defer = true;
+  rzOsWait.setAttribute('data-rz-os-wait', '');
+  document.head.appendChild(rzOsWait);
+}

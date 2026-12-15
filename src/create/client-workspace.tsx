@@ -97,13 +97,25 @@ export default function ClientWorkspace({ project, preview = false }: { project:
     });
   }, [project.id, preview]);
 
-  const current = phases.find((p) => p.status === "in_progress") || phases.find((p) => p.status !== "done");
-  const phaseIndex = current ? phases.findIndex((p) => p.id === current.id) + 1 : phases.length;
-  const shown = miles.slice(0, 3);
-  const plates = useMemo(() => shown.map((m, i) => ({
-    id: m.id, kind: "shape" as const, shape: "card" as const, x: 36 + i * 300, y: 120, w: 270, h: 300, radius: 28,
-    refraction: 90, dispersion: 50, blur: 0,
-  })), [shown]);
+  // One card per phase. The matching milestone, when there is one, carries Approve and Change.
+  const cards = phases.length
+    ? phases.map((p) => {
+        const mile = miles.find((m) => m.phase_id === p.id) || miles.find((m) => m.title === p.title) || null;
+        return { id: p.id, title: p.title, due: p.due_on, status: mile?.status || p.status, mile };
+      })
+    : miles.map((m) => ({ id: m.id, title: m.title, due: m.due_on, status: m.status, mile: m }));
+  const current = cards.find((c) => c.status === "in_progress") || cards.find((c) => c.status !== "approved" && c.status !== "done");
+  const phaseIndex = current ? cards.findIndex((c) => c.id === current.id) + 1 : cards.length;
+  const cardW = 248;
+  const cardH = 332;
+  const gap = 18;
+  const trackW = Math.max(640, 28 + cards.length * (cardW + gap));
+  const plates = useMemo(() => cards.map((c, i) => ({
+    id: c.id, kind: "shape" as const, shape: "card" as const,
+    x: 20 + i * (cardW + gap), y: 8, w: cardW, h: cardH, radius: 26,
+    refraction: c.status === "in_progress" ? 110 : 72,
+    dispersion: 24, blur: 0,
+  })), [cards]);
 
   const pay = async (invoice: Invoice) => {
     if (preview) { setErr("A Square invoice link appears here after the team sends it."); return; }
@@ -147,34 +159,30 @@ export default function ClientWorkspace({ project, preview = false }: { project:
         </div>
         {err && <p role="alert" style={{ margin: 0 }}>{err}</p>}
         {tab === "overview" && (
-          <div className="rz-artboard" style={{ width: "min(1100px, calc(100vw - 32px))", aspectRatio: "16 / 9" }}>
-            <GlassStage width={1100} height={619} mode="live" playing plates={plates} />
-            <div className="rz-card-layer">
-              <div style={{ position: "absolute", left: 28, top: 22, color: "#fff" }}>
-                <div style={{ fontWeight: 500, letterSpacing: "-0.03em", fontSize: "1.6rem" }}>Roadmap</div>
-                <div style={{ fontWeight: 300, opacity: 0.9 }}>{phases.length ? `Phase ${phaseIndex} of ${phases.length}` : "No phases yet"}{current ? ` · ${current.title}` : ""}</div>
+          <div className="rz-artboard rz-road" style={{ width: "min(1100px, calc(100vw - 32px))", height: 520 }}>
+            <div className="rz-road-head">
+              <b>Roadmap</b>
+              <span>{cards.length ? `Phase ${phaseIndex} of ${cards.length}` : "No phases yet"}{current ? ` · ${current.title}` : ""}</span>
+            </div>
+            {cards.length === 0 && <p className="rz-status">The roadmap appears here when Rhozeland publishes the plan.</p>}
+            <div className="rz-road-scroll">
+              <div className="rz-road-track" style={{ width: trackW }}>
+                <GlassStage width={trackW} height={360} mode="live" playing plates={plates} />
+                {cards.map((c, i) => (
+                  <article key={c.id} className={`rz-road-card${c.status === "in_progress" ? " is-now" : ""}`} style={{ left: 20 + i * (cardW + gap), width: cardW, height: cardH }}>
+                    <div className="rz-road-scrim">
+                      <p className="rz-road-kicker">Phase {i + 1}</p>
+                      <h3>{c.title}</h3>
+                      <p className="rz-road-date">{fmt(c.due)}</p>
+                      <p className="rz-road-state">{statusWord[c.status] || "Upcoming"}</p>
+                      <div className="rz-road-actions">
+                        <button type="button" disabled={!c.mile || c.status === "approved"} onClick={() => c.mile && decide(c.mile, "approved")}>Approve</button>
+                        <button type="button" className="quiet" disabled={!c.mile} onClick={() => c.mile && decide(c.mile, "changes_requested")}>Change</button>
+                      </div>
+                    </div>
+                  </article>
+                ))}
               </div>
-              {miles.length === 0 && <p className="rz-status" style={{ top: "46%" }}>The roadmap appears here when Rhozeland publishes the plan.</p>}
-              {shown.map((m, i) => (
-                <article key={m.id} className="rz-gcard" style={{ left: 36 + i * 300, top: 120, width: 270, height: 300, borderRadius: 28, padding: 18, cursor: "default" }}>
-                  <div className="copy" style={{ justifyContent: "space-between" }}>
-                    <div>
-                      <p style={{ letterSpacing: "0.08em", textTransform: "uppercase", fontSize: 11, fontWeight: 500 }}>{statusWord[m.status] || "Upcoming"}</p>
-                      <h3 style={{ fontSize: "1.7rem" }}>{m.title}</h3>
-                    </div>
-                    <div>
-                      <p>{m.deliverable}</p>
-                      <p>{fmt(m.due_on)}</p>
-                      {m.approval_required && m.status !== "approved" && (
-                        <span style={{ display: "flex", gap: 8, marginTop: 8 }}>
-                          <button type="button" className="done" onClick={() => decide(m, "approved")}>Approve</button>
-                          <button type="button" className="ghost" onClick={() => decide(m, "changes_requested")}>Change</button>
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </article>
-              ))}
             </div>
           </div>
         )}

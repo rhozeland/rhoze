@@ -317,6 +317,30 @@
   font: 400 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
   color: #e8e8e8;
 }
+.rz-road { overflow: hidden; }
+.rz-road-head { position: absolute; left: 22px; top: 16px; z-index: 3; color: #231f20; }
+.rz-road-head b { display: block; font-size: 1.55rem; font-weight: 500; letter-spacing: -.03em; }
+.rz-road-head span { font-weight: 300; font-size: .95rem; }
+.rz-road-scroll { position: absolute; left: 0; right: 0; top: 78px; bottom: 14px; overflow-x: auto; overflow-y: hidden; }
+/* Fixed height so the glass drawing lines up with the cards in front of it. */
+.rz-road-track { position: relative; height: 360px; }
+.rz-road-card { position: absolute; top: 8px; border-radius: 26px; overflow: hidden; }
+.rz-road-card.is-now { z-index: 2; box-shadow: 0 0 0 3px #fff, 0 0 0 7px #231f20; }
+.rz-road-scrim {
+  position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px;
+  padding: 16px; color: #fff;
+  background: linear-gradient(180deg, rgba(18,12,8,.08) 0%, rgba(18,12,8,.42) 46%, rgba(18,12,8,.72) 100%);
+}
+.rz-road-kicker { margin: 0; font-size: 11px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; }
+.rz-road-card h3 { margin: 0; font-size: 1.35rem; font-weight: 500; letter-spacing: -.03em; line-height: 1.05; color: #fff; }
+.rz-road-date, .rz-road-state { margin: 0; font-weight: 300; font-size: .95rem; }
+.rz-road-actions { display: flex; gap: 8px; margin-top: 8px; }
+.rz-road-actions button {
+  height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: #fff; color: #231f20;
+  font: 500 13px/1 var(--rz-display), Inter, sans-serif; cursor: pointer;
+}
+.rz-road-actions button.quiet { background: transparent; color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.75); }
+.rz-road-actions button:disabled { opacity: .55; cursor: default; }
 .rz-pay { display: grid; gap: 12px; }
 .rz-pay-card, .rz-file {
   background: #fff;

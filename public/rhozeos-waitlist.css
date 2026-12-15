@@ -1,0 +1,316 @@
+/* RhozeOS waitlist. A glass sheet with a phone that plays Flow Mode in CSS.
+   Type stays at 300 and 500. The wash uses the tide palette from rz-tokens-v2. */
+.rz-os-back {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(35, 31, 32, 0.28);
+  font-family: "Neue Haas Grotesk Display Pro", "Helvetica Neue", Inter, system-ui, sans-serif;
+  font-weight: 300;
+  color: #231f20;
+}
+.rz-os-sheet {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: min(980px, 100%);
+  border-radius: 28px 28px 0 0;
+  background: #f4f6f7;
+  box-shadow: 0 -24px 70px rgba(35, 31, 32, 0.22);
+}
+.rz-os-sheet::before {
+  content: "";
+  position: absolute;
+  inset: -30% -10% auto;
+  height: 70%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(36% 70% at 18% 40%, rgba(124, 213, 240, 0.55), transparent 70%),
+    radial-gradient(32% 60% at 78% 20%, rgba(112, 205, 169, 0.4), transparent 68%),
+    radial-gradient(40% 70% at 60% 100%, rgba(250, 231, 4, 0.22), transparent 70%);
+  filter: blur(8px);
+}
+.rz-os-scroll {
+  position: relative;
+  z-index: 1;
+  max-height: min(92vh, 860px);
+  overflow: auto;
+  padding: 22px 28px 32px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(244, 246, 247, 0.9));
+  backdrop-filter: blur(18px) saturate(1.15);
+}
+.rz-os-x {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.8);
+  color: #231f20;
+  font: 400 20px/1 inherit;
+  cursor: pointer;
+}
+.rz-os-grid {
+  display: grid;
+  grid-template-columns: 270px 1fr;
+  gap: 28px;
+  align-items: center;
+}
+.rz-os-copy h2 {
+  margin: 0 0 8px;
+  max-width: 16ch;
+  font-size: clamp(2rem, 4vw, 3.1rem);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+}
+.rz-os-copy > p {
+  margin: 0 0 16px;
+  max-width: 46ch;
+  font-size: 1.05rem;
+  line-height: 1.45;
+}
+.rz-os-lines {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+.rz-os-lines li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 500;
+  font-size: 0.98rem;
+}
+.rz-os-lines svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  fill: none;
+  stroke: #231f20;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rz-os-how {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+}
+.rz-os-how li {
+  padding: 12px 12px 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.62);
+  box-shadow: inset 0 0 0 1px rgba(35, 31, 32, 0.08);
+  font-size: 0.92rem;
+  line-height: 1.35;
+}
+.rz-os-how b {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+}
+.rz-os-note {
+  margin: 0 0 10px;
+  font-size: 0.92rem;
+}
+.rz-os-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.rz-os-form label { display: grid; gap: 4px; font-size: 0.8rem; font-weight: 500; }
+.rz-os-form input, .rz-os-form select {
+  height: 42px;
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid rgba(35, 31, 32, 0.16);
+  border-radius: 12px;
+  padding: 0 12px;
+  background: rgba(255, 255, 255, 0.86);
+  color: #231f20;
+  font: 300 0.95rem/1 inherit;
+}
+.rz-os-form .wide { grid-column: 1 / -1; }
+.rz-os-form button[type="submit"] {
+  grid-column: 1 / -1;
+  height: 46px;
+  border: 0;
+  border-radius: 999px;
+  background: #231f20;
+  color: #f4f6f7;
+  font: 500 0.95rem/1 inherit;
+  cursor: pointer;
+}
+.rz-os-form button[type="submit"]:disabled { opacity: 0.6; cursor: default; }
+.rz-os-err { grid-column: 1 / -1; margin: 0; color: #9c2b22; font-size: 0.88rem; }
+.rz-os-done h3 { margin: 0 0 8px; font-size: 1.6rem; font-weight: 500; letter-spacing: -0.03em; }
+.rz-os-done p { margin: 0 0 14px; }
+.rz-os-done a {
+  display: inline-flex;
+  align-items: center;
+  height: 42px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: transparent;
+  color: #231f20;
+  box-shadow: inset 0 0 0 1px rgba(35, 31, 32, 0.28);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+/* Phone frame. The stack is four full screens. CSS moves it, then the CAD sheet rises. */
+.rz-phone {
+  width: 250px;
+  height: 510px;
+  margin: 8px auto 0;
+  padding: 10px;
+  border-radius: 36px;
+  background: #1a1716;
+  box-shadow: 0 18px 40px rgba(35, 31, 32, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+.rz-phone-screen {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 28px;
+  background: #111;
+}
+.rz-flow {
+  position: absolute;
+  inset: 0;
+  animation: rz-flow 18s cubic-bezier(0.22, 0.8, 0.24, 1) infinite;
+}
+.rz-pitch {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  top: calc(var(--i) * 100%);
+  color: #fff;
+  background: #141210;
+}
+.rz-pitch img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.rz-pitch-copy {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  gap: 6px;
+  padding: 54px 14px 16px;
+  background: linear-gradient(180deg, transparent, rgba(12, 8, 8, 0.78));
+}
+.rz-pitch-copy strong { font-size: 1.25rem; font-weight: 500; letter-spacing: -0.03em; }
+.rz-pitch-copy span { font-size: 0.82rem; font-weight: 300; }
+.rz-pitch-copy em {
+  justify-self: start;
+  margin-top: 4px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: #fff;
+  color: #231f20;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 0.82rem;
+  animation: rz-tap 18s ease infinite;
+}
+.rz-cad {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  padding: 14px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #231f20;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  transform: translateY(120%);
+  animation: rz-cad 18s cubic-bezier(0.22, 0.8, 0.24, 1) infinite;
+}
+.rz-cad p { margin: 0; font-size: 0.78rem; }
+.rz-cad strong { display: block; margin: 2px 0 8px; font-size: 1rem; font-weight: 500; }
+.rz-cad-amts { display: flex; gap: 6px; margin-bottom: 10px; }
+.rz-cad-amts span {
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: #f4f6f7;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+.rz-cad-amts .on { background: #231f20; color: #fff; }
+.rz-cad-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(35, 31, 32, 0.12);
+  overflow: hidden;
+}
+.rz-cad-bar i {
+  display: block;
+  height: 100%;
+  width: 62%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #7cd5f0, #70cda9);
+}
+.rz-phone:hover .rz-flow,
+.rz-phone:hover .rz-cad,
+.rz-phone:hover .rz-pitch-copy em { animation-play-state: paused; }
+@keyframes rz-flow {
+  0%, 22% { transform: translateY(0); }
+  30%, 44% { transform: translateY(-100%); }
+  52%, 66% { transform: translateY(-200%); }
+  74%, 88% { transform: translateY(-300%); }
+  96%, 100% { transform: translateY(0); }
+}
+@keyframes rz-cad {
+  0%, 8% { transform: translateY(120%); }
+  14%, 24% { transform: translateY(0); }
+  32%, 100% { transform: translateY(120%); }
+}
+@keyframes rz-tap {
+  0%, 6% { transform: scale(1); }
+  10% { transform: scale(0.92); }
+  14%, 100% { transform: scale(1); }
+}
+.rz-phone.is-backed .rz-flow,
+.rz-phone.is-backed .rz-cad,
+.rz-phone.is-backed .rz-pitch-copy em { animation: none; }
+.rz-phone.is-backed .rz-cad { transform: translateY(0); }
+@media (max-width: 800px) {
+  .rz-os-grid, .rz-os-how, .rz-os-form { grid-template-columns: 1fr; }
+  .rz-os-scroll { padding: 18px 16px 28px; }
+  .rz-phone { height: 430px; width: 214px; }
+}
+html.dark .rz-os-back { background: rgba(0, 0, 0, 0.55); color: #f3f1ec; }
+html.dark .rz-os-sheet { background: #1a1816; }
+html.dark .rz-os-scroll { background: linear-gradient(180deg, rgba(32, 28, 26, 0.88), rgba(22, 20, 18, 0.94)); }
+html.dark .rz-os-x, html.dark .rz-os-how li, html.dark .rz-os-form input, html.dark .rz-os-form select { background: rgba(255, 255, 255, 0.08); color: #f3f1ec; border-color: rgba(255, 255, 255, 0.16); }
+html.dark .rz-os-lines svg { stroke: #f3f1ec; }
+html.dark .rz-os-form button[type="submit"] { background: #f3f1ec; color: #1a1816; }
+html.dark .rz-os-done a { color: #f3f1ec; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35); }
+@media (prefers-reduced-motion: reduce) {
+  .rz-flow, .rz-cad, .rz-pitch-copy em { animation: none; }
+  .rz-flow { transform: none; }
+  .rz-cad { transform: none; }
+}

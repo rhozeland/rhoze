@@ -36,7 +36,7 @@
     var total = root.offsetHeight - window.innerHeight;
     var scrolled = Math.min(Math.max(-root.getBoundingClientRect().top, 0), Math.max(total, 1));
     var t = total > 0 ? scrolled / total : 0;
-    // Stay centred and full size. Scroll only sinks the word behind the runners.
+    // Stay centred and full size. Scroll only sinks the word behind him.
     if (word) word.style.transform = 'translate3d(-50%,' + (t * 46) + 'vh,0)';
     var fade = String(Math.max(0, 1 - t * 5));
     cards.forEach(function (card) { card.style.opacity = fade; });

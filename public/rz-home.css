@@ -251,24 +251,25 @@ html.rz-home-page .rz-hd-pill{background:#fff;border:0;box-shadow:0 10px 28px rg
 html.rz-home-page .rz-ib-text{width:auto;height:40px;padding:0 14px;display:inline-flex;align-items:center;gap:8px;color:#231F20!important;font:500 .92rem/1 Inter,"Helvetica Neue",Helvetica,Arial,sans-serif}
 html.rz-home-page .rz-nav-label{display:inline}
 html.rz-home-page .rz-cta{background:#231F20;color:#fff!important;border-radius:999px;height:44px;padding:0 18px}
-html.rz-home-page .rz-brand{color:#231F20!important;text-shadow:none}
+html.rz-home-page .rz-brand{display:inline-flex!important;color:#231F20!important;text-shadow:none}
+html.rz-home-page .rz-brand span{display:inline!important}
 html.rz-home-page .rz-brand .rz-logo-d{display:none}
-html.rz-home-page .rz-brand .rz-logo-l{display:block}
+html.rz-home-page .rz-brand .rz-logo-l{display:block!important}
 html.rz-home-page header.is-on-light .rz-brand{color:#231F20!important;text-shadow:none}
 html.rz-home-page header.is-on-light .rz-logo-d{display:none}
 html.rz-home-page header.is-on-light .rz-logo-l{display:block}
 .rz-diorama{height:190vh;position:relative}
 .rz-diorama-pin{position:sticky;top:0;height:100dvh;overflow:hidden;background:#c9d4dc}
 .rz-diorama-bg,.rz-diorama-fg{position:absolute;inset:0;display:block}
-/* Native Runner's Club still. Cover only crops; the file is not enlarged. */
-.rz-diorama-bg img,.rz-diorama-fg img{width:100%;height:100%;object-fit:cover;object-position:center 62%;display:block}
+/* Fuji frame, downscaled from the original. He sits right of centre. */
+.rz-diorama-bg img,.rz-diorama-fg img{width:100%;height:100%;object-fit:cover;object-position:18% 0%;display:block}
 .rz-diorama-bg{z-index:1}
 /* Soft-light, not screen: the sky is pale, and screen blend would disappear into it. */
 /* Multiply tints a pale sky. Screen and soft-light both vanish into white. */
 /* A light wash on the real sky. The photograph stays the picture. */
 .rz-diorama-light{position:absolute;inset:0;z-index:2;width:100%;height:100%;pointer-events:none;mix-blend-mode:soft-light;opacity:.75}
-/* Giant white word across the sky. Scroll moves it down behind the runners. */
-.rz-wordmark{position:absolute;z-index:3;left:50%;top:100px;margin:0;width:max-content;max-width:96vw;color:#fff;font:500 22vw/0.78 Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.085em;text-transform:lowercase;white-space:nowrap;text-shadow:0 2px 18px rgba(20,16,18,.35);will-change:transform;pointer-events:none}
+/* Dark word on the light wall. Nearly the full width, just under the nav. */
+.rz-wordmark{position:absolute;z-index:3;left:50%;top:86px;margin:0;width:max-content;max-width:98vw;color:#231F20;font:500 16.5vw/0.78 Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.075em;text-transform:lowercase;white-space:nowrap;text-shadow:none;will-change:transform;pointer-events:none}
 /* The shared float rule is a row. This card stacks the headline over the line. */
 .rz-float.rz-hero-card{display:grid;align-items:start;justify-items:start;gap:8px;left:22px;bottom:22px;z-index:7;max-width:min(420px,38vw);padding:16px 18px;border-radius:20px;background:rgba(255,255,255,.94);color:#231F20;box-shadow:0 14px 36px rgba(35,31,32,.16)}
 .rz-float.rz-hero-card h1{margin:0;font:500 clamp(1.35rem,2.1vw,1.9rem)/1.08 Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.035em;color:#231F20}
@@ -311,8 +312,9 @@ html.rz-home-page header.is-on-light .rz-logo-l{display:block}
 .rz-light.is-tall video{height:86dvh;width:auto;aspect-ratio:9/16;object-fit:cover;background:#000}
 .rz-light button{position:absolute;top:16px;right:16px;z-index:2;height:40px;padding:0 14px;border:0;border-radius:999px;background:#fff;cursor:pointer}
 @media(max-width:760px){
-  .rz-diorama-bg img,.rz-diorama-fg img{object-position:center 48%}
-  .rz-wordmark{left:50%;right:auto;top:104px;font-size:20vw;letter-spacing:-.08em}
+  .rz-diorama-bg img,.rz-diorama-fg img{object-position:center 28%}
+  .rz-wordmark{left:50%;right:auto;top:100px;font-size:16vw;letter-spacing:-.075em;color:#231F20}
+  .rz-float.rz-hero-card{bottom:12px}
   .rz-now{display:none}
   .rz-float.rz-hero-card{left:12px;right:12px;bottom:16px;max-width:none}
   .rz-now{left:12px;right:12px;bottom:168px;max-width:none}

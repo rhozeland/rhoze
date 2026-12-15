@@ -9,7 +9,7 @@ import AuthModal from "@/create/AuthModal";
 import { callDays, fmtTime, slotsForDay } from "@/create/call-slots";
 import {
   CALL_LINE, CATEGORIES, CURRENCIES, EMPTY, HELP, HIRE_BUTTON, RATE_UNITS, SKIP_LINE,
-  applyIntent, briefMessage, publicAnswers, publicRole, readSaved, roleErrors, stepErrors, stepLabel, stepsFor,
+  applyIntent, briefMessage, demoDraft, publicAnswers, publicRole, readSaved, roleErrors, stepErrors, stepLabel, stepsFor,
   type Draft, type Role, type StepId,
 } from "./create-project-flow";
 import "@/create/liquid-board.css";
@@ -24,7 +24,17 @@ const newRole = (): Role => ({
 });
 
 export default function StartIntake() {
-  const saved = useMemo(() => { try { return readSaved(localStorage.getItem(KEY)); } catch { return readSaved(null); } }, []);
+  const demoBoot = useMemo(() => {
+    const q = new URLSearchParams(location.search);
+    const kind = q.get("demo");
+    if (kind !== "create" && kind !== "hire") return null;
+    const draft = demoDraft(kind);
+    const steps = stepsFor(draft);
+    const wanted = q.get("step") as StepId | null;
+    const index = wanted && steps.includes(wanted) ? steps.indexOf(wanted) : 0;
+    return { draft, index };
+  }, []);
+  const saved = useMemo(() => demoBoot ?? (function () { try { return readSaved(localStorage.getItem(KEY)); } catch { return readSaved(null); } })(), [demoBoot]);
   const sentPath = typeof location !== "undefined" && (location.pathname.includes("brief-sent") || location.hash.includes("brief-sent"));
   const [d, setD] = useState<Draft>(saved.draft);
   const [index, setIndex] = useState(saved.index);
@@ -47,7 +57,7 @@ export default function StartIntake() {
   const step = steps[Math.min(index, steps.length - 1)];
   const hire = d.intent === "hire";
 
-  useEffect(() => { localStorage.setItem(KEY, JSON.stringify({ draft: d, index })); }, [d, index]);
+  useEffect(() => { if (!demoBoot) localStorage.setItem(KEY, JSON.stringify({ draft: d, index })); }, [d, index, demoBoot]);
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
       setUid(data.session?.user.id || "");
@@ -84,6 +94,10 @@ export default function StartIntake() {
   };
 
   const finish = async () => {
+    if (demoBoot) {
+      setDone(hire ? "brief" : d.visibility === "public" ? "live" : "private");
+      return;
+    }
     if (!uid) return;
     setBusy(true); setErrors({});
     const token = localStorage.getItem("rz_release_token") || crypto.randomUUID().replace(/-/g, "") + crypto.randomUUID().replace(/-/g, "").slice(0, 8);
@@ -153,8 +167,8 @@ export default function StartIntake() {
                 <p className="rz-cp-count">Step {index + 1} of {steps.length}</p>
                 <StepBody step={step} d={d} hire={hire} errors={errors} patch={patch} setD={setD} role={role} setRole={setRole} roleErr={roleErr} saveRole={saveRole} person={person} setPerson={setPerson} day={day} setDay={setDay} slots={slots} suggest={suggest} ai={ai} setAi={setAi} />
                 {errors.form && <p role="alert">{errors.form}</p>}
-                {step === "confirm" && !uid && <AuthModal inline onClose={() => {}} onDone={() => {}} redirectTo={location.href} action={hire ? " and send your brief" : " and continue"} />}
-                {step === "confirm" && uid && (
+                {step === "confirm" && !uid && !demoBoot && <AuthModal inline onClose={() => {}} onDone={() => {}} redirectTo={location.href} action={hire ? " and send your brief" : " and continue"} />}
+                {step === "confirm" && (uid || demoBoot) && (
                   <button type="button" className="rz-pill" disabled={busy} onClick={finish}>
                     {busy ? "Saving" : hire ? HIRE_BUTTON : d.visibility === "public" ? "Publish Project" : "Create private project"}
                   </button>

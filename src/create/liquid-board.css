@@ -19,13 +19,13 @@
 .rz-lab-page {
   display: grid;
   justify-items: center;
-  gap: 22px;
-  padding: 28px 20px 120px;
+  gap: 14px;
+  padding: 16px 20px 36px;
 }
 .rz-artboard {
   position: relative;
-  width: min(920px, calc(100vw - 40px));
-  aspect-ratio: 1 / 0.92;
+  width: min(860px, calc(100vw - 32px));
+  height: min(56vh, 560px);
   border-radius: 28px;
   overflow: hidden;
   background: #8fd4ee;
@@ -137,31 +137,29 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
-  width: 74px;
-  padding: 16px 0 14px;
+  gap: 8px;
+  width: 78px;
+  padding: 14px 0;
   border-radius: 40px;
   background: #0c0c0c;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
 }
 .rz-dial {
   position: relative;
-  width: 46px;
-  height: 46px;
+  width: 54px;
+  height: 62px;
   border: 0;
-  border-radius: 50%;
+  border-radius: 18px;
   background: transparent;
   color: #fff;
   cursor: ns-resize;
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
 }
-.rz-dial svg.ring { position: absolute; inset: 0; }
+.rz-dial svg.ring { width: 40px; height: 40px; }
 .rz-dial .pct {
-  position: absolute;
-  left: 50%;
-  top: calc(100% + 2px);
-  transform: translateX(-50%);
   font-size: 11px;
   font-weight: 500;
   letter-spacing: 0;
@@ -235,6 +233,7 @@
   font-size: 13px;
   font-weight: 500;
   opacity: 0.92;
+  white-space: nowrap;
 }
 .rz-toolbar {
   display: flex;
@@ -304,7 +303,11 @@
   background: rgba(20, 20, 20, 0.28);
   backdrop-filter: blur(16px);
 }
-.rz-modal { width: min(520px, calc(100vw - 32px)); }
+.rz-modal { width: min(440px, calc(100vw - 32px)); max-height: min(82vh, 760px); overflow: auto; }
+.rz-modal-back { z-index: 400; display: flex; align-items: center; justify-content: center; }
+.rz-modal label:has(input[type="checkbox"]) { display: flex; align-items: center; justify-content: flex-start; gap: 10px; text-align: left; font-weight: 300; }
+.rz-modal label:not(:has(input[type="checkbox"])) { display: grid; text-align: left; }
+.rz-modal label input[type="checkbox"] { width: 16px; height: 16px; margin: 0; }
 .rz-modal pre {
   max-height: 220px;
   overflow: auto;
@@ -314,6 +317,18 @@
   font: 400 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
   color: #e8e8e8;
 }
+.rz-pay { display: grid; gap: 12px; }
+.rz-pay-card, .rz-file {
+  background: #fff;
+  border-radius: 22px;
+  box-shadow: 0 18px 50px -24px rgba(35, 31, 32, 0.35);
+}
+.rz-pay-card { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 20px; }
+.rz-file { margin: 0; overflow: hidden; }
+.rz-file i { display: block; height: 132px; }
+.rz-file figcaption { font-weight: 500; padding: 12px 14px 0; }
+.rz-file small { display: block; padding: 4px 14px 14px; color: #756f70; }
+.rz-feed { width: min(720px, 100%); display: grid; gap: 12px; }
 .rz-status {
   position: absolute;
   left: 16px;

@@ -164,6 +164,37 @@ export function briefMessage(d: Draft, email: string) {
   return lines.filter(Boolean).join("\n");
 }
 
+/** A filled brief for screenshots and local review. It never talks to the database. */
+export function demoDraft(kind: "create" | "hire"): Draft {
+  const hire = kind === "hire";
+  return {
+    ...EMPTY,
+    intent: kind,
+    title: "Night Drive",
+    creatorName: "Ada",
+    making: "A night film told in one drive. Warm grade, one location, a small crew.",
+    categories: ["Film & Video", "Music"],
+    referenceLink: "https://rhozeland.com",
+    budgetUnsure: true,
+    estimateHelp: hire,
+    timing: "Fall 2026",
+    timingFlexible: true,
+    place: "Toronto, or remote",
+    visibility: hire ? "private" : "public",
+    team: hire ? ["just_me", "rhozeland"] : ["known", "open_roles"],
+    people: ["Sam"],
+    roles: hire ? [] : [{
+      id: "role-editor", title: "Editor", count: "1", timing: "About two days", amount: "", currency: "CAD",
+      rateUnit: "per day", discuss: true, location: "Remote", responsibilities: "Cut the night drive into one piece.", skills: "Editing",
+    }],
+    call: "schedule",
+    slot: "2026-12-18T15:00:00.000Z",
+    help: ["Locations", "Production support"],
+    nextMilestone: "Pre-production",
+    involve: ["Funding"],
+  };
+}
+
 export function publicAnswers(d: Draft) {
   return {
     flow: "designlab",

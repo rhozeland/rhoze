@@ -39,8 +39,17 @@ function Dial({ label, value, display, color, onPointerDown }: { label: string; 
   );
 }
 
+/** Several glass pieces for the local preview, so the board is not an empty frame. */
+export function demoBoard(): GlassCard[] {
+  return [
+    { id: "drive", kind: "shape", x: 170, y: 36, w: 420, h: 430, radius: 140, shape: "card", title: "Night Drive", caption: "Opening shot. One location.", direction: "vertical", color: "#ffffff", showText: true, url: "" },
+    { id: "note", kind: "note", x: 36, y: 36, w: 210, h: 170, radius: 24, shape: "card", title: "Note", caption: "Keep the grade warm.", direction: "horizontal", color: "#ffffff", showText: true, url: "" },
+    { id: "link", kind: "link", x: 520, y: 300, w: 210, h: 120, radius: 28, shape: "pill", title: "Link", caption: "rhozeland.com", direction: "horizontal", color: "#ffffff", showText: true, url: "https://rhozeland.com" },
+  ];
+}
+
 /** The board editor. Autosaves when a release id is passed and the signed-in person can write. */
-export default function LiquidBoard({ releaseId, seed }: { releaseId?: string; seed?: GlassCard[] }) {
+export default function LiquidBoard({ releaseId, seed, shapeOpen = false }: { releaseId?: string; seed?: GlassCard[]; shapeOpen?: boolean }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const fileKind = useRef<"image" | "video">("image");
   const stageRef = useRef<HTMLDivElement>(null);
@@ -48,8 +57,8 @@ export default function LiquidBoard({ releaseId, seed }: { releaseId?: string; s
   const [playing, setPlaying] = useState(true);
   const [glass, setGlass] = useState(GLASS_DEFAULTS);
   const [cards, setCards] = useState<GlassCard[]>(() => seed?.length ? seed : [blank({})]);
-  const [selected, setSelected] = useState<string[]>([]);
-  const [shapeOn, setShapeOn] = useState(false);
+  const [selected, setSelected] = useState<string[]>(() => (seed?.[0] ? [seed[0].id] : []));
+  const [shapeOn, setShapeOn] = useState(shapeOpen);
   const [textOn, setTextOn] = useState(false);
   const [linkOn, setLinkOn] = useState(false);
   const [codeOn, setCodeOn] = useState(false);
@@ -290,8 +299,8 @@ export default function LiquidBoard({ releaseId, seed }: { releaseId?: string; s
           </div>
           <p className="rz-status">{notice || (selected.length > 1 ? `${selected.length} selected` : "Creator Board")}</p>
           <div className="rz-rail" onPointerDown={(e) => e.stopPropagation()}>
-            <Dial label="Refraction" color="#f78d11" value={glass.refraction / 250} display={`${Math.round(glass.refraction)}%`} onPointerDown={(e) => { drag.current = { kind: "dial", key: "refraction", y: e.clientY, start: glass.refraction }; }} />
-            <Dial label="Dispersion" color="#3ddc97" value={glass.dispersion / 250} display={`${Math.round(glass.dispersion)}%`} onPointerDown={(e) => { drag.current = { kind: "dial", key: "dispersion", y: e.clientY, start: glass.dispersion }; }} />
+            <Dial label="Refraction" color="#f78d11" value={Math.min(1, glass.refraction / 100)} display={`${Math.round(glass.refraction)}%`} onPointerDown={(e) => { drag.current = { kind: "dial", key: "refraction", y: e.clientY, start: glass.refraction }; }} />
+            <Dial label="Dispersion" color="#3ddc97" value={Math.min(1, glass.dispersion / 100)} display={`${Math.round(glass.dispersion)}%`} onPointerDown={(e) => { drag.current = { kind: "dial", key: "dispersion", y: e.clientY, start: glass.dispersion }; }} />
             <Dial label="Glass blur" color="#d0d0d0" value={glass.blur / 24} display={`${Math.round(glass.blur)} px`} onPointerDown={(e) => { drag.current = { kind: "dial", key: "blur", y: e.clientY, start: glass.blur }; }} />
             <button type="button" className="rz-cog" aria-label="Board settings" onClick={() => setSettingsOn((v) => !v)}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="3" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4" /></svg>

@@ -88,8 +88,7 @@ float sdEllipse(vec2 p, vec2 r) {
   return (length(q) - 1.0) * min(r.x, r.y);
 }
 vec3 sampleBg(vec2 px) {
-  vec2 uv = px / uRes;
-  uv.y = 1.0 - uv.y;
+  vec2 uv = vec2(px.x / uRes.x, 1.0 - px.y / uRes.y);
   return texture2D(uBg, clamp(uv, 0.002, 0.998)).rgb;
 }
 vec3 sampleBlur(vec2 px, float blur) {
@@ -102,7 +101,7 @@ vec3 sampleBlur(vec2 px, float blur) {
   return c / 9.0;
 }
 void main() {
-  vec2 px = vUv * uRes;
+  vec2 px = vec2(vUv.x, 1.0 - vUv.y) * uRes;
   vec3 col = sampleBg(px);
   for (int i = 0; i < 12; i++) {
     if (i >= uCount) break;

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import GlassStage from "./glass-stage";
-import LiquidBoard from "./liquid-board";
+import LiquidBoard, { demoBoard } from "./liquid-board";
 import TakeToRhozeOS from "./TakeToRhozeOS";
 import "./liquid-board.css";
 
@@ -18,7 +18,7 @@ const TABS = [
   ["board", "Board"],
   ["feed", "Feed"],
   ["files", "Files"],
-  ["edit", "Edit"],
+  ["payments", "Pay"],
 ] as const;
 
 const statusWord: Record<string, string> = {
@@ -47,17 +47,33 @@ export function previewModel() {
     id: `m${i}`, phase_id: p.id, position: i, title: p.title, deliverable: i === 2 ? "Shoot day" : p.title,
     due_on: p.due_on, status: i === 0 ? "approved" : i === 1 ? "in_progress" : "planned", approval_required: true,
   }));
-  const invoices: Invoice[] = [{ id: "inv1", kind: "deposit", amount_cents: 0, currency: "CAD", status: "unpaid", due_on: "2026-12-20", public_url: "", milestone_id: null }];
-  return { phases, miles, invoices, files: [] as FileRow[], updates: [] as UpdateRow[] };
+  const invoices: Invoice[] = [
+    { id: "inv1", kind: "deposit", amount_cents: 0, currency: "CAD", status: "unpaid", due_on: "2026-12-20", public_url: "https://squareup.com/pay", milestone_id: null },
+    { id: "inv2", kind: "change_order", amount_cents: 0, currency: "CAD", status: "paid", due_on: "2026-12-01", public_url: "", milestone_id: null },
+  ];
+  const files: FileRow[] = [
+    { id: "f1", name: "Shot list", kind: "reference", audience: "team_and_client" },
+    { id: "f2", name: "Location still", kind: "deliverable", audience: "team_and_client" },
+    { id: "f3", name: "Call sheet", kind: "reference", audience: "team_and_client" },
+  ];
+  const updates: UpdateRow[] = [
+    { id: "u1", body: "Pre-production is the current phase. The shoot day is on the roadmap.", audience: "team_and_client", created_at: "2026-12-08T15:00:00.000Z" },
+    { id: "u2", body: "Reference stills are in Files. This note stays with the team and the client.", audience: "team_and_client", created_at: "2026-12-06T15:00:00.000Z" },
+  ];
+  return { phases, miles, invoices, files, updates };
 }
 
 export default function ClientWorkspace({ project, preview = false }: { project: any; preview?: boolean }) {
-  const [tab, setTab] = useState<(typeof TABS)[number][0]>("overview");
+  const [tab, setTab] = useState<(typeof TABS)[number][0]>(() => {
+    const wanted = typeof location !== "undefined" ? new URLSearchParams(location.search).get("tab") : "";
+    return (TABS.find(([id]) => id === wanted)?.[0] ?? "overview");
+  });
   const [phases, setPhases] = useState<Phase[]>(preview ? previewModel().phases : []);
   const [miles, setMiles] = useState<Mile[]>(preview ? previewModel().miles : []);
   const [invoices, setInvoices] = useState<Invoice[]>(preview ? previewModel().invoices : []);
-  const [files, setFiles] = useState<FileRow[]>([]);
-  const [updates, setUpdates] = useState<UpdateRow[]>([]);
+  const [files, setFiles] = useState<FileRow[]>(preview ? previewModel().files : []);
+  const [updates, setUpdates] = useState<UpdateRow[]>(preview ? previewModel().updates : []);
+  const sheetOpen = typeof location !== "undefined" && new URLSearchParams(location.search).get("sheet") === "backing";
   const [note, setNote] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState("");
@@ -83,10 +99,11 @@ export default function ClientWorkspace({ project, preview = false }: { project:
 
   const current = phases.find((p) => p.status === "in_progress") || phases.find((p) => p.status !== "done");
   const phaseIndex = current ? phases.findIndex((p) => p.id === current.id) + 1 : phases.length;
-  const plates = useMemo(() => miles.slice(0, 8).map((m, i) => ({
-    id: m.id, kind: "shape" as const, shape: "card" as const, x: 36 + i * 250, y: 150, w: 220, h: 280, radius: 28,
-    refraction: 80, dispersion: 40, blur: 0,
-  })), [miles]);
+  const shown = miles.slice(0, 3);
+  const plates = useMemo(() => shown.map((m, i) => ({
+    id: m.id, kind: "shape" as const, shape: "card" as const, x: 36 + i * 300, y: 120, w: 270, h: 300, radius: 28,
+    refraction: 90, dispersion: 50, blur: 0,
+  })), [shown]);
 
   const pay = async (invoice: Invoice) => {
     if (preview) { setErr("A Square invoice link appears here after the team sends it."); return; }
@@ -138,8 +155,8 @@ export default function ClientWorkspace({ project, preview = false }: { project:
                 <div style={{ fontWeight: 300, opacity: 0.9 }}>{phases.length ? `Phase ${phaseIndex} of ${phases.length}` : "No phases yet"}{current ? ` · ${current.title}` : ""}</div>
               </div>
               {miles.length === 0 && <p className="rz-status" style={{ top: "46%" }}>The roadmap appears here when Rhozeland publishes the plan.</p>}
-              {miles.map((m, i) => (
-                <article key={m.id} className="rz-gcard" style={{ left: 36 + i * 250, top: 150, width: 220, height: 280, borderRadius: 28, padding: 18, cursor: "default" }}>
+              {shown.map((m, i) => (
+                <article key={m.id} className="rz-gcard" style={{ left: 36 + i * 300, top: 120, width: 270, height: 300, borderRadius: 28, padding: 18, cursor: "default" }}>
                   <div className="copy" style={{ justifyContent: "space-between" }}>
                     <div>
                       <p style={{ letterSpacing: "0.08em", textTransform: "uppercase", fontSize: 11, fontWeight: 500 }}>{statusWord[m.status] || "Upcoming"}</p>
@@ -161,8 +178,8 @@ export default function ClientWorkspace({ project, preview = false }: { project:
             </div>
           </div>
         )}
-        {tab === "overview" && (
-          <section id="payments" style={{ width: "min(1100px, calc(100vw - 32px))" }}>
+        {tab === "payments" && (
+          <section id="payments" className="rz-pay" style={{ width: "min(720px, calc(100vw - 32px))" }}>
             <div className="rz-toolbar" aria-label="Payments">
               <button type="button" aria-pressed>Payments</button>
               <span style={{ color: "rgba(255,255,255,.75)", padding: "0 10px", fontWeight: 300 }}>Square invoices for this project. Amounts stay with you and Rhozeland.</span>
@@ -170,7 +187,7 @@ export default function ClientWorkspace({ project, preview = false }: { project:
             <div style={{ display: "grid", gap: 10, marginTop: 12 }}>
               {invoices.length === 0 && <p>No invoices yet. Rhozeland sends a custom estimate, then a deposit invoice.</p>}
               {invoices.map((inv) => (
-                <div key={inv.id} className="rz-bezel" style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "center", padding: "14px 16px", background: "#fff", borderRadius: 18 }}>
+                <div key={inv.id} className="rz-pay-card">
                   <div>
                     <b style={{ fontWeight: 500 }}>{inv.kind === "deposit" ? "Deposit" : inv.kind === "change_order" ? "Change" : "Milestone"}</b>
                     <div style={{ color: "#756f70" }}>{statusWord[inv.status] || inv.status}{inv.due_on ? ` · ${fmt(inv.due_on)}` : ""}</div>
@@ -181,7 +198,7 @@ export default function ClientWorkspace({ project, preview = false }: { project:
             </div>
           </section>
         )}
-        {tab === "board" && <div style={{ width: "min(1100px, 100%)" }}><LiquidBoard releaseId={preview ? undefined : project.id} /></div>}
+        {tab === "board" && <div style={{ width: "min(1100px, 100%)" }}><LiquidBoard releaseId={preview ? undefined : project.id} seed={preview ? demoBoard() : undefined} shapeOpen={preview} /></div>}
         {tab === "feed" && (
           <section style={{ width: "min(720px, 100%)", display: "grid", gap: 12 }}>
             <form className="rz-panel" style={{ position: "relative", right: "auto", top: "auto" }} onSubmit={(e) => { e.preventDefault(); post(); }}>
@@ -202,10 +219,11 @@ export default function ClientWorkspace({ project, preview = false }: { project:
           <section style={{ width: "min(1100px, 100%)" }}>
             {files.length === 0 && <p>No files yet. References and finals land here.</p>}
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))", gap: 12 }}>
-              {files.map((f) => (
-                <figure key={f.id} className="rz-bezel" style={{ margin: 0, background: "#fff", borderRadius: 18, overflow: "hidden", minHeight: 140, padding: 14 }}>
-                  <figcaption style={{ fontWeight: 500 }}>{f.name || "File"}</figcaption>
-                  <small style={{ color: "#756f70" }}>{f.kind}</small>
+              {files.map((f, i) => (
+                <figure key={f.id} className="rz-file">
+                  <i style={{ background: ["#7CD5F0", "#F78D11", "#F24CAE", "#70CDA9"][i % 4] }} />
+                  <figcaption>{f.name || "File"}</figcaption>
+                  <small>{f.kind}</small>
                 </figure>
               ))}
             </div>
@@ -220,7 +238,7 @@ export default function ClientWorkspace({ project, preview = false }: { project:
             <a className="rz-pill" href={`/create.html?draft=${project.id}`}>Edit details</a>
           </section>
         )}
-        {paid && <TakeToRhozeOS project={project} />}
+        {paid && tab !== "board" && <TakeToRhozeOS project={project} startOpen={sheetOpen} />}
       </div>
     </div>
   );

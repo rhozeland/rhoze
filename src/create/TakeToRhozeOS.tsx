@@ -1,10 +1,11 @@
 // Raise backing. The sheet still sends a private draft to RhozeOS. The label stays about the project, not a coin.
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { pitchUrl, defaultHandoffForm } from "./distribution";
 
-export default function TakeToRhozeOS({ project }: { project: any }) {
-  const [open, setOpen] = useState(false);
+export default function TakeToRhozeOS({ project, startOpen = false }: { project: any; startOpen?: boolean }) {
+  const [open, setOpen] = useState(startOpen);
   const [roadmap, setRoadmap] = useState(true);
   const [team, setTeam] = useState(false);
   const [files, setFiles] = useState(false);
@@ -43,8 +44,9 @@ export default function TakeToRhozeOS({ project }: { project: any }) {
   return (
     <section style={{ width: "min(720px, 100%)" }}>
       <button type="button" className="rz-pill" onClick={() => setOpen(true)}>Raise backing for this project</button>
-      {open && (
-        <form className="rz-panel" style={{ position: "relative", marginTop: 12 }} onSubmit={(e) => { e.preventDefault(); send(); }}>
+      {open && createPortal(
+        <div className="rz-modal-back" style={{ position: "fixed", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }} onClick={() => setOpen(false)}>
+        <form className="rz-modal" style={{ position: "fixed", left: "50%", top: "50%", transform: "translate(-50%, -50%)", margin: 0 }} onClick={(e) => e.stopPropagation()} onSubmit={(e) => { e.preventDefault(); send(); }}>
           <h2>Raise backing for this project</h2>
           <p>This opens a private draft so people can back the work. Nothing is public until you publish it.</p>
           <label><input type="checkbox" checked disabled /> Project details and cover</label>
@@ -64,6 +66,8 @@ export default function TakeToRhozeOS({ project }: { project: any }) {
           </div>
           <p><a href={fallback}>Open the short link</a> if the draft cannot be sent.</p>
         </form>
+        </div>,
+        document.getElementById("release-root") || document.body
       )}
     </section>
   );

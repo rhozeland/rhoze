@@ -461,7 +461,7 @@ setupHoverVideos();
   // Header essentials: four links only. The footer also carries Rewards and the waitlist.
   // Same four words on every page. RhozeOS stays a quiet footer link, not a nav item.
   var NAV = [['work', 'Work', '/discover.html'], ['shop', 'Shop', '/shop'], ['podcast', 'Podcast', '/podcast'], ['about', 'About', '/about.html']];
-  var FOOT = NAV.concat([['rewards', 'Rewards', '/rewards']]);
+  var FOOT = NAV.slice();
   function isActive(href){
     var t = new URL(href, location.origin), p = location.pathname.replace(/\/index\.html$/, '').replace(/\/$/, '').replace(/\.html$/, '');
     var view = new URLSearchParams(location.search).get('view');
@@ -548,7 +548,7 @@ setupHoverVideos();
         + '<a href="' + RHOZEOS + '" target="_blank" rel="noopener">' + ic('external', 20) + 'RhozeOS</a></nav>'
         + '<div class="rz-ft-contact"><div class="rz-ft-social"><a class="rz-ib" href="https://www.instagram.com/rhozeland/" target="_blank" rel="noopener" aria-label="Instagram">' + ic('instagram', 20) + '</a><a class="rz-ib" href="https://www.youtube.com/@Rhozeland" target="_blank" rel="noopener" aria-label="YouTube">' + ic('youtube', 20) + '</a><a class="rz-ib" href="https://www.tiktok.com/@rhozeland" target="_blank" rel="noopener" aria-label="TikTok">' + ic('music', 20) + '</a></div>'
         + '<a class="rz-ft-mail" href="mailto:collab@rhozeland.com">collab@rhozeland.com</a></div></div>'
-        + '<div class="rz-ft-bottom"><a class="rz-room" href="' + RHOZEOS + '" target="_blank" rel="noopener">Rhozeland \u2192 RhozeOS</a><span class="rz-ft-copy">\u00a9 2026 Rhozeland</span><a class="rz-ft-team" href="/team.html#/portal">Team</a></div>';
+        + '<div class="rz-ft-bottom"><span class="rz-ft-copy">\u00a9 2026 Rhozeland</span><a class="rz-ft-team" href="/team.html#/portal">Team</a></div>';
       old.replaceWith(f);
     });
   }

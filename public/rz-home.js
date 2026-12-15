@@ -35,7 +35,7 @@
     // The visible label follows the work itself. A podcast is never called a film.
     // A music piece is labeled Music. A campaign stays a campaign.
     var cat = c.category === 'event' ? 'Event' : c.category === 'commercial' ? 'Campaign' : c.category === 'music' ? 'Music' : (window.rzWorkLabel ? window.rzWorkLabel(c) : ((c.discipline && c.discipline[0]) || ''));
-    return '<a class="rz-case" data-rz-kin data-rz-vt href="/project/' + encodeURIComponent(c.slug) + '"><span class="rz-case-in">'
+    return '<a class="rz-case" href="/project/' + encodeURIComponent(c.slug) + '"><span class="rz-case-in">'
       + media
       + '<span class="rz-case-body"><span class="rz-mono rz-case-cat">' + esc(cat) + '</span><span class="rz-case-title" data-rz-split>' + esc(c.title) + '</span><span class="rz-case-client">' + esc(c.client) + (c.year || c.released ? ' \u00b7 ' + esc(c.year || c.released) : '') + '</span></span></span></a>';
   }
@@ -62,7 +62,9 @@
       return true;
     });
     var grid = document.getElementById('rzCases');
-    if (grid) {
+    var work = document.getElementById('work');
+    if (!cases.length && work) work.remove();
+    else if (grid) {
       // Same three categories as Discover, with a spring on the pressed pill.
       var bar = document.getElementById('rzFilters');
       if (!bar) {

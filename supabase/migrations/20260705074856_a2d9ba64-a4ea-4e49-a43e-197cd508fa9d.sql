@@ -87,7 +87,7 @@ VALUES
   "items": [
     {"category":"Ecosystem", "text":"Rhozeland is a creator-owned ecosystem — recording, content, and launch infrastructure for independent artists, all under one roof."},
     {"category":"Token", "text":"$RHOZE is designed around community participation: raids, memes, threads, videos, drops, and verified creator activity."},
-    {"category":"Studio", "text":"The network covers recording, production, A&R, visuals, merch, and launch support — not just one lane."},
+    {"category":"House", "text":"The network covers recording, production, A&R, visuals, merch, and launch support — not just one lane."},
     {"category":"Team", "text":"Core team spans engineering, direction, A&R, video, community, design, and operations."},
     {"category":"Contact", "text":"For collabs, sponsorships, or sessions: collab@rhozeland.com."}
   ]
@@ -98,7 +98,7 @@ VALUES
     {"day":"SUN", "title":"New Release · Video", "time":"20:00 UTC"},
     {"day":"MON", "title":"89-32 Podcast · Live", "time":"18:00 UTC"},
     {"day":"TUE", "title":"Artist Sessions", "time":"19:00 UTC"},
-    {"day":"WED", "title":"Studio Stream", "time":"22:00 UTC"},
+    {"day":"WED", "title":"House Stream", "time":"22:00 UTC"},
     {"day":"THU", "title":"Angry Mortgage", "time":"20:00 UTC"},
     {"day":"FRI", "title":"Raid · $RHOZE", "time":"17:00 UTC"}
   ]
@@ -121,7 +121,7 @@ VALUES
     "Sefra by Cozal is live now on YouTube",
     "$RHOZE market data updates every 30 seconds",
     "Toy Box clothing lookbook in production",
-    "Studio sessions booking through collab@rhozeland.com",
+    "Project inquiries through collab@rhozeland.com",
     "Weekly leaderboard snapshot published",
     "New artist spotlight rotates live across the broadcast"
   ]

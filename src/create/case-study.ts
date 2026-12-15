@@ -84,7 +84,7 @@ export function houseCopy(slug: string, text: string): string {
   if (CREDIT_PAGES.has(slug)) s = s.replace(/,?\s*indol[eé]stic/gi, "").replace(/indol[eé]stic,?\s*/gi, "");
   // Drop the barred artist name wherever a sentence still carries it.
   s = s.replace(/\booak\b/gi, "");
-  if (slug === "fus" || slug.includes("fus-")) s = s.replace(/\bstudio\b/gi, "creative house");
+  if (slug === "fus" || slug.includes("fus-")) s = s.replace(/\bstudio\b/gi, "content house");
   return s.replace(/\s{2,}/g, " ").replace(/\s+([,.;])/g, "$1").trim();
 }
 /** Inline players for music pages, including archive entries that are not full case studies. */

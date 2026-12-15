@@ -184,9 +184,9 @@ export default function PortfolioPage({ slug }: { slug: string }) {
       </section>}
       {entry && more.length === 0 && <RelatedProjects href={`/project/${slug}`} artist={entry.artist} categories={entry.categories || entry.tag} />}
       <section className="rz-cs-cta rz-spectral" data-palette="bloom">
-        <p className="rz-mono">Your turn</p>
-        <h2>Start a project like this</h2>
-        <div className="rz-cs-actions"><a className="rz-pill" href={`/start?ref=${encodeURIComponent(slug)}`}>Start a project like this <ArrowRight aria-hidden /></a></div>
+        <h2>Launch yours.</h2>
+        <p>Bring us the idea. We make it and launch it.</p>
+        <div className="rz-cs-actions"><a className="rz-pill" href={`/start?ref=${encodeURIComponent(slug)}`}>Start a project</a></div>
       </section>
     </>}
   </article></Shell>;

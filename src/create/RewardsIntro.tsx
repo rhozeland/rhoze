@@ -70,5 +70,5 @@ export default function RewardsIntro({ userId, onSignIn }: { userId?: string | n
 }
 
 export function RewardsSmallPrint() {
-  return <p className="rz-rw-small"><b>Not an investment.</b> Rhoze points and perks have no cash value and no price here. They can't be bought on this site, and perks may change. Backing projects happens separately on RhozeOS. <a href="/about.html#rhozeos">Backers (via RhozeOS)</a></p>;
+  return <p className="rz-rw-small"><b>Not an investment.</b> Rhoze points and perks have no cash value and no price here. They can't be bought on this site, and perks may change.</p>;
 }

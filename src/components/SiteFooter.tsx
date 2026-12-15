@@ -1,10 +1,11 @@
-import { LayoutGrid, Gift, ShoppingBag, Info, ArrowUpRight, Instagram, Youtube, Music } from "lucide-react";
+import { LayoutGrid, Gift, ShoppingBag, Info, ArrowUpRight, Instagram, Youtube, Music, Mic } from "lucide-react";
 import { RHOZEOS_APP_BASE } from "@/create/distribution";
 
 // Shared footer (design spec section 6). public/shared.js builds the same markup for static pages.
 const ICON = { size: 20, strokeWidth: 1.75, "aria-hidden": true } as const;
 const links = [
   { href: "/discover.html", label: "Work", icon: LayoutGrid },
+  { href: "/podcast", label: "Podcast", icon: Mic },
   { href: "/about.html", label: "Story", icon: Info },
   { href: "/shop", label: "Shop", icon: ShoppingBag },
   { href: "/rewards", label: "Rewards", icon: Gift },

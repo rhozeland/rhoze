@@ -16,6 +16,7 @@ import "@/index.css";
 import WaitlistPage from "@/waitlist/WaitlistPage";
 import StartIntake from "@/start/StartIntake";
 import ShopPage from "@/shop/ShopPage";
+import PodcastApp from "@/podcast/PodcastPages";
 import { GetFeaturedPage, MySubmissionsPage } from "@/create/GetFeatured";
 import ClientDashboard from "@/create/ClientDashboard";
 
@@ -37,6 +38,13 @@ if (/^\/(get-featured|submissions)\/?$/.test(location.pathname)) {
   el.id = "profile-root";
   document.body.appendChild(el);
   createRoot(el).render(location.pathname.startsWith("/get-featured") ? <GetFeaturedPage /> : <MySubmissionsPage />);
+} else if (/^\/podcast(\/|$)/.test(location.pathname)) {
+  // Same public show as podcast.html, for hosts that open every address through the homepage.
+  document.documentElement.classList.add("release-mode");
+  const el = document.createElement("div");
+  el.id = "profile-root";
+  document.body.appendChild(el);
+  createRoot(el).render(<PodcastApp />);
 } else if (/^\/start(\/|$)/.test(location.pathname) || /^\/shop\/?$/.test(location.pathname)) {
   // Clean addresses for the Start and Shop entries (start.html / shop.html serve the same pages).
   document.documentElement.classList.add("release-mode");

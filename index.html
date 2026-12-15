@@ -3200,30 +3200,22 @@
 
 
       <div class="rz-home">
-        <!-- Fuji still. The person sits in front of the word so scroll can hide a letter or two. -->
-        <div class="rz-diorama" id="rzDiorama">
-          <div class="rz-diorama-pin">
-            <picture class="rz-diorama-bg">
-              <source media="(max-width: 760px)" srcset="/hero/diorama/background-mobile.webp" />
-              <img src="/hero/diorama/background.webp" alt="" width="1800" height="1998" fetchpriority="high" decoding="async" />
-            </picture>
-            <canvas class="rz-diorama-light" id="rzLight" aria-hidden="true"></canvas>
-            <p class="rz-wordmark" id="rzWordmark" aria-hidden="true">rhozeland</p>
-            <picture class="rz-diorama-fg">
-              <source media="(max-width: 760px)" srcset="/hero/diorama/foreground-mobile.webp" />
-              <img src="/hero/diorama/foreground.webp" alt="" width="1800" height="1998" decoding="async" />
-            </picture>
-            <div class="rz-float rz-hero-card">
-              <h1 id="homepage-title">We make content that launches culture.</h1>
-              <p>Brand campaigns, events, podcasts, music and social. Shot, edited and delivered from Toronto.</p>
-            </div>
-            <a class="rz-float rz-now" id="rzNow" href="/project/runners-club">
-              <video muted loop playsinline preload="metadata" poster="/covers/runners-club-16x9.webp" src="/covers/runners-club-16x9.mp4"></video>
-              <span><small>Now playing</small><b id="rzNowName">Runner's Club</b><em id="rzNowCat">Campaign</em></span>
-            </a>
-            <a class="rz-float rz-go" href="/start">Start a project <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+        <!-- Quiet opening. Type, one row of stills, no photograph behind the words. -->
+        <section class="rz-plain" aria-labelledby="homepage-title">
+          <div class="rz-plain-bar" aria-hidden="true"></div>
+          <h1 id="homepage-title">We make content that launches culture.</h1>
+          <p>Brand campaigns, events, podcasts, music and social. Shot, edited and delivered from Toronto.</p>
+          <div class="rz-plain-actions">
+            <a class="rz-pill" href="/start">Start a project</a>
+            <a class="rz-plain-quiet" href="/discover.html">See the work</a>
           </div>
-        </div>
+          <div class="rz-plain-row">
+            <a href="/project/runners-club"><img src="/covers/runners-club.webp" alt="" width="800" height="500" /><span><b>Runner's Club</b><em>Campaign</em></span></a>
+            <a href="/project/server-incognito"><img src="/covers/server-incognito.webp" alt="" width="800" height="500" /><span><b>Server Incognito</b><em>Installation</em></span></a>
+            <a href="/project/solstalgia-mall"><img src="/covers/solstalgia-mall.webp" alt="" width="800" height="500" /><span><b>Solstalgia Mall</b><em>Brand</em></span></a>
+            <a href="/project/holy-water-cozal"><img src="/covers/holy-water-cozal.webp" alt="" width="800" height="500" /><span><b>Holy Water</b><em>Music</em></span></a>
+          </div>
+        </section>
         <section class="rz-statement" aria-label="What we make">
           <div class="rz-cols">
             <article><h2>Campaigns</h2><p>Brand campaigns and social, from the idea through the pictures people actually see.</p></article>
@@ -3310,13 +3302,6 @@
           <a class="link-quiet" href="/about.html">Read our story</a>
         </section>
 
-        <section class="rz-sec rz-os rv" id="rhozeos" aria-labelledby="os-title">
-          <h2 id="os-title">RhozeOS is live.</h2>
-          <div class="rz-os-actions">
-            <a class="rz-pill" href="https://app.rhozeland.com" target="_blank" rel="noopener">Open RhozeOS<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
-            <a class="rz-pill rz-pill--line" href="/start">Start a project</a>
-          </div>
-        </section>
       </div>
 
     </main>
@@ -4594,7 +4579,6 @@
   </script>
   <script type="module" src="/src/homepage-workspace-main.tsx"></script>
 <script type="module" src="/src/home-workflow-previews.ts"></script>
-<script src="/rz-diorama.js" defer></script>
 <script src="/rz-slider.js" defer></script>
 <script src="/rz-home.js" defer></script>
 </body>

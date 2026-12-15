@@ -244,8 +244,8 @@ html.rz-home-page body::before{content:"";position:fixed;inset:0;z-index:-1;poin
 @media(prefers-reduced-motion:reduce){.rz-hero-rise{animation:none;opacity:1;translate:none}.rz-reel-v,.rz-reel-prog{display:none}.rz-names{overflow-x:auto;-webkit-mask-image:none;mask-image:none}.rz-names-track{animation:none}.rz-names-set[aria-hidden]{display:none}}
 
 /* Homepage diorama. The page frame drops away so the photograph can run edge to edge. */
-html.rz-home-page body:has(.rz-diorama){padding:0!important;background:#F4F6F7!important}
-html.rz-home-page body:has(.rz-diorama) .page-shell{max-width:none!important;border:0!important;border-radius:0!important;overflow:visible!important}
+html.rz-home-page body{padding:0!important;background:#F4F6F7!important}
+html.rz-home-page .page-shell{max-width:none!important;border:0!important;border-radius:0!important;overflow:visible!important}
 html.rz-home-page header.site-nav.rz-hd{position:fixed!important;top:16px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 28px);z-index:50;height:64px!important;padding:0 8px 0 14px!important;border:0!important;border-radius:0;background:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.rz-home-page .rz-hd-pill{background:#fff;border:0;box-shadow:0 10px 28px rgba(35,31,32,.12);padding:6px;gap:2px}
 html.rz-home-page .rz-ib-text{width:auto;height:40px;padding:0 14px;display:inline-flex;align-items:center;gap:8px;color:#231F20!important;font:500 .92rem/1 Inter,"Helvetica Neue",Helvetica,Arial,sans-serif}
@@ -258,25 +258,24 @@ html.rz-home-page .rz-brand .rz-logo-l{display:block!important}
 html.rz-home-page header.is-on-light .rz-brand{color:#231F20!important;text-shadow:none}
 html.rz-home-page header.is-on-light .rz-logo-d{display:none}
 html.rz-home-page header.is-on-light .rz-logo-l{display:block}
-.rz-diorama{height:190vh;position:relative}
-/* Wall continues past the photo. Lighter toward the top left, like the real falloff. */
-.rz-diorama-pin{position:sticky;top:0;height:100dvh;overflow:hidden;background:linear-gradient(108deg,#c6c5bd 0%,#b5b4ac 34%,#8f8e86 100%)}
-/* The portrait keeps its own height. It is not stretched to the width of the screen. */
-.rz-diorama-bg,.rz-diorama-fg{position:absolute;top:0;left:66%;height:105vh;width:auto;transform:translateX(-54.7%);display:block}
-.rz-diorama-bg img,.rz-diorama-fg img{width:auto;height:105vh;max-width:none;object-fit:contain;object-position:center top;display:block}
-.rz-diorama-bg{z-index:1}
-/* Soft-light, not screen: the sky is pale, and screen blend would disappear into it. */
-/* Multiply tints a pale sky. Screen and soft-light both vanish into white. */
-/* A light wash on the real sky. The photograph stays the picture. */
-.rz-diorama-light{position:absolute;inset:0;z-index:2;width:100%;height:100%;pointer-events:none;mix-blend-mode:soft-light;opacity:.75}
-/* Dark word on the light wall. Nearly the full width, just under the nav. */
-.rz-wordmark{position:absolute;z-index:3;left:50%;top:86px;margin:0;width:max-content;max-width:98vw;color:#231F20;font:500 16.5vw/0.78 Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.075em;text-transform:lowercase;white-space:nowrap;text-shadow:none;will-change:transform;pointer-events:none}
-/* The shared float rule is a row. This card stacks the headline over the line. */
-.rz-float.rz-hero-card{display:grid;align-items:start;justify-items:start;gap:8px;left:22px;bottom:22px;z-index:7;max-width:min(420px,38vw);padding:16px 18px;border-radius:20px;background:rgba(255,255,255,.94);color:#231F20;box-shadow:0 14px 36px rgba(35,31,32,.16)}
-.rz-float.rz-hero-card h1{margin:0;font:500 clamp(1.35rem,2.1vw,1.9rem)/1.08 Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.035em;color:#231F20}
-.rz-float.rz-hero-card p{margin:0;font:400 .95rem/1.4 Inter,Helvetica,sans-serif;color:#3c3834}
-.rz-diorama .rz-now{left:auto;right:210px;bottom:22px}
-.rz-diorama-fg{z-index:4;pointer-events:none}
+/* Plain hero. The colour bar is the only place the brand colours appear. */
+.rz-plain{padding:112px clamp(24px,6vw,96px) 72px;background:#F4F6F7;color:#231F20}
+.rz-plain-bar{width:112px;height:4px;border-radius:999px;margin:0 0 28px;background:linear-gradient(90deg,#F24CAE,#7CD5F0,#F78D11,#70CDA9,#FAE704)}
+.rz-plain h1{margin:0;max-width:14ch;font:500 clamp(3rem,6.2vw,5.4rem)/.96 "Neue Haas Grotesk Display Pro","Helvetica Neue",Inter,system-ui,sans-serif;letter-spacing:-.045em;color:#231F20}
+.rz-plain p{margin:18px 0 0;max-width:46ch;font:400 1.05rem/1.5 Inter,Helvetica,sans-serif;color:#3c3834}
+.rz-plain-actions{display:flex;align-items:center;gap:20px;margin-top:28px}
+.rz-plain .rz-pill{display:inline-flex;align-items:center;height:46px;padding:0 18px;border-radius:999px;background:#231F20;color:#fff;text-decoration:none;font:500 1rem/1 Inter,Helvetica,sans-serif}
+.rz-plain-quiet{color:#231F20;opacity:.62;text-decoration:none;font:500 .95rem/1 Inter,Helvetica,sans-serif}
+.rz-plain-quiet:hover{opacity:1}
+.rz-plain-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:48px}
+.rz-plain-row a{display:grid;gap:10px;color:#231F20;text-decoration:none;animation:rz-plain-in .7s ease both}
+.rz-plain-row a:nth-child(2){animation-delay:.08s}
+.rz-plain-row a:nth-child(3){animation-delay:.16s}
+.rz-plain-row a:nth-child(4){animation-delay:.24s}
+.rz-plain-row img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:20px;display:block;background:#e7e9eb}
+.rz-plain-row b{display:block;font:500 .95rem/1.2 Inter,Helvetica,sans-serif;letter-spacing:-.02em}
+.rz-plain-row em{display:block;margin-top:2px;font:400 .8rem/1.3 Inter,Helvetica,sans-serif;font-style:normal;opacity:.6}
+@keyframes rz-plain-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .rz-float{position:absolute;z-index:5;display:flex;align-items:center;gap:12px;padding:10px 16px 10px 10px;border-radius:18px;background:rgba(255,255,255,.86);color:#231F20;text-decoration:none;box-shadow:0 12px 32px rgba(35,31,32,.16);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transition:opacity .35s ease}
 .rz-now{left:22px;bottom:22px;max-width:min(360px,calc(100% - 44px))}
 .rz-now video{width:92px;height:58px;object-fit:cover;border-radius:12px;background:#161214;flex:none}
@@ -313,22 +312,12 @@ html.rz-home-page header.is-on-light .rz-logo-l{display:block}
 .rz-light.is-tall video{height:86dvh;width:auto;aspect-ratio:9/16;object-fit:cover;background:#000}
 .rz-light button{position:absolute;top:16px;right:16px;z-index:2;height:40px;padding:0 14px;border:0;border-radius:999px;background:#fff;cursor:pointer}
 @media(max-width:760px){
-  /* Fill the phone screen. Side wall is cropped; the scarf top and the chin stay in frame. */
-  .rz-diorama-bg,.rz-diorama-fg{top:0;left:0;width:100%;height:100%;transform:none}
-  .rz-diorama-bg img,.rz-diorama-fg img{width:100%;height:100%;max-height:none;object-fit:cover;object-position:center center}
-  .rz-wordmark{left:50%;right:auto;top:72px;font-size:15vw;letter-spacing:-.075em;color:#231F20}
-  .rz-float.rz-hero-card{bottom:12px}
-  .rz-now{display:none}
-  .rz-float.rz-hero-card{left:12px;right:12px;bottom:16px;max-width:none}
-  .rz-now{left:12px;right:12px;bottom:168px;max-width:none}
-  .rz-go{display:none}
+  .rz-plain{padding:112px 16px 56px}
+  .rz-plain-row{grid-template-columns:1fr 1fr;gap:12px;margin-top:40px}
   .rz-cols{grid-template-columns:1fr}
   .rz-workgrid{grid-template-columns:1fr}
   html.rz-home-page .rz-hd-pill{display:none}
 }
 @media(prefers-reduced-motion:reduce){
-  .rz-diorama{height:100dvh}
-  .rz-wordmark{transform:none!important}
-  .rz-diorama-light{display:none}
-  .rz-float{opacity:1!important}
+  .rz-plain-row a{animation:none}
 }

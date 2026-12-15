@@ -6,9 +6,8 @@ import ProjectStory from "./ProjectStory";
 import { ArrowLeft, Share2, MessageCircle, Plus } from 'lucide-react';
 import { archiveStatus } from './ProjectHero';
 import './project-paper.css';
-import { CaseChapters, CaseGallery, CaseIndex, CaseMedia, CaseSection, HowWeMadeIt, MusicEmbed, RhozeosCard, SourceLink, btsIcon, paletteStyle } from './CaseStudy';
+import { CaseChapters, CaseGallery, CaseIndex, CaseMedia, CaseSection, HowWeMadeIt, MusicEmbed, SourceLink, btsIcon, paletteStyle } from './CaseStudy';
 import { MUSIC_EMBEDS, MUSIC_NOTES, YOUTUBE_VIEWS, artistsOf, houseCopy, moreFrom, paletteFor, safeEmbed, safeEventUrl, viewsLabel, visibleCredit, youtubeId, type CaseStudy, type RhozeosRecord } from './case-study';
-import { RHOZEOS_APP_BASE } from './distribution';
 import { COVERS } from '@/data/covers';
 import "./portfolio.css";
 import { hasProjectStoryContent } from "./project-story-content";
@@ -120,7 +119,7 @@ export default function PortfolioPage({ slug }: { slug: string }) {
   }, [slug, study?.gallery, study?.packshots?.length, study?.stills?.length]);
   const facts = (study?.facts || []).filter((f) => f.value && !/missing/i.test(f.value));
   const people = (study?.people || []).filter((p) => visibleCredit(p.name) && !/missing/i.test(p.name));
-  const index = ([['listen', 'Listen', !!listen], ['results', 'Results', views != null || facts.length], ['brief', 'Brief', brief], ['role', 'Our role', role || study?.deliverables?.length], ['process', 'Process', !study?.short && (approach || study?.process?.length)], ['timeline', 'Timeline', !study?.short && study?.timeline?.length], ['outcome', 'Outcome', outcome], ['interviews', 'Interviews', study?.interviews?.length || study?.films?.length], ['made', 'How we made it', study?.bts_media?.length], ['versions', 'Versions', study?.versions?.length], ['bts', 'Behind the scenes', study?.bts?.length], ['credits', 'Credits', true], ['on-rhozeos', 'RhozeOS', true]] as [string, string, unknown][]).filter(([, , has]) => has).map(([id, label]) => [id, label] as [string, string]);
+  const index = ([['listen', 'Listen', !!listen], ['results', 'Results', views != null || facts.length], ['brief', 'Brief', brief], ['role', 'Our role', role || study?.deliverables?.length], ['process', 'Process', !study?.short && (approach || study?.process?.length)], ['timeline', 'Timeline', !study?.short && study?.timeline?.length], ['outcome', 'Outcome', outcome], ['interviews', 'Interviews', study?.interviews?.length || study?.films?.length], ['made', 'How we made it', study?.bts_media?.length], ['versions', 'Versions', study?.versions?.length], ['bts', 'Behind the scenes', study?.bts?.length], ['credits', 'Credits', true]] as [string, string, unknown][]).filter(([, , has]) => has).map(([id, label]) => [id, label] as [string, string]);
   const names = (linked: boolean) => artists.map((name, i) => { const profile = linked ? profileOf(name) : null; return <span key={name}>{i > 0 && ' · '}{profile ? <a href={`/creator/${profile}`}>{name}</a> : name}</span>; });
   // These four pages already have a pitch. The link is only the name, with no explanation.
   const pitch = ({ "solstalgia-mall": "solstalgia-mall", "server-incognito": "server-incognito", "holy-water-cozal": "cozal-live-run", fus: "fus-freestyles-season-2" } as Record<string, string>)[slug];
@@ -180,7 +179,6 @@ export default function PortfolioPage({ slug }: { slug: string }) {
           {!!study?.bts?.length && <CaseSection id="bts" label="Behind the scenes"><ul className="rz-cs-bts">{study.bts.map((t, n) => { const Icon = btsIcon(t, n); return <li className="rz-glass" key={t}><Icon size={20} strokeWidth={1.75} aria-hidden /><span>{t}</span></li>; })}</ul></CaseSection>}
           {hasStory && <PublicProjectCanvas><ProjectStory story={{ ...saved, story: say(saved.story) || "", cultural_context: say(saved.cultural_context) || "", rhozeland_contribution: say(saved.rhozeland_contribution) || "" }} /></PublicProjectCanvas>}
           <CaseSection id="credits" label="Credits">{credits}</CaseSection>
-          <CaseSection id="on-rhozeos" label="RhozeOS"><RhozeosCard stamp={null} appBase={RHOZEOS_APP_BASE} /></CaseSection>
         </div>
       </div>
       {entry && <div className="rz-portfolio-activity rz-cs-activity" aria-label="Project activity"><ProjectRewards portfolioSlug={slug} /></div>}

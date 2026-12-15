@@ -40,12 +40,10 @@ export function CaseMedia({ youtube, video, cover, ratio, title, fit }: { youtub
 }
 
 /** RhozeOS card on every project page: a stamp when a real record exists, otherwise a quiet hand-off strip. */
-export function RhozeosCard({ stamp, appBase }: { stamp: RhozeosStamp | null; appBase: string }) {
+export function RhozeosCard({ stamp }: { stamp: RhozeosStamp | null; appBase?: string }) {
   const [copied, setCopied] = useState("");
   const copy = async (v: string) => { try { await navigator.clipboard.writeText(v); setCopied(v); setTimeout(() => setCopied(""), 1800); } catch { /* clipboard blocked */ } };
-  if (!stamp) return <div className="rz-cs-os">
-    <a className="rz-pill rz-pill--glass" href={appBase} target="_blank" rel="noopener noreferrer">Open RhozeOS <ArrowUpRight aria-hidden /></a>
-  </div>;
+  if (!stamp) return null;
   const rows = [["Mint", stamp.mint], ["Signature", stamp.signature]].filter(([, v]) => v);
   return <div className="rz-cs-os is-verified">
     <div className="rz-cs-os-head"><BadgeCheck size={20} strokeWidth={1.75} aria-hidden /><b>Verified on RhozeOS</b><span className="rz-mono">{stamp.network}</span></div>

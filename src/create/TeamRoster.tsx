@@ -4,7 +4,7 @@ import type { TeamPerson } from "./project-flow";
 import { OWNER_KEY, inviteLink, rosterStatus, type RosterEntry } from "./team-roster";
 import "./team.css";
 
-/** Owner's team roster: role and suggested split per person. */}
+/** Owner's team roster: role and suggested split per person. */
 export default function TeamRoster({ people, roster, slug, onEntry, onRemove, onInvite }: {
   people: (TeamPerson & { id?: string })[]; roster: RosterEntry[]; slug: string | null;
   onEntry: (key: string, patch: Partial<RosterEntry>) => void; onRemove: (key: string) => void; onInvite: () => void;

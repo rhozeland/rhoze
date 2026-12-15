@@ -121,13 +121,14 @@ export default function PortfolioPage({ slug }: { slug: string }) {
     const key = study?.gallery || slug;
     fetch("/galleries/manifest.json").then((r) => (r.ok ? r.json() : {})).then((m: Record<string, string[]>) => { if (on) setPhotos(Array.isArray(m?.[key]) ? m[key] : []); }).catch(() => { if (on) setPhotos([]); });
     const base = `/projects/${slug}`;
-    // Missing files are normal until Drive drops land. A 404 just leaves the placeholder.
+    // A missing file on this site can come back as the homepage. Only a real file counts.
+    const fileUrl = (url: string) => fetch(url, { method: "HEAD" }).then((r) => r.ok && !(r.headers.get("content-type") || "").includes("text/html") ? url : "");
     Promise.all([
-      fetch(`${base}/brief.md`).then((r) => (r.ok ? r.text() : "")),
-      fetch(`${base}/poster.jpg`, { method: "HEAD" }).then((r) => (r.ok ? `${base}/poster.jpg` : "")),
-      fetch(`${base}/loop.mp4`, { method: "HEAD" }).then((r) => (r.ok ? `${base}/loop.mp4` : "")),
-      fetch(`${base}/stills.json`).then((r) => (r.ok ? r.json() : [])),
-      fetch(`${base}/index.html`, { method: "HEAD" }).then((r) => r.ok),
+      fetch(`${base}/brief.md`).then(async (r) => { const t = r.ok ? await r.text() : ""; return /^\s*</.test(t) ? "" : t; }),
+      fileUrl(`${base}/poster.jpg`),
+      fileUrl(`${base}/loop.mp4`),
+      fetch(`${base}/stills.json`).then(async (r) => { if (!r.ok || (r.headers.get("content-type") || "").includes("text/html")) return []; return r.json(); }),
+      fileUrl(`${base}/index.html`).then((url) => !!url),
     ]).then(([md, poster, loop, stills, game]) => {
       if (!on) return;
       const parsed = parseProjectBrief(String(md || ""));
@@ -136,10 +137,13 @@ export default function PortfolioPage({ slug }: { slug: string }) {
     }).catch(() => { if (on) setPack({ stills: [], game: false }); });
     return () => { on = false; };
   }, [slug, study?.gallery]);
-  const index = ([['listen', 'Listen', !!listen], ['results', 'Results', views != null], ['brief', 'Brief', brief], ['role', 'Our role', role || study?.deliverables?.length], ['process', 'Process', approach || study?.process?.length], ['outcome', 'Outcome', outcome], ['made', 'How we made it', study?.bts_media?.length], ['versions', 'Versions', study?.versions?.length], ['bts', 'Behind the scenes', study?.bts?.length], ['credits', 'Credits', true], ['on-rhozeos', 'RhozeOS', true]] as [string, string, unknown][]).filter(([, , has]) => has).map(([id, label]) => [id, label] as [string, string]);
+  const facts = (study?.facts || []).filter((f) => f.value && !/missing/i.test(f.value));
+  const people = (study?.people || []).filter((p) => visibleCredit(p.name) && !/missing/i.test(p.name));
+  const index = ([['listen', 'Listen', !!listen], ['results', 'Results', views != null || facts.length], ['brief', 'Brief', brief], ['role', 'Our role', role || study?.deliverables?.length], ['process', 'Process', !study?.short && (approach || study?.process?.length)], ['timeline', 'Timeline', !study?.short && study?.timeline?.length], ['outcome', 'Outcome', outcome], ['interviews', 'Interviews', study?.interviews?.length || study?.films?.length], ['made', 'How we made it', study?.bts_media?.length], ['versions', 'Versions', study?.versions?.length], ['bts', 'Behind the scenes', study?.bts?.length], ['credits', 'Credits', true], ['on-rhozeos', 'RhozeOS', true]] as [string, string, unknown][]).filter(([, , has]) => has).map(([id, label]) => [id, label] as [string, string]);
   const names = (linked: boolean) => artists.map((name, i) => { const profile = linked ? profileOf(name) : null; return <span key={name}>{i > 0 && ' · '}{profile ? <a href={`/creator/${profile}`}>{name}</a> : name}</span>; });
   const credits = <>
     <dl className="rz-cs-facts">
+      {people.map((p) => <div key={p.role + p.name}><dt className="rz-mono">{say(p.role)}</dt><dd>{say(p.name)}</dd></div>)}
       {study?.client && visibleCredit(study.client) && <div><dt className="rz-mono">Client</dt><dd>{say(study.client)}</dd></div>}
       {!study && artists.length > 0 && <div><dt className="rz-mono">{artists.length > 1 ? 'Collaborators' : 'Artist'}</dt><dd>{names(true)}</dd></div>}
       {role && <div><dt className="rz-mono">Rhozeland</dt><dd>{role}</dd></div>}
@@ -163,7 +167,7 @@ export default function PortfolioPage({ slug }: { slug: string }) {
           <p className="rz-mono">{eyebrow}</p>
           <h1 style={longWord ? { fontSize: 'clamp(2.25rem,5vw,4.25rem)' } : undefined}>{title}</h1>
           <p className="rz-cs-client">{study ? say(study.client) : names(true)}</p>
-          {views != null && <p className="rz-cs-results" id="results"><span className="rz-mono">Results</span><b>{views.toLocaleString("en-CA")}</b><span>{viewsLabel(views).replace(/^\S+\s/, "")}</span></p>}
+          {(views != null || facts.length > 0) && <div id="results">{views != null && <p className="rz-cs-results"><span className="rz-mono">Results</span><b>{views.toLocaleString("en-CA")}</b><span>{viewsLabel(views).replace(/^\S+\s/, "")}</span></p>}{facts.length > 0 && <ul className="rz-cs-facts-list">{facts.map((f) => <li key={f.metric}><span className="rz-mono">{say(f.metric)}</span><b>{say(f.value)}</b></li>)}</ul>}</div>}
           {tags.length > 0 && <ul className="rz-cs-tags" aria-label={study ? 'Deliverables' : 'Project details'}>{tags.map(t => <li className="rz-mono" key={t}>{t}</li>)}</ul>}
           {(source || eventUrl || slug === "solstalgia-mall") && <div className="rz-cs-actions">{source && <SourceLink url={source} />}{eventUrl && <a className="rz-pill" href={eventUrl} target="_blank" rel="noopener noreferrer">Event page</a>}{slug === "solstalgia-mall" && <a className="rz-pill" href="/shop?collection=Solstalgia%20Mall">Shop the collection</a>}</div>}
         </div>
@@ -178,8 +182,10 @@ export default function PortfolioPage({ slug }: { slug: string }) {
           {listen && <CaseSection id="listen" label="Listen"><MusicEmbed url={listen} title={title} note={note} /></CaseSection>}
           {brief && <CaseSection id="brief" label="Brief"><p className="rz-cs-lede">{brief}</p></CaseSection>}
           {study && (role || !!study.deliverables?.length) && <CaseSection id="role" label="Our role">{role && <p>{role}</p>}{!!study.deliverables?.length && <ul className="rz-cs-chips">{study.deliverables.map(d => <li key={d}>{say(d)}</li>)}</ul>}</CaseSection>}
-          {study && (approach || !!study.process?.length) && <CaseSection id="process" label="Process">{approach && <p>{approach}</p>}{!!study.process?.length && <ol className="rz-cs-process">{study.process.map((step, i) => <li key={step}><span className="rz-mono">{String(i + 1).padStart(2, "0")}</span>{say(step)}</li>)}</ol>}</CaseSection>}
+          {study && !study.short && (approach || !!study.process?.length) && <CaseSection id="process" label="Process">{approach && <p>{approach}</p>}{!!study.process?.length && <ol className="rz-cs-process">{study.process.map((step, i) => <li key={step}><span className="rz-mono">{String(i + 1).padStart(2, "0")}</span>{say(step)}</li>)}</ol>}</CaseSection>}
+          {study && !study.short && !!study.timeline?.length && <CaseSection id="timeline" label="Timeline"><ol className="rz-cs-process">{study.timeline.map((step) => <li key={step.date + step.event}><span className="rz-mono">{step.date}</span>{say(step.event)}</li>)}</ol></CaseSection>}
           {outcome && <CaseSection id="outcome" label="Outcome"><p className="rz-cs-lede">{outcome}</p></CaseSection>}
+          {(!!study?.interviews?.length || !!study?.films?.length) && <CaseSection id="interviews" label="Interviews">{!!study?.films?.length && <div className="rz-cs-films">{study.films.map((f) => <video key={f.src} src={f.src} controls playsInline preload="metadata" aria-label={f.label} />)}{study.films.map((f) => <p key={f.label} className="rz-mono">{f.label}</p>)}</div>}{!!study?.interviews?.length && <ul className="rz-cs-process">{study.interviews.map((line) => <li key={line}>{say(line)}</li>)}</ul>}</CaseSection>}
           {!!study?.bts_media?.length && <CaseSection id="made" label="How we made it"><HowWeMadeIt steps={study.bts_media} /></CaseSection>}
           {!!study?.versions?.length && <CaseSection id="versions" label="Versions and prototypes"><ol className="rz-cs-steps" style={{ '--n': study.versions.length } as React.CSSProperties}>{study.versions.map((v, n) => <li key={v.label}><i className="rz-mono">{`V${n + 1}`}</i><b className="rz-mono">{v.label}</b>{v.note && <span>{v.note}</span>}</li>)}</ol></CaseSection>}
           {!!study?.bts?.length && <CaseSection id="bts" label="Behind the scenes"><ul className="rz-cs-bts">{study.bts.map((t, n) => { const Icon = btsIcon(t, n); return <li className="rz-glass" key={t}><Icon size={20} strokeWidth={1.75} aria-hidden /><span>{t}</span></li>; })}</ul></CaseSection>}

@@ -75,7 +75,7 @@
     "slug": "solstalgia-mall",
     "title": "Solstalgia Mall",
     "artist": "Rhozeland",
-    "image": "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/Girl_-_hoodie_dead_mall_night_exterior.png?v=1793061802",
+    "image": "/projects/solstalgia-mall/poster.jpg",
     "source_url": "/shop?collection=Solstalgia%20Mall",
     "tag": "Game",
     "date": "2026",
@@ -95,7 +95,7 @@
     "slug": "toronto-wholesale-meats",
     "title": "Toronto Wholesale Meats",
     "artist": "Toronto Wholesale Meats",
-    "image": "/projects/toronto-wholesale-meats/poster.jpg",
+    "image": "",
     "source_url": "",
     "tag": "Content day",
     "date": "2026",
@@ -105,7 +105,7 @@
     "slug": "recess",
     "title": "Recess",
     "artist": "Recess",
-    "image": "/projects/recess/poster.jpg",
+    "image": "",
     "source_url": "",
     "tag": "Music Video",
     "date": "2026",
@@ -613,6 +613,16 @@
     "source_url": "https://youtu.be/cQ7W37Qznl4",
     "tag": "Visualizer",
     "date": "Jul 2024",
+    "categories": "visual"
+  },
+  {
+    "slug": "server-incognito",
+    "title": "Server Incognito",
+    "artist": "Rhozeland",
+    "image": "/projects/server-incognito/poster.jpg",
+    "source_url": "",
+    "tag": "Installation",
+    "date": "2025",
     "categories": "visual"
   }
 ]

@@ -32,6 +32,14 @@ export type CaseStudy = {
   stills?: string[];
   /** False keeps a real case off the homepage flagship row. It still has a project page. */
   home?: boolean;
+  /** Archive pages stay a short brief. Full cases add timeline, credits and results. */
+  short?: boolean;
+  timeline?: { date: string; event: string }[];
+  people?: { role: string; name: string }[];
+  facts?: { metric: string; value: string }[];
+  interviews?: string[];
+  /** Extra films on the page, such as a cleared interview edit. */
+  films?: { src: string; label: string }[];
 };
 /** YouTube view counts checked 15 Dec 2026. Label them "YouTube views". No other numbers. */
 export const YOUTUBE_VIEWS: Record<string, number> = {
@@ -39,6 +47,9 @@ export const YOUTUBE_VIEWS: Record<string, number> = {
   "we-the-ones-monee-fingaz-1cuzzmn": 167272,
   "sefra-cozal": 101029,
   "holy-water-cozal": 60087,
+  // Smaller verified counts from the Dec 15 2026 case file. Same label, no invented figures.
+  "mansa-musa-monee-fingaz": 478,
+  "feel-like-a-superhero-monee-fingaz": 193,
 };
 export const viewsLabel = (n: number) => `${n.toLocaleString("en-CA")} YouTube views`;
 /** Indoléstic stays off the credits of these four pages. */

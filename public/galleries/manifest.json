@@ -3,7 +3,15 @@
     "/galleries/cafe-drambuie/01.jpg",
     "/galleries/cafe-drambuie/02.jpg",
     "/galleries/cafe-drambuie/03.jpg",
-    "/galleries/cafe-drambuie/04.jpg"
+    "/galleries/cafe-drambuie/04.jpg",
+    "/galleries/cafe-drambuie/05.jpg",
+    "/galleries/cafe-drambuie/06.jpg",
+    "/galleries/cafe-drambuie/07.jpg",
+    "/galleries/cafe-drambuie/08.jpg",
+    "/galleries/cafe-drambuie/09.jpg",
+    "/galleries/cafe-drambuie/10.jpg",
+    "/galleries/cafe-drambuie/11.jpg",
+    "/galleries/cafe-drambuie/12.jpg"
   ],
   "capital-conquest": [
     "/galleries/capital-conquest/01.jpg",
@@ -20,7 +28,14 @@
     "/galleries/ebay-live/02.jpg",
     "/galleries/ebay-live/03.jpg",
     "/galleries/ebay-live/04.jpg",
-    "/galleries/ebay-live/05.jpg"
+    "/galleries/ebay-live/05.jpg",
+    "/galleries/ebay-live/06.jpg",
+    "/galleries/ebay-live/07.jpg",
+    "/galleries/ebay-live/08.jpg",
+    "/galleries/ebay-live/09.jpg",
+    "/galleries/ebay-live/10.jpg",
+    "/galleries/ebay-live/11.jpg",
+    "/galleries/ebay-live/12.jpg"
   ],
   "emote-temple-2": [
     "/galleries/emote-temple-2/01.jpg",
@@ -58,7 +73,14 @@
     "/galleries/next-stop-japan/02.jpg",
     "/galleries/next-stop-japan/03.jpg",
     "/galleries/next-stop-japan/04.jpg",
-    "/galleries/next-stop-japan/05.jpg"
+    "/galleries/next-stop-japan/05.jpg",
+    "/galleries/next-stop-japan/06.jpg",
+    "/galleries/next-stop-japan/07.jpg",
+    "/galleries/next-stop-japan/08.jpg",
+    "/galleries/next-stop-japan/09.jpg",
+    "/galleries/next-stop-japan/10.jpg",
+    "/galleries/next-stop-japan/11.jpg",
+    "/galleries/next-stop-japan/12.jpg"
   ],
   "palapa-tours": [
     "/galleries/palapa-tours/01.jpg",
@@ -106,6 +128,31 @@
     "/galleries/vibrant-media-night/02.jpg",
     "/galleries/vibrant-media-night/03.jpg",
     "/galleries/vibrant-media-night/04.jpg",
-    "/galleries/vibrant-media-night/05.jpg"
+    "/galleries/vibrant-media-night/05.jpg",
+    "/galleries/vibrant-media-night/06.jpg",
+    "/galleries/vibrant-media-night/07.jpg",
+    "/galleries/vibrant-media-night/08.jpg",
+    "/galleries/vibrant-media-night/09.jpg",
+    "/galleries/vibrant-media-night/10.jpg",
+    "/galleries/vibrant-media-night/11.jpg",
+    "/galleries/vibrant-media-night/12.jpg"
+  ],
+  "solstalgia-mall": [
+    "/galleries/solstalgia-mall/01.jpg",
+    "/galleries/solstalgia-mall/02.jpg",
+    "/galleries/solstalgia-mall/03.jpg",
+    "/galleries/solstalgia-mall/04.jpg",
+    "/galleries/solstalgia-mall/05.jpg",
+    "/galleries/solstalgia-mall/06.jpg",
+    "/galleries/solstalgia-mall/07.jpg",
+    "/galleries/solstalgia-mall/08.jpg"
+  ],
+  "server-incognito": [
+    "/galleries/server-incognito/01.jpg",
+    "/galleries/server-incognito/02.jpg",
+    "/galleries/server-incognito/03.jpg",
+    "/galleries/server-incognito/04.jpg",
+    "/galleries/server-incognito/05.jpg",
+    "/galleries/server-incognito/06.jpg"
   ]
 }

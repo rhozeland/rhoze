@@ -77,6 +77,11 @@
 .rz-portfolio.rz-cs .rz-cs-cta h2{font-size:clamp(2.25rem,6vw,4.75rem);line-height:.92;letter-spacing:-.04em;margin:0 0 10px;max-width:14ch;text-wrap:balance}
 
 .rz-cs-results{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 18px;margin:4px 0 0}
+.rz-cs-facts-list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.rz-cs-facts-list li{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline}
+.rz-cs-facts-list b{font:500 1.05rem/1.3 var(--rz-display);color:var(--rz-ink)}
+.rz-cs-films{display:grid;gap:16px}
+.rz-cs-films video{width:100%;max-height:70vh;border-radius:16px;background:#161214;object-fit:cover}
 .rz-portfolio.rz-cs .rz-cs-results b{font:500 clamp(1.75rem,3vw,2.6rem)/1 var(--rz-display);letter-spacing:-.03em;color:var(--rz-ink)}
 .rz-portfolio.rz-cs .rz-cs-results span:last-child{font:400 1rem/1.4 var(--rz-body);color:var(--rz-ink-2)}
 .rz-cs-gallery li.is-band{grid-column:1/-1}

@@ -185,8 +185,11 @@ html.rz-home-page body::before{content:"";position:fixed;inset:0;z-index:-1;poin
 .rz-close img,.rz-close video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center bottom}
 .rz-close-plain{min-height:0;background:#F4F6F7;align-items:start}
 .rz-close-plain .rz-close-copy{background:none;color:#231F20;padding:96px clamp(28px,6vw,72px)}
-.rz-close-plain h2,.rz-close-plain .rz-close-quiet{color:#231F20}
-.rz-close-plain .rz-pill{display:inline-flex;align-items:center;height:46px;padding:0 18px;border-radius:999px;background:#231F20;color:#fff;text-decoration:none}
+.rz-close.rz-close-plain h2{color:#231F20;font:500 clamp(2rem,4vw,3.2rem)/1.05 "Neue Haas Grotesk Display Pro","Helvetica Neue",Inter,system-ui,sans-serif;letter-spacing:-.035em;max-width:none}
+.rz-close.rz-close-plain .rz-close-quiet{color:#231F20;opacity:.62;text-decoration:none;font:500 .95rem/1 Inter,Helvetica,sans-serif}
+.rz-close.rz-close-plain .rz-close-quiet:hover{opacity:1}
+.rz-close.rz-close-plain .rz-start-actions{display:flex;align-items:center;gap:20px}
+.rz-close-plain .rz-pill{display:inline-flex;align-items:center;height:46px;padding:0 18px;border-radius:999px;background:#231F20;color:#fff!important;text-decoration:none}
 .rz-close-copy{position:relative;z-index:1;display:grid;gap:22px;justify-items:start;padding:clamp(28px,6vw,72px);background:linear-gradient(to bottom,rgba(35,31,32,.62),transparent 75%);color:#fff}
 .rz-close h2{max-width:12ch;font-size:clamp(3.5rem,8vw,7rem);color:#fff}
 .rz-close-quiet{color:#fff;font:500 1rem/1 var(--rz-body);text-decoration:underline;text-underline-offset:4px}

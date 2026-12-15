@@ -229,7 +229,7 @@
     show(0);
   }
   function shopTeaser(){
-    var box = document.getElementById('rzShopTeaser'); if (!box) return;
+    var box = document.getElementById('rzShopTeaser'); if (!box || box.querySelector('img')) return;
     fetch('/shop-catalog.json').then(function(r){ return r.ok ? r.json() : null; }).then(function(data){
       var rows = ((data && data.products) || []).filter(function(p){ return p && p.images && p.images[0] && /^https:/.test(String(p.images[0].src)) && !/indol/i.test(p.title + p.handle + (p.collection || '')); }).slice(0, 3);
       if (!rows.length) return;

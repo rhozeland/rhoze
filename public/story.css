@@ -22,14 +22,18 @@ html.site-embedded .story-page .page-shell{max-width:none;margin:0;border:0;bord
 
 /* v2 lore page (Dec 12 2026): Prism hero, mission, sticky-year timeline of glass cards, how we work, proof. */
 .story-page main{display:grid;gap:clamp(40px,6vw,88px);padding:8px clamp(16px,3vw,40px) clamp(40px,6vw,88px);max-width:1320px;margin-inline:auto;box-sizing:border-box;color:var(--rz-ink)}
-.story-page .lore-hero,.story-page .lore-close{display:grid;gap:22px;align-content:end;justify-items:start;padding:clamp(24px,5vw,72px);border-radius:32px;border:1px solid var(--rz-line);background:var(--rz-card);box-shadow:var(--rz-bezel),var(--rz-shadow)}
-.story-page .lore-hero{min-height:min(70svh,620px)}
-.story-page .lore-hero .rz-mono,.story-page .lore-close .rz-mono{color:var(--rz-ink-2)}
-.story-page .lore-hero h1{font:500 clamp(3rem,9vw,8rem)/1.02 var(--rz-display);letter-spacing:-.02em;color:var(--rz-ink);margin:0;max-width:11ch;text-wrap:balance}
+.story-page .lore-hero,.story-page .lore-close{display:grid;gap:22px;align-content:start;justify-items:start;width:100%;box-sizing:border-box;padding:48px clamp(24px,4vw,48px);border-radius:20px;border:0;background:#F4F6F7;box-shadow:none}
+/* Room under the floating pill so the eyebrow is not covered. */
+.story-page .lore-hero{min-height:0;padding-top:120px}
+.story-page .lore-bar{width:112px;height:4px;border-radius:999px;background:linear-gradient(90deg,#F24CAE,#7CD5F0,#F78D11,#70CDA9,#FAE704)}
+.story-page .lore-hero .rz-mono,.story-page .lore-close .rz-mono{color:#231F20;opacity:.6}
+.story-page .lore-hero h1{margin:0;max-width:14ch;font:500 clamp(3rem,6.2vw,5.4rem)/.96 "Neue Haas Grotesk Display Pro","Helvetica Neue",Inter,system-ui,sans-serif;letter-spacing:-.045em;color:#231F20;text-wrap:balance}
 .story-page .lore-close h2{font:500 clamp(2.5rem,7vw,5.5rem)/1.02 var(--rz-display);letter-spacing:-.02em;color:var(--rz-ink);margin:0}
 .story-page .lore-actions{display:flex;flex-wrap:wrap;gap:10px}
 .story-page .lore-sec{display:grid;gap:18px;padding:0!important;border:0!important;background:none!important}
-.story-page .lore-h2{font:500 clamp(2rem,4.6vw,3.75rem)/1.02 var(--rz-display)!important;letter-spacing:-.02em!important;color:var(--rz-ink)!important;margin:0!important;text-wrap:balance}
+/* Sections stay visible. A scroll fade was leaving the middle of the page blank. */
+.story-page .rv{opacity:1;transform:none}
+.story-page .lore-h2,.story-page .lore-part .lore-h2{font:500 clamp(2rem,4vw,3.2rem)/1.05 "Neue Haas Grotesk Display Pro","Helvetica Neue",Inter,system-ui,sans-serif!important;letter-spacing:-.035em!important;color:#231F20!important;margin:0!important;text-wrap:balance}
 .story-page .lore-quote{font:500 clamp(2rem,5.4vw,4.75rem)/1 var(--rz-display);letter-spacing:-.02em;color:var(--rz-ink);margin:0;max-width:18ch;text-wrap:balance}
 .story-page .lore-row{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
 .story-page .lore-row>div{display:grid;gap:18px}
@@ -51,7 +55,8 @@ html.site-embedded .story-page .page-shell{max-width:none;margin:0;border:0;bord
 .story-page .story-projects.lore-sec{overflow:hidden}
 .story-page .story-work-set a{border-radius:14px;overflow:hidden}
 @media(max-width:760px){
-  .story-page .lore-hero,.story-page .lore-close,.story-page .story-token.lore-sec{border-radius:24px}
+  .story-page .lore-hero{padding-top:96px}
+  .story-page .lore-hero,.story-page .lore-close,.story-page .story-token.lore-sec{border-radius:20px}
   .story-page .lore-time li{grid-template-columns:minmax(0,1fr);gap:10px}
   .story-page .lore-year{position:static;font-size:2.75rem}
   .story-page .lore-how{grid-template-columns:minmax(0,1fr)}

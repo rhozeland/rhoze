@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Shell } from "./shared";
 import ProjectStory from "./ProjectStory";
-import { ArrowLeft, ArrowUpRight, Share2, MessageCircle, Plus } from 'lucide-react';
+import { ArrowLeft, Share2, MessageCircle, Plus } from 'lucide-react';
 import { archiveStatus } from './ProjectHero';
 import './project-paper.css';
 import { CaseChapters, CaseGallery, CaseIndex, CaseMedia, CaseSection, HowWeMadeIt, MusicEmbed, RhozeosCard, SourceLink, btsIcon, paletteStyle } from './CaseStudy';
@@ -148,7 +148,11 @@ export default function PortfolioPage({ slug }: { slug: string }) {
       <header className="rz-cs-head rz-spectral">
         <div className="rz-cs-head-copy">
           <p className="rz-mono">{eyebrow}</p>
-          <h1 style={longWord ? { fontSize: 'clamp(2.25rem,5vw,4.25rem)' } : undefined}>{title}</h1>
+          <div className="rz-cs-titleline">
+            <h1 style={longWord ? { fontSize: 'clamp(2.25rem,5vw,4.25rem)' } : undefined}>{title}</h1>
+            {/* Quiet mark for the four projects that already have a RhozeOS page. Same address as before, no pitch. */}
+            {pitch && <a className="rz-token-stamp" href={`https://rhozeland.app/pitch/${pitch}`} target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" strokeWidth="1.3" /><path d="M5.1 8.2 7 10.1 10.9 5.8" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></svg>Tokenized</a>}
+          </div>
           <p className="rz-cs-client">{study ? say(study.client) : names(true)}</p>
           {(views != null || facts.length > 0) && <div id="results">{views != null && <p className="rz-cs-results"><span className="rz-mono">Results</span><b>{views.toLocaleString("en-CA")}</b><span>{viewsLabel(views).replace(/^\S+\s/, "")}</span></p>}{facts.length > 0 && <ul className="rz-cs-facts-list">{facts.map((f) => <li key={f.metric}><span className="rz-mono">{say(f.metric)}</span><b>{say(f.value)}</b></li>)}</ul>}</div>}
           {tags.length > 0 && <ul className="rz-cs-tags" aria-label={study ? 'Deliverables' : 'Project details'}>{tags.map(t => <li className="rz-mono" key={t}>{t}</li>)}</ul>}
@@ -175,7 +179,7 @@ export default function PortfolioPage({ slug }: { slug: string }) {
           {!!study?.versions?.length && <CaseSection id="versions" label="Versions and prototypes"><ol className="rz-cs-steps" style={{ '--n': study.versions.length } as React.CSSProperties}>{study.versions.map((v, n) => <li key={v.label}><i className="rz-mono">{`V${n + 1}`}</i><b className="rz-mono">{v.label}</b>{v.note && <span>{v.note}</span>}</li>)}</ol></CaseSection>}
           {!!study?.bts?.length && <CaseSection id="bts" label="Behind the scenes"><ul className="rz-cs-bts">{study.bts.map((t, n) => { const Icon = btsIcon(t, n); return <li className="rz-glass" key={t}><Icon size={20} strokeWidth={1.75} aria-hidden /><span>{t}</span></li>; })}</ul></CaseSection>}
           {hasStory && <PublicProjectCanvas><ProjectStory story={{ ...saved, story: say(saved.story) || "", cultural_context: say(saved.cultural_context) || "", rhozeland_contribution: say(saved.rhozeland_contribution) || "" }} /></PublicProjectCanvas>}
-          <CaseSection id="credits" label="Credits">{credits}{pitch && <a className="rz-os-follow" href={`https://rhozeland.app/pitch/${pitch}`}>Follow the project on RhozeOS <ArrowUpRight size={14} aria-hidden /></a>}</CaseSection>
+          <CaseSection id="credits" label="Credits">{credits}</CaseSection>
           <CaseSection id="on-rhozeos" label="RhozeOS"><RhozeosCard stamp={null} appBase={RHOZEOS_APP_BASE} /></CaseSection>
         </div>
       </div>

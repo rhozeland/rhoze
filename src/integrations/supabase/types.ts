@@ -1359,6 +1359,7 @@ export type Database = {
           package_id: string | null
           paid_at: string | null
           project_id: string | null
+          release_id: string | null
           status: string
           stripe_payment_intent_id: string | null
           stripe_session_id: string | null
@@ -1381,6 +1382,7 @@ export type Database = {
           package_id?: string | null
           paid_at?: string | null
           project_id?: string | null
+          release_id?: string | null
           status?: string
           stripe_payment_intent_id?: string | null
           stripe_session_id?: string | null
@@ -1402,6 +1404,7 @@ export type Database = {
           package_id?: string | null
           paid_at?: string | null
           project_id?: string | null
+          release_id?: string | null
           status?: string
           stripe_payment_intent_id?: string | null
           stripe_session_id?: string | null
@@ -1422,6 +1425,13 @@ export type Database = {
             columns: ["project_id"]
             isOneToOne: false
             referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "intake_requests_release_id_fkey"
+            columns: ["release_id"]
+            isOneToOne: false
+            referencedRelation: "releases"
             referencedColumns: ["id"]
           },
         ]
@@ -2961,6 +2971,7 @@ export type Database = {
           cause_name: string | null
           cause_pct: number
           chain_signature: string | null
+          client_status: string
           coin_image: string | null
           coin_mint: string | null
           coin_name: string | null
@@ -2974,12 +2985,14 @@ export type Database = {
           fingerprint: string | null
           fingerprinted_at: string | null
           id: string
+          kind: string
           milestones: NonNullable<Json>
           owner_note: string | null
           owner_token: string
           payout_wallet: string | null
           published_at: string | null
           slug: string | null
+          square_customer_id: string | null
           status: string
           title: string
           updated_at: string
@@ -2994,6 +3007,7 @@ export type Database = {
           cause_name?: string | null
           cause_pct?: number
           chain_signature?: string | null
+          client_status?: string
           coin_image?: string | null
           coin_mint?: string | null
           coin_name?: string | null
@@ -3007,12 +3021,14 @@ export type Database = {
           fingerprint?: string | null
           fingerprinted_at?: string | null
           id?: string
+          kind?: string
           milestones?: NonNullable<Json>
           owner_note?: string | null
           owner_token: string
           payout_wallet?: string | null
           published_at?: string | null
           slug?: string | null
+          square_customer_id?: string | null
           status?: string
           title?: string
           updated_at?: string
@@ -3026,6 +3042,7 @@ export type Database = {
           cause_name?: string | null
           cause_pct?: number
           chain_signature?: string | null
+          client_status?: string
           coin_image?: string | null
           coin_mint?: string | null
           coin_name?: string | null
@@ -3039,12 +3056,14 @@ export type Database = {
           fingerprint?: string | null
           fingerprinted_at?: string | null
           id?: string
+          kind?: string
           milestones?: NonNullable<Json>
           owner_note?: string | null
           owner_token?: string
           payout_wallet?: string | null
           published_at?: string | null
           slug?: string | null
+          square_customer_id?: string | null
           status?: string
           title?: string
           updated_at?: string
@@ -3289,6 +3308,59 @@ export type Database = {
         }
         Relationships: []
       }
+      rhozeos_links: {
+        Row: {
+          email: string | null
+          linked_at: string | null
+          rhozeland_user_id: string
+          rhozeos_user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          email?: string | null
+          linked_at?: string | null
+          rhozeland_user_id: string
+          rhozeos_user_id?: string | null
+        }
+        Update: {
+          email?: string | null
+          linked_at?: string | null
+          rhozeland_user_id?: string
+          rhozeos_user_id?: string | null
+        }
+        Relationships: []
+      }
+      rhozeos_waitlist: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          link: string | null
+          name: string
+          role: string
+          source: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          link?: string | null
+          name: string
+          role: string
+          source?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          link?: string | null
+          name?: string
+          role?: string
+          source?: string | null
+        }
+        Relationships: []
+      }
       role_presets: {
         Row: {
           created_at: string
@@ -3316,6 +3388,982 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      rz_approvals: {
+        Row: {
+          decided_at: string | null
+          decision: string
+          id: string
+          note: string | null
+          release_id: string
+          subject: string
+          subject_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          decided_at?: string | null
+          decision: string
+          id?: string
+          note?: string | null
+          release_id: string
+          subject: string
+          subject_id: string
+          user_id: string
+        }
+        Update: {
+          decided_at?: string | null
+          decision?: string
+          id?: string
+          note?: string | null
+          release_id?: string
+          subject?: string
+          subject_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rz_approvals_release_id_fkey"
+            columns: ["release_id"]
+            isOneToOne: false
+            referencedRelation: "releases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rz_board_items: {
+        Row: {
+          board_id: string
+          created_at: string | null
+          id: string
+          payload: NonNullable<Json>
+          type: string
+          x: number | null
+          y: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          board_id: string
+          created_at?: string | null
+          id?: string
+          payload: NonNullable<Json>
+          type: string
+          x?: number | null
+          y?: number | null
+        }
+        Update: {
+          board_id?: string
+          created_at?: string | null
+          id?: string
+          payload?: NonNullable<Json>
+          type?: string
+          x?: number | null
+          y?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rz_board_items_board_id_fkey"
+            columns: ["board_id"]
+            isOneToOne: false
+            referencedRelation: "rz_boards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rz_boards: {
+        Row: {
+          created_at: string | null
+          id: string
+          name: string
+          release_id: string
+          settings: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string | null
+          id: string
+          name?: string
+          release_id: string
+          settings?: NonNullable<Json>
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          name?: string
+          release_id?: string
+          settings?: NonNullable<Json>
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rz_boards_release_id_fkey"
+            columns: ["release_id"]
+            isOneToOne: true
+            referencedRelation: "releases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rz_deliverable_versions: {
+        Row: {
+          created_at: string
+          deliverable_id: string
+          id: string
+          note: string | null
+          storage_path: string | null
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          deliverable_id: string
+          id?: string
+          note?: string | null
+          storage_path?: string | null
+          version: number
+        }
+        Update: {
+          created_at?: string
+          deliverable_id?: string
+          id?: string
+          note?: string | null
+          storage_path?: string | null
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rz_deliverable_versions_deliverable_id_fkey"
+            columns: ["deliverable_id"]
+            isOneToOne: false
+            referencedRelation: "rz_deliverables"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rz_deliverables: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          release_id: string
+          status: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          kind?: string
+          release_id: string
+          status?: string
+          title: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          release_id?: string
+          status?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rz_deliverables_release_id_fkey"
+            columns: ["release_id"]
+            isOneToOne: false
+            referencedRelation: "releases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rz_estimates: {
+        Row: {
+          accepted_at: string | null
+          currency: string
+          id: string
+          release_id: string
+          scope_summary: string | null
+          sent_at: string | null
+          square_estimate_ref: string | null
+          status: string
+          total_cents: number
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string | null
+          currency?: string
+          id?: string
+          release_id: string
+          scope_summary?: string | null
+          sent_at?: string | null
+          square_estimate_ref?: string | null
+          status?: string
+          total_cents: number
+        }
+        Update: {
+          accepted_at?: string | null
+          currency?: string
+          id?: string
+          release_id?: string
+          scope_summary?: string | null
+          sent_at?: string | null
+          square_estimate_ref?: string | null
+          status?: string
+          total_cents?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rz_estimates_release_id_fkey"
+            columns: ["release_id"]
+            isOneToOne: false
+            referencedRelation: "releases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rz_files: {
+        Row: {
+          audience: string
+          created_at: string | null
+          id: string
+          kind: string
+          milestone_id: string | null
+          name: string | null
+          release_id: string
+          size_bytes: number | null
+          storage_path: string
+          uploaded_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          audience?: string
+          created_at?: string | null
+          id?: string
+          kind: string
+          milestone_id?: string | null
+          name?: string | null
+          release_id: string
+          size_bytes?: number | null
+          storage_path: string
+          uploaded_by?: string | null
+        }
+        Update: {
+          audience?: string
+          created_at?: string | null
+          id?: string
+          kind?: string
+          milestone_id?: string | null
+          name?: string | null
+          release_id?: string
+          size_bytes?: number | null
+          storage_path?: string
+          uploaded_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rz_files_milestone_id_fkey"
+            columns: ["milestone_id"]
+            isOneToOne: false
+            referencedRelation: "rz_milestones"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rz_files_milestone_id_fkey"
+            columns: ["milestone_id"]
+            isOneToOne: false
+            referencedRelation: "rz_milestones_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rz_files_release_id_fkey"
+            columns: ["release_id"]
+            isOneToOne: false
+            referencedRelation: "releases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rz_handoffs: {
+        Row: {
+          created_at: string | null
+          expires_at: string
+          id: string
+          release_id: string
+          rhozeos_project_id: string | null
+          rhozeos_url: string | null
+          selected: NonNullable<Json>
+          snapshot: NonNullable<Json>
+          snapshot_hash: string
+          status: string
+          used_at: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string | null
+          expires_at: string
+          id?: string
+          release_id: string
+          rhozeos_project_id?: string | null
+          rhozeos_url?: string | null
+          selected?: NonNullable<Json>
+          snapshot: NonNullable<Json>
+          snapshot_hash: string
+          status?: string
+          used_at?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          expires_at?: string
+          id?: string
+          release_id?: string
+          rhozeos_project_id?: string | null
+          rhozeos_url?: string | null
+          selected?: NonNullable<Json>
+          snapshot?: NonNullable<Json>
+          snapshot_hash?: string
+          status?: string
+          used_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rz_handoffs_release_id_fkey"
+            columns: ["release_id"]
+            isOneToOne: false
+            referencedRelation: "releases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rz_invoices: {
+        Row: {
+          amount_cents: number
+          created_at: string | null
+          currency: string
+          discount_cents: number
+          due_on: string | null
+          estimate_id: string | null
+          id: string
+          kind: string
+          milestone_id: string | null
+          paid_at: string | null
+          public_url: string | null
+          release_id: string
+          square_invoice_id: string | null
+          square_invoice_version: number | null
+          square_order_id: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_cents: number
+          created_at?: string | null
+          currency?: string
+          discount_cents?: number
+          due_on?: string | null
+          estimate_id?: string | null
+          id?: string
+          kind: string
+          milestone_id?: string | null
+          paid_at?: string | null
+          public_url?: string | null
+          release_id: string
+          square_invoice_id?: string | null
+          square_invoice_version?: number | null
+          square_order_id?: string | null
+          status?: string
+        }
+        Update: {
+          amount_cents?: number
+          created_at?: string | null
+          currency?: string
+          discount_cents?: number
+          due_on?: string | null
+          estimate_id?: string | null
+          id?: string
+          kind?: string
+          milestone_id?: string | null
+          paid_at?: string | null
+          public_url?: string | null
+          release_id?: string
+          square_invoice_id?: string | null
+          square_invoice_version?: number | null
+          square_order_id?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rz_invoices_estimate_id_fkey"
+            columns: ["estimate_id"]
+            isOneToOne: false
+            referencedRelation: "rz_estimates"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rz_invoices_milestone_id_fkey"
+            columns: ["milestone_id"]
+            isOneToOne: false
+            referencedRelation: "rz_milestones"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rz_invoices_milestone_id_fkey"
+            columns: ["milestone_id"]
+            isOneToOne: false
+            referencedRelation: "rz_milestones_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rz_invoices_release_id_fkey"
+            columns: ["release_id"]
+            isOneToOne: false
+            referencedRelation: "releases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rz_messages: {
+        Row: {
+          attachment_path: string | null
+          author_id: string
+          body: string
+          created_at: string
+          id: string
+          read_at: string | null
+          release_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          attachment_path?: string | null
+          author_id: string
+          body?: string
+          created_at?: string
+          id?: string
+          read_at?: string | null
+          release_id: string
+        }
+        Update: {
+          attachment_path?: string | null
+          author_id?: string
+          body?: string
+          created_at?: string
+          id?: string
+          read_at?: string | null
+          release_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rz_messages_release_id_fkey"
+            columns: ["release_id"]
+            isOneToOne: false
+            referencedRelation: "releases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rz_milestones: {
+        Row: {
+          amount_cents: number
+          approval_required: boolean
+          approved_at: string | null
+          approved_by: string | null
+          completed_on: string | null
+          deliverable: string | null
+          due_on: string | null
+          id: string
+          invoice_id: string | null
+          phase_id: string | null
+          position: number
+          release_id: string
+          status: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_cents?: number
+          approval_required?: boolean
+          approved_at?: string | null
+          approved_by?: string | null
+          completed_on?: string | null
+          deliverable?: string | null
+          due_on?: string | null
+          id?: string
+          invoice_id?: string | null
+          phase_id?: string | null
+          position: number
+          release_id: string
+          status?: string
+          title: string
+        }
+        Update: {
+          amount_cents?: number
+          approval_required?: boolean
+          approved_at?: string | null
+          approved_by?: string | null
+          completed_on?: string | null
+          deliverable?: string | null
+          due_on?: string | null
+          id?: string
+          invoice_id?: string | null
+          phase_id?: string | null
+          position?: number
+          release_id?: string
+          status?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rz_milestones_phase_id_fkey"
+            columns: ["phase_id"]
+            isOneToOne: false
+            referencedRelation: "rz_phases"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rz_milestones_phase_id_fkey"
+            columns: ["phase_id"]
+            isOneToOne: false
+            referencedRelation: "rz_phases_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rz_milestones_release_id_fkey"
+            columns: ["release_id"]
+            isOneToOne: false
+            referencedRelation: "releases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rz_notifications: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          read_at: string | null
+          release_id: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          read_at?: string | null
+          release_id?: string | null
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          read_at?: string | null
+          release_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rz_notifications_release_id_fkey"
+            columns: ["release_id"]
+            isOneToOne: false
+            referencedRelation: "releases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rz_open_roles: {
+        Row: {
+          amount_cents: number | null
+          currency: string | null
+          discuss: boolean
+          headcount: number
+          id: string
+          location: string | null
+          position: number
+          rate_unit: string | null
+          release_id: string
+          responsibilities: string | null
+          skills: string | null
+          timing: string | null
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_cents?: number | null
+          currency?: string | null
+          discuss?: boolean
+          headcount?: number
+          id?: string
+          location?: string | null
+          position?: number
+          rate_unit?: string | null
+          release_id: string
+          responsibilities?: string | null
+          skills?: string | null
+          timing?: string | null
+          title: string
+        }
+        Update: {
+          amount_cents?: number | null
+          currency?: string | null
+          discuss?: boolean
+          headcount?: number
+          id?: string
+          location?: string | null
+          position?: number
+          rate_unit?: string | null
+          release_id?: string
+          responsibilities?: string | null
+          skills?: string | null
+          timing?: string | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rz_open_roles_release_id_fkey"
+            columns: ["release_id"]
+            isOneToOne: false
+            referencedRelation: "releases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rz_payments: {
+        Row: {
+          amount_cents: number
+          card_brand: string | null
+          created_at: string | null
+          id: string
+          invoice_id: string
+          last4: string | null
+          receipt_url: string | null
+          square_payment_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_cents: number
+          card_brand?: string | null
+          created_at?: string | null
+          id?: string
+          invoice_id: string
+          last4?: string | null
+          receipt_url?: string | null
+          square_payment_id: string
+          status: string
+        }
+        Update: {
+          amount_cents?: number
+          card_brand?: string | null
+          created_at?: string | null
+          id?: string
+          invoice_id?: string
+          last4?: string | null
+          receipt_url?: string | null
+          square_payment_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rz_payments_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: false
+            referencedRelation: "rz_invoices"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rz_phases: {
+        Row: {
+          allocated_cents: number
+          due_on: string | null
+          id: string
+          position: number
+          release_id: string
+          starts_on: string | null
+          status: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          allocated_cents?: number
+          due_on?: string | null
+          id?: string
+          position: number
+          release_id: string
+          starts_on?: string | null
+          status?: string
+          title: string
+        }
+        Update: {
+          allocated_cents?: number
+          due_on?: string | null
+          id?: string
+          position?: number
+          release_id?: string
+          starts_on?: string | null
+          status?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rz_phases_release_id_fkey"
+            columns: ["release_id"]
+            isOneToOne: false
+            referencedRelation: "releases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rz_points_ledger: {
+        Row: {
+          applied_invoice_id: string | null
+          created_at: string
+          id: string
+          kind: string
+          points: number
+          reference: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          applied_invoice_id?: string | null
+          created_at?: string
+          id?: string
+          kind: string
+          points: number
+          reference: string
+          user_id: string
+        }
+        Update: {
+          applied_invoice_id?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          points?: number
+          reference?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      rz_proposals: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          currency: string
+          id: string
+          price_cents: number
+          release_id: string
+          roadmap: NonNullable<Json>
+          scope: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          id?: string
+          price_cents: number
+          release_id: string
+          roadmap?: NonNullable<Json>
+          scope?: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          id?: string
+          price_cents?: number
+          release_id?: string
+          roadmap?: NonNullable<Json>
+          scope?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rz_proposals_release_id_fkey"
+            columns: ["release_id"]
+            isOneToOne: false
+            referencedRelation: "releases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rz_roadmap_versions: {
+        Row: {
+          created_at: string | null
+          created_by: string | null
+          id: string
+          release_id: string
+          snapshot: NonNullable<Json>
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string | null
+          created_by?: string | null
+          id?: string
+          release_id: string
+          snapshot: NonNullable<Json>
+          version: number
+        }
+        Update: {
+          created_at?: string | null
+          created_by?: string | null
+          id?: string
+          release_id?: string
+          snapshot?: NonNullable<Json>
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rz_roadmap_versions_release_id_fkey"
+            columns: ["release_id"]
+            isOneToOne: false
+            referencedRelation: "releases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rz_square_events: {
+        Row: {
+          event_id: string
+          payload: Json | null
+          received_at: string | null
+          type: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          event_id: string
+          payload?: Json | null
+          received_at?: string | null
+          type?: string | null
+        }
+        Update: {
+          event_id?: string
+          payload?: Json | null
+          received_at?: string | null
+          type?: string | null
+        }
+        Relationships: []
+      }
+      rz_tasks: {
+        Row: {
+          done: boolean | null
+          id: string
+          milestone_id: string | null
+          position: number | null
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          done?: boolean | null
+          id?: string
+          milestone_id?: string | null
+          position?: number | null
+          title: string
+        }
+        Update: {
+          done?: boolean | null
+          id?: string
+          milestone_id?: string | null
+          position?: number | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rz_tasks_milestone_id_fkey"
+            columns: ["milestone_id"]
+            isOneToOne: false
+            referencedRelation: "rz_milestones"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rz_tasks_milestone_id_fkey"
+            columns: ["milestone_id"]
+            isOneToOne: false
+            referencedRelation: "rz_milestones_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rz_timecode_comments: {
+        Row: {
+          author_id: string
+          body: string
+          created_at: string
+          id: string
+          timecode_ms: number | null
+          version_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id: string
+          body: string
+          created_at?: string
+          id?: string
+          timecode_ms?: number | null
+          version_id: string
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          created_at?: string
+          id?: string
+          timecode_ms?: number | null
+          version_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rz_timecode_comments_version_id_fkey"
+            columns: ["version_id"]
+            isOneToOne: false
+            referencedRelation: "rz_deliverable_versions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rz_updates: {
+        Row: {
+          audience: string
+          author_id: string
+          body: string | null
+          created_at: string | null
+          id: string
+          media: Json | null
+          release_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          audience?: string
+          author_id: string
+          body?: string | null
+          created_at?: string | null
+          id?: string
+          media?: Json | null
+          release_id: string
+        }
+        Update: {
+          audience?: string
+          author_id?: string
+          body?: string | null
+          created_at?: string | null
+          id?: string
+          media?: Json | null
+          release_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rz_updates_release_id_fkey"
+            columns: ["release_id"]
+            isOneToOne: false
+            referencedRelation: "releases"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       saved_profiles: {
         Row: {
@@ -3927,6 +4975,70 @@ export type Database = {
         }
         Relationships: []
       }
+      rz_milestones_public: {
+        Row: {
+          due_on: string | null
+          id: string | null
+          position: number | null
+          release_id: string | null
+          status: string | null
+          title: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "rz_milestones_release_id_fkey"
+            columns: ["release_id"]
+            isOneToOne: false
+            referencedRelation: "releases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rz_open_roles_public: {
+        Row: {
+          headcount: number | null
+          id: string | null
+          location: string | null
+          position: number | null
+          release_id: string | null
+          responsibilities: string | null
+          skills: string | null
+          timing: string | null
+          title: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "rz_open_roles_release_id_fkey"
+            columns: ["release_id"]
+            isOneToOne: false
+            referencedRelation: "releases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rz_phases_public: {
+        Row: {
+          due_on: string | null
+          id: string | null
+          position: number | null
+          release_id: string | null
+          starts_on: string | null
+          status: string | null
+          title: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "rz_phases_release_id_fkey"
+            columns: ["release_id"]
+            isOneToOne: false
+            referencedRelation: "releases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_wallet_pubkeys: {
         Row: {
           created_at: string | null
@@ -4383,6 +5495,7 @@ export type Database = {
           cause_name: string | null
           cause_pct: number
           chain_signature: string | null
+          client_status: string
           coin_image: string | null
           coin_mint: string | null
           coin_name: string | null
@@ -4396,12 +5509,14 @@ export type Database = {
           fingerprint: string | null
           fingerprinted_at: string | null
           id: string
+          kind: string
           milestones: NonNullable<Json>
           owner_note: string | null
           owner_token: string
           payout_wallet: string | null
           published_at: string | null
           slug: string | null
+          square_customer_id: string | null
           status: string
           title: string
           updated_at: string
@@ -4526,6 +5641,7 @@ export type Database = {
           cause_name: string | null
           cause_pct: number
           chain_signature: string | null
+          client_status: string
           coin_image: string | null
           coin_mint: string | null
           coin_name: string | null
@@ -4539,12 +5655,14 @@ export type Database = {
           fingerprint: string | null
           fingerprinted_at: string | null
           id: string
+          kind: string
           milestones: NonNullable<Json>
           owner_note: string | null
           owner_token: string
           payout_wallet: string | null
           published_at: string | null
           slug: string | null
+          square_customer_id: string | null
           status: string
           title: string
           updated_at: string
@@ -4675,9 +5793,61 @@ export type Database = {
         Args: { _credits: number; _project_id: string }
         Returns: number
       }
+      rz_accept_proposal: { Args: { p_release: string }; Returns: undefined }
+      rz_award_points: {
+        Args: {
+          p_kind: string
+          p_points: number
+          p_ref: string
+          p_user: string
+        }
+        Returns: undefined
+      }
+      rz_decide: {
+        Args: {
+          p_decision: string
+          p_note: string
+          p_release: string
+          p_subject: string
+          p_subject_id: string
+        }
+        Returns: undefined
+      }
+      rz_finalize_project: {
+        Args: { p_data: Json; p_token: string }
+        Returns: Json
+      }
+      rz_notify: {
+        Args: { p_body: string; p_release: string; p_user: string }
+        Returns: undefined
+      }
+      rz_on_deposit_paid: { Args: { p_release: string }; Returns: undefined }
       rz_owns_release: { Args: { _rid: string }; Returns: boolean }
       rz_owns_release_path: { Args: { _name: string }; Returns: boolean }
+      rz_paste_estimate: {
+        Args: {
+          p_ref: string
+          p_release: string
+          p_summary: string
+          p_total_cents: number
+        }
+        Returns: string
+      }
+      rz_release_reader: { Args: { _rid: string }; Returns: boolean }
       rz_reward_amount: { Args: { p_kind: string }; Returns: number }
+      rz_send_proposal: {
+        Args: {
+          p_price_cents: number
+          p_release: string
+          p_roadmap: Json
+          p_scope: string
+        }
+        Returns: string
+      }
+      rz_set_client_status: {
+        Args: { p_release: string; p_status: string }
+        Returns: undefined
+      }
       rz_slugify: { Args: { _t: string }; Returns: string }
       validate_referral_code: {
         Args: { _code: string }

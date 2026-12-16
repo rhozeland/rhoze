@@ -14,7 +14,7 @@
       "role": "Production, Shoot (live performance), Edit, Finishing and release edit, Raw footage archive",
       "deliverables": [
         "Film (16:9)",
-        "Review cut v1",
+        "Review cut",
         "Organised raw footage archive"
       ],
       "cover": "/hero/ess-b.jpg",
@@ -30,9 +30,9 @@
       },
       "youtube": "2Nuyr57Xe3o",
       "process": [
-        "Live performance shoot on April 1, 2026 (Drive folder 'April 1. Ess B Live Performance Shoot').",
-        "20 raw camera clips organised into a raw footage archive the same week.",
-        "First cut (Just Call Me_v1) delivered for review on April 3, 2026, alongside two sequence exports.",
+        "Live performance shoot on April 1, 2026.",
+        "20 camera clips organised into a footage archive the same week.",
+        "First cut delivered for review on April 3, 2026.",
         "Release edit published on Ess B's YouTube channel on April 17, 2026."
       ],
       "timeline": [
@@ -42,7 +42,7 @@
         },
         {
           "date": "2026-04-03",
-          "event": "v1 cut and raw archive uploaded to Drive"
+          "event": "First cut and footage archive delivered"
         },
         {
           "date": "2026-04-17",
@@ -105,14 +105,14 @@
       "cover": "/hero/we-the-ones.jpg",
       "youtube": "IDnaGbAzRlk",
       "process": [
-        "Rhozeland had been recording with MONEE FINGAZ since late summer 2025, with sessions logged in Drive from August 22, 2025 onward (tracks, bounces and Pro Tools sessions).",
+        "Rhozeland had been recording with MONEE FINGAZ since late summer 2025, from August 22, 2025 onward.",
         "We The Ones was produced as one of a run of videos for the artists, alongside Bombaaa and In 2 Deep.",
         "Released on XCLIZEE MUSIC's YouTube channel on October 4, 2025, credited 'Creative direction & production by Rhozeland'."
       ],
       "timeline": [
         {
           "date": "2025-08-22",
-          "event": "First MONEE FINGAZ session folder in Drive"
+          "event": "First MONEE FINGAZ session"
         },
         {
           "date": "2025-10-04",
@@ -172,7 +172,7 @@
       "deliverables": [
         "Film (16:9)",
         "Mastered picture with final audio",
-        "Four short-form cut-downs (C1 to C4)",
+        "Four short-form cut-downs",
         "Release support"
       ],
       "cover": "/covers/rz-cover-cozal-sefra.jpg",
@@ -192,7 +192,7 @@
         "Scheduling brief sent February 1, 2026 with approved wardrobe for two looks, a scene list and call times.",
         "Shoot day, February 2, 2026. Scene 1 (1:30 to 4:30 PM): 894 College Street, Humber Loop at The Queensway, and Lakeshore and Jamieson, with snow, an empty bus shelter and a terminal waiting area. Scene 2 (5:30 to 8:30 PM): a 24-hour pizza shop on Kingston Road and a parked-car scene at Liverpool Beach / Pickering City Hall gazebo.",
         "Two on-screen talent, with Latayja Lewis as the lead.",
-        "Edit in rounds: v1 and Main v2 (April 5), v3 (April 6), the mastered picture with final audio (May 22), Final May 2026 (May 25), then four short-form cut-downs (C1 to C4, May 25).",
+        "Edit in rounds: first cuts on April 5, a revision on April 6, the mastered picture with final audio on May 22, the final on May 25, then four short-form cut-downs the same day.",
         "Released on Cozal's YouTube channel on June 9, 2026."
       ],
       "timeline": [
@@ -210,11 +210,11 @@
         },
         {
           "date": "2026-04-05",
-          "event": "First cuts (v1, Main v2)"
+          "event": "First cuts"
         },
         {
           "date": "2026-04-06",
-          "event": "v3 cut"
+          "event": "Revised cut"
         },
         {
           "date": "2026-05-22",
@@ -275,7 +275,7 @@
       ],
       "home": true,
       "short": false,
-      "brief": "Rising Phoenix was JSAL's debut album concert at The Rec Room Square One in Mississauga on May 2, 2026. The night needed to be captured as more than a phone recap: performances, the people around JSAL, and content he could post right away.",
+      "brief": "Rising Phoenix was JSAL's debut album concert at The Rec Room Square One in Mississauga on May 2, 2026. The night needed to be captured as more than a phone recap: performances, the people around JSAL, and content JSAL could post right away.",
       "role": "Event coverage (multi-camera), Photography, Interviews, Behind the scenes, Edit, Delivery and posting support",
       "deliverables": [
         "Event recap film",
@@ -297,10 +297,10 @@
       },
       "gallery": "jsal-rising-phoenix",
       "process": [
-        "Covered the full show on May 2, 2026: JSAL's set, the openers (Drive folders 'First Opener' and 'Mikey Bloom'), guests brought on stage, and the room.",
-        "Raw footage (150 files) and 36 photos sent to JSAL on May 4, two days after the show.",
-        "First round of edits delivered May 10: two interviews (JSAL on the night, and AJ on working with him), five performance highlight cuts, a short of JSAL bringing guests on stage, and two interview versions (talking heads and B-roll).",
-        "Event recap film cut from the night (JSAL - Rising Phoenix Event Recap.mp4).",
+        "Covered the full show on May 2, 2026: JSAL's set, the openers, guests brought on stage, and the room.",
+        "Footage and 36 photos sent to JSAL on May 4, two days after the show.",
+        "First round of edits delivered May 10: an interview with AJ on working with JSAL, five performance highlight cuts, a short of JSAL bringing guests on stage, and interview edits with talking heads and B-roll.",
+        "An event recap film cut from the night.",
         "BTS was folded into the interviews instead of a separate piece, a change agreed with the artist."
       ],
       "timeline": [
@@ -365,7 +365,7 @@
         { "title": "AJ on working with JSAL", "line": "77 seconds", "bunnyId": "0169bad0-c428-4b0d-8b60-cbc93fe6eddb", "orientation": "portrait", "poster": "https://vz-4c4059c7-b21.b-cdn.net/0169bad0-c428-4b0d-8b60-cbc93fe6eddb/thumbnail_48efe0d6.jpg" },
         { "title": "Backstage interviews", "line": "61 seconds", "bunnyId": "9f315ef9-f13f-4301-90c7-7f1c4c2afbca", "orientation": "portrait", "poster": "https://vz-4c4059c7-b21.b-cdn.net/9f315ef9-f13f-4301-90c7-7f1c4c2afbca/thumbnail_247e79f4.jpg" },
         { "title": "Artist Spotlight: JSAL", "line": "43 seconds", "bunnyId": "d87fed2b-f785-4d20-acac-8364bb369f0c", "orientation": "portrait", "poster": "/covers/jsal-rising-phoenix.webp", "focus": "40% 20%" },
-        { "title": "Artist Spotlight: JSAL, part 2", "line": "28 seconds", "bunnyId": "1708acee-2112-431e-9c3a-7f42dfdc1520", "orientation": "portrait", "poster": "/galleries/jsal-rising-phoenix/02.jpg", "crop": { "x": 500, "y": 36, "w": 398, "h": 707, "imgW": 1400, "imgH": 788 } }
+        { "title": "JSAL on Rising Phoenix", "line": "28 seconds", "bunnyId": "1708acee-2112-431e-9c3a-7f42dfdc1520", "orientation": "portrait", "poster": "/galleries/jsal-rising-phoenix/02.jpg", "crop": { "x": 500, "y": 36, "w": 398, "h": 707, "imgW": 1400, "imgH": 788 } }
       ],
       "outcome": "Full coverage of JSAL's debut album concert, delivered in eight days and turned into a monthly artist partnership."
     },
@@ -689,7 +689,7 @@
       "brief": "VIBRANT, the agency behind the launch, needed the opening of Collectors Vault by EB Trends, a Pokémon and trading card retail space at CF Toronto Eaton Centre, turned into content that sells the experience: the store, the drops, the lines and the fans.",
       "role": "Event coverage (two nights), Storefront pass, Customer interviews, Edit (sizzle and four themed reels), Subtitled and clean versions",
       "deliverables": [
-        "Main sizzle (V6, 60 s, 16:9) with and without subtitles, plus an alternate",
+        "Main sizzle, 60 seconds, 16:9, with and without subtitles, plus an alternate",
         "Four themed reels: General, Product focus, Turn up party, Giveaway",
         "Four customer interview edits",
         "Storefront stills"
@@ -711,7 +711,7 @@
         "On-camera interviews with four customers and collectors (Eric, Jim, Mark and Rowan), cut as individual finals.",
         "Storefront-only pass on December 2, 2025 for clean architecture shots of the store.",
         "First renders on November 5 and 6, 2025: a main sizzle and four themed reels (General, Product focus, Turn up party, Giveaway).",
-        "The sizzle went through six versions (V2 Nov 14, V3 Nov 20, V4 Nov 25, V5 Dec 9) to the final Sizzle V6 on December 13, 2025, with subtitled, no-subtitle and alternate versions."
+        "The sizzle went through six versions, with revisions on November 14, November 20, November 25 and December 9, to the final on December 13, 2025, with subtitled, no-subtitle and alternate versions."
       ],
       "timeline": [
         {
@@ -724,11 +724,11 @@
         },
         {
           "date": "2025-11-05",
-          "event": "V1 sizzle and themed reels"
+          "event": "First sizzle and themed reels"
         },
         {
           "date": "2025-11-14",
-          "event": "V2 of all five pieces"
+          "event": "Second round of all five pieces"
         },
         {
           "date": "2025-12-02",
@@ -736,7 +736,7 @@
         },
         {
           "date": "2025-12-13",
-          "event": "Sizzle V6 final"
+          "event": "Final sizzle"
         }
       ],
       "facts": [
@@ -752,7 +752,7 @@
         },
         {
           "role": "Additional interview footage",
-          "name": "Sherri (Drive folder 'Sherri Footage'; confirm full name and role)"
+          "name": "Sherri"
         },
         {
           "role": "Agency",
@@ -815,7 +815,7 @@
       "process": [
         "Photo and sizzle reel shot list prepared before the day.",
         "Content capture on October 8, 2026 on DJI and Fujifilm: the build, the bar, the shaken espresso recipe step by step, guests tasting, and the final pour.",
-        "Short cuts SC_1 to SC_3 delivered October 13; the main reel went through versions to Main Reel v4 (A to D, with different music beds) on October 19.",
+        "Three short cuts delivered October 13. The main reel went through versions with different music beds and was delivered October 19.",
         "60 edited photos delivered."
       ],
       "timeline": [
@@ -837,7 +837,7 @@
         },
         {
           "date": "2026-10-19",
-          "event": "Main Reel v4 delivered"
+          "event": "Main reel delivered"
         }
       ],
       "people": [
@@ -869,7 +869,7 @@
       "brief": "eBay Live ran a trading card activation at the Toronto Sports Card Expo at The International Centre in November 2026: guests qualified, got a mystery bag, then ripped and revealed their cards on camera in the eBay Live pack break. VIBRANT needed the whole loop shown, plus the numbers.",
       "role": "Shot list (26 coverage categories), Activation coverage (video and photo), Edit (main recap), Motion graphics and results titles, Photo editing",
       "deliverables": [
-        "Main recap, 9:16, 60 s (V7)",
+        "Main recap, 9:16, 60 seconds",
         "82 edited photos"
       ],
       "cover": "/media/cases/ebay-live/poster.jpg",
@@ -888,7 +888,7 @@
       "process": [
         "Coverage planned as a 26-part shot list: footprint, branded plinths, displayed items, the eBay Live pack break, pack opening and reactions, recording-device entry, social contest, prize counter, mystery bags, QR scans, surveys, staff and guest atmosphere, and the wider expo.",
         "Shot on site over the expo days; coverage window November 5 to 9, 2026 (shared with Next Stop Japan).",
-        "Main recap edited through drafts (Nov 13, 17, 19, 24, 26) to eBay Main V7 on December 1, 2026: a 60-second vertical recap that walks the three steps (qualify, get your mystery bag, rip it and reveal it) and ends on results.",
+        "Main recap edited through drafts on November 13, 17, 19, 24 and 26 to the final on December 1, 2026: a 60-second vertical recap that walks the three steps (qualify, get your mystery bag, rip it and reveal it) and ends on results.",
         "82 edited photos delivered."
       ],
       "timeline": [
@@ -906,11 +906,11 @@
         },
         {
           "date": "2026-11-26",
-          "event": "v6 versions A to E"
+          "event": "Five late drafts"
         },
         {
           "date": "2026-12-01",
-          "event": "eBay Main V7 final"
+          "event": "Final recap"
         }
       ],
       "facts": [
@@ -982,7 +982,7 @@
       "gallery": "next-stop-japan",
       "process": [
         "Coverage on November 5, 7 and 9, 2026 at Cirillo's Academy: opening remarks and talks, cocktail making, hands-on workshops, food, tastings and the bottle shop.",
-        "Recap edited to NSJ Recap v3 (A to C music versions) on November 20, 2026: a 60-second vertical piece with short titles ('A taste of Japan in the heart of Toronto', 'Shochu and awamori took centre stage').",
+        "Recap delivered November 20, 2026 in three music versions: a 60-second vertical piece with short titles ('A taste of Japan in the heart of Toronto', 'Shochu and awamori took centre stage').",
         "200 edited photos delivered."
       ],
       "timeline": [
@@ -1004,7 +1004,7 @@
         },
         {
           "date": "2026-11-20",
-          "event": "Recap v3 delivered"
+          "event": "Recap delivered"
         }
       ],
       "people": [
@@ -1428,9 +1428,6 @@
           "name": "Rhozeland"
         }
       ],
-      "interviews": [
-        "FLVMELAND 3 interview raws in Drive; no finished edit found"
-      ],
       "outcome": "Coverage, interviews and stills across two editions of Maison Flvme's event series."
     },
     {
@@ -1465,7 +1462,7 @@
       "process": [
         "Filming November 6 to 8, 2026: workshops (including an Alain workshop and a GSP workshop), BJJ, meditation, gym action, crowd and lineup, drone.",
         "Interviews with about a dozen instructors and guests.",
-        "Interview cuts v3 and a recap cut (v2) on December 9; main versions per subject on December 14."
+        "Interview cuts and a recap cut on December 9; main versions for each person on December 14."
       ],
       "timeline": [
         {
@@ -1478,7 +1475,7 @@
         },
         {
           "date": "2026-12-09",
-          "event": "Interview v3 and recap draft"
+          "event": "Interview and recap drafts"
         },
         {
           "date": "2026-12-14",

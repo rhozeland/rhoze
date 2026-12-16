@@ -71,7 +71,11 @@ export default function SiteNav({ extra, signIn, signedIn = false, flux = false 
     if (!location.pathname.startsWith("/team")) document.documentElement.classList.remove("dark"); // the team portal keeps its own switch
   }, []);
   useEffect(() => {
-    const onScroll = () => setStuck(window.scrollY > 24);
+    // Glass while the bar is still on the opening picture. A solid pill once that picture is gone.
+    const onScroll = () => {
+      const hero = document.querySelector<HTMLElement>(".pub-hero");
+      setStuck(hero ? window.scrollY > hero.offsetHeight - 80 : window.scrollY > 24);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);

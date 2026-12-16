@@ -515,7 +515,12 @@ setupHoverVideos();
       if (e.target.closest('[data-rz-theme]')) { toggleTheme(); window.dispatchEvent(new Event('theme-changed')); }
       if (e.target.closest('[data-rz-signout]')) { localStorage.removeItem(KEY); location.reload(); }
     });
-    function stuck(){ h.classList.toggle('is-stuck', window.scrollY > 24); }
+    // Glass while the bar is still on the opening picture. A solid pill once that picture is gone.
+    function stuck(){
+      var hero = document.querySelector('.pub-hero');
+      var past = hero ? window.scrollY > hero.offsetHeight - 80 : window.scrollY > 24;
+      h.classList.toggle('is-stuck', past);
+    }
     window.addEventListener('scroll', stuck, { passive: true }); stuck();
 
     if (!sess) return;

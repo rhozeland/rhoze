@@ -2,10 +2,11 @@
 .rz-pod-shell .rz-stage{background:hsl(var(--surface))}
 .rz-pod{display:grid;gap:clamp(36px,6vw,72px);color:hsl(var(--ink));max-width:1180px;margin:0 auto}
 .rz-pod .rz-mono{font-family:var(--rz-mono, ui-monospace, monospace);font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:hsl(var(--mut));margin:0}
-.rz-pod-hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(18px,3vw,36px);align-items:end;min-height:min(70svh,640px)}
-.rz-pod-hero img{width:100%;height:min(70svh,640px);object-fit:cover;border-radius:28px;display:block;background:#161214}
-.rz-pod-hero h1{font:500 clamp(2.6rem,6vw,5.2rem)/.92 var(--rz-display, Georgia, serif);letter-spacing:-.04em;margin:10px 0 0;color:hsl(var(--ink))}
-.rz-pod-hero p{margin:14px 0 0;max-width:36ch;font:400 1.05rem/1.45 var(--rz-body, sans-serif);color:hsl(var(--ink))}
+/* The picture header is styled in flux-public.css. These rules only hold the box if that file is missing. */
+.rz-pod-hero{position:relative;min-height:70svh;color:#fff}
+.rz-pod-hero img{width:100%;height:70svh;object-fit:cover;display:block;background:#161214}
+.rz-pod-hero h1{font:500 clamp(2.6rem,6vw,5.2rem)/.92 "Neue Haas Grotesk Display Pro","Helvetica Neue",Inter,system-ui,sans-serif;letter-spacing:-.04em;margin:10px 0 0;color:#fff}
+.rz-pod-hero p{margin:14px 0 0;max-width:36ch;font:400 1.05rem/1.45 Inter,"Helvetica Neue",system-ui,sans-serif;color:#fff}
 .rz-pod-host{color:hsl(var(--mut))!important}
 .rz-pod-season{display:grid;gap:16px;min-width:0}
 .rz-pod-season header{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
@@ -31,8 +32,8 @@
 .rz-pod-missing{min-height:40vh;align-content:center}
 .rz-pod-missing h1{font:500 clamp(2rem,5vw,3rem)/1 var(--rz-display, Georgia, serif);margin:0 0 16px}
 @media(max-width:800px){
-  .rz-pod-hero{grid-template-columns:1fr;min-height:0}
-  .rz-pod-hero img{height:52svh;border-radius:22px}
+  .rz-pod-hero{min-height:0}
+  .rz-pod-hero img{height:78svh}
   .rz-pod-rail li{flex-basis:78vw}
   .rz-pod-turn{grid-template-columns:1fr}
   .rz-pod-turn a:last-child{text-align:left}

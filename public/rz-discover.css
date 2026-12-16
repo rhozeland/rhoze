@@ -83,13 +83,21 @@
   .page-projects .projects-grid.is-list .work-body h3{font-size:1rem!important}
 }
 
-/* Every work card is the same 16:10 frame. Band, contain and pillar zoom no longer change the size. */
+/* Every work card is the same 16:9 frame, filled edge to edge. A band, a square or a pillar no longer changes the size. */
 .page-projects .projects-grid .work-card.work-card--band,
-.page-projects .projects-grid .work-card.work-card--contain{grid-column:auto;grid-row:span 1}
+.page-projects .projects-grid .work-card.work-card--contain,
+.page-projects .projects-grid .work-card.work-card--square{grid-column:auto;grid-row:span 1}
 .page-projects .projects-grid .work-card.work-card--band>img,
 .page-projects .projects-grid .work-card.work-card--band>.work-video,
 .page-projects .projects-grid .work-card.work-card--contain>img,
-.page-projects .projects-grid .work-card>img.rz-pillar{aspect-ratio:16/10!important;object-fit:cover!important;object-position:center!important;transform:none!important;background:transparent}
+.page-projects .projects-grid .work-card.work-card--square>img,
+.page-projects .projects-grid .work-card>img.rz-pillar{aspect-ratio:16/9!important;object-fit:cover!important;background:transparent}
+.page-projects .projects-grid.is-list .work-card{grid-template-columns:220px minmax(0,1fr)}
+.page-projects .projects-grid.is-list .work-card>img,
+.page-projects .projects-grid.is-list .work-card>.work-video{aspect-ratio:16/9!important;width:100%;height:auto}
+@media(max-width:640px){
+  .page-projects .projects-grid.is-list .work-card{grid-template-columns:132px minmax(0,1fr)}
+}
 .rz-live{max-width:1600px;margin:0 auto;padding:8px 40px 48px}
 .rz-live h2{font:500 clamp(1.75rem,3vw,2.5rem)/1.05 var(--rz-display);letter-spacing:-.03em;margin:0 0 16px}
 .rz-live-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}

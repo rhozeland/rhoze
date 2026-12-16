@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>!function(){document.documentElement.classList.remove('dark');}();</script>
+<script>!function(){document.documentElement.classList.remove('dark');document.documentElement.classList.add('rz-flux-public');}();</script>
 <!--URL-CLEAN--><script>!function(){try{var p=location.pathname;if(/\.html$/i.test(p)){var clean=p.replace(/\.html$/i,"")||"/";history.replaceState(null,"",clean+location.search+location.hash);}}catch(e){}}();</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -24,6 +24,8 @@
   <link rel="stylesheet" href="/site-nav.css" />
   <link rel="stylesheet" href="/discover-toolbar.css" />
   <link rel="stylesheet" href="/rz-discover.css" />
+  <link rel="stylesheet" href="/flux-public.css" />
+  <link rel="preload" as="image" href="/covers/runners-club-16x9.webp" />
 </head>
 <body class="page-projects">
   <div class="gradient-canvas" aria-hidden="true"></div>
@@ -52,6 +54,18 @@
     </div>
 
     <main>
+
+      <!-- Opening picture. The words sit on the scrim. Search and the category chips stay underneath. -->
+      <section class="pub-hero" aria-labelledby="work-hero-title">
+        <img src="/covers/runners-club-16x9.webp" alt="" width="1920" height="1080" fetchpriority="high" />
+        <div class="pub-hero-copy">
+          <span class="pub-bar" aria-hidden="true"></span>
+          <p class="pub-kicker">{ selected work }</p>
+          <h1 id="work-hero-title">The work.</h1>
+          <p>Campaigns, events, live shows and photo. Made in Toronto.</p>
+          <a class="rz-pill" href="/create.html?new=1">Create a project</a>
+        </div>
+      </section>
 
       <div id="discover-explorer-root"></div>
       <script type="module" src="/src/discover-explorer-main.tsx"></script>
@@ -112,6 +126,12 @@
           </a>
         </div>
       </div>
+
+      <!-- One full-bleed picture before the grid. The cards below keep every project. -->
+      <a class="pub-band" href="/project/jsal-rising-phoenix">
+        <img src="/covers/jsal-rising-phoenix-16x9.webp" alt="" width="1376" height="768" loading="lazy" decoding="async" />
+        <span class="pub-band-copy"><span class="pub-kicker">{ live }</span><span class="pub-band-title">Rising Phoenix</span></span>
+      </a>
 
       <!-- PROJECT GRID -->
       <section class="section" id="discoverWorkSection" style="padding-left:0; padding-right:0; padding-top:0;">
@@ -879,10 +899,19 @@
   };
   </script>
   <script type="module">
-  /* Plain scripts in public/ are loaded at runtime (not bundled), so the page works the same in preview and when built. */
-  const rzLoad = (path) => import(/* @vite-ignore */ path);
-  const [{ applyProjectCardMeta }, { indexCreatorProfiles }] = await Promise.all([rzLoad('/discover-card-meta.js'), rzLoad('/creator-profile-links.js')]);
-    applyProjectCardMeta(document.getElementById('projectsGrid'));
+  /* Plain scripts in public/ are loaded at runtime (not bundled), so the page works the same in preview and when built.
+     Dev refuses that import. The grid still has to open, or the category chips do nothing. */
+  let applyProjectCardMeta = () => {};
+  let indexCreatorProfiles = () => ({ byUser: {}, byName: {} });
+  try {
+    const rzLoad = (path) => import(/* @vite-ignore */ path);
+    const [meta, profiles] = await Promise.all([rzLoad('/discover-card-meta.js'), rzLoad('/creator-profile-links.js')]);
+    applyProjectCardMeta = meta.applyProjectCardMeta;
+    indexCreatorProfiles = profiles.indexCreatorProfiles;
+  } catch (err) {
+    console.warn(err);
+  }
+  applyProjectCardMeta(document.getElementById('projectsGrid'));
   /* Discover: prepend published community projects (open project pop-up) and link names to real profiles. */
   (function () {
     var API = 'https://hdlpvcsxyxirywjkhsui.supabase.co/rest/v1/';

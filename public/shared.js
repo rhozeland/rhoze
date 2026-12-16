@@ -647,7 +647,7 @@ window.rzMatchesWork = function(card, filter){
     Array.prototype.forEach.call(grid.querySelectorAll('a[href]'), function(a){ have[a.getAttribute('href')] = 1; });
     studies.forEach(function(c){
       // No empty cards, and no pages we have taken off the work grid.
-      if (!c || !c.slug || !c.cover) return;
+      if (!c || !c.slug || !c.cover || /palapa/i.test(c.slug + ' ' + (c.title || '') + ' ' + (c.cover || ''))) return;
       if (/^(the-mask-ooak|saint-flair-west-ooak|saunoa|true-north-transparency-true-north-transparency)$/.test(c.slug)) return;
       if (window.rzIsArchiveOnly && window.rzIsArchiveOnly(c)) return;
       var href = '/project/' + encodeURIComponent(c.slug);
@@ -659,28 +659,57 @@ window.rzMatchesWork = function(card, filter){
       a.href = href; a.className = 'work-card fade-in visible'; a.setAttribute('data-kind', kind); a.setAttribute('data-category', c.category || '');
       a.setAttribute('data-label', label); a.setAttribute('data-buckets', buckets.join(',')); a.setAttribute('data-discipline', (c.discipline || []).join('|'));
       var safe = function(s){ return String(s || '').replace(/[&<>"]/g, function(ch){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]); }); };
-      var img = c.cover ? '<img src="' + String(c.cover).replace(/"/g, '') + '" alt="' + safe(c.title) + '" loading="lazy" />' : '';
+      var known = window.RZ_COVERS && window.RZ_COVERS[c.slug];
+      var src = (known && known.poster) || c.cover;
+      if (known && known.focus) a.setAttribute('data-focus', '1');
+      var img = src ? '<img src="' + String(src).replace(/"/g, '') + '" alt="' + safe(c.title) + '" loading="lazy" />' : '';
       a.innerHTML = img
         + '<span class="work-type-tag">' + safe(label) + '</span>'
         + '<div class="work-body"><h3>' + safe(c.title) + '</h3><p>' + safe(c.client) + '</p></div>';
       grid.appendChild(a);
     });
+    rzDedupeWork();
     if (window.__rzRenderGrid) window.__rzRenderGrid();
     window.dispatchEvent(new Event('rz-work-painted'));
   }).catch(function(){});
 })();
 // Work cards borrow the 16:10 still from covers.json. The homepage uses the 16:9 hero still instead.
-fetch('/covers.json').then(function(r){ return r.ok ? r.json() : {}; }).catch(function(){ return {}; }).then(function(covers){
-  window.RZ_COVERS = Object.assign(window.RZ_COVERS || {}, covers || {});
+function rzDedupeWork(){
+  var grid = document.getElementById('projectsGrid');
+  if (!grid) return;
+  var seenHref = {}, seenImg = {};
+  Array.prototype.forEach.call(grid.querySelectorAll('a.work-card'), function(card){
+    var href = (card.getAttribute('href') || '').replace(/\/+$/, '');
+    var img = card.querySelector('img');
+    var src = img ? String(img.getAttribute('src') || '').split('?')[0] : '';
+    var text = (card.textContent || '');
+    if (/palapa/i.test(href + ' ' + text + ' ' + src)) { card.remove(); return; }
+    if ((href && seenHref[href]) || (src && seenImg[src])) { card.remove(); return; }
+    if (href) seenHref[href] = 1;
+    if (src) seenImg[src] = 1;
+  });
+}
+function rzApplyCovers(){
+  if (!window.RZ_COVERS) return;
   document.querySelectorAll('a.work-card[href*="/project/"]').forEach(function(card){
     var slug = (card.getAttribute('href') || '').split('/project/')[1] || '';
     slug = decodeURIComponent(slug.split(/[?#]/)[0].replace(/\/$/, ''));
     var cover = window.RZ_COVERS[slug];
     if (!cover || !cover.poster) return;
     var img = card.querySelector('img');
-    if (img) img.src = cover.poster;
+    if (img) {
+      img.src = cover.poster;
+      // One card keeps a face that is not in the middle of the frame.
+      if (cover.focus) card.setAttribute('data-focus', '1');
+    }
     var video = card.querySelector('video');
     if (video) { video.poster = cover.poster; if (cover.loop) video.src = cover.loop; }
   });
+  rzDedupeWork();
+}
+fetch('/covers.json').then(function(r){ return r.ok ? r.json() : {}; }).catch(function(){ return {}; }).then(function(covers){
+  window.RZ_COVERS = Object.assign(window.RZ_COVERS || {}, covers || {});
+  rzApplyCovers();
 });
+window.addEventListener('rz-work-painted', rzApplyCovers);
 // RhozeOS links leave this site. No waitlist sheet on rhozeland.com.

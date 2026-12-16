@@ -22,7 +22,12 @@
 .page-projects .projects-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-rows:auto!important;grid-auto-flow:row!important;gap:16px!important;align-items:start}
 .page-projects .projects-grid .work-card{grid-row:auto!important;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;border:1px solid var(--rz-line);border-radius:var(--rz-r-card);background:var(--rz-card);box-shadow:var(--rz-shadow);overflow:hidden;color:var(--rz-ink);transition:transform .35s var(--rz-ease),box-shadow .35s var(--rz-ease)}
 .page-projects .projects-grid .work-card:hover,.page-projects .projects-grid .work-card:focus-visible{transform:translateY(-2px);box-shadow:var(--rz-shadow-lift)}
-.page-projects .projects-grid .work-card>img,.page-projects .projects-grid .work-card>.work-video{position:static!important;inset:auto;grid-area:1/1;display:block;width:100%;height:auto!important;aspect-ratio:16/10;object-fit:cover!important;object-position:center;transform:none;transition:transform .6s var(--rz-ease),opacity .35s ease}
+.page-projects .projects-grid{grid-auto-flow:row!important}
+.page-projects .projects-grid .work-card,.page-projects .projects-grid .work-card--square,.page-projects .projects-grid .work-card--portrait{grid-row:auto!important;grid-column:auto!important}
+.page-projects .projects-grid .work-card>img,.page-projects .projects-grid .work-card>.work-video{position:static!important;inset:auto;grid-area:1/1;display:block;width:100%;height:auto!important;aspect-ratio:16/9;object-fit:cover!important;object-position:center;transform:none;transition:transform .6s var(--rz-ease),opacity .35s ease}
+/* Rising Phoenix only: her face is left of center, so a center crop hid it. */
+.page-projects .projects-grid .work-card[data-focus]>img{object-position:40% 20%!important}
+.page-projects .projects-grid.is-list .work-card[data-focus]>img{object-position:38% 15%!important}
 .page-projects .projects-grid .work-card:hover>img,.page-projects .projects-grid .work-card:hover>.work-video,.page-projects .projects-grid .work-card.is-hover-preview>img,.page-projects .projects-grid .work-card.is-hover-preview>.work-video{transform:scale(1.02)}
 .page-projects .projects-grid .work-card>.work-video{opacity:0;pointer-events:none}
 .page-projects .projects-grid .work-card.is-hover-preview>.work-video{opacity:1}

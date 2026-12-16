@@ -4,7 +4,7 @@
  *  Swapping a file here does not change the card frame. */
 export const COVER_RATIO = "16 / 9";
 export const WORK_RATIO = "16 / 10";
-export type CoverEntry = { poster: string; hero: string; loop?: string; loop16x9?: string; weak?: true };
+export type CoverEntry = { poster: string; hero: string; loop?: string; loop16x9?: string; weak?: true; focus?: string };
 
 export const COVERS: Record<string, CoverEntry> = {
   "runners-club": {
@@ -129,11 +129,6 @@ export const COVERS: Record<string, CoverEntry> = {
   "show-me-something-marv": {
     "poster": "/covers/show-me-something-marv.webp",
     "hero": "/covers/show-me-something-marv-16x9.webp"
-  },
-  "2025-2026-development-toronto-palapa-tours": {
-    "poster": "/covers/2025-2026-development-toronto-palapa-tours.webp",
-    "hero": "/covers/2025-2026-development-toronto-palapa-tours-16x9.webp",
-    "weak": true
   },
   "withdrawals-semiah": {
     "poster": "/covers/withdrawals-semiah.webp",
@@ -282,13 +277,9 @@ export const COVERS: Record<string, CoverEntry> = {
     "poster": "/covers/jsal-rising-phoenix.webp",
     "hero": "/covers/jsal-rising-phoenix-16x9.webp",
     "loop": "/covers/jsal-rising-phoenix.mp4",
-    "loop16x9": "/covers/jsal-rising-phoenix-16x9.mp4"
-  },
-  "palapa-tours": {
-    "poster": "/covers/palapa-tours.webp",
-    "hero": "/covers/palapa-tours-16x9.webp",
-    "loop": "/covers/palapa-tours.mp4",
-    "loop16x9": "/covers/palapa-tours-16x9.mp4"
+    "loop16x9": "/covers/jsal-rising-phoenix-16x9.mp4",
+    // Landscape cards keep her face, which sits left of center in the still.
+    "focus": "40% 20%"
   },
   "vibrant-media-night": {
     "poster": "/covers/vibrant-media-night.webp",

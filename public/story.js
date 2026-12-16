@@ -16,7 +16,7 @@ function flagship(d){return ((d&&d.caseStudies)||[]).filter(function(c){
  if(/palapa/i.test([c.slug,c.title,c.client,c.cover].join(' ')))return false;
  return !skip.test([c.title,c.client,c.slug].join(' '))&&!(window.rzIsArchiveOnly&&window.rzIsArchiveOnly(c));
 });}
-function card(c,cls){var a=document.createElement('a');a.href='/project/'+encodeURIComponent(c.slug);a.setAttribute('data-rz-vt','');if(cls)a.className=cls;var img=document.createElement('img');img.src=c.cover;img.alt=c.title+' by '+c.client;img.loading='eager';img.decoding='sync';var span=document.createElement('span');span.textContent=c.title;var small=document.createElement('small');small.textContent=c.client+(c.released?' · '+c.released:'');span.appendChild(small);a.append(img,span);return a;}
+function card(c,cls){var a=document.createElement('a');a.href='/project/'+encodeURIComponent(c.slug);a.setAttribute('data-rz-vt','');if(cls)a.className=cls;var img=document.createElement('img');img.src=c.cover;img.alt=c.title+' by '+c.client;img.loading='eager';img.decoding='sync';if(c.slug==='jsal-rising-phoenix')img.style.objectPosition='38% 15%';var span=document.createElement('span');span.textContent=c.title;var small=document.createElement('small');small.textContent=c.client+(c.released?' · '+c.released:'');span.appendChild(small);a.append(img,span);return a;}
 if(track||tiles) fetch('/case-studies.json').then(function(r){if(!r.ok)throw Error();return r.json();}).then(function(d){
  var list=flagship(d);if(!list.length)throw Error();
  if(tiles){list.slice(0,4).forEach(function(c){tiles.appendChild(card(c,'story-tile'));});if(window.rzFxScan)window.rzFxScan();}

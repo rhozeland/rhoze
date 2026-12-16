@@ -122,11 +122,6 @@
     "poster": "/covers/show-me-something-marv.webp",
     "hero": "/covers/show-me-something-marv-16x9.webp"
   },
-  "2025-2026-development-toronto-palapa-tours": {
-    "poster": "/covers/2025-2026-development-toronto-palapa-tours.webp",
-    "hero": "/covers/2025-2026-development-toronto-palapa-tours-16x9.webp",
-    "weak": true
-  },
   "withdrawals-semiah": {
     "poster": "/covers/withdrawals-semiah.webp",
     "hero": "/covers/withdrawals-semiah-16x9.webp"
@@ -274,13 +269,8 @@
     "poster": "/covers/jsal-rising-phoenix.webp",
     "hero": "/covers/jsal-rising-phoenix-16x9.webp",
     "loop": "/covers/jsal-rising-phoenix.mp4",
-    "loop16x9": "/covers/jsal-rising-phoenix-16x9.mp4"
-  },
-  "palapa-tours": {
-    "poster": "/covers/palapa-tours.webp",
-    "hero": "/covers/palapa-tours-16x9.webp",
-    "loop": "/covers/palapa-tours.mp4",
-    "loop16x9": "/covers/palapa-tours-16x9.mp4"
+    "loop16x9": "/covers/jsal-rising-phoenix-16x9.mp4",
+    "focus": "40% 20%"
   },
   "vibrant-media-night": {
     "poster": "/covers/vibrant-media-night.webp",

@@ -77,7 +77,7 @@
   inset: 0;
   border-radius: inherit;
   padding: 1px;
-  background: var(--flux-rim);
+  background: rgba(255, 255, 255, 0.75);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -184,11 +184,15 @@ html.rz-flux-home .rz-house-grid article::before {
   inset: 0;
   border-radius: inherit;
   padding: 1px;
-  background: var(--flux-rim);
+  background: rgba(255, 255, 255, 0.92);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
   pointer-events: none;
+}
+html.rz-flux-home .rz-picks-grid a:hover::before,
+html.rz-flux-home .rz-house-grid article:hover::before {
+  background: rgba(250, 231, 4, 0.85);
 }
 html.rz-flux-home .rz-case,
 html.rz-flux-home .rz-duo-card {
@@ -205,7 +209,7 @@ html.rz-flux-home .rz-duo-card::before {
   inset: 0;
   border-radius: inherit;
   padding: 1px;
-  background: var(--flux-rim);
+  background: rgba(255, 255, 255, 0.9);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;

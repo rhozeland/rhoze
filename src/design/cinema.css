@@ -1,0 +1,337 @@
+/* Cinematic homepage. Full-bleed film, a glass reel, and editorial rows.
+   The rainbow edge stays on the hero controls. Cards do not get one. */
+
+.cine-hero {
+  position: relative;
+  min-height: 100svh;
+  color: #231F20;
+  background: #F4F6F7;
+  overflow: hidden;
+}
+.cine-stage {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(55% 70% at 28% 42%, #F24CAE 0%, transparent 62%),
+    radial-gradient(48% 64% at 72% 58%, #F78D11 0%, transparent 64%),
+    radial-gradient(42% 50% at 58% 18%, #7CD5F0 0%, transparent 60%),
+    #F7C1E4;
+}
+.cine-video,
+.cine-gl,
+.cine-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.cine-gl { z-index: 1; }
+.cine-gl.is-done { opacity: 0; transition: opacity .6s ease; pointer-events: none; }
+.cine-copy {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 100svh;
+  padding: 18vh 6vw 168px;
+  pointer-events: none;
+}
+.cine-hero h1 {
+  margin: 0;
+  max-width: 16ch;
+  font-family: "Neue Haas Grotesk Display Pro", "Helvetica Neue", Inter, system-ui, sans-serif;
+  font-weight: 500;
+  font-size: clamp(3.4rem, 13vw, 12.5rem);
+  line-height: 0.86;
+  letter-spacing: -0.065em;
+  color: #231F20;
+}
+.cine-hero.is-footage h1,
+.cine-hero.is-footage .cine-lead,
+.cine-hero.is-footage .cine-bracket { color: #fff; }
+.cine-line { display: block; }
+.cine-w { display: inline-block; will-change: transform; }
+.cine-lead {
+  margin: 22px 0 0;
+  max-width: 36ch;
+  font: 400 clamp(1rem, 1.4vw, 1.25rem)/1.45 Inter, "Helvetica Neue", sans-serif;
+  color: #231F20;
+}
+.cine-tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; pointer-events: none; }
+.cine-bracket {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 12px;
+  font: 400 12px/1 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  letter-spacing: 0.04em;
+  color: #231F20;
+}
+.cine-bracket i,
+.cine-bracket b { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.cine-bracket i:first-child { top: 0; left: 0; }
+.cine-bracket i:last-of-type { top: 0; right: 0; }
+.cine-bracket b:first-of-type { bottom: 0; left: 0; }
+.cine-bracket b:last-of-type { bottom: 0; right: 0; }
+
+.cine-controls {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  width: min(640px, calc(100% - 28px));
+}
+.cine-lens {
+  position: relative;
+  display: flex;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.28);
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  backdrop-filter: blur(16px) saturate(170%);
+  filter: url(#cine-refract);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 16px 40px rgba(20, 10, 20, 0.18);
+}
+.cine-lens::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(120deg, rgba(242, 76, 174, 0.9), rgba(160, 120, 255, 0.8) 40%, rgba(124, 213, 240, 0.7));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.cine-lens button {
+  position: relative;
+  z-index: 1;
+  width: 54px;
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #231F20;
+  cursor: pointer;
+}
+.cine-lens button[aria-selected="true"] { transform: scale(1.18); }
+.cine-lens svg { width: 22px; height: 22px; display: block; margin: 0 auto; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.cine-orb {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 0;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.95), transparent 36%),
+    radial-gradient(circle at 70% 80%, rgba(242, 76, 174, 0.45), transparent 42%),
+    rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.8),
+    inset 0 -10px 16px rgba(124, 90, 255, 0.35),
+    0 10px 24px rgba(20, 10, 30, 0.25);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.cine-string { width: 100%; height: 78px; overflow: visible; touch-action: none; cursor: grab; }
+.cine-sag { fill: none; stroke: #fff; stroke-width: 2; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35)); }
+.cine-ball { fill: rgba(255, 255, 255, 0.72); stroke: #F24CAE; stroke-width: 1.6; }
+.cine-open {
+  position: absolute;
+  z-index: 4;
+  right: 28px;
+  bottom: 36px;
+  color: #fff;
+  font: 500 0.95rem/1 Inter, sans-serif;
+  text-decoration: none;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+}
+.cine-now { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+.cine-fan {
+  position: relative;
+  padding: 12vh 0 8vh;
+  background:
+    radial-gradient(40% 50% at 20% 40%, rgba(242, 76, 174, 0.28), transparent 70%),
+    radial-gradient(36% 46% at 80% 60%, rgba(124, 213, 240, 0.32), transparent 70%),
+    #F4F6F7;
+  overflow: hidden;
+}
+.cine-kicker {
+  margin: 0 0 28px;
+  text-align: center;
+  font: 400 12px/1 ui-monospace, Menlo, Consolas, monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #756F70;
+}
+.cine-fan-row {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 0;
+  min-height: 46vh;
+  padding-bottom: 4vh;
+}
+.cine-fan-item {
+  --rot: calc((var(--i) - 2) * 9deg);
+  display: block;
+  width: min(22vw, 240px);
+  margin: 0 -2vw;
+  transform: rotate(var(--rot)) translateY(var(--lift, 40px));
+  filter: drop-shadow(0 18px 24px rgba(35, 31, 32, 0.16));
+}
+.cine-fan-item img {
+  width: 100%;
+  aspect-ratio: 3/4;
+  object-fit: cover;
+  display: block;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 42%, #000 58%, transparent 76%);
+  mask-image: radial-gradient(ellipse at 50% 42%, #000 58%, transparent 76%);
+}
+
+.cine-edit { background: #F4F6F7; }
+.cine-row {
+  position: relative;
+  display: grid;
+  align-items: end;
+  min-height: 88svh;
+  color: #fff;
+  text-decoration: none;
+  overflow: hidden;
+  background: #1a1718;
+}
+.cine-row img,
+.cine-row video,
+.cine-ripple {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cine-row video { opacity: 0; transition: opacity .45s ease; }
+.cine-row:hover video { opacity: 1; }
+.cine-ripple { z-index: 1; pointer-events: none; mix-blend-mode: screen; opacity: 0.85; }
+.cine-row-copy {
+  position: relative;
+  z-index: 2;
+  padding: 8vh 6vw;
+  background: linear-gradient(to top, rgba(12, 10, 12, 0.62), transparent 80%);
+}
+.cine-row h2 {
+  margin: 8px 0 0;
+  font: 500 clamp(3rem, 7vw, 7rem)/0.9 "Neue Haas Grotesk Display Pro", "Helvetica Neue", Inter, sans-serif;
+  letter-spacing: -0.045em;
+}
+.cine-row .cine-mono {
+  font: 400 12px/1 ui-monospace, Menlo, Consolas, monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.cine-band {
+  min-height: 88svh;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 10vh 6vw;
+  background:
+    radial-gradient(50% 60% at 30% 40%, #F24CAE, transparent 60%),
+    radial-gradient(46% 56% at 70% 60%, #F78D11, transparent 62%),
+    radial-gradient(40% 50% at 50% 20%, #7CD5F0, transparent 58%),
+    #F8D0EA;
+  color: #231F20;
+}
+.cine-band h2 {
+  margin: 0;
+  max-width: 12ch;
+  font: 500 clamp(3.2rem, 8vw, 8rem)/0.9 "Neue Haas Grotesk Display Pro", "Helvetica Neue", Inter, sans-serif;
+  letter-spacing: -0.05em;
+}
+.cine-orb-btn {
+  display: grid;
+  place-items: center;
+  width: 148px;
+  height: 148px;
+  margin: 36px auto 0;
+  border-radius: 50%;
+  color: #231F20;
+  text-decoration: none;
+  font: 500 0.95rem/1.2 Inter, sans-serif;
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.95), transparent 40%),
+    rgba(255, 255, 255, 0.35);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  filter: url(#cine-refract);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.85), inset 0 -16px 24px rgba(242, 76, 174, 0.28), 0 18px 40px rgba(35, 31, 32, 0.12);
+}
+
+html.rz-cinema:not(.site-embedded) body:has(.site-nav) { padding: 0 !important; background: #F4F6F7 !important; }
+html.rz-cinema:not(.site-embedded) body:has(.site-nav) .page-shell,
+html.rz-cinema:not(.site-embedded) body:has(.site-nav) div:has(> .site-nav) {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  overflow: visible !important;
+}
+html.rz-cinema .rz-plain,
+html.rz-cinema .rz-picks,
+html.rz-cinema .rz-cases,
+html.rz-cinema .rz-house { display: none !important; }
+
+/* Runner's Club: the portrait fills the first screen. The title sits on it. */
+html:has(.rz-flux) body:has(.site-nav) { padding: 0 !important; }
+.rz-flux .rz-stage { padding-top: 0; }
+.rz-flux .rz-portfolio { position: relative; }
+.rz-flux .rz-pp-top { position: absolute; z-index: 5; top: 88px; left: 0; right: 0; padding: 0 20px; }
+.rz-flux .rz-portfolio.rz-cs header.rz-cs-head {
+  display: grid !important;
+  min-height: 100svh;
+  margin: 0;
+  padding: 0 !important;
+  background: transparent !important;
+}
+.rz-flux .rz-portfolio.rz-cs header.rz-cs-head > * { grid-area: 1 / 1; }
+.rz-flux .rz-cs-head.rz-spectral::before { opacity: 0.12; }
+.rz-flux .rz-cs-cover { width: 100%; max-width: none; margin: 0; border-radius: 0; order: 0 !important; }
+.rz-flux .rz-cs-frame { height: 100svh; max-height: none !important; aspect-ratio: auto !important; border-radius: 0; }
+.rz-flux .rz-cs-head-copy {
+  z-index: 2;
+  align-self: end;
+  padding: 0 6vw 8vh;
+  color: #fff;
+  background: linear-gradient(to top, rgba(16, 12, 14, 0.62), transparent 78%);
+}
+.rz-flux .rz-cs-head h1,
+.rz-flux .rz-cs-head .rz-mono,
+.rz-flux .rz-cs-head .rz-cs-client { color: #fff !important; }
+
+@media (max-width: 720px) {
+  .cine-hero h1 { font-size: clamp(2.8rem, 14vw, 4.6rem); }
+  .cine-copy { padding-bottom: 150px; }
+  .cine-lens button { width: 44px; height: 40px; }
+  .cine-fan-item { width: 42vw; margin: 0 -6vw; }
+  .cine-open { right: 16px; bottom: 120px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cine-w { transform: none !important; opacity: 1 !important; }
+  .cine-gl { display: none !important; }
+  .cine-fan-item { transform: none; }
+}

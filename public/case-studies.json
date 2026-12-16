@@ -362,10 +362,10 @@
         }
       ],
       "interviewMedia": [
-        { "title": "JSAL on the night", "bunnyId": "", "orientation": "landscape" },
-        { "title": "AJ on working with JSAL", "bunnyId": "", "orientation": "landscape" },
-        { "title": "Backstage interviews", "bunnyId": "", "orientation": "landscape" },
-        { "title": "Artist Spotlight: JSAL", "bunnyId": "", "orientation": "landscape" }
+        { "title": "AJ on working with JSAL", "line": "77 seconds", "bunnyId": "0169bad0-c428-4b0d-8b60-cbc93fe6eddb", "orientation": "portrait", "poster": "https://vz-4c4059c7-b21.b-cdn.net/0169bad0-c428-4b0d-8b60-cbc93fe6eddb/thumbnail_48efe0d6.jpg" },
+        { "title": "Backstage interviews", "line": "61 seconds", "bunnyId": "9f315ef9-f13f-4301-90c7-7f1c4c2afbca", "orientation": "portrait", "poster": "https://vz-4c4059c7-b21.b-cdn.net/9f315ef9-f13f-4301-90c7-7f1c4c2afbca/thumbnail_247e79f4.jpg" },
+        { "title": "Artist Spotlight: JSAL", "line": "43 seconds", "bunnyId": "d87fed2b-f785-4d20-acac-8364bb369f0c", "orientation": "portrait", "poster": "/covers/jsal-rising-phoenix.webp", "focus": "40% 20%" },
+        { "title": "Artist Spotlight: JSAL, part 2", "line": "28 seconds", "bunnyId": "1708acee-2112-431e-9c3a-7f42dfdc1520", "orientation": "portrait", "poster": "/galleries/jsal-rising-phoenix/02.jpg", "crop": { "x": 500, "y": 36, "w": 398, "h": 707, "imgW": 1400, "imgH": 788 } }
       ],
       "outcome": "Full coverage of JSAL's debut album concert, delivered in eight days and turned into a monthly artist partnership."
     },

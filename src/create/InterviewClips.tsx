@@ -1,0 +1,30 @@
+import { useState, type CSSProperties } from "react";
+
+type Crop = { x: number; y: number; w: number; h: number; imgW: number; imgH: number };
+type Clip = { title: string; bunnyId: string; orientation?: "landscape" | "portrait"; poster?: string; line?: string; focus?: string; crop?: Crop };
+
+// The gallery file is a wide card with a sharp photo in the middle. This window is that photo, so the blur around it never shows.
+function cropStyle(crop: Crop): CSSProperties {
+  return { width: `${(crop.imgW / crop.w) * 100}%`, height: `${(crop.imgH / crop.h) * 100}%`, left: `${(-crop.x / crop.w) * 100}%`, top: `${(-crop.y / crop.h) * 100}%` };
+}
+
+// The poster stays up until the visitor asks for the film. The player is not loaded before that click.
+// Bunny stills reject some hosts. A request with no referrer is allowed, so the poster can show before play.
+function InterviewCard({ item }: { item: Clip }) {
+  const [open, setOpen] = useState(false);
+  const src = `https://iframe.mediadelivery.net/embed/843596/${item.bunnyId}?autoplay=false&preload=true&responsive=true`;
+  const tall = item.orientation !== "landscape";
+  return <figure className={`rz-iv-card${tall ? " is-tall" : ""}`}>
+    {open ? <div className="rz-iv-stage"><iframe src={src} title={item.title} allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen /></div>
+      : <button type="button" className="rz-iv-play" onClick={() => setOpen(true)} aria-label={`Play ${item.title}`}>
+          {item.poster && <img className={item.crop ? "is-crop" : undefined} src={item.poster} alt="" referrerPolicy="no-referrer" style={item.crop ? cropStyle(item.crop) : item.focus ? { objectPosition: item.focus } : undefined} />}
+          <span className="rz-iv-mark" aria-hidden><svg viewBox="0 0 12 12" width="11" height="11"><path d="M3 1.6v8.8L10.2 6 3 1.6z" fill="currentColor" /></svg></span>
+        </button>}
+    <figcaption><b>{item.title}</b>{item.line && <span>{item.line}</span>}</figcaption>
+  </figure>;
+}
+
+export default function InterviewClips({ items }: { items: Clip[] }) {
+  if (!items.length) return null;
+  return <div className="rz-iv-row">{items.map((item) => <InterviewCard key={item.bunnyId} item={item} />)}</div>;
+}

@@ -111,8 +111,9 @@ html.rz-flux-public .pub-hero .rz-pod-host {
 html.rz-flux-public .pub-hero .rz-pill {
   margin-top: 8px;
   border-radius: 999px;
-  background: #231F20;
-  color: #F4F6F7 !important;
+  /* Ink on the dark fade disappears. A white pill keeps the words readable. */
+  background: #fff;
+  color: #141213 !important;
 }
 html.rz-flux-public .pub-hero .rz-pill--glass {
   background: rgba(255, 255, 255, 0.52);
@@ -201,8 +202,16 @@ html.rz-flux-public .story-page .lore-film .story-film-play::after {
   pointer-events: none;
   background: linear-gradient(180deg, transparent 36%, rgba(35, 31, 32, 0.82));
 }
-html.rz-flux-public .story-page .lore-film .story-film-play-mark { z-index: 2; }
-/* The still has black bars baked in. Cover plus a slight scale crops them without a new file. */
+/* The shared mark rule pins the button to the corner. Pull it in so the circle is fully on the picture. */
+html.rz-flux-public .story-page .lore-film .story-film-play-mark {
+  z-index: 3;
+  top: 50%;
+  left: 50%;
+  right: auto;
+  bottom: auto;
+  margin: 0;
+  transform: translate(-50%, -50%);
+}
 html.rz-flux-public .story-page .lore-film .story-film,
 html.rz-flux-public .story-page .lore-film .story-film-play { background: #231F20; }
 html.rz-flux-public .story-page .lore-film .story-film img {
@@ -211,7 +220,8 @@ html.rz-flux-public .story-page .lore-film .story-film img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transform: scale(1.12);
+  object-position: 68% center;
+  transform: none;
 }
 html.rz-flux-public .story-page .lore-film .lore-h2 { text-shadow: 0 2px 16px #000; }
 html.rz-flux-public .story-page .lore-film .story-film-play > span:not(.story-film-play-mark) { display: none; }
@@ -221,9 +231,11 @@ html.rz-flux-public .story-page .lore-film .pub-band-copy {
   align-self: end;
   z-index: 3;
   width: min(640px, calc(100% - 40px));
-  margin: 0 20px 6vh;
-  padding: 0;
+  margin: 0 20px 4vh;
+  padding: 72px 4px 8px;
   pointer-events: none;
+  /* The second line was landing on the light shirt. This fade keeps both lines on darkness. */
+  background: linear-gradient(180deg, transparent, rgba(20, 18, 19, 0.88) 55%);
 }
 html.rz-flux-public .story-page .lore-film .lore-h2,
 html.rz-flux-public .story-page .lore-film .pub-kicker {
@@ -271,6 +283,9 @@ html.rz-flux-public .rz-pod-episode h1 { font-family: var(--pub-display); color:
 html.rz-flux-public .rz-pod-turn a { background: #fff; border: 0; box-shadow: 0 10px 24px rgba(35, 31, 32, 0.05); }
 
 @media (max-width: 720px) {
+  /* A wide two-shot cropped tall shows the plant in the middle. Park the face instead. */
+  html.rz-flux-public .rz-pod-hero > img { object-position: 20% center; }
+  html.rz-flux-public .rz-pod a.pub-band > img { object-position: 18% center; }
   html.rz-flux-public .pub-hero { margin-top: -84px; min-height: calc(100svh + 84px); }
   html.rz-flux-public .pub-hero-copy,
   html.rz-flux-public .pub-band-copy { padding-inline: 20px; }

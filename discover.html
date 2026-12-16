@@ -25,7 +25,7 @@
   <link rel="stylesheet" href="/discover-toolbar.css" />
   <link rel="stylesheet" href="/rz-discover.css" />
   <link rel="stylesheet" href="/flux-public.css" />
-  <link rel="preload" as="image" href="/covers/runners-club-16x9.webp" />
+  <link rel="preload" as="image" href="/work/runners-club-cover.webp" />
 </head>
 <body class="page-projects">
   <div class="gradient-canvas" aria-hidden="true"></div>
@@ -57,13 +57,14 @@
 
       <!-- Opening picture. The words sit on the scrim. Search and the category chips stay underneath. -->
       <section class="pub-hero" aria-labelledby="work-hero-title">
-        <img src="/covers/runners-club-16x9.webp" alt="" width="1920" height="1080" fetchpriority="high" />
+        <!-- Same cover as Selected work: face and the Runner's Club mark, not a tight red crop. -->
+        <img src="/work/runners-club-cover.webp" alt="" width="1600" height="2400" fetchpriority="high" style="object-position:50% 8%" />
         <div class="pub-hero-copy">
           <span class="pub-bar" aria-hidden="true"></span>
           <p class="pub-kicker">{ selected work }</p>
           <h1 id="work-hero-title">The work.</h1>
           <p>Campaigns, events, live shows and photo. Made in Toronto.</p>
-          <a class="rz-pill" href="/create.html?new=1">Create a project</a>
+          <a class="rz-pill" href="/start">Start a project</a>
         </div>
       </section>
 
@@ -121,7 +122,7 @@
 
             <span class="filter-results" id="filterResults" aria-live="polite"></span>
           </div>
-          <a class="svc-strip-cta" href="/create.html">Create a Project
+          <a class="svc-strip-cta" href="/start">Start a project
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"></path><path d="M7 7h10v10"></path></svg>
           </a>
         </div>

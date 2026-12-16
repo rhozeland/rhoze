@@ -37,7 +37,8 @@ export function PodcastHome() {
       <div className="rz-pod">
         {/* One picture, words on the scrim. The two-column opener is gone. */}
         <section className="rz-pod-hero pub-hero" aria-labelledby="pod-title">
-          <img src={PODCAST.hero} alt="Michael Lé and Vanshika Khanna on The Rhoze Podcast" width={1280} height={720} fetchPriority="high" />
+          {/* A clean frame from the episode file. The illustrated poster stays on the small cards. */}
+          <img src="/podcast/frames/ep01-studio.webp" alt="Michael Lé and Vanshika Khanna recording The Rhoze Podcast" width={1920} height={1080} fetchPriority="high" />
           <div className="pub-hero-copy">
             <span className="pub-bar" aria-hidden="true" />
             <p className="pub-kicker">The Rhoze Podcast</p>
@@ -49,7 +50,7 @@ export function PodcastHome() {
         <SeasonRail season={1} />
         {/* A second picture between the seasons, using a real episode still. */}
         <a className="pub-band" href="/podcast/ep02-ezra">
-          <img src="/podcast/thumbs/ep02-ezra.webp" alt="" width={1280} height={720} loading="lazy" decoding="async" />
+          <img src="/podcast/frames/ep02-studio.webp" alt="" width={1920} height={1080} loading="lazy" decoding="async" />
           <span className="pub-band-copy">
             <span className="pub-kicker">Episode 2</span>
             <span className="pub-band-title">Ezra Dey</span>

@@ -466,6 +466,8 @@ setupHoverVideos();
     var t = new URL(href, location.origin), p = location.pathname.replace(/\/index\.html$/, '').replace(/\/$/, '').replace(/\.html$/, '');
     var view = new URLSearchParams(location.search).get('view');
     if (t.pathname === '/podcast' && (p === '/podcast' || p.indexOf('/podcast/') === 0)) return true;
+    // /work and /discover.html are the same page, so Work stays the solid item on both.
+    if ((t.pathname === '/discover.html' || t.pathname === '/discover') && (p === '/work' || p === '/discover')) return (view || null) === t.searchParams.get('view');
     return p === t.pathname.replace(/\.html$/, '') && (view || null) === t.searchParams.get('view');
   }
   function cur(href){ return isActive(href) ? ' aria-current="page"' : ''; }

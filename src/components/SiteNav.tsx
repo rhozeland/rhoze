@@ -97,6 +97,9 @@ export default function SiteNav({ extra, signIn, signedIn = false, flux = false 
     const path = window.location.pathname.replace(/\/$/, "").replace(/\.html$/, "");
     const view = new URLSearchParams(window.location.search).get("view");
     if (target.pathname === "/podcast" && (path === "/podcast" || path.startsWith("/podcast/"))) return "page" as const;
+    // /work and /discover.html are the same page, so Work stays the solid item on both.
+    const work = target.pathname === "/discover.html" || target.pathname === "/discover";
+    if (work && (path === "/work" || path === "/discover") && view === target.searchParams.get("view")) return "page" as const;
     return path === target.pathname.replace(/\.html$/, "") && view === target.searchParams.get("view") ? "page" as const : undefined;
   };
   const startSignIn = () => { setOpen(false); if (signIn) signIn(); else setAuthOpen(true); };

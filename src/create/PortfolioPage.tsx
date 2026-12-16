@@ -20,6 +20,7 @@ import HoverFrame, { playCardClip, stopCardClip } from './HoverFrame';
 import './leaderboard.css';
 import './board.css';
 import PublicProjectCanvas from './PublicProjectCanvas';
+import { RunnerFilm } from '@/design/RunnerFilm';
 type Entry = { slug: string; title: string; artist: string; image: string; source_url: string; tag: string; date: string; categories: string; video?: string; ratio?: string; rhozeos?: RhozeosRecord; story?: string; cultural_context?: string; rhozeland_contribution?: string };
 /** Project folders that really have a poster or a loop. Anything else is not requested. */
 const PROJECT_FILES: Record<string, { poster?: string; loop?: string }> = {
@@ -175,6 +176,8 @@ export default function PortfolioPage({ slug }: { slug: string }) {
         </div>
         <CaseMedia youtube={headerYt} video={headerYt ? "" : film} cover={poster} ratio={spec?.fit === "contain" ? "3/2" : (study?.ratio || entry?.ratio)} title={title} fit={spec?.fit} focus={spec?.focal || spec?.focus} />
       </header>
+      {/* The portrait stays the first screen. The film, with the glass scrubber, is the one under it. */}
+      {slug === "runners-club" && <RunnerFilm />}
       {slug === "solstalgia-mall" && pack.game && <iframe className="rz-cs-game" src={`/projects/${slug}/index.html`} title="Solstalgia Mall" />}
       {!!study?.chapters?.length && <CaseChapters chapters={study.chapters} />}
       {!!study?.packshots?.length && <CaseGallery images={study.packshots} title={`${title} products`} product />}

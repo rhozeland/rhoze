@@ -82,7 +82,7 @@
   position: absolute;
   z-index: 4;
   left: 50%;
-  bottom: 28px;
+  bottom: max(28px, env(safe-area-inset-bottom));
   transform: translateX(-50%);
   display: grid;
   justify-items: center;
@@ -146,6 +146,8 @@
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
 }
+.cine-lens-gl { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; }
+.cine-lens.is-lens .cine-orb { opacity: 0; }
 .cine-string { width: 100%; height: 78px; overflow: visible; touch-action: none; cursor: grab; }
 .cine-sag { fill: none; stroke: #fff; stroke-width: 2; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35)); }
 .cine-ball { fill: rgba(255, 255, 255, 0.72); stroke: #F24CAE; stroke-width: 1.6; }
@@ -187,7 +189,7 @@
   padding-bottom: 4vh;
 }
 .cine-fan-item {
-  --rot: calc((var(--i) - 2) * 9deg);
+  --rot: calc((var(--i) - 1.5) * 8deg);
   display: block;
   width: min(22vw, 240px);
   margin: 0 -2vw;
@@ -196,11 +198,11 @@
 }
 .cine-fan-item img {
   width: 100%;
-  aspect-ratio: 3/4;
-  object-fit: cover;
+  height: auto;
+  max-height: 52vh;
+  object-fit: contain;
   display: block;
-  -webkit-mask-image: radial-gradient(ellipse at 50% 42%, #000 58%, transparent 76%);
-  mask-image: radial-gradient(ellipse at 50% 42%, #000 58%, transparent 76%);
+  background: transparent;
 }
 
 .cine-edit { background: #F4F6F7; }
@@ -213,7 +215,22 @@
   text-decoration: none;
   overflow: hidden;
   background: #1a1718;
+  transition: transform .55s cubic-bezier(.2, .8, .2, 1);
 }
+/* Shine and a slight scale show on hover before the WebGL ripple has loaded. */
+.cine-row:hover { transform: scale(1.015); }
+.cine-row::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.28) 50%, transparent 60%);
+  transform: translateX(-30%);
+  opacity: 0;
+  transition: opacity .35s ease, transform .7s ease;
+}
+.cine-row:hover::after { opacity: 1; transform: translateX(18%); }
 .cine-row img,
 .cine-row video,
 .cine-ripple {
@@ -230,13 +247,18 @@
   position: relative;
   z-index: 2;
   padding: 8vh 6vw;
-  background: linear-gradient(to top, rgba(12, 10, 12, 0.62), transparent 80%);
+  background: linear-gradient(to top, rgba(12, 10, 12, 0.72), transparent 80%);
 }
-.cine-row h2 {
+/* The flux sheet paints every homepage heading in ink. These titles sit on footage, so they stay white. */
+html.rz-flux-home .rz-home .cine-row h2,
+.rz-home .cine-row h2 {
   margin: 8px 0 0;
+  color: #fff;
   font: 500 clamp(3rem, 7vw, 7rem)/0.9 "Neue Haas Grotesk Display Pro", "Helvetica Neue", Inter, sans-serif;
   letter-spacing: -0.045em;
+  text-shadow: 0 1px 18px rgba(0, 0, 0, 0.35);
 }
+html.rz-flux-home .rz-home .cine-row .cine-mono { color: #fff; }
 .cine-row .cine-mono {
   font: 400 12px/1 ui-monospace, Menlo, Consolas, monospace;
   letter-spacing: 0.12em;
@@ -255,6 +277,28 @@
     radial-gradient(40% 50% at 50% 20%, #7CD5F0, transparent 58%),
     #F8D0EA;
   color: #231F20;
+}
+/* Second screen on Runner's Club: the film, edge to edge, under the portrait. */
+.cine-rc-film {
+  position: relative;
+  min-height: 100svh;
+  background: #141214;
+  overflow: hidden;
+}
+.cine-rc-film video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cine-rc-film .cine-string {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: max(28px, env(safe-area-inset-bottom));
+  width: min(640px, calc(100% - 32px));
+  transform: translateX(-50%);
 }
 .cine-band h2 {
   margin: 0;
@@ -296,9 +340,22 @@ html.rz-cinema .rz-picks,
 html.rz-cinema .rz-cases,
 html.rz-cinema .rz-house { display: none !important; }
 
-/* Runner's Club: the portrait fills the first screen. The title sits on it. */
-html:has(.rz-flux) body:has(.site-nav) { padding: 0 !important; }
-.rz-flux .rz-stage { padding-top: 0; }
+/* Runner's Club: the portrait and the film run edge to edge, same as the homepage reel. */
+html:has(.rz-flux):not(.site-embedded) body:has(.site-nav) { padding: 0 !important; }
+html:has(.rz-flux):not(.site-embedded) body:has(.site-nav) .page-shell,
+html:has(.rz-flux):not(.site-embedded) body:has(.site-nav) div:has(> .site-nav) {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  overflow: visible !important;
+}
+/* The shared stage is a 1400px column with side padding. This page's picture ignores that. */
+.rz-flux .rz-stage { width: 100% !important; max-width: none !important; margin: 0 !important; padding: 0 !important; }
+/* The written case stays in a column. The portrait and the film use the whole screen. */
+.rz-flux .rz-portfolio.rz-archive-dark { max-width: none !important; }
+.rz-flux .rz-cs-body { max-width: 1180px; margin-inline: auto; padding-inline: 24px; box-sizing: border-box; }
 .rz-flux .rz-portfolio { position: relative; }
 .rz-flux .rz-pp-top { position: absolute; z-index: 5; top: 88px; left: 0; right: 0; padding: 0 20px; }
 .rz-flux .rz-portfolio.rz-cs header.rz-cs-head {
@@ -310,8 +367,8 @@ html:has(.rz-flux) body:has(.site-nav) { padding: 0 !important; }
 }
 .rz-flux .rz-portfolio.rz-cs header.rz-cs-head > * { grid-area: 1 / 1; }
 .rz-flux .rz-cs-head.rz-spectral::before { opacity: 0.12; }
-.rz-flux .rz-cs-cover { width: 100%; max-width: none; margin: 0; border-radius: 0; order: 0 !important; }
-.rz-flux .rz-cs-frame { height: 100svh; max-height: none !important; aspect-ratio: auto !important; border-radius: 0; }
+.rz-flux .rz-cs-cover { width: 100%; max-width: none; margin: 0; border-radius: 0 !important; order: 0 !important; }
+.rz-flux .rz-cs-frame { height: 100svh; max-height: none !important; aspect-ratio: auto !important; border-radius: 0 !important; box-shadow: none; }
 .rz-flux .rz-cs-head-copy {
   z-index: 2;
   align-self: end;

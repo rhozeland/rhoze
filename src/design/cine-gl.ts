@@ -198,3 +198,139 @@ export function playRipple(canvas: HTMLCanvasElement, source: HTMLVideoElement |
     canvas.parentElement?.removeEventListener("pointermove", move);
   };
 }
+
+const LENS = `
+precision highp float;
+varying vec2 vUv;
+uniform sampler2D tBar;
+uniform vec2 uRes;
+uniform vec2 uCenter;
+uniform float uRadius;
+uniform float uSquash;
+void main() {
+  vec2 px = vUv * uRes;
+  vec2 d = px - uCenter;
+  d.x /= max(uSquash, 0.72);
+  float dist = length(d);
+  if (dist > uRadius) discard;
+  vec2 p = d / uRadius;
+  float z = sqrt(max(0.0, 1.0 - dot(p, p)));
+  float mag = mix(1.0, 0.52, z);
+  vec2 samplePx = uCenter + vec2(d.x * uSquash, d.y) * mag;
+  vec2 dir = dist > 0.001 ? d / dist : vec2(0.0);
+  float edge = pow(1.0 - z, 1.6);
+  vec2 base = samplePx / uRes;
+  vec3 col;
+  col.r = texture2D(tBar, base + dir * edge * 0.02).r;
+  col.g = texture2D(tBar, base).g;
+  col.b = texture2D(tBar, base - dir * edge * 0.016).b;
+  vec3 n = normalize(vec3(p, z));
+  vec3 light = normalize(vec3(-0.35, 0.55, 0.75));
+  float spec = pow(max(0.0, dot(reflect(-light, n), vec3(0.0, 0.0, 1.0))), 28.0);
+  float fres = pow(1.0 - z, 2.2);
+  vec3 rim = mix(vec3(0.95, 0.30, 0.68), vec3(0.62, 0.45, 1.0), p.x * 0.5 + 0.5);
+  col = mix(col, rim, fres * 0.9);
+  col += spec * vec3(1.0, 0.98, 0.95);
+  gl_FragColor = vec4(col, 0.96);
+}
+`;
+
+function iconImage(svg: SVGElement): Promise<HTMLImageElement> {
+  const clone = svg.cloneNode(true) as SVGElement;
+  clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+  clone.setAttribute("width", "64");
+  clone.setAttribute("height", "64");
+  clone.setAttribute("stroke", "#231F20");
+  const xml = new XMLSerializer().serializeToString(clone);
+  const img = new Image();
+  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(xml);
+  return new Promise((resolve) => { img.onload = () => resolve(img); img.onerror = () => resolve(img); });
+}
+
+async function rasterBar(host: HTMLElement): Promise<HTMLCanvasElement> {
+  const w = Math.max(2, host.clientWidth);
+  const h = Math.max(2, host.clientHeight);
+  const plate = document.createElement("canvas");
+  const dpr = 2;
+  plate.width = w * dpr;
+  plate.height = h * dpr;
+  const ctx = plate.getContext("2d");
+  if (!ctx) return plate;
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = "rgba(255,255,255,0.42)";
+  ctx.beginPath();
+  ctx.roundRect(0, 0, w, h, h / 2);
+  ctx.fill();
+  const hostBox = host.getBoundingClientRect();
+  const buttons = [...host.querySelectorAll("button")];
+  const icons = await Promise.all(buttons.map((btn) => {
+    const svg = btn.querySelector("svg");
+    return svg ? iconImage(svg) : Promise.resolve(null);
+  }));
+  buttons.forEach((btn, i) => {
+    const icon = icons[i];
+    if (!icon || !icon.width) return;
+    const box = btn.getBoundingClientRect();
+    const size = 22;
+    ctx.drawImage(icon, box.left - hostBox.left + (box.width - size) / 2, box.top - hostBox.top + (box.height - size) / 2, size, size);
+  });
+  return plate;
+}
+
+// A glass sphere that magnifies the icons under it. The plain orb shows until this is ready.
+export async function mountLens(host: HTMLElement) {
+  const plate = await rasterBar(host);
+  const canvas = document.createElement("canvas");
+  canvas.className = "cine-lens-gl";
+  host.appendChild(canvas);
+  const renderer = new Renderer({ canvas, dpr: Math.min(window.devicePixelRatio || 1, 1.5), alpha: true, antialias: false });
+  const gl = renderer.gl;
+  gl.clearColor(0, 0, 0, 0);
+  const camera = new Camera(gl);
+  const scene = new Transform();
+  const texture = new Texture(gl, { generateMipmaps: false, minFilter: gl.LINEAR, magFilter: gl.LINEAR, flipY: false, image: plate });
+  const program = new Program(gl, {
+    vertex: VERT,
+    fragment: LENS,
+    transparent: true,
+    depthTest: false,
+    uniforms: {
+      tBar: { value: texture },
+      uRes: { value: [plate.width, plate.height] },
+      uCenter: { value: [plate.width / 2, plate.height / 2] },
+      uRadius: { value: 36 },
+      uSquash: { value: 1 },
+    },
+  });
+  const mesh = new Mesh(gl, { geometry: new Triangle(gl), program });
+  mesh.setParent(scene);
+  let running = true;
+  let prev = 0;
+  const fit = () => {
+    renderer.setSize(host.clientWidth, host.clientHeight);
+    program.uniforms.uRes.value = [canvas.width, canvas.height];
+  };
+  fit();
+  const frame = () => {
+    if (!running) return;
+    const orb = host.querySelector<HTMLElement>(".cine-orb");
+    const bar = host.getBoundingClientRect();
+    const o = orb?.getBoundingClientRect();
+    if (o && bar.width) {
+      const cx = (o.left + o.width / 2 - bar.left) / bar.width * canvas.width;
+      const cy = (o.top + o.height / 2 - bar.top) / bar.height * canvas.height;
+      const vel = cx - prev;
+      prev = cx;
+      const squash = 1 + Math.min(0.22, Math.abs(vel) / canvas.width * 6);
+      program.uniforms.uCenter.value = [cx, canvas.height - cy];
+      program.uniforms.uRadius.value = (o.width / 2) / bar.width * canvas.width;
+      program.uniforms.uSquash.value = squash;
+    }
+    renderer.render({ scene, camera, frustumCull: false });
+    requestAnimationFrame(frame);
+  };
+  host.classList.add("is-lens");
+  requestAnimationFrame(frame);
+  return () => { running = false; };
+}

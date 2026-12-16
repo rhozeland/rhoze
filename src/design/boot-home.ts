@@ -172,6 +172,8 @@ export function bootHome() {
       void import("./cine-gl").then((m) => {
         intro = m.playIntro(canvas, video);
         canvas.addEventListener("cine-open", () => hero.classList.add("is-footage"));
+        const lens = hero.querySelector<HTMLElement>(".cine-lens");
+        if (lens) void m.mountLens(lens);
         hero.querySelectorAll<HTMLElement>(".cine-row").forEach((row) => {
           let stop: (() => void) | null = null;
           row.addEventListener("pointerenter", () => {

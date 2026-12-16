@@ -119,7 +119,7 @@ export default function DiscoverPage() {
   }, [rows, creators]);
 
   return (
-    <Shell right={<a className="rz-btn" href="/create.html?new=1">Create a project</a>}>
+    <Shell right={<a className="rz-btn" href="/create.html?new=1">Start a project</a>}>
       <div className="rz-discover-content">
         <div className="rz-head">
           <h1>Discover</h1>
@@ -150,7 +150,7 @@ export default function DiscoverPage() {
         {rows !== undefined && visible && visible.length === 0 && filter !== "All" && (
           <div className="rz-empty">
             <p>{EMPTY_LABEL[filter]}</p>
-            <a className="rz-btn" href="/create.html?new=1">Create a project</a>
+            <a className="rz-btn" href="/create.html?new=1">Start a project</a>
           </div>
         )}
 

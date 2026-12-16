@@ -482,7 +482,7 @@ setupHoverVideos();
     }).join('');
     var account = sess
       ? '<div class="rz-acct"><a class="rz-ib" href="/me" aria-label="Profile" data-rz-avatar>' + ic('profile', 20) + '</a>'
-        + '<div class="rz-acct-menu"><div data-rz-acct-menu><a href="/me">' + ic('profile', 16) + 'My profile</a><a href="/create.html?new=1">' + ic('create', 16) + 'Create a project</a><a href="/messages">' + ic('messages', 16) + 'Messages</a><a href="/submissions">' + ic('projects', 16) + 'My submissions</a><button type="button" data-rz-signout>' + ic('signout', 16) + 'Sign out</button></div></div></div>'
+        + '<div class="rz-acct-menu"><div data-rz-acct-menu><a href="/me">' + ic('profile', 16) + 'My profile</a><a href="/create.html?new=1">' + ic('create', 16) + 'Start a project</a><a href="/messages">' + ic('messages', 16) + 'Messages</a><a href="/submissions">' + ic('projects', 16) + 'My submissions</a><button type="button" data-rz-signout>' + ic('signout', 16) + 'Sign out</button></div></div></div>'
       : '';
     var h = document.createElement('header');
     h.className = 'site-nav rz-hd';
@@ -580,7 +580,8 @@ setupHoverVideos();
     if (/^\/projects\/?$/.test(location.pathname)) { location.replace('/discover.html' + location.search); return; }
     if (/^\/work\/?$/.test(location.pathname) && !document.getElementById('projectsGrid')) { location.replace('/discover.html' + location.search); return; } // /work alias when the host serves the home page for it
     document.querySelectorAll('a[href="/projects.html"]').forEach(function(a){ a.href='/discover.html'; if (/^(Featured Projects|Projects|Work)$/.test(a.textContent.trim())) a.textContent='Discover'; });
-    document.querySelectorAll('a').forEach(function(a){ if (/^Book a project$/i.test(a.textContent.trim())) { a.href='/create.html?new=1'; a.textContent='Create a Project'; } });
+    // A leftover nav label is pointed at the intake form and renamed on screen.
+    document.querySelectorAll('a').forEach(function(a){ if (/^Book a project$/i.test(a.textContent.trim())) { a.href='/create.html?new=1'; a.textContent='Start a project'; } });
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',normalize); else normalize();
 })();

@@ -1,14 +1,24 @@
 // Homepage behaviour only. No project app, no React. The glass controls and the
 // word springs live here. The shader arrives later, after the page is up.
 
-type Reel = { name: string; href: string; tag: string; src: string; poster: string };
+type Reel = {
+  name: string;
+  href: string;
+  tag: string;
+  src: string;
+  poster: string;
+  start: number;
+  span: number;
+  focus: [number, number];
+  zoom: number;
+};
 
+// Only 1080-or-taller masters. Each one loops the few seconds where the face stays in frame.
 const REELS: Reel[] = [
-  { name: "Runner's Club", href: "/project/runners-club", tag: "Campaign", src: "/videos/rc1.mp4", poster: "/images/rc1-thumb.webp" },
-  { name: "Rising Phoenix", href: "/project/jsal-rising-phoenix", tag: "Live", src: "/videos/hover/jsal-rising-phoenix.mp4", poster: "/covers/jsal-rising-phoenix-16x9.webp" },
-  { name: "Toronto Blockchain Week", href: "/project/toronto-blockchain-week", tag: "Event", src: "/videos/hover/toronto-blockchain-week.mp4", poster: "/galleries/toronto-blockchain-week/01.jpg" },
-  { name: "Solstalgia Mall", href: "/project/solstalgia-mall", tag: "Brand", src: "/projects/solstalgia-mall/loop.mp4", poster: "/projects/solstalgia-mall/poster.jpg" },
-  { name: "Server Incognito", href: "/project/server-incognito", tag: "Installation", src: "/projects/server-incognito/loop.mp4", poster: "/projects/server-incognito/poster.jpg" },
+  { name: "Runner's Club", href: "/project/runners-club", tag: "Campaign", src: "/hero/runners-club.mp4", poster: "/work/runners-club-cover.webp", start: 0.95, span: 0.4, focus: [0.5, 0.64], zoom: 1 },
+  { name: "Rising Phoenix", href: "/project/jsal-rising-phoenix", tag: "Live", src: "/hero/jsal.mp4", poster: "/covers/jsal-rising-phoenix-16x9.webp", start: 2.6, span: 0.8, focus: [0.5, 0.48], zoom: 1 },
+  { name: "Toronto Blockchain Week", href: "/project/toronto-blockchain-week", tag: "Event", src: "/videos/rz-toronto-blockchain-week.mp4", poster: "/galleries/toronto-blockchain-week/01.jpg", start: 0.4, span: 8, focus: [0.42, 0.5], zoom: 1 },
+  { name: "Ess B", href: "/project/just-call-me-ess-b", tag: "Music", src: "/hero/ess-b.mp4", poster: "/covers/just-call-me-ess-b.webp", start: 0.25, span: 1.4, focus: [0.5, 0.42], zoom: 1 },
 ];
 
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -61,16 +71,29 @@ export function bootHome() {
       link.textContent = reel.name;
     }
     hero.dataset.reel = String(i);
+    // The shader reads this so the crop matches the shot. CSS uses the same point when there is no shader.
+    video.dataset.focus = `${reel.focus[0]} ${reel.focus[1]}`;
+    video.dataset.zoom = String(reel.zoom);
+    video.style.objectPosition = `${reel.focus[0] * 100}% ${reel.focus[1] * 100}%`;
     if (reduced()) {
       video.pause();
       video.removeAttribute("src");
       video.poster = reel.poster;
+      hero.classList.add("is-still", "is-footage");
       return;
     }
     if (video.getAttribute("src") !== reel.src) {
-      video.src = reel.src;
       video.poster = reel.poster;
-      void video.play().catch(() => undefined);
+      video.preload = "auto";
+      video.src = reel.src;
+      // preload none would wait for play(), and play() was waiting for metadata. Load it on purpose.
+      video.load();
+      video.addEventListener("loadedmetadata", () => {
+        video.currentTime = reel.start;
+        void video.play().catch(() => undefined);
+      }, { once: true });
+    } else if (Math.abs(video.currentTime - reel.start) > reel.span) {
+      video.currentTime = reel.start;
     }
     scrubTarget = 0;
     if (reveal) intro?.restart();
@@ -165,10 +188,24 @@ export function bootHome() {
   requestAnimationFrame(tick);
 
   if (tabs[0] && orb) orbTarget = tabs[0].offsetLeft + tabs[0].offsetWidth / 2;
+  // Stay on the opening screen. A restored scroll used to hide the film on a phone.
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  if (!location.hash) scrollTo(0, 0);
+  video?.addEventListener("playing", () => hero.classList.add("is-footage"));
+  video?.addEventListener("timeupdate", () => {
+    const reel = REELS[index];
+    if (!reel || dragging || !video.duration) return;
+    const end = Math.min(video.duration - 0.04, reel.start + reel.span);
+    if (video.currentTime >= end) video.currentTime = reel.start;
+  });
   if (!reduced()) {
+    // The film starts with the page. The shader can arrive a moment later.
+    loadReel(0, false);
     const start = () => {
-      loadReel(0, false);
-      if (lowEnd() || !canvas || !video) return;
+      if (lowEnd() || !canvas || !video) {
+        hero.classList.add("is-footage");
+        return;
+      }
       void import("./cine-gl").then((m) => {
         intro = m.playIntro(canvas, video);
         canvas.addEventListener("cine-open", () => hero.classList.add("is-footage"));

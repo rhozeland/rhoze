@@ -3235,11 +3235,11 @@
           <div class="cine-controls">
             <div class="cine-lens" role="tablist" aria-label="Hero reel" data-flux-light>
               <span class="cine-orb" aria-hidden="true"></span>
-              <button type="button" role="tab" data-reel="0" aria-selected="true" aria-label="Runner's Club"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M8 22l2-7 2 3 2-6 2 10"/></svg></button>
-              <button type="button" role="tab" data-reel="1" aria-selected="false" aria-label="Rising Phoenix"><svg viewBox="0 0 24 24"><path d="M12 3l2 6h6l-5 4 2 7-5-4-5 4 2-7-5-4h6z"/></svg></button>
-              <button type="button" role="tab" data-reel="2" aria-selected="false" aria-label="Toronto Blockchain Week"><svg viewBox="0 0 24 24"><path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/></svg></button>
-              <button type="button" role="tab" data-reel="3" aria-selected="false" aria-label="Solstalgia Mall"><svg viewBox="0 0 24 24"><path d="M3 10h18l-2 10H5z"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></button>
-              <button type="button" role="tab" data-reel="4" aria-selected="false" aria-label="Server Incognito"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="6" rx="1"/><rect x="4" y="11" width="16" height="6" rx="1"/><path d="M8 6h.01M8 14h.01"/></svg></button>
+              <!-- Round stills, so each tab is the person in that film. -->
+              <button type="button" role="tab" data-reel="0" aria-selected="true" aria-label="Runner's Club"><img src="/work/runners-club-cover.webp" alt="" width="64" height="64" style="object-position:center 12%" /></button>
+              <button type="button" role="tab" data-reel="1" aria-selected="false" aria-label="Rising Phoenix"><img src="/covers/jsal-rising-phoenix-16x9.webp" alt="" width="64" height="64" style="object-position:center 30%" /></button>
+              <button type="button" role="tab" data-reel="2" aria-selected="false" aria-label="Toronto Blockchain Week"><img src="/galleries/toronto-blockchain-week/01.jpg" alt="" width="64" height="64" style="object-position:center 40%" /></button>
+              <button type="button" role="tab" data-reel="3" aria-selected="false" aria-label="Ess B"><img src="/covers/just-call-me-ess-b.webp" alt="" width="64" height="64" style="object-position:center 32%" /></button>
             </div>
             <svg class="cine-string" viewBox="0 0 600 90" role="slider" aria-label="Scrub the reel" aria-valuemin="0" aria-valuemax="100">
               <path class="cine-sag" d="M20 22 Q 300 22 580 22"/>
@@ -3248,37 +3248,39 @@
           </div>
         </section>
         <section class="cine-fan" aria-label="Selected work">
-          <p class="cine-kicker">Selected work</p>
+          <p class="cine-kicker"><span class="cine-bracket"><i></i><i></i><b></b><b></b>{ selected work }</span></p>
           <div class="cine-fan-row">
-            <a class="cine-fan-item" style="--i:0" href="/project/runners-club"><img src="/cutouts/runners-club.webp" alt="" width="853" height="1280" loading="lazy" decoding="async" /></a>
-            <a class="cine-fan-item" style="--i:1" href="/project/jsal-rising-phoenix"><img src="/cutouts/jsal.webp" alt="" width="960" height="536" loading="lazy" decoding="async" /></a>
-            <a class="cine-fan-item" style="--i:2" href="/project/toronto-wholesale-meats"><img src="/cutouts/twm.webp" alt="" width="853" height="1280" loading="lazy" decoding="async" /></a>
-            <a class="cine-fan-item" style="--i:3" href="/project/just-call-me-ess-b"><img src="/cutouts/ess-b.webp" alt="" width="960" height="540" loading="lazy" decoding="async" /></a>
+            <!-- Straight photo cards. The face sits in the frame of each one. -->
+            <a class="cine-fan-item" style="--i:0;--focus:center 12%" href="/project/runners-club"><img src="/work/runners-club-cover.webp" alt="" width="1600" height="2400" loading="lazy" decoding="async" /></a>
+            <a class="cine-fan-item" style="--i:1;--focus:center 32%" href="/project/jsal-rising-phoenix"><img src="/covers/jsal-rising-phoenix-16x9.webp" alt="" width="1376" height="768" loading="lazy" decoding="async" /></a>
+            <a class="cine-fan-item" style="--i:2;--focus:center 16%" href="/project/toronto-wholesale-meats"><img src="/work/twm-cover.webp" alt="" width="1600" height="2400" loading="lazy" decoding="async" /></a>
+            <a class="cine-fan-item" style="--i:3;--focus:center 30%" href="/project/just-call-me-ess-b"><img src="/covers/just-call-me-ess-b.webp" alt="" width="1920" height="1200" loading="lazy" decoding="async" /></a>
+            <a class="cine-fan-item" style="--i:4;--focus:center 42%" href="/project/toronto-blockchain-week"><img src="/galleries/toronto-blockchain-week/01.jpg" alt="" width="1400" height="788" loading="lazy" decoding="async" /></a>
           </div>
         </section>
 
         <section class="cine-edit" id="work" aria-labelledby="work-title">
-          <h2 id="work-title" class="cine-kicker">Flagship work.</h2>
-          <a class="cine-row" href="/project/runners-club" data-src="/videos/rc1.mp4">
-            <img src="/covers/runners-club-16x9.webp" alt="" width="1600" height="900" loading="lazy" decoding="async" />
+          <h2 id="work-title" class="cine-display">The work</h2>
+          <a class="cine-row" href="/project/runners-club" data-src="/hero/runners-club.mp4">
+            <img src="/work/runners-club-cover.webp" alt="" width="1600" height="2400" loading="lazy" decoding="async" style="object-position:center 14%" />
             <video muted playsinline loop preload="none" aria-hidden="true"></video>
             <canvas class="cine-ripple" aria-hidden="true"></canvas>
             <span class="cine-row-copy"><span class="cine-mono">{ campaign }</span><h2>Runner's Club</h2></span>
           </a>
-          <a class="cine-row" href="/project/jsal-rising-phoenix" data-src="/videos/hover/jsal-rising-phoenix.mp4">
-            <img src="/covers/jsal-rising-phoenix-16x9.webp" alt="" width="1280" height="720" loading="lazy" decoding="async" style="object-position:40% 20%" />
+          <a class="cine-row" href="/project/jsal-rising-phoenix" data-src="/hero/jsal.mp4">
+            <img src="/covers/jsal-rising-phoenix-16x9.webp" alt="" width="1376" height="768" loading="lazy" decoding="async" style="object-position:center 28%" />
             <video muted playsinline loop preload="none" aria-hidden="true"></video>
             <canvas class="cine-ripple" aria-hidden="true"></canvas>
             <span class="cine-row-copy"><span class="cine-mono">{ live }</span><h2>Rising Phoenix</h2></span>
           </a>
           <a class="cine-row" href="/project/solstalgia-mall" data-src="/projects/solstalgia-mall/loop.mp4">
-            <img src="/projects/solstalgia-mall/poster.jpg" alt="" width="800" height="500" loading="lazy" decoding="async" />
+            <img src="/projects/solstalgia-mall/poster.jpg" alt="" width="800" height="500" loading="lazy" decoding="async" style="object-position:center 30%" />
             <video muted playsinline loop preload="none" aria-hidden="true"></video>
             <canvas class="cine-ripple" aria-hidden="true"></canvas>
             <span class="cine-row-copy"><span class="cine-mono">{ brand }</span><h2>Solstalgia Mall</h2></span>
           </a>
           <a class="cine-row" href="/project/server-incognito" data-src="/projects/server-incognito/loop.mp4">
-            <img src="/projects/server-incognito/poster.jpg" alt="" width="800" height="500" loading="lazy" decoding="async" />
+            <img src="/projects/server-incognito/poster.jpg" alt="" width="800" height="500" loading="lazy" decoding="async" style="object-position:center 40%" />
             <video muted playsinline loop preload="none" aria-hidden="true"></video>
             <canvas class="cine-ripple" aria-hidden="true"></canvas>
             <span class="cine-row-copy"><span class="cine-mono">{ installation }</span><h2>Server Incognito</h2></span>
@@ -3286,9 +3288,10 @@
         </section>
 
         <section class="cine-band" id="start" aria-labelledby="start-title">
+          <span class="cine-drift" aria-hidden="true"></span>
           <div>
             <h2 id="start-title">Start a project.</h2>
-            <a class="cine-orb-btn" href="/start">Start a project</a>
+            <a class="cine-orb-btn" href="/start"><span>Start a project</span></a>
           </div>
         </section>
 

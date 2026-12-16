@@ -18,8 +18,24 @@ varying vec2 vUv;
 uniform sampler2D tVideo;
 uniform float uReveal;
 uniform float uReady;
+uniform vec2 uVideo;
+uniform vec2 uView;
+uniform vec2 uFocus;
+uniform float uZoom;
 
 float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
+
+// Same idea as object-fit: cover. uFocus picks which part of the frame stays visible.
+vec2 coverUv(vec2 uv) {
+  float va = uVideo.x / max(uVideo.y, 1.0);
+  float ca = uView.x / max(uView.y, 1.0);
+  vec2 s = vec2(1.0);
+  if (ca > va) s.y = va / ca;
+  else s.x = ca / va;
+  vec2 mapped = uv * s + (1.0 - s) * vec2(0.5, uFocus.y);
+  // Zoom, then park the subject. uFocus.x is where that subject sits across the screen.
+  return (mapped - vec2(0.5, uFocus.y)) / max(uZoom, 1.0) + uFocus;
+}
 
 float bayer(vec2 p) {
   vec2 f = floor(mod(p, 4.0));
@@ -46,8 +62,8 @@ float bayer(vec2 p) {
 }
 
 void main() {
-  vec2 uv = vec2(vUv.x, 1.0 - vUv.y);
-  vec3 vid = texture2D(tVideo, uv).rgb;
+  vec2 uv = coverUv(vec2(vUv.x, 1.0 - vUv.y));
+  vec3 vid = texture2D(tVideo, clamp(uv, 0.0, 1.0)).rgb;
   float L = luma(vid);
   vec3 pink = vec3(0.949, 0.298, 0.682);
   vec3 amber = vec3(0.969, 0.553, 0.067);
@@ -56,10 +72,14 @@ void main() {
   grad = mix(grad, aqua, smoothstep(0.2, 0.9, uv.x) * 0.85);
   float sil = smoothstep(0.12, 0.62, L);
   vec3 poster = mix(grad * 0.42, grad, sil);
-  float cell = bayer(gl_FragCoord.xy / 2.0);
-  float cut = smoothstep(0.08, 0.92, uReveal);
-  float show = step(cell, cut);
-  vec3 col = mix(poster, vid, show * uReady);
+  // Settled look: the footage stays inside the colour, with a light halftone. It does not go back to the raw clip.
+  vec3 tinted = mix(poster, vid, 0.4);
+  float cell = bayer(gl_FragCoord.xy / 2.5);
+  tinted = mix(tinted * 0.78, tinted, smoothstep(0.12, 0.9, cell) * 0.72 + 0.28);
+  float cut = smoothstep(0.02, 1.0, uReveal);
+  vec3 col = mix(poster, tinted, cut * uReady);
+  float scrim = smoothstep(0.62, 0.05, gl_FragCoord.y / max(uView.y, 1.0));
+  col *= mix(1.0, 0.42, scrim * cut);
   gl_FragColor = vec4(col, 1.0);
 }
 `;
@@ -83,7 +103,7 @@ void main() {
 
 export type IntroHandle = { restart: () => void; stop: () => void };
 
-// Draws the dither reveal over a playing video. Stops itself when the picture is fully open.
+// The dither opens onto a graded picture and stays there. The canvas never steps aside for the raw clip.
 export function playIntro(canvas: HTMLCanvasElement, video: HTMLVideoElement): IntroHandle {
   const renderer = new Renderer({ canvas, dpr: Math.min(window.devicePixelRatio || 1, 1.25), alpha: false, antialias: false });
   const gl = renderer.gl;
@@ -93,16 +113,26 @@ export function playIntro(canvas: HTMLCanvasElement, video: HTMLVideoElement): I
   const program = new Program(gl, {
     vertex: VERT,
     fragment: DITHER,
-    uniforms: { tVideo: { value: texture }, uReveal: { value: 0 }, uReady: { value: 0 } },
+    uniforms: {
+      tVideo: { value: texture },
+      uReveal: { value: 0 },
+      uReady: { value: 0 },
+      uVideo: { value: [16, 9] },
+      uView: { value: [1, 1] },
+      uFocus: { value: [0.5, 0.2] },
+      uZoom: { value: 1 },
+    },
   });
   const mesh = new Mesh(gl, { geometry: new Triangle(gl), program });
   mesh.setParent(scene);
   let reveal = 0;
   let running = true;
+  let opened = false;
   let last = performance.now();
   const fit = () => {
     const r = canvas.parentElement?.getBoundingClientRect();
     renderer.setSize(r?.width || window.innerWidth, r?.height || window.innerHeight);
+    program.uniforms.uView.value = [canvas.width, canvas.height];
   };
   fit();
   const onResize = () => fit();
@@ -111,20 +141,21 @@ export function playIntro(canvas: HTMLCanvasElement, video: HTMLVideoElement): I
     if (!running) return;
     const dt = Math.min(0.033, (now - last) / 1000);
     last = now;
+    const focus = (video.dataset.focus || "0.5 0.2").split(" ").map(Number);
+    program.uniforms.uFocus.value = [focus[0] || 0.5, focus[1] || 0.2];
+    program.uniforms.uZoom.value = Number(video.dataset.zoom || 1);
+    if (video.videoWidth) program.uniforms.uVideo.value = [video.videoWidth, video.videoHeight];
     if (video.readyState >= 2) {
       texture.image = video;
       texture.needsUpdate = true;
       program.uniforms.uReady.value = 1;
-      reveal += dt * 0.7;
+      reveal = Math.min(1, reveal + dt * 0.85);
     }
-    program.uniforms.uReveal.value = Math.min(1, reveal);
+    program.uniforms.uReveal.value = reveal;
     renderer.render({ scene, camera, frustumCull: false });
-    if (reveal >= 1.05) {
-      running = false;
-      canvas.classList.add("is-done");
+    if (reveal >= 1 && !opened) {
+      opened = true;
       canvas.dispatchEvent(new Event("cine-open"));
-      window.removeEventListener("resize", onResize);
-      return;
     }
     requestAnimationFrame(frame);
   };
@@ -132,7 +163,7 @@ export function playIntro(canvas: HTMLCanvasElement, video: HTMLVideoElement): I
   return {
     restart() {
       reveal = 0;
-      canvas.classList.remove("is-done");
+      opened = false;
       if (!running) {
         running = true;
         last = performance.now();
@@ -235,18 +266,6 @@ void main() {
 }
 `;
 
-function iconImage(svg: SVGElement): Promise<HTMLImageElement> {
-  const clone = svg.cloneNode(true) as SVGElement;
-  clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-  clone.setAttribute("width", "64");
-  clone.setAttribute("height", "64");
-  clone.setAttribute("stroke", "#231F20");
-  const xml = new XMLSerializer().serializeToString(clone);
-  const img = new Image();
-  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(xml);
-  return new Promise((resolve) => { img.onload = () => resolve(img); img.onerror = () => resolve(img); });
-}
-
 async function rasterBar(host: HTMLElement): Promise<HTMLCanvasElement> {
   const w = Math.max(2, host.clientWidth);
   const h = Math.max(2, host.clientHeight);
@@ -263,17 +282,27 @@ async function rasterBar(host: HTMLElement): Promise<HTMLCanvasElement> {
   ctx.roundRect(0, 0, w, h, h / 2);
   ctx.fill();
   const hostBox = host.getBoundingClientRect();
+  // Round stills of each subject, so the lens magnifies a face instead of a drawn icon.
   const buttons = [...host.querySelectorAll("button")];
-  const icons = await Promise.all(buttons.map((btn) => {
-    const svg = btn.querySelector("svg");
-    return svg ? iconImage(svg) : Promise.resolve(null);
+  await Promise.all(buttons.map((btn) => {
+    const img = btn.querySelector("img");
+    if (!img) return Promise.resolve();
+    if (img.complete && img.naturalWidth) return Promise.resolve();
+    return img.decode().catch(() => undefined);
   }));
-  buttons.forEach((btn, i) => {
-    const icon = icons[i];
-    if (!icon || !icon.width) return;
+  buttons.forEach((btn) => {
+    const img = btn.querySelector("img");
+    if (!img || !img.naturalWidth) return;
     const box = btn.getBoundingClientRect();
-    const size = 22;
-    ctx.drawImage(icon, box.left - hostBox.left + (box.width - size) / 2, box.top - hostBox.top + (box.height - size) / 2, size, size);
+    const size = 28;
+    const x = box.left - hostBox.left + (box.width - size) / 2;
+    const y = box.top - hostBox.top + (box.height - size) / 2;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(x + size / 2, y + size / 2, size / 2, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.drawImage(img, x, y, size, size);
+    ctx.restore();
   });
   return plate;
 }

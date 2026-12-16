@@ -46,7 +46,9 @@
   justify-content: flex-end;
   height: 100%;
   min-height: 100%;
-  padding: 18vh 6vw 168px;
+  /* Room for the nav at the top and the reel controls at the bottom. */
+  padding: 112px 6vw 120px;
+  box-sizing: border-box;
   pointer-events: none;
 }
 /* Darkens only the lower part of the film, so the words stay readable on a bright frame. */
@@ -63,11 +65,13 @@
 .cine-hero.is-still .cine-copy::before { opacity: 1; }
 .cine-hero h1 {
   margin: 0;
-  max-width: 12ch;
+  /* Stay in the left half. The face is framed on the right, and these words must not cross it. */
+  max-width: min(13ch, 42vw);
   font-family: "Neue Haas Grotesk Display Pro", Inter, system-ui, sans-serif;
   font-weight: 500;
-  font-size: clamp(3.4rem, 13vw, 12.5rem);
-  line-height: 0.86;
+  /* vh keeps four lines under the nav on a short laptop. vw keeps the column off the face. */
+  font-size: min(10vw, 9.5vh);
+  line-height: 0.88;
   letter-spacing: -0.065em;
   color: #231F20;
 }
@@ -454,24 +458,55 @@ html:has(.rz-flux):not(.site-embedded) body:has(.site-nav) div:has(> .site-nav) 
 .rz-flux .rz-cs-frame { height: 100svh; max-height: none !important; aspect-ratio: auto !important; border-radius: 0 !important; box-shadow: none; }
 .rz-flux .rz-cs-head-copy {
   z-index: 2;
+  justify-self: start;
   align-self: end;
-  padding: 0 6vw 8vh;
+  /* Narrow left column, so the shirt logo can sit in the open space to the right. */
+  width: min(26rem, 36vw);
+  padding: 32px 28px 6vh 4vw;
   color: #fff;
-  background: linear-gradient(to top, rgba(16, 12, 14, 0.62), transparent 78%);
+  background: linear-gradient(to top, rgba(8, 6, 8, 0.88) 0%, rgba(8, 6, 8, 0.62) 68%, transparent 100%);
 }
 .rz-flux .rz-cs-head h1,
 .rz-flux .rz-cs-head .rz-mono,
-.rz-flux .rz-cs-head .rz-cs-client { color: #fff !important; }
+.rz-flux .rz-cs-head .rz-cs-client,
+.rz-flux .rz-cs-facts-list b { color: #fff !important; }
+/* Keep the title as whole words. "Runner's" was splitting mid-word in a narrow column. */
+.rz-flux .rz-cs-head h1 {
+  overflow-wrap: normal;
+  word-break: normal;
+  font-size: clamp(2.7rem, 5vw, 5.4rem) !important;
+  line-height: 0.9;
+  max-width: 10ch;
+}
+/* The repeat-client line was stretching across the shirt. It stacks in the left column. */
+.rz-flux .rz-cs-facts-list { margin: 12px 0 0; }
+.rz-flux .rz-cs-facts-list li { display: block; }
+.rz-flux .rz-cs-facts-list b { display: block; margin-top: 4px; font-size: 1rem; line-height: 1.35; max-width: 28ch; }
+.rz-flux .rz-cs-frame img {
+  object-position: 50% 4% !important;
+}
+@media (min-width: 900px) {
+  /* Zoom toward her face, then park face and shirt logo to the right of the text column. */
+  .rz-flux .rz-cs-frame img {
+    object-position: 50% 8% !important;
+    transform: scale(1.7);
+    transform-origin: 18% 28%;
+  }
+}
 
 @media (max-width: 720px) {
   .cine-hero { height: 100svh; height: 100dvh; }
-  .cine-hero h1 { font-size: clamp(2.7rem, 13vw, 4.4rem); }
-  .cine-copy { padding: 22vh 6vw 132px; }
+  /* Three lines, full width, so the block stays under the face instead of climbing into it. */
+  .cine-hero h1 { font-size: min(11vw, 6.4vh); max-width: 92vw; }
+  .cine-copy { padding: 88px 6vw 118px; }
   .cine-lens button { width: 46px; height: 42px; }
   .cine-lens button img { width: 24px; height: 24px; }
   .cine-fan-row { padding-inline: 3vw; }
   .cine-fan-item { width: 20vw; margin: 0 -0.6vw; }
   .cine-open { right: 16px; bottom: 108px; }
+  /* On a phone the words sit under the portrait, full width, clear of the logo. */
+  .rz-flux .rz-cs-head-copy { width: auto; gap: 8px; padding: 16px 5vw 3vh; }
+  .rz-flux .rz-cs-frame img { object-position: 50% 4% !important; transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .cine-w { transform: none !important; opacity: 1 !important; }

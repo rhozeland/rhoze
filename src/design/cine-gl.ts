@@ -20,21 +20,21 @@ uniform float uReveal;
 uniform float uReady;
 uniform vec2 uVideo;
 uniform vec2 uView;
-uniform vec2 uFocus;
+uniform vec2 uSubject;
+uniform vec2 uPlace;
 uniform float uZoom;
 
 float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
 
-// Same idea as object-fit: cover. uFocus picks which part of the frame stays visible.
-vec2 coverUv(vec2 uv) {
+// Cover the screen, then park one point of the picture (the face) at one point of the screen.
+vec2 frameUv(vec2 screen) {
   float va = uVideo.x / max(uVideo.y, 1.0);
   float ca = uView.x / max(uView.y, 1.0);
-  vec2 s = vec2(1.0);
-  if (ca > va) s.y = va / ca;
-  else s.x = ca / va;
-  vec2 mapped = uv * s + (1.0 - s) * vec2(0.5, uFocus.y);
-  // Zoom, then park the subject. uFocus.x is where that subject sits across the screen.
-  return (mapped - vec2(0.5, uFocus.y)) / max(uZoom, 1.0) + uFocus;
+  vec2 vis = vec2(1.0);
+  if (ca > va) vis.y = va / ca;
+  else vis.x = ca / va;
+  vis /= max(uZoom, 1.0);
+  return uSubject + (screen - uPlace) * vis;
 }
 
 float bayer(vec2 p) {
@@ -62,8 +62,10 @@ float bayer(vec2 p) {
 }
 
 void main() {
-  vec2 uv = coverUv(vec2(vUv.x, 1.0 - vUv.y));
-  vec3 vid = texture2D(tVideo, clamp(uv, 0.0, 1.0)).rgb;
+  // vUv.y is 0 at the bottom of the screen. Screen y here grows downward, matching a photo.
+  // The video texture is stored the other way up, so the sample flips y or the face lands upside down.
+  vec2 uv = frameUv(vec2(vUv.x, 1.0 - vUv.y));
+  vec3 vid = texture2D(tVideo, clamp(vec2(uv.x, 1.0 - uv.y), 0.0, 1.0)).rgb;
   float L = luma(vid);
   vec3 pink = vec3(0.949, 0.298, 0.682);
   vec3 amber = vec3(0.969, 0.553, 0.067);
@@ -119,7 +121,8 @@ export function playIntro(canvas: HTMLCanvasElement, video: HTMLVideoElement): I
       uReady: { value: 0 },
       uVideo: { value: [16, 9] },
       uView: { value: [1, 1] },
-      uFocus: { value: [0.5, 0.2] },
+      uSubject: { value: [0.5, 0.3] },
+      uPlace: { value: [0.7, 0.35] },
       uZoom: { value: 1 },
     },
   });
@@ -141,8 +144,10 @@ export function playIntro(canvas: HTMLCanvasElement, video: HTMLVideoElement): I
     if (!running) return;
     const dt = Math.min(0.033, (now - last) / 1000);
     last = now;
-    const focus = (video.dataset.focus || "0.5 0.2").split(" ").map(Number);
-    program.uniforms.uFocus.value = [focus[0] || 0.5, focus[1] || 0.2];
+    const subject = (video.dataset.subject || "0.5 0.3").split(" ").map(Number);
+    const place = (video.dataset.place || "0.7 0.35").split(" ").map(Number);
+    program.uniforms.uSubject.value = [subject[0] || 0.5, subject[1] || 0.3];
+    program.uniforms.uPlace.value = [place[0] || 0.7, place[1] || 0.35];
     program.uniforms.uZoom.value = Number(video.dataset.zoom || 1);
     if (video.videoWidth) program.uniforms.uVideo.value = [video.videoWidth, video.videoHeight];
     if (video.readyState >= 2) {

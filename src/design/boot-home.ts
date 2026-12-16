@@ -1,6 +1,7 @@
 // Homepage behaviour only. No project app, no React. The glass controls and the
 // word springs live here. The shader arrives later, after the page is up.
 
+type Shot = { place: [number, number]; zoom: number };
 type Reel = {
   name: string;
   href: string;
@@ -9,17 +10,24 @@ type Reel = {
   poster: string;
   start: number;
   span: number;
-  focus: [number, number];
-  zoom: number;
+  // Where the face sits in the picture. Desktop parks it on the right; a phone parks it up top.
+  subject: [number, number];
+  desk: Shot;
+  phone: Shot;
 };
 
-// Only 1080-or-taller masters. Each one loops the few seconds where the face stays in frame.
+// Only 1080-or-taller masters. Subject is the face, measured from the top-left of the frame.
+// Each window is a stretch where that face stays upright and readable. The hair-flip and the keyboard cut are left out.
+// Desktop parks the face in the right half. A phone parks it in the top half, above the headline.
 const REELS: Reel[] = [
-  { name: "Runner's Club", href: "/project/runners-club", tag: "Campaign", src: "/hero/runners-club.mp4", poster: "/work/runners-club-cover.webp", start: 0.95, span: 0.4, focus: [0.5, 0.64], zoom: 1 },
-  { name: "Rising Phoenix", href: "/project/jsal-rising-phoenix", tag: "Live", src: "/hero/jsal.mp4", poster: "/covers/jsal-rising-phoenix-16x9.webp", start: 2.6, span: 0.8, focus: [0.5, 0.48], zoom: 1 },
-  { name: "Toronto Blockchain Week", href: "/project/toronto-blockchain-week", tag: "Event", src: "/videos/rz-toronto-blockchain-week.mp4", poster: "/galleries/toronto-blockchain-week/01.jpg", start: 0.4, span: 8, focus: [0.42, 0.5], zoom: 1 },
-  { name: "Ess B", href: "/project/just-call-me-ess-b", tag: "Music", src: "/hero/ess-b.mp4", poster: "/covers/just-call-me-ess-b.webp", start: 0.25, span: 1.4, focus: [0.5, 0.42], zoom: 1 },
+  { name: "Runner's Club", href: "/project/runners-club", tag: "Campaign", src: "/hero/runners-club.mp4", poster: "/work/runners-club-cover.webp", start: 1.32, span: 0.42, subject: [0.46, 0.36], desk: { place: [0.78, 0.34], zoom: 1.85 }, phone: { place: [0.5, 0.28], zoom: 1.28 } },
+  // Hold the smiling profile. The frames just before it are a hair-whip, and the group shot after has no single face.
+  { name: "Rising Phoenix", href: "/project/jsal-rising-phoenix", tag: "Live", src: "/hero/jsal.mp4", poster: "/covers/jsal-rising-phoenix-16x9.webp", start: 2.5, span: 0.16, subject: [0.36, 0.44], desk: { place: [0.7, 0.32], zoom: 1.9 }, phone: { place: [0.5, 0.22], zoom: 1.4 } },
+  { name: "Toronto Blockchain Week", href: "/project/toronto-blockchain-week", tag: "Event", src: "/videos/rz-toronto-blockchain-week.mp4", poster: "/galleries/toronto-blockchain-week/01.jpg", start: 1.2, span: 5, subject: [0.55, 0.28], desk: { place: [0.76, 0.34], zoom: 1.65 }, phone: { place: [0.5, 0.26], zoom: 1.3 } },
+  { name: "Ess B", href: "/project/just-call-me-ess-b", tag: "Music", src: "/hero/ess-b.mp4", poster: "/covers/just-call-me-ess-b.webp", start: 0.4, span: 1.05, subject: [0.55, 0.3], desk: { place: [0.82, 0.34], zoom: 1.35 }, phone: { place: [0.5, 0.2], zoom: 1.08 } },
 ];
+
+const phoneFrame = () => matchMedia("(max-width: 720px)").matches;
 
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const lowEnd = () => {
@@ -71,10 +79,12 @@ export function bootHome() {
       link.textContent = reel.name;
     }
     hero.dataset.reel = String(i);
-    // The shader reads this so the crop matches the shot. CSS uses the same point when there is no shader.
-    video.dataset.focus = `${reel.focus[0]} ${reel.focus[1]}`;
-    video.dataset.zoom = String(reel.zoom);
-    video.style.objectPosition = `${reel.focus[0] * 100}% ${reel.focus[1] * 100}%`;
+    // Desktop keeps the face on the right. A phone keeps it in the top half, clear of the headline.
+    const shot = phoneFrame() ? reel.phone : reel.desk;
+    video.dataset.subject = `${reel.subject[0]} ${reel.subject[1]}`;
+    video.dataset.place = `${shot.place[0]} ${shot.place[1]}`;
+    video.dataset.zoom = String(shot.zoom);
+    video.style.objectPosition = `${shot.place[0] * 100}% ${shot.place[1] * 100}%`;
     if (reduced()) {
       video.pause();
       video.removeAttribute("src");
@@ -158,7 +168,14 @@ export function bootHome() {
     orbX = orbNext.v;
     orbVel = orbNext.vel;
     if (orb) orb.style.transform = `translate(${orbX}px, -50%) translateX(-50%)`;
-    if (!dragging && video && video.duration && !reduced()) scrubTarget = video.currentTime / video.duration;
+    // Hold the playhead inside this reel's upright window. timeupdate alone misses a seek.
+    const reelNow = REELS[index];
+    if (!dragging && video && reelNow && video.duration && !reduced()) {
+      const end = Math.min(video.duration - 0.04, reelNow.start + reelNow.span);
+      // Skip while a seek is already in flight, or the next frame just repeats the same jump.
+      if (!video.seeking && (video.currentTime >= end || video.currentTime < reelNow.start - 0.08)) video.currentTime = reelNow.start;
+      scrubTarget = video.currentTime / video.duration;
+    }
     const scrubNext = spring(scrub, scrubTarget, scrubVel, dt, 240, 20);
     scrub = scrubNext.v;
     scrubVel = scrubNext.vel;
@@ -192,6 +209,13 @@ export function bootHome() {
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
   if (!location.hash) scrollTo(0, 0);
   video?.addEventListener("playing", () => hero.classList.add("is-footage"));
+  window.addEventListener("resize", () => {
+    const reel = REELS[index];
+    if (!reel || !video) return;
+    const shot = phoneFrame() ? reel.phone : reel.desk;
+    video.dataset.place = `${shot.place[0]} ${shot.place[1]}`;
+    video.dataset.zoom = String(shot.zoom);
+  });
   video?.addEventListener("timeupdate", () => {
     const reel = REELS[index];
     if (!reel || dragging || !video.duration) return;

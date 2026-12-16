@@ -118,8 +118,13 @@
 .rz-iv-card:hover{transform:translateY(-2px)}
 .rz-iv-play,.rz-iv-stage{position:relative;display:block;width:100%;aspect-ratio:9/16;padding:0;border:0;border-radius:16px;overflow:hidden;background:#161214;cursor:pointer}
 .rz-iv-play img,.rz-iv-stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover;display:block;transition:transform .45s ease}
+.rz-iv-play img.is-crop{inset:auto;max-width:none;object-fit:fill}
 .rz-iv-card:hover .rz-iv-play img{transform:scale(1.04)}
-.rz-iv-mark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:36px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.92);color:#231F20;font:500 .85rem/36px Inter,Helvetica,sans-serif}
+/* Small frosted play control in the corner, so it does not sit on a face. */
+.rz-iv-mark{position:absolute;left:10px;bottom:10px;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.72);color:#231F20;border:1px solid rgba(255,255,255,.55);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 4px 14px rgba(35,31,32,.16)}
+.rz-iv-mark svg{margin-left:1px}
+/* The case sections fade in. Interviews should already be solid once they are on screen. */
+#interviews.rz-cs-sec{opacity:1;transform:none}
 .rz-iv-card figcaption{display:grid;gap:2px;color:var(--rz-ink)}
 .rz-iv-card figcaption b{font:500 1rem/1.25 var(--rz-display);letter-spacing:-.02em}
 .rz-iv-card figcaption span{font:400 .85rem/1.35 var(--rz-body);color:var(--rz-ink-2)}

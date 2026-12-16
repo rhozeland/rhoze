@@ -75,6 +75,8 @@ export type CaseStudy = {
   people?: { role: string; name: string }[];
   facts?: { metric: string; value: string }[];
   interviews?: string[];
+  /** Bunny clips. The section stays hidden until a row has a bunnyId. */
+  interviewMedia?: { title: string; bunnyId: string; orientation: "landscape" | "portrait" }[];
   /** Extra films on the page, such as a cleared interview edit. */
   films?: { src: string; label: string }[];
   /** Extra official links, such as Apple Music beside a Spotify player. */

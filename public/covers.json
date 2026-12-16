@@ -1,7 +1,9 @@
 {
   "runners-club": {
-    "poster": "/covers/runners-club.webp",
-    "hero": "/covers/runners-club-16x9.webp",
+    "cover": "/work/runners-club-cover.webp",
+    "focal": "50% 8%",
+    "poster": "/work/runners-club-cover.webp",
+    "hero": "/work/runners-club-cover.webp",
     "loop": "/covers/runners-club.mp4",
     "loop16x9": "/covers/runners-club-16x9.mp4"
   },
@@ -37,8 +39,10 @@
     "hero": "/covers/house-of-horror-2026-16x9.webp"
   },
   "toronto-wholesale-meats": {
-    "poster": "/covers/toronto-wholesale-meats.webp",
-    "hero": "/covers/toronto-wholesale-meats-16x9.webp"
+    "cover": "/work/twm-cover.webp",
+    "focal": "50% 12%",
+    "poster": "/work/twm-cover.webp",
+    "hero": "/work/twm-cover.webp"
   },
   "recess": {
     "poster": "/covers/recess.webp",
@@ -121,11 +125,6 @@
   "show-me-something-marv": {
     "poster": "/covers/show-me-something-marv.webp",
     "hero": "/covers/show-me-something-marv-16x9.webp"
-  },
-  "2025-2026-development-toronto-palapa-tours": {
-    "poster": "/covers/2025-2026-development-toronto-palapa-tours.webp",
-    "hero": "/covers/2025-2026-development-toronto-palapa-tours-16x9.webp",
-    "weak": true
   },
   "withdrawals-semiah": {
     "poster": "/covers/withdrawals-semiah.webp",
@@ -271,16 +270,10 @@
     "loop16x9": "/covers/server-incognito-16x9.mp4"
   },
   "jsal-rising-phoenix": {
+    "cover": "/covers/jsal-rising-phoenix.webp",
+    "focal": "40% 20%",
     "poster": "/covers/jsal-rising-phoenix.webp",
-    "hero": "/covers/jsal-rising-phoenix-16x9.webp",
-    "loop": "/covers/jsal-rising-phoenix.mp4",
-    "loop16x9": "/covers/jsal-rising-phoenix-16x9.mp4"
-  },
-  "palapa-tours": {
-    "poster": "/covers/palapa-tours.webp",
-    "hero": "/covers/palapa-tours-16x9.webp",
-    "loop": "/covers/palapa-tours.mp4",
-    "loop16x9": "/covers/palapa-tours-16x9.mp4"
+    "hero": "/covers/jsal-rising-phoenix.webp"
   },
   "vibrant-media-night": {
     "poster": "/covers/vibrant-media-night.webp",

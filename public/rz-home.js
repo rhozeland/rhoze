@@ -24,21 +24,24 @@
     'we-the-ones-monee-fingaz-1cuzzmn': '/images/fingaz-we-the-ones-poster.jpg',
     'sefra-cozal': '/covers/sefra-cozal.webp',
     'jsal-rising-phoenix': '/hero/jsal.jpg',
-    'palapa-tours': '/covers/palapa-tours.webp',
-    'runners-club': '/hero/runners-club.jpg',
+    'runners-club': '/work/runners-club-cover.webp',
     'cafe-drambuie': '/media/cases/cafe-drambuie/poster.jpg',
     'house-of-horror-2026': '/projects/house-of-horror-2026/poster.jpg',
-    'toronto-wholesale-meats': '/projects/toronto-wholesale-meats/poster.jpg'
+    'toronto-wholesale-meats': '/work/twm-cover.webp'
   };
   function caseCard(c, i, total){
     var media;
     var still = STILLS[c.slug];
     if (still || c.youtube || c.cover) {
       var cover = (window.RZ_COVERS && window.RZ_COVERS[c.slug]) || {};
-      if (!still && (cover.poster || cover.hero)) still = cover.poster || cover.hero;
+      if (cover.cover) still = cover.cover;
+      else if (!still && (cover.poster || cover.hero)) still = cover.poster || cover.hero;
       if (!still && c.cover) still = c.cover;
       var src = still || (c.youtube ? 'https://i.ytimg.com/vi/' + encodeURIComponent(c.youtube) + '/hqdefault.jpg' : '');
-      media = '<span class="rz-case-media"><img src="' + esc(src) + '" alt="' + esc(c.title + (c.client ? ' by ' + c.client : '')) + '" decoding="async" /></span>';
+      // A portrait cover needs its own crop. The focal point is stored with that one picture.
+      var spot = cover.focal || cover.focus || ({ 'jsal-rising-phoenix': '40% 20%', 'runners-club': '50% 8%', 'toronto-wholesale-meats': '50% 12%' }[c.slug] || '');
+      var face = spot ? ' style="object-position:' + String(spot).replace(/"/g, '') + '"' : '';
+      media = '<span class="rz-case-media"><img src="' + esc(src) + '" alt="' + esc(c.title + (c.client ? ' by ' + c.client : '')) + '" decoding="async"' + face + ' /></span>';
     } else {
       media = '<span class="rz-case-media rz-spectral is-empty"><span class="rz-case-big">' + esc(c.title) + '</span></span>';
     }
@@ -119,7 +122,7 @@
     if (window.rzFxScan) window.rzFxScan();
   }
   // Name strip under the film. Each name once.
-  var NAMES = ['Cozal', 'MONEE FINGAZ', 'Carina', 'Ess B', 'Vampurp', 'BK Whiskey', 'Lex Carter', 'Vero Media', 'Maison Flvme', 'JSAL', 'Palapa Tours', "Runner's Club"];
+  var NAMES = ['Cozal', 'MONEE FINGAZ', 'Carina', 'Ess B', 'Vampurp', 'BK Whiskey', 'Lex Carter', 'Vero Media', 'Maison Flvme', 'JSAL', "Runner's Club"];
   function names(){
     var el = document.getElementById('rzNames'); if (!el) return;
     var row = NAMES.map(function(n){ return '<span>' + esc(n) + '</span>'; }).join('');
@@ -133,7 +136,6 @@
     { file: 'we-the-ones', title: 'We The Ones', who: 'MONEE FINGAZ x 1CUZZMN', slug: 'we-the-ones-monee-fingaz-1cuzzmn', views: 167272, yt: 'IDnaGbAzRlk', video: '/videos/fingaz-we-the-ones.mp4', poster: '/images/fingaz-we-the-ones-poster.jpg' },
     { file: 'sefra', title: 'Sefra', who: 'Cozal', slug: 'sefra-cozal', views: 101029, yt: 'WLpDRh8JsxY', video: '/__l5e/assets-v1/c61cdc0d-14ef-4698-a361-3cbe05ac8be6/cozal-sefra.mp4', poster: '/covers/rz-cover-cozal-sefra.jpg' },
     { file: 'jsal', title: 'Rising Phoenix', who: 'JSAL', slug: 'jsal-rising-phoenix', views: 0, yt: '', video: '/videos/rz-jsal-rising-phoenix.mp4', poster: '/covers/rz-cover-jsal-rising-phoenix.jpg', tall: true, focus: 'center 34%' },
-    { file: 'palapa', title: 'Palapa Tours', who: 'Palapa Tours', slug: 'palapa-tours', views: 0, yt: '', video: '/videos/rz-palapa-tours.mp4', poster: '/covers/rz-cover-palapa-tours.jpg', tall: true, focus: 'center 30%', thumbFocus: 'center 62%' },
     { file: 'runners-club', title: "Runner's Club", who: "Runner's Club", slug: 'runners-club', views: 0, yt: '', video: '/videos/rc1.mp4', poster: '/images/rc1-thumb.webp' }
   ];
   function count(n){ return n ? n.toLocaleString('en-CA') + ' YouTube views' : ''; }
@@ -178,7 +180,8 @@
     });
     if (!row.length) return;
     thumbs.innerHTML = row.map(function(item, n){
-      return '<button type="button" role="tab" data-i="' + n + '" aria-pressed="' + (n === 0 ? 'true' : 'false') + '" aria-label="' + esc(item.title + ', ' + item.who) + '"><img alt="" style="object-position:center" /></button>';
+      var pos = item.slug === 'jsal-rising-phoenix' ? '40% 20%' : 'center';
+      return '<button type="button" role="tab" data-i="' + n + '" aria-pressed="' + (n === 0 ? 'true' : 'false') + '" aria-label="' + esc(item.title + ', ' + item.who) + '"><img alt="" style="object-position:' + pos + '" /></button>';
     }).join('');
     function paintPoster(item){ advancePoster(poster, postersOf(item), { n: 0 }); }
     function show(n){
@@ -186,7 +189,7 @@
       var item = row[i];
       // Vertical films get a 9:16 panel. Landscape films stay a wide stage. No side bars either way.
       box.classList.remove('is-tall');
-      frame.style.setProperty('--focus', 'center');
+      frame.style.setProperty('--focus', item.slug === 'jsal-rising-phoenix' ? '40% 20%' : 'center');
       paintPoster(item);
       link.href = '/project/' + item.slug;
       link.querySelector('.rz-stage-name').textContent = item.title;

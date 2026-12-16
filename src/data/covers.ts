@@ -4,12 +4,15 @@
  *  Swapping a file here does not change the card frame. */
 export const COVER_RATIO = "16 / 9";
 export const WORK_RATIO = "16 / 10";
-export type CoverEntry = { poster: string; hero: string; loop?: string; loop16x9?: string; weak?: true };
+export type CoverEntry = { cover?: string; focal?: string; poster: string; hero: string; loop?: string; loop16x9?: string; weak?: true; focus?: string };
 
 export const COVERS: Record<string, CoverEntry> = {
   "runners-club": {
-    "poster": "/covers/runners-club.webp",
-    "hero": "/covers/runners-club-16x9.webp",
+    "cover": "/work/runners-club-cover.webp",
+    // Wide cards were cutting her eyes. 8% keeps the eyes and the shirt logo in the frame.
+    "focal": "50% 8%",
+    "poster": "/work/runners-club-cover.webp",
+    "hero": "/work/runners-club-cover.webp",
     "loop": "/covers/runners-club.mp4",
     "loop16x9": "/covers/runners-club-16x9.mp4"
   },
@@ -45,8 +48,11 @@ export const COVERS: Record<string, CoverEntry> = {
     "hero": "/covers/house-of-horror-2026-16x9.webp"
   },
   "toronto-wholesale-meats": {
-    "poster": "/covers/toronto-wholesale-meats.webp",
-    "hero": "/covers/toronto-wholesale-meats-16x9.webp"
+    "cover": "/work/twm-cover.webp",
+    // Wider shop photo: his eyes and the chest patch both sit in a 16:9 crop.
+    "focal": "50% 12%",
+    "poster": "/work/twm-cover.webp",
+    "hero": "/work/twm-cover.webp"
   },
   "recess": {
     "poster": "/covers/recess.webp",
@@ -129,11 +135,6 @@ export const COVERS: Record<string, CoverEntry> = {
   "show-me-something-marv": {
     "poster": "/covers/show-me-something-marv.webp",
     "hero": "/covers/show-me-something-marv-16x9.webp"
-  },
-  "2025-2026-development-toronto-palapa-tours": {
-    "poster": "/covers/2025-2026-development-toronto-palapa-tours.webp",
-    "hero": "/covers/2025-2026-development-toronto-palapa-tours-16x9.webp",
-    "weak": true
   },
   "withdrawals-semiah": {
     "poster": "/covers/withdrawals-semiah.webp",
@@ -279,16 +280,10 @@ export const COVERS: Record<string, CoverEntry> = {
     "loop16x9": "/covers/server-incognito-16x9.mp4"
   },
   "jsal-rising-phoenix": {
+    "cover": "/covers/jsal-rising-phoenix.webp",
+    "focal": "40% 20%",
     "poster": "/covers/jsal-rising-phoenix.webp",
-    "hero": "/covers/jsal-rising-phoenix-16x9.webp",
-    "loop": "/covers/jsal-rising-phoenix.mp4",
-    "loop16x9": "/covers/jsal-rising-phoenix-16x9.mp4"
-  },
-  "palapa-tours": {
-    "poster": "/covers/palapa-tours.webp",
-    "hero": "/covers/palapa-tours-16x9.webp",
-    "loop": "/covers/palapa-tours.mp4",
-    "loop16x9": "/covers/palapa-tours-16x9.mp4"
+    "hero": "/covers/jsal-rising-phoenix.webp"
   },
   "vibrant-media-night": {
     "poster": "/covers/vibrant-media-night.webp",

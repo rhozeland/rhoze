@@ -9,7 +9,7 @@ import "./case-study.css";
  * A local file plays muted on a loop. A YouTube film starts muted once the poster is up.
  * Reduced motion stays on the poster until the visitor presses play.
  */
-export function CaseMedia({ youtube, video, cover, ratio, title, fit }: { youtube?: string; video?: string; cover?: string | null; ratio?: string; title: string; fit?: "contain" }) {
+export function CaseMedia({ youtube, video, cover, ratio, title, fit, focus }: { youtube?: string; video?: string; cover?: string | null; ratio?: string; title: string; fit?: "contain"; focus?: string }) {
   const [rw, rh] = (ratio || "").split("/").map(Number);
   const hint = rw > 0 && rh > 0 ? rw / rh : 0;
   const chain = youtube && hint && hint < 1 ? [cover || ""].filter(Boolean) : coverChain(youtube, cover);
@@ -30,7 +30,7 @@ export function CaseMedia({ youtube, video, cover, ratio, title, fit }: { youtub
     onLoad={(e) => { const el = e.currentTarget; if (el.naturalWidth <= 120 && i + 1 < chain.length) setI(i + 1); else if (el.naturalWidth) setSize({ w: el.naturalWidth, h: el.naturalHeight }); }} />;
   const playLocal = Boolean(video && !youtube && !dead);
   return <figure className={`rz-cs-cover rz-cs-stage${shape < 0.99 ? " is-tall" : ""}${shape > 2 ? " is-band" : ""}${Math.abs(shape - 1) < 0.04 ? " is-square" : ""}`}>
-    <div className="rz-cs-frame" style={{ "--r": shape } as CSSProperties}>
+    <div className="rz-cs-frame" style={{ "--r": shape, ...(focus ? { "--rz-focus": focus } : {}) } as CSSProperties}>
       {poster && still}
       {playLocal && <video src={video} poster={poster || undefined} autoPlay={!reduced} muted loop playsInline preload="metadata" aria-label={title} onError={() => setDead(true)} />}
       {youtube && on && <iframe src={`https://www.youtube-nocookie.com/embed/${youtube}?autoplay=1&mute=1&rel=0&playsinline=1`} title={title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen />}

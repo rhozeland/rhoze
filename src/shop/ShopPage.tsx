@@ -174,17 +174,20 @@ export default function ShopPage() {
           >
             <p className="rz-mono">{"{ new drop }"}</p>
             <h1 id="shop-hero">The current collection.</h1>
-            <p className="rz-shop-lead">Outerwear, sweats, tees, and denim.</p>
-            {/* Ink pill, the same idea as Start a project. Glass fades out on this pale ground. */}
-            <motion.a
-              className="rz-shop-cta"
-              href="#shop-products"
-              whileHover={quiet ? undefined : { y: -2 }}
-              whileTap={quiet ? undefined : { scale: 0.98 }}
-              transition={pressSpring}
-            >
-              Shop the drop
-            </motion.a>
+            {/* Subline and button share the bottom edge of the photo. The headline stays above them. */}
+            <div className="rz-shop-hero-foot">
+              <p className="rz-shop-lead">Outerwear, sweats, tees, and denim.</p>
+              {/* Ink pill, the same idea as Start a project. Glass fades out on this pale ground. */}
+              <motion.a
+                className="rz-shop-cta"
+                href="#shop-products"
+                whileHover={quiet ? undefined : { y: -2 }}
+                whileTap={quiet ? undefined : { scale: 0.98 }}
+                transition={pressSpring}
+              >
+                Shop the drop
+              </motion.a>
+            </div>
           </motion.div>
           <div className="rz-shop-hero-frame">
             <img src={HERO_STILL.file} alt={HERO_STILL.alt} style={frameStyle(HERO_STILL)} decoding="async" fetchPriority="high" />

@@ -33,9 +33,10 @@ html:has(.rz-shop2-shell){background:#F4F6F7;overflow-x:clip}
 
 /* Desktop: a tall still, and the headline sitting on the same bottom edge. The yellow loop stays off. */
 .rz-shop-hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,42vw);gap:clamp(28px,4vw,64px);align-items:end;padding:8px clamp(20px,3vw,48px) clamp(12px,2vw,24px);color:#231F20}
-.rz-shop-hero-copy{display:grid;justify-items:start;align-content:end;max-width:14em}
-.rz-shop-hero h1{order:4;margin:0;font:500 clamp(4.2rem,10vw,9rem)/.84 var(--rz-display);letter-spacing:-.055em;color:#231F20}
-.rz-shop-lead{margin:12px 0 18px;max-width:24ch;font:400 clamp(1.05rem,2vw,1.3rem)/1.35 var(--rz-display);color:#4A4546}
+.rz-shop-hero-copy{display:grid;justify-items:start;align-content:end;max-width:none}
+.rz-shop-hero h1{margin:10px 0 0;font:500 clamp(3.4rem,8.35vw,7.5rem)/.86 var(--rz-display);letter-spacing:-.05em;color:#231F20}
+.rz-shop-hero-foot{display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px;margin-top:24px}
+.rz-shop-lead{margin:0;max-width:22ch;font:400 clamp(1.05rem,2vw,1.3rem)/1.35 var(--rz-display);color:#4A4546}
 .rz-shop-hero-frame{position:relative;height:calc(100svh - 128px);border-radius:28px;overflow:hidden;background:#e6e2dc}
 /* Height is the photo only. The black bars in the file sit outside the rounded frame. */
 .rz-shop-hero-frame img{position:absolute;left:0;width:100%;object-fit:cover;display:block;height:calc(100% / (1 - var(--crop-top, 0) - var(--crop-bottom, 0)));top:calc(var(--crop-top, 0) / (1 - var(--crop-top, 0) - var(--crop-bottom, 0)) * -100%)}
@@ -71,8 +72,8 @@ html:has(.rz-shop2-shell){background:#F4F6F7;overflow-x:clip}
 .rz-alley{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:28px;background:transparent}
 .rz-alley-frame{position:relative;height:min(72svh,680px);width:calc(min(72svh,680px) * 9 / 16);max-width:100%;border-radius:28px;overflow:hidden}
 .rz-alley-film{display:block;width:100%;height:100%;object-fit:cover;object-position:center 42%}
-.rz-alley-copy{display:grid;gap:10px;align-content:center;max-width:14ch}
-.rz-alley-line{margin:0;font:500 clamp(1.8rem,3.2vw,2.8rem)/1.05 var(--rz-display);letter-spacing:-.035em;color:#231F20}
+.rz-alley-copy{display:grid;gap:10px;align-content:center;width:max-content;max-width:none}
+.rz-alley-line{margin:0;width:6.15em;font:500 clamp(1.8rem,3.2vw,2.8rem)/1.05 var(--rz-display);letter-spacing:-.035em;color:#231F20}
 
 /* One card size. The photo fills the frame. A spare wearing shot fades in on hover. */
 .rz-rack-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
@@ -104,7 +105,8 @@ html:not(.site-embedded) body:has(.site-nav) .rz-flow.rz-shop2-shell{overflow:vi
   .rz-alley-frame{width:100%;height:auto;aspect-ratio:9/16}
   .rz-alley-copy{order:-1;padding-bottom:0}
   .rz-shop-hero{grid-template-columns:1fr;gap:16px;align-items:start;min-height:0;padding:0 0 4px}
-  .rz-shop-hero h1{order:0;margin:10px 0 0;font-size:clamp(3.1rem,12vw,3.6rem);line-height:.9;letter-spacing:-.045em}
+  .rz-shop-hero h1{margin:10px 0 0;font-size:clamp(3.1rem,12vw,3.6rem);line-height:.9;letter-spacing:-.045em}
+  .rz-shop-hero-foot{flex-direction:column;align-items:flex-start;gap:14px;margin-top:14px}
   .rz-shop-hero-frame{order:-1;height:52svh;width:100%;border-radius:0}
   .rz-shop-hero-copy{padding:4px 18px 0;max-width:none}
 }

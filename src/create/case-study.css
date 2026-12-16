@@ -76,6 +76,8 @@
 .rz-cs-more-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,260px);gap:16px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x proximity;scrollbar-width:thin}
 .rz-portfolio.rz-cs .rz-cs-more-row a{display:grid;gap:6px;padding:8px 8px 16px;border-radius:24px;border:1px solid var(--rz-line);background:var(--rz-card);box-shadow:var(--rz-bezel),var(--rz-shadow);text-decoration:none;color:var(--rz-ink);scroll-snap-align:start;transition:transform .35s var(--rz-ease),box-shadow .35s var(--rz-ease)}
 .rz-cs-more-row a:hover{transform:translateY(-2px);box-shadow:var(--rz-bezel),var(--rz-shadow-lift)}
+.rz-cs-more-row a:not(:has(video)) img{transition:transform 1.1s ease}
+.rz-cs-more-row a:not(:has(video)):hover img{transform:scale(1.04)}
 /* Same hover clip as the Work grid: it sits on the still and shows only while the pointer is here. */
 .rz-cs-more-row .rz-hover-frame{position:relative;display:block}
 .rz-cs-more-row .rz-hover-frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}

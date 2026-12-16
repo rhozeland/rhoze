@@ -18,8 +18,12 @@ describe("cover manifest", () => {
     expect(readFileSync("src/create/case-study.css", "utf8")).not.toContain("scale(2.25)");
   });
   it("uses the butcher at work as the meat shop cover", () => {
-    expect(COVERS["toronto-wholesale-meats"].poster).toBe("/covers/toronto-wholesale-meats.webp");
-    expect(COVERS["toronto-wholesale-meats"].hero).toBe("/covers/toronto-wholesale-meats-16x9.webp");
+    expect(COVERS["toronto-wholesale-meats"].cover).toBe("/work/twm-cover.webp");
+    expect(COVERS["toronto-wholesale-meats"].poster).toBe("/work/twm-cover.webp");
+    expect(COVERS["toronto-wholesale-meats"].hero).toBe("/work/twm-cover.webp");
+    expect(COVERS["toronto-wholesale-meats"].focal).toBe("50% 18%");
+    expect(COVERS["runners-club"].cover).toBe("/work/runners-club-cover.webp");
+    expect(COVERS["runners-club"].focal).toBe("50% 23%");
     expect(COVERS["toronto-wholesale-meats"].weak).toBeUndefined();
   });
   it("keeps weak stills and Saunoa out of the hero list", () => {

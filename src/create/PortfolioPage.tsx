@@ -26,7 +26,7 @@ const PROJECT_FILES: Record<string, { poster?: string; loop?: string }> = {
   "house-of-horror-2026": { poster: "/projects/house-of-horror-2026/poster.jpg", loop: "/projects/house-of-horror-2026/loop.mp4" },
   "solstalgia-mall": { poster: "/projects/solstalgia-mall/poster.jpg", loop: "/projects/solstalgia-mall/loop.mp4" },
   "server-incognito": { poster: "/projects/server-incognito/poster.jpg", loop: "/projects/server-incognito/loop.mp4" },
-  "toronto-wholesale-meats": { poster: "/projects/toronto-wholesale-meats/poster.jpg" },
+  "toronto-wholesale-meats": { poster: "/work/twm-cover.webp" },
   "recess": { poster: "/projects/recess/poster.jpg" },
 };
 export default function PortfolioPage({ slug }: { slug: string }) {
@@ -89,6 +89,20 @@ export default function PortfolioPage({ slug }: { slug: string }) {
   // The project header is a 16:9 frame, so it uses the 16:9 still and loop. The Work grid keeps the 16:10 poster.
   const film = spec?.cover ? "" : (spec ? (spec.loop16x9 || spec.loop || "") : (slug === "toronto-wholesale-meats" ? "" : (pack.loop || study?.video || entry?.video)));
   const poster = spec?.cover || spec?.hero || spec?.poster || pack.poster || study?.cover || entry?.image;
+  // The link preview uses the same still as the page, so a share card cannot show an older picture.
+  useEffect(() => {
+    if (!poster) return;
+    const abs = new URL(poster, location.origin).href;
+    let tag = document.querySelector('meta[property="og:image"]');
+    if (!tag) {
+      tag = document.createElement("meta");
+      tag.setAttribute("property", "og:image");
+      document.head.appendChild(tag);
+    }
+    const previous = tag.getAttribute("content");
+    tag.setAttribute("content", abs);
+    return () => { if (previous != null) tag.setAttribute("content", previous); };
+  }, [poster]);
   const frames = [...(study?.stills || []), ...pack.stills, ...photos];
   const yt = study?.youtube || youtubeId(entry?.source_url);
   const source = study?.instagram ? (/^https?:/.test(study.instagram) ? study.instagram : '') : !yt ? entry?.source_url || '' : '';

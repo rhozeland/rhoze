@@ -388,7 +388,7 @@
         "Event coverage",
         "Posters and expo designs"
       ],
-      "cover": "/hero/runners-club.jpg",
+      "cover": "/work/runners-club-cover.webp",
       "category": "commercial",
       "palette": {
         "stops": [
@@ -1847,7 +1847,7 @@
       ],
       "outcome": "A full-frame photograph of the butcher at work, plus a packshot grid the shop can use.",
       "ratio": "9/16",
-      "cover": "/covers/toronto-wholesale-meats.jpg",
+      "cover": "/work/twm-cover.webp",
       "facts": [
         {
           "metric": "Shot",

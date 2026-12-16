@@ -711,10 +711,41 @@ function rzApplyCovers(){
     if (video) { video.poster = still; if (cover.loop && !video.getAttribute('src')) video.src = cover.loop; }
   });
   rzDedupeWork();
+  rzApplyHoverClips();
+}
+// One clip list for every card. A project with no file here keeps its still and the slow scale.
+function rzApplyHoverClips() {
+  var clips = window.RZ_HOVER_CLIPS;
+  if (!clips) return;
+  document.querySelectorAll('.work-card[href*="/project/"], .rz-picks-grid a[href*="/project/"], .rz-plain-row a[href*="/project/"]').forEach(function(card) {
+    var slug = decodeURIComponent((card.getAttribute('href') || '').split('/project/')[1] || '').split(/[?#]/)[0].replace(/\/$/, '');
+    var src = clips[slug];
+    if (!src) return;
+    var video = card.querySelector('video.work-video');
+    if (!video) {
+      video = document.createElement('video');
+      video.className = 'work-video';
+      video.muted = true;
+      video.loop = true;
+      video.playsInline = true;
+      video.preload = 'none';
+      video.setAttribute('aria-hidden', 'true');
+      var img = card.querySelector('img');
+      if (img) img.insertAdjacentElement('afterend', video);
+      else card.insertBefore(video, card.firstChild);
+    }
+    if (!video.getAttribute('src')) video.src = src;
+    card.setAttribute('data-hover-video', '');
+  });
+  if (window.setupHoverVideos) window.setupHoverVideos();
 }
 fetch('/covers.json').then(function(r){ return r.ok ? r.json() : {}; }).catch(function(){ return {}; }).then(function(covers){
   window.RZ_COVERS = Object.assign(window.RZ_COVERS || {}, covers || {});
   rzApplyCovers();
+});
+fetch('/hover-clips.json').then(function(r){ return r.ok ? r.json() : {}; }).catch(function(){ return {}; }).then(function(clips){
+  window.RZ_HOVER_CLIPS = clips || {};
+  rzApplyHoverClips();
 });
 window.addEventListener('rz-work-painted', rzApplyCovers);
 // RhozeOS links leave this site. No waitlist sheet on rhozeland.com.

@@ -24,21 +24,23 @@
     'we-the-ones-monee-fingaz-1cuzzmn': '/images/fingaz-we-the-ones-poster.jpg',
     'sefra-cozal': '/covers/sefra-cozal.webp',
     'jsal-rising-phoenix': '/hero/jsal.jpg',
-    'runners-club': '/hero/runners-club.jpg',
+    'runners-club': '/work/runners-club-cover.webp',
     'cafe-drambuie': '/media/cases/cafe-drambuie/poster.jpg',
     'house-of-horror-2026': '/projects/house-of-horror-2026/poster.jpg',
-    'toronto-wholesale-meats': '/projects/toronto-wholesale-meats/poster.jpg'
+    'toronto-wholesale-meats': '/work/twm-cover.webp'
   };
   function caseCard(c, i, total){
     var media;
     var still = STILLS[c.slug];
     if (still || c.youtube || c.cover) {
       var cover = (window.RZ_COVERS && window.RZ_COVERS[c.slug]) || {};
-      if (!still && (cover.poster || cover.hero)) still = cover.poster || cover.hero;
+      if (cover.cover) still = cover.cover;
+      else if (!still && (cover.poster || cover.hero)) still = cover.poster || cover.hero;
       if (!still && c.cover) still = c.cover;
       var src = still || (c.youtube ? 'https://i.ytimg.com/vi/' + encodeURIComponent(c.youtube) + '/hqdefault.jpg' : '');
-      // Rising Phoenix: her face sits left of center, so a center crop cut it off.
-      var face = c.slug === 'jsal-rising-phoenix' ? ' style="object-position:40% 20%"' : '';
+      // A portrait cover needs its own crop. The focal point is stored with that one picture.
+      var spot = cover.focal || cover.focus || ({ 'jsal-rising-phoenix': '40% 20%', 'runners-club': '50% 23%', 'toronto-wholesale-meats': '50% 18%' }[c.slug] || '');
+      var face = spot ? ' style="object-position:' + String(spot).replace(/"/g, '') + '"' : '';
       media = '<span class="rz-case-media"><img src="' + esc(src) + '" alt="' + esc(c.title + (c.client ? ' by ' + c.client : '')) + '" decoding="async"' + face + ' /></span>';
     } else {
       media = '<span class="rz-case-media rz-spectral is-empty"><span class="rz-case-big">' + esc(c.title) + '</span></span>';

@@ -8,8 +8,10 @@ export type CoverEntry = { cover?: string; focal?: string; poster: string; hero:
 
 export const COVERS: Record<string, CoverEntry> = {
   "runners-club": {
-    "poster": "/covers/runners-club.webp",
-    "hero": "/covers/runners-club-16x9.webp",
+    "cover": "/work/runners-club-cover.webp",
+    "focal": "50% 23%",
+    "poster": "/work/runners-club-cover.webp",
+    "hero": "/work/runners-club-cover.webp",
     "loop": "/covers/runners-club.mp4",
     "loop16x9": "/covers/runners-club-16x9.mp4"
   },
@@ -45,8 +47,10 @@ export const COVERS: Record<string, CoverEntry> = {
     "hero": "/covers/house-of-horror-2026-16x9.webp"
   },
   "toronto-wholesale-meats": {
-    "poster": "/covers/toronto-wholesale-meats.webp",
-    "hero": "/covers/toronto-wholesale-meats-16x9.webp"
+    "cover": "/work/twm-cover.webp",
+    "focal": "50% 18%",
+    "poster": "/work/twm-cover.webp",
+    "hero": "/work/twm-cover.webp"
   },
   "recess": {
     "poster": "/covers/recess.webp",

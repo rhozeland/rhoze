@@ -8,11 +8,12 @@ import {
   ALLEY_FILM,
   CATEGORIES,
   CATALOG,
-  HERO_FILM,
+  HERO_STILL,
   HOVER_STILL,
   LOOK,
   STORE_URL,
   applyLive,
+  frameStyle,
   money,
   piecesIn,
   productUrl,
@@ -135,11 +136,11 @@ export default function ShopPage() {
 
   useEffect(() => { document.title = "Shop | Rhozeland"; }, []);
   useEffect(() => {
-    // The poster is the first thing to paint. The film itself waits until it is in view.
+    // The still is the first paint. The varsity loop stays off this page: its close-up is yellow.
     const link = document.createElement("link");
     link.rel = "preload";
     link.as = "image";
-    link.href = HERO_FILM.poster;
+    link.href = HERO_STILL.file;
     document.head.appendChild(link);
     return () => link.remove();
   }, []);
@@ -165,7 +166,6 @@ export default function ShopPage() {
       <Atmosphere />
       <div className="rz-shop2">
         <section className="rz-shop-hero" aria-labelledby="shop-hero">
-          <Film className="rz-shop-film" eager {...HERO_FILM} />
           <motion.div
             className="rz-shop-hero-copy"
             initial={quiet ? false : { opacity: 0, y: 18 }}
@@ -175,16 +175,20 @@ export default function ShopPage() {
             <p className="rz-mono">{"{ new drop }"}</p>
             <h1 id="shop-hero">The current collection.</h1>
             <p className="rz-shop-lead">Outerwear, sweats, tees, and denim.</p>
+            {/* Same glass as the site pill. A local class, so the create-flow pill size cannot shrink it. */}
             <motion.a
               className="rz-shop-cta"
               href="#shop-products"
-              whileHover={quiet ? undefined : { y: -3 }}
+              whileHover={quiet ? undefined : { y: -2 }}
               whileTap={quiet ? undefined : { scale: 0.98 }}
               transition={pressSpring}
             >
               Shop the drop
             </motion.a>
           </motion.div>
+          <div className="rz-shop-hero-frame">
+            <img src={HERO_STILL.file} alt={HERO_STILL.alt} style={frameStyle(HERO_STILL)} decoding="async" fetchPriority="high" />
+          </div>
         </section>
 
         <div className="rz-shop-body">
@@ -202,10 +206,16 @@ export default function ShopPage() {
               <LookCard layout="tee" still={LOOK.tee} piece={find(LOOK.tee.handle)} />
             </div>
             <LookCard layout="group" still={LOOK.group} piece={find(LOOK.group.handle)} />
-            {/* The alley film is a full-width pause. It is not tied to a product. */}
-            <figure className="rz-alley">
-              <Film className="rz-alley-film" {...ALLEY_FILM} />
-            </figure>
+            {/* The rose film stays 9:16 beside a short line, on the paper. It is not a product. */}
+            <section className="rz-alley" aria-label="A person reaching for a rose">
+              <div className="rz-alley-frame">
+                <Film className="rz-alley-film" {...ALLEY_FILM} />
+              </div>
+              <div className="rz-alley-copy">
+                <p className="rz-mono">{"{ a pause }"}</p>
+                <p className="rz-alley-line">She stops for the rose.</p>
+              </div>
+            </section>
             <div className="rz-look-close">
               <LookCard layout="wide" still={LOOK.wide} piece={find(LOOK.wide.handle)} />
               <LookCard layout="cream" still={LOOK.cream} piece={find(LOOK.cream.handle)} />

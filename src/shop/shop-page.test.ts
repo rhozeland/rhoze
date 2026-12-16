@@ -1,7 +1,7 @@
 import { readFileSync, statSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { notifyEmail } from "./shop-notify";
-import { CATALOG, CATEGORIES, HOVER_STILL, LOOK, applyLive, banned, money, productUrl, shopImage } from "./lookbook";
+import { CATALOG, CATEGORIES, HERO_STILL, HOVER_STILL, LOOK, applyLive, banned, frameStyle, money, productUrl, shopImage } from "./lookbook";
 
 describe("shop page", () => {
   const page = readFileSync("src/shop/ShopPage.tsx", "utf8");
@@ -23,9 +23,11 @@ describe("shop page", () => {
   });
 
   it("uses each wearing still once, and a hover photo is not also in the lookbook", () => {
-    const files = [...look, ...hover];
+    const files = [HERO_STILL.file, ...look, ...hover];
     expect(new Set(files).size).toBe(files.length);
     expect(files).toHaveLength(10);
+    expect(look).not.toContain(HERO_STILL.file);
+    expect(Number(frameStyle(HERO_STILL)["--crop-top"])).toBeGreaterThan(0);
     expect(files.every((file) => file.startsWith("/shop/") && file.endsWith(".webp") && !file.includes("poster"))).toBe(true);
     // Delivered bytes, so a recompress would fail this.
     expect(statSync("public/shop/varsity-navy-front-01.webp").size).toBe(130664);
@@ -64,8 +66,10 @@ describe("shop page", () => {
     expect(page).toContain("poster={poster}");
     expect(page).toContain('data-rz-loop="view"');
     expect(page).toContain("useReducedMotion");
+    expect(readFileSync("src/shop/lookbook.ts", "utf8")).toContain("varsity-navy-front-01.webp");
+    expect(page).not.toContain("varsity-navy-loop");
     expect(page).toContain("/products.json");
-    expect(page).toContain("width");
+    expect(readFileSync("src/shop/lookbook.ts", "utf8")).toContain("width");
     expect(page).not.toContain("Make it with Rhozeland");
     expect(page).not.toContain("Toybox Series and Solstalgia Mall");
     expect(page).not.toMatch(/creative house/i);

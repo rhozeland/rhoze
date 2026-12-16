@@ -31,17 +31,17 @@ html:has(.rz-shop2-shell){background:#F4F6F7;overflow-x:clip}
 .rz-cat h3{font-size:clamp(1.7rem,3vw,2.5rem);line-height:1}
 .rz-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
-/* Full-bleed vertical film. The words sit on a dark scrim so they stay readable. */
-.rz-shop-hero{position:relative;display:grid;align-items:end;min-height:min(92svh,920px);overflow:hidden;background:#161412;color:#F4F6F7}
-.rz-shop-film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:46% 32%}
-.rz-shop-hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:62%;background:linear-gradient(180deg,transparent,rgba(16,12,14,.78));z-index:1;pointer-events:none}
-.rz-shop-hero-copy{position:relative;z-index:2;display:grid;justify-items:start;gap:0;padding:clamp(28px,5vw,72px);max-width:16em}
-.rz-shop-hero .rz-mono{color:rgba(244,246,247,.78)}
-.rz-shop-hero h1{margin:10px 0 0;font:500 clamp(3.2rem,7.4vw,6.6rem)/.9 var(--rz-display);letter-spacing:-.045em;color:#F4F6F7}
-.rz-shop-lead{margin:14px 0 22px;max-width:24ch;font:400 clamp(1.05rem,2vw,1.3rem)/1.35 var(--rz-display);color:rgba(244,246,247,.9)}
-.rz-shop-cta{display:inline-flex;align-items:center;height:48px;padding:0 22px;border-radius:999px;border:1px solid rgba(255,255,255,.8);background:rgba(255,255,255,.88);color:#231F20;text-decoration:none;font:500 .95rem/1 var(--rz-body);-webkit-backdrop-filter:blur(22px) saturate(165%);backdrop-filter:blur(22px) saturate(165%);box-shadow:inset 0 1px 0 #fff,0 14px 36px rgba(35,31,32,.18)}
-.rz-shop2 :is(a,button):focus-visible{outline:2px solid #F4F6F7;outline-offset:3px}
-.rz-shop-body :is(a,button):focus-visible{outline-color:#231F20}
+/* Desktop: words on the paper, the sharp still in a tall frame. The yellow loop stays off. */
+.rz-shop-hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.9fr);gap:clamp(24px,4vw,56px);align-items:center;min-height:min(86svh,800px);padding:clamp(20px,3vw,40px) clamp(18px,3vw,40px);color:#231F20}
+.rz-shop-hero-copy{display:grid;justify-items:start;align-content:center;max-width:16em}
+.rz-shop-hero h1{margin:10px 0 0;font:500 clamp(3.1rem,6.2vw,5.6rem)/.9 var(--rz-display);letter-spacing:-.045em;color:#231F20}
+.rz-shop-lead{margin:14px 0 22px;max-width:24ch;font:400 clamp(1.05rem,2vw,1.3rem)/1.35 var(--rz-display);color:#4A4546}
+.rz-shop-hero-frame{position:relative;height:min(78svh,720px);border-radius:28px;overflow:hidden;background:#e6e2dc}
+/* Height is the photo only. The black bars in the file sit outside the rounded frame. */
+.rz-shop-hero-frame img{position:absolute;left:0;width:100%;object-fit:cover;display:block;height:calc(100% / (1 - var(--crop-top, 0) - var(--crop-bottom, 0)));top:calc(var(--crop-top, 0) / (1 - var(--crop-top, 0) - var(--crop-bottom, 0)) * -100%)}
+/* Site glass pill: milky fill, blur, hairline, inner highlight. */
+.rz-shop-cta{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 1.4rem;border-radius:999px;border:1px solid var(--rz-line);background:var(--rz-glass);color:var(--rz-ink);text-decoration:none;font:500 .9375rem/1 var(--rz-body);-webkit-backdrop-filter:var(--rz-glass-blur);backdrop-filter:var(--rz-glass-blur);box-shadow:var(--rz-glass-edge)}
+.rz-shop2 :is(a,button):focus-visible{outline:2px solid #231F20;outline-offset:3px}
 
 .rz-shop-body{--shop-pad:clamp(16px,2.6vw,32px);display:grid;gap:clamp(42px,6vw,72px);padding:clamp(36px,5vw,64px) var(--shop-pad) clamp(56px,7vw,88px)}
 .rz-look,.rz-rack,.rz-cat{display:grid;gap:clamp(14px,2vw,22px)}
@@ -53,7 +53,8 @@ html:has(.rz-shop2-shell){background:#F4F6F7;overflow-x:clip}
 .rz-look-lead .rz-look-card{min-height:clamp(460px,52vw,760px)}
 .rz-look-close .rz-look-card{min-height:clamp(260px,28vw,420px)}
 .is-group{min-height:0;aspect-ratio:16/9}
-.rz-look-card img{width:100%;height:100%;object-fit:cover;display:block}
+/* Absolute fill, so a short card cannot leave a band of the frame colour. */
+.rz-look-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 @media(prefers-reduced-motion:no-preference){
   .rz-look-card img{transition:transform .8s cubic-bezier(.2,.8,.2,1)}
   .rz-look-card:hover img,.rz-look-card:focus-visible img{transform:scale(1.04)}
@@ -66,9 +67,12 @@ html:has(.rz-shop2-shell){background:#F4F6F7;overflow-x:clip}
 .rz-look-card:hover .rz-look-chip,.rz-look-card:focus-visible .rz-look-chip{opacity:1;transform:none}
 @media(hover:none),(prefers-reduced-motion:reduce){.rz-look-chip{opacity:1;transform:none}}
 
-/* Portrait film, kept whole so the rose stays in frame. The dark band runs edge to edge. */
-.rz-alley{margin:0 calc(var(--shop-pad) * -1);display:grid;place-items:center;min-height:min(100svh,960px);background:#0e0d0c}
-.rz-alley-film{width:min(100%,calc(min(100svh,960px) * 9 / 16));height:min(100svh,960px);object-fit:cover;object-position:center 42%;background:#0e0d0c}
+/* Rose film at its own 9:16, beside a short line, on the paper. No black field. */
+.rz-alley{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(180px,.7fr);gap:clamp(18px,4vw,48px);align-items:end;background:transparent}
+.rz-alley-frame{position:relative;height:min(84svh,780px);width:calc(min(84svh,780px) * 9 / 16);max-width:100%;border-radius:28px;overflow:hidden;justify-self:start}
+.rz-alley-film{display:block;width:100%;height:100%;object-fit:cover;object-position:center 42%}
+.rz-alley-copy{display:grid;gap:10px;align-content:end;padding-bottom:clamp(8px,2vw,28px)}
+.rz-alley-line{margin:0;max-width:12ch;font:500 clamp(1.8rem,3.2vw,2.8rem)/1.05 var(--rz-display);letter-spacing:-.035em;color:#231F20}
 
 /* One card size. The photo fills the frame. A spare wearing shot fades in on hover. */
 .rz-rack-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
@@ -96,10 +100,12 @@ html:not(.site-embedded) body:has(.site-nav) .rz-flow.rz-shop2-shell{overflow:vi
   .rz-look-lead,.rz-look-pair,.rz-look-close{grid-template-columns:1fr}
   .rz-look-card,.rz-look-lead .rz-look-card,.rz-look-close .rz-look-card{min-height:0;aspect-ratio:3/4}
   .rz-look-card.is-group,.rz-look-card.is-wide{aspect-ratio:3/2}
-  .rz-alley{min-height:0}
-  .rz-alley-film{width:100%;height:auto;aspect-ratio:9/16}
-  .rz-shop-hero{min-height:calc(100svh - 72px)}
-  .rz-shop-film{object-position:50% 22%}
+  .rz-alley{grid-template-columns:1fr;align-items:start}
+  .rz-alley-frame{width:100%;height:auto;aspect-ratio:9/16}
+  .rz-alley-copy{order:-1;padding-bottom:0}
+  .rz-shop-hero{grid-template-columns:1fr;gap:16px;min-height:0;padding:0 0 4px}
+  .rz-shop-hero-frame{order:-1;height:52svh;aspect-ratio:auto;width:100%;border-radius:0}
+  .rz-shop-hero-copy{padding:4px 18px 0}
 }
 @media(max-width:720px){.rz-rack-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
 
@@ -112,7 +118,9 @@ html:not(.site-embedded) body:has(.site-nav) .rz-flow.rz-shop2-shell{overflow:vi
 /* Dark shell, if a parent ever sets it. The film stays photographic. */
 html.dark:has(.rz-shop2-shell),.dark .rz-shop-bg{background:#121016}
 .dark .rz-shop2{color:#F4F3F8}
-.dark .rz-shop-head h2,.dark .rz-cat h3,.dark .rz-shop-card{color:#F4F3F8}
+.dark .rz-shop-head h2,.dark .rz-cat h3,.dark .rz-shop-card,.dark .rz-shop-hero h1,.dark .rz-alley-line{color:#F4F3F8}
+.dark .rz-shop-lead{color:#C9C6D4}
+.dark .rz-shop-hero-frame{background:#1a1822}
 .dark .rz-shop2 .rz-mono{color:#9A96A8}
 .dark .rz-shop-card{background:rgba(22,20,28,.72);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
 .dark .rz-shop-frame{background:#1a1822}

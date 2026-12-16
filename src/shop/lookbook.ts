@@ -22,6 +22,9 @@ export type LookStill = {
   focal: string;
   /** Product handle when this photo is a piece we sell. Lifestyle photos have none. */
   handle: string | null;
+  /** Share of the file that is a black bar, so the photo can scale past it. */
+  cropTop?: number;
+  cropBottom?: number;
 };
 
 type LiveProduct = {
@@ -60,9 +63,20 @@ export const CATEGORIES: { id: CategoryId; label: string; kicker: string }[] = [
   { id: "bottoms", label: "Bottoms", kicker: "{ bottoms }" },
 ];
 
+// The front still opens the page. Its file has black bars, so the frame scales past them.
+// The varsity loop is a yellow close-up when it fills a wide screen, so it is not the hero.
+export const HERO_STILL: LookStill = {
+  file: "/shop/varsity-navy-front-01.webp",
+  alt: "Person wearing the navy varsity jacket",
+  focal: "center center",
+  handle: "varsity",
+  cropTop: 118 / 2000,
+  cropBottom: 100 / 2000,
+};
+
 // Photos that stay on the lookbook. The spare angles are reserved for the rack hover.
 export const LOOK = {
-  front: { file: "/shop/varsity-navy-front-01.webp", alt: "", focal: "50% 22%", handle: "varsity" },
+  front: { file: "/shop/varsity-navy-back-02.webp", alt: "", focal: "50% 30%", handle: "varsity" },
   vest: { file: "/shop/vest-toybox-black-duo-01.webp", alt: "", focal: "50% 35%", handle: "toybox-vest" },
   tee: { file: "/shop/tee-logo-cream-01.webp", alt: "", focal: "50% 25%", handle: "rhozeland-base-logo" },
   grey: { file: "/shop/hoodie-grey-cube-studio-01.webp", alt: "Person in a grey hoodie with a white cube mark, seated at a desk.", focal: "50% 30%", handle: null },
@@ -73,15 +87,8 @@ export const LOOK = {
 
 // A second photo of the same piece, used only when the card is hovered, never also printed above.
 export const HOVER_STILL: Record<string, { file: string; focal: string }> = {
-  varsity: { file: "/shop/varsity-navy-back-02.webp", focal: "50% 30%" },
   "rhozeland-base-logo": { file: "/shop/tee-logo-white-02.webp", focal: "55% 30%" },
   "heavyweight-toybox": { file: "/shop/knit-quarterzip-dark-01.webp", focal: "50% 25%" },
-};
-
-export const HERO_FILM = {
-  src: "/shop/varsity-navy-loop-01.mp4",
-  poster: "/shop/varsity-navy-loop-01-poster.webp",
-  label: "Person wearing the navy varsity jacket",
 };
 
 export const ALLEY_FILM = {
@@ -89,6 +96,15 @@ export const ALLEY_FILM = {
   poster: "/shop/sweatshirt-navy-cube-alley-loop-01-poster.webp",
   label: "Person in a navy hoodie reaching toward a rose in an alley",
 };
+
+/** Cover the frame, and shift past a baked-in black bar so the bar never shows. */
+export function frameStyle(still: { focal: string; cropTop?: number; cropBottom?: number }) {
+  return {
+    objectPosition: still.focal,
+    "--crop-top": String(still.cropTop ?? 0),
+    "--crop-bottom": String(still.cropBottom ?? 0),
+  } as { objectPosition: string; "--crop-top": string; "--crop-bottom": string };
+}
 
 export function productUrl(handle: string) {
   return `${STORE_URL}/products/${handle}`;

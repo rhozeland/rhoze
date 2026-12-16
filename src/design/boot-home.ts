@@ -7,6 +7,8 @@ type Reel = {
   href: string;
   tag: string;
   src: string;
+  // A 720p copy. A phone plays this instead of the desktop master.
+  phoneSrc?: string;
   poster: string;
   start: number;
   span: number;
@@ -14,7 +16,7 @@ type Reel = {
   subject: [number, number];
   desk: Shot;
   phone: Shot;
-  // A portrait with two faces cannot park one clear face in the right third without the other face landing under the headline.
+  // Hide this tab on a wide screen. The phone still plays it.
   skipDesk?: boolean;
 };
 
@@ -23,15 +25,17 @@ type Reel = {
 // Desktop parks the face in the right third, zoomed out enough to keep the head and the shoulders. A phone parks the face up top.
 const REELS: Reel[] = [
   // The earlier loop was a giant profile. 8.42–8.68 is the kneel: whole head, both shoulders, face clear, before her hand covers it.
-  { name: "Runner's Club", href: "/project/runners-club", tag: "Campaign", src: "/hero/runners-club.mp4", poster: "/work/runners-club-cover.webp", start: 8.42, span: 0.26, subject: [0.48, 0.46], desk: { place: [0.70, 0.42], zoom: 1.30 }, phone: { place: [0.5, 0.30], zoom: 1.26 } },
-  // Phone keeps the hug. Desktop skips it: every clear frame is either hair or two faces at the same height as the headline.
-  { name: "Rising Phoenix", href: "/project/jsal-rising-phoenix", tag: "Live", src: "/hero/jsal.mp4", poster: "/covers/jsal-rising-phoenix-16x9.webp", start: 2.5, span: 0.16, subject: [0.36, 0.44], desk: { place: [0.7, 0.32], zoom: 1.9 }, phone: { place: [0.5, 0.22], zoom: 1.4 }, skipDesk: true },
+  { name: "Runner's Club", href: "/project/runners-club", tag: "Campaign", src: "/hero/runners-club.mp4", phoneSrc: "/hero/runners-club-720.mp4", poster: "/work/runners-club-cover.webp", start: 8.42, span: 0.26, subject: [0.48, 0.46], desk: { place: [0.70, 0.42], zoom: 1.30 }, phone: { place: [0.5, 0.30], zoom: 1.26 } },
+  // The hold is the still two-shot: both faces sharp, her face in the right third, the words on the basket.
+  { name: "Rising Phoenix", href: "/project/jsal-rising-phoenix", tag: "Live", src: "/hero/jsal.mp4", phoneSrc: "/hero/jsal-720.mp4", poster: "/covers/jsal-rising-phoenix-16x9.webp", start: 0.3, span: 0.7, subject: [0.68, 0.45], desk: { place: [0.73, 0.24], zoom: 1 }, phone: { place: [0.52, 0.28], zoom: 1.35 } },
   { name: "Toronto Blockchain Week", href: "/project/toronto-blockchain-week", tag: "Event", src: "/videos/rz-toronto-blockchain-week.mp4", poster: "/galleries/toronto-blockchain-week/01.jpg", start: 1.2, span: 5, subject: [0.55, 0.28], desk: { place: [0.76, 0.34], zoom: 1.65 }, phone: { place: [0.5, 0.26], zoom: 1.3 } },
-  // Zoomed back so the mic close-up keeps the whole head and the shoulders, with the face in the right third.
-  { name: "Ess B", href: "/project/just-call-me-ess-b", tag: "Music", src: "/hero/ess-b.mp4", poster: "/covers/just-call-me-ess-b.webp", start: 0.4, span: 1.05, subject: [0.55, 0.3], desk: { place: [0.80, 0.42], zoom: 1.30 }, phone: { place: [0.5, 0.2], zoom: 1.08 } },
+  // The master is a face-filling mic close-up, or a couch shot whose face is stuck on the left. Phone keeps the close-up. Desktop uses Rising Phoenix instead.
+  { name: "Ess B", href: "/project/just-call-me-ess-b", tag: "Music", src: "/hero/ess-b.mp4", phoneSrc: "/hero/ess-b-720.mp4", poster: "/covers/just-call-me-ess-b.webp", start: 0.4, span: 1.05, subject: [0.55, 0.3], desk: { place: [0.80, 0.42], zoom: 1.30 }, phone: { place: [0.5, 0.2], zoom: 1.08 }, skipDesk: true },
 ];
 
 const phoneFrame = () => matchMedia("(max-width: 720px)").matches;
+// A phone plays the 720p file. A wide screen plays the 1080 master.
+const clipFor = (reel: Reel) => (phoneFrame() && reel.phoneSrc ? reel.phoneSrc : reel.src);
 
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const lowEnd = () => {
@@ -72,7 +76,7 @@ export function bootHome() {
   let last = performance.now();
   const born = last;
 
-  // Rising Phoenix stays on a phone. On a desktop the tab is gone, so the reel never opens there.
+  // Ess B stays on a phone. On a desktop the tab is gone, so that close-up never opens there.
   const showTabs = () => {
     const phone = phoneFrame();
     tabs.forEach((tab, n) => { tab.hidden = !phone && !!REELS[n]?.skipDesk; });
@@ -98,16 +102,19 @@ export function bootHome() {
     video.style.objectPosition = `${shot.place[0] * 100}% ${shot.place[1] * 100}%`;
     if (reduced()) {
       video.pause();
+      // Nothing plays, so the file stays unloaded.
+      video.preload = "none";
       video.removeAttribute("src");
       video.poster = reel.poster;
       hero.classList.add("is-still", "is-footage");
       return;
     }
-    if (video.getAttribute("src") !== reel.src) {
+    const src = clipFor(reel);
+    if (video.getAttribute("src") !== src) {
       video.poster = reel.poster;
-      video.preload = "auto";
-      video.src = reel.src;
-      // preload none would wait for play(), and play() was waiting for metadata. Load it on purpose.
+      // metadata is enough to seek. play() then fetches this file only. The other reels have no element, so they stay unloaded.
+      video.preload = "metadata";
+      video.src = src;
       video.load();
       video.addEventListener("loadedmetadata", () => {
         video.currentTime = reel.start;
@@ -228,6 +235,11 @@ export function bootHome() {
     }
     const reel = REELS[index];
     if (!reel || !video) return;
+    // Crossing the phone breakpoint swaps the 720p file for the 1080 one, or the other way.
+    if (video.getAttribute("src") !== clipFor(reel)) {
+      loadReel(index, false);
+      return;
+    }
     const shot = phoneFrame() ? reel.phone : reel.desk;
     video.dataset.place = `${shot.place[0]} ${shot.place[1]}`;
     video.dataset.zoom = String(shot.zoom);

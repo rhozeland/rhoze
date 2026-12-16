@@ -21,6 +21,7 @@ import InterviewClips from './InterviewClips';
 import './leaderboard.css';
 import './board.css';
 import PublicProjectCanvas from './PublicProjectCanvas';
+import { RunnerFilm } from '@/design/RunnerFilm';
 type Entry = { slug: string; title: string; artist: string; image: string; source_url: string; tag: string; date: string; categories: string; video?: string; ratio?: string; rhozeos?: RhozeosRecord; story?: string; cultural_context?: string; rhozeland_contribution?: string };
 /** Project folders that really have a poster or a loop. Anything else is not requested. */
 const PROJECT_FILES: Record<string, { poster?: string; loop?: string }> = {
@@ -169,13 +170,16 @@ export default function PortfolioPage({ slug }: { slug: string }) {
             {/* Quiet mark for the four projects that already have a RhozeOS page. Same address as before, no pitch. */}
             {pitch && <a className="rz-token-stamp" href={`https://rhozeland.app/pitch/${pitch}`} target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" strokeWidth="1.3" /><path d="M5.1 8.2 7 10.1 10.9 5.8" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></svg>Tokenized</a>}
           </div>
-          <p className="rz-cs-client">{study ? say(study.client) : names(true)}</p>
+          {/* Skip the client line when it only repeats the title, as on Runner's Club. */}
+          {study ? (say(study.client) && say(study.client) !== title ? <p className="rz-cs-client">{say(study.client)}</p> : null) : <p className="rz-cs-client">{names(true)}</p>}
           {(views != null || facts.length > 0) && <div id="results">{views != null && <p className="rz-cs-results"><span className="rz-mono">Results</span><b>{views.toLocaleString("en-CA")}</b><span>{viewsLabel(views).replace(/^\S+\s/, "")}</span></p>}{facts.length > 0 && <ul className="rz-cs-facts-list">{facts.map((f) => <li key={f.metric}><span className="rz-mono">{say(f.metric)}</span><b>{say(f.value)}</b></li>)}</ul>}</div>}
           {tags.length > 0 && <ul className="rz-cs-tags" aria-label={study ? 'Deliverables' : 'Project details'}>{tags.map(t => <li className="rz-mono" key={t}>{t}</li>)}</ul>}
           {(source || eventUrl || slug === "solstalgia-mall" || !!study?.links?.length) && <div className="rz-cs-actions">{source && !(slug === "solstalgia-mall" && source.includes("/shop")) && <SourceLink url={source} />}{eventUrl && <a className="rz-pill" href={eventUrl} target="_blank" rel="noopener noreferrer">Event page</a>}{study?.links?.map((l) => <a key={l.href} className="rz-pill" href={l.href} target="_blank" rel="noopener noreferrer">{l.label}</a>)}{slug === "solstalgia-mall" && <a className="rz-pill" href="https://solstalgia.online" target="_blank" rel="noopener noreferrer">Play the game</a>}{slug === "solstalgia-mall" && <a className="rz-pill" href="/shop?collection=Solstalgia%20Mall">Shop the collection</a>}</div>}
         </div>
         <CaseMedia youtube={headerYt} video={headerYt ? "" : film} cover={poster} ratio={spec?.fit === "contain" ? "3/2" : (study?.ratio || entry?.ratio)} title={title} fit={spec?.fit} focus={spec?.focal || spec?.focus} />
       </header>
+      {/* The portrait stays the first screen. The film, with the glass scrubber, is the one under it. */}
+      {slug === "runners-club" && <RunnerFilm />}
       {slug === "solstalgia-mall" && pack.game && <iframe className="rz-cs-game" src={`/projects/${slug}/index.html`} title="Solstalgia Mall" />}
       {!!study?.chapters?.length && <CaseChapters chapters={study.chapters} />}
       {!!study?.packshots?.length && <CaseGallery images={study.packshots} title={`${title} products`} product />}

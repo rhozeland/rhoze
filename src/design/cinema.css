@@ -1,0 +1,516 @@
+/* Cinematic homepage. Full-bleed film, a glass reel, and editorial rows.
+   The rainbow edge stays on the hero controls. Cards do not get one. */
+/* Inter is on the page itself. Neue Haas is used only when the machine already has it. */
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-latin.woff2") format("woff2");
+  font-weight: 300 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+.cine-hero {
+  position: relative;
+  height: 100svh;
+  height: 100dvh;
+  min-height: 100svh;
+  color: #231F20;
+  background: #F4F6F7;
+  overflow: hidden;
+}
+.cine-stage {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(55% 70% at 28% 42%, #F24CAE 0%, transparent 62%),
+    radial-gradient(48% 64% at 72% 58%, #F78D11 0%, transparent 64%),
+    radial-gradient(42% 50% at 58% 18%, #7CD5F0 0%, transparent 60%),
+    #F7C1E4;
+}
+.cine-video,
+.cine-gl,
+.cine-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.cine-gl { z-index: 1; }
+.cine-copy {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 100%;
+  min-height: 100%;
+  /* Room for the nav at the top and the reel controls at the bottom. */
+  padding: 112px 6vw 120px;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+/* Darkens only the lower part of the film, so the words stay readable on a bright frame. */
+.cine-copy::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(12, 8, 12, 0.82) 0%, rgba(12, 8, 12, 0.46) 34%, rgba(12, 8, 12, 0.12) 62%, transparent 78%);
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  pointer-events: none;
+}
+.cine-hero.is-footage .cine-copy::before,
+.cine-hero.is-still .cine-copy::before { opacity: 1; }
+.cine-hero h1 {
+  margin: 0;
+  /* Stay in the left half. The face is framed on the right, and these words must not cross it. */
+  max-width: min(13ch, 42vw);
+  font-family: "Neue Haas Grotesk Display Pro", Inter, system-ui, sans-serif;
+  font-weight: 500;
+  /* vh keeps four lines under the nav on a short laptop. vw keeps the column off the face. */
+  font-size: min(10vw, 9.5vh);
+  line-height: 0.88;
+  letter-spacing: -0.065em;
+  color: #231F20;
+}
+.cine-hero.is-footage h1,
+.cine-hero.is-footage .cine-lead,
+.cine-hero.is-footage .cine-bracket,
+.cine-hero.is-still h1,
+.cine-hero.is-still .cine-lead,
+.cine-hero.is-still .cine-bracket { color: #fff; text-shadow: 0 1px 18px rgba(0, 0, 0, 0.35); }
+.cine-line { display: block; }
+.cine-w { display: inline-block; will-change: transform; }
+.cine-lead {
+  margin: 22px 0 0;
+  max-width: 36ch;
+  font: 400 clamp(1rem, 1.4vw, 1.25rem)/1.45 Inter, system-ui, sans-serif;
+  color: #231F20;
+}
+.cine-tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; pointer-events: none; }
+.cine-bracket {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 12px;
+  font: 400 12px/1 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  letter-spacing: 0.04em;
+  color: #231F20;
+  white-space: nowrap;
+}
+.cine-bracket i,
+.cine-bracket b { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.cine-bracket i:first-child { top: 0; left: 0; }
+.cine-bracket i:last-of-type { top: 0; right: 0; }
+.cine-bracket b:first-of-type { bottom: 0; left: 0; }
+.cine-bracket b:last-of-type { bottom: 0; right: 0; }
+
+.cine-controls {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: max(28px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  width: min(640px, calc(100% - 28px));
+}
+.cine-lens {
+  position: relative;
+  display: flex;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.28);
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  backdrop-filter: blur(16px) saturate(170%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 16px 40px rgba(20, 10, 20, 0.18);
+}
+.cine-lens::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(120deg, rgba(242, 76, 174, 0.9), rgba(160, 120, 255, 0.8) 40%, rgba(124, 213, 240, 0.7));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.cine-lens button {
+  position: relative;
+  z-index: 1;
+  width: 54px;
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #231F20;
+  cursor: pointer;
+}
+.cine-lens button[aria-selected="true"] { transform: scale(1.18); }
+.cine-lens button img {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  margin: 0 auto;
+}
+.cine-orb {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 0;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.95), transparent 36%),
+    radial-gradient(circle at 70% 80%, rgba(242, 76, 174, 0.45), transparent 42%),
+    rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.8),
+    inset 0 -10px 16px rgba(124, 90, 255, 0.35),
+    0 10px 24px rgba(20, 10, 30, 0.25);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.cine-lens-gl { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; }
+.cine-lens.is-lens .cine-orb { opacity: 0; }
+.cine-string { width: 100%; height: 78px; overflow: visible; touch-action: none; cursor: grab; }
+.cine-sag { fill: none; stroke: #fff; stroke-width: 2; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35)); }
+.cine-ball { fill: rgba(255, 255, 255, 0.72); stroke: #F24CAE; stroke-width: 1.6; }
+.cine-open {
+  position: absolute;
+  z-index: 4;
+  right: 28px;
+  bottom: 36px;
+  color: #fff;
+  font: 500 0.95rem/1 Inter, sans-serif;
+  text-decoration: none;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+}
+.cine-now { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+.cine-fan {
+  position: relative;
+  padding: 12vh 0 8vh;
+  background:
+    radial-gradient(40% 50% at 20% 40%, rgba(242, 76, 174, 0.28), transparent 70%),
+    radial-gradient(36% 46% at 80% 60%, rgba(124, 213, 240, 0.32), transparent 70%),
+    #F4F6F7;
+  overflow: hidden;
+}
+.cine-kicker {
+  margin: 0 0 28px;
+  text-align: center;
+}
+.cine-fan .cine-bracket { color: #231F20; }
+.cine-display {
+  margin: 0 0 18px;
+  padding: 0 6vw;
+  text-align: left;
+  font: 500 clamp(2.6rem, 5vw, 4.5rem)/0.95 "Neue Haas Grotesk Display Pro", Inter, system-ui, sans-serif;
+  letter-spacing: -0.045em;
+  color: #231F20;
+  text-transform: none;
+}
+/* The shared theme lists Helvetica ahead of Inter. These lines skip that, so Inter is the face that actually paints. */
+html.rz-flux-home .cine-hero h1,
+html.rz-flux-home .cine-band h2,
+html.rz-flux-home .rz-home .cine-display,
+html.rz-flux-home .rz-home .cine-row h2 {
+  font-family: "Neue Haas Grotesk Display Pro", Inter, system-ui, sans-serif;
+}
+.cine-fan-row {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 0;
+  min-height: 52vh;
+  padding: 2vh 4vw 6vh;
+}
+.cine-fan-item {
+  --rot: calc((var(--i) - 2) * 7deg);
+  display: block;
+  width: min(16vw, 220px);
+  aspect-ratio: 3 / 4;
+  margin: 0 -1vw;
+  border: 3px solid #fff;
+  background: #fff;
+  overflow: hidden;
+  box-shadow: 0 22px 40px rgba(35, 31, 32, 0.18);
+  transform: rotate(var(--rot)) translateY(var(--lift, 48px));
+  transform-origin: center bottom;
+}
+.cine-fan-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--focus, center 20%);
+  display: block;
+}
+
+.cine-edit { background: #F4F6F7; }
+.cine-row {
+  position: relative;
+  display: grid;
+  align-items: end;
+  min-height: 88svh;
+  color: #fff;
+  text-decoration: none;
+  overflow: hidden;
+  background: #1a1718;
+  transition: transform .55s cubic-bezier(.2, .8, .2, 1);
+}
+/* Shine and a slight scale show on hover before the WebGL ripple has loaded. */
+.cine-row:hover { transform: scale(1.015); }
+.cine-row::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.28) 50%, transparent 60%);
+  transform: translateX(-30%);
+  opacity: 0;
+  transition: opacity .35s ease, transform .7s ease;
+}
+.cine-row:hover::after { opacity: 1; transform: translateX(18%); }
+.cine-row img,
+.cine-row video,
+.cine-ripple {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cine-row video { opacity: 0; transition: opacity .45s ease; }
+.cine-row:hover video { opacity: 1; }
+.cine-ripple { z-index: 1; pointer-events: none; mix-blend-mode: screen; opacity: 0.85; }
+.cine-row-copy {
+  position: relative;
+  z-index: 3;
+  align-self: end;
+  width: 100%;
+  padding: 22vh 6vw 7vh;
+  background: linear-gradient(to top, rgba(8, 6, 8, 0.82) 0%, rgba(8, 6, 8, 0.4) 42%, transparent 100%);
+}
+/* Titles sit in the dark band at the bottom, not across the face. */
+html.rz-flux-home .rz-home .cine-row h2,
+.rz-home .cine-row h2 {
+  margin: 8px 0 0;
+  color: #fff !important;
+  font: 500 clamp(2.6rem, 6vw, 5.5rem)/0.92 "Neue Haas Grotesk Display Pro", Inter, system-ui, sans-serif;
+  letter-spacing: -0.045em;
+  text-shadow: none;
+}
+html.rz-flux-home .rz-home .cine-row .cine-mono { color: #fff; }
+.cine-row .cine-mono {
+  font: 400 12px/1 ui-monospace, Menlo, Consolas, monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.cine-band {
+  position: relative;
+  min-height: 88svh;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 10vh 6vw;
+  overflow: hidden;
+  background: #F8D0EA;
+  color: #231F20;
+}
+.cine-drift {
+  position: absolute;
+  inset: -18%;
+  background:
+    radial-gradient(46% 54% at 28% 42%, #F24CAE, transparent 62%),
+    radial-gradient(42% 50% at 72% 62%, #F78D11, transparent 64%),
+    radial-gradient(36% 44% at 52% 18%, #7CD5F0, transparent 60%);
+  animation: cine-drift 16s ease-in-out infinite alternate;
+}
+@keyframes cine-drift {
+  from { transform: translate3d(-3%, -2%, 0) scale(1); }
+  to { transform: translate3d(4%, 3%, 0) scale(1.06); }
+}
+.cine-band > div { position: relative; z-index: 1; }
+/* Second screen on Runner's Club: the film, edge to edge, under the portrait. */
+.cine-rc-film {
+  position: relative;
+  min-height: 100svh;
+  background: #141214;
+  overflow: hidden;
+}
+.cine-rc-film video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cine-rc-film .cine-string {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: max(28px, env(safe-area-inset-bottom));
+  width: min(640px, calc(100% - 32px));
+  transform: translateX(-50%);
+}
+.cine-band h2 {
+  margin: 0;
+  max-width: 12ch;
+  font: 500 clamp(3.2rem, 8vw, 8rem)/0.9 "Neue Haas Grotesk Display Pro", Inter, system-ui, sans-serif;
+  letter-spacing: -0.05em;
+}
+/* A real circle. No displacement filter, so the words stay flat. */
+.cine-orb-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 148px;
+  height: 148px;
+  margin: 36px auto 0;
+  border-radius: 50%;
+  color: #231F20;
+  text-decoration: none;
+  font: 500 0.95rem/1.15 Inter, system-ui, sans-serif;
+  text-align: center;
+  background:
+    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.95), transparent 32%),
+    radial-gradient(circle at 72% 78%, rgba(242, 76, 174, 0.28), transparent 46%),
+    rgba(255, 255, 255, 0.42);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.92),
+    inset 0 -20px 28px rgba(242, 76, 174, 0.22),
+    inset 14px -6px 22px rgba(120, 90, 255, 0.18),
+    0 16px 36px rgba(35, 31, 32, 0.12);
+}
+.cine-orb-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  padding: 1.5px;
+  background: conic-gradient(from 120deg, #F24CAE, #7CD5F0, #F78D11, #FAE704, #F24CAE);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.cine-orb-btn span { position: relative; z-index: 1; max-width: 8ch; }
+
+html.rz-cinema:not(.site-embedded) body:has(.site-nav) { padding: 0 !important; background: #F4F6F7 !important; }
+html.rz-cinema:not(.site-embedded) body:has(.site-nav) .page-shell,
+html.rz-cinema:not(.site-embedded) body:has(.site-nav) div:has(> .site-nav) {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  overflow: visible !important;
+}
+html.rz-cinema .rz-plain,
+html.rz-cinema .rz-picks,
+html.rz-cinema .rz-cases,
+html.rz-cinema .rz-house { display: none !important; }
+
+/* Runner's Club: the portrait and the film run edge to edge, same as the homepage reel. */
+html:has(.rz-flux):not(.site-embedded) body:has(.site-nav) { padding: 0 !important; }
+html:has(.rz-flux):not(.site-embedded) body:has(.site-nav) .page-shell,
+html:has(.rz-flux):not(.site-embedded) body:has(.site-nav) div:has(> .site-nav) {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  overflow: visible !important;
+}
+/* The shared stage is a 1400px column with side padding. This page's picture ignores that. */
+.rz-flux .rz-stage { width: 100% !important; max-width: none !important; margin: 0 !important; padding: 0 !important; }
+/* The written case stays in a column. The portrait and the film use the whole screen. */
+.rz-flux .rz-portfolio.rz-archive-dark { max-width: none !important; }
+.rz-flux .rz-cs-body { max-width: 1180px; margin-inline: auto; padding-inline: 24px; box-sizing: border-box; }
+.rz-flux .rz-portfolio { position: relative; }
+.rz-flux .rz-pp-top { position: absolute; z-index: 5; top: 88px; left: 0; right: 0; padding: 0 20px; }
+.rz-flux .rz-portfolio.rz-cs header.rz-cs-head {
+  display: grid !important;
+  min-height: 100svh;
+  margin: 0;
+  padding: 0 !important;
+  background: transparent !important;
+}
+.rz-flux .rz-portfolio.rz-cs header.rz-cs-head > * { grid-area: 1 / 1; }
+.rz-flux .rz-cs-head.rz-spectral::before { opacity: 0.12; }
+.rz-flux .rz-cs-cover { width: 100%; max-width: none; margin: 0; border-radius: 0 !important; order: 0 !important; }
+.rz-flux .rz-cs-frame { height: 100svh; max-height: none !important; aspect-ratio: auto !important; border-radius: 0 !important; box-shadow: none; }
+.rz-flux .rz-cs-head-copy {
+  z-index: 2;
+  justify-self: start;
+  align-self: end;
+  /* Narrow left column, so the shirt logo can sit in the open space to the right. */
+  width: min(26rem, 36vw);
+  padding: 32px 28px 6vh 4vw;
+  color: #fff;
+  background: linear-gradient(to top, rgba(8, 6, 8, 0.88) 0%, rgba(8, 6, 8, 0.62) 68%, transparent 100%);
+}
+.rz-flux .rz-cs-head h1,
+.rz-flux .rz-cs-head .rz-mono,
+.rz-flux .rz-cs-head .rz-cs-client,
+.rz-flux .rz-cs-facts-list b { color: #fff !important; }
+/* Keep the title as whole words. "Runner's" was splitting mid-word in a narrow column. */
+.rz-flux .rz-cs-head h1 {
+  overflow-wrap: normal;
+  word-break: normal;
+  font-size: clamp(2.7rem, 5vw, 5.4rem) !important;
+  line-height: 0.9;
+  max-width: 10ch;
+}
+/* The repeat-client line was stretching across the shirt. It stacks in the left column. */
+.rz-flux .rz-cs-facts-list { margin: 12px 0 0; }
+.rz-flux .rz-cs-facts-list li { display: block; }
+.rz-flux .rz-cs-facts-list b { display: block; margin-top: 4px; font-size: 1rem; line-height: 1.35; max-width: 28ch; }
+.rz-flux .rz-cs-frame img {
+  object-position: 50% 4% !important;
+}
+@media (min-width: 900px) {
+  /* Zoom toward her face, then park face and shirt logo to the right of the text column. */
+  .rz-flux .rz-cs-frame img {
+    object-position: 50% 8% !important;
+    transform: scale(1.7);
+    transform-origin: 18% 28%;
+  }
+}
+
+@media (max-width: 720px) {
+  .cine-hero { height: 100svh; height: 100dvh; }
+  /* Three lines, full width, so the block stays under the face instead of climbing into it. */
+  .cine-hero h1 { font-size: min(11vw, 6.4vh); max-width: 92vw; }
+  .cine-copy { padding: 88px 6vw 118px; }
+  .cine-lens button { width: 46px; height: 42px; }
+  .cine-lens button img { width: 24px; height: 24px; }
+  .cine-fan-row { padding-inline: 3vw; }
+  .cine-fan-item { width: 20vw; margin: 0 -0.6vw; }
+  .cine-open { right: 16px; bottom: 108px; }
+  /* On a phone the words sit under the portrait, full width, clear of the logo. */
+  .rz-flux .rz-cs-head-copy { width: auto; gap: 8px; padding: 16px 5vw 3vh; }
+  .rz-flux .rz-cs-frame img { object-position: 50% 4% !important; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cine-w { transform: none !important; opacity: 1 !important; }
+  .cine-gl { display: none !important; }
+  .cine-fan-item { transform: none; }
+  .cine-drift { animation: none; }
+}

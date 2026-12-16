@@ -7,6 +7,8 @@
     (function(){
       // One bright look for everyone: no manual light/dark switch on public pages.
       document.documentElement.classList.remove('dark');
+      // The homepage film starts on the first paint, before the app script arrives.
+      if (location.pathname === '/' || location.pathname === '/index.html') document.documentElement.classList.add('rz-home-page', 'rz-cinema', 'rz-flux-home');
     })();
   </script>
   <script>
@@ -3048,8 +3050,17 @@
 </script>
   <link rel="stylesheet" href="/site-nav.css" />
   <link rel="stylesheet" href="/rz-home.css" />
+  <!-- Liquid-glass layer for the homepage and Runner's Club. Loaded with the page so the frost is there on first paint. -->
+  <link rel="stylesheet" href="/src/design/flux.css" />
+  <link rel="stylesheet" href="/src/design/cinema.css" />
 </head>
 <body>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <filter id="cine-refract" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.018 0.03" numOctaves="2" seed="4" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="12" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </svg>
   </div>
 
   <div class="page-shell">
@@ -3200,80 +3211,87 @@
 
 
       <div class="rz-home">
-        <!-- Quiet opening. Type, one row of stills, no photograph behind the words. -->
-        <section class="rz-plain" aria-labelledby="homepage-title">
-          <div class="rz-plain-bar" aria-hidden="true"></div>
-          <h1 id="homepage-title">We make content that launches culture.</h1>
-          <p>Brand campaigns, events, podcasts, music and social. Shot, edited and delivered from Toronto.</p>
-          <div class="rz-plain-actions">
-            <a class="rz-pill" href="/start">Start a project</a>
-            <a class="rz-plain-quiet" href="/discover.html">See the work</a>
+        <!-- Full-bleed reel. The picture is footage. The words sit on top of it. -->
+        <section class="cine-hero" aria-labelledby="homepage-title">
+          <div class="cine-stage" data-flux-light>
+            <video class="cine-video" muted playsinline loop preload="none"></video>
+            <canvas class="cine-gl" aria-hidden="true"></canvas>
           </div>
-          <div class="rz-plain-row">
-            <a href="/project/runners-club"><span class="rz-still"><img src="/work/runners-club-cover.webp" alt="" width="1600" height="2400" style="object-position:50% 8%" /></span><span><b>Runner's Club</b><em>Campaign</em></span></a>
-            <a href="/project/server-incognito"><span class="rz-still"><img src="/covers/server-incognito.webp" alt="" width="800" height="500" /></span><span><b>Server Incognito</b><em>Installation</em></span></a>
-            <a href="/project/solstalgia-mall"><span class="rz-still"><img src="/covers/solstalgia-mall.webp" alt="" width="800" height="500" /></span><span><b>Solstalgia Mall</b><em>Brand</em></span></a>
-            <!-- Same clip the Work card plays. Holy Water is the only still in this row that has one. -->
-            <a href="/project/holy-water-cozal" data-hover-video><span class="rz-still"><img src="/covers/holy-water-cozal.webp" alt="" width="800" height="500" /><video class="work-video" src="/videos/cozal-holy-water.mp4" muted playsinline loop preload="none" aria-hidden="true"></video></span><span><b>Holy Water</b><em>Music</em></span></a>
-          </div>
-        </section>
-        <!-- Still cards only. Title and picture come from the same line, so they cannot drift apart. -->
-        <section class="rz-picks" aria-label="Selected work">
-          <h2>Selected work</h2>
-          <div class="rz-picks-grid">
-            <a href="/project/runners-club"><span class="rz-still"><img src="/work/runners-club-cover.webp" alt="" width="1600" height="2400" style="object-position:50% 8%" /></span><span><b>Runner's Club</b><em>Campaign</em></span></a>
-            <a href="/project/just-call-me-ess-b" data-hover-video><span class="rz-still"><img src="/hero/ess-b.jpg" alt="" width="800" height="500" /><video class="work-video" src="/videos/ess-b-just-call-me.mp4" muted playsinline loop preload="none" aria-hidden="true"></video></span><span><b>Ess B</b><em>Music</em></span></a>
-            <a href="/project/sefra-cozal" data-hover-video><span class="rz-still"><img src="/covers/sefra-cozal.webp" alt="" width="800" height="500" /><video class="work-video" src="/covers/sefra-cozal-16x9.mp4" muted playsinline loop preload="none" aria-hidden="true"></video></span><span><b>Sefra</b><em>Music</em></span></a>
-            <a href="/project/cafe-drambuie" data-hover-video><span class="rz-still"><img src="/media/cases/cafe-drambuie/poster.jpg" alt="" width="800" height="500" /><video class="work-video" src="/media/cases/cafe-drambuie/hover.mp4" muted playsinline loop preload="none" aria-hidden="true"></video></span><span><b>Café Drambuie</b><em>Brand</em></span></a>
-            <a href="/project/house-of-horror-2026"><span class="rz-still"><img src="/projects/house-of-horror-2026/poster.jpg" alt="" width="800" height="500" /></span><span><b>House of Horror</b><em>Event</em></span></a>
-            <a href="/project/mansa-musa-monee-fingaz" data-hover-video><span class="rz-still"><img src="/covers/mansa-musa-monee-fingaz.webp" alt="" width="800" height="500" /><video class="work-video" src="/videos/fingaz-mansa-musa.mp4" muted playsinline loop preload="none" aria-hidden="true"></video></span><span><b>Mansa Musa</b><em>Music</em></span></a>
-          </div>
-        </section>
-
-        <section class="rz-sec rz-cases" id="work" aria-labelledby="work-title">
-          <header class="rz-sec-head">
-            <div><span class="rz-mono">Case studies · 2023 to 2026</span><h2 id="work-title">Flagship work.</h2></div>
-            <a class="link-quiet" href="/discover.html">All projects</a>
-          </header>
-          <div class="rz-bento" id="rzCases"></div>
-        </section>
-
-        <section class="rz-sec rz-recent" aria-labelledby="recent-title">
-          <h2 id="recent-title" class="rz-mono rz-sec-label">Recent client work</h2>
-          <div class="rz-marquee" id="rzRecent">
-            <div class="rz-marquee-track"><div class="rz-marquee-set">
-              <a class="rz-recent-pill rz-glass" href="/project/cafe-drambuie"><b>Café Drambuie</b><span class="rz-mono">Brand, 2026</span></a>
-              <a class="rz-recent-pill rz-glass" href="/project/ebay-live"><b>eBay Live</b><span class="rz-mono">Campaign, 2026</span></a>
-              <a class="rz-recent-pill rz-glass" href="/project/house-of-horror-2026"><b>House of Horror</b><span class="rz-mono">Event, 2026</span></a>
-              <a class="rz-recent-pill rz-glass" href="/project/jsal-rising-phoenix"><b>JSAL</b><span class="rz-mono">Live, 2026</span></a>
-              <span class="rz-recent-pill rz-glass"><b>Toronto Blockchain Week</b><span class="rz-mono">Event, 2026</span></span>
-              <a class="rz-recent-pill rz-glass" href="/project/recess"><b>Recess</b><span class="rz-mono">Single, 2026</span></a>
-            </div></div>
-          </div>
-        </section>
-
-        <!-- Light band. The old class painted this whole block black and pushed the cards down. -->
-        <section class="rz-house" aria-labelledby="services-title">
-          <div class="rz-house-inner">
-            <h2 id="services-title">Every project is quoted to the work.</h2>
-            <div class="rz-house-grid">
-              <article><img src="/hero/ess-b.jpg" alt="" width="800" height="500" /><h3>Video production and campaigns</h3><p>Films and spots, shot and finished.</p></article>
-              <article><img src="/media/cases/cafe-drambuie/poster.jpg" alt="" width="800" height="500" /><h3>Brand and social content</h3><p>Campaigns, social and the pieces between.</p></article>
-              <article><img src="/hero/jsal.jpg" alt="" width="1376" height="768" style="object-position:40% 20%" /><h3>Events and live coverage</h3><p>The night, the room, and the cut that follows.</p></article>
-              <article><img src="/covers/rz-cover-meesch-rhoze-podcast-ep17.jpg" alt="" width="800" height="500" /><h3>Podcasts and long-form</h3><p>Series, conversations and films that take their time.</p></article>
-              <article><img src="/hero/sefra.jpg" alt="" width="800" height="500" /><h3>Music and artist content</h3><p>Records, performances and the pictures around them.</p></article>
-              <article><img src="/work/runners-club-cover.webp" alt="" width="1600" height="2400" style="object-position:50% 8%" /><h3>Photo</h3><p>Stills for the shop, the press and the campaign.</p></article>
+          <div class="cine-copy">
+            <h1 id="homepage-title">
+              <span class="cine-line"><span class="cine-w">We</span> <span class="cine-w">make</span></span>
+              <span class="cine-line"><span class="cine-w">content</span> <span class="cine-w">that</span></span>
+              <span class="cine-line"><span class="cine-w">launches</span> <span class="cine-w">culture.</span></span>
+            </h1>
+            <p class="cine-lead">Brand campaigns, events, podcasts, music and social. Shot, edited and delivered from Toronto.</p>
+            <div class="cine-tags">
+              <span class="cine-bracket"><i></i><i></i><b></b><b></b>{ brand campaigns }</span>
+              <span class="cine-bracket"><i></i><i></i><b></b><b></b>{ events }</span>
+              <span class="cine-bracket"><i></i><i></i><b></b><b></b>{ podcasts }</span>
             </div>
           </div>
+          <a class="cine-open" href="/project/runners-club">Runner's Club</a>
+          <span class="cine-now">Runner's Club</span>
+          <div class="cine-controls">
+            <div class="cine-lens" role="tablist" aria-label="Hero reel" data-flux-light>
+              <span class="cine-orb" aria-hidden="true"></span>
+              <!-- Round stills, so each tab is the person in that film. -->
+              <button type="button" role="tab" data-reel="0" aria-selected="true" aria-label="Runner's Club"><img src="/work/runners-club-cover.webp" alt="" width="64" height="64" style="object-position:center 12%" /></button>
+              <button type="button" role="tab" data-reel="1" aria-selected="false" aria-label="Rising Phoenix"><img src="/covers/jsal-rising-phoenix-16x9.webp" alt="" width="64" height="64" style="object-position:center 30%" /></button>
+              <button type="button" role="tab" data-reel="2" aria-selected="false" aria-label="Toronto Blockchain Week"><img src="/galleries/toronto-blockchain-week/01.jpg" alt="" width="64" height="64" style="object-position:center 40%" /></button>
+              <button type="button" role="tab" data-reel="3" aria-selected="false" aria-label="Ess B"><img src="/covers/just-call-me-ess-b.webp" alt="" width="64" height="64" style="object-position:center 32%" /></button>
+            </div>
+            <svg class="cine-string" viewBox="0 0 600 90" role="slider" aria-label="Scrub the reel" aria-valuemin="0" aria-valuemax="100">
+              <path class="cine-sag" d="M20 22 Q 300 22 580 22"/>
+              <circle class="cine-ball" cx="20" cy="22" r="14"/>
+            </svg>
+          </div>
+        </section>
+        <section class="cine-fan" aria-label="Selected work">
+          <p class="cine-kicker"><span class="cine-bracket"><i></i><i></i><b></b><b></b>{ selected work }</span></p>
+          <div class="cine-fan-row">
+            <!-- Straight photo cards. The face sits in the frame of each one. -->
+            <a class="cine-fan-item" style="--i:0;--focus:center 12%" href="/project/runners-club"><img src="/work/runners-club-cover.webp" alt="" width="1600" height="2400" loading="lazy" decoding="async" /></a>
+            <a class="cine-fan-item" style="--i:1;--focus:center 32%" href="/project/jsal-rising-phoenix"><img src="/covers/jsal-rising-phoenix-16x9.webp" alt="" width="1376" height="768" loading="lazy" decoding="async" /></a>
+            <a class="cine-fan-item" style="--i:2;--focus:center 16%" href="/project/toronto-wholesale-meats"><img src="/work/twm-cover.webp" alt="" width="1600" height="2400" loading="lazy" decoding="async" /></a>
+            <a class="cine-fan-item" style="--i:3;--focus:center 30%" href="/project/just-call-me-ess-b"><img src="/covers/just-call-me-ess-b.webp" alt="" width="1920" height="1200" loading="lazy" decoding="async" /></a>
+            <a class="cine-fan-item" style="--i:4;--focus:center 42%" href="/project/toronto-blockchain-week"><img src="/galleries/toronto-blockchain-week/01.jpg" alt="" width="1400" height="788" loading="lazy" decoding="async" /></a>
+          </div>
         </section>
 
-        <section class="rz-close rz-close-plain" id="start" aria-labelledby="start-title">
-          <div class="rz-close-copy">
+        <section class="cine-edit" id="work" aria-labelledby="work-title">
+          <h2 id="work-title" class="cine-display">The work</h2>
+          <a class="cine-row" href="/project/runners-club" data-src="/hero/runners-club.mp4">
+            <img src="/work/runners-club-cover.webp" alt="" width="1600" height="2400" loading="lazy" decoding="async" style="object-position:center 14%" />
+            <video muted playsinline loop preload="none" aria-hidden="true"></video>
+            <canvas class="cine-ripple" aria-hidden="true"></canvas>
+            <span class="cine-row-copy"><span class="cine-mono">{ campaign }</span><h2>Runner's Club</h2></span>
+          </a>
+          <a class="cine-row" href="/project/jsal-rising-phoenix" data-src="/hero/jsal.mp4">
+            <img src="/covers/jsal-rising-phoenix-16x9.webp" alt="" width="1376" height="768" loading="lazy" decoding="async" style="object-position:center 28%" />
+            <video muted playsinline loop preload="none" aria-hidden="true"></video>
+            <canvas class="cine-ripple" aria-hidden="true"></canvas>
+            <span class="cine-row-copy"><span class="cine-mono">{ live }</span><h2>Rising Phoenix</h2></span>
+          </a>
+          <a class="cine-row" href="/project/solstalgia-mall" data-src="/projects/solstalgia-mall/loop.mp4">
+            <img src="/projects/solstalgia-mall/poster.jpg" alt="" width="800" height="500" loading="lazy" decoding="async" style="object-position:center 30%" />
+            <video muted playsinline loop preload="none" aria-hidden="true"></video>
+            <canvas class="cine-ripple" aria-hidden="true"></canvas>
+            <span class="cine-row-copy"><span class="cine-mono">{ brand }</span><h2>Solstalgia Mall</h2></span>
+          </a>
+          <a class="cine-row" href="/project/server-incognito" data-src="/projects/server-incognito/loop.mp4">
+            <img src="/projects/server-incognito/poster.jpg" alt="" width="800" height="500" loading="lazy" decoding="async" style="object-position:center 40%" />
+            <video muted playsinline loop preload="none" aria-hidden="true"></video>
+            <canvas class="cine-ripple" aria-hidden="true"></canvas>
+            <span class="cine-row-copy"><span class="cine-mono">{ installation }</span><h2>Server Incognito</h2></span>
+          </a>
+        </section>
+
+        <section class="cine-band" id="start" aria-labelledby="start-title">
+          <span class="cine-drift" aria-hidden="true"></span>
+          <div>
             <h2 id="start-title">Start a project.</h2>
-            <div class="rz-start-actions">
-              <a class="rz-pill" href="/start">Start a project</a>
-              <a class="rz-close-quiet" href="/discover.html">See the work</a>
-            </div>
+            <a class="cine-orb-btn" href="/start"><span>Start a project</span></a>
           </div>
         </section>
 
@@ -3286,9 +3304,9 @@
             </span>
             <!-- Real packshots, loaded with the page so the shop row is never blank. -->
             <span class="rz-duo-merch" id="rzShopTeaser">
-              <img src="/shop/jeans-women.png" alt="Women’s Vintage Denim Jeans" width="800" height="1000" decoding="sync" />
-              <img src="/shop/jeans-men.png" alt="Men's Vintage Wash Jeans" width="800" height="1000" decoding="sync" />
-              <img src="/shop/pants.png" alt="Dress Pants" width="800" height="1000" decoding="sync" />
+              <img src="/shop/jeans-women.png" alt="Women’s Vintage Denim Jeans" width="800" height="1000" loading="lazy" decoding="async" />
+              <img src="/shop/jeans-men.png" alt="Men's Vintage Wash Jeans" width="800" height="1000" loading="lazy" decoding="async" />
+              <img src="/shop/pants.png" alt="Dress Pants" width="800" height="1000" loading="lazy" decoding="async" />
             </span>
           </a>
         </section>
@@ -4574,7 +4592,8 @@
     })();
   </script>
   <script type="module" src="/src/homepage-workspace-main.tsx"></script>
-<script type="module" src="/src/home-workflow-previews.ts"></script>
+  <!-- Workflow stills, same hook main uses. No-op when this page has no data-workflow images. -->
+  <script type="module" src="/src/home-workflow-previews.ts"></script>
 <script src="/rz-home.js" defer></script>
 </body>
 </html>

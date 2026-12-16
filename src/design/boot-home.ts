@@ -1,0 +1,288 @@
+// Homepage behaviour only. No project app, no React. The glass controls and the
+// word springs live here. The shader arrives later, after the page is up.
+
+type Shot = { place: [number, number]; zoom: number };
+type Reel = {
+  name: string;
+  href: string;
+  tag: string;
+  src: string;
+  poster: string;
+  start: number;
+  span: number;
+  // Where the face sits in the picture. Desktop parks it on the right; a phone parks it up top.
+  subject: [number, number];
+  desk: Shot;
+  phone: Shot;
+  // A portrait with two faces cannot park one clear face in the right third without the other face landing under the headline.
+  skipDesk?: boolean;
+};
+
+// Only 1080-or-taller masters. Subject is the face, measured from the top-left of the frame.
+// Each window is a stretch where that face stays upright and readable. The hair-flip and the keyboard cut are left out.
+// Desktop parks the face in the right third, zoomed out enough to keep the head and the shoulders. A phone parks the face up top.
+const REELS: Reel[] = [
+  // The earlier loop was a giant profile. 8.42–8.68 is the kneel: whole head, both shoulders, face clear, before her hand covers it.
+  { name: "Runner's Club", href: "/project/runners-club", tag: "Campaign", src: "/hero/runners-club.mp4", poster: "/work/runners-club-cover.webp", start: 8.42, span: 0.26, subject: [0.48, 0.46], desk: { place: [0.70, 0.42], zoom: 1.30 }, phone: { place: [0.5, 0.30], zoom: 1.26 } },
+  // Phone keeps the hug. Desktop skips it: every clear frame is either hair or two faces at the same height as the headline.
+  { name: "Rising Phoenix", href: "/project/jsal-rising-phoenix", tag: "Live", src: "/hero/jsal.mp4", poster: "/covers/jsal-rising-phoenix-16x9.webp", start: 2.5, span: 0.16, subject: [0.36, 0.44], desk: { place: [0.7, 0.32], zoom: 1.9 }, phone: { place: [0.5, 0.22], zoom: 1.4 }, skipDesk: true },
+  { name: "Toronto Blockchain Week", href: "/project/toronto-blockchain-week", tag: "Event", src: "/videos/rz-toronto-blockchain-week.mp4", poster: "/galleries/toronto-blockchain-week/01.jpg", start: 1.2, span: 5, subject: [0.55, 0.28], desk: { place: [0.76, 0.34], zoom: 1.65 }, phone: { place: [0.5, 0.26], zoom: 1.3 } },
+  // Zoomed back so the mic close-up keeps the whole head and the shoulders, with the face in the right third.
+  { name: "Ess B", href: "/project/just-call-me-ess-b", tag: "Music", src: "/hero/ess-b.mp4", poster: "/covers/just-call-me-ess-b.webp", start: 0.4, span: 1.05, subject: [0.55, 0.3], desk: { place: [0.80, 0.42], zoom: 1.30 }, phone: { place: [0.5, 0.2], zoom: 1.08 } },
+];
+
+const phoneFrame = () => matchMedia("(max-width: 720px)").matches;
+
+const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const lowEnd = () => {
+  const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
+  if (nav.connection?.saveData) return true;
+  if ((nav.deviceMemory || 8) <= 2) return true;
+  if ((navigator.hardwareConcurrency || 4) <= 2) return true;
+  return false;
+};
+
+function spring(current: number, target: number, vel: number, dt: number, k = 260, d = 22) {
+  const acc = (target - current) * k - vel * d;
+  const nextVel = vel + acc * dt;
+  return { v: current + nextVel * dt, vel: nextVel };
+}
+
+export function bootHome() {
+  document.documentElement.classList.add("rz-cinema", "rz-flux-home", "rz-home-page");
+  const hero = document.querySelector<HTMLElement>(".cine-hero");
+  if (!hero) return;
+  const video = hero.querySelector<HTMLVideoElement>(".cine-video");
+  const canvas = hero.querySelector<HTMLCanvasElement>(".cine-gl");
+  const name = hero.querySelector<HTMLElement>(".cine-now");
+  const link = hero.querySelector<HTMLAnchorElement>(".cine-open");
+  const tabs = [...hero.querySelectorAll<HTMLButtonElement>("[data-reel]")];
+  const orb = hero.querySelector<HTMLElement>(".cine-orb");
+  const sag = hero.querySelector<SVGPathElement>(".cine-sag");
+  const ball = hero.querySelector<SVGCircleElement>(".cine-ball");
+  let index = 0;
+  let intro: { restart: () => void; stop: () => void } | null = null;
+  let scrub = 0;
+  let scrubTarget = 0;
+  let scrubVel = 0;
+  let dragging = false;
+  let orbX = 0;
+  let orbTarget = 0;
+  let orbVel = 0;
+  let last = performance.now();
+  const born = last;
+
+  // Rising Phoenix stays on a phone. On a desktop the tab is gone, so the reel never opens there.
+  const showTabs = () => {
+    const phone = phoneFrame();
+    tabs.forEach((tab, n) => { tab.hidden = !phone && !!REELS[n]?.skipDesk; });
+  };
+
+  const loadReel = (i: number, reveal: boolean) => {
+    if (!phoneFrame() && REELS[i]?.skipDesk) i = (i + 1) % REELS.length;
+    const reel = REELS[i];
+    if (!reel || !video) return;
+    index = i;
+    tabs.forEach((tab, n) => tab.setAttribute("aria-selected", n === i ? "true" : "false"));
+    if (name) name.textContent = reel.name;
+    if (link) {
+      link.href = reel.href;
+      link.textContent = reel.name;
+    }
+    hero.dataset.reel = String(i);
+    // Desktop keeps the face on the right. A phone keeps it in the top half, clear of the headline.
+    const shot = phoneFrame() ? reel.phone : reel.desk;
+    video.dataset.subject = `${reel.subject[0]} ${reel.subject[1]}`;
+    video.dataset.place = `${shot.place[0]} ${shot.place[1]}`;
+    video.dataset.zoom = String(shot.zoom);
+    video.style.objectPosition = `${shot.place[0] * 100}% ${shot.place[1] * 100}%`;
+    if (reduced()) {
+      video.pause();
+      video.removeAttribute("src");
+      video.poster = reel.poster;
+      hero.classList.add("is-still", "is-footage");
+      return;
+    }
+    if (video.getAttribute("src") !== reel.src) {
+      video.poster = reel.poster;
+      video.preload = "auto";
+      video.src = reel.src;
+      // preload none would wait for play(), and play() was waiting for metadata. Load it on purpose.
+      video.load();
+      video.addEventListener("loadedmetadata", () => {
+        video.currentTime = reel.start;
+        void video.play().catch(() => undefined);
+      }, { once: true });
+    } else if (Math.abs(video.currentTime - reel.start) > reel.span) {
+      video.currentTime = reel.start;
+    }
+    scrubTarget = 0;
+    if (reveal) intro?.restart();
+    const tab = tabs[i];
+    if (tab && orb) orbTarget = tab.offsetLeft + tab.offsetWidth / 2;
+  };
+
+  tabs.forEach((tab) => {
+    tab.addEventListener("click", () => loadReel(Number(tab.dataset.reel), true));
+  });
+
+  const string = hero.querySelector<SVGSVGElement>(".cine-string");
+  const setScrub = (clientX: number) => {
+    if (!string) return;
+    const r = string.getBoundingClientRect();
+    scrubTarget = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
+  };
+  string?.addEventListener("pointerdown", (e) => {
+    dragging = true;
+    string.setPointerCapture(e.pointerId);
+    setScrub(e.clientX);
+  });
+  string?.addEventListener("pointermove", (e) => { if (dragging) setScrub(e.clientX); });
+  const endDrag = () => { dragging = false; };
+  string?.addEventListener("pointerup", endDrag);
+  string?.addEventListener("pointercancel", endDrag);
+
+  hero.querySelectorAll<HTMLElement>("[data-flux-light]").forEach((el) => {
+    el.addEventListener("pointermove", (e) => {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty("--lx", `${e.clientX - r.left}px`);
+      el.style.setProperty("--ly", `${e.clientY - r.top}px`);
+    });
+  });
+
+  // Words fall into place on a spring, one after another.
+  const words = [...document.querySelectorAll<HTMLElement>(".cine-w")];
+  const wordState = words.map(() => ({ y: 48, vel: 0, o: 0 }));
+  words.forEach((el) => { el.style.opacity = "0"; el.style.transform = "translateY(48px)"; });
+
+  const fan = document.querySelector<HTMLElement>(".cine-fan");
+  const fanItems = [...document.querySelectorAll<HTMLElement>(".cine-fan-item")];
+  const fanLift = fanItems.map(() => ({ v: 80, vel: 0 }));
+
+  const tick = (now: number) => {
+    const dt = Math.min(0.032, (now - last) / 1000);
+    last = now;
+    words.forEach((el, i) => {
+      const delay = i * 0.07;
+      const t = Math.max(0, (now - born) / 1000 - 0.12 - delay);
+      if (t <= 0) return;
+      const next = spring(wordState[i].y, 0, wordState[i].vel, dt, 180, 16);
+      wordState[i].y = next.v;
+      wordState[i].vel = next.vel;
+      wordState[i].o += (1 - wordState[i].o) * Math.min(1, dt * 6);
+      el.style.transform = `translateY(${wordState[i].y.toFixed(2)}px)`;
+      el.style.opacity = wordState[i].o.toFixed(3);
+    });
+    const live = tabs[index];
+    if (live) orbTarget = live.offsetLeft + live.offsetWidth / 2;
+    const orbNext = spring(orbX, orbTarget, orbVel, dt, 320, 24);
+    orbX = orbNext.v;
+    orbVel = orbNext.vel;
+    if (orb) orb.style.transform = `translate(${orbX}px, -50%) translateX(-50%)`;
+    // Hold the playhead inside this reel's upright window. timeupdate alone misses a seek.
+    const reelNow = REELS[index];
+    if (!dragging && video && reelNow && video.duration && !reduced()) {
+      const end = Math.min(video.duration - 0.04, reelNow.start + reelNow.span);
+      // Skip while a seek is already in flight, or the next frame just repeats the same jump.
+      if (!video.seeking && (video.currentTime >= end || video.currentTime < reelNow.start - 0.08)) video.currentTime = reelNow.start;
+      scrubTarget = video.currentTime / video.duration;
+    }
+    const scrubNext = spring(scrub, scrubTarget, scrubVel, dt, 240, 20);
+    scrub = scrubNext.v;
+    scrubVel = scrubNext.vel;
+    if (dragging && video && video.duration) video.currentTime = scrub * video.duration;
+    const w = 600;
+    const x = 20 + scrub * (w - 40);
+    const sagY = 18 + Math.sin(scrub * Math.PI) * 28;
+    if (sag) sag.setAttribute("d", `M20 22 Q ${x.toFixed(1)} ${sagY.toFixed(1)} ${w - 20} 22`);
+    if (ball) {
+      ball.setAttribute("cx", x.toFixed(1));
+      ball.setAttribute("cy", (22 + (sagY - 22) * 0.5).toFixed(1));
+      ball.setAttribute("r", "16");
+    }
+    if (fan) {
+      const rect = fan.getBoundingClientRect();
+      const view = window.innerHeight || 1;
+      const p = Math.min(1, Math.max(0, (view * 0.9 - rect.top) / (view * 0.45)));
+      fanItems.forEach((el, i) => {
+        const next = spring(fanLift[i].v, (1 - p) * 90, fanLift[i].vel, dt, 140, 16);
+        fanLift[i].v = next.v;
+        fanLift[i].vel = next.vel;
+        el.style.setProperty("--lift", `${fanLift[i].v.toFixed(1)}px`);
+      });
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+
+  if (tabs[0] && orb) orbTarget = tabs[0].offsetLeft + tabs[0].offsetWidth / 2;
+  // Stay on the opening screen. A restored scroll used to hide the film on a phone.
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  if (!location.hash) scrollTo(0, 0);
+  video?.addEventListener("playing", () => hero.classList.add("is-footage"));
+  window.addEventListener("resize", () => {
+    showTabs();
+    if (!phoneFrame() && REELS[index]?.skipDesk) {
+      loadReel((index + 1) % REELS.length, false);
+      return;
+    }
+    const reel = REELS[index];
+    if (!reel || !video) return;
+    const shot = phoneFrame() ? reel.phone : reel.desk;
+    video.dataset.place = `${shot.place[0]} ${shot.place[1]}`;
+    video.dataset.zoom = String(shot.zoom);
+  });
+  video?.addEventListener("timeupdate", () => {
+    const reel = REELS[index];
+    if (!reel || dragging || !video.duration) return;
+    const end = Math.min(video.duration - 0.04, reel.start + reel.span);
+    if (video.currentTime >= end) video.currentTime = reel.start;
+  });
+  showTabs();
+  if (!reduced()) {
+    // The film starts with the page. The shader can arrive a moment later.
+    loadReel(0, false);
+    const start = () => {
+      if (lowEnd() || !canvas || !video) {
+        hero.classList.add("is-footage");
+        return;
+      }
+      void import("./cine-gl").then((m) => {
+        intro = m.playIntro(canvas, video);
+        canvas.addEventListener("cine-open", () => hero.classList.add("is-footage"));
+        const lens = hero.querySelector<HTMLElement>(".cine-lens");
+        if (lens) void m.mountLens(lens);
+        hero.querySelectorAll<HTMLElement>(".cine-row").forEach((row) => {
+          let stop: (() => void) | null = null;
+          row.addEventListener("pointerenter", () => {
+            const board = row.querySelector<HTMLCanvasElement>(".cine-ripple");
+            const media = row.querySelector<HTMLVideoElement>("video") || row.querySelector<HTMLImageElement>("img");
+            if (!board || !media || board.dataset.on) return;
+            board.dataset.on = "1";
+            stop = m.playRipple(board, media);
+          });
+          row.addEventListener("pointerleave", () => { stop?.(); stop = null; });
+        });
+      }).catch(() => undefined);
+    };
+    window.addEventListener("load", () => {
+      const go = () => start();
+      if ("requestIdleCallback" in window) requestIdleCallback(go, { timeout: 1800 });
+      else setTimeout(go, 600);
+    }, { once: true });
+  } else if (video) {
+    video.poster = REELS[0].poster;
+  }
+
+  // Hover films stay unloaded until a pointer actually arrives.
+  document.querySelectorAll<HTMLElement>(".cine-row[data-src]").forEach((row) => {
+    const clip = row.querySelector<HTMLVideoElement>("video");
+    row.addEventListener("pointerenter", () => {
+      if (!clip || reduced()) return;
+      const src = row.dataset.src;
+      if (src && clip.getAttribute("src") !== src) clip.src = src;
+      void clip.play().catch(() => undefined);
+    });
+    row.addEventListener("pointerleave", () => { clip?.pause(); });
+  });
+}

@@ -110,6 +110,9 @@
     var seenRecent = {};
     var items = ((data && data.recentClientWork) || []).filter(function(item){
       if (/kid logi|world cup anthem/i.test(String(item))) return false;
+      // The eBay Live pill and the JSAL "Live, 2026" pill stay on Discover only.
+      var label = String(item).split("(")[0].trim().toLowerCase();
+      if (label === "ebay live" || label === "jsal") return false;
       var name = String(item).split('(')[0].trim().toLowerCase();
       if (seenRecent[name]) return false;
       seenRecent[name] = 1;

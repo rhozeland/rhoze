@@ -11,11 +11,11 @@
       "home": true,
       "short": false,
       "brief": "Ess B needed a clean, confident visual to carry the single Just Call Me, built around her live performance and her soulful sound.",
-      "role": "Production, Shoot (live performance), Edit, Finishing and release edit, Raw footage archive",
+      "role": "Production, Shoot (live performance), Edit, Finishing and release edit, Footage archive",
       "deliverables": [
         "Film (16:9)",
         "Review cut",
-        "Organised raw footage archive"
+        "Organised footage archive"
       ],
       "cover": "/hero/ess-b.jpg",
       "video": "/hero/ess-b.mp4",
@@ -284,7 +284,7 @@
         "Guests-on-stage short",
         "Interview cut with B-roll",
         "Photo set (36 images)",
-        "Raw footage handover"
+        "Full footage handover"
       ],
       "cover": "/covers/rz-cover-jsal-rising-phoenix.jpg",
       "category": "event",
@@ -310,7 +310,7 @@
         },
         {
           "date": "2026-05-04",
-          "event": "Raw footage and photos delivered"
+          "event": "Full footage and photos delivered"
         },
         {
           "date": "2026-05-10",
@@ -518,13 +518,13 @@
             {
               "src": "/media/cases/runners-club/who-runs-the-world-2025-05/rc-final-7a-loop.mp4",
               "poster": "/media/cases/runners-club/who-runs-the-world-2025-05/rc-final-7a-poster.jpg",
-              "label": "RC Final 7A (alt of the website cut; same scene)",
+              "label": "Who Runs The World, alternate",
               "ratio": "9/16"
             },
             {
               "src": "/media/cases/runners-club/who-runs-the-world-2025-05/website-final-loop.mp4",
               "poster": "/media/cases/runners-club/who-runs-the-world-2025-05/website-final-poster.jpg",
-              "label": "Website final video (vertical)",
+              "label": "Website cut",
               "ratio": "9/16"
             }
           ]
@@ -624,25 +624,25 @@
             {
               "src": "/media/cases/runners-club/chrome-collection-2026-10-17/aisha-loop.mp4",
               "poster": "/media/cases/runners-club/chrome-collection-2026-10-17/aisha-poster.jpg",
-              "label": "RC_Aisha Final",
+              "label": "Aisha, Chrome Collection",
               "ratio": "9/16"
             },
             {
               "src": "/media/cases/runners-club/chrome-collection-2026-10-17/athletic-loop.mp4",
               "poster": "/media/cases/runners-club/chrome-collection-2026-10-17/athletic-poster.jpg",
-              "label": "RC_Athletic Final",
+              "label": "Athletic edit",
               "ratio": "9/16"
             },
             {
               "src": "/media/cases/runners-club/chrome-collection-2026-10-17/group-loop.mp4",
               "poster": "/media/cases/runners-club/chrome-collection-2026-10-17/group-poster.jpg",
-              "label": "RC_Group Final",
+              "label": "Group edit",
               "ratio": "9/16"
             },
             {
               "src": "/media/cases/runners-club/chrome-collection-2026-10-17/stackt-loop.mp4",
               "poster": "/media/cases/runners-club/chrome-collection-2026-10-17/stackt-poster.jpg",
-              "label": "RC Stackt Final (No Text)",
+              "label": "Stackt edit",
               "ratio": "9/16"
             }
           ]
@@ -1126,7 +1126,7 @@
         "Planning call April 2, 2026.",
         "Green screen day April 16, 2026: styling, lighting, face and full-body takes.",
         "Backgrounds designed and animated in post: chrome phones and hearts, a peony garden, a neon arcade.",
-        "Final reel (C4) delivered April 2026."
+        "Final reel delivered April 2026."
       ],
       "timeline": [
         {
@@ -1577,7 +1577,7 @@
       "gallery": "haunted-harbour",
       "process": [
         "Content day August 22, 2025 at 585 Queens Quay W: DJI camera, drone and a photo set.",
-        "Draft August 26; Main_1 final September 10, 2025."
+        "First cut August 26, final delivered September 10, 2025."
       ],
       "timeline": [
         {

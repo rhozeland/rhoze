@@ -175,7 +175,7 @@ export default function ShopPage() {
             <p className="rz-mono">{"{ new drop }"}</p>
             <h1 id="shop-hero">The current collection.</h1>
             <p className="rz-shop-lead">Outerwear, sweats, tees, and denim.</p>
-            {/* Same glass as the site pill. A local class, so the create-flow pill size cannot shrink it. */}
+            {/* Ink pill, the same idea as Start a project. Glass fades out on this pale ground. */}
             <motion.a
               className="rz-shop-cta"
               href="#shop-products"

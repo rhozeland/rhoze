@@ -14,6 +14,8 @@ export type Episode = {
   guid: string;
   embed_url: string;
   thumbnail: string;
+  /** YouTube id for the public episode still. Playback stays on Bunny. */
+  youtube?: string;
   description: string;
   published: string | null;
   status: string;

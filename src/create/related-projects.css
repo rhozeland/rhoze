@@ -7,7 +7,14 @@
 .rz-related-art{aspect-ratio:16/10;overflow:hidden;border-radius:6px;background:hsl(var(--muted));display:flex;align-items:center;justify-content:center}
 .rz-related-art img{height:100%;width:100%;object-fit:cover;transition:transform .25s ease}
 .rz-related-art>span{padding:12px;font-size:.85rem;overflow-wrap:anywhere}
+.rz-related-card:hover{transform:translateY(-2px)}
+.rz-related-card img{transition:transform 1.1s ease}
 .rz-related-card:hover img{transform:scale(1.04)}
+/* The preview clip covers the still only while the pointer is on the card. */
+.rz-hover-frame{position:relative;display:block;width:100%;height:100%}
+.rz-hover-frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none;transition:opacity .35s ease}
+.rz-related-card:hover .rz-hover-frame video,.rz-cs-more-row a:hover .rz-hover-frame video{opacity:1}
+.rz-related-card:hover .rz-hover-frame:has(video) img,.rz-cs-more-row a:hover .rz-hover-frame:has(video) img{opacity:0}
 .rz-related-card:focus-visible{outline:2px solid hsl(var(--ink));outline-offset:4px}
 .rz-related .rz-related-card h3{margin:9px 0 3px;font-size:.85rem;font-weight:500;line-height:1.4;overflow-wrap:anywhere}
 .rz-related .rz-related-card p{margin:0;font-size:.75rem;line-height:1.4;color:hsl(var(--mut));overflow-wrap:anywhere}

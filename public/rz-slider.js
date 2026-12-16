@@ -8,7 +8,6 @@
     { slug: 'just-call-me-ess-b', name: 'Ess B', cat: 'Music', poster: '/covers/just-call-me-ess-b-16x9.webp', src: '/covers/just-call-me-ess-b-16x9.mp4', play: '/covers/just-call-me-ess-b-16x9.mp4', ratio: 16 / 9 },
     { slug: 'sefra-cozal', name: 'Sefra', cat: 'Music', poster: '/covers/sefra-cozal-16x9.webp', src: '/covers/sefra-cozal-16x9.mp4', play: '/covers/sefra-cozal-16x9.mp4', ratio: 16 / 9 },
     { slug: 'jsal-rising-phoenix', name: 'JSAL', cat: 'Film', poster: '/covers/jsal-rising-phoenix-16x9.webp', src: '/covers/jsal-rising-phoenix-16x9.mp4', play: '/hero/jsal.mp4', ratio: 9 / 16 },
-    { slug: 'palapa-tours', name: 'Palapa Tours', cat: 'Campaign', poster: '/covers/palapa-tours-16x9.webp', src: '/covers/palapa-tours-16x9.mp4', play: '/covers/palapa-tours-16x9.mp4', ratio: 16 / 9 },
     { slug: 'we-the-ones-monee-fingaz-1cuzzmn', name: 'We The Ones', cat: 'Music', poster: '/covers/we-the-ones-monee-fingaz-1cuzzmn-16x9.webp', src: '/covers/we-the-ones-monee-fingaz-1cuzzmn-16x9.mp4', play: '/covers/we-the-ones-monee-fingaz-1cuzzmn-16x9.mp4', ratio: 16 / 9 }
   ];
   var canvas = document.createElement('canvas');
@@ -176,6 +175,7 @@
       var a = document.createElement('a');
       a.href = '/project/' + slug;
       a.innerHTML = '<img alt="" loading="lazy" decoding="async" src="' + c.poster + '"><span>' + slug.replace(/-/g, ' ') + '</span>';
+      if (c.focus) a.querySelector('img').style.objectPosition = c.focus;
       grid.appendChild(a);
     });
   }).catch(function () {});

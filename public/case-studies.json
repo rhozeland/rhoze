@@ -236,7 +236,7 @@
         },
         {
           "role": "Direction and edit",
-          "name": "Michael L\u00e9"
+          "name": "Michael Lé"
         },
         {
           "role": "Video model",
@@ -361,114 +361,13 @@
           "name": "Vanshika Khanna (Marketing Lead)"
         }
       ],
-      "interviews": [
-        "J1 (JSAL on the night)",
-        "J2 (AJ on working with JSAL)",
-        "J3 Interviews / J3 Interview B",
-        "Artist Spotlight interview: JSAL (livestream archive)"
+      "interviewMedia": [
+        { "title": "JSAL on the night", "bunnyId": "", "orientation": "landscape" },
+        { "title": "AJ on working with JSAL", "bunnyId": "", "orientation": "landscape" },
+        { "title": "Backstage interviews", "bunnyId": "", "orientation": "landscape" },
+        { "title": "Artist Spotlight: JSAL", "bunnyId": "", "orientation": "landscape" }
       ],
       "outcome": "Full coverage of JSAL's debut album concert, delivered in eight days and turned into a monthly artist partnership."
-    },
-    {
-      "slug": "palapa-tours",
-      "title": "Palapa Tours",
-      "client": "Palapa Tours (Toronto Palapa Tours)",
-      "year": "2024 to 2026",
-      "discipline": [
-        "Brand content, drone, design"
-      ],
-      "home": true,
-      "short": false,
-      "brief": "Palapa Tours runs tiki-boat cruises on Toronto's harbour. They needed a steady supply of footage for their website, socials and onboard screens that shows the boat, the skyline and the party, season after season.",
-      "role": "Creative direction, Content days (photo and video), Drone, Edit (16:9 and 9:16), Design (onboard TV slides, dockside signage, QR codes, website assets)",
-      "deliverables": [
-        "Website film (16:9)",
-        "Vertical reels (Reel 4, Reel 4b and earlier 9:16 cuts)",
-        "Drone footage",
-        "Edited photo sets",
-        "Onboard TV slideshow and dockside signage designs",
-        "QR codes and website assets"
-      ],
-      "cover": "/covers/rz-cover-palapa-tours.jpg",
-      "category": "commercial",
-      "palette": {
-        "name": "Solar",
-        "stops": [
-          "#70CDA9",
-          "#7CD5F0",
-          "#FAE704"
-        ]
-      },
-      "gallery": "palapa-tours",
-      "process": [
-        "2024: first photo set (Drive '2024 Palapa Photos', 600+ images) and client folder opened June 2024.",
-        "Early 2025: design and video project covering website assets, QR codes, onboard TV slides and dockside signage (Drive 'Optisign + Dockside Drafts', May and June 2025).",
-        "June 2025: content update with new clean videos delivered without logo or music for the client's own use.",
-        "Fall 2025: content days on September 28 and October 5 (DJI drone and camera footage, 468 finals).",
-        "Spring 2026: 9:16 reel revisions and an extra short-form reel (April 2026).",
-        "May 25 and 26, 2026: content day with drone; 93 edited finals.",
-        "May 26, 2026: Reel 4, a 25-second looping reel that follows the day from the location and decor into evening and night. Revised July 17 (Reel 4b) after client notes: open on the tiki boat under the CN Tower, fewer transitions, more sports-day footage, longer end frame.",
-        "July 26, 2026: drone content shoot for the Palapa x Finlandia creator cruise, files delivered the next night."
-      ],
-      "timeline": [
-        {
-          "date": "2024-06",
-          "event": "Client folder opened; 2024 photo set"
-        },
-        {
-          "date": "2025-01",
-          "event": "Design and video project begins"
-        },
-        {
-          "date": "2025-06",
-          "event": "Content update and signage designs"
-        },
-        {
-          "date": "2025-09-28",
-          "event": "Fall content day 1"
-        },
-        {
-          "date": "2025-10-05",
-          "event": "Fall content day 2"
-        },
-        {
-          "date": "2026-04",
-          "event": "9:16 reel revisions"
-        },
-        {
-          "date": "2026-05-25",
-          "event": "Content day (May 25 and 26)"
-        },
-        {
-          "date": "2026-05-26",
-          "event": "Reel 4 delivered"
-        },
-        {
-          "date": "2026-07-17",
-          "event": "Reel 4b delivered after client notes"
-        },
-        {
-          "date": "2026-07-26",
-          "event": "Palapa x Finlandia creator cruise drone shoot"
-        }
-      ],
-      "facts": [
-        {
-          "metric": "Repeat client",
-          "value": "Work in 2024, 2025 and 2026; the same owner also brought Rhozeland in for Saunoa."
-        }
-      ],
-      "people": [
-        {
-          "role": "Creative direction, shoot and edit",
-          "name": "Rhozeland (Michael L\u00e9 led the reel edits per email)"
-        },
-        {
-          "role": "Client",
-          "name": "Jon Jones, Palapa Tours"
-        }
-      ],
-      "outcome": "Three seasons of content days, drone and design for Toronto's tiki boat tours, including the Finlandia creator cruise."
     },
     {
       "slug": "runners-club",
@@ -489,7 +388,7 @@
         "Event coverage",
         "Posters and expo designs"
       ],
-      "cover": "/hero/runners-club.jpg",
+      "cover": "/work/runners-club-cover.webp",
       "category": "commercial",
       "palette": {
         "stops": [
@@ -779,7 +678,7 @@
     },
     {
       "slug": "vibrant-media-night",
-      "title": "Collectors Vault (Pok\u00e9mon) by EB Trends",
+      "title": "Collectors Vault (Pokémon) by EB Trends",
       "client": "VIBRANT for EB Trends",
       "year": "2025",
       "discipline": [
@@ -787,7 +686,7 @@
       ],
       "home": false,
       "short": false,
-      "brief": "VIBRANT, the agency behind the launch, needed the opening of Collectors Vault by EB Trends, a Pok\u00e9mon and trading card retail space at CF Toronto Eaton Centre, turned into content that sells the experience: the store, the drops, the lines and the fans.",
+      "brief": "VIBRANT, the agency behind the launch, needed the opening of Collectors Vault by EB Trends, a Pokémon and trading card retail space at CF Toronto Eaton Centre, turned into content that sells the experience: the store, the drops, the lines and the fans.",
       "role": "Event coverage (two nights), Storefront pass, Customer interviews, Edit (sizzle and four themed reels), Subtitled and clean versions",
       "deliverables": [
         "Main sizzle (V6, 60 s, 16:9) with and without subtitles, plus an alternate",
@@ -843,7 +742,7 @@
       "facts": [
         {
           "metric": "Repeat client",
-          "value": "VIBRANT came back in 2026 for Caf\u00e9 Drambuie, Next Stop Japan and eBay Live."
+          "value": "VIBRANT came back in 2026 for Café Drambuie, Next Stop Japan and eBay Live."
         }
       ],
       "people": [
@@ -882,11 +781,11 @@
           "label": "Interview 4"
         }
       ],
-      "outcome": "Launch coverage for a Pok\u00e9mon collectors store at CF Toronto Eaton Centre: one sizzle, four themed reels and four customer interviews."
+      "outcome": "Launch coverage for a Pokémon collectors store at CF Toronto Eaton Centre: one sizzle, four themed reels and four customer interviews."
     },
     {
       "slug": "cafe-drambuie",
-      "title": "Caf\u00e9 Drambuie",
+      "title": "Café Drambuie",
       "client": "VIBRANT for Drambuie",
       "year": "2026",
       "discipline": [
@@ -894,7 +793,7 @@
       ],
       "home": true,
       "short": false,
-      "brief": "VIBRANT built Caf\u00e9 Drambuie, a pop-up at 225 King St W serving shaken espresso samplings and cocktail demonstrations on October 7 and 8, 2026. They needed content that shows the bar, the pour and the people tasting it.",
+      "brief": "VIBRANT built Café Drambuie, a pop-up at 225 King St W serving shaken espresso samplings and cocktail demonstrations on October 7 and 8, 2026. They needed content that shows the bar, the pour and the people tasting it.",
       "role": "Shot list, Activation capture (video and photo), Edit (main reel and short cuts), Music selection, Photo editing",
       "deliverables": [
         "Main reel, 9:16, 30 s (four music versions)",
@@ -926,7 +825,7 @@
         },
         {
           "date": "2026-10-07",
-          "event": "Caf\u00e9 Drambuie opens (Oct 7 and 8, 12 to 6 PM)"
+          "event": "Café Drambuie opens (Oct 7 and 8, 12 to 6 PM)"
         },
         {
           "date": "2026-10-08",
@@ -1180,7 +1079,7 @@
         },
         {
           "role": "Direction and edit",
-          "name": "Michael L\u00e9"
+          "name": "Michael Lé"
         },
         {
           "role": "Music production",
@@ -1948,7 +1847,7 @@
       ],
       "outcome": "A full-frame photograph of the butcher at work, plus a packshot grid the shop can use.",
       "ratio": "9/16",
-      "cover": "/covers/toronto-wholesale-meats.jpg",
+      "cover": "/work/twm-cover.webp",
       "facts": [
         {
           "metric": "Shot",
@@ -2894,7 +2793,7 @@
     {
       "slug": "server-incognito",
       "title": "Server Incognito",
-      "client": "Michael L\u00e9",
+      "client": "Michael Lé",
       "year": "2025",
       "home": false,
       "short": false,
@@ -2941,7 +2840,7 @@
       "people": [
         {
           "role": "Artist",
-          "name": "Michael L\u00e9"
+          "name": "Michael Lé"
         },
         {
           "role": "Photos",
@@ -2967,7 +2866,6 @@
     "Toronto Blockchain Week (event coverage, Nov 2026)",
     "Next Stop Japan + eBay Live (coverage, Nov 2026)",
     "Capital Conquest (filming, 2026)",
-    "Palapa Tours x Finlandia Creator Cruise (drone content, 2026)",
     "Drambuie activation (content capture, 2026)",
     "House of Horror 2026 (event services)",
     "Recess (film shoot and edit, 2026)",

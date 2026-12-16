@@ -110,7 +110,7 @@ export default function SiteNav({ extra, signIn, signedIn = false, flux = false 
         <a className="rz-ib" href="/me" aria-label="Profile">{avatar ? <img src={avatar} alt="" /> : <CircleUser {...ICON} />}</a>
         <div className="rz-acct-menu"><div>
           <a href="/me"><CircleUser size={16} strokeWidth={1.75} aria-hidden="true" />My profile</a>
-          <a href={CREATE}><Plus size={16} strokeWidth={1.75} aria-hidden="true" />Create a project</a>
+          <a href={CREATE}><Plus size={16} strokeWidth={1.75} aria-hidden="true" />Start a project</a>
           <a href="/messages"><MessageCircle size={16} strokeWidth={1.75} aria-hidden="true" />Messages</a>
           <a href="/submissions"><FolderKanban size={16} strokeWidth={1.75} aria-hidden="true" />My submissions</a>
           {teamRole && <a href="/team.html#/"><Users size={16} strokeWidth={1.75} aria-hidden="true" />{teamRole === "admin" ? "Admin" : "Team portal"}</a>}

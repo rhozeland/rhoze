@@ -153,7 +153,7 @@ export default function PortfolioPage({ slug }: { slug: string }) {
     <div className="rz-cs-actions">
       {creatorSlug
         ? <a className="rz-pill rz-pill--glass" href={`/creator/${creatorSlug}`}><MessageCircle aria-hidden /> Message the creator</a>
-        : <a className="rz-pill rz-pill--glass" href="/create.html?new=1"><Plus aria-hidden /> Create a project</a>}
+        : <a className="rz-pill rz-pill--glass" href="/create.html?new=1"><Plus aria-hidden /> Start a project</a>}
     </div>
   </>;
   return <Shell className="rz-release-view"><article className="rz-portfolio rz-ws-dark rz-archive-dark rz-pp rz-cs" data-palette={study ? undefined : paletteFor(slug)} style={paletteStyle(study?.palette?.stops)}>

@@ -20,17 +20,22 @@
 
 .page-projects #discoverWorkSection{max-width:1600px;margin-inline:auto;padding:8px 40px 96px!important;box-sizing:border-box}
 .page-projects .projects-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-rows:auto!important;grid-auto-flow:row!important;gap:16px!important;align-items:start}
-.page-projects .projects-grid .work-card{grid-row:auto!important;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;border:1px solid var(--rz-line);border-radius:var(--rz-r-card);background:var(--rz-card);box-shadow:var(--rz-shadow);overflow:hidden;color:var(--rz-ink);transition:transform .35s var(--rz-ease),box-shadow .35s var(--rz-ease)}
+.page-projects .projects-grid .work-card{position:relative!important;grid-row:auto!important;display:flex!important;flex-direction:column!important;aspect-ratio:auto!important;height:auto!important;border:1px solid var(--rz-line);border-radius:var(--rz-r-card);background:var(--rz-card);box-shadow:var(--rz-shadow);overflow:hidden;color:var(--rz-ink);transition:transform .35s var(--rz-ease),box-shadow .35s var(--rz-ease)}
 .page-projects .projects-grid .work-card:hover,.page-projects .projects-grid .work-card:focus-visible{transform:translateY(-2px);box-shadow:var(--rz-shadow-lift)}
 .page-projects .projects-grid{grid-auto-flow:row!important}
 .page-projects .projects-grid .work-card,.page-projects .projects-grid .work-card--square,.page-projects .projects-grid .work-card--portrait{grid-row:auto!important;grid-column:auto!important}
-.page-projects .projects-grid .work-card>img,.page-projects .projects-grid .work-card>.work-video{position:static!important;inset:auto;grid-area:1/1;display:block;width:100%;height:auto!important;aspect-ratio:16/9;object-fit:cover!important;object-position:center;transform:none;transition:transform .6s var(--rz-ease),opacity .35s ease}
+/* The still sets the 16:9 box. The hover clip sits on top of that box and does not change the card size. */
+.page-projects .projects-grid .work-card>img{position:relative!important;inset:auto!important;grid-area:auto!important;display:block;width:100%!important;height:auto!important;aspect-ratio:16/9;object-fit:cover!important;object-position:center;flex:none}
+.page-projects .projects-grid .work-card>.work-video{position:absolute!important;left:0!important;right:0!important;top:0!important;width:100%!important;height:auto!important;aspect-ratio:16/9!important;margin:0!important;object-fit:cover!important;z-index:1}
 /* Rising Phoenix only: her face is left of center, so a center crop hid it. */
 .page-projects .projects-grid .work-card[data-focus]>img{object-position:40% 20%!important}
 .page-projects .projects-grid.is-list .work-card[data-focus]>img{object-position:38% 15%!important}
 .page-projects .projects-grid .work-card:hover>img,.page-projects .projects-grid .work-card:hover>.work-video,.page-projects .projects-grid .work-card.is-hover-preview>img,.page-projects .projects-grid .work-card.is-hover-preview>.work-video{transform:scale(1.02)}
 .page-projects .projects-grid .work-card>.work-video{opacity:0;pointer-events:none}
+/* Pointer on the card shows the clip immediately, the same way the shared Work card does. The class is what the play script adds. */
+.page-projects .projects-grid .work-card[data-hover-video]:hover>.work-video,
 .page-projects .projects-grid .work-card.is-hover-preview>.work-video{opacity:1}
+.page-projects .projects-grid .work-card[data-hover-video]:hover>img,
 .page-projects .projects-grid .work-card.is-hover-preview>img{opacity:0}
 .page-projects .projects-grid .work-type-tag,.page-projects .projects-grid .work-tag-icon,.page-projects .projects-grid .work-card-progress,.page-projects .projects-grid .work-views{display:none!important}
 .page-projects .projects-grid .work-date{display:inline!important;grid-column:2;justify-self:end;margin:0!important;font:400 .75rem/1.3 var(--rz-body)!important;color:var(--rz-mute)!important}

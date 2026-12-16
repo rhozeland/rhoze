@@ -373,7 +373,7 @@ function animateCountUp(el) {
   requestAnimationFrame(step);
 }
 
-function setupHoverVideos() {
+window.setupHoverVideos = function setupHoverVideos() {
   document.querySelectorAll('[data-hover-video]').forEach(function(card) {
     if (card.dataset.hoverVideoBound === 'true') return;
 
@@ -660,7 +660,7 @@ window.rzMatchesWork = function(card, filter){
       a.setAttribute('data-label', label); a.setAttribute('data-buckets', buckets.join(',')); a.setAttribute('data-discipline', (c.discipline || []).join('|'));
       var safe = function(s){ return String(s || '').replace(/[&<>"]/g, function(ch){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]); }); };
       var known = window.RZ_COVERS && window.RZ_COVERS[c.slug];
-      var src = (known && known.poster) || c.cover;
+      var src = (known && (known.cover || known.poster)) || c.cover;
       if (known && known.focus) a.setAttribute('data-focus', '1');
       var img = src ? '<img src="' + String(src).replace(/"/g, '') + '" alt="' + safe(c.title) + '" loading="lazy" />' : '';
       a.innerHTML = img
@@ -670,6 +670,7 @@ window.rzMatchesWork = function(card, filter){
     });
     rzDedupeWork();
     if (window.__rzRenderGrid) window.__rzRenderGrid();
+    if (window.setupHoverVideos) window.setupHoverVideos();
     window.dispatchEvent(new Event('rz-work-painted'));
   }).catch(function(){});
 })();
@@ -695,15 +696,19 @@ function rzApplyCovers(){
     var slug = (card.getAttribute('href') || '').split('/project/')[1] || '';
     slug = decodeURIComponent(slug.split(/[?#]/)[0].replace(/\/$/, ''));
     var cover = window.RZ_COVERS[slug];
-    if (!cover || !cover.poster) return;
+    if (!cover) return;
+    var still = cover.cover || cover.poster;
+    if (!still) return;
     var img = card.querySelector('img');
     if (img) {
-      img.src = cover.poster;
-      // One card keeps a face that is not in the middle of the frame.
-      if (cover.focus) card.setAttribute('data-focus', '1');
+      img.src = still;
+      img.loading = 'eager';
+      var spot = cover.focal || cover.focus;
+      if (spot) { card.setAttribute('data-focus', '1'); img.style.objectPosition = spot; }
     }
     var video = card.querySelector('video');
-    if (video) { video.poster = cover.poster; if (cover.loop) video.src = cover.loop; }
+    // Keep the hover clip. A cover loop only fills a preview that does not already have one.
+    if (video) { video.poster = still; if (cover.loop && !video.getAttribute('src')) video.src = cover.loop; }
   });
   rzDedupeWork();
 }

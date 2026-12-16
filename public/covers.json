@@ -37,8 +37,10 @@
     "hero": "/covers/house-of-horror-2026-16x9.webp"
   },
   "toronto-wholesale-meats": {
+    "cover": "/covers/toronto-wholesale-meats.webp",
+    "focal": "center",
     "poster": "/covers/toronto-wholesale-meats.webp",
-    "hero": "/covers/toronto-wholesale-meats-16x9.webp"
+    "hero": "/covers/toronto-wholesale-meats.webp"
   },
   "recess": {
     "poster": "/covers/recess.webp",
@@ -266,11 +268,10 @@
     "loop16x9": "/covers/server-incognito-16x9.mp4"
   },
   "jsal-rising-phoenix": {
+    "cover": "/covers/jsal-rising-phoenix.webp",
+    "focal": "40% 20%",
     "poster": "/covers/jsal-rising-phoenix.webp",
-    "hero": "/covers/jsal-rising-phoenix-16x9.webp",
-    "loop": "/covers/jsal-rising-phoenix.mp4",
-    "loop16x9": "/covers/jsal-rising-phoenix-16x9.mp4",
-    "focus": "40% 20%"
+    "hero": "/covers/jsal-rising-phoenix.webp"
   },
   "vibrant-media-night": {
     "poster": "/covers/vibrant-media-night.webp",

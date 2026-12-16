@@ -4,7 +4,7 @@
  *  Swapping a file here does not change the card frame. */
 export const COVER_RATIO = "16 / 9";
 export const WORK_RATIO = "16 / 10";
-export type CoverEntry = { poster: string; hero: string; loop?: string; loop16x9?: string; weak?: true; focus?: string };
+export type CoverEntry = { cover?: string; focal?: string; poster: string; hero: string; loop?: string; loop16x9?: string; weak?: true; focus?: string };
 
 export const COVERS: Record<string, CoverEntry> = {
   "runners-club": {
@@ -274,12 +274,10 @@ export const COVERS: Record<string, CoverEntry> = {
     "loop16x9": "/covers/server-incognito-16x9.mp4"
   },
   "jsal-rising-phoenix": {
+    "cover": "/covers/jsal-rising-phoenix.webp",
+    "focal": "40% 20%",
     "poster": "/covers/jsal-rising-phoenix.webp",
-    "hero": "/covers/jsal-rising-phoenix-16x9.webp",
-    "loop": "/covers/jsal-rising-phoenix.mp4",
-    "loop16x9": "/covers/jsal-rising-phoenix-16x9.mp4",
-    // Landscape cards keep her face, which sits left of center in the still.
-    "focus": "40% 20%"
+    "hero": "/covers/jsal-rising-phoenix.webp"
   },
   "vibrant-media-night": {
     "poster": "/covers/vibrant-media-night.webp",

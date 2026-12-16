@@ -76,6 +76,11 @@
 .rz-cs-more-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,260px);gap:16px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x proximity;scrollbar-width:thin}
 .rz-portfolio.rz-cs .rz-cs-more-row a{display:grid;gap:6px;padding:8px 8px 16px;border-radius:24px;border:1px solid var(--rz-line);background:var(--rz-card);box-shadow:var(--rz-bezel),var(--rz-shadow);text-decoration:none;color:var(--rz-ink);scroll-snap-align:start;transition:transform .35s var(--rz-ease),box-shadow .35s var(--rz-ease)}
 .rz-cs-more-row a:hover{transform:translateY(-2px);box-shadow:var(--rz-bezel),var(--rz-shadow-lift)}
+/* Same hover clip as the Work grid: it sits on the still and shows only while the pointer is here. */
+.rz-cs-more-row .rz-hover-frame{position:relative;display:block}
+.rz-cs-more-row .rz-hover-frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+.rz-cs-more-row a:hover .rz-hover-frame video{opacity:1}
+.rz-cs-more-row a:hover .rz-hover-frame:has(video) img{opacity:0}
 .rz-cs-more-row img{width:100%;aspect-ratio:var(--rz-cover-ratio, 16 / 9);object-fit:cover;border-radius:17px;background:#161214}
 .rz-cs-more-row b{padding:6px 8px 0;font:500 1.0625rem/1.2 var(--rz-display);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rz-cs-more-row span{padding:0 8px}
@@ -100,7 +105,7 @@
 /* Interview titles used to sit in the 44px process column. Cards use the full width. */
 .rz-cs-films{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .rz-cs-films figure{margin:0;display:grid;gap:8px;min-width:0}
-.rz-cs-films video{width:100%;aspect-ratio:16/9;border-radius:16px;background:#161214;object-fit:cover}
+.rz-cs-films video,.rz-cs-films iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:16px;background:#161214;object-fit:cover}
 .rz-cs-films figure.is-tall video{aspect-ratio:9/16;max-height:70vh}
 .rz-cs-films figcaption{display:grid;gap:4px;color:#231F20}
 .rz-cs-films figcaption b{font:500 1.05rem/1.25 "Neue Haas Grotesk Display Pro","Helvetica Neue",Inter,sans-serif;letter-spacing:-.02em}

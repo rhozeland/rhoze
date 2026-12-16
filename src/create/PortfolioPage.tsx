@@ -16,6 +16,7 @@ import { workLabel } from "@/lib/work-buckets";
 import PortfolioHeart from './PortfolioHeart';
 import ProjectRewards from './ProjectRewards';
 import RelatedProjects from './RelatedProjects';
+import HoverFrame, { playCardClip, stopCardClip } from './HoverFrame';
 import './leaderboard.css';
 import './board.css';
 import PublicProjectCanvas from './PublicProjectCanvas';
@@ -86,8 +87,8 @@ export default function PortfolioPage({ slug }: { slug: string }) {
   // Curated poster and loop win. Product pages stay still when the manifest has no loop.
   const spec = COVERS[slug];
   // The project header is a 16:9 frame, so it uses the 16:9 still and loop. The Work grid keeps the 16:10 poster.
-  const film = spec ? (spec.loop16x9 || spec.loop || "") : (slug === "toronto-wholesale-meats" ? "" : (pack.loop || study?.video || entry?.video));
-  const poster = spec?.hero || spec?.poster || pack.poster || study?.cover || entry?.image;
+  const film = spec?.cover ? "" : (spec ? (spec.loop16x9 || spec.loop || "") : (slug === "toronto-wholesale-meats" ? "" : (pack.loop || study?.video || entry?.video)));
+  const poster = spec?.cover || spec?.hero || spec?.poster || pack.poster || study?.cover || entry?.image;
   const frames = [...(study?.stills || []), ...pack.stills, ...photos];
   const yt = study?.youtube || youtubeId(entry?.source_url);
   const source = study?.instagram ? (/^https?:/.test(study.instagram) ? study.instagram : '') : !yt ? entry?.source_url || '' : '';
@@ -119,7 +120,8 @@ export default function PortfolioPage({ slug }: { slug: string }) {
   }, [slug, study?.gallery, study?.packshots?.length, study?.stills?.length]);
   const facts = (study?.facts || []).filter((f) => f.value && !/missing/i.test(f.value));
   const people = (study?.people || []).filter((p) => visibleCredit(p.name) && !/missing/i.test(p.name));
-  const index = ([['listen', 'Listen', !!listen], ['results', 'Results', views != null || facts.length], ['brief', 'Brief', brief], ['role', 'Our role', role || study?.deliverables?.length], ['process', 'Process', !study?.short && (approach || study?.process?.length)], ['timeline', 'Timeline', !study?.short && study?.timeline?.length], ['outcome', 'Outcome', outcome], ['interviews', 'Interviews', study?.interviews?.length || study?.films?.length], ['made', 'How we made it', study?.bts_media?.length], ['versions', 'Versions', study?.versions?.length], ['bts', 'Behind the scenes', study?.bts?.length], ['credits', 'Credits', true]] as [string, string, unknown][]).filter(([, , has]) => has).map(([id, label]) => [id, label] as [string, string]);
+  const interviewClips = (study?.interviewMedia || []).filter(item => item.bunnyId);
+  const index = ([['listen', 'Listen', !!listen], ['results', 'Results', views != null || facts.length], ['brief', 'Brief', brief], ['role', 'Our role', role || study?.deliverables?.length], ['process', 'Process', !study?.short && (approach || study?.process?.length)], ['timeline', 'Timeline', !study?.short && study?.timeline?.length], ['outcome', 'Outcome', outcome], ['interviews', 'Interviews', study?.interviews?.length || study?.films?.length || interviewClips.length], ['made', 'How we made it', study?.bts_media?.length], ['versions', 'Versions', study?.versions?.length], ['bts', 'Behind the scenes', study?.bts?.length], ['credits', 'Credits', true]] as [string, string, unknown][]).filter(([, , has]) => has).map(([id, label]) => [id, label] as [string, string]);
   const names = (linked: boolean) => artists.map((name, i) => { const profile = linked ? profileOf(name) : null; return <span key={name}>{i > 0 && ' · '}{profile ? <a href={`/creator/${profile}`}>{name}</a> : name}</span>; });
   // These four pages already have a pitch. The link is only the name, with no explanation.
   const pitch = ({ "solstalgia-mall": "solstalgia-mall", "server-incognito": "server-incognito", "holy-water-cozal": "cozal-live-run", fus: "fus-freestyles-season-2" } as Record<string, string>)[slug];
@@ -157,7 +159,7 @@ export default function PortfolioPage({ slug }: { slug: string }) {
           {tags.length > 0 && <ul className="rz-cs-tags" aria-label={study ? 'Deliverables' : 'Project details'}>{tags.map(t => <li className="rz-mono" key={t}>{t}</li>)}</ul>}
           {(source || eventUrl || slug === "solstalgia-mall" || !!study?.links?.length) && <div className="rz-cs-actions">{source && !(slug === "solstalgia-mall" && source.includes("/shop")) && <SourceLink url={source} />}{eventUrl && <a className="rz-pill" href={eventUrl} target="_blank" rel="noopener noreferrer">Event page</a>}{study?.links?.map((l) => <a key={l.href} className="rz-pill" href={l.href} target="_blank" rel="noopener noreferrer">{l.label}</a>)}{slug === "solstalgia-mall" && <a className="rz-pill" href="https://solstalgia.online" target="_blank" rel="noopener noreferrer">Play the game</a>}{slug === "solstalgia-mall" && <a className="rz-pill" href="/shop?collection=Solstalgia%20Mall">Shop the collection</a>}</div>}
         </div>
-        <CaseMedia youtube={headerYt} video={headerYt ? "" : film} cover={poster} ratio={spec?.fit === "contain" ? "3/2" : (study?.ratio || entry?.ratio)} title={title} fit={spec?.fit} focus={spec?.focus} />
+        <CaseMedia youtube={headerYt} video={headerYt ? "" : film} cover={poster} ratio={spec?.fit === "contain" ? "3/2" : (study?.ratio || entry?.ratio)} title={title} fit={spec?.fit} focus={spec?.focal || spec?.focus} />
       </header>
       {slug === "solstalgia-mall" && pack.game && <iframe className="rz-cs-game" src={`/projects/${slug}/index.html`} title="Solstalgia Mall" />}
       {!!study?.chapters?.length && <CaseChapters chapters={study.chapters} />}
@@ -173,7 +175,7 @@ export default function PortfolioPage({ slug }: { slug: string }) {
           {study && !study.short && (approach || !!study.process?.length || study.promo) && <CaseSection id="process" label="Process">{study.promo && <figure className="rz-cs-promo"><video src={study.promo.src} poster={study.promo.poster} controls playsInline preload="metadata" aria-label={study.promo.label} /><figcaption className="rz-mono">{study.promo.label}</figcaption></figure>}{approach && <p>{approach}</p>}{!!study.process?.length && <ol className="rz-cs-process">{study.process.map((step, i) => <li key={step}><span className="rz-mono">{String(i + 1).padStart(2, "0")}</span>{say(step)}</li>)}</ol>}</CaseSection>}
           {study && !study.short && !!study.timeline?.length && <CaseSection id="timeline" label="Timeline"><ol className="rz-cs-process">{study.timeline.map((step) => <li key={step.date + step.event}><span className="rz-mono">{step.date}</span>{say(step.event)}</li>)}</ol></CaseSection>}
           {outcome && <CaseSection id="outcome" label="Outcome"><p className="rz-cs-lede">{outcome}</p></CaseSection>}
-          {(!!study?.interviews?.length || !!study?.films?.length) && <CaseSection id="interviews" label="Interviews">{!!study?.films?.length && <div className="rz-cs-films">{study.films.map((f) => <figure key={f.src}><video src={f.src} poster={poster || undefined} controls playsInline preload="metadata" aria-label={f.label} onError={(e) => { e.currentTarget.hidden = true; }} /><figcaption><b>{f.label}</b></figcaption></figure>)}</div>}{!!study?.interviews?.length && <ul className="rz-cs-interviews">{study.interviews.map((line) => <li key={line}>{say(line)}</li>)}</ul>}</CaseSection>}
+          {(!!study?.interviews?.length || !!study?.films?.length || interviewClips.length > 0) && <CaseSection id="interviews" label="Interviews">{interviewClips.length > 0 && <div className="rz-cs-films">{interviewClips.map((item) => <figure key={item.bunnyId} className={item.orientation === "portrait" ? "is-tall" : ""}><iframe src={`https://iframe.mediadelivery.net/embed/843596/${item.bunnyId}?autoplay=false`} title={item.title} allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen /><figcaption><b>{item.title}</b></figcaption></figure>)}</div>}{!!study?.films?.length && <div className="rz-cs-films">{study.films.map((f) => <figure key={f.src}><video src={f.src} poster={poster || undefined} controls playsInline preload="metadata" aria-label={f.label} onError={(e) => { e.currentTarget.hidden = true; }} /><figcaption><b>{f.label}</b></figcaption></figure>)}</div>}{!!study?.interviews?.length && <ul className="rz-cs-interviews">{study.interviews.map((line) => <li key={line}>{say(line)}</li>)}</ul>}</CaseSection>}
           {!!study?.bts_media?.length && <CaseSection id="made" label="How we made it"><HowWeMadeIt steps={study.bts_media} /></CaseSection>}
           {!!study?.versions?.length && <CaseSection id="versions" label="Versions and prototypes"><ol className="rz-cs-steps" style={{ '--n': study.versions.length } as React.CSSProperties}>{study.versions.map((v, n) => <li key={v.label}><i className="rz-mono">{`V${n + 1}`}</i><b className="rz-mono">{v.label}</b>{v.note && <span>{v.note}</span>}</li>)}</ol></CaseSection>}
           {!!study?.bts?.length && <CaseSection id="bts" label="Behind the scenes"><ul className="rz-cs-bts">{study.bts.map((t, n) => { const Icon = btsIcon(t, n); return <li className="rz-glass" key={t}><Icon size={20} strokeWidth={1.75} aria-hidden /><span>{t}</span></li>; })}</ul></CaseSection>}
@@ -184,7 +186,7 @@ export default function PortfolioPage({ slug }: { slug: string }) {
       {entry && <div className="rz-portfolio-activity rz-cs-activity" aria-label="Project activity"><ProjectRewards portfolioSlug={slug} /></div>}
       {more.length > 0 && <section className="rz-cs-more" aria-label={`More from ${study?.client || artists[0]}`}>
         <h2>More from {study?.client || artists[0]}</h2>
-        <div className="rz-cs-more-row">{more.map(m => <a key={m.slug} href={`/project/${m.slug}`}><img src={m.image} alt="" loading="lazy" /><b>{m.title}</b><span className="rz-mono">{[m.tag, m.date].filter(Boolean).join(' · ')}</span></a>)}</div>
+        <div className="rz-cs-more-row">{more.map(m => <a key={m.slug} href={`/project/${m.slug}`} onMouseEnter={playCardClip} onMouseLeave={stopCardClip}><HoverFrame slug={m.slug} image={m.image} /><b>{m.title}</b><span className="rz-mono">{[m.tag, m.date].filter(Boolean).join(' · ')}</span></a>)}</div>
       </section>}
       {entry && more.length === 0 && <RelatedProjects href={`/project/${slug}`} artist={entry.artist} categories={entry.categories || entry.tag} />}
       <section className="rz-cs-launch">

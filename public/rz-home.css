@@ -286,6 +286,12 @@ html.rz-home-page header.is-on-light .rz-logo-l{display:block}
 .rz-plain-row a:nth-child(3){animation-delay:.16s}
 .rz-plain-row a:nth-child(4){animation-delay:.24s}
 .rz-plain-row img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:20px;display:block;background:#e7e9eb}
+/* The clip sits on the still and only appears while the pointer is on that card. */
+.rz-still{position:relative;display:block;overflow:hidden;border-radius:20px}
+.rz-still video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none;transition:opacity .35s ease,transform .45s ease}
+.rz-plain-row a:hover .rz-still,.rz-picks-grid a:hover .rz-still{transform:translateY(-2px)}
+.rz-plain-row a:hover .rz-still video,.rz-picks-grid a:hover .rz-still video,.rz-plain-row a.is-hover-preview .rz-still video,.rz-picks-grid a.is-hover-preview .rz-still video{opacity:1;transform:scale(1.03)}
+.rz-plain-row a:hover .rz-still:has(video) img,.rz-picks-grid a:hover .rz-still:has(video) img,.rz-plain-row a.is-hover-preview .rz-still img,.rz-picks-grid a.is-hover-preview .rz-still img{opacity:0}
 .rz-plain-row b{display:block;font:500 .95rem/1.2 Inter,Helvetica,sans-serif;letter-spacing:-.02em}
 .rz-plain-row em{display:block;margin-top:2px;font:400 .8rem/1.3 Inter,Helvetica,sans-serif;font-style:normal;opacity:.6}
 @keyframes rz-plain-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -341,4 +347,5 @@ html.rz-home-page header.is-on-light .rz-logo-l{display:block}
 }
 @media(prefers-reduced-motion:reduce){
   .rz-plain-row a{animation:none}
+  .rz-plain-row a:hover .rz-still,.rz-picks-grid a:hover .rz-still{transform:none}
 }

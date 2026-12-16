@@ -21,9 +21,9 @@ describe("cover manifest", () => {
     expect(COVERS["toronto-wholesale-meats"].cover).toBe("/work/twm-cover.webp");
     expect(COVERS["toronto-wholesale-meats"].poster).toBe("/work/twm-cover.webp");
     expect(COVERS["toronto-wholesale-meats"].hero).toBe("/work/twm-cover.webp");
-    expect(COVERS["toronto-wholesale-meats"].focal).toBe("50% 18%");
+    expect(COVERS["toronto-wholesale-meats"].focal).toBe("50% 12%");
     expect(COVERS["runners-club"].cover).toBe("/work/runners-club-cover.webp");
-    expect(COVERS["runners-club"].focal).toBe("50% 23%");
+    expect(COVERS["runners-club"].focal).toBe("50% 8%");
     expect(COVERS["toronto-wholesale-meats"].weak).toBeUndefined();
   });
   it("keeps weak stills and Saunoa out of the hero list", () => {

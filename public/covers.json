@@ -1,7 +1,7 @@
 {
   "runners-club": {
     "cover": "/work/runners-club-cover.webp",
-    "focal": "50% 23%",
+    "focal": "50% 8%",
     "poster": "/work/runners-club-cover.webp",
     "hero": "/work/runners-club-cover.webp",
     "loop": "/covers/runners-club.mp4",
@@ -40,7 +40,7 @@
   },
   "toronto-wholesale-meats": {
     "cover": "/work/twm-cover.webp",
-    "focal": "50% 18%",
+    "focal": "50% 12%",
     "poster": "/work/twm-cover.webp",
     "hero": "/work/twm-cover.webp"
   },

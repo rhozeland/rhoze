@@ -9,7 +9,8 @@ export type CoverEntry = { cover?: string; focal?: string; poster: string; hero:
 export const COVERS: Record<string, CoverEntry> = {
   "runners-club": {
     "cover": "/work/runners-club-cover.webp",
-    "focal": "50% 23%",
+    // Wide cards were cutting her eyes. 8% keeps the eyes and the shirt logo in the frame.
+    "focal": "50% 8%",
     "poster": "/work/runners-club-cover.webp",
     "hero": "/work/runners-club-cover.webp",
     "loop": "/covers/runners-club.mp4",
@@ -48,7 +49,8 @@ export const COVERS: Record<string, CoverEntry> = {
   },
   "toronto-wholesale-meats": {
     "cover": "/work/twm-cover.webp",
-    "focal": "50% 18%",
+    // Wider shop photo: his eyes and the chest patch both sit in a 16:9 crop.
+    "focal": "50% 12%",
     "poster": "/work/twm-cover.webp",
     "hero": "/work/twm-cover.webp"
   },

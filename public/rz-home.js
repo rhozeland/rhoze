@@ -39,7 +39,7 @@
       if (!still && c.cover) still = c.cover;
       var src = still || (c.youtube ? 'https://i.ytimg.com/vi/' + encodeURIComponent(c.youtube) + '/hqdefault.jpg' : '');
       // A portrait cover needs its own crop. The focal point is stored with that one picture.
-      var spot = cover.focal || cover.focus || ({ 'jsal-rising-phoenix': '40% 20%', 'runners-club': '50% 23%', 'toronto-wholesale-meats': '50% 18%' }[c.slug] || '');
+      var spot = cover.focal || cover.focus || ({ 'jsal-rising-phoenix': '40% 20%', 'runners-club': '50% 8%', 'toronto-wholesale-meats': '50% 12%' }[c.slug] || '');
       var face = spot ? ' style="object-position:' + String(spot).replace(/"/g, '') + '"' : '';
       media = '<span class="rz-case-media"><img src="' + esc(src) + '" alt="' + esc(c.title + (c.client ? ' by ' + c.client : '')) + '" decoding="async"' + face + ' /></span>';
     } else {

@@ -14,17 +14,21 @@ type Reel = {
   subject: [number, number];
   desk: Shot;
   phone: Shot;
+  // A portrait with two faces cannot park one clear face in the right third without the other face landing under the headline.
+  skipDesk?: boolean;
 };
 
 // Only 1080-or-taller masters. Subject is the face, measured from the top-left of the frame.
 // Each window is a stretch where that face stays upright and readable. The hair-flip and the keyboard cut are left out.
-// Desktop parks the face in the right half. A phone parks it in the top half, above the headline.
+// Desktop parks the face in the right third, zoomed out enough to keep the head and the shoulders. A phone parks the face up top.
 const REELS: Reel[] = [
-  { name: "Runner's Club", href: "/project/runners-club", tag: "Campaign", src: "/hero/runners-club.mp4", poster: "/work/runners-club-cover.webp", start: 1.32, span: 0.42, subject: [0.46, 0.36], desk: { place: [0.78, 0.34], zoom: 1.85 }, phone: { place: [0.5, 0.28], zoom: 1.28 } },
-  // Hold the smiling profile. The frames just before it are a hair-whip, and the group shot after has no single face.
-  { name: "Rising Phoenix", href: "/project/jsal-rising-phoenix", tag: "Live", src: "/hero/jsal.mp4", poster: "/covers/jsal-rising-phoenix-16x9.webp", start: 2.5, span: 0.16, subject: [0.36, 0.44], desk: { place: [0.7, 0.32], zoom: 1.9 }, phone: { place: [0.5, 0.22], zoom: 1.4 } },
+  // The earlier loop was a giant profile. 8.42–8.68 is the kneel: whole head, both shoulders, face clear, before her hand covers it.
+  { name: "Runner's Club", href: "/project/runners-club", tag: "Campaign", src: "/hero/runners-club.mp4", poster: "/work/runners-club-cover.webp", start: 8.42, span: 0.26, subject: [0.48, 0.46], desk: { place: [0.70, 0.42], zoom: 1.30 }, phone: { place: [0.5, 0.30], zoom: 1.26 } },
+  // Phone keeps the hug. Desktop skips it: every clear frame is either hair or two faces at the same height as the headline.
+  { name: "Rising Phoenix", href: "/project/jsal-rising-phoenix", tag: "Live", src: "/hero/jsal.mp4", poster: "/covers/jsal-rising-phoenix-16x9.webp", start: 2.5, span: 0.16, subject: [0.36, 0.44], desk: { place: [0.7, 0.32], zoom: 1.9 }, phone: { place: [0.5, 0.22], zoom: 1.4 }, skipDesk: true },
   { name: "Toronto Blockchain Week", href: "/project/toronto-blockchain-week", tag: "Event", src: "/videos/rz-toronto-blockchain-week.mp4", poster: "/galleries/toronto-blockchain-week/01.jpg", start: 1.2, span: 5, subject: [0.55, 0.28], desk: { place: [0.76, 0.34], zoom: 1.65 }, phone: { place: [0.5, 0.26], zoom: 1.3 } },
-  { name: "Ess B", href: "/project/just-call-me-ess-b", tag: "Music", src: "/hero/ess-b.mp4", poster: "/covers/just-call-me-ess-b.webp", start: 0.4, span: 1.05, subject: [0.55, 0.3], desk: { place: [0.82, 0.34], zoom: 1.35 }, phone: { place: [0.5, 0.2], zoom: 1.08 } },
+  // Zoomed back so the mic close-up keeps the whole head and the shoulders, with the face in the right third.
+  { name: "Ess B", href: "/project/just-call-me-ess-b", tag: "Music", src: "/hero/ess-b.mp4", poster: "/covers/just-call-me-ess-b.webp", start: 0.4, span: 1.05, subject: [0.55, 0.3], desk: { place: [0.80, 0.42], zoom: 1.30 }, phone: { place: [0.5, 0.2], zoom: 1.08 } },
 ];
 
 const phoneFrame = () => matchMedia("(max-width: 720px)").matches;
@@ -68,7 +72,14 @@ export function bootHome() {
   let last = performance.now();
   const born = last;
 
+  // Rising Phoenix stays on a phone. On a desktop the tab is gone, so the reel never opens there.
+  const showTabs = () => {
+    const phone = phoneFrame();
+    tabs.forEach((tab, n) => { tab.hidden = !phone && !!REELS[n]?.skipDesk; });
+  };
+
   const loadReel = (i: number, reveal: boolean) => {
+    if (!phoneFrame() && REELS[i]?.skipDesk) i = (i + 1) % REELS.length;
     const reel = REELS[i];
     if (!reel || !video) return;
     index = i;
@@ -210,6 +221,11 @@ export function bootHome() {
   if (!location.hash) scrollTo(0, 0);
   video?.addEventListener("playing", () => hero.classList.add("is-footage"));
   window.addEventListener("resize", () => {
+    showTabs();
+    if (!phoneFrame() && REELS[index]?.skipDesk) {
+      loadReel((index + 1) % REELS.length, false);
+      return;
+    }
     const reel = REELS[index];
     if (!reel || !video) return;
     const shot = phoneFrame() ? reel.phone : reel.desk;
@@ -222,6 +238,7 @@ export function bootHome() {
     const end = Math.min(video.duration - 0.04, reel.start + reel.span);
     if (video.currentTime >= end) video.currentTime = reel.start;
   });
+  showTabs();
   if (!reduced()) {
     // The film starts with the page. The shader can arrive a moment later.
     loadReel(0, false);

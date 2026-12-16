@@ -74,10 +74,10 @@ void main() {
   grad = mix(grad, aqua, smoothstep(0.2, 0.9, uv.x) * 0.85);
   float sil = smoothstep(0.12, 0.62, L);
   vec3 poster = mix(grad * 0.42, grad, sil);
-  // Settled look: the footage stays inside the colour, with a light halftone. It does not go back to the raw clip.
-  vec3 tinted = mix(poster, vid, 0.4);
-  float cell = bayer(gl_FragCoord.xy / 2.5);
-  tinted = mix(tinted * 0.78, tinted, smoothstep(0.12, 0.9, cell) * 0.72 + 0.28);
+  // Settled look: the footage stays inside the colour. A softer, finer dot than before, so hair and a checked jacket keep their detail.
+  vec3 tinted = mix(poster, vid, 0.52);
+  float cell = bayer(gl_FragCoord.xy / 3.0);
+  tinted = mix(tinted * 0.88, tinted, smoothstep(0.18, 0.82, cell) * 0.5 + 0.5);
   float cut = smoothstep(0.02, 1.0, uReveal);
   vec3 col = mix(poster, tinted, cut * uReady);
   float scrim = smoothstep(0.62, 0.05, gl_FragCoord.y / max(uView.y, 1.0));

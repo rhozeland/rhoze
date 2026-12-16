@@ -1,0 +1,315 @@
+/* The homepage design language on Work, About and the podcast.
+   Paper #F4F6F7, ink #231F20, five accents, big type, a picture with white words on a dark scrim.
+   Glass is only for a control sitting on a picture. On the light page, buttons are solid ink. */
+
+html.rz-flux-public {
+  --pub-paper: #F4F6F7;
+  --pub-ink: #231F20;
+  --pub-soft: #4A4546;
+  --pub-display: "Neue Haas Grotesk Display Pro", "Helvetica Neue", Inter, system-ui, sans-serif;
+  background: var(--pub-paper);
+  color: var(--pub-ink);
+}
+/* A quiet wash of the five brand colours. Same family as the homepage field, held still so it does not cost a paint every frame. */
+html.rz-flux-public body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(42vw 42vw at -4% -8%, rgba(250, 231, 4, 0.28), transparent 70%),
+    radial-gradient(40vw 40vw at 108% 6%, rgba(124, 213, 240, 0.26), transparent 70%),
+    radial-gradient(36vw 36vw at 70% 110%, rgba(242, 76, 174, 0.14), transparent 70%),
+    radial-gradient(28vw 28vw at 12% 70%, rgba(112, 205, 169, 0.16), transparent 70%),
+    radial-gradient(24vw 24vw at 40% 40%, rgba(247, 141, 17, 0.1), transparent 70%),
+    var(--pub-paper);
+}
+html.rz-flux-public body { background: transparent !important; color: var(--pub-ink); }
+html.rz-flux-public .gradient-canvas { display: none; }
+html.rz-flux-public .page-shell,
+html.rz-flux-public .rz-flow { position: relative; z-index: 1; background: transparent !important; }
+html.rz-flux-public h1,
+html.rz-flux-public h2,
+html.rz-flux-public .pub-band-title {
+  font-family: var(--pub-display);
+  letter-spacing: -0.04em;
+}
+
+/* Full-bleed opening. The picture runs under the floating bar. The words sit at the bottom, on the dark scrim. */
+html.rz-flux-public .pub-hero {
+  position: relative;
+  z-index: 0;
+  display: grid;
+  align-items: end;
+  /* The bar sits on top of the picture, so the picture is one screen plus that overlap. */
+  min-height: calc(100svh + 96px);
+  margin-top: -96px;
+  color: #fff;
+  overflow: hidden;
+  background: #231F20;
+}
+html.rz-flux-public .pub-hero > img,
+html.rz-flux-public .pub-band > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0;
+}
+html.rz-flux-public .pub-hero::after,
+html.rz-flux-public .pub-band::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(35, 31, 32, 0.34) 0%, transparent 24%, rgba(35, 31, 32, 0.35) 52%, rgba(35, 31, 32, 0.9) 100%);
+}
+html.rz-flux-public .pub-hero-copy,
+html.rz-flux-public .pub-band-copy {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: 22vh 6vw 8vh;
+  max-width: 920px;
+}
+html.rz-flux-public .pub-bar {
+  display: block;
+  width: 112px;
+  height: 4px;
+  margin-bottom: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #F24CAE, #7CD5F0, #F78D11, #70CDA9, #FAE704);
+}
+html.rz-flux-public .pub-kicker {
+  margin: 0;
+  font: 500 12px/1 Inter, "Helvetica Neue", system-ui, sans-serif;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #fff;
+}
+html.rz-flux-public .pub-hero h1,
+html.rz-flux-public .pub-band-title {
+  margin: 0;
+  max-width: 12ch;
+  color: #fff;
+  font: 500 clamp(3.2rem, 7.4vw, 7.2rem) / 0.9 var(--pub-display);
+  text-wrap: balance;
+}
+html.rz-flux-public .pub-hero p,
+html.rz-flux-public .pub-hero .rz-pod-host {
+  margin: 0;
+  max-width: 36ch;
+  color: #fff !important;
+  font: 400 1.05rem / 1.45 Inter, "Helvetica Neue", system-ui, sans-serif;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.35);
+}
+/* Solid ink on the scrim. The second action is glass because it sits on the picture. */
+html.rz-flux-public .pub-hero .rz-pill {
+  margin-top: 8px;
+  border-radius: 999px;
+  /* Ink on the dark fade disappears. A white pill keeps the words readable. */
+  background: #fff;
+  color: #141213 !important;
+}
+html.rz-flux-public .pub-hero .rz-pill--glass {
+  background: rgba(255, 255, 255, 0.52);
+  color: #231F20 !important;
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  backdrop-filter: blur(22px) saturate(165%);
+  border: 0;
+}
+
+/* A later picture, same idea: edge to edge, white title, dark scrim. */
+html.rz-flux-public .pub-band {
+  position: relative;
+  display: grid;
+  align-items: end;
+  min-height: 72svh;
+  margin: 8px 0 0;
+  color: #fff;
+  overflow: hidden;
+  text-decoration: none;
+  background: #231F20;
+}
+html.rz-flux-public .pub-band > img { transition: transform 0.7s ease; }
+html.rz-flux-public .pub-band:hover > img { transform: scale(1.03); }
+html.rz-flux-public .pub-band-copy { padding: 10vh 6vw 8vh; }
+
+/* Work: the small "Discover" row is replaced by the picture header. Search and chips stay. */
+html.rz-flux-public .rz-discovery-top { display: none; }
+html.rz-flux-public .rz-discovery-hub {
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 28px 24px 12px;
+  background: transparent;
+}
+html.rz-flux-public .rz-discovery-hub button,
+html.rz-flux-public .rz-discovery-search {
+  border-radius: 999px !important;
+}
+html.rz-flux-public .page-projects #discoverWorkSection { padding-top: 18px !important; }
+
+/* About: cards on the paper are solid white. Glass stays on the picture only. */
+html.rz-flux-public .story-page main { max-width: none; padding-inline: 0; }
+html.rz-flux-public .story-page .lore-three,
+html.rz-flux-public .story-page .story-projects,
+html.rz-flux-public .story-page .lore-proof,
+html.rz-flux-public .story-page .lore-close {
+  max-width: 1320px;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 3vw, 40px);
+  box-sizing: border-box;
+}
+html.rz-flux-public .story-page .lore-part {
+  background: #fff;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html.rz-flux-public .story-page .lore-sec .rz-pill--glass {
+  background: #fff;
+  color: var(--pub-ink) !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html.rz-flux-public .story-page .lore-film {
+  position: relative;
+  display: grid;
+  width: 100%;
+  min-height: 72svh;
+  margin: 0;
+  padding: 0 !important;
+  overflow: hidden;
+}
+html.rz-flux-public .story-page .lore-film .story-film {
+  grid-area: 1 / 1;
+  width: 100%;
+  max-width: none;
+  min-height: 72svh;
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+html.rz-flux-public .story-page .lore-film .story-film-play::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 36%, rgba(35, 31, 32, 0.82));
+}
+/* The shared mark rule pins the button to the corner. Pull it in so the circle is fully on the picture. */
+html.rz-flux-public .story-page .lore-film .story-film-play-mark {
+  z-index: 3;
+  top: 50%;
+  left: 50%;
+  right: auto;
+  bottom: auto;
+  margin: 0;
+  transform: translate(-50%, -50%);
+}
+html.rz-flux-public .story-page .lore-film .story-film,
+html.rz-flux-public .story-page .lore-film .story-film-play { background: #231F20; }
+html.rz-flux-public .story-page .lore-film .story-film img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 68% center;
+  transform: none;
+}
+html.rz-flux-public .story-page .lore-film .lore-h2 { text-shadow: 0 2px 16px #000; }
+html.rz-flux-public .story-page .lore-film .story-film-play > span:not(.story-film-play-mark) { display: none; }
+/* Title and the YouTube button stack in one corner, so the button cannot cover the words. */
+html.rz-flux-public .story-page .lore-film .pub-band-copy {
+  grid-area: 1 / 1;
+  align-self: end;
+  z-index: 3;
+  width: min(640px, calc(100% - 40px));
+  margin: 0 20px 4vh;
+  padding: 72px 4px 8px;
+  pointer-events: none;
+  /* The second line was landing on the light shirt. This fade keeps both lines on darkness. */
+  background: linear-gradient(180deg, transparent, rgba(20, 18, 19, 0.88) 55%);
+}
+html.rz-flux-public .story-page .lore-film .lore-h2,
+html.rz-flux-public .story-page .lore-film .pub-kicker {
+  position: static;
+  margin: 0 !important;
+  color: #fff !important;
+  max-width: 16ch;
+}
+html.rz-flux-public .story-page .lore-film .lore-actions {
+  position: static;
+  margin: 4px 0 0;
+  pointer-events: auto;
+}
+html.rz-flux-public .story-page .story-work-set a {
+  width: 220px;
+  height: auto;
+  aspect-ratio: 4 / 5;
+}
+
+/* Podcast: the show opens as one picture, then the season rows keep one frame. */
+html.rz-flux-public .rz-pod-shell .rz-stage {
+  padding: 0 0 64px;
+  background: transparent;
+}
+html.rz-flux-public .rz-pod { max-width: none; gap: 0; }
+html.rz-flux-public .rz-pod-season {
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 56px 24px 8px;
+}
+html.rz-flux-public .rz-pod-season h2 { font-family: var(--pub-display); color: var(--pub-ink); }
+html.rz-flux-public .rz-pod-card {
+  background: #fff;
+  border: 0;
+  box-shadow: inset 0 1px 0 #fff, 0 14px 36px rgba(35, 31, 32, 0.06);
+}
+html.rz-flux-public .rz-pod-card img { transition: transform 0.7s ease; }
+html.rz-flux-public .rz-pod-card:hover img { transform: scale(1.04); }
+html.rz-flux-public .rz-pod-episode {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 120px 24px 24px;
+}
+html.rz-flux-public .rz-pod-episode h1 { font-family: var(--pub-display); color: var(--pub-ink); }
+html.rz-flux-public .rz-pod-turn a { background: #fff; border: 0; box-shadow: 0 10px 24px rgba(35, 31, 32, 0.05); }
+
+@media (max-width: 720px) {
+  /* A wide two-shot cropped tall shows the plant in the middle. Park the face instead. */
+  html.rz-flux-public .rz-pod-hero > img { object-position: 20% center; }
+  html.rz-flux-public .rz-pod a.pub-band > img { object-position: 18% center; }
+  html.rz-flux-public .pub-hero { margin-top: -84px; min-height: calc(100svh + 84px); }
+  html.rz-flux-public .pub-hero-copy,
+  html.rz-flux-public .pub-band-copy { padding-inline: 20px; }
+  html.rz-flux-public .pub-hero h1,
+  html.rz-flux-public .pub-band-title { font-size: clamp(2.6rem, 12vw, 3.6rem); }
+  html.rz-flux-public .story-page .lore-film .lore-h2 { font-size: clamp(1.8rem, 8vw, 2.4rem) !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.rz-flux-public .pub-band > img,
+  html.rz-flux-public .rz-pod-card img { transition: none; }
+  html.rz-flux-public .pub-band:hover > img,
+  html.rz-flux-public .rz-pod-card:hover img { transform: none; }
+}
+
+/* A forced dark shell still has to be readable. Public pages themselves stay on the light paper. */
+html.dark.rz-flux-public {
+  --pub-paper: #161314;
+  --pub-ink: #F4F6F7;
+  --pub-soft: #C8C2C3;
+}
+html.dark.rz-flux-public .rz-pod-card,
+html.dark.rz-flux-public .story-page .lore-part,
+html.dark.rz-flux-public .rz-pod-turn a,
+html.dark.rz-flux-public .page-projects .projects-grid .work-card {
+  background: #221E1F;
+  color: #F4F6F7;
+}

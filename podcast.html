@@ -5,6 +5,7 @@
     (function(){
       // One bright look for everyone: no manual light/dark switch on public pages.
       document.documentElement.classList.remove('dark');
+      document.documentElement.classList.add('rz-flux-public');
     })();
   </script>
   <meta charset="UTF-8" />
@@ -20,6 +21,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/flux-public.css" />
+  <link rel="preload" as="image" href="/podcast/thumbs/ep01-michael-vanshika.webp" />
 </head>
 <body>
   <div id="root"></div>

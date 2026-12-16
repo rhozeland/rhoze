@@ -26,7 +26,7 @@ export default function DiscoverDirectory() {
     if (input) input.value = query;
   }, [query, category]);
   return <section className="rz-discovery-hub">
-    <div className="rz-discovery-top"><h1>Discover</h1><Button asChild><a href="/create.html?new=1">Create a project<ArrowUpRight size={15}/></a></Button></div>
+    <div className="rz-discovery-top"><h1>Discover</h1><Button asChild><a href="/start">Start a project<ArrowUpRight size={15}/></a></Button></div>
     <div className="rz-discovery-search-row"><label className="rz-discovery-search"><Search size={17}/><input type="search" aria-label="Search work" placeholder="Search projects…" value={query} onChange={e => setQuery(e.target.value)}/></label><Button variant="outline" size="icon" aria-label="Shuffle projects" title="Shuffle projects" onClick={() => document.getElementById('shuffleToggle')?.click()}><Shuffle size={16}/></Button></div>
     <div className="rz-discovery-chips" role="group" aria-label="Work categories">{WORK_FILTERS.map(c => { const I = c.icon; return <Button key={c.id} variant="outline" aria-pressed={category === c.id} onClick={() => setCategory(c.id)}><I size={18} strokeWidth={1.75} aria-hidden />{c.label}</Button>; })}<span className="rz-discovery-layout" role="group" aria-label="Archive layout"><Button variant="outline" size="icon" aria-label="Grid view" title="Grid view" aria-pressed={layout === 'grid'} onClick={() => setLayout('grid')}><LayoutGrid size={18} strokeWidth={1.75}/></Button><Button variant="outline" size="icon" aria-label="List view" title="List view" aria-pressed={layout === 'list'} onClick={() => setLayout('list')}><List size={18} strokeWidth={1.75}/></Button></span></div>
   </section>;

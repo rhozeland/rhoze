@@ -466,6 +466,8 @@ setupHoverVideos();
     var t = new URL(href, location.origin), p = location.pathname.replace(/\/index\.html$/, '').replace(/\/$/, '').replace(/\.html$/, '');
     var view = new URLSearchParams(location.search).get('view');
     if (t.pathname === '/podcast' && (p === '/podcast' || p.indexOf('/podcast/') === 0)) return true;
+    // /work and /discover.html are the same page, so Work stays the solid item on both.
+    if ((t.pathname === '/discover.html' || t.pathname === '/discover') && (p === '/work' || p === '/discover')) return (view || null) === t.searchParams.get('view');
     return p === t.pathname.replace(/\.html$/, '') && (view || null) === t.searchParams.get('view');
   }
   function cur(href){ return isActive(href) ? ' aria-current="page"' : ''; }
@@ -515,7 +517,12 @@ setupHoverVideos();
       if (e.target.closest('[data-rz-theme]')) { toggleTheme(); window.dispatchEvent(new Event('theme-changed')); }
       if (e.target.closest('[data-rz-signout]')) { localStorage.removeItem(KEY); location.reload(); }
     });
-    function stuck(){ h.classList.toggle('is-stuck', window.scrollY > 24); }
+    // Glass while the bar is still on the opening picture. A solid pill once that picture is gone.
+    function stuck(){
+      var hero = document.querySelector('.pub-hero');
+      var past = hero ? window.scrollY > hero.offsetHeight - 80 : window.scrollY > 24;
+      h.classList.toggle('is-stuck', past);
+    }
     window.addEventListener('scroll', stuck, { passive: true }); stuck();
 
     if (!sess) return;

@@ -138,3 +138,31 @@ header.site-nav.rz-hd,header.site-nav.rz-hd.is-stuck{top:16px;width:max-content;
 
 /* Public pages have one bright look; old footer light/dark buttons stay hidden. */
 #themeToggle{display:none!important}
+
+/* Work, About and the podcast. The bar is frosted while it sits on the opening picture.
+   Once that picture has scrolled away, the words sit in a solid white pill and the button is solid ink. */
+html.rz-flux-public:not(.site-embedded) body:has(.site-nav){padding:0!important;background:#F4F6F7!important}
+html.rz-flux-public:not(.site-embedded) body:has(.site-nav) .page-shell,
+html.rz-flux-public:not(.site-embedded) body:has(.site-nav) div:has(> .site-nav){width:100%!important;max-width:none!important;margin:0!important;border:0!important;border-radius:0!important;overflow:visible!important;background:transparent!important}
+/* A pale glass bar disappears on a bright photo. This one is dark enough that white words still clear a white wall (about 7:1). 45% was see-through and failed. */
+html.rz-flux-public header.site-nav.rz-hd:not(.is-stuck){background:rgba(20,18,19,.72)!important;-webkit-backdrop-filter:blur(22px) saturate(140%)!important;backdrop-filter:blur(22px) saturate(140%)!important;border-radius:999px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 16px 40px rgba(0,0,0,.28)!important}
+html.rz-flux-public header.site-nav.rz-hd:not(.is-stuck)::before{display:none}
+html.rz-flux-public header.site-nav.rz-hd:not(.is-stuck) .rz-hd-pill{background:transparent!important;box-shadow:none!important}
+html.rz-flux-public header.site-nav.rz-hd:not(.is-stuck) .rz-brand,
+html.rz-flux-public header.site-nav.rz-hd:not(.is-stuck) .rz-ib,
+html.rz-flux-public header.site-nav.rz-hd:not(.is-stuck) .rz-nav-label{color:#fff!important}
+html.rz-flux-public header.site-nav.rz-hd:not(.is-stuck) .rz-logo-l{display:none}
+html.rz-flux-public header.site-nav.rz-hd:not(.is-stuck) .rz-logo-d{display:block}
+html.rz-flux-public header.site-nav.rz-hd:not(.is-stuck) .rz-ib[aria-current="page"]{background:#fff!important;color:#141213!important}
+html.rz-flux-public header.site-nav.rz-hd:not(.is-stuck) .rz-ib[aria-current="page"] .rz-nav-label{color:#141213!important}
+html.rz-flux-public header.site-nav.rz-hd:not(.is-stuck) .rz-cta{background:#fff!important;color:#141213!important}
+html.rz-flux-public header.site-nav.rz-hd.is-stuck{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
+html.rz-flux-public header.site-nav.rz-hd.is-stuck .rz-hd-pill{background:#fff!important;box-shadow:0 10px 28px rgba(35,31,32,.12)!important}
+html.rz-flux-public .rz-cta{background:#231F20!important;color:#F4F6F7!important;border-radius:999px}
+html.rz-flux-public .rz-ft{background:#fff;color:#4A4546;border:0;box-shadow:inset 0 1px 0 #fff,0 14px 36px rgba(35,31,32,.06)}
+html.rz-flux-public .rz-ft .rz-brand{font-family:"Neue Haas Grotesk Display Pro","Helvetica Neue",Inter,system-ui,sans-serif;color:#231F20!important}
+html.rz-flux-public .rz-room{background:#231F20;color:#F4F6F7!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+html.dark.rz-flux-public:not(.site-embedded) body:has(.site-nav){background:#161314!important}
+html.dark.rz-flux-public header.site-nav.rz-hd.is-stuck .rz-hd-pill{background:#221E1F!important}
+html.dark.rz-flux-public .rz-brand,html.dark.rz-flux-public .rz-ft{color:#F4F6F7!important}
+html.dark.rz-flux-public .rz-ft{background:#221E1F;color:#C8C2C3}

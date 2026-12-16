@@ -1,126 +1,242 @@
-// /shop lists the current rhozeland.shop collections. A banned name never appears.
-// Live Shopify JSON is tried first. The committed catalog is the fallback.
+// /shop is a lookbook, then a rack grouped by the kind of clothes.
+// Buying always leaves for the product page on rhozeland.shop.
+// A banned name is dropped before anything is drawn.
 import { useEffect, useState } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
 import { Shell } from "@/create/shared";
+import {
+  ALLEY_FILM,
+  CATEGORIES,
+  CATALOG,
+  HERO_FILM,
+  HOVER_STILL,
+  LOOK,
+  STORE_URL,
+  applyLive,
+  money,
+  piecesIn,
+  productUrl,
+  shopImage,
+  type LookStill,
+  type Piece,
+} from "./lookbook";
 import "./shop-page.css";
 
-export const STORE_URL = "https://rhozeland.shop";
-type Shot = { src: string; w: number; h: number };
-type Piece = { title: string; handle: string; collection: string; price: string; images: Shot[] };
-const FILTERS = ["All", "Toybox Series", "Solstalgia Mall"] as const;
-// A sharp packshot. The night lifestyle photo was too grainy for the header.
-const HERO_FALLBACK = "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/473fc2690d094fbebed8538f46013f01.png?v=1797138948&width=1600";
+// Same springs as the liquid-glass layer: a short lift, not a linear slide.
+const liftSpring = { type: "spring" as const, stiffness: 320, damping: 26, mass: 0.7 };
+const pressSpring = { type: "spring" as const, stiffness: 620, damping: 28, mass: 0.45 };
 
-/** Shopify's CDN. width=800 is the size that actually paints. The full file was leaving grey cards. */
-export function shopImage(src: string, width: number) {
-  const [path, query = ""] = src.split("#")[0].split("?");
-  const params = new URLSearchParams(query);
-  params.set("width", String(width));
-  return `${path}?${params.toString()}`;
+function useQuiet() {
+  const reduced = useReducedMotion();
+  if (reduced != null) return reduced;
+  return typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-function money(price: string) {
-  const n = Number(price);
-  if (!Number.isFinite(n)) return "";
-  return n.toLocaleString("en-CA", { style: "currency", currency: "CAD" });
+// Soft colour drifting behind the paper. Still when motion is reduced.
+function Atmosphere() {
+  return (
+    <div className="rz-shop-bg" aria-hidden="true">
+      <span className="rz-shop-blob rz-shop-blob-a" />
+      <span className="rz-shop-blob rz-shop-blob-b" />
+      <span className="rz-shop-blob rz-shop-blob-c" />
+      <span className="rz-shop-blob rz-shop-blob-d" />
+    </div>
+  );
+}
+
+// Poster first. The shared loop helper starts playback only once the film is on screen.
+function Film({ src, poster, label, className, eager }: { src: string; poster: string; label: string; className?: string; eager?: boolean }) {
+  const quiet = useQuiet();
+  if (quiet) {
+    return <img className={className} src={poster} alt={label} decoding="async" fetchPriority={eager ? "high" : "low"} />;
+  }
+  return (
+    <video
+      className={className}
+      data-rz-loop="view"
+      muted
+      loop
+      playsInline
+      preload="none"
+      poster={poster}
+      src={src}
+      aria-label={label}
+      disablePictureInPicture
+    />
+  );
+}
+
+function LookCard({ still, piece, layout }: { still: LookStill; piece?: Piece; layout: string }) {
+  const quiet = useQuiet();
+  const img = (
+    <img
+      src={still.file}
+      alt={piece ? "" : still.alt}
+      style={{ objectPosition: still.focal }}
+      loading="lazy"
+      decoding="async"
+    />
+  );
+  if (!piece) return <figure className={`rz-look-card is-${layout}`}>{img}</figure>;
+  const price = money(piece.price, piece.priceMax);
+  return (
+    <motion.a
+      className={`rz-look-card is-${layout}`}
+      href={productUrl(piece.handle)}
+      target="_blank"
+      rel="noopener noreferrer"
+      whileHover={quiet ? undefined : { y: -6 }}
+      transition={liftSpring}
+    >
+      {img}
+      <span className="rz-look-chip">
+        <b>{piece.title}</b>
+        <span>{price}</span>
+      </span>
+      <span className="rz-sr">Opens in a new tab.</span>
+    </motion.a>
+  );
+}
+
+function ProductCard({ piece }: { piece: Piece }) {
+  const quiet = useQuiet();
+  const wear = HOVER_STILL[piece.handle];
+  const price = money(piece.price, piece.priceMax);
+  return (
+    <motion.a
+      className={`rz-shop-card${piece.available ? "" : " is-sold"}`}
+      href={productUrl(piece.handle)}
+      target="_blank"
+      rel="noopener noreferrer"
+      data-handle={piece.handle}
+      whileHover={quiet ? undefined : { y: -8 }}
+      whileTap={quiet ? undefined : { scale: 0.985 }}
+      transition={liftSpring}
+    >
+      <span className="rz-shop-frame">
+        <img className="rz-shop-pack" src={shopImage(piece.image, 900)} alt="" loading="lazy" decoding="async" />
+        {/* The wearing photo is a different file from the lookbook, so the hover does not repeat a picture. */}
+        {wear && (
+          <img className="rz-shop-wear" src={wear.file} alt="" style={{ objectPosition: wear.focal }} loading="lazy" decoding="async" />
+        )}
+        {!piece.available && <span className="rz-sold">Sold out</span>}
+      </span>
+      <b>{piece.title}</b>
+      <span className="rz-shop-price">{price}</span>
+      <span className="rz-sr">Opens in a new tab.</span>
+    </motion.a>
+  );
 }
 
 export default function ShopPage() {
-  const [pieces, setPieces] = useState<Piece[]>([]);
-  // /shop?collection=Solstalgia%20Mall opens that collection. The case page uses this link.
-  const [filter, setFilter] = useState<(typeof FILTERS)[number]>(() => {
-    const asked = new URLSearchParams(location.search).get("collection") || "";
-    return (FILTERS as readonly string[]).includes(asked) ? (asked as (typeof FILTERS)[number]) : "All";
-  });
-  const [failed, setFailed] = useState(false);
-  const [hero, setHero] = useState(HERO_FALLBACK);
+  const quiet = useQuiet();
+  const [pieces, setPieces] = useState<Piece[]>(() => CATALOG.map((piece) => ({ ...piece, image: shopImage(piece.image, 900) })));
+  const find = (handle: string | null) => (handle ? pieces.find((piece) => piece.handle === handle) : undefined);
+
   useEffect(() => { document.title = "Shop | Rhozeland"; }, []);
   useEffect(() => {
+    // The poster is the first thing to paint. The film itself waits until it is in view.
+    const link = document.createElement("link");
+    link.rel = "preload";
+    link.as = "image";
+    link.href = HERO_FILM.poster;
+    document.head.appendChild(link);
+    return () => link.remove();
+  }, []);
+  useEffect(() => {
+    // Old collection links land on the rack, where those pieces still sit.
+    const asked = new URLSearchParams(location.search).get("collection") || "";
+    if (!/solstalgia/i.test(asked)) return;
+    document.getElementById("shop-products")?.scrollIntoView();
+  }, []);
+  useEffect(() => {
     let on = true;
-    const clean = (rows: Piece[]) => rows.filter((p) => p && p.handle && p.title && p.images?.[0]?.src && !/indol/i.test(`${p.title} ${p.handle} ${p.collection}`));
-    const shape = (p: { title: string; handle: string; images?: { src: string; width?: number; height?: number }[]; variants?: { price: string }[] }, collection?: string): Piece => ({
-      title: p.title,
-      handle: p.handle,
-      collection: collection || (/solstalgia/i.test(`${p.title} ${p.handle}`) ? "Solstalgia Mall" : "Toybox Series"),
-      price: p.variants?.[0]?.price || "",
-      // First photo only. A product with no file is left out of the grid.
-      images: (p.images || []).slice(0, 1).filter((img) => img.src).map((img) => ({ src: shopImage(img.src, 800), w: img.width || 0, h: img.height || 0 })),
-    });
-    const fromShopify = async (): Promise<{ rows: Piece[]; hero: string }> => {
-      // Collections come from the live shop. The banned collection is skipped before any product is read.
-      const colRes = await fetch(`${STORE_URL}/collections.json?limit=50`);
-      if (!colRes.ok) throw Error();
-      const colData = await colRes.json();
-      const cols = ((colData.collections || []) as { handle: string; title: string; products_count?: number }[])
-        .filter((c) => c.handle && (c.products_count || 0) > 0 && !/indol/i.test(`${c.handle} ${c.title}`));
-      const seen = new Set<string>();
-      const rows: Piece[] = [];
-      let life = "";
-      for (const col of cols) {
-        const res = await fetch(`${STORE_URL}/collections/${col.handle}/products.json?limit=250`);
-        if (!res.ok) continue;
-        const data = await res.json();
-        const products = (data.products || []) as { title: string; handle: string; images?: { src: string; width?: number; height?: number }[]; variants?: { price: string }[] }[];
-        for (const product of products) {
-          if (seen.has(product.handle)) continue;
-          seen.add(product.handle);
-          const piece = shape(product, col.title);
-          if (piece.images[0]?.src) rows.push(piece);
-          if (!life && /gradient hoodie/i.test(product.title)) {
-            const shot = product.images?.find((img) => /\.png(\?|$)/i.test(img.src));
-            if (shot?.src) life = shot.src;
-          }
-        }
-      }
-      return { rows: clean(rows), hero: life ? shopImage(life, 1600) : HERO_FALLBACK };
-    };
-    const fromFile = () => fetch("/shop-catalog.json").then((r) => { if (!r.ok) throw Error(); return r.json(); }).then((data: { products?: Piece[]; hero?: { src: string } }) => ({
-      rows: clean((data.products || []).map((p) => ({ ...p, images: (p.images || []).slice(0, 1).map((img) => ({ ...img, src: shopImage(img.src, 800) })) }))),
-      hero: data.hero?.src ? shopImage(data.hero.src, 1600) : HERO_FALLBACK,
-    }));
-    fromShopify().then((pack) => { if (!on) return; if (pack.rows.length) { setPieces(pack.rows); setHero(pack.hero); } else return fromFile().then((file) => { if (on) { setPieces(file.rows); setHero(file.hero); } }); })
-      .catch(() => fromFile().then((file) => { if (on) { setPieces(file.rows); setHero(file.hero); } }).catch(() => { if (on) setFailed(true); }));
+    fetch(`${STORE_URL}/products.json?limit=250`)
+      .then((res) => { if (!res.ok) throw new Error("shop"); return res.json(); })
+      .then((data: { products?: Parameters<typeof applyLive>[1] }) => {
+        if (on) setPieces(applyLive(CATALOG, data.products || []));
+      })
+      .catch(() => { /* The committed list stays on the page. */ });
     return () => { on = false; };
   }, []);
-  // All shows each collection on its own. A chosen chip shows just that collection.
-  const groups = (filter === "All" ? ["Toybox Series", "Solstalgia Mall"] : [filter])
-    .map((name) => ({ name, rows: pieces.filter((p) => p.collection === name) }))
-    .filter((group) => group.rows.length);
-  const shownCount = groups.reduce((n, group) => n + group.rows.length, 0);
-  return <Shell className="rz-shop2-shell"><div className="rz-shop2">
-    <section className="rz-shop2-drop" aria-labelledby="shop-drop">
-      <div>
-        <p className="rz-mono">rhozeland.shop</p>
-        <h1 id="shop-drop">The shop.</h1>
-        <p className="rz-shop2-lead">Apparel and objects by Rhozeland.</p>
-        <a className="rz-pill" href={STORE_URL} target="_blank" rel="noopener noreferrer">Shop rhozeland.shop <ArrowUpRight aria-hidden /></a>
+
+  return (
+    <Shell className="rz-shop2-shell">
+      <Atmosphere />
+      <div className="rz-shop2">
+        <section className="rz-shop-hero" aria-labelledby="shop-hero">
+          <Film className="rz-shop-film" eager {...HERO_FILM} />
+          <motion.div
+            className="rz-shop-hero-copy"
+            initial={quiet ? false : { opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={liftSpring}
+          >
+            <p className="rz-mono">{"{ new drop }"}</p>
+            <h1 id="shop-hero">The current collection.</h1>
+            <p className="rz-shop-lead">Outerwear, sweats, tees, and denim.</p>
+            <motion.a
+              className="rz-shop-cta"
+              href="#shop-products"
+              whileHover={quiet ? undefined : { y: -3 }}
+              whileTap={quiet ? undefined : { scale: 0.98 }}
+              transition={pressSpring}
+            >
+              Shop the drop
+            </motion.a>
+          </motion.div>
+        </section>
+
+        <div className="rz-shop-body">
+          <section className="rz-look" aria-labelledby="shop-look">
+            <header className="rz-shop-head">
+              <p className="rz-mono">{"{ lookbook }"}</p>
+              <h2 id="shop-look">The clothes, worn.</h2>
+            </header>
+            <div className="rz-look-lead">
+              <LookCard layout="lead" still={LOOK.front} piece={find(LOOK.front.handle)} />
+              <LookCard layout="side" still={LOOK.vest} piece={find(LOOK.vest.handle)} />
+            </div>
+            <div className="rz-look-pair">
+              <LookCard layout="grey" still={LOOK.grey} piece={find(LOOK.grey.handle)} />
+              <LookCard layout="tee" still={LOOK.tee} piece={find(LOOK.tee.handle)} />
+            </div>
+            <LookCard layout="group" still={LOOK.group} piece={find(LOOK.group.handle)} />
+            {/* The alley film is a full-width pause. It is not tied to a product. */}
+            <figure className="rz-alley">
+              <Film className="rz-alley-film" {...ALLEY_FILM} />
+            </figure>
+            <div className="rz-look-close">
+              <LookCard layout="wide" still={LOOK.wide} piece={find(LOOK.wide.handle)} />
+              <LookCard layout="cream" still={LOOK.cream} piece={find(LOOK.cream.handle)} />
+            </div>
+          </section>
+
+          <section className="rz-rack" id="shop-products" aria-labelledby="shop-rack">
+            <header className="rz-shop-head">
+              <p className="rz-mono">{"{ shop }"}</p>
+              <h2 id="shop-rack">The pieces.</h2>
+            </header>
+            {CATEGORIES.map((category) => {
+              const rows = piecesIn(pieces, category.id);
+              if (!rows.length) return null;
+              return (
+                <section key={category.id} className="rz-cat" aria-labelledby={`shop-${category.id}`}>
+                  <header>
+                    <p className="rz-mono">{category.kicker}</p>
+                    <h3 id={`shop-${category.id}`}>{category.label}</h3>
+                  </header>
+                  <ul className="rz-rack-grid">
+                    {rows.map((piece) => (
+                      <li key={piece.handle}><ProductCard piece={piece} /></li>
+                    ))}
+                  </ul>
+                </section>
+              );
+            })}
+          </section>
+        </div>
       </div>
-      <img src={hero} alt="" />
-    </section>
-    <section aria-labelledby="shop-grid" className="rz-shop2-sec">
-      <header>
-        <div><p className="rz-mono">{shownCount} pieces</p><h2 id="shop-grid">The collection</h2></div>
-      </header>
-      <div className="rz-shop2-filters" role="group" aria-label="Collections">
-        {FILTERS.map((name) => <button key={name} type="button" aria-pressed={filter === name} onClick={() => setFilter(name)}>{name}</button>)}
-      </div>
-      {failed && <p role="alert">The shop list didn't load. You can still browse rhozeland.shop.</p>}
-      {groups.map((group) => <section key={group.name} className="rz-shop2-group" aria-label={group.name}>
-        <h3>{group.name}</h3>
-        <ul className="rz-shop2-grid">{group.rows.map((p, i) => {
-          const main = p.images[0];
-          return <li key={p.handle}><a href={`${STORE_URL}/products/${p.handle}`} target="_blank" rel="noopener noreferrer">
-            <span className="rz-shop2-img">
-              {main && <img src={main.src} alt={p.title} width={main.w || undefined} height={main.h || undefined} loading={i < 4 ? "eager" : "lazy"} decoding="async" />}
-            </span>
-            <span className="rz-mono">{p.collection}</span>
-            <b>{p.title}</b>
-            <span className="rz-shop2-price">{money(p.price)}</span>
-            <span className="rz-pill rz-pill--glass">View on rhozeland.shop <ArrowUpRight aria-hidden /></span>
-          </a></li>;
-        })}</ul>
-      </section>)}
-    </section>
-  </div></Shell>;
+    </Shell>
+  );
 }

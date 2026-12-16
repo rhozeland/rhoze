@@ -6,7 +6,7 @@
 
 - [Home](/): Overview of Rhozeland's content house, Creator OS, and ecosystem.
 - [About](/about): Timeline, mission, and how Rhozeland supports artists.
-- [Projects](/projects): Selected work — music videos, releases, and creative productions.
+- [Projects](/projects): Selected work — video and content, from brand campaigns and events to podcasts, music and social.
 - [Events](/events): Creative socials, summits, and community gatherings.
 - [Start a project](/create.html): Send a brief or start a creative engagement.
 - [Book a call](/book): Free 20-minute discovery call.

@@ -19,6 +19,7 @@ import ShopPage from "@/shop/ShopPage";
 import PodcastApp from "@/podcast/PodcastPages";
 import { GetFeaturedPage, MySubmissionsPage } from "@/create/GetFeatured";
 import ClientDashboard from "@/create/ClientDashboard";
+import { FluxHome } from "@/design/FluxHome";
 
 const bannedSlug = publicSlugRedirect(location.pathname);
 
@@ -137,6 +138,7 @@ if (bannedSlug) {
     createRoot(rootElement).render(
       <QueryClientProvider client={queryClient}>
         <TooltipProvider>
+          <FluxHome />
           <PageTracker />
           <StartPage embedded />
           <Toaster />

@@ -1,0 +1,322 @@
+/* Liquid-glass layer. Light paper, a thin iridescent rim, yellow only as a highlight.
+   Scoped to the homepage (html.rz-flux-home) and the Runner's Club case (.rz-flux)
+   so the rest of the site keeps its current look. */
+
+:root {
+  --flux-paper: #F4F6F7;
+  --flux-ink: #231F20;
+  --flux-ink-soft: #4A4546;
+  --flux-pink: #F24CAE;
+  --flux-sky: #7CD5F0;
+  --flux-orange: #F78D11;
+  --flux-mint: #70CDA9;
+  --flux-yellow: #FAE704;
+  --flux-glass: rgba(255, 255, 255, 0.52);
+  --flux-blur: blur(22px) saturate(165%);
+  --flux-rim: linear-gradient(118deg, rgba(242, 76, 174, 0.7), rgba(124, 213, 240, 0.8) 28%, rgba(250, 231, 4, 0.9) 52%, rgba(112, 205, 169, 0.65) 76%, rgba(247, 141, 17, 0.6));
+  --flux-display: "Neue Haas Grotesk Display Pro", "Helvetica Neue", Inter, system-ui, sans-serif;
+}
+
+/* Soft grey field. The blobs are the brand colours at low strength, drifting slowly. */
+.flux-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: var(--flux-paper);
+  overflow: hidden;
+}
+.flux-blob {
+  position: absolute;
+  width: 46vw;
+  height: 46vw;
+  min-width: 280px;
+  min-height: 280px;
+  border-radius: 50%;
+  filter: blur(72px);
+  opacity: 0.72;
+}
+.flux-blob-a { background: rgba(250, 231, 4, 0.28); left: -8%; top: -12%; }
+.flux-blob-b { background: rgba(124, 213, 240, 0.26); right: -10%; top: 8%; }
+.flux-blob-c { background: rgba(242, 76, 174, 0.16); left: 28%; bottom: -18%; }
+.flux-blob-d { background: rgba(112, 205, 169, 0.18); right: 12%; bottom: 8%; }
+.flux-blob-e { background: rgba(247, 141, 17, 0.14); left: 8%; top: 42%; width: 28vw; height: 28vw; }
+.flux-lens-mark { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .flux-blob-a { animation: flux-drift-a 46s ease-in-out infinite alternate; }
+  .flux-blob-b { animation: flux-drift-b 58s ease-in-out infinite alternate; }
+  .flux-blob-c { animation: flux-drift-c 52s ease-in-out infinite alternate; }
+  .flux-blob-d { animation: flux-drift-a 64s ease-in-out infinite alternate-reverse; }
+  .flux-blob-e { animation: flux-drift-b 70s ease-in-out infinite alternate-reverse; }
+}
+@keyframes flux-drift-a {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(8%, 6%, 0) scale(1.08); }
+}
+@keyframes flux-drift-b {
+  from { transform: translate3d(0, 0, 0) scale(1.04); }
+  to { transform: translate3d(-7%, 5%, 0) scale(0.96); }
+}
+@keyframes flux-drift-c {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(5%, -8%, 0) scale(1.06); }
+}
+
+/* Frosted slab: milky fill, blur, inner highlight, hairline rainbow rim. */
+.flux-glass {
+  position: relative;
+  background: var(--flux-glass);
+  -webkit-backdrop-filter: var(--flux-blur);
+  backdrop-filter: var(--flux-blur);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 14px 36px rgba(35, 31, 32, 0.06);
+}
+.flux-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--flux-rim);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* The sliding lens. Yellow is only the specular at the top. */
+.flux-lens {
+  position: absolute;
+  left: 0;
+  top: 4px;
+  bottom: 4px;
+  z-index: 0;
+  border-radius: 999px;
+  pointer-events: none;
+  background:
+    radial-gradient(90% 150% at 50% 0%, rgba(250, 231, 4, 0.55), transparent 46%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.62));
+  box-shadow:
+    inset 0 1px 0 #fff,
+    inset 0 -12px 18px rgba(124, 213, 240, 0.18),
+    0 8px 18px rgba(35, 31, 32, 0.08);
+}
+.flux-nav,
+.flux-tabs-track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.flux-tabs { border-radius: 999px; }
+.flux-nav a,
+.flux-tab {
+  position: relative;
+  z-index: 1;
+}
+.flux-ico { display: contents; }
+.flux-spring-host,
+.flux-slot { display: contents; }
+.flux-spring-card { border-radius: 26px; }
+
+/* ---- Homepage ---- */
+html.rz-flux-home { background: var(--flux-paper); color: var(--flux-ink); }
+html.rz-flux-home body { background: transparent !important; }
+html.rz-flux-home .page-shell { position: relative; z-index: 1; background: transparent !important; }
+html.rz-flux-home body::before,
+html.rz-flux-home .rz-home::before { display: none !important; }
+html.rz-flux-home .rz-home,
+html.rz-flux-home .rz-plain,
+html.rz-flux-home .rz-house,
+html.rz-flux-home .rz-close-plain,
+html.rz-flux-home .rz-picks { background: transparent !important; color: var(--flux-ink); }
+html.rz-flux-home .rz-plain h1,
+html.rz-flux-home .rz-home h2,
+html.rz-flux-home .rz-picks h2,
+html.rz-flux-home .rz-house h2 {
+  font-family: var(--flux-display);
+  color: var(--flux-ink);
+}
+html.rz-flux-home .rz-plain p,
+html.rz-flux-home .rz-house-grid p { color: var(--flux-ink-soft); }
+
+/* Whole bar is one frosted capsule. The inner pill stays clear so the lens can travel. */
+html.rz-flux-home header.site-nav.rz-hd {
+  background: rgba(255, 255, 255, 0.48) !important;
+  -webkit-backdrop-filter: var(--flux-blur) !important;
+  backdrop-filter: var(--flux-blur) !important;
+  border-radius: 999px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 16px 40px rgba(35, 31, 32, 0.08) !important;
+}
+html.rz-flux-home header.site-nav.rz-hd::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--flux-rim);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+html.rz-flux-home .rz-hd-pill,
+html.rz-flux-home .flux-nav {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+html.rz-flux-home .rz-plain-row a,
+html.rz-flux-home .rz-picks-grid a,
+html.rz-flux-home .rz-house-grid article {
+  position: relative;
+  padding: 8px 8px 14px;
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.58);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 14px 36px rgba(35, 31, 32, 0.06);
+}
+html.rz-flux-home .rz-plain-row a::before,
+html.rz-flux-home .rz-picks-grid a::before,
+html.rz-flux-home .rz-house-grid article::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--flux-rim);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+html.rz-flux-home .rz-case,
+html.rz-flux-home .rz-duo-card {
+  background: rgba(255, 255, 255, 0.55);
+  border: 0;
+  border-radius: 26px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 14px 36px rgba(35, 31, 32, 0.06);
+}
+html.rz-flux-home .rz-case { position: relative; }
+html.rz-flux-home .rz-case::before,
+html.rz-flux-home .rz-duo-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--flux-rim);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+}
+html.rz-flux-home .rz-cta:hover,
+html.rz-flux-home .rz-pill:hover { transform: none; }
+
+/* ---- Runner's Club case ---- */
+html.release-mode:has(.rz-flux) { background: var(--flux-paper) !important; }
+.rz-flow.rz-release-view.rz-flux,
+.rz-flow.rz-release-view.rz-flux .rz-stage,
+.rz-flux .rz-portfolio.rz-cs { background: transparent !important; color: var(--flux-ink); }
+.rz-flux .rz-stage { padding-top: 88px; }
+.rz-flux > :not(.flux-bg) { position: relative; z-index: 1; }
+.rz-flux header.site-nav.rz-hd.flux-glass {
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.5) !important;
+  -webkit-backdrop-filter: var(--flux-blur) !important;
+  backdrop-filter: var(--flux-blur) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 16px 40px rgba(35, 31, 32, 0.08) !important;
+}
+.rz-flux .flux-nav { background: transparent !important; box-shadow: none !important; }
+.rz-flux .flux-case-tabs {
+  position: sticky;
+  top: 84px;
+  z-index: 6;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  margin: 8px auto 18px;
+}
+.rz-flux .flux-tabs {
+  width: max-content;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 4px;
+  border-radius: 999px;
+}
+.rz-flux .flux-tabs::-webkit-scrollbar { display: none; }
+.rz-flux .flux-tab {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  color: var(--flux-ink);
+  font: 500 0.8125rem/1 var(--flux-display);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.rz-flux .flux-tab span { position: relative; z-index: 1; }
+.rz-flux .rz-cs-index { display: none; }
+.rz-flux .rz-cs-body { grid-template-columns: minmax(0, 1fr); }
+.rz-flux .rz-cs-head h1,
+.rz-flux .rz-cs-sec h2,
+.rz-flux .rz-cs-launch-glass h2 { font-family: var(--flux-display); color: var(--flux-ink); }
+.rz-flux .rz-cs-sec {
+  padding: 22px 24px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.58);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 10px 28px rgba(35, 31, 32, 0.04);
+}
+.rz-flux .rz-cs-cover { border-radius: 28px; }
+.rz-flux .rz-cs-frame {
+  border-radius: 28px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.7), 0 18px 40px rgba(35, 31, 32, 0.08);
+}
+/* The closing band was a black field. On this page it sits on the light paper. */
+.rz-flux .rz-cs-launch {
+  background: transparent;
+  min-height: 0;
+  display: grid;
+  gap: 16px;
+  border-radius: 0;
+}
+.rz-flux .rz-cs-launch img,
+.rz-flux .rz-cs-launch video {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 28px;
+  object-fit: cover;
+}
+.rz-flux .rz-cs-launch-glass {
+  margin: 0;
+  max-width: 520px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.62);
+  -webkit-backdrop-filter: var(--flux-blur);
+  backdrop-filter: var(--flux-blur);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 16px 36px rgba(35, 31, 32, 0.06);
+  color: var(--flux-ink);
+}
+.rz-flux .rz-cs-gallery button,
+.rz-flux .rz-cs-more-row a,
+.rz-flux .rz-cs-chapter {
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 10px 24px rgba(35, 31, 32, 0.05);
+}
+.rz-flux .rz-cta:hover,
+.rz-flux .rz-pill:hover { transform: none; }
+
+@media (max-width: 700px) {
+  .rz-flux .flux-case-tabs { top: 72px; width: calc(100% - 20px); }
+  .rz-flux .rz-cs-sec { padding: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flux-blob { animation: none !important; }
+}

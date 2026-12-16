@@ -50,6 +50,16 @@ export default {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        // Liquid-glass layer. Same five accents as the brand, yellow is the highlight.
+        flux: {
+          paper: "#F4F6F7",
+          ink: "#231F20",
+          pink: "#F24CAE",
+          sky: "#7CD5F0",
+          orange: "#F78D11",
+          mint: "#70CDA9",
+          yellow: "#FAE704",
+        },
         rhoze: {
           mint: "hsl(var(--rhoze-mint))",
           pink: "hsl(var(--rhoze-pink))",

@@ -3,11 +3,13 @@ import { supabase } from "@/integrations/supabase/client";
 import AuthModal from "@/create/AuthModal";
 import { Menu, X, MessageCircle, Plus, LayoutGrid, FolderKanban, Users, Info, CircleUser, LogOut, ShoppingBag, Mic } from "lucide-react";
 import { hasTeamAccess } from "@/team/lib/adminRules";
+import { GlassNav } from "@/design/GlassNav";
+import { GlassSurface } from "@/design/GlassSurface";
 
 // Shared header (design spec section 5). public/shared.js builds the same markup for static pages.
 const ICON = { size: 20, strokeWidth: 1.75, "aria-hidden": true } as const;
 const CREATE = "/create.html?new=1";
-type Props = { extra?: ReactNode; signIn?: () => void; signedIn?: boolean };
+type Props = { extra?: ReactNode; signIn?: () => void; signedIn?: boolean; flux?: boolean };
 // Same four words on every page. RhozeOS stays in the footer, not this bar.
 const links = [
   { href: "/discover.html", label: "Work", icon: LayoutGrid },
@@ -15,7 +17,7 @@ const links = [
   { href: "/podcast", label: "Podcast", icon: Mic },
   { href: "/about.html", label: "About", icon: Info },
 ];
-export default function SiteNav({ extra, signIn, signedIn = false }: Props) {
+export default function SiteNav({ extra, signIn, signedIn = false, flux = false }: Props) {
   const [open, setOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [hasSession, setHasSession] = useState(false);
@@ -126,20 +128,27 @@ export default function SiteNav({ extra, signIn, signedIn = false }: Props) {
     { href: "/messages", label: "Messages", icon: MessageCircle },
     { href: "/me", label: "Profile", icon: CircleUser },
   ];
+  const barClass = `site-nav rz-hd${stuck ? " is-stuck" : ""}`;
+  // Flux pages wear the frosted bar. Every other page keeps the shared header as it is.
+  const bar = (children: ReactNode) => flux
+    ? <GlassSurface as="header" className={barClass}>{children}</GlassSurface>
+    : <header className={barClass}>{children}</header>;
   return <>
     <link rel="stylesheet" href="/site-nav.css" />
-    <header className={`site-nav rz-hd${stuck ? " is-stuck" : ""}`}>
+    {bar(<>
       {brand}
-      <nav className="rz-hd-pill" aria-label="Primary">
-        {links.map(({ href, label, icon: Icon }) => <a key={href} className="rz-ib rz-ib-text" href={href} aria-label={label} aria-current={current(href)}><Icon {...ICON} /><span className="rz-nav-label">{label}</span></a>)}
-      </nav>
+      {flux
+        ? <GlassNav items={links.map(({ href, label, icon: Icon }) => ({ href, label, current: current(href) === "page", icon: <Icon size={16} strokeWidth={1.75} aria-hidden /> }))} />
+        : <nav className="rz-hd-pill" aria-label="Primary">
+            {links.map(({ href, label, icon: Icon }) => <a key={href} className="rz-ib rz-ib-text" href={href} aria-label={label} aria-current={current(href)}><Icon {...ICON} /><span className="rz-nav-label">{label}</span></a>)}
+          </nav>}
       <div className="rz-hd-right">
         {extra && <div className="rz-hd-extra">{extra}</div>}
         {account}
         <a className="rz-cta" href="/start" aria-label="Start a project"><Plus {...ICON} /><span>Start a project</span></a>
         <button type="button" className="rz-ib rz-hd-menu" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(true)}><Menu {...ICON} /></button>
       </div>
-    </header>
+    </>)}
     {open && <div className="rz-sheet open" role="dialog" aria-modal="true" aria-label="Menu">
       <button type="button" className="rz-sheet-bg" aria-label="Close menu" onClick={() => setOpen(false)} />
       <div className="rz-sheet-panel">

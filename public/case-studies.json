@@ -380,7 +380,7 @@
       "home": true,
       "short": false,
       "brief": "Runner's Club is a Toronto apparel brand. Each drop is its own shoot: talent, wardrobe, a film and stills the brand can use.",
-      "role": "Creative direction, Casting and wardrobe coordination, Content days (photo and video), Concept videos, Stock and product photography, Event coverage, Design (expo booth, posters), AI video generations",
+      "role": "Creative direction, Casting and wardrobe coordination, Content days (photo and video), Concept videos, Stock and product photography, Event coverage, Design (expo booth, posters)",
       "deliverables": [
         "Concept videos and promo cuts",
         "Campaign finals per drop",
@@ -433,25 +433,25 @@
             {
               "src": "/media/cases/runners-club/2023-szn-campaign/rc-final-1-loop.mp4",
               "poster": "/media/cases/runners-club/2023-szn-campaign/rc-final-1-poster.jpg",
-              "label": "Concept video 1 (1920x1080)",
+              "label": "Concept film one",
               "ratio": "16/9"
             },
             {
               "src": "/media/cases/runners-club/2023-szn-campaign/rc-final-2-loop.mp4",
               "poster": "/media/cases/runners-club/2023-szn-campaign/rc-final-2-poster.jpg",
-              "label": "Concept video 2 (1920x1080)",
+              "label": "Concept film two",
               "ratio": "16/9"
             },
             {
               "src": "/media/cases/runners-club/2023-szn-campaign/rc-final-3-loop.mp4",
               "poster": "/media/cases/runners-club/2023-szn-campaign/rc-final-3-poster.jpg",
-              "label": "Concept video 3 (vertical)",
+              "label": "Concept film three",
               "ratio": "9/16"
             },
             {
               "src": "/media/cases/runners-club/2023-szn-campaign/reel-3-loop.mp4",
               "poster": "/media/cases/runners-club/2023-szn-campaign/reel-3-poster.jpg",
-              "label": "Reel 3 from April 22 shoot (720p source)",
+              "label": "April shoot reel",
               "ratio": "16/9"
             }
           ]
@@ -544,44 +544,6 @@
             "/media/cases/runners-club/who-runs-the-world-ii-2025-12-13/photo-08.jpg"
           ],
           "films": []
-        },
-        {
-          "title": "AI clips",
-          "date": "April 2026",
-          "note": "Short films made for the brand. These clips are AI.",
-          "photos": [],
-          "films": [
-            {
-              "src": "/media/cases/runners-club/ai-video-generations-2026-04/ai-3-loop.mp4",
-              "poster": "/media/cases/runners-club/ai-video-generations-2026-04/ai-3-poster.jpg",
-              "label": "AI",
-              "ratio": "16/9"
-            },
-            {
-              "src": "/media/cases/runners-club/ai-video-generations-2026-04/ai-4-loop.mp4",
-              "poster": "/media/cases/runners-club/ai-video-generations-2026-04/ai-4-poster.jpg",
-              "label": "AI",
-              "ratio": "16/9"
-            },
-            {
-              "src": "/media/cases/runners-club/ai-video-generations-2026-04/ai-5-loop.mp4",
-              "poster": "/media/cases/runners-club/ai-video-generations-2026-04/ai-5-poster.jpg",
-              "label": "AI",
-              "ratio": "16/9"
-            },
-            {
-              "src": "/media/cases/runners-club/ai-video-generations-2026-04/ai-7-loop.mp4",
-              "poster": "/media/cases/runners-club/ai-video-generations-2026-04/ai-7-poster.jpg",
-              "label": "AI",
-              "ratio": "16/9"
-            },
-            {
-              "src": "/media/cases/runners-club/ai-video-generations-2026-04/ai-8-loop.mp4",
-              "poster": "/media/cases/runners-club/ai-video-generations-2026-04/ai-8-poster.jpg",
-              "label": "AI",
-              "ratio": "16/9"
-            }
-          ]
         },
         {
           "title": "Summer content day",

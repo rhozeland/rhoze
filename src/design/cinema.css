@@ -4,7 +4,8 @@
 @font-face {
   font-family: "Inter";
   src: url("/fonts/inter-latin.woff2") format("woff2");
-  font-weight: 300 500;
+  /* The file really runs 100–900. Capping it at 500 made the headline look thin. */
+  font-weight: 100 900;
   font-style: normal;
   font-display: swap;
 }
@@ -47,47 +48,54 @@
   height: 100%;
   min-height: 100%;
   /* Room for the nav at the top and the reel controls at the bottom. */
-  padding: 112px 6vw 120px;
+  padding: 112px 6vw 152px;
   box-sizing: border-box;
   pointer-events: none;
+  /* Clear air between the headline and the subline, so the last line cannot sit on it. */
+  gap: 22px;
 }
-/* Darkens only the lower part of the film, so the words stay readable on a bright frame. */
+/* Soft dark column behind the words only. The face on the right stays in the clear. */
 .cine-copy::before {
   content: "";
   position: absolute;
+  z-index: -1;
   inset: 0;
-  background: linear-gradient(to top, rgba(12, 8, 12, 0.82) 0%, rgba(12, 8, 12, 0.46) 34%, rgba(12, 8, 12, 0.12) 62%, transparent 78%);
-  opacity: 0;
-  transition: opacity 0.6s ease;
+  background: linear-gradient(100deg, rgba(8, 6, 10, 0.78) 0%, rgba(8, 6, 10, 0.58) 32%, rgba(8, 6, 10, 0.16) 52%, transparent 68%);
   pointer-events: none;
 }
-.cine-hero.is-footage .cine-copy::before,
-.cine-hero.is-still .cine-copy::before { opacity: 1; }
 .cine-hero h1 {
   margin: 0;
   /* Stay in the left half. The face is framed on the right, and these words must not cross it. */
   max-width: min(13ch, 42vw);
   font-family: "Neue Haas Grotesk Display Pro", Inter, system-ui, sans-serif;
-  font-weight: 500;
-  /* vh keeps four lines under the nav on a short laptop. vw keeps the column off the face. */
+  font-weight: 680;
+  /* vh keeps three lines under the nav on a short laptop. vw keeps the column off the face. */
   font-size: min(10vw, 9.5vh);
-  line-height: 0.88;
-  letter-spacing: -0.065em;
-  color: #231F20;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  /* Solid paper white. A fade or a shadow was reading as washed-out grey. */
+  color: #F4F6F7;
+  -webkit-text-fill-color: #F4F6F7;
+  text-shadow: none;
+  position: relative;
+  z-index: 1;
 }
-.cine-hero.is-footage h1,
-.cine-hero.is-footage .cine-lead,
-.cine-hero.is-footage .cine-bracket,
-.cine-hero.is-still h1,
-.cine-hero.is-still .cine-lead,
-.cine-hero.is-still .cine-bracket { color: #fff; text-shadow: 0 1px 18px rgba(0, 0, 0, 0.35); }
 .cine-line { display: block; }
-.cine-w { display: inline-block; will-change: transform; }
+.cine-w {
+  display: inline-block;
+  color: #F4F6F7;
+  -webkit-text-fill-color: #F4F6F7;
+  opacity: 1;
+}
 .cine-lead {
-  margin: 22px 0 0;
-  max-width: 36ch;
-  font: 400 clamp(1rem, 1.4vw, 1.25rem)/1.45 Inter, system-ui, sans-serif;
-  color: #231F20;
+  margin: 0;
+  max-width: 38ch;
+  font: 450 clamp(1rem, 1.4vw, 1.2rem)/1.45 Inter, system-ui, sans-serif;
+  color: #F4F6F7;
+  -webkit-text-fill-color: #F4F6F7;
+  text-shadow: none;
+  position: relative;
+  z-index: 1;
 }
 .cine-tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; pointer-events: none; }
 .cine-bracket {
@@ -258,7 +266,9 @@ html.rz-flux-home .rz-home .cine-row h2 {
   display: block;
 }
 
-.cine-edit { background: #F4F6F7; }
+/* No paper slab. The heading sits in the ink, with air above the first picture. */
+.cine-edit { background: transparent; padding: 72px 0 0; }
+.cine-edit > .cine-display { margin: 0; padding: 0 6vw 48px; }
 .cine-row {
   position: relative;
   display: grid;
@@ -583,7 +593,14 @@ html:has(.rz-flux):not(.site-embedded) body:has(.site-nav) div:has(> .site-nav) 
 }
 .cine-flux button[aria-selected="true"] b { color: #231F20; }
 .cine-flux button[aria-selected="true"] small { color: #231F20; opacity: 0.7; }
-.cine-hero .cine-lead { color: #fff; text-shadow: 0 1px 16px rgba(0, 0, 0, 0.55); }
+/* The shared theme can paint headlines dark. These two lines stay paper-white on the film. */
+html.rz-flux-home .cine-hero h1,
+html.rz-flux-home .cine-hero .cine-w,
+html.rz-flux-home .cine-hero .cine-lead {
+  color: #F4F6F7;
+  -webkit-text-fill-color: #F4F6F7;
+  text-shadow: none;
+}
 
 /* Frosted cards, one size, no white frame and no scatter. */
 .cine-glass { padding: 64px 4vw 24px; }
@@ -626,10 +643,13 @@ html:has(.rz-flux):not(.site-embedded) body:has(.site-nav) div:has(> .site-nav) 
 .cine-glass-card::after {
   content: "";
   position: absolute;
+  z-index: 1;
   inset: 0;
   background: radial-gradient(420px circle at var(--lx, 50%) var(--ly, 20%), rgba(255, 255, 255, 0.38), transparent 42%);
   pointer-events: none;
 }
+/* A playing loop covers the still. Until a URL is set, the still stays up. */
+.cine-glass-card.is-loop video { opacity: 1; }
 .cine-gem {
   position: absolute;
   z-index: 2;
@@ -643,23 +663,37 @@ html:has(.rz-flux):not(.site-embedded) body:has(.site-nav) div:has(> .site-nav) 
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
+/* Frosted strip along the bottom. White type on the dark glass clears AA even on a bright still. */
 .cine-glass-name {
   position: absolute;
-  z-index: 2;
-  left: 14px;
-  right: 14px;
-  bottom: 14px;
-  font: 500 1.15rem/1.15 "Neue Haas Grotesk Display Pro", Inter, system-ui, sans-serif;
-  letter-spacing: -0.03em;
-  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.55);
+  z-index: 3;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  color: #F4F6F7;
+  -webkit-text-fill-color: #F4F6F7;
+  background: rgba(14, 10, 14, 0.62);
+  -webkit-backdrop-filter: url(#rz-refract) blur(14px) saturate(160%);
+  backdrop-filter: url(#rz-refract) blur(14px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  font: 600 0.98rem/1.2 "Neue Haas Grotesk Display Pro", Inter, system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  text-shadow: none;
 }
 @media (max-width: 900px) {
   .cine-glass-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cine-flux { bottom: 16px; }
 }
 @media (max-width: 720px) {
-  .cine-copy { padding-bottom: 148px; }
+  .cine-copy { padding-bottom: 168px; gap: 18px; }
   .cine-flux button { min-width: 118px; }
+}
+@media (max-height: 740px) {
+  /* A short window was letting the subline sit on the reel bar. Keep the gap, shrink the type. */
+  .cine-hero h1 { font-size: min(8.4vw, 7.4vh); }
+  .cine-copy { padding-bottom: 164px; gap: 18px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .cine-w { transform: none !important; opacity: 1 !important; }

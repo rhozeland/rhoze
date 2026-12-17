@@ -75,7 +75,6 @@ export function bootHome() {
   let orbTarget = 0;
   let orbVel = 0;
   let last = performance.now();
-  const born = last;
   // How long one project stays up before the liquid hand-off.
   const HOLD = 6.5;
   let hold = 0;
@@ -189,11 +188,7 @@ export function bootHome() {
     });
   });
 
-  // Words fall into place on a spring, one after another.
-  const words = [...document.querySelectorAll<HTMLElement>(".cine-w")];
-  const wordState = words.map(() => ({ y: 48, vel: 0, o: 0 }));
-  words.forEach((el) => { el.style.opacity = "0"; el.style.transform = "translateY(48px)"; });
-
+  // The headline stays solid. A fade-and-drop was landing on the subline and reading as grey type.
   const fan = document.querySelector<HTMLElement>(".cine-fan");
   const fanItems = [...document.querySelectorAll<HTMLElement>(".cine-fan-item")];
   const fanLift = fanItems.map(() => ({ v: 80, vel: 0 }));
@@ -201,17 +196,6 @@ export function bootHome() {
   const tick = (now: number) => {
     const dt = Math.min(0.032, (now - last) / 1000);
     last = now;
-    words.forEach((el, i) => {
-      const delay = i * 0.07;
-      const t = Math.max(0, (now - born) / 1000 - 0.12 - delay);
-      if (t <= 0) return;
-      const next = spring(wordState[i].y, 0, wordState[i].vel, dt, 180, 16);
-      wordState[i].y = next.v;
-      wordState[i].vel = next.vel;
-      wordState[i].o += (1 - wordState[i].o) * Math.min(1, dt * 6);
-      el.style.transform = `translateY(${wordState[i].y.toFixed(2)}px)`;
-      el.style.opacity = wordState[i].o.toFixed(3);
-    });
     const live = tabs[index];
     if (live) orbTarget = live.offsetLeft + live.offsetWidth / 2;
     const orbNext = spring(orbX, orbTarget, orbVel, dt, 320, 24);
@@ -362,11 +346,37 @@ export function bootHome() {
   document.querySelectorAll<HTMLElement>(".cine-row[data-src], .cine-glass-card[data-src]").forEach((row) => {
     const clip = row.querySelector<HTMLVideoElement>("video");
     row.addEventListener("pointerenter", () => {
-      if (!clip || reduced()) return;
+      // A montage loop is already playing. Hover must not pause it.
+      if (!clip || reduced() || row.classList.contains("is-loop")) return;
       const src = row.dataset.src;
       if (src && clip.getAttribute("src") !== src) clip.src = src;
       void clip.play().catch(() => undefined);
     });
-    row.addEventListener("pointerleave", () => { clip?.pause(); });
+    row.addEventListener("pointerleave", () => { if (!row.classList.contains("is-loop")) clip?.pause(); });
+  });
+
+  // Card montage. data-src is 720p, data-src-mobile is 360p, data-poster is the still.
+  // Nothing plays until a URL is filled in.
+  const narrow = phoneFrame();
+  document.querySelectorAll<HTMLElement>(".cine-glass-card").forEach((card) => {
+    const video = card.querySelector<HTMLVideoElement>("video");
+    if (!video) return;
+    const src = (narrow && card.dataset.srcMobile) || card.dataset.src || "";
+    if (card.dataset.poster) video.poster = card.dataset.poster;
+    if (!src) return;
+    card.classList.add("is-loop");
+    video.muted = true;
+    video.defaultMuted = true;
+    video.loop = true;
+    video.playsInline = true;
+    video.preload = "metadata";
+    if (video.getAttribute("src") !== src) video.src = src;
+    const play = () => { void video.play().catch(() => undefined); };
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver((ents) => {
+        ents.forEach((e) => { if (e.isIntersecting) play(); else video.pause(); });
+      }, { threshold: 0.35 });
+      io.observe(card);
+    } else play();
   });
 }

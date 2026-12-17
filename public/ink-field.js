@@ -19,7 +19,8 @@
   document.body.prepend(svg);
 
   var gl = canvas.getContext("webgl2", { antialias: false, alpha: false, powerPreference: "high-performance" });
-  if (!gl) return;
+  // No field: drop the hook so the paper background can show instead of a blank page.
+  if (!gl) { canvas.remove(); document.documentElement.classList.remove("rz-ink"); return; }
   var vert = "#version 300 es\nin vec2 p;void main(){gl_Position=vec4(p,0.0,1.0);}";
   var frag = `#version 300 es
 precision highp float;
@@ -88,6 +89,7 @@ void main(){
   gl.linkProgram(prog);
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
     canvas.remove();
+    document.documentElement.classList.remove("rz-ink");
     return;
   }
   gl.useProgram(prog);

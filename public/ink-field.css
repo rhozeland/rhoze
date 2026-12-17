@@ -2,20 +2,32 @@
 #rz-ink {
   position: fixed;
   inset: 0;
-  z-index: -1;
+  /* Above the page paint, under the shell. A negative index was hiding the field behind the paper. */
+  z-index: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
   display: block;
 }
-html.rz-ink, html.rz-ink body { background: transparent !important; }
+html.rz-ink,
+html.rz-ink body,
+html.rz-ink.rz-cinema:not(.site-embedded) body:has(.site-nav) {
+  background: transparent !important;
+  background-image: none !important;
+}
 html.rz-ink .page-shell,
 html.rz-ink .rz-flow { position: relative; z-index: 1; }
 html.rz-ink .gradient-canvas,
 html.rz-ink .flux-blob,
 html.rz-ink .flux-bg { display: none !important; }
+/* The old soft wash and the homepage glow are flat. The field replaces both. */
 html.rz-ink.rz-flux-public body::before,
-html.rz-ink.rz-flux-home body::before { display: none !important; }
+html.rz-ink.rz-flux-home body::before,
+html.rz-ink.rz-home-page body::before,
+html.rz-ink .rz-home::before {
+  display: none !important;
+  content: none !important;
+}
 html.rz-ink .page-shell,
 html.rz-ink .rz-flow,
 html.rz-ink .rz-home,
@@ -27,6 +39,11 @@ html.rz-ink header.site-nav.rz-hd:not(.is-stuck) .rz-hd-pill,
 html.rz-ink .rz-ft {
   -webkit-backdrop-filter: url(#rz-refract) blur(16px) saturate(150%);
   backdrop-filter: url(#rz-refract) blur(16px) saturate(150%);
+}
+/* The title strip bends the still behind it, the same way the cards bend the ink. */
+html.rz-ink .cine-glass-name {
+  -webkit-backdrop-filter: url(#rz-refract) blur(14px) saturate(160%);
+  backdrop-filter: url(#rz-refract) blur(14px) saturate(160%);
 }
 html.rz-ink .cine-gem {
   background: linear-gradient(120deg, #F24CAE, #7CD5F0, #F78D11, #70CDA9, #FAE704);

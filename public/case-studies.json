@@ -77,7 +77,23 @@
           "name": "Direction, camera and edit"
         }
       ],
-      "outcome": "A live-performance film for Ess B that passed 168,000 views on YouTube."
+      "outcome": "A live-performance film for Ess B that passed 168,000 views on YouTube.",
+      "chapters": [
+        {
+          "title": "Worldfest live (July 2026)",
+          "date": "",
+          "photos": [
+            "/galleries/just-call-me-ess-b/01.webp",
+            "/galleries/just-call-me-ess-b/03.webp",
+            "/galleries/just-call-me-ess-b/04.webp",
+            "/galleries/just-call-me-ess-b/05.webp",
+            "/galleries/just-call-me-ess-b/06.webp",
+            "/galleries/just-call-me-ess-b/07.webp",
+            "/galleries/just-call-me-ess-b/08.webp"
+          ],
+          "clips": []
+        }
+      ]
     },
     {
       "slug": "we-the-ones-monee-fingaz-1cuzzmn",
@@ -425,7 +441,15 @@
           "poster": "https://vz-4c4059c7-b21.b-cdn.net/fa6c4929-3253-430b-bc6c-c4a8653a3841/thumbnail_63b02455.jpg"
         }
       ],
-      "outcome": "Full coverage of JSAL's debut album concert, delivered in eight days and turned into a monthly artist partnership."
+      "outcome": "Full coverage of JSAL's debut album concert, delivered in eight days and turned into a monthly artist partnership.",
+      "btsMedia": [
+        {
+          "title": "Rising Phoenix night, behind the scenes",
+          "bunnyId": "bfe68e25-ae07-49b9-abfa-caf82e2838b7",
+          "orientation": "portrait",
+          "poster": "https://vz-4c4059c7-b21.b-cdn.net/bfe68e25-ae07-49b9-abfa-caf82e2838b7/thumbnail.jpg"
+        }
+      ]
     },
     {
       "slug": "runners-club",
@@ -474,42 +498,178 @@
       "outcome": "Four years of campaigns for a Toronto apparel brand, from gym lookbooks to the 2026 Chrome Collection.",
       "chapters": [
         {
+          "title": "Chrome Collection content day (October 17, 2026)",
+          "date": "October 17, 2026",
+          "photos": [],
+          "clips": [
+            {
+              "title": "Aisha in the club crewneck",
+              "bunnyId": "05873df9-6e7e-4a34-95f0-23676cd64f1a",
+              "orientation": "portrait",
+              "poster": "https://vz-4c4059c7-b21.b-cdn.net/05873df9-6e7e-4a34-95f0-23676cd64f1a/thumbnail.jpg"
+            },
+            {
+              "title": "Athletic set",
+              "bunnyId": "2ced861e-1506-4abb-9943-c36343806883",
+              "orientation": "portrait",
+              "poster": "https://vz-4c4059c7-b21.b-cdn.net/2ced861e-1506-4abb-9943-c36343806883/thumbnail.jpg"
+            },
+            {
+              "title": "The crew at home",
+              "bunnyId": "611cebbe-101a-4fcd-8b3e-9b30fde3e000",
+              "orientation": "portrait",
+              "poster": "https://vz-4c4059c7-b21.b-cdn.net/611cebbe-101a-4fcd-8b3e-9b30fde3e000/thumbnail.jpg"
+            },
+            {
+              "title": "Runner's Club at Stackt",
+              "bunnyId": "4533f044-2ce5-4f0b-a72f-114f677268e8",
+              "orientation": "portrait",
+              "poster": "https://vz-4c4059c7-b21.b-cdn.net/4533f044-2ce5-4f0b-a72f-114f677268e8/thumbnail.jpg"
+            }
+          ]
+        },
+        {
+          "title": "Summer content day (July 25, 2026)",
+          "date": "July 25, 2026",
+          "photos": [
+            "/media/cases/runners-club/summer-content-day-2026-07-25/photo-01.jpg",
+            "/media/cases/runners-club/summer-content-day-2026-07-25/photo-02.jpg",
+            "/media/cases/runners-club/summer-content-day-2026-07-25/photo-03.jpg",
+            "/media/cases/runners-club/summer-content-day-2026-07-25/photo-04.jpg",
+            "/media/cases/runners-club/summer-content-day-2026-07-25/photo-05.jpg",
+            "/media/cases/runners-club/summer-content-day-2026-07-25/photo-06.jpg",
+            "/media/cases/runners-club/summer-content-day-2026-07-25/photo-07.jpg",
+            "/media/cases/runners-club/summer-content-day-2026-07-25/photo-08.jpg"
+          ],
+          "clips": [
+            {
+              "title": "Inside",
+              "bunnyId": "788a26c8-df4a-440f-9fd8-33db0beb6997",
+              "orientation": "portrait",
+              "poster": "https://vz-4c4059c7-b21.b-cdn.net/788a26c8-df4a-440f-9fd8-33db0beb6997/thumbnail.jpg"
+            },
+            {
+              "title": "On the street",
+              "bunnyId": "99987c07-9f82-4c9b-bd76-db761da11a27",
+              "orientation": "portrait",
+              "poster": "https://vz-4c4059c7-b21.b-cdn.net/99987c07-9f82-4c9b-bd76-db761da11a27/thumbnail.jpg"
+            },
+            {
+              "title": "Portraits",
+              "bunnyId": "701e051d-f685-41e7-a7a6-5ed799592cda",
+              "orientation": "portrait",
+              "poster": "https://vz-4c4059c7-b21.b-cdn.net/701e051d-f685-41e7-a7a6-5ed799592cda/thumbnail.jpg"
+            }
+          ]
+        },
+        {
+          "title": "Event coverage (August 29, 2026)",
+          "date": "August 29, 2026",
+          "photos": [
+            "/galleries/runners-club/09.webp",
+            "/galleries/runners-club/10.webp",
+            "/galleries/runners-club/11.webp",
+            "/galleries/runners-club/12.webp"
+          ],
+          "clips": []
+        },
+        {
+          "title": "Who Runs The World II (December 13, 2025)",
+          "date": "December 13, 2025",
+          "photos": [
+            "/galleries/runners-club/14.webp",
+            "/galleries/runners-club/15.webp",
+            "/galleries/runners-club/16.webp",
+            "/galleries/runners-club/17.webp",
+            "/galleries/runners-club/18.webp",
+            "/galleries/runners-club/19.webp",
+            "/galleries/runners-club/20.webp",
+            "/galleries/runners-club/21.webp"
+          ],
+          "clips": []
+        },
+        {
+          "title": "Who Runs The World? (May 3, 2025)",
+          "date": "May 3, 2025",
+          "photos": [
+            "/galleries/runners-club/22.webp",
+            "/galleries/runners-club/23.webp",
+            "/galleries/runners-club/24.webp",
+            "/galleries/runners-club/25.webp",
+            "/galleries/runners-club/26.webp",
+            "/galleries/runners-club/27.webp",
+            "/galleries/runners-club/28.webp",
+            "/galleries/runners-club/29.webp",
+            "/galleries/runners-club/30.webp",
+            "/galleries/runners-club/31.webp",
+            "/galleries/runners-club/32.webp",
+            "/galleries/runners-club/33.webp",
+            "/galleries/runners-club/34.webp",
+            "/galleries/runners-club/35.webp",
+            "/galleries/runners-club/36.webp",
+            "/galleries/runners-club/37.webp",
+            "/galleries/runners-club/38.webp",
+            "/galleries/runners-club/39.webp",
+            "/galleries/runners-club/40.webp",
+            "/galleries/runners-club/41.webp",
+            "/galleries/runners-club/42.webp",
+            "/galleries/runners-club/43.webp",
+            "/galleries/runners-club/44.webp",
+            "/galleries/runners-club/45.webp"
+          ],
+          "clips": [],
+          "films": [
+            {
+              "src": "/media/cases/runners-club/who-runs-the-world-2025-05/rc-final-7a-loop.mp4",
+              "poster": "/media/cases/runners-club/who-runs-the-world-2025-05/rc-final-7a-poster.jpg",
+              "label": "Who Runs The World, alternate",
+              "ratio": "9/16"
+            },
+            {
+              "src": "/media/cases/runners-club/who-runs-the-world-2025-05/website-final-loop.mp4",
+              "poster": "/media/cases/runners-club/who-runs-the-world-2025-05/website-final-poster.jpg",
+              "label": "Website cut",
+              "ratio": "9/16"
+            }
+          ]
+        },
+        {
           "title": "2023 SZN campaign",
           "date": "2023",
           "note": "Campaign films and stills from the April and August shoots.",
           "photos": [
-            "/media/cases/runners-club/2023-szn-campaign/photo-01.jpg",
-            "/media/cases/runners-club/2023-szn-campaign/photo-02.jpg",
-            "/media/cases/runners-club/2023-szn-campaign/photo-03.jpg",
-            "/media/cases/runners-club/2023-szn-campaign/photo-04.jpg",
-            "/media/cases/runners-club/2023-szn-campaign/photo-05.jpg",
-            "/media/cases/runners-club/2023-szn-campaign/photo-06.jpg",
-            "/media/cases/runners-club/2023-szn-campaign/photo-07.jpg",
-            "/media/cases/runners-club/2023-szn-campaign/photo-08.jpg"
+            "/galleries/runners-club/01.webp",
+            "/galleries/runners-club/02.webp",
+            "/galleries/runners-club/03.webp",
+            "/galleries/runners-club/04.webp",
+            "/galleries/runners-club/05.webp",
+            "/galleries/runners-club/06.webp",
+            "/galleries/runners-club/07.webp",
+            "/galleries/runners-club/08.webp"
           ],
           "films": [
             {
               "src": "/media/cases/runners-club/2023-szn-campaign/rc-final-1-loop.mp4",
               "poster": "/media/cases/runners-club/2023-szn-campaign/rc-final-1-poster.jpg",
-              "label": "Concept film one",
+              "label": "In the gym",
               "ratio": "16/9"
             },
             {
               "src": "/media/cases/runners-club/2023-szn-campaign/rc-final-2-loop.mp4",
               "poster": "/media/cases/runners-club/2023-szn-campaign/rc-final-2-poster.jpg",
-              "label": "Concept film two",
+              "label": "On the street",
               "ratio": "16/9"
             },
             {
               "src": "/media/cases/runners-club/2023-szn-campaign/rc-final-3-loop.mp4",
               "poster": "/media/cases/runners-club/2023-szn-campaign/rc-final-3-poster.jpg",
-              "label": "Concept film three",
+              "label": "The group",
               "ratio": "9/16"
             },
             {
               "src": "/media/cases/runners-club/2023-szn-campaign/reel-3-loop.mp4",
               "poster": "/media/cases/runners-club/2023-szn-campaign/reel-3-poster.jpg",
-              "label": "April shoot reel",
+              "label": "April shoot",
               "ratio": "16/9"
             }
           ]
@@ -557,115 +717,6 @@
             "/media/cases/runners-club/club-des-couriers-2024-12-07/photo-08.jpg"
           ],
           "films": []
-        },
-        {
-          "title": "Who Runs The World?",
-          "date": "May 2025",
-          "note": "Finals from the May campaign shoot.",
-          "photos": [
-            "/media/cases/runners-club/who-runs-the-world-2025-05/photo-01.jpg",
-            "/media/cases/runners-club/who-runs-the-world-2025-05/photo-02.jpg",
-            "/media/cases/runners-club/who-runs-the-world-2025-05/photo-03.jpg",
-            "/media/cases/runners-club/who-runs-the-world-2025-05/photo-04.jpg",
-            "/media/cases/runners-club/who-runs-the-world-2025-05/photo-05.jpg",
-            "/media/cases/runners-club/who-runs-the-world-2025-05/photo-06.jpg",
-            "/media/cases/runners-club/who-runs-the-world-2025-05/photo-07.jpg",
-            "/media/cases/runners-club/who-runs-the-world-2025-05/photo-08.jpg"
-          ],
-          "films": [
-            {
-              "src": "/media/cases/runners-club/who-runs-the-world-2025-05/rc-final-7a-loop.mp4",
-              "poster": "/media/cases/runners-club/who-runs-the-world-2025-05/rc-final-7a-poster.jpg",
-              "label": "Who Runs The World, alternate",
-              "ratio": "9/16"
-            },
-            {
-              "src": "/media/cases/runners-club/who-runs-the-world-2025-05/website-final-loop.mp4",
-              "poster": "/media/cases/runners-club/who-runs-the-world-2025-05/website-final-poster.jpg",
-              "label": "Website cut",
-              "ratio": "9/16"
-            }
-          ]
-        },
-        {
-          "title": "Who Runs The World II",
-          "date": "December 13, 2025",
-          "note": "Content day across the house, a bar scene and College Street.",
-          "photos": [
-            "/media/cases/runners-club/who-runs-the-world-ii-2025-12-13/photo-01.jpg",
-            "/media/cases/runners-club/who-runs-the-world-ii-2025-12-13/photo-02.jpg",
-            "/media/cases/runners-club/who-runs-the-world-ii-2025-12-13/photo-03.jpg",
-            "/media/cases/runners-club/who-runs-the-world-ii-2025-12-13/photo-04.jpg",
-            "/media/cases/runners-club/who-runs-the-world-ii-2025-12-13/photo-05.jpg",
-            "/media/cases/runners-club/who-runs-the-world-ii-2025-12-13/photo-06.jpg",
-            "/media/cases/runners-club/who-runs-the-world-ii-2025-12-13/photo-07.jpg",
-            "/media/cases/runners-club/who-runs-the-world-ii-2025-12-13/photo-08.jpg"
-          ],
-          "films": []
-        },
-        {
-          "title": "Summer content day",
-          "date": "July 25, 2026",
-          "note": "Edited stills from the July content day.",
-          "photos": [
-            "/media/cases/runners-club/summer-content-day-2026-07-25/photo-01.jpg",
-            "/media/cases/runners-club/summer-content-day-2026-07-25/photo-02.jpg",
-            "/media/cases/runners-club/summer-content-day-2026-07-25/photo-03.jpg",
-            "/media/cases/runners-club/summer-content-day-2026-07-25/photo-04.jpg",
-            "/media/cases/runners-club/summer-content-day-2026-07-25/photo-05.jpg",
-            "/media/cases/runners-club/summer-content-day-2026-07-25/photo-06.jpg",
-            "/media/cases/runners-club/summer-content-day-2026-07-25/photo-07.jpg",
-            "/media/cases/runners-club/summer-content-day-2026-07-25/photo-08.jpg"
-          ],
-          "films": []
-        },
-        {
-          "title": "Event coverage (Aug 29)",
-          "date": "August 29, 2026",
-          "note": "Event coverage with the Chrome Collection brief.",
-          "photos": [
-            "/media/cases/runners-club/event-coverage-2026-08-29/photo-01.jpg",
-            "/media/cases/runners-club/event-coverage-2026-08-29/photo-02.jpg",
-            "/media/cases/runners-club/event-coverage-2026-08-29/photo-03.jpg",
-            "/media/cases/runners-club/event-coverage-2026-08-29/photo-04.jpg",
-            "/media/cases/runners-club/event-coverage-2026-08-29/photo-05.jpg",
-            "/media/cases/runners-club/event-coverage-2026-08-29/photo-06.jpg",
-            "/media/cases/runners-club/event-coverage-2026-08-29/photo-07.jpg",
-            "/media/cases/runners-club/event-coverage-2026-08-29/photo-08.jpg"
-          ],
-          "films": []
-        },
-        {
-          "title": "Chrome Collection content day",
-          "date": "October 17, 2026",
-          "note": "Four vertical films from Brockton Village and Stackt Market.",
-          "photos": [],
-          "films": [
-            {
-              "src": "/media/cases/runners-club/chrome-collection-2026-10-17/aisha-loop.mp4",
-              "poster": "/media/cases/runners-club/chrome-collection-2026-10-17/aisha-poster.jpg",
-              "label": "Aisha, Chrome Collection",
-              "ratio": "9/16"
-            },
-            {
-              "src": "/media/cases/runners-club/chrome-collection-2026-10-17/athletic-loop.mp4",
-              "poster": "/media/cases/runners-club/chrome-collection-2026-10-17/athletic-poster.jpg",
-              "label": "Athletic edit",
-              "ratio": "9/16"
-            },
-            {
-              "src": "/media/cases/runners-club/chrome-collection-2026-10-17/group-loop.mp4",
-              "poster": "/media/cases/runners-club/chrome-collection-2026-10-17/group-poster.jpg",
-              "label": "Group edit",
-              "ratio": "9/16"
-            },
-            {
-              "src": "/media/cases/runners-club/chrome-collection-2026-10-17/stackt-loop.mp4",
-              "poster": "/media/cases/runners-club/chrome-collection-2026-10-17/stackt-poster.jpg",
-              "label": "Stackt edit",
-              "ratio": "9/16"
-            }
-          ]
         },
         {
           "title": "Fall 2026 stock photos",
@@ -1114,7 +1165,63 @@
           "name": "MARV"
         }
       ],
-      "outcome": "A full collaboration with Cozal from mix to film, now past 60,000 views."
+      "outcome": "A full collaboration with Cozal from mix to film, now past 60,000 views.",
+      "chapters": [
+        {
+          "title": "Holy Water",
+          "date": "",
+          "photos": [],
+          "clips": [
+            {
+              "title": "Holy Water: Cozal in the orchard",
+              "bunnyId": "43dfcfe3-aa21-4484-840c-57cdb6c771f9",
+              "orientation": "portrait",
+              "poster": "https://vz-4c4059c7-b21.b-cdn.net/43dfcfe3-aa21-4484-840c-57cdb6c771f9/thumbnail.jpg"
+            }
+          ]
+        },
+        {
+          "title": "Live",
+          "date": "",
+          "photos": [],
+          "clips": [
+            {
+              "title": "Cozal live at the JW Marriott Muskoka",
+              "bunnyId": "01a99aa1-5113-42d3-a698-1b7bf59f9ffd",
+              "orientation": "portrait",
+              "poster": "https://vz-4c4059c7-b21.b-cdn.net/01a99aa1-5113-42d3-a698-1b7bf59f9ffd/thumbnail.jpg"
+            }
+          ]
+        },
+        {
+          "title": "The Catacombs",
+          "date": "",
+          "photos": [],
+          "clips": [
+            {
+              "title": "Cozal at The Catacombs",
+              "bunnyId": "8bd5f09e-07a7-4408-95a6-9b305db643a7",
+              "orientation": "portrait",
+              "poster": "https://vz-4c4059c7-b21.b-cdn.net/8bd5f09e-07a7-4408-95a6-9b305db643a7/thumbnail.jpg"
+            }
+          ]
+        },
+        {
+          "title": "Portraits",
+          "date": "",
+          "photos": [
+            "/galleries/holy-water-cozal/01.webp",
+            "/galleries/holy-water-cozal/02.webp",
+            "/galleries/holy-water-cozal/03.webp",
+            "/galleries/holy-water-cozal/04.webp",
+            "/galleries/holy-water-cozal/05.webp",
+            "/galleries/holy-water-cozal/06.webp",
+            "/galleries/holy-water-cozal/07.webp",
+            "/galleries/holy-water-cozal/08.webp"
+          ],
+          "clips": []
+        }
+      ]
     },
     {
       "slug": "lucky-charm-carina",
@@ -1186,7 +1293,88 @@
           "name": "Rhozeland"
         }
       ],
-      "outcome": "A green screen performance reel for Carina, with three worlds built in post."
+      "outcome": "A green screen performance reel for Carina, with three worlds built in post.",
+      "chapters": [
+        {
+          "title": "Xmas Special",
+          "date": "",
+          "photos": [],
+          "clips": [
+            {
+              "title": "Pink Noel",
+              "bunnyId": "22e0e992-229e-4cdb-8a7a-4152cb911c6e",
+              "orientation": "portrait",
+              "poster": "https://vz-4c4059c7-b21.b-cdn.net/22e0e992-229e-4cdb-8a7a-4152cb911c6e/thumbnail.jpg"
+            },
+            {
+              "title": "Snowball Effect",
+              "bunnyId": "8cb4cbbc-fe67-49ca-a38c-a80342108a60",
+              "orientation": "portrait",
+              "poster": "https://vz-4c4059c7-b21.b-cdn.net/8cb4cbbc-fe67-49ca-a38c-a80342108a60/thumbnail.jpg"
+            },
+            {
+              "title": "Under The Mistletoe",
+              "bunnyId": "bbca3a85-0a6e-4c69-bc51-1fb30770e060",
+              "orientation": "portrait",
+              "poster": "https://vz-4c4059c7-b21.b-cdn.net/bbca3a85-0a6e-4c69-bc51-1fb30770e060/thumbnail.jpg"
+            }
+          ]
+        },
+        {
+          "title": "So Wrong",
+          "date": "",
+          "photos": [
+            "/galleries/lucky-charm-carina/01.webp",
+            "/galleries/lucky-charm-carina/02.webp",
+            "/galleries/lucky-charm-carina/03.webp",
+            "/galleries/lucky-charm-carina/04.webp",
+            "/galleries/lucky-charm-carina/05.webp",
+            "/galleries/lucky-charm-carina/06.webp",
+            "/galleries/lucky-charm-carina/07.webp",
+            "/galleries/lucky-charm-carina/08.webp"
+          ],
+          "clips": [
+            {
+              "title": "So Wrong (full)",
+              "bunnyId": "83a235cc-3706-48b1-b6b8-b05d6c8dd6a9",
+              "orientation": "portrait",
+              "poster": "https://vz-4c4059c7-b21.b-cdn.net/83a235cc-3706-48b1-b6b8-b05d6c8dd6a9/thumbnail.jpg"
+            },
+            {
+              "title": "Carina and dancers downtown",
+              "bunnyId": "baa50568-9fc0-459b-b928-95129f20c4a9",
+              "orientation": "portrait",
+              "poster": "https://vz-4c4059c7-b21.b-cdn.net/baa50568-9fc0-459b-b928-95129f20c4a9/thumbnail.jpg"
+            }
+          ]
+        },
+        {
+          "title": "Lucky Charm",
+          "date": "",
+          "photos": [],
+          "clips": [
+            {
+              "title": "Lucky Charm promo reel",
+              "bunnyId": "54fc81c5-56aa-4c24-88f6-4829a3a31547",
+              "orientation": "portrait",
+              "poster": "https://vz-4c4059c7-b21.b-cdn.net/54fc81c5-56aa-4c24-88f6-4829a3a31547/thumbnail.jpg"
+            }
+          ]
+        },
+        {
+          "title": "On The Rhoze Podcast",
+          "date": "",
+          "photos": [],
+          "clips": [
+            {
+              "title": "Ep 20: Carina (full episode)",
+              "bunnyId": "6f2c2ccd-e6fd-42f9-9364-0e126bb6e4df",
+              "orientation": "landscape",
+              "poster": "https://vz-4c4059c7-b21.b-cdn.net/6f2c2ccd-e6fd-42f9-9364-0e126bb6e4df/thumbnail.jpg"
+            }
+          ]
+        }
+      ]
     },
     {
       "slug": "mansa-musa-monee-fingaz",
@@ -1541,7 +1729,6 @@
           "#231F20"
         ]
       },
-      "gallery": "semiah-after-the-night-ends",
       "process": [
         "Event night June 30, 2023: room and 19 performance clips.",
         "Three reel cuts on September 2, 2023.",
@@ -1567,7 +1754,31 @@
           "name": "Rhozeland"
         }
       ],
-      "outcome": "A full night of performance coverage for Semiah Smith, delivered as a film, three reels and an edited photo set."
+      "outcome": "A full night of performance coverage for Semiah Smith, delivered as a film, three reels and an edited photo set.",
+      "chapters": [
+        {
+          "title": "The night",
+          "date": "",
+          "clips": [
+            {
+              "title": "After The Night Ends: the night in 20 seconds",
+              "bunnyId": "3356f13d-b75b-4cba-aa8e-da32f8a8b0b1",
+              "orientation": "portrait",
+              "poster": "/covers/atne-the-night.webp"
+            }
+          ],
+          "photos": [
+            "/galleries/semiah-after-the-night-ends/01.webp",
+            "/galleries/semiah-after-the-night-ends/02.webp",
+            "/galleries/semiah-after-the-night-ends/03.webp",
+            "/galleries/semiah-after-the-night-ends/04.webp",
+            "/galleries/semiah-after-the-night-ends/05.webp",
+            "/galleries/semiah-after-the-night-ends/06.webp",
+            "/galleries/semiah-after-the-night-ends/07.webp",
+            "/galleries/semiah-after-the-night-ends/08.webp"
+          ]
+        }
+      ]
     },
     {
       "slug": "haunted-harbour",
@@ -2301,7 +2512,7 @@
         "Single"
       ],
       "home": false,
-      "short": true,
+      "short": false,
       "category": "commercial",
       "palette": {
         "stops": [
@@ -2309,7 +2520,23 @@
           "#7CD5F0",
           "#F78D11"
         ]
-      }
+      },
+      "brief": "A freestyle from MARV.",
+      "chapters": [
+        {
+          "title": "Bank",
+          "date": "",
+          "photos": [],
+          "clips": [
+            {
+              "title": "Bank",
+              "bunnyId": "f7baa4fb-3ab7-40d9-a856-9326b4bb8971",
+              "orientation": "portrait",
+              "poster": "https://vz-4c4059c7-b21.b-cdn.net/f7baa4fb-3ab7-40d9-a856-9326b4bb8971/thumbnail.jpg"
+            }
+          ]
+        }
+      ]
     },
     {
       "slug": "60-seconds-luckz",
@@ -2377,7 +2604,7 @@
         "Music"
       ],
       "home": false,
-      "short": true,
+      "short": false,
       "category": "music",
       "palette": {
         "stops": [
@@ -2385,7 +2612,25 @@
           "#7CD5F0",
           "#F78D11"
         ]
-      }
+      },
+      "brief": "Portraits of Luckz.",
+      "cover": "/galleries/luckz/01.webp",
+      "chapters": [
+        {
+          "title": "Portraits",
+          "date": "",
+          "photos": [
+            "/galleries/luckz/01.webp",
+            "/galleries/luckz/02.webp",
+            "/galleries/luckz/03.webp",
+            "/galleries/luckz/04.webp",
+            "/galleries/luckz/06.webp",
+            "/galleries/luckz/07.webp",
+            "/galleries/luckz/08.webp"
+          ],
+          "clips": []
+        }
+      ]
     },
     {
       "slug": "on-my-own-luckz",
@@ -2727,6 +2972,27 @@
           "role": "Produced by Rhozeland",
           "name": "In-house production, Toronto"
         }
+      ],
+      "chapters": [
+        {
+          "title": "Inside the mall",
+          "date": "",
+          "photos": [],
+          "clips": [
+            {
+              "title": "A walk through the mall",
+              "bunnyId": "491807ae-a0d1-402b-a4c8-811b4931a977",
+              "orientation": "portrait",
+              "poster": "https://vz-4c4059c7-b21.b-cdn.net/491807ae-a0d1-402b-a4c8-811b4931a977/thumbnail.jpg"
+            },
+            {
+              "title": "Explore the shops",
+              "bunnyId": "8ea4f0d4-d5ac-4585-9d39-d12b243702cf",
+              "orientation": "portrait",
+              "poster": "https://vz-4c4059c7-b21.b-cdn.net/8ea4f0d4-d5ac-4585-9d39-d12b243702cf/thumbnail.jpg"
+            }
+          ]
+        }
       ]
     },
     {
@@ -2798,6 +3064,106 @@
         "/media/cases/server-incognito/installation-p021.jpg",
         "/media/cases/server-incognito/installation-p023.jpg",
         "/media/cases/server-incognito/installation-p012.jpg"
+      ]
+    },
+    {
+      "slug": "ooak",
+      "title": "Ooak",
+      "client": "Ooak",
+      "year": "2026",
+      "discipline": [
+        "Live"
+      ],
+      "home": false,
+      "short": false,
+      "category": "music",
+      "brief": "A freestyle and a shop shoot with Ooak.",
+      "cover": "/covers/ooak-cover.webp",
+      "palette": {
+        "stops": [
+          "#F24CAE",
+          "#7CD5F0",
+          "#F78D11"
+        ]
+      },
+      "chapters": [
+        {
+          "title": "Ooak",
+          "date": "",
+          "photos": [],
+          "clips": [
+            {
+              "title": "Unavailable",
+              "bunnyId": "d3285e0f-44cb-4e9b-9e71-f9ecb4d43544",
+              "orientation": "landscape",
+              "poster": "/covers/ooak-unavailable.webp"
+            }
+          ]
+        },
+        {
+          "title": "The Shop shoot",
+          "date": "",
+          "photos": [
+            "/galleries/ooak/01.webp",
+            "/galleries/ooak/06.webp"
+          ],
+          "clips": []
+        },
+        {
+          "title": "On The Rhoze Podcast",
+          "date": "",
+          "photos": [],
+          "clips": [
+            {
+              "title": "Ep 6: Ooak (full episode)",
+              "bunnyId": "74d5d103-6429-40e5-9231-d1c5d3722e9c",
+              "orientation": "landscape",
+              "poster": "https://vz-4c4059c7-b21.b-cdn.net/74d5d103-6429-40e5-9231-d1c5d3722e9c/thumbnail_5ca2b71e.jpg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "the-catacombs",
+      "title": "The Catacombs",
+      "client": "Rhozeland",
+      "year": "2026",
+      "discipline": [
+        "Sessions"
+      ],
+      "home": false,
+      "short": false,
+      "category": "event",
+      "brief": "Sessions filmed at The Catacombs.",
+      "cover": "/montages/the-catacombs.webp",
+      "palette": {
+        "stops": [
+          "#7CD5F0",
+          "#F24CAE",
+          "#FAE704"
+        ]
+      },
+      "chapters": [
+        {
+          "title": "Episodes",
+          "date": "",
+          "photos": [],
+          "clips": [
+            {
+              "title": "Cozal at The Catacombs",
+              "bunnyId": "8bd5f09e-07a7-4408-95a6-9b305db643a7",
+              "orientation": "portrait",
+              "poster": "https://vz-4c4059c7-b21.b-cdn.net/8bd5f09e-07a7-4408-95a6-9b305db643a7/thumbnail.jpg"
+            },
+            {
+              "title": "Rising Phoenix night, behind the scenes",
+              "bunnyId": "bfe68e25-ae07-49b9-abfa-caf82e2838b7",
+              "orientation": "portrait",
+              "poster": "https://vz-4c4059c7-b21.b-cdn.net/bfe68e25-ae07-49b9-abfa-caf82e2838b7/thumbnail.jpg"
+            }
+          ]
+        }
       ]
     }
   ],

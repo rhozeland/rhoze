@@ -119,12 +119,18 @@ html:has(.rz-portfolio.rz-cs){scroll-padding-top:168px}
 .rz-cs-films figcaption b{font:500 1.05rem/1.25 "Neue Haas Grotesk Display Pro","Helvetica Neue",Inter,sans-serif;letter-spacing:-.02em}
 .rz-cs-films figcaption span{font:400 .95rem/1.4 Inter,Helvetica,sans-serif;color:#4A4546}
 /* Live films sit three across. Interviews put the lead on the left and stack the other three on the right, so the block is one rectangle. */
+/* Three across, including a set of four. The fourth tile, a sign, then sits on the next row under the people. */
 .rz-iv-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
 .rz-iv-row:has(.is-lead){grid-template-columns:minmax(0,3fr) minmax(0,1fr);align-items:stretch}
 .rz-iv-card{margin:0;display:grid;gap:8px;min-width:0;transition:transform .35s ease}
 .rz-iv-card.is-lead{grid-column:1;grid-row:1 / span 3;display:flex;flex-direction:column;height:100%}
 .rz-iv-card:hover{transform:translateY(-2px)}
 .rz-iv-play,.rz-iv-stage{position:relative;display:block;width:100%;aspect-ratio:9/16;padding:0;border:0;border-radius:16px;overflow:hidden;background:#161214;cursor:pointer}
+.rz-iv-card:not(.is-tall) .rz-iv-play,.rz-iv-card:not(.is-tall) .rz-iv-stage{aspect-ratio:16/9}
+.rz-iv-row:not(:has(.is-tall)):not(:has(.is-lead)){grid-template-columns:repeat(2,minmax(0,1fr))}
+.rz-iv-row:not(:has(.is-tall)):not(:has(.rz-iv-card:nth-child(2))){grid-template-columns:minmax(0,1fr)}
+.rz-iv-row:has(.is-tall):not(:has(.is-lead)):has(.rz-iv-card:nth-child(2):last-child):not(:has(.rz-iv-card:nth-child(3))){grid-template-columns:repeat(2,minmax(0,1fr))}
+.rz-iv-row:has(.is-tall):not(:has(.is-lead)):has(.rz-iv-card:only-child){grid-template-columns:minmax(0,320px);justify-content:start}
 .rz-iv-card.is-lead .rz-iv-play,.rz-iv-card.is-lead .rz-iv-stage{flex:1;aspect-ratio:auto;min-height:0;height:auto}
 .rz-iv-play img,.rz-iv-stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover;display:block;transition:transform .45s ease}
 /* The photo must not eat the tap. The button is the play target. */
@@ -143,9 +149,10 @@ html:has(.rz-portfolio.rz-cs){scroll-padding-top:168px}
 @media(max-width:800px){
   .rz-iv-row{display:flex;grid-template-columns:none;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;-webkit-overflow-scrolling:touch}
   .rz-iv-row:has(.is-lead){display:flex;grid-template-columns:none}
-  .rz-iv-card,.rz-iv-card.is-lead{flex:0 0 72%;scroll-snap-align:start;grid-column:auto;grid-row:auto;height:auto;display:grid}
-  .rz-iv-card.is-lead{flex-basis:84%}
+  /* A player fills the column. 72% left a blank strip down the side of a phone. */
+  .rz-iv-card,.rz-iv-card.is-lead{flex:0 0 100%;width:100%;max-width:100%;scroll-snap-align:start;grid-column:auto;grid-row:auto;height:auto;display:grid}
   .rz-iv-card.is-lead .rz-iv-play,.rz-iv-card.is-lead .rz-iv-stage{aspect-ratio:9/16;flex:none;height:auto}
+  .rz-iv-row:has(.rz-iv-card:only-child){display:block;overflow:visible;padding-bottom:0}
 }
 @media(prefers-reduced-motion:reduce){.rz-iv-card,.rz-iv-play img{transition:none}.rz-iv-card:hover,.rz-iv-card:hover .rz-iv-play img{transform:none}}
 .rz-cs-interviews{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
@@ -209,21 +216,37 @@ html:has(.rz-portfolio.rz-cs){scroll-padding-top:168px}
 .rz-portfolio.rz-cs .rz-cs-os dd button:focus-visible{outline:2px solid var(--rz-ink);outline-offset:2px}
 @media(max-width:520px){.rz-cs-os .rz-pill{flex:1 1 auto}}
 
-/* A case told as shoots. The film keeps its own shape so a vertical piece is not stuck in a wide bar. */
-.rz-cs-chapters{display:grid;gap:clamp(64px,9vw,112px);margin:0 0 clamp(40px,6vw,72px)}
-.rz-cs-chapter{display:grid;gap:20px}
-.rz-cs-chapter header{display:grid;gap:8px}
-.rz-cs-chapter h2{margin:0;font:500 clamp(1.85rem,3.2vw,2.75rem)/1 var(--rz-display);letter-spacing:-.03em;color:var(--rz-ink)}
-.rz-cs-chapter header p{margin:0;max-width:58ch}
+/* A case told as shoots. Headings use the same small uppercase label as the Rising Phoenix sections, with the same tight gap. */
+.rz-cs-chapters{display:grid;gap:clamp(36px,5vw,64px);margin:0 0 clamp(40px,6vw,72px)}
+.rz-cs-chapter{display:grid;gap:16px}
+.rz-portfolio.rz-cs .rz-cs-chapter>p:not(.rz-mono){margin:0;max-width:62ch;font:400 1.0625rem/1.6 var(--rz-body);color:var(--rz-ink-2)}
+/* One vertical film on the left, a 2x2 of photos on the right, so the row has no empty half. */
+.rz-cs-pair{display:grid;grid-template-columns:minmax(200px,0.36fr) minmax(0,0.64fr);gap:16px;align-items:stretch}
+.rz-cs-pair .rz-iv-row{display:flex;height:100%;grid-template-columns:none}
+.rz-cs-pair .rz-iv-card{width:100%;height:100%;display:flex;flex-direction:column}
+.rz-cs-pair .rz-iv-play,.rz-cs-pair .rz-iv-stage{flex:1;aspect-ratio:auto;min-height:0;height:auto}
+.rz-cs-pair>figure{margin:0;display:flex;flex-direction:column;gap:8px;min-width:0;height:100%}
+.rz-cs-pair>figure video,.rz-cs-pair>figure img{width:100%;flex:1;min-height:0;height:100%;object-fit:cover;border-radius:16px;background:#161214}
+.rz-cs-pair-photos{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0;padding:0;align-content:start}
+.rz-cs-pair-photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;display:block;background:#161214}
 .rz-cs-chapter-films{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
 .rz-cs-chapter-films figure{margin:0;display:grid;gap:10px;min-width:0}
 .rz-cs-chapter-films video,.rz-cs-chapter-films img{width:100%;object-fit:cover;border-radius:18px;background:#161214;display:block}
 .rz-cs-chapter-films figcaption{font:400 .9rem/1.4 var(--rz-body);color:var(--rz-ink-2);letter-spacing:0;text-transform:none}
 .rz-cs-chapter-photos{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0;padding:0}
+/* Two photos share the row, so a short set does not leave a blank half. */
+.rz-cs-chapter-photos:has(> li:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
 .rz-cs-chapter-photos img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:16px;display:block;background:#161214;transition:transform .6s var(--rz-ease)}
 .rz-cs-promo{margin:0 0 16px;display:grid;gap:8px;max-width:360px}
 .rz-cs-promo video{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:18px;background:#161214}
-@media(max-width:800px){.rz-cs-chapter-photos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){
+  .rz-cs-chapter-photos{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rz-cs-pair{grid-template-columns:minmax(0,1fr)}
+  .rz-cs-pair .rz-iv-row{display:block;height:auto;overflow:visible}
+  .rz-cs-pair .rz-iv-card{height:auto}
+  .rz-cs-pair .rz-iv-play,.rz-cs-pair .rz-iv-stage{aspect-ratio:9/16;flex:none;height:auto}
+  .rz-cs-pair>figure video,.rz-cs-pair>figure img{aspect-ratio:9/16;height:auto;flex:none}
+}
 
 /* Photo grid and the lightbox that opens from any frame. */
 /* Stills share the cover frame, three across, so a row of thumbs does not shrink into a filmstrip. */

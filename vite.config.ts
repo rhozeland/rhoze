@@ -31,12 +31,6 @@ export default defineConfig(({ mode }) => ({
         if (req.url && /^\/discover\/?(?:\?|$)/.test(req.url)) req.url = req.url.replace(/^\/discover\/?/, "/discover.html");
         if (req.url && /^\/work\/?(?:\?|$)/.test(req.url)) req.url = req.url.replace(/^\/work\/?/, "/discover.html");
         if (req.url && /^\/about\/?(?:\?|$)/.test(req.url)) req.url = req.url.replace(/^\/about\/?/, "/about.html");
-        if (req.url && /^\/project\/toronto-wholesale-meats\/?(?:\?|$)/.test(req.url.split("?")[0])) {
-          _res.statusCode = 302;
-          _res.setHeader("Location", "/work");
-          _res.end();
-          return;
-        }
         // /podcast and /podcast/episode-name are the public show. Picture files keep their own addresses.
         const podcastPath = (req.url || "").split("?")[0];
         if (podcastPath === "/podcast" || podcastPath === "/podcast/" || /^\/podcast\/[^/.]+\/?$/.test(podcastPath)) {

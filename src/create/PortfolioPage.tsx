@@ -28,7 +28,6 @@ const PROJECT_FILES: Record<string, { poster?: string; loop?: string }> = {
   "house-of-horror-2026": { poster: "/projects/house-of-horror-2026/poster.jpg", loop: "/projects/house-of-horror-2026/loop.mp4" },
   "solstalgia-mall": { poster: "/projects/solstalgia-mall/poster.jpg", loop: "/projects/solstalgia-mall/loop.mp4" },
   "server-incognito": { poster: "/projects/server-incognito/poster.jpg", loop: "/projects/server-incognito/loop.mp4" },
-  "toronto-wholesale-meats": { poster: "/work/twm-cover.webp" },
   "recess": { poster: "/projects/recess/poster.jpg" },
 };
 export default function PortfolioPage({ slug }: { slug: string }) {
@@ -77,7 +76,8 @@ export default function PortfolioPage({ slug }: { slug: string }) {
   const title = study?.title || entry?.title || '';
   useEffect(() => { if (title) document.title = `${title}: ${study ? 'Case study' : 'Project archive'} | Rhozeland`; }, [title, study]);
   const longWord = title.split(/\s+/).some(w => w.length > 9); // a long single word at full size would break mid-word in the header column
-  const artists = (entry ? artistsOf(entry.artist) : study ? [study.client] : []).filter(visibleCredit);
+  // Indoléstic stays off the credit line. Ooak is a real client, so that name is allowed through.
+  const artists = (entry ? artistsOf(entry.artist) : study ? [study.client] : []).filter((name) => visibleCredit(name));
   const say = (value?: string) => value ? houseCopy(slug, value) : value;
   const profileOf = (name: string) => profiles[name.normalize('NFC').trim().toLowerCase()];
   const creatorSlug = artists.map(profileOf).find(Boolean);
@@ -89,7 +89,7 @@ export default function PortfolioPage({ slug }: { slug: string }) {
   // Curated poster and loop win. Product pages stay still when the manifest has no loop.
   const spec = COVERS[slug];
   // The project header is a 16:9 frame, so it uses the 16:9 still and loop. The Work grid keeps the 16:10 poster.
-  const film = spec?.cover ? "" : (spec ? (spec.loop16x9 || spec.loop || "") : (slug === "toronto-wholesale-meats" ? "" : (pack.loop || study?.video || entry?.video)));
+  const film = spec?.cover ? "" : (spec ? (spec.loop16x9 || spec.loop || "") : (pack.loop || study?.video || entry?.video));
   const poster = spec?.cover || spec?.hero || spec?.poster || pack.poster || study?.cover || entry?.image;
   // The link preview uses the same still as the page, so a share card cannot show an older picture.
   useEffect(() => {
@@ -138,6 +138,7 @@ export default function PortfolioPage({ slug }: { slug: string }) {
   const people = (study?.people || []).filter((p) => visibleCredit(p.name) && !/missing/i.test(p.name));
   const interviewClips = (study?.interviewMedia || []).filter(item => item.bunnyId);
   const liveClips = (study?.liveMedia || []).filter(item => item.bunnyId);
+  const btsClips = (study?.btsMedia || []).filter(item => item.bunnyId);
   const index = ([['listen', 'Listen', !!listen], ['results', 'Results', views != null || facts.length], ['brief', 'Brief', brief], ['role', 'Our role', role || study?.deliverables?.length], ['process', 'Process', !study?.short && (approach || study?.process?.length)], ['timeline', 'Timeline', !study?.short && study?.timeline?.length], ['outcome', 'Outcome', outcome], ['interviews', 'Interviews', study?.interviews?.length || study?.films?.length || interviewClips.length], ['live', 'Live performance', liveClips.length], ['made', 'How we made it', study?.bts_media?.length], ['versions', 'Versions', study?.versions?.length], ['bts', 'Behind the scenes', study?.bts?.length], ['credits', 'Credits', true]] as [string, string, unknown][]).filter(([, , has]) => has).map(([id, label]) => [id, label] as [string, string]);
   const names = (linked: boolean) => artists.map((name, i) => { const profile = linked ? profileOf(name) : null; return <span key={name}>{i > 0 && ' · '}{profile ? <a href={`/creator/${profile}`}>{name}</a> : name}</span>; });
   // These four pages already have a pitch. The link is only the name, with no explanation.
@@ -197,6 +198,7 @@ export default function PortfolioPage({ slug }: { slug: string }) {
           {outcome && <CaseSection id="outcome" label="Outcome"><p className="rz-cs-lede">{outcome}</p></CaseSection>}
           {(!!study?.interviews?.length || !!study?.films?.length || interviewClips.length > 0) && <CaseSection id="interviews" label="Interviews">{interviewClips.length > 0 && <InterviewClips items={interviewClips} featureFirst />}{!!study?.films?.length && <div className="rz-cs-films">{study.films.map((f) => <figure key={f.src}><video src={f.src} poster={poster || undefined} controls playsInline preload="metadata" aria-label={f.label} onError={(e) => { e.currentTarget.hidden = true; }} onClick={(e) => { const v = e.currentTarget; if (v.paused) void v.play().catch(() => undefined); }} /><figcaption><b>{f.label}</b></figcaption></figure>)}</div>}{!!study?.interviews?.length && <ul className="rz-cs-interviews">{study.interviews.map((line) => <li key={line}>{say(line)}</li>)}</ul>}</CaseSection>}
           {liveClips.length > 0 && <CaseSection id="live" label="Live performance"><InterviewClips items={liveClips} /></CaseSection>}
+          {btsClips.length > 0 && <CaseSection id="behind" label="Behind the scenes"><InterviewClips items={btsClips} /></CaseSection>}
           {!!study?.bts_media?.length && <CaseSection id="made" label="How we made it"><HowWeMadeIt steps={study.bts_media} /></CaseSection>}
           {!!study?.versions?.length && <CaseSection id="versions" label="Versions and prototypes"><ol className="rz-cs-steps" style={{ '--n': study.versions.length } as React.CSSProperties}>{study.versions.map((v, n) => <li key={v.label}><i className="rz-mono">{`V${n + 1}`}</i><b className="rz-mono">{v.label}</b>{v.note && <span>{v.note}</span>}</li>)}</ol></CaseSection>}
           {!!study?.bts?.length && <CaseSection id="bts" label="Behind the scenes"><ul className="rz-cs-bts">{study.bts.map((t, n) => { const Icon = btsIcon(t, n); return <li className="rz-glass" key={t}><Icon size={20} strokeWidth={1.75} aria-hidden /><span>{t}</span></li>; })}</ul></CaseSection>}

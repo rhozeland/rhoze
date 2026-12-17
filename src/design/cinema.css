@@ -473,6 +473,8 @@ html:has(.rz-flux):not(.site-embedded) body:has(.site-nav) div:has(> .site-nav) 
 /* The written case stays in a column. The portrait and the film use the whole screen. */
 .rz-flux .rz-portfolio.rz-archive-dark { max-width: none !important; }
 .rz-flux .rz-cs-body { max-width: 1180px; margin-inline: auto; padding-inline: 24px; box-sizing: border-box; }
+/* Chapter labels and photo grids sit in that same column, so they line up with the rest of the page instead of the screen edge. */
+.rz-flux .rz-cs-chapters { width: min(1180px, 100%); margin-inline: auto; padding-inline: 24px; box-sizing: border-box; }
 .rz-flux .rz-portfolio { position: relative; }
 .rz-flux .rz-pp-top { position: absolute; z-index: 5; top: 88px; left: 0; right: 0; padding: 0 20px; }
 .rz-flux .rz-portfolio.rz-cs header.rz-cs-head {

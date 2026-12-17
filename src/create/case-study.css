@@ -35,6 +35,8 @@
 .rz-cs-frame.is-contain img{object-fit:cover;background:#161214}
 .rz-cs-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .rz-portfolio.rz-cs .rz-cs-frame button{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;border-radius:0;background:var(--rz-card);color:var(--rz-ink);cursor:pointer}
+/* The play control used to paint a white sheet over the poster. The still has to stay visible until the tap. */
+.rz-portfolio.rz-cs .rz-cs-frame button.rz-cs-hit{background:transparent}
 .rz-portfolio.rz-cs .rz-cs-frame button:focus-visible{outline:2px solid var(--rz-ink);outline-offset:-4px}
 .rz-cs-frame button:hover .rz-cs-play{transform:scale(1.06)}
 .rz-cs-head:not(:has(.rz-cs-cover)){grid-template-columns:minmax(0,1fr)!important}

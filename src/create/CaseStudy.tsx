@@ -12,9 +12,7 @@ import "./case-study.css";
  * Reduced motion stays on the poster until the visitor presses play.
  */
 export function CaseMedia({ youtube, video, cover, ratio, title, fit, focus }: { youtube?: string; video?: string; cover?: string | null; ratio?: string; title: string; fit?: "contain"; focus?: string }) {
-  const [rw, rh] = (ratio || "").split("/").map(Number);
-  const hint = rw > 0 && rh > 0 ? rw / rh : 0;
-  const chain = youtube && hint && hint < 1 ? [cover || ""].filter(Boolean) : coverChain(youtube, cover);
+  const chain = coverChain(youtube, cover);
   const [i, setI] = useState(0);
   const [size, setSize] = useState<{ w: number; h: number }>();
   const [on, setOn] = useState(false);

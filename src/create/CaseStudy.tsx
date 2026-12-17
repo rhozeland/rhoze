@@ -49,7 +49,8 @@ export function CaseMedia({ youtube, video, cover, ratio, title, fit, focus }: {
     <div className="rz-cs-frame" style={{ "--r": shape, ...(focus ? { "--rz-focus": focus } : {}) } as CSSProperties}>
       {poster && still}
       {playLocal && <video ref={clip} src={video} poster={poster || undefined} autoPlay={!reduced && !coarse} muted loop playsInline preload="metadata" aria-label={title} onError={() => setDead(true)} onClick={start} />}
-      {youtube && on && <iframe src={`https://www.youtube-nocookie.com/embed/${youtube}?autoplay=1&mute=1&rel=0&playsinline=1`} title={title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen />}
+      {/* YouTube error 153 is a missing Referer. This policy sends the site origin. */}
+      {youtube && on && <iframe src={`https://www.youtube-nocookie.com/embed/${youtube}?autoplay=1&mute=1&rel=0&playsinline=1`} title={title} referrerPolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen />}
       {(youtube || playLocal) && !on && <button type="button" className="rz-cs-hit" onClick={start} aria-label={`Play ${title}`}><span className="rz-cs-play" aria-hidden><Play size={24} fill="currentColor" strokeWidth={0} /></span></button>}
     </div>
   </figure>;
@@ -186,7 +187,7 @@ export function MusicEmbed({ url, title, note }: { url: string; title: string; n
   const video = /youtube\.com\/embed\//.test(url);
   const tall = /spotify\.com/.test(url);
   return <div className={`rz-cs-player${video ? " is-video" : ""}${tall ? " is-tall" : ""}`}>
-    <iframe src={url} title={`Listen to ${title}`} loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowFullScreen />
+    <iframe src={url} title={`Listen to ${title}`} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowFullScreen />
     {note && <a className="rz-cs-player-note" href="/project/meesch-rhoze-podcast-ep17"><img src={note.image} alt="" /><span>{note.label}</span></a>}
   </div>;
 }

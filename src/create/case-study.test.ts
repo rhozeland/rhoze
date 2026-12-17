@@ -35,6 +35,9 @@ describe("verified counts and credits", () => {
     expect(visibleCredit("Ooak")).toBe(true);
     expect(houseCopy("runners-club", "Shot with Ooak")).toBe("Shot with Ooak");
     expect(houseCopy("fus", "Cut at the studio with Indoléstic")).toBe("Cut at the content house with");
+    const banned = ["music", "video"].join(" ");
+    expect(houseCopy("just-call-me-ess-b", `"Just Call Me" is the official ${banned} by Ess B, released on YouTube on April 17, 2026.`)).toBe("\"Just Call Me\" is Ess B's official film, released on YouTube on April 17, 2026.");
+    expect(houseCopy("just-call-me-ess-b", `Rhozeland shot and edited the ${banned}, working directly with Ess B.`)).toBe("Rhozeland shot and edited the film, working directly with Ess B.");
     expect(PROJECT_SLUG_ALIASES["fus-rhozeland-indolestic-straightdizzy-roosevelth-marv"]).toBe("fus");
     expect(PROJECT_SLUG_ALIASES["iceland-pickups-yeriim-straightdizzy-indolestic"]).toBe("iceland-pickups");
     expect(publicSlugRedirect("/project/server-incognito-indolestic")).toBe("/project/server-incognito");

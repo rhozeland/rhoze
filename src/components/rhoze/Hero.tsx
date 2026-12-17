@@ -198,6 +198,7 @@ const Hero = () => {
                   className="absolute inset-0 h-full w-full"
                   src={`https://www.youtube.com/embed/${featured.id}?autoplay=1&rel=0&modestbranding=1`}
                   title={featured.title}
+                  referrerPolicy="strict-origin-when-cross-origin"
                   allow="autoplay; encrypted-media; picture-in-picture"
                   allowFullScreen
                 />

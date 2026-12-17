@@ -314,7 +314,7 @@ VALUES
   ('audio-recording', 'Audio recording (2hr)', 'a_la_carte', 'In-studio recording session', 15000, 0, NULL, 110),
   ('mixing', 'Mixing (2hr)', 'a_la_carte', 'Track mixing session', 15000, 0, NULL, 120),
   ('mastering', 'Mastering', 'a_la_carte', 'Mastering per track', 15000, 0, NULL, 130),
-  ('mv-edit', 'Music video edit', 'a_la_carte', 'Music video edit deliverable', 15000, 0, NULL, 140),
+  ('mv-edit', 'Film edit', 'a_la_carte', 'Film edit deliverable', 15000, 0, NULL, 140),
   ('photo-shoot', 'Photo shoot (1hr)', 'a_la_carte', 'Photography session', 15000, 0, NULL, 150),
   ('podcast', 'Podcast recording', 'a_la_carte', 'Podcast recording session', 22500, 0, NULL, 160),
   ('design', 'Design (1hr)', 'a_la_carte', 'Design work, hourly', 7500, 0, NULL, 170),

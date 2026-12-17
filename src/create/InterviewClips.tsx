@@ -2,7 +2,7 @@ import { useState, type CSSProperties } from "react";
 import { flushSync } from "react-dom";
 
 type Crop = { x: number; y: number; w: number; h: number; imgW: number; imgH: number };
-type Clip = { title: string; bunnyId: string; orientation?: "landscape" | "portrait"; poster?: string; line?: string; focus?: string; crop?: Crop };
+type Clip = { title: string; bunnyId: string; orientation?: "landscape" | "portrait"; poster?: string; line?: string; by?: string; focus?: string; crop?: Crop };
 
 // The gallery file is a wide card with a sharp photo in the middle. This window is that photo, so the blur around it never shows.
 function cropStyle(crop: Crop): CSSProperties {
@@ -14,12 +14,13 @@ function cropStyle(crop: Crop): CSSProperties {
 function InterviewCard({ item, lead }: { item: Clip; lead?: boolean }) {
   const [open, setOpen] = useState(false);
   const tall = item.orientation !== "landscape";
-  const src = `https://iframe.mediadelivery.net/embed/843596/${item.bunnyId}?autoplay=true&playsinline=true&preload=true&responsive=true`;
-  // The player is mounted inside the tap, with autoplay on, so a phone treats it as a user gesture.
+  // Muted so the browser allows the film to start on this same tap. Sound stays a control inside the player.
+  const src = `https://iframe.mediadelivery.net/embed/843596/${item.bunnyId}?autoplay=true&muted=true&playsinline=true&preload=true&responsive=true`;
   const start = () => { flushSync(() => setOpen(true)); };
+  const playLabel = `Play ${item.title}${item.by ? ` by ${item.by}` : ""}`;
   return <figure className={`rz-iv-card${tall ? " is-tall" : ""}${lead ? " is-lead" : ""}`}>
     {open ? <div className="rz-iv-stage"><iframe src={src} title={item.title} referrerPolicy="no-referrer" allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen /></div>
-      : <button type="button" className="rz-iv-play" onClick={start} aria-label={`Play ${item.title}`}>
+      : <button type="button" className="rz-iv-play" onClick={start} aria-label={playLabel}>
           {item.poster && <img className={item.crop ? "is-crop" : undefined} src={item.poster} alt="" referrerPolicy="no-referrer" style={item.crop ? cropStyle(item.crop) : item.focus ? { objectPosition: item.focus } : undefined} />}
           <span className="rz-iv-mark" aria-hidden><svg viewBox="0 0 12 12" width="11" height="11"><path d="M3 1.6v8.8L10.2 6 3 1.6z" fill="currentColor" /></svg></span>
         </button>}

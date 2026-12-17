@@ -77,6 +77,7 @@ function BunnyPlayer({ episode }: { episode: Episode }) {
         <iframe
           src={src}
           title={`${episode.title}, video`}
+          referrerPolicy="no-referrer"
           loading="lazy"
           allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture; fullscreen"
           allowFullScreen

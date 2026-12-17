@@ -37,9 +37,9 @@ CREATE TRIGGER news_ticker_items_updated_at
   FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
 
 INSERT INTO public.news_ticker_items (label, headline, href, sort_order) VALUES
-  ('New Release', 'Cozal — "Sefra" music video out now', 'https://www.youtube.com/watch?v=WLpDRh8JsxY', 10),
+  ('New Release', 'Cozal — "Sefra" film out now', 'https://www.youtube.com/watch?v=WLpDRh8JsxY', 10),
   ('Podcast', 'Rhoze Podcast Ep. 6 · Ooak & Michael', 'https://www.youtube.com/@Rhozeland', 20),
   ('Exhibition', 'Indoléstic · Server Incognito at Vector Festival', 'https://vectorfestival.org/window-activation', 30),
   ('Hackathon', 'Submitted to Solana Coliseum Frontier', '/about.html', 40),
-  ('Release', 'Cozal — "Holy Water" music video out now', 'https://www.youtube.com/watch?v=VPLyATcs7fE', 50),
+  ('Release', 'Cozal — "Holy Water" film out now', 'https://www.youtube.com/watch?v=VPLyATcs7fE', 50),
   ('Community', 'Weekly leaderboard snapshot live', '/leaderboard.html', 60);

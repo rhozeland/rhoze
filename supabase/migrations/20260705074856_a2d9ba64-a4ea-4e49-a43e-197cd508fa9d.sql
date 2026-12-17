@@ -63,7 +63,7 @@ VALUES
 ('project_spotlight', 'Project Spotlight', '{
   "rotationSeconds": 7,
   "items": [
-    {"title":"Sefra", "artist":"Cozal", "tag":"Music Video", "image":"/images/cozal-sefra-thumb.jpg", "video":"/videos/cozal-sefra.mp4"},
+    {"title":"Sefra", "artist":"Cozal", "tag":"Music", "image":"/images/cozal-sefra-thumb.jpg", "video":"/videos/cozal-sefra.mp4"},
     {"title":"Just Call Me", "artist":"Ess B", "tag":"Single", "image":"/images/ess-b-just-call-me-thumb.webp"},
     {"title":"The Mask", "artist":"Ooak", "tag":"Release", "image":"/images/ooak-the-mask-thumb.webp"},
     {"title":"Mansa Musa", "artist":"Monee Fingaz", "tag":"Release", "image":"/images/fingaz-mansa-musa-thumb.webp"},

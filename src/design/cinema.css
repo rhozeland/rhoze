@@ -740,7 +740,23 @@ html.rz-flux-home .rz-home .cine-edit > .cine-display { color: #F4F6F7; }
 }
 @media (max-width: 720px) {
   .cine-copy { padding-bottom: 168px; gap: 18px; }
-  .cine-flux button { min-width: 118px; }
+  /* The five names are wider than a phone. The bar scrolls, and the playing name is pulled fully into view. */
+  .cine-flux {
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-width: none;
+    transform: none;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .cine-flux::-webkit-scrollbar { display: none; }
+  .cine-flux button {
+    flex: 0 0 auto;
+    min-width: 132px;
+    scroll-snap-align: center;
+  }
 }
 @media (max-height: 740px) {
   /* A short window was letting the subline sit on the reel bar. Keep the gap, shrink the type. */

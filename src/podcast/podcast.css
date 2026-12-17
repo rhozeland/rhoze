@@ -3,10 +3,13 @@
 .rz-pod{display:grid;gap:clamp(36px,6vw,72px);color:hsl(var(--ink));max-width:1180px;margin:0 auto}
 .rz-pod .rz-mono{font-family:var(--rz-mono, ui-monospace, monospace);font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:hsl(var(--mut));margin:0}
 /* The picture header is styled in flux-public.css. These rules only hold the box if that file is missing. */
-.rz-pod-hero{position:relative;min-height:70svh;color:#fff}
+/* The title sits on the paper under the still. White type disappeared there.
+   Ink keeps the words readable, and the scroll margin keeps the sticky pill off them. */
+.rz-pod-hero{position:relative;min-height:70svh;color:#231F20}
 .rz-pod-hero img{width:100%;height:70svh;object-fit:cover;display:block;background:#161214}
-.rz-pod-hero h1{font:500 clamp(2.6rem,6vw,5.2rem)/.92 "Neue Haas Grotesk Display Pro","Helvetica Neue",Inter,system-ui,sans-serif;letter-spacing:-.04em;margin:10px 0 0;color:#fff}
-.rz-pod-hero p{margin:14px 0 0;max-width:36ch;font:400 1.05rem/1.45 Inter,"Helvetica Neue",system-ui,sans-serif;color:#fff}
+.rz-pod-hero h1{font:500 clamp(2.6rem,6vw,5.2rem)/.92 "Neue Haas Grotesk Display Pro","Helvetica Neue",Inter,system-ui,sans-serif;letter-spacing:-.04em;margin:10px 0 0;color:#231F20;-webkit-text-fill-color:#231F20;scroll-margin-top:120px}
+.rz-pod-hero .pub-hero-copy{padding-top:28px}
+.rz-pod-hero p{margin:14px 0 0;max-width:36ch;font:400 1.05rem/1.45 Inter,"Helvetica Neue",system-ui,sans-serif;color:#231F20}
 .rz-pod-host{color:hsl(var(--mut))!important}
 .rz-pod-season{display:grid;gap:16px;min-width:0}
 .rz-pod-season header{display:flex;align-items:baseline;justify-content:space-between;gap:12px}

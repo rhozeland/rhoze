@@ -5,10 +5,9 @@ import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Shell } from "@/create/shared";
 import {
-  ALLEY_FILM,
   CATEGORIES,
   CATALOG,
-  HERO_FILM,
+  HERO_STILL,
   HOVER_STILL,
   LOOK,
   STORE_URL,
@@ -41,28 +40,6 @@ function Atmosphere() {
       <span className="rz-shop-blob rz-shop-blob-c" />
       <span className="rz-shop-blob rz-shop-blob-d" />
     </div>
-  );
-}
-
-// Poster first. The shared loop helper starts playback only once the film is on screen.
-function Film({ src, poster, label, className, eager }: { src: string; poster: string; label: string; className?: string; eager?: boolean }) {
-  const quiet = useQuiet();
-  if (quiet) {
-    return <img className={className} src={poster} alt={label} decoding="async" fetchPriority={eager ? "high" : "low"} />;
-  }
-  return (
-    <video
-      className={className}
-      data-rz-loop="view"
-      muted
-      loop
-      playsInline
-      preload="none"
-      poster={poster}
-      src={src}
-      aria-label={label}
-      disablePictureInPicture
-    />
   );
 }
 
@@ -135,11 +112,11 @@ export default function ShopPage() {
 
   useEffect(() => { document.title = "Shop | Rhozeland"; }, []);
   useEffect(() => {
-    // Poster first. The film itself is the real varsity shoot, at its own shape.
+    // The April still is the first paint. The generated shop films are not loaded.
     const link = document.createElement("link");
     link.rel = "preload";
     link.as = "image";
-    link.href = HERO_FILM.poster;
+    link.href = HERO_STILL.file;
     document.head.appendChild(link);
     return () => link.remove();
   }, []);
@@ -189,7 +166,7 @@ export default function ShopPage() {
             </div>
           </motion.div>
           <div className="rz-shop-hero-frame">
-            <Film className="rz-shop-hero-film" eager {...HERO_FILM} />
+            <img className="rz-shop-hero-still" src={HERO_STILL.file} alt={HERO_STILL.alt} style={{ objectPosition: HERO_STILL.focal }} decoding="async" fetchPriority="high" />
           </div>
         </section>
 
@@ -204,16 +181,6 @@ export default function ShopPage() {
               <LookCard layout="side" still={LOOK.cream} piece={find(LOOK.cream.handle)} />
             </div>
             <LookCard layout="group" still={LOOK.group} piece={find(LOOK.group.handle)} />
-            {/* The rose film stays 9:16 beside a short line, on the paper. It is not a product. */}
-            <section className="rz-alley" aria-label="A person reaching for a rose">
-              <div className="rz-alley-frame">
-                <Film className="rz-alley-film" {...ALLEY_FILM} />
-              </div>
-              <div className="rz-alley-copy">
-                <p className="rz-mono">{"{ a pause }"}</p>
-                <p className="rz-alley-line">She stops for the rose.</p>
-              </div>
-            </section>
             <LookCard layout="wide" still={LOOK.wide} piece={find(LOOK.wide.handle)} />
           </section>
 

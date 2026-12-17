@@ -63,26 +63,19 @@ export const CATEGORIES: { id: CategoryId; label: string; kicker: string }[] = [
   { id: "bottoms", label: "Bottoms", kicker: "{ bottoms }" },
 ];
 
-// The front still opens the page. Its file has black bars, so the frame scales past them.
-// The varsity loop is a yellow close-up when it fills a wide screen, so it is not the hero.
-export const HERO_STILL: LookStill = {
-  file: "/shop/varsity-navy-front-01.webp",
-  alt: "Person wearing the navy varsity jacket",
-  focal: "center center",
-  handle: "varsity",
-  cropTop: 118 / 2000,
-  cropBottom: 100 / 2000,
+// Real varsity shoot, played at its own 9:16. The enlarged stills of this jacket were generated and are not used.
+export const HERO_FILM = {
+  src: "/shop/varsity-navy-loop-01.mp4",
+  poster: "/shop/varsity-navy-loop-01-poster.webp",
+  label: "Person wearing the navy varsity jacket",
 };
 
-// Photos that stay on the lookbook. The spare angles are reserved for the rack hover.
+// Real April photoshoot only. Each file is named once.
 export const LOOK = {
-  front: { file: "/shop/varsity-navy-back-02.webp", alt: "", focal: "50% 30%", handle: "varsity" },
-  vest: { file: "/shop/vest-toybox-black-duo-01.webp", alt: "", focal: "50% 35%", handle: "toybox-vest" },
   tee: { file: "/shop/tee-logo-cream-01.webp", alt: "", focal: "50% 25%", handle: "rhozeland-base-logo" },
-  grey: { file: "/shop/hoodie-grey-cube-studio-01.webp", alt: "Person in a grey hoodie with a white cube mark, seated at a desk.", focal: "50% 30%", handle: null },
+  cream: { file: "/shop/hoodie-cream-woman-01.webp", alt: "Person in a cream zip hoodie with a small cube mark.", focal: "50% 28%", handle: null },
   group: { file: "/shop/group-logo-tees-street-01.webp", alt: "", focal: "50% 45%", handle: "rhozeland-base-logo" },
   wide: { file: "/shop/quarterzip-dark-woman-01.webp", alt: "", focal: "30% 45%", handle: "heavyweight-toybox" },
-  cream: { file: "/shop/hoodie-cream-woman-01.webp", alt: "Person in a cream zip hoodie with a small cube mark.", focal: "50% 28%", handle: null },
 } satisfies Record<string, LookStill>;
 
 // A second photo of the same piece, used only when the card is hovered, never also printed above.

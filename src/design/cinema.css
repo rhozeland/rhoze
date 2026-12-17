@@ -530,7 +530,8 @@ html:has(.rz-flux):not(.site-embedded) body:has(.site-nav) div:has(> .site-nav) 
   max-width: min(1080px, calc(100% - 32px));
   padding: 6px;
   border-radius: 28px;
-  background: rgba(20, 18, 19, 0.46);
+  /* Dark enough that 80% white still clears AA on a bright frame. */
+  background: rgba(20, 18, 19, 0.74);
   -webkit-backdrop-filter: blur(22px) saturate(160%);
   backdrop-filter: blur(22px) saturate(160%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 18px 40px rgba(0, 0, 0, 0.28);
@@ -542,10 +543,9 @@ html:has(.rz-flux):not(.site-embedded) body:has(.site-nav) div:has(> .site-nav) 
   left: 0;
   height: calc(100% - 12px);
   border-radius: 22px;
-  background:
-    radial-gradient(80% 120% at 50% 0%, rgba(250, 231, 4, 0.55), transparent 46%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.12));
-  box-shadow: inset 0 1px 0 #fff, 0 8px 18px rgba(0, 0, 0, 0.18);
+  /* The playing project is a solid ink pill, same as the active nav tab. */
+  background: #231F20;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
   pointer-events: none;
 }
 .cine-flux button {
@@ -560,19 +560,25 @@ html:has(.rz-flux):not(.site-embedded) body:has(.site-nav) div:has(> .site-nav) 
   border: 0;
   border-radius: 22px;
   background: transparent;
-  color: #fff;
+  /* Resting projects stay white, pulled back a little, still readable on the dark bar. */
+  color: rgba(255, 255, 255, 0.8);
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.8);
   text-align: left;
   cursor: pointer;
 }
 .cine-flux button b {
   font: 500 0.82rem/1.15 "Neue Haas Grotesk Display Pro", Inter, system-ui, sans-serif;
   letter-spacing: -0.03em;
+  color: inherit;
+  -webkit-text-fill-color: inherit;
 }
 .cine-flux button small {
   font: 500 10px/1 Inter, system-ui, sans-serif;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  opacity: 0.82;
+  opacity: 1;
+  color: inherit;
+  -webkit-text-fill-color: inherit;
 }
 .cine-flux button i {
   position: absolute;
@@ -591,8 +597,14 @@ html:has(.rz-flux):not(.site-embedded) body:has(.site-nav) div:has(> .site-nav) 
   width: calc(var(--p, 0) * 100%);
   background: linear-gradient(90deg, #F24CAE, #7CD5F0, #F78D11, #70CDA9, #FAE704);
 }
-.cine-flux button[aria-selected="true"] b { color: #231F20; }
-.cine-flux button[aria-selected="true"] small { color: #231F20; opacity: 0.7; }
+/* White on the ink pill. The category stays full white so it does not disappear. */
+.cine-flux button[aria-selected="true"],
+.cine-flux button[aria-selected="true"] b,
+.cine-flux button[aria-selected="true"] small {
+  color: #fff;
+  -webkit-text-fill-color: #fff;
+  opacity: 1;
+}
 /* The shared theme can paint headlines dark. These two lines stay paper-white on the film. */
 html.rz-flux-home .cine-hero h1,
 html.rz-flux-home .cine-hero .cine-w,

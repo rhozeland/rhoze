@@ -74,6 +74,8 @@
     "url": "https://www.rhozeland.com/"
   }
   </script>
+  <!-- The hero film is on Bunny. Opening that connection now is what lets the first frames arrive inside a second. -->
+  <link rel="preconnect" href="https://vz-4c4059c7-b21.b-cdn.net" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -3234,7 +3236,10 @@
                 var v = document.querySelector(".cine-hero video.cine-video");
                 if (!v) return;
                 v.poster = phone ? "/hero/hero-reel-mobile-poster.webp" : "/hero/hero-reel-poster.webp";
-                v.src = phone ? "/hero/hero-reel-mobile.mp4" : "/hero/hero-reel.mp4";
+                // Same reel as before, hosted where a range request can jump to a later chapter. The still above stays local.
+                v.src = phone
+                  ? "https://vz-4c4059c7-b21.b-cdn.net/4b5f1322-925d-408d-9955-48e04631cc2f/play_720p.mp4"
+                  : "https://vz-4c4059c7-b21.b-cdn.net/c88478f0-5133-4aa6-845c-beb5349ab16d/play_1080p.mp4";
               })();
             </script>
             <canvas class="cine-gl" aria-hidden="true"></canvas>

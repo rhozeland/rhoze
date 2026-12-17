@@ -63,11 +63,12 @@ export const CATEGORIES: { id: CategoryId; label: string; kicker: string }[] = [
   { id: "bottoms", label: "Bottoms", kicker: "{ bottoms }" },
 ];
 
-// Real varsity shoot, played at its own 9:16. The enlarged stills of this jacket were generated and are not used.
-export const HERO_FILM = {
-  src: "/shop/varsity-navy-loop-01.mp4",
-  poster: "/shop/varsity-navy-loop-01-poster.webp",
-  label: "Person wearing the navy varsity jacket",
+// April 27 shoot. The varsity and alley films were the same generated look, so they are not used.
+export const HERO_STILL: LookStill = {
+  file: "/shop/tee-logo-white-02.webp",
+  alt: "Person in a white cube-logo tee",
+  focal: "55% 30%",
+  handle: "rhozeland-base-logo",
 };
 
 // Real April photoshoot only. Each file is named once.
@@ -79,15 +80,9 @@ export const LOOK = {
 } satisfies Record<string, LookStill>;
 
 // A second photo of the same piece, used only when the card is hovered, never also printed above.
+// The white tee is the header, so only the quarter-zip still is left for a hover.
 export const HOVER_STILL: Record<string, { file: string; focal: string }> = {
-  "rhozeland-base-logo": { file: "/shop/tee-logo-white-02.webp", focal: "55% 30%" },
   "heavyweight-toybox": { file: "/shop/knit-quarterzip-dark-01.webp", focal: "50% 25%" },
-};
-
-export const ALLEY_FILM = {
-  src: "/shop/sweatshirt-navy-cube-alley-loop-01.mp4",
-  poster: "/shop/sweatshirt-navy-cube-alley-loop-01-poster.webp",
-  label: "Person in a navy hoodie reaching toward a rose in an alley",
 };
 
 /** Cover the frame, and shift past a baked-in black bar so the bar never shows. */

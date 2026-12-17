@@ -38,11 +38,11 @@
   object-fit: cover;
   display: block;
 }
-/* The still stays put forever. A clip fades in only after it is actually playing, so a reload cannot flash black. */
-.cine-poster { z-index: 0; object-position: 70% 42%; opacity: 1; }
-.cine-video { z-index: 1; object-position: 70% 42%; opacity: 0; pointer-events: none; }
-.cine-video.is-live { opacity: 1; }
-/* A fade here blended two different clips. The new one appears only once it is already playing. */
+/* The still is the reel's first frame. The video sits on it, fully visible, and never fades. */
+.cine-stage picture { position: absolute; inset: 0; }
+.cine-poster { z-index: 0; object-position: center center; opacity: 1; }
+.cine-video { z-index: 1; object-position: center center; opacity: 1; pointer-events: none; background: transparent; }
+/* The old grade canvas used to darken the picture. It stays off. */
 .cine-hero .cine-gl { display: none !important; }
 /* A short darkening under the project switcher, so that bar is not sitting on bare sky. */
 .cine-hero::after {

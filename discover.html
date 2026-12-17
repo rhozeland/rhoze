@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <!-- The montage CDN allows this site, Lovable, or a request with no referrer. Unknown hosts are refused. -->
-  <meta name="referrer" content="no-referrer" />
+  <!-- YouTube refuses a player with no Referer (error 153). Bunny clips set their own policy on the element. -->
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
 <script>!function(){document.documentElement.classList.remove('dark');document.documentElement.classList.add('rz-flux-public');}();</script>
 <!--URL-CLEAN--><script>!function(){try{var p=location.pathname;if(/\.html$/i.test(p)){var clean=p.replace(/\.html$/i,"")||"/";history.replaceState(null,"",clean+location.search+location.hash);}}catch(e){}}();</script>
   <meta charset="UTF-8" />

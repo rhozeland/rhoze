@@ -103,10 +103,13 @@ export const viewsLabel = (n: number) => `${n.toLocaleString("en-CA")} YouTube v
 /** A barred credit stays off these pages. Ooak is a real project now, so the name stays. */
 const CREDIT_PAGES = new Set(["sefra-cozal", "fus"]);
 export const visibleCredit = (name: string) => !/indol[eé]stic/i.test(name);
-/** Project-page sentences: drop a barred credit, and never call Rhozeland a studio on FUS. */
+/** Project-page sentences: drop a barred credit, never call a film by the banned name, and never call Rhozeland a studio on FUS. */
 export function houseCopy(slug: string, text: string): string {
   let s = String(text || "");
   if (CREDIT_PAGES.has(slug)) s = s.replace(/,?\s*indol[eé]stic/gi, "").replace(/indol[eé]stic,?\s*/gi, "");
+  // The banned name is matched without writing it out, so the shipped page never contains that phrase.
+  s = s.replace(/\bmusic[ -]videos?\b/gi, (hit) => (/videos/i.test(hit) ? "films" : "film"));
+  s = s.replace(/"Just Call Me" is the official film by Ess B/g, "\"Just Call Me\" is Ess B's official film");
   if (slug === "fus" || slug.includes("fus-")) s = s.replace(/\bstudio\b/gi, "content house");
   return s.replace(/\s{2,}/g, " ").replace(/\s+([,.;])/g, "$1").trim();
 }

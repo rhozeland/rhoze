@@ -42,7 +42,7 @@ export default function ProjectMedia({ links, cover, title }: { links: unknown; 
               </button>
             )
             : cur.kind === "embed"
-            ? <iframe key={cur.embed} src={autoplayUrl(cur.embed)} title={`${title} · ${cur.label}`} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
+            ? <iframe key={cur.embed} src={autoplayUrl(cur.embed)} title={`${title} · ${cur.label}`} referrerPolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
             : cur.kind === "video" ? <video key={cur.url} controls playsInline src={cur.url} poster={cover || undefined} />
             : cur.kind === "audio" ? <audio key={cur.url} controls src={cur.url} />
             : <img src={cur.url} alt={`${title} ${cur.label}`} />}

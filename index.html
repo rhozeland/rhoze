@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <!-- The montage CDN allows this site, Lovable, or a request with no referrer. Unknown hosts are refused. -->
-  <meta name="referrer" content="no-referrer" />
+  <!-- YouTube refuses a player with no Referer (error 153). Bunny clips set their own policy on the element. -->
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
 <script>if(/^\/release\/[^/]+/.test(location.pathname)||/^\/discover\/?$/.test(location.pathname)||/^\/project\/[^/]+/.test(location.pathname)||/^\/workspace\/[^/]+/.test(location.pathname)||/^\/product\/[^/]+/.test(location.pathname)||/^\/(creator|brand)\/[^/]+/.test(location.pathname)||/^\/(saved|messages|rewards|waitlist|me|dashboard)\/?$/.test(location.pathname)||/^\/podcast(\/[^/]+)?\/?$/.test(location.pathname)){document.documentElement.classList.add("release-mode");}</script><style>html.release-mode{background:#0d0d10}html.release-mode body>*:not(#release-root):not(#discover-root):not(#profile-root):not(.wallet-adapter-modal):not(.rz-os-back):not(script){display:none!important}</style>
 
   <script>
@@ -3851,6 +3851,7 @@
       function playFeatured(){
         var iframe = document.getElementById('rEcoFeatured');
         if (!iframe || !featuredId) return;
+        iframe.referrerPolicy = 'strict-origin-when-cross-origin';
         iframe.src = 'https://www.youtube.com/embed/' + featuredId + '?autoplay=1&rel=0&modestbranding=1';
         played = true; hidePoster();
       }
@@ -3869,7 +3870,7 @@
         if (posterBtn) posterBtn.setAttribute('aria-label', 'Play ' + (latest.title || 'the latest video'));
         var watchLink = document.getElementById('rEcoWatch');
         if (watchLink) watchLink.href = 'https://www.youtube.com/watch?v=' + latest.id;
-        if (played && iframe) iframe.src = 'https://www.youtube.com/embed/' + latest.id + '?rel=0&modestbranding=1';
+        if (played && iframe) { iframe.referrerPolicy = 'strict-origin-when-cross-origin'; iframe.src = 'https://www.youtube.com/embed/' + latest.id + '?rel=0&modestbranding=1'; }
         var tag = document.getElementById('rEcoFeaturedTag');
         if (tag) tag.textContent = (latest.live ? 'LIVE NOW · ' : 'Latest · ') + TIME_AGO(latest.published);
         var dek = document.getElementById('rEcoFeaturedDek');
@@ -3906,6 +3907,7 @@
             if (videoWrap) videoWrap.classList.add('is-swapping');
             setTimeout(function(){
               if (iframe) {
+                iframe.referrerPolicy = 'strict-origin-when-cross-origin';
                 iframe.src = 'https://www.youtube.com/embed/' + clickedId + '?autoplay=1&rel=0&modestbranding=1';
                 iframe.title = clickedTitle;
                 played = true; featuredId = clickedId; hidePoster();

@@ -10,7 +10,8 @@ const CHAPTERS: Chapter[] = [
   { name: "Runner's Club", href: "/project/runners-club", tag: "Campaign" },
   { name: "Rising Phoenix", href: "/project/jsal-rising-phoenix", tag: "Live" },
   { name: "Toronto Blockchain Week", href: "/project/toronto-blockchain-week", tag: "Event" },
-  { name: "Ess B", href: "/project/just-call-me-ess-b", tag: "Live" },
+  // Ess B's reel is a red grade with his eyes shut. Lucky Charm is a clean face looking at the camera.
+  { name: "Lucky Charm", href: "/project/lucky-charm-carina", tag: "Campaign" },
   { name: "After The Night Ends", href: "/project/semiah-after-the-night-ends", tag: "Event" },
 ];
 // Wide screen plays the 1080 landscape reel. A phone plays the portrait reel. Chosen once.
@@ -60,8 +61,11 @@ export function bootHome() {
   const phone = phoneFrame();
   const file = phone ? REEL.phone : REEL.desk;
   const poster = phone ? REEL.phonePoster : REEL.deskPoster;
-  if (film.getAttribute("src") !== file) film.src = file;
-  if (film.getAttribute("poster") !== poster) film.poster = poster;
+  // Compare the path, not the raw attribute. A full address and a short one are the same file, and resetting src would start the download over.
+  const have = film.currentSrc || film.getAttribute("src") || "";
+  if (!have.endsWith(file)) film.src = file;
+  if ((film.getAttribute("poster") || "") !== poster) film.poster = poster;
+  film.preload = "auto";
   const name = hero.querySelector<HTMLElement>(".cine-now");
   const link = hero.querySelector<HTMLAnchorElement>(".cine-open");
   const tabs = [...hero.querySelectorAll<HTMLButtonElement>("[data-reel]")];
@@ -81,6 +85,18 @@ export function bootHome() {
   let lensTarget = 0;
   let lensVel = 0;
   let picking = false;
+  // While a tap is still finding its chapter, the playhead can sit near 0.3s. Don't let that paint the wrong name.
+  let holding = false;
+  let seekToken = 0;
+
+  // Slide the phone bar so the playing name is fully on screen. The page itself does not move.
+  const bringTab = (i: number) => {
+    const bar = hero.querySelector<HTMLElement>(".cine-flux");
+    const tab = tabs[i];
+    if (!bar || !tab || bar.scrollWidth <= bar.clientWidth + 4) return;
+    const left = tab.offsetLeft - (bar.clientWidth - tab.offsetWidth) / 2;
+    bar.scrollTo({ left: Math.max(0, left), behavior: "auto" });
+  };
 
   // Paint the tab that matches the chapter. Does not touch the film.
   const showChapter = (i: number) => {
@@ -98,20 +114,68 @@ export function bootHome() {
     }
     // Not data-reel: that name belongs to the tabs, and putting it here made the section look like a sixth tab.
     hero.dataset.chapter = String(i);
+    bringTab(i);
   };
-  // A tap lands on the first frame of that chapter. The same file keeps playing.
+  // A tap lands on that chapter. Two things used to throw it back to ~0.3s:
+  // setting currentTime before that chapter was seekable (Chrome clamps to the opening buffer),
+  // and calling play() while the seek is still in flight (Chrome cancels the seek).
   const jumpTo = (i: number) => {
     const n = Math.min(CHAPTERS.length - 1, Math.max(0, i));
+    const to = n * SEGMENT + 0.08;
+    const token = ++seekToken;
+    const started = performance.now();
+    holding = true;
     showChapter(n);
-    const to = n * SEGMENT;
-    const go = () => {
-      if (Math.abs((film.currentTime || 0) - to) > 0.04) {
-        try { film.currentTime = to; } catch { /* metadata not in yet */ }
-      }
-      if (!reduced()) void film.play().catch(() => undefined);
+    bringTab(n);
+    let timer = 0;
+    const clearTimer = () => { if (timer) window.clearTimeout(timer); timer = 0; };
+    const resume = () => {
+      clearTimer();
+      if (token !== seekToken) return;
+      holding = false;
+      if (!reduced() && film.paused) void film.play().catch(() => undefined);
     };
-    if (film.readyState >= 1) go();
-    else film.addEventListener("loadedmetadata", go, { once: true });
+    const go = () => {
+      if (token !== seekToken) return;
+      clearTimer();
+      if (film.readyState < 1) {
+        film.addEventListener("loadedmetadata", go, { once: true });
+        return;
+      }
+      // Already on that frame. No seek, so `seeked` would never arrive.
+      if (Math.abs(film.currentTime - to) <= 0.4) {
+        resume();
+        return;
+      }
+      const reach = film.seekable.length ? film.seekable.end(film.seekable.length - 1) : 0;
+      const waited = performance.now() - started;
+      // Don't assign a time the browser cannot reach yet. That assignment is what snaps back to the opening.
+      if (reach + 0.05 < to && waited < 2500) {
+        film.addEventListener("progress", go, { once: true });
+        timer = window.setTimeout(go, 160);
+        return;
+      }
+      // Hold the playhead. play() before `seeked` cancels the jump.
+      film.pause();
+      const onSeeked = () => {
+        if (token !== seekToken) return;
+        clearTimer();
+        // Landed in the chapter: play. Still on the opening: the seek was clamped, so try again.
+        if (Math.abs(film.currentTime - to) <= 0.45 || performance.now() - started > 3000) resume();
+        else {
+          film.addEventListener("progress", go, { once: true });
+          timer = window.setTimeout(go, 160);
+        }
+      };
+      film.addEventListener("seeked", onSeeked, { once: true });
+      // A rejected seek never fires `seeked`. Check again shortly so the film cannot sit paused.
+      timer = window.setTimeout(() => {
+        film.removeEventListener("seeked", onSeeked);
+        go();
+      }, 420);
+      try { film.currentTime = to; } catch { film.addEventListener("loadeddata", go, { once: true }); }
+    };
+    go();
   };
 
   tabs.forEach((tab) => {
@@ -177,7 +241,7 @@ export function bootHome() {
     if (orb) orb.style.transform = `translate(${orbX}px, -50%) translateX(-50%)`;
     document.documentElement.dataset.fluxShift = ((window.scrollY || 0) / 700).toFixed(3);
     // The tab follows the playhead. Nothing here pauses, seeks, or changes the file.
-    if (!picking && !dragging && film.readyState >= 1) showChapter(chapterAt(film.currentTime));
+    if (!picking && !dragging && !holding && film.readyState >= 1) showChapter(chapterAt(film.currentTime));
     const lens = hero.querySelector<HTMLElement>(".cine-flux-lens");
     const seg = tabs[index];
     if (seg) {
@@ -231,8 +295,11 @@ export function bootHome() {
     film.pause();
     film.autoplay = false;
   } else {
-    // Play the one file. No shader over the picture: a grade here used to darken the film over time.
-    void film.play().catch(() => undefined);
+    // Play as soon as the first frames are in. Calling play() before that used to fail once and never retry, so the film sat for seconds.
+    film.autoplay = true;
+    const kick = () => { if (film.paused) void film.play().catch(() => undefined); };
+    film.addEventListener("loadeddata", kick);
+    if (film.readyState >= 2) kick();
   }
   // Row ripples stay on the work list. They never draw on the hero.
   const armRows = () => {

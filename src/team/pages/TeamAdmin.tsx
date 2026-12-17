@@ -6,22 +6,21 @@ import RoleSettings, { SectionAccessMatrix } from "./RoleSettings";
 import HirePanel from "../components/HirePanel";
 import PayrollSetup from "../components/PayrollSetup";
 import BenefitsAdmin from "../components/BenefitsAdmin";
-import ProjectStories from "./ProjectStories";
 import Leaderboard from "./Leaderboard";
 import { useAuth } from "../lib/auth";
+import { useSearchParam } from "../lib/searchTab";
 import '../components/admin-mobile.css';
-import { useState } from 'react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const adminSections = [
-  ['roles', 'Team roles'], ['stories', 'Project stories'], ['leaderboard', 'Leaderboard points'],
+  ['roles', 'Team roles'], ['leaderboard', 'Leaderboard points'],
   ['hire', 'Hire'], ['pay', 'Pay details'], ['benefits', 'Benefits'],
   ['role-settings', 'Roles Settings'], ['invites', 'Invites'], ['referral-codes', 'Referral codes'],
 ];
 
 export default function TeamAdmin() {
   const { isAdmin } = useAuth();
-  const [section, setSection] = useState('roles');
+  const [section, setSection] = useSearchParam("tab", "roles", adminSections.map(([value]) => value));
   if (!isAdmin) return <p role="alert">Admin access required.</p>;
   return (
     <div className="team-admin space-y-4">
@@ -38,7 +37,6 @@ export default function TeamAdmin() {
         <TabsList className="team-admin-tabs hidden h-auto flex-wrap justify-start gap-1 md:flex">
           <TabsTrigger value="hire">Hire</TabsTrigger>
           <TabsTrigger value="roles">Team roles</TabsTrigger>
-          <TabsTrigger value="stories">Project stories</TabsTrigger>
           <TabsTrigger value="leaderboard">Leaderboard points</TabsTrigger>
           <TabsTrigger value="pay">Pay details</TabsTrigger>
           <TabsTrigger value="benefits">Benefits</TabsTrigger>
@@ -48,7 +46,6 @@ export default function TeamAdmin() {
         </TabsList>
         <TabsContent value="hire"><HirePanel /></TabsContent>
         <TabsContent value="roles"><RoleManager /></TabsContent>
-        <TabsContent value="stories"><ProjectStories /></TabsContent>
         <TabsContent value="leaderboard"><Leaderboard /></TabsContent>
         <TabsContent value="pay"><PayrollSetup /></TabsContent>
         <TabsContent value="benefits"><BenefitsAdmin /></TabsContent>

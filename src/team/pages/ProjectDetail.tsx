@@ -12,6 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/hooks/use-toast";
 import { ArrowLeft, Plus, Trash2, ArrowUpDown, ExternalLink, Pencil, Save, X } from "lucide-react";
 import { useAuth } from "../lib/auth";
+import { useSearchParam } from "../lib/searchTab";
 import { formatCents, toCents, formatDate } from "../lib/format";
 import { getStripeEnvironment } from "@/lib/stripe";
 import ProjectMilestones from "../components/ProjectMilestones";
@@ -20,6 +21,7 @@ import { RhozePanel } from "../components/RhozePanel";
 
 export default function ProjectDetail() {
   const { id } = useParams<{ id: string }>();
+  const [detailTab, setDetailTab] = useSearchParam("tab", "ledger", ["ledger", "payments", "roadmap", "payroll", "notes"]);
   const qc = useQueryClient();
   const { isAdmin } = useAuth();
   const [payOpen, setPayOpen] = useState(false);
@@ -312,7 +314,7 @@ export default function ProjectDetail() {
 
       <RhozePanel projectId={project.id} mode="team" />
 
-      <Tabs defaultValue="ledger">
+      <Tabs value={detailTab} onValueChange={setDetailTab}>
         <TabsList>
           <TabsTrigger value="ledger">Ledger</TabsTrigger>
           <TabsTrigger value="payments">Payments</TabsTrigger>

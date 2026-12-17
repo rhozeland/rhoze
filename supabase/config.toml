@@ -39,6 +39,12 @@ verify_jwt = false
 [functions.notify-task-completed]
 verify_jwt = true
 
+[functions.notify-new-request]
+verify_jwt = true
+
+[functions.send-huddle-recap]
+verify_jwt = true
+
 [functions.youtube-feed]
 verify_jwt = false
 

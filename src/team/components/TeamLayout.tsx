@@ -3,9 +3,9 @@ import "./portal-shell.css";
 import { useAuth } from "../lib/auth";
 import {
   LayoutDashboard, Users, BookOpen,
-  UserCircle2, Shield, LogOut, Calendar,
-  FolderKanban, Inbox, Package, Clock,
-  Sparkles, ExternalLink, PanelLeftClose, PanelLeftOpen, MessageSquare, Trophy, Menu, X, Radio, Newspaper, Rocket, Star } from "lucide-react";
+  Shield, LogOut, Calendar,
+  FolderKanban, Package, Clock,
+  ExternalLink, PanelLeftClose, PanelLeftOpen, Menu, X, Newspaper, Rocket } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useQuery } from "@tanstack/react-query";
@@ -15,30 +15,23 @@ import { useEffect, useState } from "react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { AccentPicker } from "@/components/AccentPicker";
 import { canAccessSection, loadSectionAccess } from "../lib/access";
+import NotificationBell from "./NotificationBell";
 
 const nav = [
-  { to: "/directory", label: "Directory", icon: Calendar },
   { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
-  { to: "/time", label: "Time & Pay", icon: Clock },
   { to: "/projects", label: "Projects", icon: FolderKanban },
+  { to: "/time", label: "Time & Pay", icon: Clock },
   { to: "/crm", label: "CRM", icon: Users },
-  { to: "/docs", label: "Docs & Training", icon: BookOpen },
-  { to: "/leaderboard", label: "Leaderboard", icon: Trophy },
-  { to: "/live-editor", label: "Live Editor", icon: Radio },
-  { to: "/newsroom", label: "Newsroom", icon: Newspaper },
+  { to: "/directory", label: "Directory", icon: Calendar },
+  { to: "/docs", label: "Docs", icon: BookOpen },
 ];
 
 const adminNav = [
-  { to: "/waitlist", label: "Waitlist", icon: Users },
-  { to: "/featured", label: "Get Featured", icon: Star },
-  { to: "/team-admin", label: "Admin portal", icon: Shield },
-  { to: "/intake", label: "Intake", icon: Inbox },
-  { to: "/client-projects", label: "Client projects", icon: FolderKanban },
-  { to: "/requests", label: "Credit requests", icon: MessageSquare },
-  { to: "/catalog", label: "Catalog", icon: Package },
-  { to: "/rewards", label: "$RHOZE Rewards", icon: Sparkles },
+  { to: "/team-admin", label: "Team admin", icon: Shield },
+  { to: "/site-content", label: "Site content", icon: Newspaper },
   { to: "/invest", label: "Investor pledges", icon: Rocket },
   { to: "/payouts", label: "Payouts", icon: Package },
+  { to: "/waitlist", label: "Waitlist", icon: Users },
 ];
 
 function navClass({ isActive }: { isActive: boolean }) {
@@ -56,9 +49,9 @@ function collapsedNavClass({ isActive }: { isActive: boolean }) {
 }
 
 export default function TeamLayout() {
-  const { user, isAdmin, department, roles, signOut } = useAuth();
+  const { user, isAdmin, department, signOut } = useAuth();
   const accessMap = loadSectionAccess();
-  const visibleNav = nav.filter((n) => (n.to === "/leaderboard" && roles.includes("marketing")) || canAccessSection(n.to, { isAdmin, department }, accessMap));
+  const visibleNav = nav.filter((n) => canAccessSection(n.to, { isAdmin, department }, accessMap));
   const navigate = useNavigate();
   const location = useLocation();
   const [collapsed, setCollapsed] = useState<boolean>(() => {
@@ -173,6 +166,7 @@ export default function TeamLayout() {
                 {n.label}
               </NavLink>
             ))}
+            <span className="ml-auto shrink-0"><NotificationBell /></span>
           </div>
           <div className="rounded-xl border border-border bg-card overflow-hidden">
             <div className="max-h-[72vh] overflow-y-auto p-3 sm:p-5">
@@ -199,6 +193,7 @@ export default function TeamLayout() {
         </Button>
         <div className="flex items-center gap-2">
           <span className="text-xs font-semibold">Team portal</span>
+          <NotificationBell />
         </div>
         <NavLink
           to="/settings"
@@ -326,6 +321,9 @@ export default function TeamLayout() {
         </div>
       </aside>
       <main className="team-content flex-1 overflow-auto min-w-0">
+        <div className="sticky top-0 z-20 hidden items-center justify-end border-b border-[#231F20]/10 bg-[#F4F6F7] px-4 py-1 dark:border-[#F4F6F7]/15 dark:bg-[#231F20] md:flex">
+          <NotificationBell />
+        </div>
         <div className="max-w-6xl mx-auto p-4 sm:p-6 md:p-8">
           <Outlet />
         </div>

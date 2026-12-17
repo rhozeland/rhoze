@@ -1,4 +1,5 @@
 import { useState, useMemo, useRef, useCallback, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -145,12 +146,29 @@ function useEntrySaver(queryKey: any[]) {
   return { save, status, flushAll };
 }
 
+const PAY_VIEWS = ["mine", "stubs", "admin", "setup", "payroll", "taxes"] as const;
+type PayView = (typeof PAY_VIEWS)[number];
+
 export default function TimeAndPay() {
   const qc = useQueryClient();
   const { user, isAdmin } = useAuth();
-  const [view, setView] = useState<"mine" | "stubs" | "admin" | "setup" | "payroll" | "taxes">("mine");
-  const [activePeriodId, setActivePeriodId] = useState<string>("");
-  const [editingUserId, setEditingUserId] = useState<string | null>(null);
+  // view, period, and user stay in the URL so a tab switch does not reset payroll.
+  const [params, setParams] = useSearchParams();
+  const patchParams = (patch: Record<string, string | null>) => {
+    const copy = new URLSearchParams(params);
+    for (const [key, value] of Object.entries(patch)) {
+      if (!value) copy.delete(key);
+      else copy.set(key, value);
+    }
+    setParams(copy, { replace: true });
+  };
+  const requested = params.get("view");
+  const view: PayView = (PAY_VIEWS as readonly string[]).includes(requested || "") ? requested as PayView : "mine";
+  const safeView: PayView = !isAdmin && view !== "mine" && view !== "stubs" ? "mine" : view;
+  const setView = (next: PayView) => patchParams({ view: next === "mine" ? null : next });
+  const activePeriodId = params.get("period") ?? "";
+  const setActivePeriodId = (id: string) => patchParams({ period: id || null });
+  const editingUserId = params.get("user");
   const [editingUserName, setEditingUserName] = useState<string>("");
   const [periodForm, setPeriodForm] = useState(() => defaultBiweeklyPeriod());
   const [showPeriodForm, setShowPeriodForm] = useState(false);
@@ -237,12 +255,12 @@ export default function TimeAndPay() {
           <p className="text-sm text-muted-foreground">Biweekly timesheet — totals auto-calculate. Submit when complete; admin approves for payroll.</p>
         </div>
         <div className="flex items-center gap-1 border border-border rounded-lg p-1 bg-muted/30 overflow-x-auto max-w-full">
-          <Button size="sm" variant={view === "mine" ? "secondary" : "ghost"} onClick={() => setView("mine")} className="h-8 shrink-0 text-xs">My timesheet</Button>
-          <Button size="sm" variant={view === "stubs" ? "secondary" : "ghost"} onClick={() => setView("stubs")} className="h-8 shrink-0 text-xs">My pay stubs</Button>
-          {isAdmin && <Button size="sm" variant={view === "admin" ? "secondary" : "ghost"} onClick={() => setView("admin")} className="h-8 shrink-0 text-xs">Approval queue</Button>}
-          {isAdmin && <Button size="sm" variant={view === "setup" ? "secondary" : "ghost"} onClick={() => setView("setup")} className="h-8 shrink-0 text-xs">Payroll setup</Button>}
-          {isAdmin && <Button size="sm" variant={view === "payroll" ? "secondary" : "ghost"} onClick={() => setView("payroll")} className="h-8 shrink-0 text-xs">Run payroll</Button>}
-          {isAdmin && <Button size="sm" variant={view === "taxes" ? "secondary" : "ghost"} onClick={() => setView("taxes")} className="h-8 shrink-0 text-xs">Taxes &amp; remittances</Button>}
+          <Button size="sm" variant={safeView === "mine" ? "secondary" : "ghost"} onClick={() => setView("mine")} className="h-8 shrink-0 text-xs">My timesheet</Button>
+          <Button size="sm" variant={safeView === "stubs" ? "secondary" : "ghost"} onClick={() => setView("stubs")} className="h-8 shrink-0 text-xs">My pay stubs</Button>
+          {isAdmin && <Button size="sm" variant={safeView === "admin" ? "secondary" : "ghost"} onClick={() => setView("admin")} className="h-8 shrink-0 text-xs">Approval queue</Button>}
+          {isAdmin && <Button size="sm" variant={safeView === "setup" ? "secondary" : "ghost"} onClick={() => setView("setup")} className="h-8 shrink-0 text-xs">Payroll setup</Button>}
+          {isAdmin && <Button size="sm" variant={safeView === "payroll" ? "secondary" : "ghost"} onClick={() => setView("payroll")} className="h-8 shrink-0 text-xs">Run payroll</Button>}
+          {isAdmin && <Button size="sm" variant={safeView === "taxes" ? "secondary" : "ghost"} onClick={() => setView("taxes")} className="h-8 shrink-0 text-xs">Taxes &amp; remittances</Button>}
         </div>
       </div>
 
@@ -399,22 +417,21 @@ export default function TimeAndPay() {
             No pay periods yet. Ask an admin to create the first period.
           </div>
         )
-      ) : view === "stubs" ? (
+      ) : safeView === "stubs" ? (
         <div className="space-y-4"><MyPayrollSetup userId={user?.id ?? ""} /><MyPayStubs userId={user?.id ?? ""} periods={periods ?? []} /></div>
-      ) : view === "admin" && isAdmin ? (
+      ) : safeView === "admin" && isAdmin ? (
         <ApprovalQueue
           periodId={periodId}
           onEditDraft={(sheet) => {
-            setEditingUserId(sheet.user_id);
             setEditingUserName(sheet.profile?.display_name || sheet.profile?.alias || sheet.profile?.email || "Team member");
-            setView("mine");
+            patchParams({ view: null, user: sheet.user_id });
           }}
         />
-      ) : view === "taxes" && isAdmin ? (
+      ) : safeView === "taxes" && isAdmin ? (
         <RemittanceReport />
-      ) : view === "setup" && isAdmin ? (
+      ) : safeView === "setup" && isAdmin ? (
         <PayrollSetup />
-      ) : view === "payroll" && isAdmin && activePeriod ? (
+      ) : safeView === "payroll" && isAdmin && activePeriod ? (
         <PayrollRun period={activePeriod} />
       ) : (
         <MyTimesheet
@@ -423,7 +440,7 @@ export default function TimeAndPay() {
           editorName={editingUserId ? editingUserName : undefined}
           adminEdit={!!editingUserId && isAdmin}
           onExitEdit={editingUserId ? () => {
-            setEditingUserId(null);
+            patchParams({ user: null });
             setEditingUserName("");
           } : undefined}
         />

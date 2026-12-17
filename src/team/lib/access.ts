@@ -29,9 +29,8 @@ export const OPEN_SECTIONS = ["/", "/settings", "/directory", "/docs", "/project
 export const DEFAULT_SECTION_ACCESS: Record<string, Dept[]> = {
   "/time": ["hr", "operations", "marketing", "development", "sales"],
   "/crm": ["marketing", "sales"],
-  "/leaderboard": ["marketing"],
-  "/live-editor": ["marketing"],
-  "/newsroom": ["marketing"],
+  // Leaderboard, the live editor, and the newsroom left the main sidebar.
+  // They stay admin-only: missing from this map means only admins can open them.
 };
 
 const STORAGE_KEY = "sectionAccess.v1";

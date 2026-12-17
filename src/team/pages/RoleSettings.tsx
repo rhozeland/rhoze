@@ -387,9 +387,6 @@ export default function RoleSettings() {
 const SECTION_LABELS: Record<string, string> = {
   "/crm": "CRM",
   "/time": "Time & Pay",
-  "/leaderboard": "Leaderboard",
-  "/live-editor": "Live Editor",
-  "/newsroom": "Newsroom",
 };
 
 export function SectionAccessMatrix() {

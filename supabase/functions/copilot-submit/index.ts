@@ -88,7 +88,7 @@ Deno.serve(async (req) => {
         contract_accepted: false,
         deposit_cents: 0,
         subscribe_monthly: convo.recommended_pathway === "subscribe",
-        status: "new",
+        status: "new", // inbox shows new, concierge, and pending together
         total_cents: convo.estimate_low_cents ?? 0,
       })
       .select("id")

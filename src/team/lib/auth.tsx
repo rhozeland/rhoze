@@ -28,6 +28,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState(false);
   const activeUser = useRef<string | undefined>();
+  // True after the first successful role lookup, so a later token refresh can skip it.
+  const bootstrapped = useRef(false);
 
   const loadRoles = async (uid: string | undefined) => {
     if (!uid) {
@@ -53,9 +55,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let active = true;
     const fail = () => { if (active) { setAuthError(true); setLoading(false); } };
     // Set listener BEFORE getSession (required pattern)
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => {
-      setSession(s);
-      activeUser.current = s?.user.id;
+    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
+      const nextId = s?.user?.id;
+      const samePerson = !!nextId && activeUser.current === nextId;
+      // Chrome fires SIGNED_IN again when you return to the tab, and TOKEN_REFRESHED
+      // while you are still reading a page. Same person, already loaded: keep the page.
+      if (bootstrapped.current && samePerson && event !== "USER_UPDATED" && (event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "INITIAL_SESSION")) {
+        setSession(s);
+        return;
+      }
+      activeUser.current = nextId;
       setAuthError(false);
       setRoles([]);
       setDepartment(null);
@@ -72,6 +81,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Defer Supabase calls to avoid deadlock inside the callback
 
       if (s?.user) {
+        // Hold the session until roles land, so the gate does not flash "no access".
+        setSession(null);
         setTimeout(async () => {
           if (!active || activeUser.current !== s.user.id) return;
           try {
@@ -83,10 +94,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           }
           // Project codes are redeemed by Portal, which also routes to the result.
           await loadRoles(s.user.id);
-          if (active && activeUser.current === s.user.id) setLoading(false);
+          if (active && activeUser.current === s.user.id) {
+            bootstrapped.current = true;
+            setSession(s);
+            setLoading(false);
+          }
           } catch { fail(); }
         }, 0);
       } else {
+        bootstrapped.current = false;
+        setSession(null);
         setRoles([]);
         setDepartment(null);
         setLoading(false);
@@ -96,7 +113,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     supabase.auth.getSession().then(async ({ data: { session: s }, error }) => {
       if (!active) return;
       if (error) throw error;
-      setSession(s);
       activeUser.current = s?.user.id;
       if (s?.user) {
         // A revoked/expired token can still sit in storage and make every
@@ -114,8 +130,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           return;
         }
         await loadRoles(s.user.id);
-        if (active) setLoading(false);
+        if (active && activeUser.current === s.user.id) {
+          bootstrapped.current = true;
+          setSession(s);
+          setLoading(false);
+        }
       } else {
+        setSession(null);
         setLoading(false);
       }
     }).catch(fail);

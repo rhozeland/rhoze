@@ -36,12 +36,13 @@ export default function ConciergeForm({
     }
     setBusy(true);
     try {
-      // Save contact email onto the conversation via an intake_request row.
+      // The inbox lists status "new", so this brief is never hidden from the team.
+      const brief = [`Project type: ${type}`, `Timeline: ${timeline}`, `Budget: ${budget}`, "", desc.trim()].join("\n");
       await supabase.from("intake_requests").insert({
         contact_name: email.split("@")[0],
         contact_email: email.trim(),
-        message: desc.trim(),
-        status: "concierge",
+        message: brief,
+        status: "new",
       });
       const seed = [
         `Project type: ${type}`,

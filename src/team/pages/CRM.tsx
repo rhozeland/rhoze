@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useSearchParam } from "../lib/searchTab";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "../lib/auth";
@@ -8,8 +9,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { toast } from "@/hooks/use-toast";
 import {
-  Search, Plus, X, Instagram, DollarSign, Users as UsersIcon,
-  MessageCircle, ExternalLink, Tag, Trash2, ChevronDown, Check, BarChart3,
+  Search, Plus, X,
+  ExternalLink, Tag, Trash2, ChevronDown, Check,
 } from "lucide-react";
 
 type Contact = {
@@ -57,7 +58,7 @@ type View =
   | "ig-leads";
 
 const VIEWS: { id: View; label: string; hint: string }[] = [
-  { id: "people", label: "People", hint: "Clients & contacts" },
+  { id: "people", label: "Contacts", hint: "Clients and contacts" },
   { id: "ig-active", label: "IG · active", hint: "Live conversations" },
   { id: "ig-inbound", label: "IG · inbound", hint: "They reached out" },
   { id: "ig-cold", label: "IG · cold", hint: "Sent, no reply" },
@@ -79,11 +80,10 @@ function fmtDate(d: string | null) {
 export default function CRM() {
   const qc = useQueryClient();
   const { user } = useAuth();
-  const [view, setView] = useState<View>("people");
+  const [view, setView] = useSearchParam("tab", "people", VIEWS.map((item) => item.id));
   const [search, setSearch] = useState("");
   const [openThread, setOpenThread] = useState<Thread | null>(null);
   const [adding, setAdding] = useState(false);
-  const [showStats, setShowStats] = useState(false);
   // People view: source filter
   const [peopleSource, setPeopleSource] = useState<"all" | "paying" | "manual">("all");
   // Live toggle filters (IG views only)
@@ -151,16 +151,6 @@ export default function CRM() {
     return list;
   }, [contactsQ.data, peopleSource, search]);
 
-  // Stats strip
-  const stats = useMemo(() => {
-    const cs = contactsQ.data ?? [];
-    const ts = threadsQ.data ?? [];
-    const totalSpend = cs.reduce((s, c) => s + (c.lifetime_spend_cents || 0), 0);
-    const active = ts.filter((t) => t.status === "Active Conversation").length;
-    const inbound = ts.filter((t) => t.status?.startsWith("Inbound")).length;
-    return { clients: cs.length, totalSpend, igLeads: ts.length, active, inbound };
-  }, [contactsQ.data, threadsQ.data]);
-
   const updateContact = useMutation({
     mutationFn: async ({ id, patch }: { id: string; patch: Partial<Contact> }) => {
       const { error } = await supabase.from("contacts").update(patch).eq("id", id);
@@ -221,7 +211,7 @@ export default function CRM() {
         <div>
           <h1 className="text-2xl font-semibold">CRM</h1>
           <p className="text-sm text-muted-foreground">
-            Square clients & Instagram leads — one workspace, edited in place.
+            Contacts and the lead feed, edited in place.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
@@ -234,9 +224,6 @@ export default function CRM() {
               className="pl-9 w-full sm:w-72"
             />
           </div>
-          <Button size="sm" variant="ghost" onClick={() => setShowStats((s) => !s)} title="Toggle stats">
-            <BarChart3 size={14} /> {showStats ? "Hide stats" : "Stats"}
-          </Button>
           {!showThreads && (
             <Button size="sm" onClick={() => setAdding(true)}>
               <Plus size={14} /> New
@@ -244,17 +231,6 @@ export default function CRM() {
           )}
         </div>
       </div>
-
-      {/* Stats strip — collapsed by default */}
-      {showStats && (
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-          <Stat icon={<UsersIcon size={14} />} label="Clients" value={String(stats.clients)} />
-          <Stat icon={<DollarSign size={14} />} label="Lifetime spend" value={fmtMoney(stats.totalSpend)} />
-          <Stat icon={<Instagram size={14} />} label="IG records" value={String(stats.igLeads)} />
-          <Stat icon={<MessageCircle size={14} />} label="Active chats" value={String(stats.active)} accent />
-          <Stat icon={<MessageCircle size={14} />} label="Inbound waiting" value={String(stats.inbound)} accent />
-        </div>
-      )}
 
       {/* Tabs */}
       <div className="flex gap-1 border-b border-border overflow-x-auto -mx-1 px-1">
@@ -358,25 +334,6 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
     >
       {on && <Check size={11} />} {children}
     </button>
-  );
-}
-
-function Stat({
-  icon, label, value, accent,
-}: { icon: React.ReactNode; label: string; value: string; accent?: boolean }) {
-  return (
-    <div
-      className={cn(
-        "rounded-lg border border-border bg-card p-3 flex items-center gap-3",
-        accent && "bg-primary/5 border-primary/30",
-      )}
-    >
-      <div className="text-muted-foreground">{icon}</div>
-      <div>
-        <div className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</div>
-        <div className="text-sm font-semibold">{value}</div>
-      </div>
-    </div>
   );
 }
 

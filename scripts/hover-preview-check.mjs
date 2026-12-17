@@ -182,7 +182,6 @@ async function shotFrame(slug, file) {
 }
 await shotFrame('jsal-rising-phoenix', 'phoenix-hero-d.png');
 await shotFrame('runners-club', 'runners-club-hero.png');
-await shotFrame('toronto-wholesale-meats', 'twm-hero.png');
 
 if (!shotPick) throw new Error('Could not photograph a Selected work clip.');
 console.log(JSON.stringify({

@@ -25,7 +25,7 @@ html.site-embedded .story-page .page-shell{max-width:none;margin:0;border:0;bord
 .story-page .lore-hero,.story-page .lore-close{display:grid;gap:22px;align-content:start;justify-items:start;width:100%;box-sizing:border-box;padding:48px clamp(24px,4vw,48px);border-radius:20px;border:0;background:#F4F6F7;box-shadow:none}
 /* Room under the floating pill so the eyebrow is not covered. */
 .story-page .lore-hero{min-height:0;padding-top:120px}
-.story-page .lore-bar{width:112px;height:4px;border-radius:999px;background:linear-gradient(90deg,#F24CAE,#7CD5F0,#F78D11,#70CDA9,#FAE704)}
+.story-page .lore-bar{width:112px;height:4px;border-radius:999px;background:#231F20}
 .story-page .lore-hero .rz-mono,.story-page .lore-close .rz-mono{color:#231F20;opacity:.6}
 .story-page .lore-hero h1{margin:0;max-width:14ch;font:500 clamp(3rem,6.2vw,5.4rem)/.96 "Neue Haas Grotesk Display Pro","Helvetica Neue",Inter,system-ui,sans-serif;letter-spacing:-.045em;color:#231F20;text-wrap:balance}
 /* One line and the buttons. The old display headline left a tall empty card. */

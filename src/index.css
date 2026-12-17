@@ -68,7 +68,7 @@
     --font-display: var(--rz-display);
     --font-body: var(--rz-body);
 
-    --gradient-pastel: linear-gradient(135deg, hsl(170 60% 90%), hsl(300 60% 92%), hsl(194 68% 94%));
+    --gradient-pastel: #F4F6F7;
     --gradient-mint: linear-gradient(135deg, hsl(170 60% 55%), hsl(170 80% 65%));
     --shadow-soft: var(--rz-shadow);
     --shadow-lift: var(--rz-shadow-lift);
@@ -96,7 +96,7 @@
     --house-hover-shadow: 0 8px 22px hsl(0 0% 0% / .3);
     --pass-blue: 224 88% 40%;
     --pass-text: 0 0% 100%;
-    --pass-gradient: linear-gradient(115deg, hsl(var(--pass-sky)), hsl(216 90% 55%) 48%, hsl(var(--pass-blue)));
+    --pass-gradient: #231F20;
     --pass-shadow: 0 18px 34px -16px hsl(224 65% 22% / .5), 0 2px 0 hsl(224 65% 22% / .25);
   }
 
@@ -136,7 +136,7 @@
     --rhoze-surface: 240 10% 10%;
     --rhoze-surface-hover: 240 10% 14%;
 
-    --gradient-pastel: linear-gradient(135deg, hsl(170 40% 20%), hsl(300 30% 18%), hsl(260 30% 16%));
+    --gradient-pastel: #161314;
     --gradient-mint: linear-gradient(135deg, hsl(170 60% 40%), hsl(170 80% 50%));
     --shadow-soft: none;
     --shadow-lift: none;

@@ -9,28 +9,28 @@ const pillars = [
     label: "Visual",
     desc: "Film, photo, art direction.",
     Icon: Camera,
-    gradient: "linear-gradient(135deg, hsl(28 100% 88%), hsl(20 95% 78%))",
+    gradient: "#F4F6F7",
   },
   {
     href: "/projects.html",
     label: "Audio",
     desc: "Music, podcasts, sound.",
     Icon: AudioLines,
-    gradient: "linear-gradient(135deg, hsl(220 100% 92%), hsl(230 95% 84%))",
+    gradient: "#F4F6F7",
   },
   {
     href: "/start.html",
     label: "Development",
     desc: "Tools and the app.",
     Icon: Activity,
-    gradient: "linear-gradient(135deg, hsl(50 100% 88%), hsl(45 95% 78%))",
+    gradient: "#FAE704",
   },
   {
     href: "/events.html",
     label: "Events",
     desc: "Live sessions & meetups.",
     Icon: CalendarDays,
-    gradient: "linear-gradient(135deg, hsl(340 100% 92%), hsl(330 95% 84%))",
+    gradient: "#F4F6F7",
   },
 ];
 

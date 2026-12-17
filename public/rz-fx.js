@@ -64,7 +64,10 @@
   }
 
   function createSpectrum(canvas, opts){
+    // No WebGL on the public site. The old field was a cycling rainbow wash.
     opts = opts || {};
+    if (canvas) canvas.dataset.fallback = 'true';
+    return { setState: function(){}, destroy: function(){}, fallback: true, release: function(){}, getState: function(){ return { reduced: true }; } };
     var coarse = window.matchMedia('(pointer: coarse)').matches;
     var gl = null; try { gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' }); } catch(e) {}
     if (!gl) { canvas.dataset.fallback = 'true'; return { setState: function(){}, destroy: function(){}, fallback: true }; }
@@ -152,6 +155,8 @@
   // SpectrumBackground: one fixed canvas + paper veil behind every page (not inside embedded frames).
   var spec = null;
   function background(){
+    // Solid paper only. The old canvas cycled magenta, aqua, orange, green and yellow behind every page.
+    return;
     if (spec || root.classList.contains('site-embedded') || root.querySelector('canvas.spectrum-bg')) return;
     var cv = document.createElement('canvas'); cv.className = 'spectrum-bg'; cv.setAttribute('aria-hidden', 'true');
     var veil = document.createElement('div'); veil.className = 'spectrum-veil'; veil.setAttribute('aria-hidden', 'true');

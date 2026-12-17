@@ -75,7 +75,7 @@
 .rz-portfolio-facts>div{border:1px solid hsl(var(--wsl));border-radius:999px;padding:4px 12px;display:flex;gap:6px;align-items:baseline;font-size:12px}
 .rz-portfolio-facts dt{margin:0!important;font-size:10px;text-transform:uppercase;letter-spacing:.08em}
 .rz-portfolio-facts dd{margin:0!important}
-.rz-archive-dark .rz-portfolio-sidebar>section.rz-portfolio-back{background:linear-gradient(150deg,hsl(var(--wsy)/.14),hsl(var(--wsp)) 55%);border-color:hsl(var(--wsy)/.35);border-radius:14px;padding:18px}
+.rz-archive-dark .rz-portfolio-sidebar>section.rz-portfolio-back{background:#F4F6F7;border-color:hsl(var(--wsy)/.35);border-radius:14px;padding:18px}
 .rz-portfolio-back h2{font-size:12px!important;text-transform:uppercase;letter-spacing:.12em;color:hsl(var(--wsy))}
 .rz-portfolio-back-row{display:flex;gap:12px;padding:12px 0}
 .rz-portfolio-back-row+.rz-portfolio-back-row{border-top:1px dashed hsl(var(--wsl))}

@@ -1199,7 +1199,7 @@
         function tbFillFor(section) {
           var c = tbState.cfg[section];
           if (!c) return "#FFFFFF";
-          if (c.mode === "gradient") return "url(#tb-grad-" + section + ")";
+          if (c.mode === "gradient") return "#231F20";
           if (c.mode === "pattern")  return "url(#tb-pat-" + section + ")";
           return c.color || "#FFFFFF";
         }
@@ -1268,7 +1268,7 @@
             host.style.gridTemplateColumns = "repeat(4,1fr)";
             host.innerHTML = TB_GRADIENTS.map(function (g, i) {
               var active = cur.mode === "gradient" && cur.colors && cur.colors[0] === g[0] && cur.colors[1] === g[1] ? " active" : "";
-              return '<button type="button" class="lb-tb-sw' + active + '" data-gi="' + i + '" style="background:linear-gradient(135deg,' + g[0] + ',' + g[1] + ')"></button>';
+              return '<button type="button" class="lb-tb-sw' + active + '" data-gi="' + i + '" style="background:#231F20"></button>';
             }).join("");
             Array.prototype.forEach.call(host.querySelectorAll(".lb-tb-sw"), function (b) {
               b.addEventListener("click", function () {

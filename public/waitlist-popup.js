@@ -11,8 +11,8 @@
   var ROLES = [['artist','Artist'],['brand','Brand'],['creative','Creative for hire'],['fan','Fan']];
   function remember(joined){ try { localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), joined: !!joined })); } catch(e) {} }
   var css = '.rzwl-back{position:fixed;inset:0;z-index:2147483000;background:rgba(10,10,14,.55);display:flex;align-items:center;justify-content:center;padding:16px;font-family:inherit;animation:rzwl-in .25s ease both}'
-   + '.rzwl{position:relative;width:min(440px,100%);max-height:calc(100vh - 32px);overflow:auto;border-radius:20px;padding:24px;background:linear-gradient(135deg,#fff3ea,#fff9e0 50%,#e6f8f6);color:#141418;box-shadow:0 24px 70px rgba(0,0,0,.35)}'
-   + 'html.dark .rzwl,html.release-mode .rzwl{background:linear-gradient(135deg,#2a211d,#26241a 50%,#1a2726);color:#f3f1ec}'
+   + '.rzwl{position:relative;width:min(440px,100%);max-height:calc(100vh - 32px);overflow:auto;border-radius:20px;padding:24px;background:#F4F6F7;color:#231F20;box-shadow:0 24px 70px rgba(0,0,0,.35)}'
+   + 'html.dark .rzwl,html.release-mode .rzwl{background:#231F20;color:#F4F6F7}'
    + '.rzwl h2{font-size:24px;line-height:1.15;font-weight:500;margin:4px 0 8px}.rzwl p{margin:0;font-size:13px;line-height:1.5;opacity:.75}'
    + '.rzwl-eye{font-size:11px;text-transform:uppercase;letter-spacing:.12em;opacity:.6}'
    + '.rzwl-x{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:999px;border:0;background:rgba(0,0,0,.08);color:inherit;font-size:18px;cursor:pointer}'

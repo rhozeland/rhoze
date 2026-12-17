@@ -8,12 +8,11 @@ import {
   ALLEY_FILM,
   CATEGORIES,
   CATALOG,
-  HERO_STILL,
+  HERO_FILM,
   HOVER_STILL,
   LOOK,
   STORE_URL,
   applyLive,
-  frameStyle,
   money,
   piecesIn,
   productUrl,
@@ -136,11 +135,11 @@ export default function ShopPage() {
 
   useEffect(() => { document.title = "Shop | Rhozeland"; }, []);
   useEffect(() => {
-    // The still is the first paint. The varsity loop stays off this page: its close-up is yellow.
+    // Poster first. The film itself is the real varsity shoot, at its own shape.
     const link = document.createElement("link");
     link.rel = "preload";
     link.as = "image";
-    link.href = HERO_STILL.file;
+    link.href = HERO_FILM.poster;
     document.head.appendChild(link);
     return () => link.remove();
   }, []);
@@ -190,7 +189,7 @@ export default function ShopPage() {
             </div>
           </motion.div>
           <div className="rz-shop-hero-frame">
-            <img src={HERO_STILL.file} alt={HERO_STILL.alt} style={frameStyle(HERO_STILL)} decoding="async" fetchPriority="high" />
+            <Film className="rz-shop-hero-film" eager {...HERO_FILM} />
           </div>
         </section>
 
@@ -201,12 +200,8 @@ export default function ShopPage() {
               <h2 id="shop-look">The clothes, worn.</h2>
             </header>
             <div className="rz-look-lead">
-              <LookCard layout="lead" still={LOOK.front} piece={find(LOOK.front.handle)} />
-              <LookCard layout="side" still={LOOK.vest} piece={find(LOOK.vest.handle)} />
-            </div>
-            <div className="rz-look-pair">
-              <LookCard layout="grey" still={LOOK.grey} piece={find(LOOK.grey.handle)} />
-              <LookCard layout="tee" still={LOOK.tee} piece={find(LOOK.tee.handle)} />
+              <LookCard layout="lead" still={LOOK.tee} piece={find(LOOK.tee.handle)} />
+              <LookCard layout="side" still={LOOK.cream} piece={find(LOOK.cream.handle)} />
             </div>
             <LookCard layout="group" still={LOOK.group} piece={find(LOOK.group.handle)} />
             {/* The rose film stays 9:16 beside a short line, on the paper. It is not a product. */}
@@ -219,10 +214,7 @@ export default function ShopPage() {
                 <p className="rz-alley-line">She stops for the rose.</p>
               </div>
             </section>
-            <div className="rz-look-close">
-              <LookCard layout="wide" still={LOOK.wide} piece={find(LOOK.wide.handle)} />
-              <LookCard layout="cream" still={LOOK.cream} piece={find(LOOK.cream.handle)} />
-            </div>
+            <LookCard layout="wide" still={LOOK.wide} piece={find(LOOK.wide.handle)} />
           </section>
 
           <section className="rz-rack" id="shop-products" aria-labelledby="shop-rack">

@@ -38,13 +38,14 @@
   object-fit: cover;
   display: block;
 }
-/* The still is the first paint. The film fades in once it can play. The canvas stays clear until then. */
-.cine-poster { z-index: 0; object-position: 42% 18%; }
-.cine-video { z-index: 1; opacity: 0; transition: opacity 0.45s ease; }
+/* One picture at a time. The still matches the first film frame, then the film replaces it.
+   The WebGL canvas stays off this stage: drawing the film twice made a soft double exposure. */
+.cine-poster { z-index: 0; object-position: 70% 42%; opacity: 1; }
+.cine-video { z-index: 1; object-position: 70% 42%; opacity: 0; }
 .cine-hero.is-footage .cine-video { opacity: 1; }
-.cine-gl { z-index: 2; opacity: 0; pointer-events: none; transition: opacity 0.45s ease; }
-/* The grade fades in only after a real frame is drawn, so it cannot cover the poster with black. */
-.cine-hero.is-open .cine-gl { opacity: 1; }
+.cine-hero.is-footage .cine-poster { opacity: 0; }
+.cine-poster, .cine-video { transition: opacity 180ms linear; }
+.cine-hero .cine-gl { display: none !important; }
 .cine-copy {
   position: relative;
   z-index: 3;
@@ -66,8 +67,8 @@
   position: absolute;
   z-index: -1;
   inset: 0;
-  /* Headline side only. 35% is the darkest this scrim is allowed to get. */
-  background: linear-gradient(100deg, rgba(8, 6, 10, 0.35) 0%, rgba(8, 6, 10, 0.16) 26%, transparent 46%);
+  /* 55% of this ink was still under 4.5:1 on the bright sky. 68% clears the smaller line, then it is gone by mid-frame. */
+  background: linear-gradient(90deg, rgba(35, 31, 32, 0.68) 0%, rgba(35, 31, 32, 0.68) 38%, rgba(35, 31, 32, 0) 50%);
   pointer-events: none;
 }
 .cine-hero h1 {
@@ -537,10 +538,10 @@ html:has(.rz-flux):not(.site-embedded) body:has(.site-nav) div:has(> .site-nav) 
   max-width: min(1080px, calc(100% - 32px));
   padding: 6px;
   border-radius: 28px;
-  /* Dark enough that 80% white still clears AA on a bright frame. */
-  background: rgba(20, 18, 19, 0.74);
-  -webkit-backdrop-filter: blur(22px) saturate(160%);
-  backdrop-filter: blur(22px) saturate(160%);
+  /* Solid ink. The shared refraction filter painted a green fringe under this bar. */
+  background: rgba(20, 18, 19, 0.92);
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 18px 40px rgba(0, 0, 0, 0.28);
   overflow-x: auto;
 }

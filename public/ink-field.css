@@ -34,7 +34,6 @@ html.rz-ink .rz-home,
 html.rz-ink .cine-stage { background: transparent !important; }
 /* Glass bends the ink behind it. The selected tab stays a solid ink pill with white type. */
 html.rz-ink .cine-glass-card,
-html.rz-ink .cine-flux,
 html.rz-ink header.site-nav.rz-hd:not(.is-stuck) .rz-hd-pill,
 html.rz-ink .rz-ft {
   -webkit-backdrop-filter: url(#rz-refract) blur(16px) saturate(150%);

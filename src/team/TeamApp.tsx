@@ -7,18 +7,15 @@ import Directory from "./pages/Directory";
 import Settings from "./pages/Settings";
 import TeamAdmin from "./pages/TeamAdmin";
 import WaitlistAdmin from "./pages/WaitlistAdmin";
-import FeaturedAdmin from "./pages/FeaturedAdmin";
 import Payouts from "./pages/Payouts";
 import Rewards from "./pages/Rewards";
 import Leaderboard from "./pages/Leaderboard";
 import LiveEditor from "./pages/LiveEditor";
-import Newsroom from "./pages/Newsroom";
 import InvestAdmin from "./pages/InvestAdmin";
 import Projects from "./pages/Projects";
 import ProjectDetail from "./pages/ProjectDetail";
 import Catalog from "./pages/Catalog";
-import Intake from "./pages/Intake";
-import ClientProjects from "./pages/ClientProjects";
+import SiteContent from "./pages/SiteContent";
 import Requests from "./pages/Requests";
 import TimeAndPay from "./pages/TimeAndPay";
 import ClientPortal from "./pages/ClientPortal";
@@ -32,8 +29,7 @@ import { useAuth } from "./lib/auth";
 import { canAccessSection, DEPT_LABELS, loadSectionAccess } from "./lib/access";
 
 function RequireSection({ path, children }: { path: string; children: React.ReactNode }) {
-  const { isAdmin, department, roles } = useAuth();
-  if (path === "/leaderboard" && roles.includes("marketing")) return <>{children}</>;
+  const { isAdmin, department } = useAuth();
   if (canAccessSection(path, { isAdmin, department }, loadSectionAccess())) return <>{children}</>;
   const allowed = loadSectionAccess()[path];
   return (
@@ -50,7 +46,8 @@ function RequireSection({ path, children }: { path: string; children: React.Reac
 
 function RequireTeam({ children }: { children: React.ReactNode }) {
   const { loading, session, isTeam } = useAuth();
-  if (loading) return <div className="p-8 text-sm text-muted-foreground">Loading…</div>;
+  // A token refresh keeps the session, so the open page stays mounted.
+  if (loading && !session) return <div className="p-8 text-sm text-muted-foreground">Loading…</div>;
   if (!session) return <Navigate to="/login?as=team" replace />;
   if (!isTeam)
     return (
@@ -110,8 +107,8 @@ export default function TeamApp() {
         <Route path="projects" element={<Projects />} />
         <Route path="projects/:id" element={<ProjectDetail />} />
         <Route path="catalog" element={<Catalog />} />
-        <Route path="intake" element={<Intake />} />
-        <Route path="client-projects" element={<RequireSection path="/client-projects"><ClientProjects /></RequireSection>} />
+        <Route path="intake" element={<Navigate to="/projects?tab=inbox" replace />} />
+        <Route path="client-projects" element={<Navigate to="/projects?tab=pipeline" replace />} />
         <Route path="requests" element={<Requests />} />
         <Route path="time" element={<RequireSection path="/time"><TimeAndPay /></RequireSection>} />
         {/* Legacy URLs */}
@@ -122,7 +119,8 @@ export default function TeamApp() {
         <Route path="settings" element={<Settings />} />
         <Route path="team-admin" element={<RequireSection path="/team-admin"><TeamAdmin /></RequireSection>} />
         <Route path="waitlist" element={<WaitlistAdmin />} />
-        <Route path="featured" element={<FeaturedAdmin />} />
+        <Route path="featured" element={<Navigate to="/site-content?tab=featured" replace />} />
+        <Route path="site-content" element={<RequireSection path="/site-content"><SiteContent /></RequireSection>} />
         <Route path="payouts" element={<Payouts />} />
         <Route path="roles" element={<Navigate to="/team-admin" replace />} />
         <Route path="invites" element={<Navigate to="/team-admin" replace />} />
@@ -130,7 +128,7 @@ export default function TeamApp() {
         <Route path="rewards" element={<Rewards />} />
         <Route path="leaderboard" element={<RequireSection path="/leaderboard"><Leaderboard /></RequireSection>} />
         <Route path="live-editor" element={<RequireSection path="/live-editor"><LiveEditor /></RequireSection>} />
-        <Route path="newsroom" element={<RequireSection path="/newsroom"><Newsroom /></RequireSection>} />
+        <Route path="newsroom" element={<Navigate to="/site-content?tab=newsroom" replace />} />
         <Route path="invest" element={<InvestAdmin />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

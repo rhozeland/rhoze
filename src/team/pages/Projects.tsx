@@ -1,182 +1,301 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+// One Projects desk: the public request inbox and the client pipeline.
+// Old /intake and /client-projects addresses land here.
+import { useEffect, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { useSearchParam } from "../lib/searchTab";
+import { useSearchParams } from "react-router-dom";
+import { toast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
-import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
-import { toast } from "@/hooks/use-toast";
-import { Plus, Search, FolderOpen, Copy } from "lucide-react";
-import { useAuth } from "../lib/auth";
-import { formatCents } from "../lib/format";
 
-function generateCode() {
-  // RHZ-XXXX-XXXX
-  const seg = () => Math.random().toString(36).slice(2, 6).toUpperCase();
-  return `RHZ-${seg()}-${seg()}`;
-}
+const OPEN = ["new", "concierge", "pending"];
+const PIPE = [
+  ["brief", "Brief"],
+  ["estimate_sent", "Estimate sent"],
+  ["deposit_pending", "Deposit pending"],
+  ["active", "Active"],
+  ["completed", "Completed"],
+] as const;
+
+type RequestRow = {
+  id: string;
+  contact_name: string;
+  contact_email: string;
+  contact_phone: string | null;
+  message: string | null;
+  status: string;
+  cart: unknown;
+  release_id: string | null;
+  created_at: string;
+};
+
+type ReleaseRow = {
+  id: string;
+  title: string | null;
+  client_status: string;
+  creator_name: string | null;
+  creator_email: string | null;
+  assigned_to: string | null;
+  priority: string | null;
+  updated_at: string;
+};
+
+type Person = { id: string; display_name: string | null; email: string | null };
+
+const priorityTone: Record<string, string> = {
+  urgent: "bg-[#FAE704] text-[#231F20]",
+  high: "bg-[#FAE704] text-[#231F20]",
+  normal: "bg-[#231F20] text-[#F4F6F7]",
+  low: "border border-[#231F20]/30 text-[#231F20] dark:border-[#F4F6F7]/30 dark:text-[#F4F6F7]",
+};
 
 export default function Projects() {
   const qc = useQueryClient();
-  const { isAdmin } = useAuth();
-  const [open, setOpen] = useState(false);
-  const [q, setQ] = useState("");
-  const [form, setForm] = useState({
-    title: "",
-    client_name: "",
-    client_email: "",
-    client_phone: "",
-    package_id: "",
-    notes: "",
-  });
+  const [tab, setTab] = useSearchParam("tab", "inbox", ["inbox", "pipeline"]);
+  const [params] = useSearchParams();
+  const focusId = params.get("req");
+  const [scope, setScope] = useState("");
+  const [price, setPrice] = useState("");
 
-  const { data: projects, isLoading } = useQuery({
-    queryKey: ["projects", q],
+  const requests = useQuery({
+    queryKey: ["project-inbox"],
     queryFn: async () => {
-      let query = supabase.from("projects").select("*").order("created_at", { ascending: false });
-      if (q) query = query.or(`title.ilike.%${q}%,client_name.ilike.%${q}%,client_email.ilike.%${q}%`);
-      const { data, error } = await query;
+      const { data, error } = await supabase.from("intake_requests").select("*").order("created_at", { ascending: false });
       if (error) throw error;
-      return data;
+      return (data ?? []) as RequestRow[];
     },
   });
 
-  const { data: packages } = useQuery({
-    queryKey: ["service_packages_active"],
+  const pipeline = useQuery({
+    queryKey: ["project-pipeline"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("service_packages").select("id, slug, name, kind, category, description, price_cents, credits, credits_cost, billing_interval, min_quantity, is_active, sort_order, created_at, updated_at").eq("is_active", true).order("sort_order");
-      if (error) throw error;
-      return data;
-    },
-  });
-
-  const create = useMutation({
-    mutationFn: async () => {
-      if (!form.title.trim() || !form.client_name.trim()) throw new Error("Title and client name required");
-      const code = generateCode();
-      const pkg = packages?.find((p: any) => p.id === form.package_id);
       const { data, error } = await supabase
-        .from("projects")
-        .insert({
-          title: form.title.trim(),
-          client_name: form.client_name.trim(),
-          client_email: form.client_email.trim() || null,
-          client_phone: form.client_phone.trim() || null,
-          package_id: form.package_id || null,
-          credit_balance: pkg?.credits ?? 0,
-          notes: form.notes.trim() || null,
-          project_code: code,
-          status: "active",
-        })
-        .select()
-        .single();
+        .from("releases")
+        .select("id, title, client_status, creator_name, creator_email, assigned_to, priority, updated_at")
+        .eq("kind", "client")
+        .order("updated_at", { ascending: false });
       if (error) throw error;
-      return data;
+      return (data ?? []) as ReleaseRow[];
     },
-    onSuccess: (project: any) => {
-      toast({
-        title: "Project created",
-        description: `Client code: ${project.project_code}`,
-      });
-      setOpen(false);
-      setForm({ title: "", client_name: "", client_email: "", client_phone: "", package_id: "", notes: "" });
-      qc.invalidateQueries({ queryKey: ["projects"] });
-    },
-    onError: (e: any) => toast({ title: "Failed", description: e.message, variant: "destructive" }),
   });
+
+  const roster = useQuery({
+    queryKey: ["project-roster"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("profiles").select("id, display_name, email").eq("employment_status", "active").order("display_name");
+      if (error) throw error;
+      return (data ?? []) as Person[];
+    },
+  });
+
+  // The list refreshes itself when a request arrives or a status moves.
+  useEffect(() => {
+    const channel = supabase
+      .channel("project-desk")
+      .on("postgres_changes", { event: "*", schema: "public", table: "intake_requests" }, () => qc.invalidateQueries({ queryKey: ["project-inbox"] }))
+      .on("postgres_changes", { event: "*", schema: "public", table: "releases" }, () => qc.invalidateQueries({ queryKey: ["project-pipeline"] }))
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [qc]);
+
+  const openRows = (requests.data ?? []).filter((row) => OPEN.includes(row.status));
+  const otherRows = (pipeline.data ?? []).filter((row) => !PIPE.some(([id]) => id === row.client_status));
+
+  const accept = async (row: RequestRow) => {
+    const { error } = await supabase.rpc("rz_accept_intake", { p_intake: row.id });
+    if (error) {
+      toast({ title: "Couldn't accept that request", description: error.message, variant: "destructive" });
+      return;
+    }
+    toast({ title: "In the pipeline", description: `${row.contact_name} is now a client project.` });
+    qc.invalidateQueries({ queryKey: ["project-inbox"] });
+    qc.invalidateQueries({ queryKey: ["project-pipeline"] });
+    setTab("pipeline");
+  };
+
+  const dismiss = async (row: RequestRow) => {
+    const { error } = await supabase.rpc("rz_dismiss_intake", { p_intake: row.id });
+    if (error) {
+      toast({ title: "Couldn't archive that request", description: error.message, variant: "destructive" });
+      return;
+    }
+    qc.invalidateQueries({ queryKey: ["project-inbox"] });
+  };
+
+  const move = async (id: string, status: string) => {
+    const { error } = await supabase.rpc("rz_set_client_status", { p_release: id, p_status: status });
+    if (error) toast({ title: "Status didn't save", description: error.message, variant: "destructive" });
+    qc.invalidateQueries({ queryKey: ["project-pipeline"] });
+  };
+
+  const assign = async (id: string, personId: string) => {
+    const { error } = await supabase.rpc("rz_assign_client", { p_release: id, p_assignee: personId || null });
+    if (error) toast({ title: "Assignment didn't save", description: error.message, variant: "destructive" });
+    qc.invalidateQueries({ queryKey: ["project-pipeline"] });
+  };
+
+  const prioritize = async (id: string, priority: string) => {
+    const { error } = await supabase.rpc("rz_set_client_priority", { p_release: id, p_priority: priority });
+    if (error) toast({ title: "Priority didn't save", description: error.message, variant: "destructive" });
+    qc.invalidateQueries({ queryKey: ["project-pipeline"] });
+  };
+
+  const propose = async (id: string) => {
+    const cents = Math.round(Number(price) * 100);
+    const { error } = await supabase.rpc("rz_send_proposal", {
+      p_release: id,
+      p_scope: scope,
+      p_roadmap: [],
+      p_price_cents: Number.isFinite(cents) ? cents : 0,
+    });
+    if (error) toast({ title: "Proposal didn't send", description: error.message, variant: "destructive" });
+    else toast({ title: "Proposal sent" });
+    qc.invalidateQueries({ queryKey: ["project-pipeline"] });
+  };
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold">Projects</h1>
-          <p className="text-sm text-muted-foreground">Client work, balances, deliverables.</p>
-        </div>
-        {isAdmin && (
-          <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
-              <Button><Plus size={14} /> New project</Button>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader><DialogTitle>New project</DialogTitle></DialogHeader>
-              <div className="space-y-3">
-                <div className="space-y-1.5"><Label>Project title *</Label><Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="e.g. Cozal — Album rollout" /></div>
-                <div className="space-y-1.5"><Label>Client name *</Label><Input value={form.client_name} onChange={(e) => setForm({ ...form, client_name: e.target.value })} /></div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-1.5"><Label>Email</Label><Input type="email" value={form.client_email} onChange={(e) => setForm({ ...form, client_email: e.target.value })} /></div>
-                  <div className="space-y-1.5"><Label>Phone</Label><Input value={form.client_phone} onChange={(e) => setForm({ ...form, client_phone: e.target.value })} /></div>
+    <div className="space-y-5 text-[#231F20] dark:text-[#F4F6F7]">
+      <header>
+        <h1 className="text-3xl font-semibold">Projects</h1>
+        <p className="mt-1 text-sm opacity-70">New requests come in on the left. Accepted work moves along the pipeline.</p>
+      </header>
+      <div className="flex gap-2">
+        {(["inbox", "pipeline"] as const).map((id) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => setTab(id)}
+            className={`rounded-full border px-4 py-1.5 text-sm capitalize ${tab === id ? "border-[#231F20] bg-[#FAE704] text-[#231F20]" : "border-[#231F20]/20 dark:border-[#F4F6F7]/25"}`}
+          >
+            {id}{id === "inbox" ? ` (${openRows.length})` : ""}
+          </button>
+        ))}
+      </div>
+
+      {tab === "inbox" && (
+        <div className="space-y-3">
+          {openRows.length === 0 && <p className="text-sm opacity-70">No open requests. New, concierge, and pending briefs all show up here.</p>}
+          {openRows.map((row) => (
+            <article
+              key={row.id}
+              id={`req-${row.id}`}
+              className={`rounded-lg border bg-[#F4F6F7] p-4 dark:bg-[#231F20] ${focusId === row.id ? "border-[#FAE704] ring-2 ring-[#FAE704]" : "border-[#231F20]/15 dark:border-[#F4F6F7]/20"}`}
+            >
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h2 className="text-lg font-semibold">{row.contact_name}</h2>
+                  <p className="text-sm">{row.contact_email}{row.contact_phone ? ` · ${row.contact_phone}` : ""}</p>
+                  <p className="mt-1 text-xs uppercase tracking-wide opacity-70">{row.status} · {new Date(row.created_at).toLocaleString()}</p>
                 </div>
-                <div className="space-y-1.5">
-                  <Label>Package (optional)</Label>
-                  <Select value={form.package_id} onValueChange={(v) => setForm({ ...form, package_id: v })}>
-                    <SelectTrigger><SelectValue placeholder="No package" /></SelectTrigger>
-                    <SelectContent>
-                      {(packages ?? []).filter((p: any) => p.kind === "subscription").map((p: any) => (
-                        <SelectItem key={p.id} value={p.id}>{p.name} — {formatCents(p.price_cents)}/mo · {p.credits} credits</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                <div className="flex gap-2">
+                  <Button className="bg-[#FAE704] text-[#231F20] hover:bg-[#FAE704]/90" onClick={() => accept(row)}>Accept into pipeline</Button>
+                  <Button variant="outline" onClick={() => dismiss(row)}>Dismiss</Button>
                 </div>
-                <div className="space-y-1.5"><Label>Notes</Label><Textarea rows={3} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
               </div>
-              <DialogFooter><Button onClick={() => create.mutate()} disabled={create.isPending}>Create</Button></DialogFooter>
-            </DialogContent>
-          </Dialog>
-        )}
-      </div>
-
-      <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={14} />
-        <Input className="pl-9" placeholder="Search projects, clients, emails…" value={q} onChange={(e) => setQ(e.target.value)} />
-      </div>
-
-      {isLoading && <div className="text-sm text-muted-foreground">Loading…</div>}
-      {!isLoading && (projects ?? []).length === 0 && (
-        <div className="text-sm text-muted-foreground border border-dashed border-border rounded-lg p-8 text-center">
-          No projects yet. Create one to start tracking client work.
+              <pre className="mt-3 whitespace-pre-wrap rounded-md bg-white p-3 text-sm text-[#231F20] dark:bg-black/30 dark:text-[#F4F6F7]">{row.message || "No brief yet."}</pre>
+              {Array.isArray(row.cart) && row.cart.length > 0 && (
+                <pre className="mt-2 overflow-x-auto text-xs opacity-80">{JSON.stringify(row.cart, null, 2)}</pre>
+              )}
+            </article>
+          ))}
         </div>
       )}
 
-      <div className="grid gap-2">
-        {(projects ?? []).map((p: any) => (
-          <Link
-            key={p.id}
-            to={`/projects/${p.id}`}
-            className="border border-border rounded-lg p-4 bg-card hover:border-primary/40 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-          >
-            <div className="flex items-center gap-3 min-w-0">
-              <FolderOpen size={18} className="text-muted-foreground shrink-0" />
-              <div className="min-w-0">
-                <div className="font-medium truncate">{p.title}</div>
-                <div className="text-xs text-muted-foreground truncate">{p.client_name} · {p.status}</div>
+      {tab === "pipeline" && (
+        <div className="space-y-4">
+          <div className="flex flex-wrap gap-2">
+            <Input placeholder="Proposal scope" value={scope} onChange={(e) => setScope(e.target.value)} className="max-w-sm bg-white text-[#231F20]" />
+            <Input placeholder="Deposit in dollars" value={price} onChange={(e) => setPrice(e.target.value)} className="max-w-[12rem] bg-white text-[#231F20]" />
+          </div>
+          {PIPE.map(([status, label]) => {
+            const rows = (pipeline.data ?? []).filter((row) => row.client_status === status);
+            return (
+              <section key={status}>
+                <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide">{label} <span className="opacity-60">{rows.length}</span></h2>
+                <div className="space-y-2">
+                  {rows.map((row) => (
+                    <ReleaseCard
+                      key={row.id}
+                      row={row}
+                      people={roster.data ?? []}
+                      onMove={move}
+                      onAssign={assign}
+                      onPriority={prioritize}
+                      onPropose={() => propose(row.id)}
+                    />
+                  ))}
+                </div>
+              </section>
+            );
+          })}
+          {otherRows.length > 0 && (
+            <section>
+              <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide">Other</h2>
+              <div className="space-y-2">
+                {otherRows.map((row) => (
+                  <ReleaseCard key={row.id} row={row} people={roster.data ?? []} onMove={move} onAssign={assign} onPriority={prioritize} onPropose={() => propose(row.id)} />
+                ))}
               </div>
-            </div>
-            <div className="flex items-center gap-3 sm:gap-4 shrink-0 flex-wrap">
-              <div className="text-left sm:text-right">
-                <div className="text-xs text-muted-foreground">Balance</div>
-                <div className="text-sm font-medium whitespace-nowrap">{formatCents(p.dollar_balance_cents)} · {p.credit_balance} cr</div>
-              </div>
-              {p.project_code && (
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    navigator.clipboard.writeText(p.project_code);
-                    toast({ title: "Code copied", description: p.project_code });
-                  }}
-                  className="text-[10px] uppercase tracking-wider px-2 py-1 rounded bg-muted text-muted-foreground hover:text-foreground inline-flex items-center gap-1"
-                  title="Copy client code"
-                >
-                  <Copy size={10} /> {p.project_code}
-                </button>
-              )}
-            </div>
-          </Link>
-        ))}
-      </div>
+            </section>
+          )}
+          {(pipeline.data ?? []).length === 0 && <p className="text-sm opacity-70">No client projects yet. Accept a request to start one.</p>}
+        </div>
+      )}
     </div>
+  );
+}
+
+function ReleaseCard({
+  row, people, onMove, onAssign, onPriority, onPropose,
+}: {
+  row: ReleaseRow;
+  people: Person[];
+  onMove: (id: string, status: string) => void;
+  onAssign: (id: string, personId: string) => void;
+  onPriority: (id: string, priority: string) => void;
+  onPropose: () => void;
+}) {
+  const tone = priorityTone[row.priority || "normal"] ?? priorityTone.normal;
+  return (
+    <article className="rounded-lg border border-[#231F20]/15 bg-[#F4F6F7] p-3 dark:border-[#F4F6F7]/20 dark:bg-[#231F20]">
+      <div className="flex flex-wrap items-center gap-2">
+        <h3 className="font-semibold">{row.title || row.creator_name || "Untitled"}</h3>
+        <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${tone}`}>{row.priority || "normal"}</span>
+        <span className="text-xs opacity-70">{row.creator_email}</span>
+      </div>
+      <div className="mt-2 flex flex-wrap gap-2">
+        <select
+          value={row.assigned_to ?? ""}
+          onChange={(e) => onAssign(row.id, e.target.value)}
+          className="rounded-md border border-[#231F20]/20 bg-white px-2 py-1 text-sm text-[#231F20] dark:border-[#F4F6F7]/25 dark:bg-[#231F20] dark:text-[#F4F6F7]"
+          aria-label="Assignee"
+        >
+          <option value="">Unassigned</option>
+          {people.map((person) => <option key={person.id} value={person.id}>{person.display_name || person.email}</option>)}
+        </select>
+        <select
+          value={row.priority || "normal"}
+          onChange={(e) => onPriority(row.id, e.target.value)}
+          className="rounded-md border border-[#231F20]/20 bg-white px-2 py-1 text-sm text-[#231F20] dark:border-[#F4F6F7]/25 dark:bg-[#231F20] dark:text-[#F4F6F7]"
+          aria-label="Priority"
+        >
+          {["low", "normal", "high", "urgent"].map((level) => <option key={level} value={level}>{level}</option>)}
+        </select>
+      </div>
+      <div className="mt-2 flex flex-wrap gap-1">
+        {PIPE.map(([status, label]) => (
+          <button
+            key={status}
+            type="button"
+            onClick={() => onMove(row.id, status)}
+            className={`rounded-full border px-2 py-1 text-xs ${row.client_status === status ? "border-[#231F20] bg-[#FAE704] text-[#231F20]" : "border-[#231F20]/20 dark:border-[#F4F6F7]/25"}`}
+          >
+            {label}
+          </button>
+        ))}
+        <button type="button" onClick={onPropose} className="rounded-full border border-[#231F20] px-2 py-1 text-xs dark:border-[#FAE704]">Send proposal</button>
+      </div>
+    </article>
   );
 }

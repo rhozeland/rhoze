@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { toast } from "@/hooks/use-toast";
 import { useAuth } from "../lib/auth";
+import { useSearchParam } from "../lib/searchTab";
 import { Upload, Pencil } from "lucide-react";
 import { formatPhone, validateAll, type MastersheetField } from "../lib/validation";
 import AvatarEditor from "../components/AvatarEditor";
@@ -26,6 +27,7 @@ const TIME_BLOCKS = ["Morning", "Afternoon", "Evening", "Overnight"];
 
 export default function Settings() {
   const { user, roles } = useAuth();
+  const [settingsTab, setSettingsTab] = useSearchParam("tab", "profile", ["profile", "personal", "availability", "account"]);
   const qc = useQueryClient();
   const fileRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
@@ -290,7 +292,7 @@ export default function Settings() {
         </div>
       </div>
 
-      <Tabs defaultValue="profile" className="space-y-4">
+      <Tabs value={settingsTab} onValueChange={setSettingsTab} className="space-y-4">
         <TabsList className="flex flex-wrap">
           <TabsTrigger value="profile"><Pencil size={13} className="mr-1.5" /> Profile</TabsTrigger>
           <TabsTrigger value="personal">Personal &amp; emergency</TabsTrigger>

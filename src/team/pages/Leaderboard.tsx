@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "../lib/auth";
+import { useSearchParam } from "../lib/searchTab";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -68,6 +69,8 @@ function stringifySocials(s: Socials): string | null {
 
 export default function Leaderboard() {
   const { roles, isAdmin } = useAuth();
+  // `points` so this tab does not overwrite the Admin portal's own `tab` param.
+  const [pointsTab, setPointsTab] = useSearchParam("points", "entries", ["verified", "submissions", "entries", "users"]);
   const canEdit = isAdmin || roles.includes("marketing" as any);
 
   const [rows, setRows] = useState<Row[]>([]);
@@ -280,7 +283,7 @@ export default function Leaderboard() {
       </div>
 
       {loadError && <p role="alert" className="text-sm text-destructive">{loadError}</p>}
-      <Tabs defaultValue="entries" className="space-y-5">
+      <Tabs value={pointsTab} onValueChange={setPointsTab} className="space-y-5">
         <TabsList className="team-points-tabs flex h-auto flex-wrap justify-start">
           <TabsTrigger value="verified">Verified XP</TabsTrigger>
           <TabsTrigger value="submissions">

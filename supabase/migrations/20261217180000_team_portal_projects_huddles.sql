@@ -221,25 +221,21 @@ create policy "Anyone submits intake" on public.intake_requests
     and (message is null or length(message) <= 10000)
   );
 
--- One email per new request, using the same vault key the mail queue already stores.
+-- One email per new request. The call carries only the public key and the request id;
+-- notify-new-request itself checks the request is real and fresh, and sends once per request.
 create or replace function public.rz_email_new_request(p_id uuid)
 returns void
 language plpgsql
 security definer
 set search_path = public, extensions
 as $$
-declare v_key text;
 begin
-  select decrypted_secret into v_key
-  from vault.decrypted_secrets
-  where name = 'email_queue_service_role_key'
-  limit 1;
-  if v_key is null or length(v_key) < 20 then return; end if;
   perform net.http_post(
     url := 'https://hdlpvcsxyxirywjkhsui.supabase.co/functions/v1/notify-new-request',
     headers := jsonb_build_object(
       'Content-Type', 'application/json',
-      'Authorization', 'Bearer ' || v_key
+      'apikey', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhkbHB2Y3N4eXhpcnl3amtoc3VpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc0MTAwMzQsImV4cCI6MjA5Mjk4NjAzNH0.mfI7RcFIMUEH3QzxhtYI7Z2gkm-V2VdKAcGaF6p523w',
+      'Authorization', 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhkbHB2Y3N4eXhpcnl3amtoc3VpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc0MTAwMzQsImV4cCI6MjA5Mjk4NjAzNH0.mfI7RcFIMUEH3QzxhtYI7Z2gkm-V2VdKAcGaF6p523w'
     ),
     body := jsonb_build_object('requestId', p_id)
   );

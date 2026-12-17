@@ -1272,6 +1272,68 @@ export type Database = {
         }
         Relationships: []
       }
+      huddle_items: {
+        Row: {
+          huddle_id: string
+          id: string
+          task_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          huddle_id: string
+          id?: string
+          task_id: string
+        }
+        Update: {
+          huddle_id?: string
+          id?: string
+          task_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "huddle_items_huddle_id_fkey"
+            columns: ["huddle_id"]
+            isOneToOne: false
+            referencedRelation: "huddles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "huddle_items_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      huddles: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          held_at: string
+          id: string
+          notes: string | null
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          held_at?: string
+          id?: string
+          notes?: string | null
+          title: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          held_at?: string
+          id?: string
+          notes?: string | null
+          title?: string
+        }
+        Relationships: []
+      }
       ig_threads: {
         Row: {
           commenter: boolean
@@ -3049,6 +3111,7 @@ export type Database = {
         Row: {
           answers: NonNullable<Json>
           artist_pct: number
+          assigned_to: string | null
           booking_id: string | null
           budget_cents: number
           cause_name: string | null
@@ -3073,6 +3136,7 @@ export type Database = {
           owner_note: string | null
           owner_token: string
           payout_wallet: string | null
+          priority: string | null
           published_at: string | null
           slug: string | null
           square_customer_id: string | null
@@ -3085,6 +3149,7 @@ export type Database = {
         Insert: {
           answers?: NonNullable<Json>
           artist_pct?: number
+          assigned_to?: string | null
           booking_id?: string | null
           budget_cents?: number
           cause_name?: string | null
@@ -3109,6 +3174,7 @@ export type Database = {
           owner_note?: string | null
           owner_token: string
           payout_wallet?: string | null
+          priority?: string | null
           published_at?: string | null
           slug?: string | null
           square_customer_id?: string | null
@@ -3120,6 +3186,7 @@ export type Database = {
         Update: {
           answers?: NonNullable<Json>
           artist_pct?: number
+          assigned_to?: string | null
           booking_id?: string | null
           budget_cents?: number
           cause_name?: string | null
@@ -3144,6 +3211,7 @@ export type Database = {
           owner_note?: string | null
           owner_token?: string
           payout_wallet?: string | null
+          priority?: string | null
           published_at?: string | null
           slug?: string | null
           square_customer_id?: string | null
@@ -4021,26 +4089,35 @@ export type Database = {
       }
       rz_notifications: {
         Row: {
+          audience: string | null
           body: string
           created_at: string
           id: string
+          kind: string | null
+          link: string | null
           read_at: string | null
           release_id: string | null
           user_id: string
         }
         ComputedFields: never
         Insert: {
+          audience?: string | null
           body: string
           created_at?: string
           id?: string
+          kind?: string | null
+          link?: string | null
           read_at?: string | null
           release_id?: string | null
           user_id: string
         }
         Update: {
+          audience?: string | null
           body?: string
           created_at?: string
           id?: string
+          kind?: string | null
+          link?: string | null
           read_at?: string | null
           release_id?: string | null
           user_id?: string
@@ -4658,6 +4735,7 @@ export type Database = {
           important: boolean
           notes: string | null
           owner_id: string
+          release_id: string | null
           scope: string
           title: string
           updated_at: string
@@ -4676,6 +4754,7 @@ export type Database = {
           important?: boolean
           notes?: string | null
           owner_id: string
+          release_id?: string | null
           scope?: string
           title: string
           updated_at?: string
@@ -4693,12 +4772,21 @@ export type Database = {
           important?: boolean
           notes?: string | null
           owner_id?: string
+          release_id?: string | null
           scope?: string
           title?: string
           updated_at?: string
           urgent?: boolean
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "tasks_release_id_fkey"
+            columns: ["release_id"]
+            isOneToOne: false
+            referencedRelation: "releases"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       team_availability: {
         Row: {
@@ -5573,6 +5661,7 @@ export type Database = {
         Returns: {
           answers: NonNullable<Json>
           artist_pct: number
+          assigned_to: string | null
           booking_id: string | null
           budget_cents: number
           cause_name: string | null
@@ -5597,6 +5686,7 @@ export type Database = {
           owner_note: string | null
           owner_token: string
           payout_wallet: string | null
+          priority: string | null
           published_at: string | null
           slug: string | null
           square_customer_id: string | null
@@ -5719,6 +5809,7 @@ export type Database = {
         Returns: {
           answers: NonNullable<Json>
           artist_pct: number
+          assigned_to: string | null
           booking_id: string | null
           budget_cents: number
           cause_name: string | null
@@ -5743,6 +5834,7 @@ export type Database = {
           owner_note: string | null
           owner_token: string
           payout_wallet: string | null
+          priority: string | null
           published_at: string | null
           slug: string | null
           square_customer_id: string | null
@@ -5876,7 +5968,12 @@ export type Database = {
         Args: { _credits: number; _project_id: string }
         Returns: number
       }
+      rz_accept_intake: { Args: { p_intake: string }; Returns: string }
       rz_accept_proposal: { Args: { p_release: string }; Returns: undefined }
+      rz_assign_client: {
+        Args: { p_assignee: string; p_release: string }
+        Returns: undefined
+      }
       rz_award_points: {
         Args: {
           p_kind: string
@@ -5896,14 +5993,32 @@ export type Database = {
         }
         Returns: undefined
       }
+      rz_dismiss_intake: { Args: { p_intake: string }; Returns: undefined }
+      rz_email_new_request: { Args: { p_id: string }; Returns: undefined }
       rz_finalize_project: {
         Args: { p_data: Json; p_token: string }
         Returns: Json
       }
-      rz_notify: {
-        Args: { p_body: string; p_release: string; p_user: string }
+      rz_mark_notifications_read: {
+        Args: { ids: string[] }
         Returns: undefined
       }
+      rz_notify:
+        | {
+            Args: { p_body: string; p_release: string; p_user: string }
+            Returns: undefined
+          }
+        | {
+            Args: {
+              p_audience: string
+              p_body: string
+              p_kind: string
+              p_link: string
+              p_release: string
+              p_user: string
+            }
+            Returns: undefined
+          }
       rz_on_deposit_paid: { Args: { p_release: string }; Returns: undefined }
       rz_owns_release: { Args: { _rid: string }; Returns: boolean }
       rz_owns_release_path: { Args: { _name: string }; Returns: boolean }
@@ -5918,6 +6033,10 @@ export type Database = {
       }
       rz_release_reader: { Args: { _rid: string }; Returns: boolean }
       rz_reward_amount: { Args: { p_kind: string }; Returns: number }
+      rz_save_huddle: {
+        Args: { p_items: Json; p_notes: string; p_title: string }
+        Returns: string
+      }
       rz_send_proposal: {
         Args: {
           p_price_cents: number
@@ -5926,6 +6045,10 @@ export type Database = {
           p_scope: string
         }
         Returns: string
+      }
+      rz_set_client_priority: {
+        Args: { p_priority: string; p_release: string }
+        Returns: undefined
       }
       rz_set_client_status: {
         Args: { p_release: string; p_status: string }

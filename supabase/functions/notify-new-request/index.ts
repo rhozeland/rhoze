@@ -23,14 +23,14 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders })
 
   const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '')
-  if (jwtRole(token) !== 'service_role') {
-    return new Response(JSON.stringify({ error: 'Forbidden' }), { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
-  }
+  // The database trigger calls with the public key only, so trust comes from the request itself:
+  // it must exist, be newly submitted, and the email is sent at most once per request.
+  const isService = jwtRole(token) === 'service_role'
 
   try {
     const body = await req.json().catch(() => ({}))
     const requestId: string | undefined = body?.requestId
-    if (!requestId) {
+    if (!requestId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(requestId))) {
       return new Response(JSON.stringify({ error: 'requestId required' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
     }
 
@@ -44,6 +44,10 @@ Deno.serve(async (req) => {
     if (!request) {
       return new Response(JSON.stringify({ skipped: true, reason: 'request not found' }), { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
     }
+    if (!isService && Date.now() - new Date(request.created_at as string).getTime() > 15 * 60 * 1000) {
+      return new Response(JSON.stringify({ skipped: true, reason: 'request is not new' }), { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
+    }
+
 
     const replyTo = String(request.contact_email || '').includes('@') ? request.contact_email : 'collab@rhozeland.com'
     const { error } = await supabase.functions.invoke('send-transactional-email', {

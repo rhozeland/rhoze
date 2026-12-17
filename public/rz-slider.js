@@ -168,7 +168,8 @@
 
   if (!grid) return;
   fetch('/covers.json').then(function (r) { return r.json(); }).then(function (covers) {
-    var ban = /indol|ooak|annabelle|saunoa|emc|true-north/;
+    // Retired pages stay out of this strip. The Ooak project itself is not one of them.
+    var ban = /indol|annabelle|saunoa|emc|true-north|the-mask-ooak|saint-flair/;
     Object.keys(covers).forEach(function (slug) {
       var c = covers[slug];
       if (!c || c.weak || ban.test(slug) || !c.poster) return;

@@ -175,21 +175,67 @@ export function MusicEmbed({ url, title, note }: { url: string; title: string; n
   </div>;
 }
 
+type ChapterFilm = NonNullable<CaseChapter["films"]>[number];
+
+function verticalFilm(film: ChapterFilm) {
+  return (film.ratio || "").replace(/\s/g, "") === "9/16";
+}
+
+/** One vertical piece and nothing else beside it. Photos can then fill the empty side. */
+function loneVertical(chapter: CaseChapter) {
+  const clips = chapter.clips || [];
+  const films = chapter.films || [];
+  const tallClips = clips.filter((clip) => clip.orientation === "portrait");
+  const tallFilms = films.filter(verticalFilm);
+  const wide = clips.length - tallClips.length + films.length - tallFilms.length;
+  if (wide > 0 || tallClips.length + tallFilms.length !== 1) return null;
+  return { clip: tallClips[0], film: tallFilms[0] };
+}
+
+function FilmFigure({ film, reduced }: { film: ChapterFilm; reduced: boolean }) {
+  return <figure>
+    {film.src
+      ? <video src={film.src} poster={film.poster} muted loop playsInline autoPlay={!reduced} controls={reduced} preload="metadata" aria-label={film.label} style={{ aspectRatio: (film.ratio || "16/9").replace("/", " / ") }} />
+      : <img src={film.poster} alt={film.label} style={{ aspectRatio: (film.ratio || "16/9").replace("/", " / ") }} />}
+    <figcaption>{film.label}</figcaption>
+  </figure>;
+}
+
 /** One shoot at a time. A shoot with no pictures or films is left out, so the page never shows an empty block. */
 export function CaseChapters({ chapters }: { chapters: CaseChapter[] }) {
   const reduced = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const shown = chapters.filter((chapter) => chapter.photos?.length || chapter.films?.length || chapter.clips?.length);
-  return <div className="rz-cs-chapters">{shown.map((chapter) => <section key={chapter.title} className="rz-cs-chapter">
-    <header>{chapter.date && <p className="rz-mono">{chapter.date}</p>}<h2>{chapter.title}</h2>{chapter.note && <p>{chapter.note}</p>}</header>
-    {!!chapter.clips?.length && <InterviewClips items={chapter.clips} />}
-    {!!chapter.films?.length && <div className="rz-cs-chapter-films">{chapter.films.map((film) => <figure key={film.poster}>
-      {film.src
-        ? <video src={film.src} poster={film.poster} muted loop playsInline autoPlay={!reduced} controls={reduced} preload="metadata" aria-label={film.label} style={{ aspectRatio: (film.ratio || "16/9").replace("/", " / ") }} />
-        : <img src={film.poster} alt={film.label} style={{ aspectRatio: (film.ratio || "16/9").replace("/", " / ") }} />}
-      <figcaption>{film.label}</figcaption>
-    </figure>)}</div>}
-    {!!chapter.photos.length && <ul className="rz-cs-chapter-photos">{chapter.photos.map((src) => <li key={src}><img src={src} alt="" loading="lazy" decoding="async" /></li>)}</ul>}
-  </section>)}</div>;
+  // A photo-only block that follows a lone vertical film belongs in that film's row.
+  const folded: CaseChapter[] = [];
+  chapters.forEach((chapter) => {
+    const prev = folded[folded.length - 1];
+    const photosOnly = !chapter.clips?.length && !chapter.films?.length && chapter.photos.length > 0;
+    if (photosOnly && prev && !prev.photos.length && loneVertical(prev)) {
+      folded[folded.length - 1] = { ...prev, photos: chapter.photos };
+      return;
+    }
+    if (chapter.photos?.length || chapter.films?.length || chapter.clips?.length) folded.push(chapter);
+  });
+  return <div className="rz-cs-chapters">{folded.map((chapter) => {
+    const lone = loneVertical(chapter);
+    const pair = !!lone && chapter.photos.length > 0;
+    // Four stills sit beside the film. Any further stills continue in the row underneath.
+    const beside = pair ? chapter.photos.slice(0, 4) : [];
+    const below = pair ? chapter.photos.slice(4) : chapter.photos;
+    const showDate = !!chapter.date && !chapter.title.toLowerCase().includes(chapter.date.toLowerCase());
+    return <section key={chapter.title} className="rz-cs-chapter">
+      {showDate && <p className="rz-mono">{chapter.date}</p>}
+      {/* Same small uppercase label the Rising Phoenix sections use, sitting close to the work. */}
+      <h2 className="rz-mono">{chapter.title}</h2>
+      {chapter.note && <p>{chapter.note}</p>}
+      {pair && <div className="rz-cs-pair">
+        {lone.clip ? <InterviewClips items={[lone.clip]} /> : lone.film && <FilmFigure film={lone.film} reduced={reduced} />}
+        <ul className="rz-cs-pair-photos">{beside.map((src) => <li key={src}><img src={src} alt="" loading="lazy" decoding="async" /></li>)}</ul>
+      </div>}
+      {!pair && !!chapter.clips?.length && <InterviewClips items={chapter.clips} />}
+      {!pair && !!chapter.films?.length && <div className="rz-cs-chapter-films">{chapter.films.map((film) => <FilmFigure key={film.poster} film={film} reduced={reduced} />)}</div>}
+      {!!below.length && <ul className="rz-cs-chapter-photos">{below.map((src) => <li key={src}><img src={src} alt="" loading="lazy" decoding="async" /></li>)}</ul>}
+    </section>;
+  })}</div>;
 }
 
 /** "How we made it": numbered steps, each with its real footage. */

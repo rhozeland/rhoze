@@ -1760,19 +1760,14 @@
         {
           "title": "The night",
           "date": "",
-          "photos": [],
           "clips": [
             {
               "title": "After The Night Ends: the night in 20 seconds",
               "bunnyId": "3356f13d-b75b-4cba-aa8e-da32f8a8b0b1",
               "orientation": "portrait",
-              "poster": "https://vz-4c4059c7-b21.b-cdn.net/3356f13d-b75b-4cba-aa8e-da32f8a8b0b1/thumbnail.jpg"
+              "poster": "/covers/atne-the-night.webp"
             }
-          ]
-        },
-        {
-          "title": "Photos",
-          "date": "",
+          ],
           "photos": [
             "/galleries/semiah-after-the-night-ends/01.webp",
             "/galleries/semiah-after-the-night-ends/02.webp",
@@ -1782,8 +1777,7 @@
             "/galleries/semiah-after-the-night-ends/06.webp",
             "/galleries/semiah-after-the-night-ends/07.webp",
             "/galleries/semiah-after-the-night-ends/08.webp"
-          ],
-          "clips": []
+          ]
         }
       ]
     },
@@ -3104,7 +3098,7 @@
               "title": "Unavailable",
               "bunnyId": "d3285e0f-44cb-4e9b-9e71-f9ecb4d43544",
               "orientation": "landscape",
-              "poster": "https://vz-4c4059c7-b21.b-cdn.net/d3285e0f-44cb-4e9b-9e71-f9ecb4d43544/thumbnail.jpg"
+              "poster": "/covers/ooak-unavailable.webp"
             }
           ]
         },

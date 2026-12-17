@@ -100,15 +100,13 @@ export const YOUTUBE_VIEWS: Record<string, number> = {
   "feel-like-a-superhero-monee-fingaz": 193,
 };
 export const viewsLabel = (n: number) => `${n.toLocaleString("en-CA")} YouTube views`;
-/** A barred credit stays off these pages. */
+/** A barred credit stays off these pages. Ooak is a real project now, so the name stays. */
 const CREDIT_PAGES = new Set(["sefra-cozal", "fus"]);
-export const visibleCredit = (name: string) => !/indol[eé]stic|\booak\b/i.test(name);
+export const visibleCredit = (name: string) => !/indol[eé]stic/i.test(name);
 /** Project-page sentences: drop a barred credit, and never call Rhozeland a studio on FUS. */
 export function houseCopy(slug: string, text: string): string {
   let s = String(text || "");
   if (CREDIT_PAGES.has(slug)) s = s.replace(/,?\s*indol[eé]stic/gi, "").replace(/indol[eé]stic,?\s*/gi, "");
-  // Drop the barred artist name on every page except Ooak's own.
-  if (slug !== "ooak") s = s.replace(/\booak\b/gi, "");
   if (slug === "fus" || slug.includes("fus-")) s = s.replace(/\bstudio\b/gi, "content house");
   return s.replace(/\s{2,}/g, " ").replace(/\s+([,.;])/g, "$1").trim();
 }

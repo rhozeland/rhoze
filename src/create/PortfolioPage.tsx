@@ -76,7 +76,8 @@ export default function PortfolioPage({ slug }: { slug: string }) {
   const title = study?.title || entry?.title || '';
   useEffect(() => { if (title) document.title = `${title}: ${study ? 'Case study' : 'Project archive'} | Rhozeland`; }, [title, study]);
   const longWord = title.split(/\s+/).some(w => w.length > 9); // a long single word at full size would break mid-word in the header column
-  const artists = (entry ? artistsOf(entry.artist) : study ? [study.client] : []).filter((name) => slug === "ooak" || visibleCredit(name));
+  // Indoléstic stays off the credit line. Ooak is a real client, so that name is allowed through.
+  const artists = (entry ? artistsOf(entry.artist) : study ? [study.client] : []).filter((name) => visibleCredit(name));
   const say = (value?: string) => value ? houseCopy(slug, value) : value;
   const profileOf = (name: string) => profiles[name.normalize('NFC').trim().toLowerCase()];
   const creatorSlug = artists.map(profileOf).find(Boolean);
@@ -145,7 +146,7 @@ export default function PortfolioPage({ slug }: { slug: string }) {
   const credits = <>
     <dl className="rz-cs-facts">
       {people.map((p) => <div key={p.role + p.name}><dt className="rz-mono">{say(p.role)}</dt><dd>{say(p.name)}</dd></div>)}
-      {study?.client && (slug === "ooak" || visibleCredit(study.client)) && <div><dt className="rz-mono">Client</dt><dd>{say(study.client)}</dd></div>}
+      {study?.client && visibleCredit(study.client) && <div><dt className="rz-mono">Client</dt><dd>{say(study.client)}</dd></div>}
       {!study && artists.length > 0 && <div><dt className="rz-mono">{artists.length > 1 ? 'Collaborators' : 'Artist'}</dt><dd>{names(true)}</dd></div>}
       {role && <div><dt className="rz-mono">Rhozeland</dt><dd>{role}</dd></div>}
       {(study?.released || entry?.date) && <div><dt className="rz-mono">Released</dt><dd>{study?.released || entry?.date}</dd></div>}

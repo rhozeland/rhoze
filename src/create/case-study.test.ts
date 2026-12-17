@@ -31,7 +31,9 @@ describe("verified counts and credits", () => {
     expect(PROJECT_SLUG_ALIASES["who-runs-the-world-ii-runner-s-club"]).toBe("runners-club");
     expect(visibleCredit("Indoléstic")).toBe(false);
     expect(visibleCredit("Cozal")).toBe(true);
-    expect(visibleCredit("Ooak")).toBe(false);
+    // Ooak used to be hidden with the old RhozeOS-only ban. The name stays on the site now.
+    expect(visibleCredit("Ooak")).toBe(true);
+    expect(houseCopy("runners-club", "Shot with Ooak")).toBe("Shot with Ooak");
     expect(houseCopy("fus", "Cut at the studio with Indoléstic")).toBe("Cut at the content house with");
     expect(PROJECT_SLUG_ALIASES["fus-rhozeland-indolestic-straightdizzy-roosevelth-marv"]).toBe("fus");
     expect(PROJECT_SLUG_ALIASES["iceland-pickups-yeriim-straightdizzy-indolestic"]).toBe("iceland-pickups");

@@ -236,7 +236,7 @@
         },
         {
           "role": "Direction and edit",
-          "name": "Michael Lé"
+          "name": "Michael L\u00e9"
         },
         {
           "role": "Video model",
@@ -362,18 +362,68 @@
         }
       ],
       "interviewMedia": [
-        { "title": "JSAL introduces the Rising Phoenix launch", "bunnyId": "7f979afb-1ea6-4e55-b3b4-eee821f6c871", "orientation": "portrait", "poster": "https://vz-4c4059c7-b21.b-cdn.net/7f979afb-1ea6-4e55-b3b4-eee821f6c871/thumbnail_0653867c.jpg" },
-        { "title": "Artist Spotlight: JSAL", "bunnyId": "d87fed2b-f785-4d20-acac-8364bb369f0c", "orientation": "portrait", "poster": "/covers/jsal-artist-spotlight.webp" },
-        { "title": "AJ on working with JSAL", "bunnyId": "0169bad0-c428-4b0d-8b60-cbc93fe6eddb", "orientation": "portrait", "poster": "https://vz-4c4059c7-b21.b-cdn.net/0169bad0-c428-4b0d-8b60-cbc93fe6eddb/thumbnail_48efe0d6.jpg" },
-        { "title": "Backstage interviews", "bunnyId": "9f315ef9-f13f-4301-90c7-7f1c4c2afbca", "orientation": "portrait", "poster": "https://vz-4c4059c7-b21.b-cdn.net/9f315ef9-f13f-4301-90c7-7f1c4c2afbca/thumbnail_247e79f4.jpg" }
+        {
+          "title": "JSAL introduces the Rising Phoenix launch",
+          "bunnyId": "7f979afb-1ea6-4e55-b3b4-eee821f6c871",
+          "orientation": "portrait",
+          "poster": "https://vz-4c4059c7-b21.b-cdn.net/7f979afb-1ea6-4e55-b3b4-eee821f6c871/thumbnail_0653867c.jpg"
+        },
+        {
+          "title": "Artist Spotlight: JSAL",
+          "bunnyId": "d87fed2b-f785-4d20-acac-8364bb369f0c",
+          "orientation": "portrait",
+          "poster": "/covers/jsal-artist-spotlight.webp"
+        },
+        {
+          "title": "AJ on working with JSAL",
+          "bunnyId": "0169bad0-c428-4b0d-8b60-cbc93fe6eddb",
+          "orientation": "portrait",
+          "poster": "https://vz-4c4059c7-b21.b-cdn.net/0169bad0-c428-4b0d-8b60-cbc93fe6eddb/thumbnail_48efe0d6.jpg"
+        },
+        {
+          "title": "Backstage interviews",
+          "bunnyId": "9f315ef9-f13f-4301-90c7-7f1c4c2afbca",
+          "orientation": "portrait",
+          "poster": "https://vz-4c4059c7-b21.b-cdn.net/9f315ef9-f13f-4301-90c7-7f1c4c2afbca/thumbnail_247e79f4.jpg"
+        }
       ],
       "liveMedia": [
-        { "title": "JSAL live with the band at the Rising Phoenix launch", "bunnyId": "f86c6197-875f-48f6-9113-296d75cab966", "orientation": "portrait", "poster": "https://vz-4c4059c7-b21.b-cdn.net/f86c6197-875f-48f6-9113-296d75cab966/thumbnail_c5360393.jpg" },
-        { "title": "JSAL live performance in pink light", "bunnyId": "41e4b680-ae48-4d2d-b6b1-e68ae41a13c3", "orientation": "portrait", "poster": "https://vz-4c4059c7-b21.b-cdn.net/41e4b680-ae48-4d2d-b6b1-e68ae41a13c3/thumbnail_0e196f42.jpg" },
-        { "title": "JSAL speaking and singing live", "bunnyId": "6e7e86c6-5667-43fc-8c76-dc50f6505606", "orientation": "portrait", "poster": "https://vz-4c4059c7-b21.b-cdn.net/6e7e86c6-5667-43fc-8c76-dc50f6505606/thumbnail_5e2bf4cc.jpg" },
-        { "title": "JSAL live with the dancers", "bunnyId": "03da59d1-6484-4b25-a529-1634672c50c4", "orientation": "portrait", "poster": "https://vz-4c4059c7-b21.b-cdn.net/03da59d1-6484-4b25-a529-1634672c50c4/thumbnail_af5a7602.jpg" },
-        { "title": "JSAL live dance performance", "bunnyId": "5aaae2f8-34af-4e1b-9545-101b124b6bb7", "orientation": "portrait", "poster": "https://vz-4c4059c7-b21.b-cdn.net/5aaae2f8-34af-4e1b-9545-101b124b6bb7/thumbnail_abb54ab4.jpg" },
-        { "title": "JSAL on stage with the audience", "bunnyId": "fa6c4929-3253-430b-bc6c-c4a8653a3841", "orientation": "portrait", "poster": "https://vz-4c4059c7-b21.b-cdn.net/fa6c4929-3253-430b-bc6c-c4a8653a3841/thumbnail_63b02455.jpg" }
+        {
+          "title": "JSAL live with the band at the Rising Phoenix launch",
+          "bunnyId": "f86c6197-875f-48f6-9113-296d75cab966",
+          "orientation": "portrait",
+          "poster": "https://vz-4c4059c7-b21.b-cdn.net/f86c6197-875f-48f6-9113-296d75cab966/thumbnail_c5360393.jpg"
+        },
+        {
+          "title": "JSAL live performance in pink light",
+          "bunnyId": "41e4b680-ae48-4d2d-b6b1-e68ae41a13c3",
+          "orientation": "portrait",
+          "poster": "https://vz-4c4059c7-b21.b-cdn.net/41e4b680-ae48-4d2d-b6b1-e68ae41a13c3/thumbnail_0e196f42.jpg"
+        },
+        {
+          "title": "JSAL speaking and singing live",
+          "bunnyId": "6e7e86c6-5667-43fc-8c76-dc50f6505606",
+          "orientation": "portrait",
+          "poster": "https://vz-4c4059c7-b21.b-cdn.net/6e7e86c6-5667-43fc-8c76-dc50f6505606/thumbnail_5e2bf4cc.jpg"
+        },
+        {
+          "title": "JSAL live with the dancers",
+          "bunnyId": "03da59d1-6484-4b25-a529-1634672c50c4",
+          "orientation": "portrait",
+          "poster": "https://vz-4c4059c7-b21.b-cdn.net/03da59d1-6484-4b25-a529-1634672c50c4/thumbnail_af5a7602.jpg"
+        },
+        {
+          "title": "JSAL live dance performance",
+          "bunnyId": "5aaae2f8-34af-4e1b-9545-101b124b6bb7",
+          "orientation": "portrait",
+          "poster": "https://vz-4c4059c7-b21.b-cdn.net/5aaae2f8-34af-4e1b-9545-101b124b6bb7/thumbnail_abb54ab4.jpg"
+        },
+        {
+          "title": "JSAL on stage with the audience",
+          "bunnyId": "fa6c4929-3253-430b-bc6c-c4a8653a3841",
+          "orientation": "portrait",
+          "poster": "https://vz-4c4059c7-b21.b-cdn.net/fa6c4929-3253-430b-bc6c-c4a8653a3841/thumbnail_63b02455.jpg"
+        }
       ],
       "outcome": "Full coverage of JSAL's debut album concert, delivered in eight days and turned into a monthly artist partnership."
     },
@@ -648,7 +698,7 @@
     },
     {
       "slug": "vibrant-media-night",
-      "title": "Collectors Vault (Pokémon) by EB Trends",
+      "title": "Collectors Vault (Pok\u00e9mon) by EB Trends",
       "client": "VIBRANT for EB Trends",
       "year": "2025",
       "discipline": [
@@ -656,7 +706,7 @@
       ],
       "home": false,
       "short": false,
-      "brief": "VIBRANT, the agency behind the launch, needed the opening of Collectors Vault by EB Trends, a Pokémon and trading card retail space at CF Toronto Eaton Centre, turned into content that sells the experience: the store, the drops, the lines and the fans.",
+      "brief": "VIBRANT, the agency behind the launch, needed the opening of Collectors Vault by EB Trends, a Pok\u00e9mon and trading card retail space at CF Toronto Eaton Centre, turned into content that sells the experience: the store, the drops, the lines and the fans.",
       "role": "Event coverage (two nights), Storefront pass, Customer interviews, Edit (sizzle and four themed reels), Subtitled and clean versions",
       "deliverables": [
         "Main sizzle, 60 seconds, 16:9, with and without subtitles, plus an alternate",
@@ -712,7 +762,7 @@
       "facts": [
         {
           "metric": "Repeat client",
-          "value": "VIBRANT came back in 2026 for Café Drambuie, Next Stop Japan and eBay Live."
+          "value": "VIBRANT came back in 2026 for Caf\u00e9 Drambuie, Next Stop Japan and eBay Live."
         }
       ],
       "people": [
@@ -751,11 +801,11 @@
           "label": "Interview 4"
         }
       ],
-      "outcome": "Launch coverage for a Pokémon collectors store at CF Toronto Eaton Centre: one sizzle, four themed reels and four customer interviews."
+      "outcome": "Launch coverage for a Pok\u00e9mon collectors store at CF Toronto Eaton Centre: one sizzle, four themed reels and four customer interviews."
     },
     {
       "slug": "cafe-drambuie",
-      "title": "Café Drambuie",
+      "title": "Caf\u00e9 Drambuie",
       "client": "VIBRANT for Drambuie",
       "year": "2026",
       "discipline": [
@@ -763,7 +813,7 @@
       ],
       "home": true,
       "short": false,
-      "brief": "VIBRANT built Café Drambuie, a pop-up at 225 King St W serving shaken espresso samplings and cocktail demonstrations on October 7 and 8, 2026. They needed content that shows the bar, the pour and the people tasting it.",
+      "brief": "VIBRANT built Caf\u00e9 Drambuie, a pop-up at 225 King St W serving shaken espresso samplings and cocktail demonstrations on October 7 and 8, 2026. They needed content that shows the bar, the pour and the people tasting it.",
       "role": "Shot list, Activation capture (video and photo), Edit (main reel and short cuts), Music selection, Photo editing",
       "deliverables": [
         "Main reel, 9:16, 30 s (four music versions)",
@@ -795,7 +845,7 @@
         },
         {
           "date": "2026-10-07",
-          "event": "Café Drambuie opens (Oct 7 and 8, 12 to 6 PM)"
+          "event": "Caf\u00e9 Drambuie opens (Oct 7 and 8, 12 to 6 PM)"
         },
         {
           "date": "2026-10-08",
@@ -1049,7 +1099,7 @@
         },
         {
           "role": "Direction and edit",
-          "name": "Michael Lé"
+          "name": "Michael L\u00e9"
         },
         {
           "role": "Music production",
@@ -1766,85 +1816,6 @@
           "metric": "Where",
           "value": "The Drake Underground, 1150 Queen St W"
         }
-      ]
-    },
-    {
-      "slug": "toronto-wholesale-meats",
-      "title": "Toronto Wholesale Meats",
-      "client": "Toronto Wholesale Meats",
-      "year": "2026",
-      "discipline": [
-        "Product photography"
-      ],
-      "home": true,
-      "short": false,
-      "brief": "A content day at the shop: the butcher at work, the store, and a set of packshots for the counter.",
-      "role": "Photo and video at the shop, plus product photography",
-      "deliverables": [
-        "Butcher and shop photographs",
-        "Packshot grid",
-        "Storefront film"
-      ],
-      "category": "commercial",
-      "palette": {
-        "stops": [
-          "#F78D11",
-          "#FAE704",
-          "#70CDA9"
-        ]
-      },
-      "process": [
-        "Shot in early August 2026.",
-        "The cover is Dave at the block. The white frames below are packshots for the shop, kept in their own grid."
-      ],
-      "timeline": [
-        {
-          "date": "2026-08-07",
-          "event": "Product photographs shot on a Fujifilm X-H2S"
-        },
-        {
-          "date": "2026-08-09",
-          "event": "Selects sorted for delivery"
-        }
-      ],
-      "people": [
-        {
-          "role": "Product photography by Rhozeland",
-          "name": "Toronto"
-        }
-      ],
-      "outcome": "A full-frame photograph of the butcher at work, plus a packshot grid the shop can use.",
-      "ratio": "9/16",
-      "cover": "/work/twm-cover.webp",
-      "facts": [
-        {
-          "metric": "Shot",
-          "value": "Early August 2026"
-        },
-        {
-          "metric": "Packshots",
-          "value": "8"
-        }
-      ],
-      "clip": "/covers/toronto-wholesale-meats.mp4",
-      "stills": [
-        "/media/cases/toronto-wholesale-meats/butcher-at-work/photo-10.jpg",
-        "/media/cases/toronto-wholesale-meats/butcher-at-work/photo-11.jpg",
-        "/media/cases/toronto-wholesale-meats/butcher-at-work/photo-12.jpg",
-        "/media/cases/toronto-wholesale-meats/storefront/photo-13.jpg",
-        "/media/cases/toronto-wholesale-meats/storefront/photo-14.jpg",
-        "/media/cases/toronto-wholesale-meats/storefront/photo-15.jpg",
-        "/media/cases/toronto-wholesale-meats/storefront/photo-16.jpg"
-      ],
-      "packshots": [
-        "/media/cases/toronto-wholesale-meats/product-shots/photo-01.jpg",
-        "/media/cases/toronto-wholesale-meats/product-shots/photo-02.jpg",
-        "/media/cases/toronto-wholesale-meats/product-shots/photo-03.jpg",
-        "/media/cases/toronto-wholesale-meats/product-shots/photo-04.jpg",
-        "/media/cases/toronto-wholesale-meats/product-shots/photo-05.jpg",
-        "/media/cases/toronto-wholesale-meats/product-shots/photo-06.jpg",
-        "/media/cases/toronto-wholesale-meats/product-shots/photo-07.jpg",
-        "/media/cases/toronto-wholesale-meats/product-shots/photo-08.jpg"
       ]
     },
     {
@@ -2761,7 +2732,7 @@
     {
       "slug": "server-incognito",
       "title": "Server Incognito",
-      "client": "Michael Lé",
+      "client": "Michael L\u00e9",
       "year": "2025",
       "home": false,
       "short": false,
@@ -2808,7 +2779,7 @@
       "people": [
         {
           "role": "Artist",
-          "name": "Michael Lé"
+          "name": "Michael L\u00e9"
         },
         {
           "role": "Photos",
@@ -2839,7 +2810,6 @@
     "Recess (film shoot and edit, 2026)",
     "Vibrant Media Night (sizzle reels)",
     "Haunted Harbour (content shoot)",
-    "BK Whiskey (reels, cocktail recipes, United MMA sponsorship)",
-    "Toronto Wholesale Meats (photo and video, 2026)"
+    "BK Whiskey (reels, cocktail recipes, United MMA sponsorship)"
   ]
 }

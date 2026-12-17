@@ -649,7 +649,7 @@ window.rzWorkLabel = function(item){
   var disc = (item.discipline || []).map(function(s){ return String(s || '').trim(); }).filter(Boolean);
   var blob = [item.title, item.category, item.tag, item.kind].concat(disc).join(' ').toLowerCase();
   if (blob.indexOf('podcast') >= 0) return 'Podcast';
-  // A stored "music video" category must never reach the screen.
+  // A stored film-category label must never reach the screen under that old name.
   function shown(s){ return /music\s*video|musicvideo/i.test(s) ? 'Music' : s; }
   if (disc.length) return shown(disc[0]);
   var tag = String(item.tag || '').trim();

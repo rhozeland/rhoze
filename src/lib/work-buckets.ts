@@ -15,7 +15,7 @@ const text = (v: unknown) => String(v || "").trim();
 export function workLabel(item: WorkBits = {}): string {
   const disc = (item.discipline || []).map((s) => text(s)).filter(Boolean);
   const blob = [item.title, item.category, item.tag, item.kind, ...disc].join(" ").toLowerCase();
-  // A stored "music video" category must never reach the screen.
+  // A stored film-category label must never reach the screen under that old name.
   const shown = (s: string) => (/music\s*video|musicvideo/i.test(s) ? "Music" : s);
   if (blob.includes("podcast")) return "Podcast";
   if (disc[0]) return shown(disc[0]);

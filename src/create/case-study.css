@@ -151,8 +151,8 @@ html:has(.rz-portfolio.rz-cs){scroll-padding-top:168px}
 .rz-cs-gallery li.is-band button{aspect-ratio:auto}
 .rz-cs-gallery li.is-band img{width:100%;height:auto;object-fit:cover;aspect-ratio:auto}
 /* Vertical stills fill a vertical tile. Cover crops the frame instead of padding it. */
-.rz-cs-gallery li.is-portrait button{aspect-ratio:1/2}
-.rz-cs-gallery li.is-portrait img{object-fit:cover;object-position:center}
+.rz-cs-gallery li.is-portrait button{position:relative;aspect-ratio:3/4}
+.rz-cs-gallery li.is-portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
 @media(max-width:900px){
   .rz-portfolio.rz-cs header.rz-cs-head{min-height:0}
   .rz-cs-frame{border-radius:16px;max-height:none}
@@ -222,6 +222,8 @@ html:has(.rz-portfolio.rz-cs){scroll-padding-top:168px}
 /* Photo grid and the lightbox that opens from any frame. */
 /* Stills share the cover frame, three across, so a row of thumbs does not shrink into a filmstrip. */
 .rz-cs-gallery{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:8px 0 clamp(36px,5vw,64px);padding:0}
+/* Four stills: one row of four, so the last photo is not left alone. */
+.rz-cs-gallery:has(> li:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}
 .rz-cs-gallery.is-product{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:22px;background:#fff;border-radius:24px}
 .rz-cs-gallery.is-product button{aspect-ratio:3/2;background:#fff}
 .rz-cs-gallery.is-product img{object-fit:contain;background:#fff}
@@ -235,7 +237,7 @@ html:has(.rz-portfolio.rz-cs){scroll-padding-top:168px}
 .rz-cs-light button{height:44px;padding:0 16px;border:0;border-radius:999px;background:#fff;color:#231F20;font:500 .875rem/1 var(--rz-body);cursor:pointer}
 .rz-cs-light button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 @media(max-width:700px){
-  .rz-cs-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .rz-cs-gallery,.rz-cs-gallery:has(> li:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .rz-cs-light{grid-template-columns:1fr auto;grid-template-rows:auto 1fr}
   .rz-cs-light img{grid-column:1 / -1;max-height:70vh}
 }

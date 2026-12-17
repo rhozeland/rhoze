@@ -9,13 +9,13 @@ function cropStyle(crop: Crop): CSSProperties {
 }
 
 // The poster stays up until the visitor asks for the film. The player is not loaded before that click.
-// Bunny stills reject some hosts. A request with no referrer is allowed, so the poster can show before play.
-function InterviewCard({ item }: { item: Clip }) {
+// Bunny stills and the player reject some hosts. A request with no referrer is allowed, so the poster and the film can show.
+function InterviewCard({ item, lead }: { item: Clip; lead?: boolean }) {
   const [open, setOpen] = useState(false);
   const src = `https://iframe.mediadelivery.net/embed/843596/${item.bunnyId}?autoplay=false&preload=true&responsive=true`;
   const tall = item.orientation !== "landscape";
-  return <figure className={`rz-iv-card${tall ? " is-tall" : ""}`}>
-    {open ? <div className="rz-iv-stage"><iframe src={src} title={item.title} allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen /></div>
+  return <figure className={`rz-iv-card${tall ? " is-tall" : ""}${lead ? " is-lead" : ""}`}>
+    {open ? <div className="rz-iv-stage"><iframe src={src} title={item.title} referrerPolicy="no-referrer" allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen /></div>
       : <button type="button" className="rz-iv-play" onClick={() => setOpen(true)} aria-label={`Play ${item.title}`}>
           {item.poster && <img className={item.crop ? "is-crop" : undefined} src={item.poster} alt="" referrerPolicy="no-referrer" style={item.crop ? cropStyle(item.crop) : item.focus ? { objectPosition: item.focus } : undefined} />}
           <span className="rz-iv-mark" aria-hidden><svg viewBox="0 0 12 12" width="11" height="11"><path d="M3 1.6v8.8L10.2 6 3 1.6z" fill="currentColor" /></svg></span>
@@ -24,7 +24,8 @@ function InterviewCard({ item }: { item: Clip }) {
   </figure>;
 }
 
-export default function InterviewClips({ items }: { items: Clip[] }) {
+export default function InterviewClips({ items, featureFirst }: { items: Clip[]; featureFirst?: boolean }) {
   if (!items.length) return null;
-  return <div className="rz-iv-row">{items.map((item) => <InterviewCard key={item.bunnyId} item={item} />)}</div>;
+  // The first interview is the one that introduces the night, so its card is the large one.
+  return <div className="rz-iv-row">{items.map((item, i) => <InterviewCard key={item.bunnyId} item={item} lead={!!featureFirst && i === 0} />)}</div>;
 }

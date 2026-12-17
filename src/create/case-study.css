@@ -112,11 +112,14 @@
 .rz-cs-films figcaption{display:grid;gap:4px;color:#231F20}
 .rz-cs-films figcaption b{font:500 1.05rem/1.25 "Neue Haas Grotesk Display Pro","Helvetica Neue",Inter,sans-serif;letter-spacing:-.02em}
 .rz-cs-films figcaption span{font:400 .95rem/1.4 Inter,Helvetica,sans-serif;color:#4A4546}
-/* Four portrait interviews, one size. The poster fills the 9:16 card until the visitor presses play. */
-.rz-iv-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+/* Live films sit three across. Interviews put the lead on the left and stack the other three on the right, so the block is one rectangle. */
+.rz-iv-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.rz-iv-row:has(.is-lead){grid-template-columns:minmax(0,3fr) minmax(0,1fr);align-items:stretch}
 .rz-iv-card{margin:0;display:grid;gap:8px;min-width:0;transition:transform .35s ease}
+.rz-iv-card.is-lead{grid-column:1;grid-row:1 / span 3;display:flex;flex-direction:column;height:100%}
 .rz-iv-card:hover{transform:translateY(-2px)}
 .rz-iv-play,.rz-iv-stage{position:relative;display:block;width:100%;aspect-ratio:9/16;padding:0;border:0;border-radius:16px;overflow:hidden;background:#161214;cursor:pointer}
+.rz-iv-card.is-lead .rz-iv-play,.rz-iv-card.is-lead .rz-iv-stage{flex:1;aspect-ratio:auto;min-height:0;height:auto}
 .rz-iv-play img,.rz-iv-stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover;display:block;transition:transform .45s ease}
 .rz-iv-play img.is-crop{inset:auto;max-width:none;object-fit:fill}
 .rz-iv-card:hover .rz-iv-play img{transform:scale(1.04)}
@@ -124,11 +127,17 @@
 .rz-iv-mark{position:absolute;left:10px;bottom:10px;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.72);color:#231F20;border:1px solid rgba(255,255,255,.55);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 4px 14px rgba(35,31,32,.16)}
 .rz-iv-mark svg{margin-left:1px}
 /* The case sections fade in. Interviews should already be solid once they are on screen. */
-#interviews.rz-cs-sec{opacity:1;transform:none}
+#interviews.rz-cs-sec,#live.rz-cs-sec{opacity:1;transform:none}
 .rz-iv-card figcaption{display:grid;gap:2px;color:var(--rz-ink)}
 .rz-iv-card figcaption b{font:500 1rem/1.25 var(--rz-display);letter-spacing:-.02em}
 .rz-iv-card figcaption span{font:400 .85rem/1.35 var(--rz-body);color:var(--rz-ink-2)}
-@media(max-width:800px){.rz-iv-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+@media(max-width:800px){
+  .rz-iv-row{display:flex;grid-template-columns:none;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+  .rz-iv-row:has(.is-lead){display:flex;grid-template-columns:none}
+  .rz-iv-card,.rz-iv-card.is-lead{flex:0 0 72%;scroll-snap-align:start;grid-column:auto;grid-row:auto;height:auto;display:grid}
+  .rz-iv-card.is-lead{flex-basis:84%}
+  .rz-iv-card.is-lead .rz-iv-play,.rz-iv-card.is-lead .rz-iv-stage{aspect-ratio:9/16;flex:none;height:auto}
+}
 @media(prefers-reduced-motion:reduce){.rz-iv-card,.rz-iv-play img{transition:none}.rz-iv-card:hover,.rz-iv-card:hover .rz-iv-play img{transform:none}}
 .rz-cs-interviews{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
 .rz-cs-interviews li{font:500 1rem/1.4 Inter,Helvetica,sans-serif;color:#231F20}

@@ -15,9 +15,11 @@ const CHAPTERS: Chapter[] = [
   { name: "After The Night Ends", href: "/project/semiah-after-the-night-ends", tag: "Event" },
 ];
 // Wide screen plays the 1080 landscape reel. A phone plays the portrait reel. Chosen once.
+// These files live on Bunny, which answers a range request, so a tap can jump to a later chapter.
+// The stills stay on our own host so the first paint does not wait on that connection.
 const REEL = {
-  desk: "/hero/hero-reel.mp4",
-  phone: "/hero/hero-reel-mobile.mp4",
+  desk: "https://vz-4c4059c7-b21.b-cdn.net/c88478f0-5133-4aa6-845c-beb5349ab16d/play_1080p.mp4",
+  phone: "https://vz-4c4059c7-b21.b-cdn.net/4b5f1322-925d-408d-9955-48e04631cc2f/play_720p.mp4",
   deskPoster: "/hero/hero-reel-poster.webp",
   phonePoster: "/hero/hero-reel-mobile-poster.webp",
 };
@@ -116,64 +118,40 @@ export function bootHome() {
     hero.dataset.chapter = String(i);
     bringTab(i);
   };
-  // A tap lands on that chapter. Two things used to throw it back to ~0.3s:
-  // setting currentTime before that chapter was seekable (Chrome clamps to the opening buffer),
-  // and calling play() while the seek is still in flight (Chrome cancels the seek).
+  // A tap puts the needle on that chapter's first frame. The host answers range
+  // requests, so the time is set even when that chapter has not downloaded yet.
+  // Refusing until the chapter was buffered is what left the film playing on.
   const jumpTo = (i: number) => {
     const n = Math.min(CHAPTERS.length - 1, Math.max(0, i));
-    const to = n * SEGMENT + 0.08;
+    const to = n * SEGMENT;
     const token = ++seekToken;
-    const started = performance.now();
     holding = true;
     showChapter(n);
     bringTab(n);
-    let timer = 0;
-    const clearTimer = () => { if (timer) window.clearTimeout(timer); timer = 0; };
     const resume = () => {
-      clearTimer();
       if (token !== seekToken) return;
       holding = false;
-      if (!reduced() && film.paused) void film.play().catch(() => undefined);
+      if (!reduced()) void film.play().catch(() => undefined);
     };
     const go = () => {
       if (token !== seekToken) return;
-      clearTimer();
+      // The clock does not exist until the file header arrives. This is not a check of how much video is downloaded.
       if (film.readyState < 1) {
         film.addEventListener("loadedmetadata", go, { once: true });
         return;
       }
       // Already on that frame. No seek, so `seeked` would never arrive.
-      if (Math.abs(film.currentTime - to) <= 0.4) {
+      if (Math.abs(film.currentTime - to) < 0.05) {
         resume();
         return;
       }
-      const reach = film.seekable.length ? film.seekable.end(film.seekable.length - 1) : 0;
-      const waited = performance.now() - started;
-      // Don't assign a time the browser cannot reach yet. That assignment is what snaps back to the opening.
-      if (reach + 0.05 < to && waited < 2500) {
-        film.addEventListener("progress", go, { once: true });
-        timer = window.setTimeout(go, 160);
-        return;
-      }
-      // Hold the playhead. play() before `seeked` cancels the jump.
+      // play() while the needle is moving cancels the jump. Move first, then play.
       film.pause();
-      const onSeeked = () => {
+      film.addEventListener("seeked", () => {
         if (token !== seekToken) return;
-        clearTimer();
-        // Landed in the chapter: play. Still on the opening: the seek was clamped, so try again.
-        if (Math.abs(film.currentTime - to) <= 0.45 || performance.now() - started > 3000) resume();
-        else {
-          film.addEventListener("progress", go, { once: true });
-          timer = window.setTimeout(go, 160);
-        }
-      };
-      film.addEventListener("seeked", onSeeked, { once: true });
-      // A rejected seek never fires `seeked`. Check again shortly so the film cannot sit paused.
-      timer = window.setTimeout(() => {
-        film.removeEventListener("seeked", onSeeked);
-        go();
-      }, 420);
-      try { film.currentTime = to; } catch { film.addEventListener("loadeddata", go, { once: true }); }
+        resume();
+      }, { once: true });
+      film.currentTime = to;
     };
     go();
   };
@@ -296,8 +274,9 @@ export function bootHome() {
     film.autoplay = false;
   } else {
     // Play as soon as the first frames are in. Calling play() before that used to fail once and never retry, so the film sat for seconds.
+    // A tap in that same moment owns the playhead. Starting play here would cancel its seek.
     film.autoplay = true;
-    const kick = () => { if (film.paused) void film.play().catch(() => undefined); };
+    const kick = () => { if (!holding && film.paused) void film.play().catch(() => undefined); };
     film.addEventListener("loadeddata", kick);
     if (film.readyState >= 2) kick();
   }

@@ -343,40 +343,5 @@ export function bootHome() {
       card.style.setProperty("--ry", "0deg");
     });
   });
-  document.querySelectorAll<HTMLElement>(".cine-row[data-src], .cine-glass-card[data-src]").forEach((row) => {
-    const clip = row.querySelector<HTMLVideoElement>("video");
-    row.addEventListener("pointerenter", () => {
-      // A montage loop is already playing. Hover must not pause it.
-      if (!clip || reduced() || row.classList.contains("is-loop")) return;
-      const src = row.dataset.src;
-      if (src && clip.getAttribute("src") !== src) clip.src = src;
-      void clip.play().catch(() => undefined);
-    });
-    row.addEventListener("pointerleave", () => { if (!row.classList.contains("is-loop")) clip?.pause(); });
-  });
-
-  // Card montage. data-src is 720p, data-src-mobile is 360p, data-poster is the still.
-  // Nothing plays until a URL is filled in.
-  const narrow = phoneFrame();
-  document.querySelectorAll<HTMLElement>(".cine-glass-card").forEach((card) => {
-    const video = card.querySelector<HTMLVideoElement>("video");
-    if (!video) return;
-    const src = (narrow && card.dataset.srcMobile) || card.dataset.src || "";
-    if (card.dataset.poster) video.poster = card.dataset.poster;
-    if (!src) return;
-    card.classList.add("is-loop");
-    video.muted = true;
-    video.defaultMuted = true;
-    video.loop = true;
-    video.playsInline = true;
-    video.preload = "metadata";
-    if (video.getAttribute("src") !== src) video.src = src;
-    const play = () => { void video.play().catch(() => undefined); };
-    if ("IntersectionObserver" in window) {
-      const io = new IntersectionObserver((ents) => {
-        ents.forEach((e) => { if (e.isIntersecting) play(); else video.pause(); });
-      }, { threshold: 0.35 });
-      io.observe(card);
-    } else play();
-  });
+  // The loops themselves are armed in shared.js: hover on a desktop, in-view on a phone.
 }

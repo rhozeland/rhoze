@@ -376,6 +376,8 @@ function animateCountUp(el) {
 window.setupHoverVideos = function setupHoverVideos() {
   document.querySelectorAll('[data-hover-video]').forEach(function(card) {
     if (card.dataset.hoverVideoBound === 'true') return;
+    // A montage card brings its own 720p and 360p files. The old hover clip stays out of its way.
+    if (card.dataset.src) return;
 
     var video = card.querySelector('.work-video');
     if (!video) return;
@@ -433,6 +435,57 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 setupHoverVideos();
+// Montage loops. data-src is the 720p file, data-src-mobile the 360p file, data-poster the still.
+// A desktop plays on hover. A phone plays muted while the card is on screen. Less motion keeps the poster.
+window.rzArmMontages = function rzArmMontages() {
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var phone = window.matchMedia('(max-width: 720px)').matches;
+  document.querySelectorAll('.cine-glass-card[data-src], .cine-row[data-src], .work-card[data-src]').forEach(function (card) {
+    if (!card.dataset.src || card.dataset.montageBound === '1') return;
+    var video = card.querySelector('video');
+    if (!video) return;
+    card.dataset.montageBound = '1';
+    video.muted = true;
+    video.defaultMuted = true;
+    video.loop = true;
+    video.playsInline = true;
+    video.preload = 'none';
+    video.setAttribute('referrerpolicy', 'no-referrer');
+    video.referrerPolicy = 'no-referrer';
+    if (card.dataset.poster) video.poster = card.dataset.poster;
+    if (reduced) return;
+    function url() {
+      return (phone && card.dataset.srcMobile) || card.dataset.src;
+    }
+    function play() {
+      var next = url();
+      if (!next) return;
+      if (video.getAttribute('src') !== next) video.src = next;
+      card.classList.add('is-playing', 'is-hover-preview');
+      var pending = video.play();
+      if (pending && pending.catch) pending.catch(function () { card.classList.remove('is-playing', 'is-hover-preview'); });
+    }
+    function stop() {
+      card.classList.remove('is-playing', 'is-hover-preview');
+      video.pause();
+    }
+    if (phone) {
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (ents) {
+          ents.forEach(function (e) { if (e.isIntersecting) play(); else stop(); });
+        }, { threshold: 0.55 });
+        io.observe(card);
+      }
+    } else {
+      card.addEventListener('mouseenter', play);
+      card.addEventListener('mouseleave', stop);
+      card.addEventListener('focusin', play);
+      card.addEventListener('focusout', stop);
+    }
+  });
+};
+window.rzArmMontages();
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', window.rzArmMontages);
 // Shared header, mobile sheet, tab bar and footer for static pages (design spec sections 4-6).
 // Mirrors src/components/SiteNav.tsx and SiteFooter.tsx: same classes, labels, icons and order.
 (function(){
@@ -712,7 +765,8 @@ function rzApplyCovers(){
     var still = cover.cover || cover.poster;
     if (!still) return;
     var img = card.querySelector('img');
-    if (img) {
+    // A montage card already has its own still. Leave that picture in place.
+    if (img && !card.dataset.poster) {
       img.src = still;
       img.loading = 'eager';
       var spot = cover.focal || cover.focus;
@@ -720,7 +774,7 @@ function rzApplyCovers(){
     }
     var video = card.querySelector('video');
     // Keep the hover clip. A cover loop only fills a preview that does not already have one.
-    if (video) { video.poster = still; if (cover.loop && !video.getAttribute('src')) video.src = cover.loop; }
+    if (video && !card.dataset.src) { video.poster = still; if (cover.loop && !video.getAttribute('src')) video.src = cover.loop; }
   });
   rzDedupeWork();
   rzApplyHoverClips();
@@ -731,6 +785,8 @@ function rzApplyHoverClips() {
   if (!clips) return;
   document.querySelectorAll('.work-card[href*="/project/"], .rz-picks-grid a[href*="/project/"], .rz-plain-row a[href*="/project/"]').forEach(function(card) {
     var slug = decodeURIComponent((card.getAttribute('href') || '').split('/project/')[1] || '').split(/[?#]/)[0].replace(/\/$/, '');
+    // The card hook already names the film. Do not swap in an older local clip.
+    if (card.dataset.src) return;
     var src = clips[slug];
     if (!src) return;
     var video = card.querySelector('video.work-video');

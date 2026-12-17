@@ -660,8 +660,9 @@ html.rz-flux-home .cine-hero .cine-lead {
   background: radial-gradient(420px circle at var(--lx, 50%) var(--ly, 20%), rgba(255, 255, 255, 0.38), transparent 42%);
   pointer-events: none;
 }
-/* A playing loop covers the still. Until a URL is set, the still stays up. */
-.cine-glass-card.is-loop video { opacity: 1; }
+/* The film covers the still only while it is actually playing. A still card stays a still. */
+.cine-glass-card.is-playing video,
+.cine-row.is-playing video { opacity: 1; }
 .cine-gem {
   position: absolute;
   z-index: 2;

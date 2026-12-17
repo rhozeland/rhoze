@@ -362,10 +362,18 @@
         }
       ],
       "interviewMedia": [
-        { "title": "AJ on working with JSAL", "line": "77 seconds", "bunnyId": "0169bad0-c428-4b0d-8b60-cbc93fe6eddb", "orientation": "portrait", "poster": "https://vz-4c4059c7-b21.b-cdn.net/0169bad0-c428-4b0d-8b60-cbc93fe6eddb/thumbnail_48efe0d6.jpg" },
-        { "title": "Backstage interviews", "line": "61 seconds", "bunnyId": "9f315ef9-f13f-4301-90c7-7f1c4c2afbca", "orientation": "portrait", "poster": "https://vz-4c4059c7-b21.b-cdn.net/9f315ef9-f13f-4301-90c7-7f1c4c2afbca/thumbnail_247e79f4.jpg" },
-        { "title": "Artist Spotlight: JSAL", "line": "43 seconds", "bunnyId": "d87fed2b-f785-4d20-acac-8364bb369f0c", "orientation": "portrait", "poster": "/covers/jsal-rising-phoenix.webp", "focus": "40% 20%" },
-        { "title": "JSAL on Rising Phoenix", "line": "28 seconds", "bunnyId": "1708acee-2112-431e-9c3a-7f42dfdc1520", "orientation": "portrait", "poster": "/galleries/jsal-rising-phoenix/02.jpg", "crop": { "x": 500, "y": 36, "w": 398, "h": 707, "imgW": 1400, "imgH": 788 } }
+        { "title": "JSAL introduces the Rising Phoenix launch", "bunnyId": "7f979afb-1ea6-4e55-b3b4-eee821f6c871", "orientation": "portrait", "poster": "https://vz-4c4059c7-b21.b-cdn.net/7f979afb-1ea6-4e55-b3b4-eee821f6c871/thumbnail_0653867c.jpg" },
+        { "title": "Artist Spotlight: JSAL", "bunnyId": "d87fed2b-f785-4d20-acac-8364bb369f0c", "orientation": "portrait", "poster": "https://vz-4c4059c7-b21.b-cdn.net/d87fed2b-f785-4d20-acac-8364bb369f0c/thumbnail_320e20b0.jpg" },
+        { "title": "AJ on working with JSAL", "bunnyId": "0169bad0-c428-4b0d-8b60-cbc93fe6eddb", "orientation": "portrait", "poster": "https://vz-4c4059c7-b21.b-cdn.net/0169bad0-c428-4b0d-8b60-cbc93fe6eddb/thumbnail_48efe0d6.jpg" },
+        { "title": "Backstage interviews", "bunnyId": "9f315ef9-f13f-4301-90c7-7f1c4c2afbca", "orientation": "portrait", "poster": "https://vz-4c4059c7-b21.b-cdn.net/9f315ef9-f13f-4301-90c7-7f1c4c2afbca/thumbnail_247e79f4.jpg" }
+      ],
+      "liveMedia": [
+        { "title": "JSAL live with the band at the Rising Phoenix launch", "bunnyId": "f86c6197-875f-48f6-9113-296d75cab966", "orientation": "portrait", "poster": "https://vz-4c4059c7-b21.b-cdn.net/f86c6197-875f-48f6-9113-296d75cab966/thumbnail_c5360393.jpg" },
+        { "title": "JSAL live performance in pink light", "bunnyId": "41e4b680-ae48-4d2d-b6b1-e68ae41a13c3", "orientation": "portrait", "poster": "https://vz-4c4059c7-b21.b-cdn.net/41e4b680-ae48-4d2d-b6b1-e68ae41a13c3/thumbnail_0e196f42.jpg" },
+        { "title": "JSAL speaking and singing live", "bunnyId": "6e7e86c6-5667-43fc-8c76-dc50f6505606", "orientation": "portrait", "poster": "https://vz-4c4059c7-b21.b-cdn.net/6e7e86c6-5667-43fc-8c76-dc50f6505606/thumbnail_5e2bf4cc.jpg" },
+        { "title": "JSAL live with the dancers", "bunnyId": "03da59d1-6484-4b25-a529-1634672c50c4", "orientation": "portrait", "poster": "https://vz-4c4059c7-b21.b-cdn.net/03da59d1-6484-4b25-a529-1634672c50c4/thumbnail_af5a7602.jpg" },
+        { "title": "JSAL live dance performance", "bunnyId": "5aaae2f8-34af-4e1b-9545-101b124b6bb7", "orientation": "portrait", "poster": "https://vz-4c4059c7-b21.b-cdn.net/5aaae2f8-34af-4e1b-9545-101b124b6bb7/thumbnail_abb54ab4.jpg" },
+        { "title": "JSAL on stage with the audience", "bunnyId": "fa6c4929-3253-430b-bc6c-c4a8653a3841", "orientation": "portrait", "poster": "https://vz-4c4059c7-b21.b-cdn.net/fa6c4929-3253-430b-bc6c-c4a8653a3841/thumbnail_63b02455.jpg" }
       ],
       "outcome": "Full coverage of JSAL's debut album concert, delivered in eight days and turned into a monthly artist partnership."
     },

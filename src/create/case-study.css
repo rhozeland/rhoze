@@ -228,6 +228,8 @@ html:has(.rz-portfolio.rz-cs){scroll-padding-top:168px}
 .rz-cs-chapter-films video,.rz-cs-chapter-films img{width:100%;object-fit:cover;border-radius:18px;background:#161214;display:block}
 .rz-cs-chapter-films figcaption{font:400 .9rem/1.4 var(--rz-body);color:var(--rz-ink-2);letter-spacing:0;text-transform:none}
 .rz-cs-chapter-photos{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0;padding:0}
+/* Two photos share the row, so a short set does not leave a blank half. */
+.rz-cs-chapter-photos:has(> li:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
 .rz-cs-chapter-photos img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:16px;display:block;background:#161214;transition:transform .6s var(--rz-ease)}
 .rz-cs-promo{margin:0 0 16px;display:grid;gap:8px;max-width:360px}
 .rz-cs-promo video{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:18px;background:#161214}

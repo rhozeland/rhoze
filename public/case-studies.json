@@ -84,7 +84,6 @@
           "date": "",
           "photos": [
             "/galleries/just-call-me-ess-b/01.webp",
-            "/galleries/just-call-me-ess-b/02.webp",
             "/galleries/just-call-me-ess-b/03.webp",
             "/galleries/just-call-me-ess-b/04.webp",
             "/galleries/just-call-me-ess-b/05.webp",
@@ -2625,7 +2624,6 @@
             "/galleries/luckz/02.webp",
             "/galleries/luckz/03.webp",
             "/galleries/luckz/04.webp",
-            "/galleries/luckz/05.webp",
             "/galleries/luckz/06.webp",
             "/galleries/luckz/07.webp",
             "/galleries/luckz/08.webp"
@@ -3107,13 +3105,7 @@
           "date": "",
           "photos": [
             "/galleries/ooak/01.webp",
-            "/galleries/ooak/02.webp",
-            "/galleries/ooak/03.webp",
-            "/galleries/ooak/04.webp",
-            "/galleries/ooak/05.webp",
-            "/galleries/ooak/06.webp",
-            "/galleries/ooak/07.webp",
-            "/galleries/ooak/08.webp"
+            "/galleries/ooak/06.webp"
           ],
           "clips": []
         },

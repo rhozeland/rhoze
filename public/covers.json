@@ -38,12 +38,6 @@
     "poster": "/covers/house-of-horror-2026.webp",
     "hero": "/covers/house-of-horror-2026-16x9.webp"
   },
-  "toronto-wholesale-meats": {
-    "cover": "/work/twm-cover.webp",
-    "focal": "50% 12%",
-    "poster": "/work/twm-cover.webp",
-    "hero": "/work/twm-cover.webp"
-  },
   "recess": {
     "poster": "/covers/recess.webp",
     "hero": "/covers/recess-16x9.webp"
@@ -315,7 +309,9 @@
   },
   "semiah-after-the-night-ends": {
     "poster": "/covers/semiah-after-the-night-ends.webp",
-    "hero": "/covers/semiah-after-the-night-ends-16x9.webp"
+    "hero": "/covers/semiah-after-the-night-ends-16x9.webp",
+    "loop": "/videos/after-the-night-ends.mp4",
+    "loop16x9": "/videos/after-the-night-ends.mp4"
   },
   "haunted-harbour": {
     "poster": "/covers/haunted-harbour.webp",

@@ -508,9 +508,163 @@ html:has(.rz-flux):not(.site-embedded) body:has(.site-nav) div:has(> .site-nav) 
   .rz-flux .rz-cs-head-copy { width: auto; gap: 8px; padding: 16px 5vw 3vh; }
   .rz-flux .rz-cs-frame img { object-position: 50% 4% !important; transform: none; }
 }
+/* One glass bar. The lens is the segment that is playing. The thin line under it is the autoplay. */
+.cine-flux {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 0;
+  max-width: min(1080px, calc(100% - 32px));
+  padding: 6px;
+  border-radius: 28px;
+  background: rgba(20, 18, 19, 0.46);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 18px 40px rgba(0, 0, 0, 0.28);
+  overflow-x: auto;
+}
+.cine-flux-lens {
+  position: absolute;
+  top: 6px;
+  left: 0;
+  height: calc(100% - 12px);
+  border-radius: 22px;
+  background:
+    radial-gradient(80% 120% at 50% 0%, rgba(250, 231, 4, 0.55), transparent 46%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.12));
+  box-shadow: inset 0 1px 0 #fff, 0 8px 18px rgba(0, 0, 0, 0.18);
+  pointer-events: none;
+}
+.cine-flux button {
+  position: relative;
+  z-index: 1;
+  flex: 1 0 auto;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 0;
+  padding: 10px 14px 12px;
+  border: 0;
+  border-radius: 22px;
+  background: transparent;
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+}
+.cine-flux button b {
+  font: 500 0.82rem/1.15 "Neue Haas Grotesk Display Pro", Inter, system-ui, sans-serif;
+  letter-spacing: -0.03em;
+}
+.cine-flux button small {
+  font: 500 10px/1 Inter, system-ui, sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.82;
+}
+.cine-flux button i {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 6px;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.28);
+  overflow: hidden;
+}
+.cine-flux button i::after {
+  content: "";
+  display: block;
+  height: 100%;
+  width: calc(var(--p, 0) * 100%);
+  background: linear-gradient(90deg, #F24CAE, #7CD5F0, #F78D11, #70CDA9, #FAE704);
+}
+.cine-flux button[aria-selected="true"] b { color: #231F20; }
+.cine-flux button[aria-selected="true"] small { color: #231F20; opacity: 0.7; }
+.cine-hero .cine-lead { color: #fff; text-shadow: 0 1px 16px rgba(0, 0, 0, 0.55); }
+
+/* Frosted cards, one size, no white frame and no scatter. */
+.cine-glass { padding: 64px 4vw 24px; }
+.cine-glass h2 {
+  margin: 0 0 18px;
+  font: 500 clamp(2rem, 4vw, 3.4rem)/0.95 "Neue Haas Grotesk Display Pro", Inter, system-ui, sans-serif;
+  letter-spacing: -0.04em;
+  color: #231F20;
+}
+.cine-glass-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+}
+.cine-glass-card {
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.22);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 16px 36px rgba(35, 31, 32, 0.08);
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.35s ease;
+  color: #fff;
+  text-decoration: none;
+}
+.cine-glass-card img,
+.cine-glass-card video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cine-glass-card video { opacity: 0; }
+.cine-glass-card:hover video { opacity: 1; }
+.cine-glass-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(420px circle at var(--lx, 50%) var(--ly, 20%), rgba(255, 255, 255, 0.38), transparent 42%);
+  pointer-events: none;
+}
+.cine-gem {
+  position: absolute;
+  z-index: 2;
+  top: 12px;
+  left: 12px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: linear-gradient(120deg, #F24CAE, #7CD5F0, #F78D11, #70CDA9, #FAE704);
+  color: #231F20;
+  font: 500 10px/1 Inter, system-ui, sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.cine-glass-name {
+  position: absolute;
+  z-index: 2;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  font: 500 1.15rem/1.15 "Neue Haas Grotesk Display Pro", Inter, system-ui, sans-serif;
+  letter-spacing: -0.03em;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.55);
+}
+@media (max-width: 900px) {
+  .cine-glass-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cine-flux { bottom: 16px; }
+}
+@media (max-width: 720px) {
+  .cine-copy { padding-bottom: 148px; }
+  .cine-flux button { min-width: 118px; }
+}
 @media (prefers-reduced-motion: reduce) {
   .cine-w { transform: none !important; opacity: 1 !important; }
   .cine-gl { display: none !important; }
   .cine-fan-item { transform: none; }
   .cine-drift { animation: none; }
+  .cine-glass-card, .cine-flux-lens { transition: none; }
 }

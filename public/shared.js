@@ -569,6 +569,9 @@ setupHoverVideos();
   }
   function mount(){
     if (!document.querySelector('link[href="/site-nav.css"]')) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/site-nav.css'; document.head.appendChild(l); }
+    // The liquid ink field. One shader for every public page.
+    if (!document.querySelector('link[href="/ink-field.css"]')) { var inkCss = document.createElement('link'); inkCss.rel = 'stylesheet'; inkCss.href = '/ink-field.css'; document.head.appendChild(inkCss); }
+    if (!document.querySelector('script[data-rz-ink]')) { var ink = document.createElement('script'); ink.src = '/ink-field.js'; ink.defer = true; ink.setAttribute('data-rz-ink', ''); document.head.appendChild(ink); }
     header(session()); footer(); focusSearch();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
@@ -580,6 +583,7 @@ setupHoverVideos();
     if (/^\/projects\/?$/.test(location.pathname)) { location.replace('/discover.html' + location.search); return; }
     if (/^\/work\/?$/.test(location.pathname) && !document.getElementById('projectsGrid')) { location.replace('/discover.html' + location.search); return; } // /work alias when the host serves the home page for it
     document.querySelectorAll('a[href="/projects.html"]').forEach(function(a){ a.href='/discover.html'; if (/^(Featured Projects|Projects|Work)$/.test(a.textContent.trim())) a.textContent='Discover'; });
+    if (/^\/project\/toronto-wholesale-meats\/?$/.test(location.pathname)) location.replace('/work');
     // A leftover nav label is pointed at the intake form and renamed on screen.
     document.querySelectorAll('a').forEach(function(a){ if (/^Book a project$/i.test(a.textContent.trim())) { a.href='/create.html?new=1'; a.textContent='Start a project'; } });
   }
@@ -656,7 +660,7 @@ window.rzMatchesWork = function(card, filter){
     studies.forEach(function(c){
       // No empty cards, and no pages we have taken off the work grid.
       if (!c || !c.slug || !c.cover || /palapa/i.test(c.slug + ' ' + (c.title || '') + ' ' + (c.cover || ''))) return;
-      if (/^(the-mask-ooak|saint-flair-west-ooak|saunoa|true-north-transparency-true-north-transparency)$/.test(c.slug)) return;
+      if (/^(the-mask-ooak|saint-flair-west-ooak|saunoa|true-north-transparency-true-north-transparency|toronto-wholesale-meats)$/.test(c.slug)) return;
       if (window.rzIsArchiveOnly && window.rzIsArchiveOnly(c)) return;
       var href = '/project/' + encodeURIComponent(c.slug);
       if (have[href]) return;
@@ -756,4 +760,18 @@ fetch('/hover-clips.json').then(function(r){ return r.ok ? r.json() : {}; }).cat
   rzApplyHoverClips();
 });
 window.addEventListener('rz-work-painted', rzApplyCovers);
+// A spectral chip on every work card, from the kind already on the card.
+function rzPaintGems(){
+  document.querySelectorAll('.work-card').forEach(function(card){
+    if (card.querySelector('.cine-gem')) return;
+    var kind = (card.getAttribute('data-kind') || '').toLowerCase();
+    var label = kind.indexOf('event') >= 0 ? 'Event' : (kind.indexOf('music') >= 0 || kind.indexOf('release') >= 0 ? 'Live' : 'Campaign');
+    var gem = document.createElement('span');
+    gem.className = 'cine-gem';
+    gem.textContent = label;
+    card.appendChild(gem);
+  });
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', rzPaintGems); else rzPaintGems();
+window.addEventListener('rz-work-painted', rzPaintGems);
 // RhozeOS links leave this site. No waitlist sheet on rhozeland.com.

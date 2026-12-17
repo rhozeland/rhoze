@@ -3212,7 +3212,7 @@
 
       <div class="rz-home">
         <!-- Full-bleed reel. The picture is footage. The words sit on top of it. -->
-        <section class="cine-hero" aria-labelledby="homepage-title">
+        <section class="cine-hero" data-ink="work" aria-labelledby="homepage-title">
           <div class="cine-stage" data-flux-light>
             <video class="cine-video" muted playsinline loop preload="none"></video>
             <canvas class="cine-gl" aria-hidden="true"></canvas>
@@ -3223,39 +3223,26 @@
               <span class="cine-line"><span class="cine-w">content</span> <span class="cine-w">that</span></span>
               <span class="cine-line"><span class="cine-w">launches</span> <span class="cine-w">culture.</span></span>
             </h1>
-            <p class="cine-lead">Brand campaigns, events, podcasts, music and social. Shot, edited and delivered from Toronto.</p>
-            <div class="cine-tags">
-              <span class="cine-bracket"><i></i><i></i><b></b><b></b>{ brand campaigns }</span>
-              <span class="cine-bracket"><i></i><i></i><b></b><b></b>{ events }</span>
-              <span class="cine-bracket"><i></i><i></i><b></b><b></b>{ podcasts }</span>
-            </div>
+            <p class="cine-lead">Brand campaigns, events, live shows and photo. Shot, edited and delivered from Toronto.</p>
           </div>
-          <a class="cine-open" href="/project/runners-club">Runner's Club</a>
-          <span class="cine-now">Runner's Club</span>
-          <div class="cine-controls">
-            <div class="cine-lens" role="tablist" aria-label="Hero reel" data-flux-light>
-              <span class="cine-orb" aria-hidden="true"></span>
-              <!-- Round stills, so each tab is the person in that film. -->
-              <button type="button" role="tab" data-reel="0" aria-selected="true" aria-label="Runner's Club"><img src="/work/runners-club-cover.webp" alt="" width="64" height="64" style="object-position:center 12%" /></button>
-              <button type="button" role="tab" data-reel="1" aria-selected="false" aria-label="Rising Phoenix"><img src="/covers/jsal-rising-phoenix-16x9.webp" alt="" width="64" height="64" style="object-position:center 30%" /></button>
-              <button type="button" role="tab" data-reel="2" aria-selected="false" aria-label="Toronto Blockchain Week"><img src="/galleries/toronto-blockchain-week/01.jpg" alt="" width="64" height="64" style="object-position:center 40%" /></button>
-              <button type="button" role="tab" data-reel="3" aria-selected="false" aria-label="Ess B"><img src="/covers/just-call-me-ess-b.webp" alt="" width="64" height="64" style="object-position:center 32%" /></button>
-            </div>
-            <svg class="cine-string" viewBox="0 0 600 90" role="slider" aria-label="Scrub the reel" aria-valuemin="0" aria-valuemax="100">
-              <path class="cine-sag" d="M20 22 Q 300 22 580 22"/>
-              <circle class="cine-ball" cx="20" cy="22" r="14"/>
-            </svg>
+          <!-- One control. Each segment names the project and what it is. The glass lens springs to the one playing. -->
+          <div class="cine-flux" role="tablist" aria-label="Projects">
+            <span class="cine-flux-lens" aria-hidden="true"></span>
+            <button type="button" role="tab" data-reel="0" aria-selected="true"><b>Runner's Club</b><small>Campaign</small><i></i></button>
+            <button type="button" role="tab" data-reel="1" aria-selected="false"><b>Rising Phoenix</b><small>Live</small><i></i></button>
+            <button type="button" role="tab" data-reel="2" aria-selected="false"><b>Toronto Blockchain Week</b><small>Event</small><i></i></button>
+            <button type="button" role="tab" data-reel="3" aria-selected="false"><b>Ess B</b><small>Live</small><i></i></button>
+            <button type="button" role="tab" data-reel="4" aria-selected="false"><b>After The Night Ends</b><small>Event</small><i></i></button>
           </div>
         </section>
-        <section class="cine-fan" aria-label="Selected work">
-          <p class="cine-kicker"><span class="cine-bracket"><i></i><i></i><b></b><b></b>{ selected work }</span></p>
-          <div class="cine-fan-row">
-            <!-- Straight photo cards. The face sits in the frame of each one. -->
-            <a class="cine-fan-item" style="--i:0;--focus:center 12%" href="/project/runners-club"><img src="/work/runners-club-cover.webp" alt="" width="1600" height="2400" loading="lazy" decoding="async" /></a>
-            <a class="cine-fan-item" style="--i:1;--focus:center 32%" href="/project/jsal-rising-phoenix"><img src="/covers/jsal-rising-phoenix-16x9.webp" alt="" width="1376" height="768" loading="lazy" decoding="async" /></a>
-            <a class="cine-fan-item" style="--i:2;--focus:center 16%" href="/project/toronto-wholesale-meats"><img src="/work/twm-cover.webp" alt="" width="1600" height="2400" loading="lazy" decoding="async" /></a>
-            <a class="cine-fan-item" style="--i:3;--focus:center 30%" href="/project/just-call-me-ess-b"><img src="/covers/just-call-me-ess-b.webp" alt="" width="1920" height="1200" loading="lazy" decoding="async" /></a>
-            <a class="cine-fan-item" style="--i:4;--focus:center 42%" href="/project/toronto-blockchain-week"><img src="/galleries/toronto-blockchain-week/01.jpg" alt="" width="1400" height="788" loading="lazy" decoding="async" /></a>
+        <section class="cine-glass" data-ink="live" aria-label="Selected work">
+          <h2>Selected work</h2>
+          <div class="cine-glass-row">
+            <a class="cine-glass-card" href="/project/runners-club" data-src="/hero/runners-club.mp4"><img src="/work/runners-club-cover.webp" alt="" width="1600" height="2400" loading="lazy" decoding="async" style="object-position:50% 8%" /><video muted playsinline loop preload="none" aria-hidden="true"></video><span class="cine-gem">Campaign</span><span class="cine-glass-name">Runner's Club</span></a>
+            <a class="cine-glass-card" href="/project/jsal-rising-phoenix" data-src="/hero/jsal.mp4"><img src="/covers/jsal-rising-phoenix-16x9.webp" alt="" width="1376" height="768" loading="lazy" decoding="async" style="object-position:center 28%" /><video muted playsinline loop preload="none" aria-hidden="true"></video><span class="cine-gem">Live</span><span class="cine-glass-name">Rising Phoenix</span></a>
+            <a class="cine-glass-card" href="/project/just-call-me-ess-b" data-src="/hero/ess-b.mp4"><img src="/covers/just-call-me-ess-b.webp" alt="" width="1920" height="1200" loading="lazy" decoding="async" style="object-position:center 32%" /><video muted playsinline loop preload="none" aria-hidden="true"></video><span class="cine-gem">Live</span><span class="cine-glass-name">Ess B</span></a>
+            <a class="cine-glass-card" href="/project/toronto-blockchain-week" data-src="/videos/rz-toronto-blockchain-week.mp4"><img src="/galleries/toronto-blockchain-week/01.jpg" alt="" width="1400" height="788" loading="lazy" decoding="async" style="object-position:center 40%" /><video muted playsinline loop preload="none" aria-hidden="true"></video><span class="cine-gem">Event</span><span class="cine-glass-name">Toronto Blockchain Week</span></a>
+            <a class="cine-glass-card" href="/project/semiah-after-the-night-ends" data-src="/videos/after-the-night-ends.mp4"><img src="/covers/semiah-after-the-night-ends-16x9.webp" alt="" width="1600" height="900" loading="lazy" decoding="async" style="object-position:center 40%" /><video muted playsinline loop preload="none" aria-hidden="true"></video><span class="cine-gem">Event</span><span class="cine-glass-name">After The Night Ends</span></a>
           </div>
         </section>
 
@@ -3295,7 +3282,7 @@
           </div>
         </section>
 
-        <section class="rz-sec rz-duo" aria-label="Shop">
+        <section class="rz-sec rz-duo" data-ink="shop" aria-label="Shop">
           <a class="rz-duo-card rz-duo-shop" href="/shop" id="rzShopCard">
             <span class="rz-duo-copy">
               <span class="rz-mono">The shop</span>

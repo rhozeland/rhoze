@@ -83,7 +83,8 @@ if (bannedSlug) {
   document.body.appendChild(el);
   const portfolioSlug = decodeURIComponent(portfolioMatch[1]);
   // Merged projects keep their old links working.
-  if (PROJECTS_GONE.has(portfolioSlug)) location.replace("/discover.html");
+  if (portfolioSlug === "toronto-wholesale-meats") location.replace("/work");
+  else if (PROJECTS_GONE.has(portfolioSlug)) location.replace("/discover.html");
   else if (PROJECT_SLUG_ALIASES[portfolioSlug]) location.replace(`/project/${PROJECT_SLUG_ALIASES[portfolioSlug]}${location.search}${location.hash}`);
   else createRoot(el).render(<PortfolioPage slug={portfolioSlug} />);
 } else if (workspaceMatch) {

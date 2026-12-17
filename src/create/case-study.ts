@@ -182,9 +182,10 @@ export function youtubeId(url?: string | null): string {
   const m = String(url || "").match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/);
   return m ? m[1] : "";
 }
-/** Cover candidates: the project's own picture first. YouTube hqdefault only if that is missing. maxresdefault 404s often, so it is never used. */
+/** Cover candidates: our picture, then YouTube's large still, then the smaller one if the large file 404s. */
 export function coverChain(youtube?: string, cover?: string | null): string[] {
-  return [cover || "", youtube && `https://i.ytimg.com/vi/${youtube}/hqdefault.jpg`].filter(Boolean) as string[];
+  const id = youtube || "";
+  return [cover || "", id && `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`, id && `https://i.ytimg.com/vi/${id}/hqdefault.jpg`].filter(Boolean) as string[];
 }
 const norm = (s: string) => s.normalize("NFC").trim().toLowerCase();
 export const artistsOf = (artist?: string) => String(artist || "").split(",").map((n) => n.trim()).filter(Boolean);

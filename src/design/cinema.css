@@ -38,13 +38,11 @@
   object-fit: cover;
   display: block;
 }
-/* One picture at a time. The still matches the first film frame, then the film replaces it.
-   The WebGL canvas stays off this stage: drawing the film twice made a soft double exposure. */
+/* The still stays put forever. A clip fades in only after it is actually playing, so a reload cannot flash black. */
 .cine-poster { z-index: 0; object-position: 70% 42%; opacity: 1; }
-.cine-video { z-index: 1; object-position: 70% 42%; opacity: 0; }
-.cine-hero.is-footage .cine-video { opacity: 1; }
-.cine-hero.is-footage .cine-poster { opacity: 0; }
-.cine-poster, .cine-video { transition: opacity 180ms linear; }
+.cine-video { z-index: 1; object-position: 70% 42%; opacity: 0; pointer-events: none; }
+.cine-video.is-live { opacity: 1; }
+/* A fade here blended two different clips. The new one appears only once it is already playing. */
 .cine-hero .cine-gl { display: none !important; }
 /* A short darkening under the project switcher, so that bar is not sitting on bare sky. */
 .cine-hero::after {

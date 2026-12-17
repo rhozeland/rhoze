@@ -3222,7 +3222,9 @@
         <section class="cine-hero" data-ink="work" aria-labelledby="homepage-title">
           <div class="cine-stage" data-flux-light>
             <img class="cine-poster" src="/hero/runners-club-poster.webp" alt="" width="1080" height="1920" fetchpriority="high" decoding="async" />
-            <video class="cine-video" poster="/hero/runners-club-poster.webp" muted playsinline loop preload="auto"></video>
+            <!-- Two players. The one on screen never has its file changed. The spare loads the next clip off to the side. -->
+            <video class="cine-video" muted playsinline preload="none" poster="/hero/runners-club-poster.webp"></video>
+            <video class="cine-video" muted playsinline preload="none" aria-hidden="true"></video>
             <canvas class="cine-gl" aria-hidden="true"></canvas>
           </div>
           <div class="cine-copy">

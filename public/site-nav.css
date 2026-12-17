@@ -210,6 +210,13 @@ html.dark.release-mode header.site-nav.rz-hd.is-stuck::before{
 }
 /* Phone section tabs sit in the same frost, under the pill. */
 @media(max-width:900px){
+  /* On a phone the type was still readable through a 70% frost. 88% paper hides it. */
+  html.release-mode.rz-home-page header.site-nav.rz-hd.is-stuck::before,
+  html.release-mode header.site-nav.rz-hd.is-stuck::before,
+  .rz-shop2-shell > header.site-nav.rz-hd.is-stuck::before{
+    background:linear-gradient(to bottom,rgba(244,246,247,.88) 0%,rgba(244,246,247,.88) calc(100% - 16px),rgba(244,246,247,0) 100%)!important;
+    -webkit-backdrop-filter:blur(16px)!important;backdrop-filter:blur(16px)!important
+  }
   html.release-mode header.site-nav.rz-hd.is-stuck,
   .rz-shop2-shell > header.site-nav.rz-hd.is-stuck{padding-bottom:62px!important}
   html.release-mode header.site-nav.rz-hd.is-stuck::before,

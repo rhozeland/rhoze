@@ -58,7 +58,24 @@ export function bootHome() {
   document.documentElement.classList.add("rz-cinema", "rz-flux-home", "rz-home-page");
   const hero = document.querySelector<HTMLElement>(".cine-hero");
   if (!hero) return;
-  const video = hero.querySelector<HTMLVideoElement>(".cine-video");
+  // Two players. The one the visitor can see never has its address changed.
+  const slots = [...hero.querySelectorAll<HTMLVideoElement>("video.cine-video")];
+  if (slots.length < 2 && slots[0]) {
+    const spare = document.createElement("video");
+    spare.className = "cine-video";
+    spare.muted = true;
+    spare.playsInline = true;
+    spare.setAttribute("playsinline", "");
+    spare.preload = "none";
+    slots[0].after(spare);
+    slots.push(spare);
+  }
+  slots.forEach((v) => { v.muted = true; v.defaultMuted = true; v.playsInline = true; });
+  let live: HTMLVideoElement | null = null;
+  let spare = slots[1] || slots[0];
+  let cueToken = 0;
+  let switching = false;
+  const video = () => live;
   const canvas = hero.querySelector<HTMLCanvasElement>(".cine-gl");
   const name = hero.querySelector<HTMLElement>(".cine-now");
   const link = hero.querySelector<HTMLAnchorElement>(".cine-open");
@@ -92,10 +109,45 @@ export function bootHome() {
     tabs.forEach((tab, n) => { tab.hidden = !phone && !!REELS[n]?.skipDesk; });
   };
 
+  const promote = (el: HTMLVideoElement) => {
+    slots.forEach((v) => v.classList.toggle("is-live", v === el));
+    live = el;
+    spare = slots.find((v) => v !== el) || el;
+    hero.classList.add("is-footage");
+  };
+  // Load into a player that is not on screen. Show it only after `playing`.
+  const cue = (el: HTMLVideoElement, src: string, start: number, token: string | number, done: () => void) => {
+    el.dataset.cue = String(token);
+    let started = false;
+    const finish = () => {
+      if (started || el.dataset.cue !== String(token)) return;
+      if (el.seeking || el.readyState < 2) {
+        el.addEventListener("seeked", finish, { once: true });
+        return;
+      }
+      started = true;
+      done();
+    };
+    const playFrom = () => {
+      if (token !== cueToken) return;
+      const begin = () => { if (token === cueToken) void el.play().then(() => finish()).catch(() => undefined); };
+      el.addEventListener("playing", finish, { once: true });
+      if (Math.abs((el.currentTime || 0) - start) > 0.08) {
+        el.addEventListener("seeked", begin, { once: true });
+        try { el.currentTime = start; } catch { begin(); }
+      } else begin();
+    };
+    if (el.getAttribute("src") !== src) {
+      el.preload = "auto";
+      el.src = src;
+      el.addEventListener("loadedmetadata", playFrom, { once: true });
+    } else if (el.readyState >= 1) playFrom();
+    else el.addEventListener("loadedmetadata", playFrom, { once: true });
+  };
   const loadReel = (i: number, reveal: boolean) => {
     if (!phoneFrame() && REELS[i]?.skipDesk) i = (i + 1) % REELS.length;
     const reel = REELS[i];
-    if (!reel || !video) return;
+    if (!reel || !slots.length) return;
     index = i;
     hold = 0;
     tabs.forEach((tab, n) => tab.setAttribute("aria-selected", n === i ? "true" : "false"));
@@ -107,43 +159,37 @@ export function bootHome() {
     hero.dataset.reel = String(i);
     // Desktop keeps the face on the right. A phone keeps it in the top half, clear of the headline.
     const shot = phoneFrame() ? reel.phone : reel.desk;
-    video.dataset.subject = `${reel.subject[0]} ${reel.subject[1]}`;
-    video.dataset.place = `${shot.place[0]} ${shot.place[1]}`;
-    video.dataset.zoom = String(shot.zoom);
     const spot = `${shot.place[0] * 100}% ${shot.place[1] * 100}%`;
-    // The still and the film share one crop, so a hand-off cannot show two pictures.
-    video.style.objectPosition = spot;
     const still = hero.querySelector<HTMLImageElement>(".cine-poster");
     if (still) {
       still.style.setProperty("object-position", spot);
       if (still.getAttribute("src") !== reel.poster) still.src = reel.poster;
     }
+    const src = clipFor(reel);
+    const onScreen = live && live.classList.contains("is-live") && live.getAttribute("src") === src && !live.paused && live.readyState >= 2
+      && live.currentTime >= reel.start - 0.08 && live.currentTime < reel.start + reel.span;
+    if (onScreen) {
+      live!.dataset.subject = `${reel.subject[0]} ${reel.subject[1]}`;
+      live!.dataset.place = `${shot.place[0]} ${shot.place[1]}`;
+      live!.dataset.zoom = String(shot.zoom);
+      return;
+    }
     if (reduced()) {
-      video.pause();
-      // Nothing plays, so the file stays unloaded.
-      video.preload = "none";
-      video.removeAttribute("src");
-      video.poster = reel.poster;
+      slots.forEach((v) => { v.pause(); v.classList.remove("is-live"); });
       hero.classList.add("is-still", "is-footage");
       return;
     }
-    const src = clipFor(reel);
-    if (video.getAttribute("src") !== src) {
-      video.poster = reel.poster;
-      // metadata is enough to seek. play() then fetches this file only. The other reels have no element, so they stay unloaded.
-      video.preload = "metadata";
-      video.src = src;
-      video.load();
-      video.addEventListener("loadedmetadata", () => {
-        video.currentTime = reel.start;
-        void video.play().catch(() => undefined);
-      }, { once: true });
-    } else if (Math.abs(video.currentTime - reel.start) > reel.span) {
-      video.currentTime = reel.start;
-    }
+    const token = ++cueToken;
+    switching = true;
+    const incoming = live ? spare : slots[0];
+    incoming.dataset.subject = `${reel.subject[0]} ${reel.subject[1]}`;
+    incoming.dataset.place = `${shot.place[0]} ${shot.place[1]}`;
+    incoming.dataset.zoom = String(shot.zoom);
+    incoming.style.objectPosition = spot;
+    // The visible player keeps its file. This spare is the only one that loads.
+    cue(incoming, src, reel.start, token, () => { switching = false; promote(incoming); });
     scrubTarget = 0;
-    // Kick the liquid bend. The tick springs it back to a still picture.
-    if (video && reveal) video.dataset.warp = "1";
+    if (reveal && live) live.dataset.warp = "1";
     if (reveal) intro?.restart();
     const tab = tabs[i];
     if (tab && orb) orbTarget = tab.offsetLeft + tab.offsetWidth / 2;
@@ -213,7 +259,8 @@ export function bootHome() {
     const warpNext = spring(warp, 0, warpVel, dt, 80, 12);
     warp = warpNext.v;
     warpVel = warpNext.vel;
-    if (video) video.dataset.warp = Math.max(0, warp).toFixed(3);
+    const showing = video();
+    if (showing) showing.dataset.warp = Math.max(0, warp).toFixed(3);
     document.documentElement.dataset.fluxShift = ((window.scrollY || 0) / 700).toFixed(3);
     const flux = hero.querySelector<HTMLElement>(".cine-flux");
     const lens = hero.querySelector<HTMLElement>(".cine-flux-lens");
@@ -235,16 +282,30 @@ export function bootHome() {
     }
     // Hold the playhead inside this reel's upright window. timeupdate alone misses a seek.
     const reelNow = REELS[index];
-    if (!dragging && video && reelNow && video.duration && !reduced()) {
-      const end = Math.min(video.duration - 0.04, reelNow.start + reelNow.span);
-      // Skip while a seek is already in flight, or the next frame just repeats the same jump.
-      if (!video.seeking && (video.currentTime >= end || video.currentTime < reelNow.start - 0.08)) video.currentTime = reelNow.start;
-      scrubTarget = video.currentTime / video.duration;
+    const playingNow = video();
+    if (!dragging && playingNow && reelNow && playingNow.duration && !reduced()) {
+      const end = Math.min(playingNow.duration - 0.04, reelNow.start + reelNow.span);
+      // Hold the last good frame. The spare is seeked off screen, then it takes over. Seeking the visible player used to go black.
+      if (!playingNow.seeking && playingNow.currentTime >= end) {
+        playingNow.pause();
+        if (!switching && !spare.dataset.looping) {
+          spare.dataset.looping = "1";
+          const token = `loop-${index}-${Date.now()}`;
+          spare.style.objectPosition = playingNow.style.objectPosition;
+          cue(spare, playingNow.currentSrc || playingNow.getAttribute("src") || "", reelNow.start, token, () => {
+            spare.dataset.looping = "";
+            if (spare.dataset.cue !== token || switching) return;
+            promote(spare);
+          });
+        }
+      }
+      scrubTarget = playingNow.currentTime / playingNow.duration;
     }
     const scrubNext = spring(scrub, scrubTarget, scrubVel, dt, 240, 20);
     scrub = scrubNext.v;
     scrubVel = scrubNext.vel;
-    if (dragging && video && video.duration) video.currentTime = scrub * video.duration;
+    const scrubber = video();
+    if (dragging && scrubber && scrubber.duration) scrubber.currentTime = scrub * scrubber.duration;
     const w = 600;
     const x = 20 + scrub * (w - 40);
     const sagY = 18 + Math.sin(scrub * Math.PI) * 28;
@@ -273,7 +334,6 @@ export function bootHome() {
   // Stay on the opening screen. A restored scroll used to hide the film on a phone.
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
   if (!location.hash) scrollTo(0, 0);
-  video?.addEventListener("playing", () => hero.classList.add("is-footage"));
   window.addEventListener("resize", () => {
     showTabs();
     if (!phoneFrame() && REELS[index]?.skipDesk) {
@@ -281,33 +341,28 @@ export function bootHome() {
       return;
     }
     const reel = REELS[index];
-    if (!reel || !video) return;
-    // Crossing the phone breakpoint swaps the 720p file for the 1080 one, or the other way.
-    if (video.getAttribute("src") !== clipFor(reel)) {
+    const showing = video();
+    if (!reel || !showing) return;
+    // Crossing the phone breakpoint loads the other size into the spare player.
+    if (showing.getAttribute("src") !== clipFor(reel)) {
       loadReel(index, false);
       return;
     }
     const shot = phoneFrame() ? reel.phone : reel.desk;
-    video.dataset.place = `${shot.place[0]} ${shot.place[1]}`;
-    video.dataset.zoom = String(shot.zoom);
-  });
-  video?.addEventListener("timeupdate", () => {
-    const reel = REELS[index];
-    if (!reel || dragging || !video.duration) return;
-    const end = Math.min(video.duration - 0.04, reel.start + reel.span);
-    if (video.currentTime >= end) video.currentTime = reel.start;
+    showing.dataset.place = `${shot.place[0]} ${shot.place[1]}`;
+    showing.dataset.zoom = String(shot.zoom);
   });
   showTabs();
   if (!reduced()) {
     // The film starts with the page. The shader can arrive a moment later.
     loadReel(0, false);
     const start = () => {
-      if (lowEnd() || !canvas || !video) {
+      if (lowEnd() || !canvas || !slots[0]) {
         hero.classList.add("is-footage");
         return;
       }
       void import("./cine-gl").then((m) => {
-        intro = m.playIntro(canvas, video);
+        intro = m.playIntro(canvas, slots[0]);
         // is-footage already shows the film. is-open only fades the grade in once it has a frame.
         canvas.addEventListener("cine-open", () => hero.classList.add("is-footage", "is-open"));
         const lens = hero.querySelector<HTMLElement>(".cine-lens");
@@ -330,8 +385,9 @@ export function bootHome() {
       if ("requestIdleCallback" in window) requestIdleCallback(go, { timeout: 1800 });
       else setTimeout(go, 600);
     }, { once: true });
-  } else if (video) {
-    video.poster = REELS[0].poster;
+  } else if (slots[0]) {
+    const still = hero.querySelector<HTMLImageElement>(".cine-poster");
+    if (still) still.src = REELS[0].poster;
   }
 
   // Hover films stay unloaded until a pointer actually arrives.

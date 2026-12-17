@@ -26,11 +26,15 @@ describe("shop page", () => {
     const files = [...look, ...hover];
     const bannedFiles = ["varsity-navy-front-01.webp", "varsity-navy-back-02.webp", "vest-toybox-black-duo-01.webp", "hoodie-grey-cube-studio-01.webp"];
     expect(new Set(files).size).toBe(files.length);
-    expect(files).toHaveLength(6);
+    const hero = readFileSync("src/shop/lookbook.ts", "utf8");
+    expect(files).toHaveLength(5);
+    expect(hero).toContain("tee-logo-white-02.webp");
+    expect(files).not.toContain("/shop/tee-logo-white-02.webp");
+    expect(hero).not.toMatch(/varsity-navy-loop|alley-loop/);
     expect(files.every((file) => file.startsWith("/shop/") && file.endsWith(".webp") && !file.includes("poster"))).toBe(true);
     const source = readFileSync("src/shop/lookbook.ts", "utf8") + readFileSync("src/shop/ShopPage.tsx", "utf8");
     for (const name of bannedFiles) expect(source).not.toContain(name);
-    expect(statSync("public/shop/varsity-navy-loop-01.mp4").size).toBe(2191670);
+    expect(statSync("public/shop/tee-logo-white-02.webp").size).toBe(161372);
     expect(statSync("public/shop/tee-logo-cream-01.webp").size).toBe(186320);
   });
 
@@ -61,10 +65,11 @@ describe("shop page", () => {
     expect(page).toContain("The current collection.");
     expect(page).toContain("Sold out");
     expect(page).toContain('loading="lazy"');
-    expect(page).toContain("poster={poster}");
-    expect(page).toContain('data-rz-loop="view"');
+    expect(page).toContain("rz-shop-hero-still");
+    expect(readFileSync("src/shop/shop-page.css", "utf8")).toContain("rz-shop-ken");
     expect(page).toContain("useReducedMotion");
-    expect(readFileSync("src/shop/lookbook.ts", "utf8")).toContain("varsity-navy-loop-01.mp4");
+    expect(page).not.toMatch(/varsity-navy-loop|alley-loop/);
+    expect(readFileSync("src/shop/lookbook.ts", "utf8")).not.toMatch(/varsity-navy-loop|alley-loop/);
     expect(page).toContain("/products.json");
     expect(readFileSync("src/shop/lookbook.ts", "utf8")).toContain("width");
     expect(page).not.toContain("Make it with Rhozeland");

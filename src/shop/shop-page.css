@@ -39,7 +39,12 @@ html:has(.rz-shop2-shell){background:#F4F6F7;overflow-x:clip}
 .rz-shop-lead{margin:0;max-width:22ch;font:400 clamp(1.05rem,2vw,1.3rem)/1.35 var(--rz-display);color:#4A4546}
 /* Native 9:16, so the shoot fills the frame without a wide crop or black bars. */
 .rz-shop-hero-frame{position:relative;height:calc(100svh - 128px);aspect-ratio:9/16;width:auto;max-width:min(46vw,520px);border-radius:28px;overflow:hidden;background:#1a1816;justify-self:end}
-.rz-shop-hero-film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 40%;display:block}
+/* Slow drift across the April still. Still when motion is reduced. */
+.rz-shop-hero-still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.04)}
+@media(prefers-reduced-motion:no-preference){
+  .rz-shop-hero-still{animation:rz-shop-ken 32s ease-in-out infinite alternate}
+}
+@keyframes rz-shop-ken{from{transform:scale(1.03) translate3d(0,0,0)}to{transform:scale(1.08) translate3d(-1.2%,-1%,0)}}
 /* Solid ink, like Start a project. A glass pill vanishes on this pale ground. */
 .rz-shop-cta{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 1.4rem;border:0;border-radius:999px;background:#231F20;color:#fff;text-decoration:none;font:500 .9375rem/1 var(--rz-body)}
 .rz-shop2 :is(a,button):focus-visible{outline:2px solid #231F20;outline-offset:3px}
@@ -67,13 +72,6 @@ html:has(.rz-shop2-shell){background:#F4F6F7;overflow-x:clip}
 .rz-look-chip span{font:500 .85rem/1 var(--rz-body);font-variant-numeric:tabular-nums;color:#4A4546;white-space:nowrap}
 .rz-look-card:hover .rz-look-chip,.rz-look-card:focus-visible .rz-look-chip{opacity:1;transform:none}
 @media(hover:none),(prefers-reduced-motion:reduce){.rz-look-chip{opacity:1;transform:none}}
-
-/* Clip and line share one tight row, centered, with only a column of air between them. */
-.rz-alley{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:28px;background:transparent}
-.rz-alley-frame{position:relative;height:min(72svh,680px);width:calc(min(72svh,680px) * 9 / 16);max-width:100%;border-radius:28px;overflow:hidden}
-.rz-alley-film{display:block;width:100%;height:100%;object-fit:cover;object-position:center 42%}
-.rz-alley-copy{display:grid;gap:10px;align-content:center;width:max-content;max-width:none}
-.rz-alley-line{margin:0;width:6.15em;font:500 clamp(1.8rem,3.2vw,2.8rem)/1.05 var(--rz-display);letter-spacing:-.035em;color:#231F20}
 
 /* One card size. The photo fills the frame. A spare wearing shot fades in on hover. */
 .rz-rack-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
@@ -104,9 +102,6 @@ html:not(.site-embedded) body:has(.site-nav) .rz-flow.rz-shop2-shell{overflow:vi
   .rz-look-card img{position:relative;inset:auto;width:100%;height:auto;aspect-ratio:3/4;border-radius:22px}
   .rz-look-chip{position:static;opacity:1;transform:none;max-width:none;margin-top:8px;padding:0 2px;background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
   .rz-look-card.is-group,.rz-look-card.is-wide{aspect-ratio:3/2}
-  .rz-alley{grid-template-columns:1fr;align-items:start}
-  .rz-alley-frame{width:100%;height:auto;aspect-ratio:9/16}
-  .rz-alley-copy{order:-1;padding-bottom:0}
   .rz-shop-hero{grid-template-columns:1fr;gap:16px;align-items:start;min-height:0;padding:0 0 4px}
   .rz-shop-hero h1{margin:10px 0 0;font-size:clamp(3.1rem,12vw,3.6rem);line-height:.9;letter-spacing:-.045em}
   .rz-shop-hero-foot{flex-direction:column;align-items:flex-start;gap:14px;margin-top:14px}
@@ -117,14 +112,14 @@ html:not(.site-embedded) body:has(.site-nav) .rz-flow.rz-shop2-shell{overflow:vi
 
 @media(prefers-reduced-motion:reduce){
   .rz-shop-blob,.rz-look-card img,.rz-shop-pack,.rz-shop-wear{animation:none;transition:none}
-  .rz-look-card:hover img,.rz-shop-card:hover .rz-shop-pack,.rz-shop-card:hover .rz-shop-wear{transform:none}
+  .rz-shop-hero-still,.rz-look-card:hover img,.rz-shop-card:hover .rz-shop-pack,.rz-shop-card:hover .rz-shop-wear{animation:none;transform:none}
   .rz-shop-card:hover .rz-shop-wear,.rz-shop-card:focus-visible .rz-shop-wear{opacity:1}
 }
 
 /* Dark shell, if a parent ever sets it. The film stays photographic. */
 html.dark:has(.rz-shop2-shell),.dark .rz-shop-bg{background:#121016}
 .dark .rz-shop2{color:#F4F3F8}
-.dark .rz-shop-head h2,.dark .rz-cat h3,.dark .rz-shop-card,.dark .rz-shop-hero h1,.dark .rz-alley-line{color:#F4F3F8}
+.dark .rz-shop-head h2,.dark .rz-cat h3,.dark .rz-shop-card,.dark .rz-shop-hero h1{color:#F4F3F8}
 .dark .rz-shop-lead{color:#C9C6D4}
 .dark .rz-shop-hero-frame{background:#1a1822}
 .dark .rz-shop2 .rz-mono{color:#9A96A8}

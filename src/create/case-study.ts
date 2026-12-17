@@ -75,8 +75,10 @@ export type CaseStudy = {
   people?: { role: string; name: string }[];
   facts?: { metric: string; value: string }[];
   interviews?: string[];
-  /** Bunny clips. The section stays hidden until a row has a bunnyId. Portrait interviews use a 9:16 card. */
+  /** Bunny clips. The section stays hidden until a row has a bunnyId. Portrait films use a 9:16 card. */
   interviewMedia?: { title: string; bunnyId: string; orientation: "landscape" | "portrait"; poster?: string; line?: string; focus?: string; crop?: { x: number; y: number; w: number; h: number; imgW: number; imgH: number } }[];
+  /** Live films from the same Bunny library. Same card as an interview. */
+  liveMedia?: { title: string; bunnyId: string; orientation: "landscape" | "portrait"; poster?: string; line?: string; focus?: string }[];
   /** Extra films on the page, such as a cleared interview edit. */
   films?: { src: string; label: string }[];
   /** Extra official links, such as Apple Music beside a Spotify player. */

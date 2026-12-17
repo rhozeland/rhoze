@@ -95,14 +95,14 @@ window.rzIsArchiveOnly = function(){
     drop: '<span style="font-size:0.5rem;font-weight:500;letter-spacing:0.14em;text-transform:uppercase;color:rgba(255,255,255,0.85)">Out now · Album</span>',
     space: '<span style="display:inline-flex;align-items:center;gap:4px;font-size:0.5rem;font-weight:500;color:rgba(255,255,255,0.85)"><span style="width:6px;height:6px;border-radius:50%;background:hsl(135 80% 55%);animation:cm-eq 1.4s ease-in-out infinite"></span>12 in space</span>',
     event: '<span style="font-size:0.5rem;font-weight:500;letter-spacing:0.14em;text-transform:uppercase;color:rgba(255,255,255,0.85)">Sat · 8 PM · RSVP</span>',
-    rewards: '<span style="position:relative;display:block;height:5px;width:100%;border-radius:999px;background:rgba(255,255,255,0.15);overflow:hidden"><span style="position:absolute;inset:0;width:62%;border-radius:999px;background:linear-gradient(90deg,hsl(48 95% 60%),hsl(330 90% 60%))"></span></span>'
+    rewards: '<span style="position:relative;display:block;height:5px;width:100%;border-radius:999px;background:rgba(255,255,255,0.15);overflow:hidden"><span style="position:absolute;inset:0;width:62%;border-radius:999px;background:#FAE704"></span></span>'
   };
   var distSlides = [
-    { kind:'music',   tag: 'Now Playing',     title: 'FUS: Rhozeland',         cover: 'radial-gradient(120% 80% at 0% 0%, hsl(330 90% 65% / 0.85), transparent 60%), radial-gradient(120% 80% at 100% 100%, hsl(200 90% 60% / 0.85), transparent 60%), linear-gradient(135deg, hsl(280 70% 35%), hsl(20 80% 45%))' },
-    { kind:'drop',    tag: 'New Drop',        title: 'Saint Flair West', cover: 'radial-gradient(120% 80% at 0% 0%, hsl(20 95% 60% / 0.9), transparent 60%), radial-gradient(120% 80% at 100% 100%, hsl(330 85% 55% / 0.9), transparent 60%), linear-gradient(135deg, hsl(340 70% 35%), hsl(10 80% 45%))' },
-    { kind:'space',   tag: 'Live Space',      title: 'Creator Roundtable · 12', cover: 'radial-gradient(120% 80% at 0% 0%, hsl(160 80% 55% / 0.85), transparent 60%), radial-gradient(120% 80% at 100% 100%, hsl(200 90% 55% / 0.9), transparent 60%), linear-gradient(135deg, hsl(190 70% 30%), hsl(150 70% 35%))' },
-    { kind:'event',   tag: 'Upcoming Event',  title: 'Land Sessions · LA',      cover: 'radial-gradient(120% 80% at 0% 0%, hsl(48 95% 60% / 0.9), transparent 60%), radial-gradient(120% 80% at 100% 100%, hsl(20 90% 55% / 0.9), transparent 60%), linear-gradient(135deg, hsl(30 80% 35%), hsl(48 80% 45%))' },
-    { kind:'rewards', tag: '$Rhoze Rewards',  title: 'Tier 3 · Citizen +250',   cover: 'radial-gradient(120% 80% at 0% 0%, hsl(48 95% 65% / 0.95), transparent 60%), radial-gradient(120% 80% at 100% 100%, hsl(330 90% 60% / 0.85), transparent 60%), linear-gradient(135deg, hsl(48 80% 40%), hsl(20 85% 45%))' }
+    { kind:'music',   tag: 'Now Playing',     title: 'FUS: Rhozeland',         cover: '#231F20' },
+    { kind:'drop',    tag: 'New Drop',        title: 'Saint Flair West', cover: '#231F20' },
+    { kind:'space',   tag: 'Live Space',      title: 'Creator Roundtable · 12', cover: '#231F20' },
+    { kind:'event',   tag: 'Upcoming Event',  title: 'Land Sessions · LA',      cover: '#231F20' },
+    { kind:'rewards', tag: '$Rhoze Rewards',  title: 'Tier 3 · Citizen +250',   cover: '#231F20' }
   ];
   var distIdx = 0;
   var distTimer = null;

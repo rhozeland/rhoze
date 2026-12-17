@@ -54,36 +54,36 @@
 
 /* About — warm editorial */
 .page-about {
-  --page-gradient: linear-gradient(135deg, hsl(32 88% 78%) 0%, hsl(20 84% 82%) 26%, hsl(350 70% 85%) 54%, hsl(46 90% 80%) 100%);
-  --page-gradient-glow-1: radial-gradient(circle at 18% 20%, hsl(22 95% 70% / 0.62) 0%, transparent 35%);
-  --page-gradient-glow-2: radial-gradient(circle at 82% 30%, hsl(45 92% 78% / 0.55) 0%, transparent 40%);
+  --page-gradient: #F4F6F7;
+  --page-gradient-glow-1: none;
+  --page-gradient-glow-2: none;
   --page-hero-glow-1: 174 36% 84%;
   --page-hero-glow-2: 24 52% 88%;
 }
 
 /* Projects — vibrant candy */
 .page-projects {
-  --page-gradient: linear-gradient(135deg, hsl(28 96% 64%) 0%, hsl(350 92% 72%) 24%, hsl(286 76% 82%) 50%, hsl(203 92% 82%) 74%, hsl(178 74% 72%) 100%);
-  --page-gradient-glow-1: radial-gradient(circle at 24% 18%, hsl(48 100% 72% / 0.62) 0%, transparent 34%);
-  --page-gradient-glow-2: radial-gradient(circle at 80% 34%, hsl(188 92% 70% / 0.5) 0%, transparent 38%);
+  --page-gradient: #F4F6F7;
+  --page-gradient-glow-1: none;
+  --page-gradient-glow-2: none;
   --page-hero-glow-1: 202 40% 84%;
   --page-hero-glow-2: 18 60% 88%;
 }
 
 /* Events — bright pop */
 .page-events {
-  --page-gradient: linear-gradient(135deg, hsl(355 98% 62%) 0%, hsl(330 88% 72%) 28%, hsl(282 72% 80%) 58%, hsl(208 88% 80%) 100%);
-  --page-gradient-glow-1: radial-gradient(circle at 18% 22%, hsl(8 100% 72% / 0.6) 0%, transparent 36%);
-  --page-gradient-glow-2: radial-gradient(circle at 84% 26%, hsl(212 92% 76% / 0.45) 0%, transparent 40%);
+  --page-gradient: #F4F6F7;
+  --page-gradient-glow-1: none;
+  --page-gradient-glow-2: none;
   --page-hero-glow-1: 170 34% 84%;
   --page-hero-glow-2: 38 52% 88%;
 }
 
 /* Contact — airy neutral blue */
 .page-contact {
-  --page-gradient: linear-gradient(135deg, hsl(34 64% 84%) 0%, hsl(18 54% 86%) 28%, hsl(218 34% 88%) 62%, hsl(208 42% 82%) 100%);
-  --page-gradient-glow-1: radial-gradient(circle at 20% 18%, hsl(42 88% 80% / 0.48) 0%, transparent 34%);
-  --page-gradient-glow-2: radial-gradient(circle at 76% 34%, hsl(210 70% 82% / 0.42) 0%, transparent 40%);
+  --page-gradient: #F4F6F7;
+  --page-gradient-glow-1: none;
+  --page-gradient-glow-2: none;
   --page-hero-glow-1: 208 36% 84%;
   --page-hero-glow-2: 12 54% 88%;
 }
@@ -370,7 +370,7 @@ button { background: none; border: 0; cursor: pointer; }
   inset: auto 18% -24%;
   height: 220px;
   border-radius: 999px;
-  background: radial-gradient(circle, hsl(var(--page-hero-glow-1) / 0.55), hsl(var(--page-hero-glow-2) / 0.24), transparent 72%);
+  background: transparent;
   filter: blur(36px);
   pointer-events: none;
   animation: page-hero-float 18s ease-in-out infinite;
@@ -1351,7 +1351,7 @@ button { background: none; border: 0; cursor: pointer; }
   gap: 0.5rem;
   padding: 0.75rem 1.8rem;
   border-radius: 999px;
-  background: linear-gradient(135deg, hsl(var(--accent-purple)), hsl(var(--accent-pink)));
+  background: #231F20;
   color: hsl(0 0% 100%);
   font-weight: 500;
   font-size: 0.88rem;
@@ -1377,19 +1377,13 @@ button { background: none; border: 0; cursor: pointer; }
   z-index: 2;
   padding: clamp(3rem, 6vw, 4.5rem) 0;
   text-align: center;
-  background:
-    radial-gradient(ellipse 100% 70% at 80% 20%, hsl(var(--accent-purple) / 0.18), transparent 50%),
-    radial-gradient(ellipse 90% 90% at 20% 80%, hsl(var(--accent-pink) / 0.12), transparent 60%),
-    hsl(var(--surface-card));
+  background: #FFFFFF;
   border-top: 1px solid hsl(var(--line));
   border-bottom: 1px solid hsl(var(--line));
 }
 
 .dark .support-cta {
-  background:
-    radial-gradient(ellipse 100% 70% at 80% 20%, hsl(var(--accent-purple) / 0.14), transparent 50%),
-    radial-gradient(ellipse 90% 90% at 20% 80%, hsl(var(--accent-pink) / 0.08), transparent 60%),
-    hsl(var(--surface-card));
+  background: #161314;
 }
 
 .support-cta h2 {
@@ -1977,7 +1971,7 @@ button { background: none; border: 0; cursor: pointer; }
   border: 1px solid hsl(var(--line));
   border-radius: var(--radius-lg);
   padding: 2.5rem;
-  background: linear-gradient(135deg, hsl(280 50% 15%), hsl(320 50% 12%), hsl(245 40% 10%), hsl(200 40% 12%));
+  background: #231F20;
   color: hsl(0 0% 100%);
   overflow: hidden;
   max-width: 600px;
@@ -1995,7 +1989,7 @@ button { background: none; border: 0; cursor: pointer; }
   width: 300px;
   height: 300px;
   border-radius: 999px;
-  background: radial-gradient(circle, hsl(330 80% 50% / 0.35), hsl(280 70% 50% / 0.2), transparent 70%);
+  background: transparent;
   filter: blur(40px);
   pointer-events: none;
   opacity: 1;
@@ -2008,7 +2002,7 @@ button { background: none; border: 0; cursor: pointer; }
   width: 280px;
   height: 280px;
   border-radius: 999px;
-  background: radial-gradient(circle, hsl(200 90% 50% / 0.2), hsl(170 80% 50% / 0.15), transparent 70%);
+  background: transparent;
   filter: blur(40px);
   pointer-events: none;
 }
@@ -2480,9 +2474,7 @@ button { background: none; border: 0; cursor: pointer; }
 .create-modal.is-open .create-modal__panel { transform: translateY(0) scale(1); }
 .create-modal__rainbow {
   height: 4px;
-  background: linear-gradient(90deg,
-    hsl(330 90% 70%), hsl(28 95% 65%), hsl(48 95% 65%),
-    hsl(150 70% 60%), hsl(195 90% 65%), hsl(260 80% 70%));
+  background: #231F20;
 }
 .create-modal__inner { padding: clamp(1.25rem, 3vw, 2.5rem); }
 .create-modal__head {
@@ -2657,10 +2649,7 @@ button { background: none; border: 0; cursor: pointer; }
 
 /* Distribute — Creator OS preview */
 .cm-visual--distribute {
-  background:
-    radial-gradient(60% 80% at 20% 0%, hsl(280 60% 30% / 0.35), transparent 70%),
-    radial-gradient(60% 80% at 100% 100%, hsl(200 70% 35% / 0.35), transparent 70%),
-    hsl(240 30% 4%);
+  background: #231F20;
   padding: 0.9rem;
 }
 .cm-app {
@@ -2690,8 +2679,7 @@ button { background: none; border: 0; cursor: pointer; }
 .cm-app__brand { display: inline-flex; align-items: center; gap: 0.45rem; font-weight: 500; font-size: 0.78rem; }
 .cm-app__logo {
   width: 16px; height: 16px; border-radius: 4px;
-  background:
-    linear-gradient(135deg, hsl(330 90% 65%), hsl(28 95% 60%) 40%, hsl(48 95% 60%) 65%, hsl(200 90% 60%));
+  background: #FAE704;
   box-shadow: inset 0 0 0 1px hsl(0 0% 100% / 0.2);
 }
 .cm-app__brand-text { letter-spacing: -0.01em; }
@@ -2699,9 +2687,10 @@ button { background: none; border: 0; cursor: pointer; }
   display: inline-flex; align-items: center; gap: 0.3rem;
   padding: 0.18rem 0.5rem;
   border-radius: 999px;
-  border: 1px solid hsl(0 0% 100% / 0.18);
+  border: 0;
+  background: #FAE704;
   font-size: 0.55rem; font-weight: 500; letter-spacing: 0.18em;
-  color: hsl(0 0% 90%);
+  color: #231F20;
 }
 .cm-app__live-dot {
   width: 5px; height: 5px; border-radius: 999px;
@@ -2720,10 +2709,7 @@ button { background: none; border: 0; cursor: pointer; }
 }
 .cm-app__cover {
   width: 42px; height: 42px; border-radius: 0.45rem;
-  background:
-    radial-gradient(120% 80% at 0% 0%, hsl(330 90% 65% / 0.85), transparent 60%),
-    radial-gradient(120% 80% at 100% 100%, hsl(200 90% 60% / 0.85), transparent 60%),
-    linear-gradient(135deg, hsl(280 70% 35%), hsl(20 80% 45%));
+  background: #231F20;
   box-shadow: inset 0 0 0 1px hsl(0 0% 100% / 0.12);
 }
 .cm-app__player-meta { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
@@ -2744,7 +2730,7 @@ button { background: none; border: 0; cursor: pointer; }
 }
 .cm-app__eq span {
   display: block; width: 2px; border-radius: 1px;
-  background: linear-gradient(180deg, hsl(330 90% 70%), hsl(200 90% 65%));
+  background: #FAE704;
   animation: cm-eq 1.1s ease-in-out infinite;
 }
 .cm-app__eq span:nth-child(1)  { animation-delay: -0.10s; }
@@ -2865,10 +2851,7 @@ html:not(.dark) .create-card--visual .cm-visual {
 
 /* Distribute — Creator OS preview in light mode */
 html:not(.dark) .cm-visual--distribute {
-  background:
-    radial-gradient(60% 80% at 20% 0%, hsl(280 70% 75% / 0.35), transparent 70%),
-    radial-gradient(60% 80% at 100% 100%, hsl(200 80% 75% / 0.35), transparent 70%),
-    hsl(240 20% 96%);
+  background: #F4F6F7;
 }
 html:not(.dark) .cm-app {
   background: hsl(0 0% 100%);
@@ -2882,8 +2865,9 @@ html:not(.dark) .cm-app__bar {
 }
 html:not(.dark) .cm-app__body { color: hsl(240 12% 14%); }
 html:not(.dark) .cm-app__live {
-  border-color: hsl(240 10% 12% / 0.18);
-  color: hsl(240 12% 20%);
+  background: #FAE704;
+  border-color: #FAE704;
+  color: #231F20;
 }
 html:not(.dark) .cm-app__player {
   background: hsl(240 12% 97%);

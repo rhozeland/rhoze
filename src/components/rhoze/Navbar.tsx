@@ -25,35 +25,35 @@ const Navbar = () => {
       tag: "Now Playing",
       title: "FUS — Rhozeland",
       cover:
-        "radial-gradient(120% 80% at 0% 0%, hsl(330 90% 65% / 0.85), transparent 60%), radial-gradient(120% 80% at 100% 100%, hsl(200 90% 60% / 0.85), transparent 60%), linear-gradient(135deg, hsl(280 70% 35%), hsl(20 80% 45%))",
+        "#231F20",
     },
     {
       kind: "drop" as const,
       tag: "New Drop",
       title: "Saint Flair West",
       cover:
-        "radial-gradient(120% 80% at 0% 0%, hsl(20 95% 60% / 0.9), transparent 60%), radial-gradient(120% 80% at 100% 100%, hsl(330 85% 55% / 0.9), transparent 60%), linear-gradient(135deg, hsl(340 70% 35%), hsl(10 80% 45%))",
+        "#231F20",
     },
     {
       kind: "space" as const,
       tag: "Live Space",
       title: "Creator Roundtable · 12",
       cover:
-        "radial-gradient(120% 80% at 0% 0%, hsl(160 80% 55% / 0.85), transparent 60%), radial-gradient(120% 80% at 100% 100%, hsl(200 90% 55% / 0.9), transparent 60%), linear-gradient(135deg, hsl(190 70% 30%), hsl(150 70% 35%))",
+        "#231F20",
     },
     {
       kind: "event" as const,
       tag: "Upcoming Event",
       title: "Land Sessions · LA",
       cover:
-        "radial-gradient(120% 80% at 0% 0%, hsl(48 95% 60% / 0.9), transparent 60%), radial-gradient(120% 80% at 100% 100%, hsl(20 90% 55% / 0.9), transparent 60%), linear-gradient(135deg, hsl(30 80% 35%), hsl(48 80% 45%))",
+        "#231F20",
     },
     {
       kind: "rewards" as const,
       tag: "$Rhoze Rewards",
       title: "Tier 3 · Citizen +250",
       cover:
-        "radial-gradient(120% 80% at 0% 0%, hsl(48 95% 65% / 0.95), transparent 60%), radial-gradient(120% 80% at 100% 100%, hsl(330 90% 60% / 0.85), transparent 60%), linear-gradient(135deg, hsl(48 80% 40%), hsl(20 85% 45%))",
+        "#231F20",
     },
   ];
 
@@ -229,7 +229,7 @@ const Navbar = () => {
               className="h-1 w-full"
               style={{
                 background:
-                  "linear-gradient(90deg, hsl(330 90% 70%), hsl(28 95% 65%), hsl(48 95% 65%), hsl(150 70% 60%), hsl(195 90% 65%), hsl(260 80% 70%))",
+                  "#231F20",
               }}
             />
             <div className="p-6 sm:p-10">
@@ -303,7 +303,7 @@ const Navbar = () => {
                     className="relative h-[132px] overflow-hidden border-b border-white/[0.06] p-2.5"
                     style={{
                       background:
-                        "radial-gradient(60% 80% at 20% 0%, hsl(280 60% 30% / 0.35), transparent 70%), radial-gradient(60% 80% at 100% 100%, hsl(200 70% 35% / 0.35), transparent 70%), hsl(240 30% 4%)",
+                        "#231F20",
                     }}
                   >
                     <div className="flex h-full flex-col overflow-hidden rounded-lg border border-white/10 bg-[hsl(240_18%_7%)] shadow-2xl">
@@ -311,11 +311,11 @@ const Navbar = () => {
                         <span className="inline-flex items-center gap-1.5 text-[0.7rem] font-bold">
                           <span
                             className="h-3 w-3 rounded"
-                            style={{ background: "linear-gradient(135deg, hsl(330 90% 65%), hsl(28 95% 60%) 40%, hsl(48 95% 60%) 65%, hsl(200 90% 60%))", boxShadow: "inset 0 0 0 1px hsl(0 0% 100% / 0.2)" }}
+                            style={{ background: "#FAE704", boxShadow: "inset 0 0 0 1px hsl(0 0% 100% / 0.2)" }}
                           />
                           Creator OS
                         </span>
-                        <span className="inline-flex items-center gap-1 rounded-full border border-white/20 px-1.5 py-0.5 text-[0.5rem] font-bold tracking-[0.18em] text-white/90">
+                        <span className="inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[0.5rem] font-bold tracking-[0.18em]" style={{ background: "#FAE704", color: "#231F20" }}>
                           <span className="h-1 w-1 animate-pulse rounded-full bg-[hsl(135_80%_55%)]" />
                           LIVE
                         </span>
@@ -341,7 +341,7 @@ const Navbar = () => {
                                           key={i}
                                           className="block w-[2px] rounded-[1px]"
                                           style={{
-                                            background: "linear-gradient(180deg, hsl(330 90% 70%), hsl(200 90% 65%))",
+                                            background: "#FAE704",
                                             animation: "cm-eq 1.1s ease-in-out infinite",
                                             animationDelay: `${-(((i * 37) % 100) / 100).toFixed(2)}s`,
                                             height: "60%",
@@ -364,7 +364,7 @@ const Navbar = () => {
                                   )}
                                   {distributeSlides[distIdx].kind === "rewards" && (
                                     <span className="relative block h-[5px] w-full shrink overflow-hidden rounded-full bg-white/15">
-                                      <span className="absolute inset-y-0 left-0 w-[62%] rounded-full" style={{ background: "linear-gradient(90deg, hsl(48 95% 60%), hsl(330 90% 60%))" }} />
+                                      <span className="absolute inset-y-0 left-0 w-[62%] rounded-full" style={{ background: "#FAE704" }} />
                                     </span>
                                   )}
                                 </div>

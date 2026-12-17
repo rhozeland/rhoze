@@ -108,4 +108,5 @@
 /* Cards are never hidden waiting on a scroll fade: the entrance is the kinetic slide only, so no card can stay blank. */
 .page-projects .projects-grid .work-card{opacity:1!important}
 /* A small spectral chip so every card says what the work is. */
-.page-projects .cine-gem{position:absolute;z-index:3;top:10px;left:10px;padding:6px 10px;border-radius:999px;background:linear-gradient(120deg,#F24CAE,#7CD5F0,#F78D11,#70CDA9,#FAE704);color:#231F20;font:500 10px/1 Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+/* Live / campaign chip. Solid yellow, ink type. The old fill was a pink-blue-orange rainbow. */
+.page-projects .cine-gem{position:absolute;z-index:3;top:10px;left:10px;padding:6px 10px;border-radius:999px;background:#FAE704;color:#231F20;font:500 10px/1 Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase}

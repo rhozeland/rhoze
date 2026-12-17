@@ -30,10 +30,7 @@
   height: 70%;
   z-index: 0;
   pointer-events: none;
-  background:
-    radial-gradient(36% 70% at 18% 40%, rgba(124, 213, 240, 0.55), transparent 70%),
-    radial-gradient(32% 60% at 78% 20%, rgba(112, 205, 169, 0.4), transparent 68%),
-    radial-gradient(40% 70% at 60% 100%, rgba(250, 231, 4, 0.22), transparent 70%);
+  background: transparent;
   filter: blur(8px);
 }
 .rz-os-scroll {

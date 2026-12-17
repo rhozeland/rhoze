@@ -16,7 +16,8 @@ const Index = () => {
         style={{
           backgroundSize: '400% 400%',
           animation: 'gradient-shift 30s ease infinite',
-          backgroundImage: 'linear-gradient(135deg, hsl(270 60% 15%) 0%, hsl(250 70% 20%) 15%, hsl(200 50% 12%) 30%, hsl(30 60% 18%) 45%, hsl(330 50% 16%) 60%, hsl(180 50% 14%) 75%, hsl(260 60% 18%) 100%)',
+          backgroundImage: 'none',
+          backgroundColor: '#F4F6F7',
         }}
       />
       <Navbar />

@@ -444,7 +444,7 @@
     .nav-auth-identity:hover { background: hsl(var(--ink) / 0.09); }
     .nav-auth-avatar {
       width: 1.6rem; height: 1.6rem; border-radius: 999px;
-      background: linear-gradient(135deg, hsl(var(--ink)), hsl(var(--muted)));
+      background: #231F20;
       color: hsl(var(--surface-card));
       display: inline-flex; align-items: center; justify-content: center;
       font-size: 0.7rem; font-weight: 500; letter-spacing: 0;
@@ -549,14 +549,14 @@
       inset: 12% auto auto -8%;
       width: clamp(220px, 26vw, 420px);
       height: clamp(220px, 26vw, 420px);
-      background: radial-gradient(circle, hsl(var(--accent-green) / 0.22), transparent 72%);
+      background: transparent;
     }
 
     .hero::after {
       inset: auto -8% 8% auto;
       width: clamp(260px, 32vw, 500px);
       height: clamp(260px, 32vw, 500px);
-      background: radial-gradient(circle, hsl(var(--accent-blue) / 0.22), transparent 72%);
+      background: transparent;
     }
 
     .hero-inner {
@@ -666,20 +666,11 @@
       text-wrap: balance;
       text-align: left;
       margin-bottom: 1rem;
-      background: linear-gradient(
-        135deg,
-        hsl(var(--ink)) 0%,
-        hsl(var(--ink)) 40%,
-        hsl(var(--accent-purple)) 60%,
-        hsl(var(--accent-blue)) 75%,
-        hsl(var(--accent-pink)) 90%,
-        hsl(var(--ink)) 100%
-      );
-      background-size: 300% 300%;
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-      animation: hero-text-gradient 8s ease-in-out infinite;
+      /* Solid ink. The old fill walked through purple, blue and pink. */
+      color: #231F20;
+      background: none;
+      -webkit-text-fill-color: #231F20;
+      animation: none;
     }
 
     @keyframes hero-text-gradient {
@@ -852,7 +843,7 @@
       height: 220px;
       top: -18%;
       right: -10%;
-      background: radial-gradient(circle, hsl(var(--accent-purple) / 0.2), transparent 70%);
+      background: transparent;
       animation: blob-drift-1 18s ease-in-out infinite;
     }
 
@@ -861,7 +852,7 @@
       height: 180px;
       bottom: -12%;
       left: 18%;
-      background: radial-gradient(circle, hsl(var(--accent-green) / 0.16), transparent 72%);
+      background: transparent;
       animation: blob-drift-2 22s ease-in-out infinite;
     }
 
@@ -936,7 +927,7 @@
       overflow: hidden;
       border-radius: 22px;
       border: 1px solid hsl(var(--line));
-      background: linear-gradient(135deg, hsl(242 32% 12%), hsl(264 36% 14%) 52%, hsl(206 42% 15%) 100%);
+      background: #231F20;
       padding: 1.15rem;
       color: hsl(0 0% 100%);
       isolation: isolate;
@@ -963,7 +954,7 @@
       height: 180px;
       top: -35%;
       right: -12%;
-      background: radial-gradient(circle, hsl(318 92% 60% / 0.38), transparent 68%);
+      background: transparent;
       animation: nl-drift-1 10s ease-in-out infinite;
     }
 
@@ -972,7 +963,7 @@
       height: 160px;
       bottom: -42%;
       left: -8%;
-      background: radial-gradient(circle, hsl(198 100% 68% / 0.28), transparent 70%);
+      background: transparent;
       animation: nl-drift-2 12s ease-in-out infinite;
     }
 
@@ -1465,7 +1456,7 @@
       position: absolute;
       inset: -40px;
       z-index: -1;
-      background: radial-gradient(ellipse at 50% 40%, hsl(var(--accent) / 0.28), transparent 65%);
+      background: transparent;
       filter: blur(30px);
       pointer-events: none;
     }
@@ -1575,10 +1566,7 @@
       position: relative;
       border: 1px solid hsl(var(--line));
       border-radius: var(--radius-md);
-      background:
-        radial-gradient(120% 80% at 100% 0%, hsl(var(--accent-purple) / 0.10), transparent 55%),
-        radial-gradient(120% 80% at 0% 100%, hsl(var(--accent-blue) / 0.10), transparent 55%),
-        hsl(var(--surface-card) / 0.7);
+      background: #FFFFFF;
       overflow: hidden;
       display: flex;
       flex-direction: column;
@@ -1666,10 +1654,10 @@
     .app-demo-thumb {
       height: 38px;
       border-radius: 0.4rem;
-      background: linear-gradient(135deg, hsl(var(--accent-blue) / 0.45), hsl(var(--accent-purple) / 0.45));
+      background: #F4F6F7;
     }
-    .app-demo-thumb.b { background: linear-gradient(135deg, hsl(335 78% 60% / 0.5), hsl(24 90% 55% / 0.5)); }
-    .app-demo-thumb.c { background: linear-gradient(135deg, hsl(160 60% 50% / 0.5), hsl(212 80% 55% / 0.5)); }
+    .app-demo-thumb.b { background: #F4F6F7; }
+    .app-demo-thumb.c { background: #231F20; }
     .app-demo-card .name {
       font-size: 0.7rem;
       font-weight: 500;
@@ -2064,14 +2052,14 @@
       inset: auto auto 50% -10%;
       width: 360px;
       height: 360px;
-      background: radial-gradient(circle, hsl(var(--accent-purple) / 0.45), transparent 70%);
+      background: transparent;
     }
 
     .token-panel::after {
       inset: -12% -8% auto auto;
       width: 420px;
       height: 420px;
-      background: radial-gradient(circle, hsl(var(--accent-green) / 0.34), transparent 68%);
+      background: transparent;
     }
 
     .panel-copy,
@@ -2293,14 +2281,8 @@
       align-items: end;
       min-height: 400px;
       padding: clamp(2.25rem, 4vw, 3.75rem);
-      background:
-        radial-gradient(circle at 14% 14%, hsl(205 100% 68% / 0.28), transparent 24%),
-        radial-gradient(circle at 84% 86%, hsl(318 92% 60% / 0.24), transparent 22%),
-        radial-gradient(circle at 56% 64%, hsl(258 92% 64% / 0.16), transparent 24%),
-        linear-gradient(128deg, hsl(322 58% 15%), hsl(274 52% 13%) 34%, hsl(241 46% 11%) 68%, hsl(224 42% 12%) 100%);
-      background-size: 140% 140%, 150% 150%, 125% 125%, 100% 100%;
-      background-position: 0% 0%, 100% 100%, 50% 50%, 50% 50%;
-      animation: newsletter-gradient-shift 18s ease-in-out infinite;
+      background: #231F20;
+      animation: none;
       color: hsl(0 0% 100%);
       overflow: hidden;
       isolation: isolate;
@@ -2359,7 +2341,7 @@
       height: 420px;
       bottom: -28%;
       right: -8%;
-      background: radial-gradient(circle, hsl(309 90% 60% / 0.45), hsl(266 85% 58% / 0.25), transparent 68%);
+      background: transparent;
       animation: nl-drift-1 12s ease-in-out infinite;
     }
 
@@ -2368,7 +2350,7 @@
       height: 360px;
       top: -18%;
       left: -6%;
-      background: radial-gradient(circle, hsl(200 100% 68% / 0.34), hsl(178 95% 58% / 0.22), transparent 70%);
+      background: transparent;
       animation: nl-drift-2 14s ease-in-out infinite;
     }
 
@@ -2377,7 +2359,7 @@
       height: 280px;
       top: 36%;
       right: 28%;
-      background: radial-gradient(circle, hsl(248 100% 70% / 0.24), hsl(296 92% 62% / 0.18), transparent 68%);
+      background: transparent;
       animation: nl-drift-3 10s ease-in-out infinite;
     }
 
@@ -2586,7 +2568,7 @@
       border-radius: 999px;
       transform: translate(-50%, -50%) scale(0.92);
       border: 1px solid hsl(var(--line));
-      background: radial-gradient(circle at 40% 35%, hsl(var(--accent-purple) / 0.16), hsl(var(--surface-card)) 72%);
+      background: #F4F6F7;
       box-shadow: 0 20px 60px -38px hsl(var(--shadow) / 0.4);
       display: flex;
       align-items: center;
@@ -3162,13 +3144,14 @@
       <div class="rz-home paper" id="content">
         <section class="paper-spread paper-frame" aria-labelledby="homepage-title">
           <div class="paper-copy">
-            <p class="paper-kicker">Toronto content house</p>
+            <p class="paper-kicker"><span class="paper-kicker-dot" aria-hidden="true"></span>Toronto content house</p>
             <h1 id="homepage-title">We make content that launches culture.</h1>
             <p class="paper-intro">Brand campaigns, events, podcasts, music and social. Shot, edited and delivered from Toronto.</p>
-            <button type="button" class="paper-reel-open" aria-haspopup="dialog">
-              <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path fill="#FAE704" d="M2 1.2 10.5 6 2 10.8Z"/></svg>
-              <span>Watch showreel</span>
-            </button>
+            <!-- Two pills. View work and Start a project. No showreel and no video. -->
+            <div class="paper-actions">
+              <a class="paper-view" href="/discover">View work</a>
+              <a class="paper-ghost" href="/start">Start a project</a>
+            </div>
           </div>
           <a class="paper-plate paper-hero" href="/project/sefra-cozal">
             <picture>
@@ -3176,7 +3159,7 @@
               <source type="image/webp" srcset="/home/plates/cozal-sefra-400.webp 400w, /home/plates/cozal-sefra-640.webp 640w, /home/plates/cozal-sefra-800.webp 800w, /home/plates/cozal-sefra-1200.webp 1200w, /home/plates/cozal-sefra-1440.webp 1440w" sizes="(min-width: 1024px) calc(min(1440px, 100vw - 96px) / 2 - 12px), (min-width: 720px) calc(100vw - 64px), calc(100vw - 40px)" />
               <img src="/home/plates/cozal-sefra-1440.jpg" srcset="/home/plates/cozal-sefra-400.jpg 400w, /home/plates/cozal-sefra-640.jpg 640w, /home/plates/cozal-sefra-800.jpg 800w, /home/plates/cozal-sefra-1200.jpg 1200w, /home/plates/cozal-sefra-1440.jpg 1440w" sizes="(min-width: 1024px) calc(min(1440px, 100vw - 96px) / 2 - 12px), (min-width: 720px) calc(100vw - 64px), calc(100vw - 40px)" width="1440" height="810" alt="" fetchpriority="high" decoding="async" />
             </picture>
-            <span class="paper-cap"><span class="paper-num">01</span><span>Cozal — Sefra</span></span>
+            <span class="paper-hero-bar"><span>01 · Cozal — Sefra</span><span class="paper-hero-go">View project ↗</span></span>
           </a>
         </section>
         <section class="paper-work paper-frame" aria-labelledby="work-title">
@@ -3191,50 +3174,51 @@
               <source type="image/webp" srcset="/home/plates/runners-club-400.webp 400w, /home/plates/runners-club-640.webp 640w, /home/plates/runners-club-800.webp 800w, /home/plates/runners-club-1200.webp 1200w, /home/plates/runners-club-1440.webp 1440w" sizes="(min-width: 1024px) calc((min(1440px, 100vw - 96px) - 48px) / 3), (min-width: 720px) calc((100vw - 64px - 20px) / 2), calc(100vw - 40px)" />
               <img src="/home/plates/runners-club-1440.jpg" srcset="/home/plates/runners-club-400.jpg 400w, /home/plates/runners-club-640.jpg 640w, /home/plates/runners-club-800.jpg 800w, /home/plates/runners-club-1200.jpg 1200w, /home/plates/runners-club-1440.jpg 1440w" sizes="(min-width: 1024px) calc((min(1440px, 100vw - 96px) - 48px) / 3), (min-width: 720px) calc((100vw - 64px - 20px) / 2), calc(100vw - 40px)" width="1440" height="810" alt="" loading="lazy" decoding="async" />
             </picture>
-            <span class="paper-cap"><span class="paper-num">02</span><span>Runner's Club</span></span>
+            <span class="paper-meta"><span class="paper-num">02</span><span class="paper-title">Runner's Club</span><span class="paper-kind">Campaign</span></span>
           </a><a class="paper-plate" href="/project/jsal-rising-phoenix">
             <picture>
               <source type="image/avif" srcset="/home/plates/jsal-rising-phoenix-400.avif 400w, /home/plates/jsal-rising-phoenix-640.avif 640w, /home/plates/jsal-rising-phoenix-800.avif 800w, /home/plates/jsal-rising-phoenix-1200.avif 1200w" sizes="(min-width: 1024px) calc((min(1440px, 100vw - 96px) - 48px) / 3), (min-width: 720px) calc((100vw - 64px - 20px) / 2), calc(100vw - 40px)" />
               <source type="image/webp" srcset="/home/plates/jsal-rising-phoenix-400.webp 400w, /home/plates/jsal-rising-phoenix-640.webp 640w, /home/plates/jsal-rising-phoenix-800.webp 800w, /home/plates/jsal-rising-phoenix-1200.webp 1200w" sizes="(min-width: 1024px) calc((min(1440px, 100vw - 96px) - 48px) / 3), (min-width: 720px) calc((100vw - 64px - 20px) / 2), calc(100vw - 40px)" />
               <img src="/home/plates/jsal-rising-phoenix-1200.jpg" srcset="/home/plates/jsal-rising-phoenix-400.jpg 400w, /home/plates/jsal-rising-phoenix-640.jpg 640w, /home/plates/jsal-rising-phoenix-800.jpg 800w, /home/plates/jsal-rising-phoenix-1200.jpg 1200w" sizes="(min-width: 1024px) calc((min(1440px, 100vw - 96px) - 48px) / 3), (min-width: 720px) calc((100vw - 64px - 20px) / 2), calc(100vw - 40px)" width="1200" height="675" alt="" loading="lazy" decoding="async" />
             </picture>
-            <span class="paper-cap"><span class="paper-num">03</span><span>Rising Phoenix — JSAL</span></span>
+            <span class="paper-meta"><span class="paper-num">03</span><span class="paper-title">Rising Phoenix — JSAL</span><span class="paper-kind is-live">Live</span></span>
           </a><a class="paper-plate" href="/project/toronto-blockchain-week">
             <picture>
               <source type="image/avif" srcset="/home/plates/toronto-blockchain-week-400.avif 400w, /home/plates/toronto-blockchain-week-640.avif 640w, /home/plates/toronto-blockchain-week-800.avif 800w, /home/plates/toronto-blockchain-week-1200.avif 1200w, /home/plates/toronto-blockchain-week-1440.avif 1440w" sizes="(min-width: 1024px) calc((min(1440px, 100vw - 96px) - 48px) / 3), (min-width: 720px) calc((100vw - 64px - 20px) / 2), calc(100vw - 40px)" />
               <source type="image/webp" srcset="/home/plates/toronto-blockchain-week-400.webp 400w, /home/plates/toronto-blockchain-week-640.webp 640w, /home/plates/toronto-blockchain-week-800.webp 800w, /home/plates/toronto-blockchain-week-1200.webp 1200w, /home/plates/toronto-blockchain-week-1440.webp 1440w" sizes="(min-width: 1024px) calc((min(1440px, 100vw - 96px) - 48px) / 3), (min-width: 720px) calc((100vw - 64px - 20px) / 2), calc(100vw - 40px)" />
               <img src="/home/plates/toronto-blockchain-week-1200.jpg" srcset="/home/plates/toronto-blockchain-week-400.jpg 400w, /home/plates/toronto-blockchain-week-640.jpg 640w, /home/plates/toronto-blockchain-week-800.jpg 800w, /home/plates/toronto-blockchain-week-1200.jpg 1200w" sizes="(min-width: 1024px) calc((min(1440px, 100vw - 96px) - 48px) / 3), (min-width: 720px) calc((100vw - 64px - 20px) / 2), calc(100vw - 40px)" width="1200" height="675" alt="" loading="lazy" decoding="async" />
             </picture>
-            <span class="paper-cap"><span class="paper-num">04</span><span>Toronto Blockchain Week</span></span>
+            <span class="paper-meta"><span class="paper-num">04</span><span class="paper-title">Toronto Blockchain Week</span><span class="paper-kind">Event</span></span>
           </a><a class="paper-plate" href="/project/lucky-charm-carina">
             <picture>
               <source type="image/avif" srcset="/home/plates/lucky-charm-carina-400.avif 400w, /home/plates/lucky-charm-carina-640.avif 640w, /home/plates/lucky-charm-carina-800.avif 800w" sizes="(min-width: 1024px) calc((min(1440px, 100vw - 96px) - 48px) / 3), (min-width: 720px) calc((100vw - 64px - 20px) / 2), calc(100vw - 40px)" />
               <source type="image/webp" srcset="/home/plates/lucky-charm-carina-400.webp 400w, /home/plates/lucky-charm-carina-640.webp 640w, /home/plates/lucky-charm-carina-800.webp 800w" sizes="(min-width: 1024px) calc((min(1440px, 100vw - 96px) - 48px) / 3), (min-width: 720px) calc((100vw - 64px - 20px) / 2), calc(100vw - 40px)" />
               <img src="/home/plates/lucky-charm-carina-800.jpg" srcset="/home/plates/lucky-charm-carina-400.jpg 400w, /home/plates/lucky-charm-carina-640.jpg 640w, /home/plates/lucky-charm-carina-800.jpg 800w" sizes="(min-width: 1024px) calc((min(1440px, 100vw - 96px) - 48px) / 3), (min-width: 720px) calc((100vw - 64px - 20px) / 2), calc(100vw - 40px)" width="800" height="450" alt="" loading="lazy" decoding="async" />
             </picture>
-            <span class="paper-cap"><span class="paper-num">05</span><span>Lucky Charm — Carina</span></span>
+            <span class="paper-meta"><span class="paper-num">05</span><span class="paper-title">Lucky Charm — Carina</span><span class="paper-kind">Campaign</span></span>
           </a><a class="paper-plate" href="/project/semiah-after-the-night-ends">
             <picture>
               <source type="image/avif" srcset="/home/plates/semiah-after-the-night-ends-400.avif 400w, /home/plates/semiah-after-the-night-ends-640.avif 640w, /home/plates/semiah-after-the-night-ends-800.avif 800w, /home/plates/semiah-after-the-night-ends-1200.avif 1200w, /home/plates/semiah-after-the-night-ends-1440.avif 1440w" sizes="(min-width: 1024px) calc((min(1440px, 100vw - 96px) - 48px) / 3), (min-width: 720px) calc((100vw - 64px - 20px) / 2), calc(100vw - 40px)" />
               <source type="image/webp" srcset="/home/plates/semiah-after-the-night-ends-400.webp 400w, /home/plates/semiah-after-the-night-ends-640.webp 640w, /home/plates/semiah-after-the-night-ends-800.webp 800w, /home/plates/semiah-after-the-night-ends-1200.webp 1200w, /home/plates/semiah-after-the-night-ends-1440.webp 1440w" sizes="(min-width: 1024px) calc((min(1440px, 100vw - 96px) - 48px) / 3), (min-width: 720px) calc((100vw - 64px - 20px) / 2), calc(100vw - 40px)" />
               <img src="/home/plates/semiah-after-the-night-ends-1440.jpg" srcset="/home/plates/semiah-after-the-night-ends-400.jpg 400w, /home/plates/semiah-after-the-night-ends-640.jpg 640w, /home/plates/semiah-after-the-night-ends-800.jpg 800w, /home/plates/semiah-after-the-night-ends-1200.jpg 1200w, /home/plates/semiah-after-the-night-ends-1440.jpg 1440w" sizes="(min-width: 1024px) calc((min(1440px, 100vw - 96px) - 48px) / 3), (min-width: 720px) calc((100vw - 64px - 20px) / 2), calc(100vw - 40px)" width="1440" height="810" alt="" loading="lazy" decoding="async" />
             </picture>
-            <span class="paper-cap"><span class="paper-num">06</span><span>After The Night Ends — Semiah Smith</span></span>
+            <span class="paper-meta"><span class="paper-num">06</span><span class="paper-title">After The Night Ends</span><span class="paper-kind">Event</span></span>
           </a><a class="paper-plate" href="/project/ooak">
             <picture>
               <source type="image/avif" srcset="/home/plates/ooak-400.avif 400w, /home/plates/ooak-640.avif 640w, /home/plates/ooak-800.avif 800w, /home/plates/ooak-1200.avif 1200w, /home/plates/ooak-1440.avif 1440w" sizes="(min-width: 1024px) calc((min(1440px, 100vw - 96px) - 48px) / 3), (min-width: 720px) calc((100vw - 64px - 20px) / 2), calc(100vw - 40px)" />
               <source type="image/webp" srcset="/home/plates/ooak-400.webp 400w, /home/plates/ooak-640.webp 640w, /home/plates/ooak-800.webp 800w, /home/plates/ooak-1200.webp 1200w, /home/plates/ooak-1440.webp 1440w" sizes="(min-width: 1024px) calc((min(1440px, 100vw - 96px) - 48px) / 3), (min-width: 720px) calc((100vw - 64px - 20px) / 2), calc(100vw - 40px)" />
               <img src="/home/plates/ooak-1200.jpg" srcset="/home/plates/ooak-400.jpg 400w, /home/plates/ooak-640.jpg 640w, /home/plates/ooak-800.jpg 800w, /home/plates/ooak-1200.jpg 1200w" sizes="(min-width: 1024px) calc((min(1440px, 100vw - 96px) - 48px) / 3), (min-width: 720px) calc((100vw - 64px - 20px) / 2), calc(100vw - 40px)" width="1200" height="675" alt="" loading="lazy" decoding="async" />
             </picture>
-            <span class="paper-cap"><span class="paper-num">07</span><span>Ooak</span></span>
+            <span class="paper-meta"><span class="paper-num">07</span><span class="paper-title">Ooak</span><span class="paper-kind is-live">Live</span></span>
           </a>
           </div>
         </section>
-        <section class="paper-close" aria-labelledby="start-title">
-          <a href="/start">
-            <span class="paper-close-label" id="start-title">Start a project</span>
-            <span aria-hidden="true">↗</span>
-          </a>
+        <section class="paper-close paper-frame" aria-labelledby="start-title">
+          <div class="paper-close-banner">
+            <h2 id="start-title">Start a project.</h2>
+            <p>Tell us what you want to make. We shoot, edit and deliver it from Toronto.</p>
+            <a class="paper-yellow" href="/start">Start a project</a>
+          </div>
         </section>
       </div>
     </main>
@@ -4487,7 +4471,6 @@
     })();
   </script>
   <script type="module" src="/src/homepage-workspace-main.tsx"></script>
-  <script src="/paper-reel.js" defer></script>
   <!-- Workflow stills, same hook main uses. No-op when this page has no data-workflow images. -->
   <script>
     if (!document.documentElement.classList.contains('rz-cinema') && !document.documentElement.classList.contains('rz-paper')) {

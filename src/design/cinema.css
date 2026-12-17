@@ -46,6 +46,18 @@
 .cine-hero.is-footage .cine-poster { opacity: 0; }
 .cine-poster, .cine-video { transition: opacity 180ms linear; }
 .cine-hero .cine-gl { display: none !important; }
+/* A short darkening under the project switcher, so that bar is not sitting on bare sky. */
+.cine-hero::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 160px;
+  pointer-events: none;
+  background: linear-gradient(to top, rgba(35, 31, 32, 0.38) 0%, rgba(35, 31, 32, 0) 100%);
+}
 .cine-copy {
   position: relative;
   z-index: 3;
@@ -67,8 +79,8 @@
   position: absolute;
   z-index: -1;
   inset: 0;
-  /* 55% of this ink was still under 4.5:1 on the bright sky. 68% clears the smaller line, then it is gone by mid-frame. */
-  background: linear-gradient(90deg, rgba(35, 31, 32, 0.68) 0%, rgba(35, 31, 32, 0.68) 38%, rgba(35, 31, 32, 0) 50%);
+  /* A long fade, not a flat block. It is darkest on the words and gone before the face. */
+  background: linear-gradient(90deg, rgba(35, 31, 32, 0.72) 0%, rgba(35, 31, 32, 0.55) 30%, rgba(35, 31, 32, 0) 60%);
   pointer-events: none;
 }
 .cine-hero h1 {

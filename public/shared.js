@@ -435,7 +435,8 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 setupHoverVideos();
-var rzCinemaHome = document.documentElement.matches('html.rz-home-page.rz-cinema');
+// Paper home is a still page. Treat it like the old cinema flag so the kinetic scripts and extra films stay off.
+var rzCinemaHome = document.documentElement.matches('html.rz-home-page.rz-cinema, html.rz-paper');
 // Montage loops. data-src is the 720p file, data-src-mobile the 360p file, data-poster the still.
 // A desktop plays on hover. A phone plays muted while the card is on screen. Less motion keeps the poster.
 window.rzArmMontages = function rzArmMontages() {
@@ -564,6 +565,8 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 
     var rows = NAV.map(function(n){ return [n[0], n[1], n[2], false]; });
     rows.push(['create', 'Start a project', '/start', false]);
+    // The homepage sheet lists the project button, then Create, and stops there. No second bar at the bottom.
+    if (document.documentElement.classList.contains('rz-paper')) rows.push(['projects', 'Create', '/create.html', false]);
     if (sess) rows.push(['profile', 'Profile', '/me', false]);
     var sheet = document.createElement('div');
     sheet.className = 'rz-sheet'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-label', 'Menu');
@@ -576,10 +579,17 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
       + '</div>';
     document.body.appendChild(sheet); // fixed layers sit on the body so page frames cannot contain them
     var menuBtn = h.querySelector('[data-rz-menu]');
-    function setOpen(open){ sheet.classList.toggle('open', open); menuBtn.setAttribute('aria-expanded', String(open)); document.documentElement.style.overflow = open ? 'hidden' : ''; }
+    function setOpen(open){
+      var wasOpen = sheet.classList.contains('open');
+      sheet.classList.toggle('open', open);
+      menuBtn.setAttribute('aria-expanded', String(open));
+      document.documentElement.style.overflow = open ? 'hidden' : '';
+      // Closing the sheet puts the keyboard back on the button that opened it.
+      if (wasOpen && !open) menuBtn.focus();
+    }
     menuBtn.addEventListener('click', function(){ setOpen(true); });
     sheet.addEventListener('click', function(e){ if (e.target.closest('[data-rz-close], a')) setOpen(false); });
-    document.addEventListener('keydown', function(e){ if (e.key === 'Escape') setOpen(false); });
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && sheet.classList.contains('open')) setOpen(false); });
     document.addEventListener('click', function(e){
       if (e.target.closest('[data-rz-theme]')) { toggleTheme(); window.dispatchEvent(new Event('theme-changed')); }
       if (e.target.closest('[data-rz-signout]')) { localStorage.removeItem(KEY); location.reload(); }
@@ -593,6 +603,8 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
     window.addEventListener('scroll', stuck, { passive: true }); stuck();
 
     if (!sess) return;
+    // The paper homepage already has a menu. A second bar along the bottom would repeat it.
+    if (document.documentElement.classList.contains('rz-paper')) return;
     var tabs = [['work', 'Work', '/discover.html'], ['about', 'Story', '/about.html'], ['create', 'Create', '/create.html?new=1'], ['messages', 'Messages', '/messages'], ['profile', 'Profile', '/me']];
     var bar = document.createElement('nav');
     bar.className = 'rz-tabbar'; bar.setAttribute('aria-label', 'Quick navigation');
@@ -613,6 +625,16 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   }
 
   function footer(){
+    // Homepage footer is one line: the copyright, and a jump back to the top.
+    if (document.documentElement.classList.contains('rz-paper')) {
+      document.querySelectorAll('footer.footer').forEach(function(old){
+        var f = document.createElement('footer');
+        f.className = 'rz-ft paper-ft';
+        f.innerHTML = '<span>\u00a9 Rhozeland</span><a href="#top">Back to top \u2191</a>';
+        old.replaceWith(f);
+      });
+      return;
+    }
     document.querySelectorAll('footer.footer').forEach(function(old){
       var f = document.createElement('footer');
       f.className = 'rz-ft';

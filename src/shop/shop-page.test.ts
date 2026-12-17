@@ -8,9 +8,10 @@ describe("shop page", () => {
   const look = Object.values(LOOK).map((still) => still.file);
   const hover = Object.values(HOVER_STILL).map((still) => still.file);
 
-  it("lists the sixteen current pieces by category, with the boxy shirt sold out", () => {
-    expect(CATALOG).toHaveLength(16);
-    expect(new Set(CATALOG.map((piece) => piece.handle)).size).toBe(16);
+  it("lists the fifteen current pieces by category, with the boxy shirt sold out", () => {
+    expect(CATALOG).toHaveLength(15);
+    expect(new Set(CATALOG.map((piece) => piece.handle)).size).toBe(15);
+    expect(CATALOG.some((piece) => /plaid|indol/i.test(piece.title + piece.handle))).toBe(false);
     expect(CATEGORIES.map((category) => category.label)).toEqual(["Outerwear", "Hoodies & Sweats", "Tees & Tops", "Bottoms"]);
     expect(CATALOG.filter((piece) => piece.category === "outerwear").map((piece) => piece.title)).toEqual([
       "Varsity",
@@ -44,6 +45,9 @@ describe("shop page", () => {
     expect(money("52.00", "80.00")).toMatch(/52/);
     expect(money("60.00", "60.00")).not.toMatch(/From/);
     expect(banned("Indolestic Hoodie")).toBe(true);
+    expect(banned("Unisex Oversized Plaid Color Block Shirt")).toBe(true);
+    expect(banned("unisex-oversized-plaid-color-block-shirt")).toBe(true);
+    expect(banned("$INDO tee")).toBe(true);
     const next = applyLive(CATALOG, [{ handle: "varsity", title: "Indolestic Varsity", variants: [{ price: "1.00", available: true }] }]);
     expect(next.find((piece) => piece.handle === "varsity")?.title).toBe("Varsity");
     expect(next.find((piece) => piece.handle === "varsity")?.price).toBe("52.00");
@@ -57,6 +61,15 @@ describe("shop page", () => {
     const shirt = sold.find((piece) => piece.handle === "unisex-boxy-long-sleeve-shirt-1");
     expect(shirt?.available).toBe(false);
     expect(shirt?.image).toContain("width=900");
+    const poisoned = applyLive(
+      [...CATALOG, { handle: "unisex-oversized-plaid-color-block-shirt", title: "Shirt", price: "50.00", priceMax: "50.00", available: true, category: "tops", image: "https://cdn.shopify.com/s/files/plaid.png" }],
+      [
+        { handle: "lovin-it-tee-indolstic-drop-01", title: "LOVIN’ IT Tee — Indoléstic Drop 01", tags: ["Indoléstic"], variants: [{ price: "40.00", available: true }] },
+        { handle: "unisex-oversized-plaid-color-block-shirt", title: "Shirt", images: [{ src: "https://cdn.shopify.com/s/files/0984357758bb4a3ba08529db6bace705.png" }], variants: [{ price: "50.00", available: true }] },
+      ],
+    );
+    expect(poisoned.some((piece) => /plaid|indol/i.test(piece.title + piece.handle))).toBe(false);
+    expect(poisoned).toHaveLength(CATALOG.length);
   });
 
   it("keeps the page copy plain, lazy, and poster-first", () => {
@@ -66,7 +79,9 @@ describe("shop page", () => {
     expect(page).toContain("Sold out");
     expect(page).toContain('loading="lazy"');
     expect(page).toContain("rz-shop-hero-still");
-    expect(readFileSync("src/shop/shop-page.css", "utf8")).toContain("rz-shop-ken");
+    const css = readFileSync("src/shop/shop-page.css", "utf8");
+    expect(css).toContain("#FFFFFF");
+    expect(css).not.toMatch(/rz-shop-blob|radial-gradient|rgba\(124,\s*213,\s*240|rgba\(242,\s*76,\s*174/);
     expect(page).toContain("useReducedMotion");
     expect(page).not.toMatch(/varsity-navy-loop|alley-loop/);
     expect(readFileSync("src/shop/lookbook.ts", "utf8")).not.toMatch(/varsity-navy-loop|alley-loop/);

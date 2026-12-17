@@ -12,6 +12,7 @@ import {
   LOOK,
   STORE_URL,
   applyLive,
+  banned,
   money,
   piecesIn,
   productUrl,
@@ -29,18 +30,6 @@ function useQuiet() {
   const reduced = useReducedMotion();
   if (reduced != null) return reduced;
   return typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
-// Soft colour drifting behind the paper. Still when motion is reduced.
-function Atmosphere() {
-  return (
-    <div className="rz-shop-bg" aria-hidden="true">
-      <span className="rz-shop-blob rz-shop-blob-a" />
-      <span className="rz-shop-blob rz-shop-blob-b" />
-      <span className="rz-shop-blob rz-shop-blob-c" />
-      <span className="rz-shop-blob rz-shop-blob-d" />
-    </div>
-  );
 }
 
 function LookCard({ still, piece, layout }: { still: LookStill; piece?: Piece; layout: string }) {
@@ -107,7 +96,8 @@ function ProductCard({ piece }: { piece: Piece }) {
 
 export default function ShopPage() {
   const quiet = useQuiet();
-  const [pieces, setPieces] = useState<Piece[]>(() => CATALOG.map((piece) => ({ ...piece, image: shopImage(piece.image, 900) })));
+  // First paint uses the committed list, with any banned name already taken out.
+  const [pieces, setPieces] = useState<Piece[]>(() => CATALOG.filter((piece) => !banned(`${piece.title} ${piece.handle} ${piece.image}`)).map((piece) => ({ ...piece, image: shopImage(piece.image, 900) })));
   const find = (handle: string | null) => (handle ? pieces.find((piece) => piece.handle === handle) : undefined);
 
   useEffect(() => { document.title = "Shop | Rhozeland"; }, []);
@@ -139,7 +129,6 @@ export default function ShopPage() {
 
   return (
     <Shell className="rz-shop2-shell">
-      <Atmosphere />
       <div className="rz-shop2">
         <section className="rz-shop-hero" aria-labelledby="shop-hero">
           <motion.div

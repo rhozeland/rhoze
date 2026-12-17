@@ -38,7 +38,26 @@
   object-fit: cover;
   display: block;
 }
-.cine-gl { z-index: 1; }
+/* One picture at a time. The still matches the first film frame, then the film replaces it.
+   The WebGL canvas stays off this stage: drawing the film twice made a soft double exposure. */
+.cine-poster { z-index: 0; object-position: 70% 42%; opacity: 1; }
+.cine-video { z-index: 1; object-position: 70% 42%; opacity: 0; }
+.cine-hero.is-footage .cine-video { opacity: 1; }
+.cine-hero.is-footage .cine-poster { opacity: 0; }
+.cine-poster, .cine-video { transition: opacity 180ms linear; }
+.cine-hero .cine-gl { display: none !important; }
+/* A short darkening under the project switcher, so that bar is not sitting on bare sky. */
+.cine-hero::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 160px;
+  pointer-events: none;
+  background: linear-gradient(to top, rgba(35, 31, 32, 0.38) 0%, rgba(35, 31, 32, 0) 100%);
+}
 .cine-copy {
   position: relative;
   z-index: 3;
@@ -60,7 +79,8 @@
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: linear-gradient(100deg, rgba(8, 6, 10, 0.78) 0%, rgba(8, 6, 10, 0.58) 32%, rgba(8, 6, 10, 0.16) 52%, transparent 68%);
+  /* A long fade, not a flat block. It is darkest on the words and gone before the face. */
+  background: linear-gradient(90deg, rgba(35, 31, 32, 0.72) 0%, rgba(35, 31, 32, 0.55) 30%, rgba(35, 31, 32, 0) 60%);
   pointer-events: none;
 }
 .cine-hero h1 {
@@ -532,10 +552,10 @@ html:has(.rz-flux):not(.site-embedded) body:has(.site-nav) div:has(> .site-nav) 
   max-width: min(1080px, calc(100% - 32px));
   padding: 6px;
   border-radius: 28px;
-  /* Dark enough that 80% white still clears AA on a bright frame. */
-  background: rgba(20, 18, 19, 0.74);
-  -webkit-backdrop-filter: blur(22px) saturate(160%);
-  backdrop-filter: blur(22px) saturate(160%);
+  /* Solid ink. The shared refraction filter painted a green fringe under this bar. */
+  background: rgba(20, 18, 19, 0.92);
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 18px 40px rgba(0, 0, 0, 0.28);
   overflow-x: auto;
 }
@@ -664,6 +684,9 @@ html.rz-flux-home .rz-home .cine-edit > .cine-display { color: #F4F6F7; }
   transform: scale(1.16);
   transform-origin: center;
 }
+/* The portrait crop was landing on the yellow globe. Keep the face and the chest logo in the window. */
+.cine-glass-card[href*="runners-club"] img { object-position: center 20%; }
+.cine-glass-card[href*="runners-club"] video { object-position: 76% 36%; }
 .cine-glass-card video { opacity: 0; }
 .cine-glass-card:hover video { opacity: 1; }
 .cine-glass-card::after {

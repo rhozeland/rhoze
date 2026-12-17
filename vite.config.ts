@@ -14,6 +14,17 @@ export default defineConfig(({ mode }) => ({
     },
   },
   plugins: [react(), mode === "development" && componentTagger(), {
+    // Wallet UI CSS starts with a Google @import. Left in the bundle, that import
+    // is hoisted to the top of homepage-routes CSS and the page waits on it.
+    name: "drop-google-font-imports",
+    transform(code, id) {
+      if (!id.includes(".css")) return;
+      if (!code.includes("fonts.googleapis.com")) return;
+      const next = code.replace(/@import\s+(?:url\()?['"]https:\/\/fonts\.googleapis\.com[^'"\)]+['"]\)?\s*;?/g, "");
+      if (next === code) return;
+      return { code: next, map: null };
+    },
+  }, {
     name: "mirror-discover-entry",
     configureServer(server: ViteDevServer) {
       server.middlewares.use((req, _res, next) => {

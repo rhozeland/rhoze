@@ -178,3 +178,47 @@ html.dark.rz-flux-public:not(.site-embedded) body:has(.site-nav){background:#161
 html.dark.rz-flux-public header.site-nav.rz-hd.is-stuck .rz-hd-pill{background:#221E1F!important}
 html.dark.rz-flux-public .rz-brand,html.dark.rz-flux-public .rz-ft{color:#F4F6F7!important}
 html.dark.rz-flux-public .rz-ft{background:#221E1F;color:#C8C2C3}
+
+/* The project frame's gutter was leaving a plain white strip above the frost. */
+html.release-mode:not(.site-embedded) body:has(.site-nav){padding:0!important;background:#F4F6F7!important}
+html.release-mode body:has(.site-nav) .page-shell,
+html.release-mode body:has(.site-nav) div:has(> .site-nav){width:100%!important;max-width:none!important;margin:0!important;border:0!important;border-radius:0!important;overflow:visible!important}
+/* Stuck: the pill stays centred. A full-width frost sits behind it, so words never pass under the bare pill. */
+html.release-mode.rz-home-page header.site-nav.rz-hd.is-stuck,
+html.release-mode header.site-nav.rz-hd.is-stuck,
+.rz-shop2-shell > header.site-nav.rz-hd.is-stuck{
+  position:fixed!important;top:0!important;left:0!important;right:0!important;transform:none!important;
+  width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;margin:0!important;
+  display:flex!important;justify-content:center!important;align-items:center!important;
+  padding:10px 16px 28px!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important
+}
+html.release-mode.rz-home-page header.site-nav.rz-hd.is-stuck .rz-hd-right,
+html.release-mode header.site-nav.rz-hd.is-stuck .rz-hd-right,
+.rz-shop2-shell > header.site-nav.rz-hd.is-stuck .rz-hd-right{margin-left:0!important}
+html.release-mode.rz-home-page header.site-nav.rz-hd.is-stuck::before,
+html.release-mode header.site-nav.rz-hd.is-stuck::before,
+.rz-shop2-shell > header.site-nav.rz-hd.is-stuck::before{
+  content:"";position:fixed;z-index:-1;left:0;right:0;top:0;bottom:auto;height:96px;pointer-events:none;
+  /* Solid frost through the pill and 12px under it, then a soft fade. */
+  background:linear-gradient(to bottom,rgba(244,246,247,.70) 0%,rgba(244,246,247,.70) calc(100% - 16px),rgba(244,246,247,0) 100%);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)
+}
+html.dark.release-mode header.site-nav.rz-hd.is-stuck::before{
+  background:linear-gradient(to bottom,rgba(22,19,20,.72) 0%,rgba(22,19,20,.72) calc(100% - 16px),rgba(22,19,20,0) 100%)
+}
+/* Phone section tabs sit in the same frost, under the pill. */
+@media(max-width:900px){
+  html.release-mode header.site-nav.rz-hd.is-stuck,
+  .rz-shop2-shell > header.site-nav.rz-hd.is-stuck{padding-bottom:62px!important}
+  html.release-mode header.site-nav.rz-hd.is-stuck::before,
+  .rz-shop2-shell > header.site-nav.rz-hd.is-stuck::before{height:132px}
+  html.release-mode .rz-cs-index{top:70px!important;z-index:51}
+}
+html.release-mode,html:has(.rz-shop2-shell){scroll-padding-top:96px}
+@media(min-width:901px){html.release-mode .rz-cs-index{top:96px!important}}
+html.release-mode .rz-cs-sec,
+html.release-mode .rz-cs-head h1,
+html.release-mode #interviews,
+html.release-mode .rz-iv-card{scroll-margin-top:112px}

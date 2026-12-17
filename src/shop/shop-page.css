@@ -75,8 +75,9 @@ html:has(.rz-shop2-shell){background:#F4F6F7;overflow-x:clip}
 
 /* One card size. The photo fills the frame. A spare wearing shot fades in on hover. */
 .rz-rack-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-.rz-shop-card{position:relative;display:grid;gap:10px;align-content:start;height:100%;padding:8px 8px 16px;border-radius:26px;background:rgba(255,255,255,.62);color:#231F20;text-decoration:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.92),0 14px 36px rgba(35,31,32,.06)}
-.rz-shop-frame{position:relative;aspect-ratio:4/5;border-radius:18px;overflow:hidden;background:#fff}
+.rz-shop-card{position:relative;display:grid;gap:10px;align-content:start;height:100%;padding:8px 8px 16px;border-radius:26px;background:rgba(244,240,234,.92);color:#231F20;text-decoration:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.92),0 14px 36px rgba(35,31,32,.06)}
+/* Warm paper, not pure white, so a white shirt still has an edge. */
+.rz-shop-frame{position:relative;aspect-ratio:4/5;border-radius:18px;overflow:hidden;background:#E4DDD4}
 .rz-shop-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}
 .rz-shop-wear{opacity:0}
 @media(prefers-reduced-motion:no-preference){

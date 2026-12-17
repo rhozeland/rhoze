@@ -113,7 +113,8 @@ void main(){
   };
   var running = true, seen = true, last = performance.now();
   function size() {
-    var dpr = Math.min(window.devicePixelRatio || 1, 1.5) * 0.6;
+    // Full device pixels. A 0.6 scale was stretching the buffer into vertical bands.
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
     var w = Math.max(2, Math.floor(window.innerWidth * dpr));
     var h = Math.max(2, Math.floor(window.innerHeight * dpr));
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }

@@ -18,13 +18,20 @@ export function RunnerFilm() {
     let drag = false;
     let last = performance.now();
     let frame = 0;
-    const io = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting || reduced) { video.pause(); return; }
+    const start = () => {
       const src = video.dataset.src;
       if (src && video.getAttribute("src") !== src) video.src = src;
+      video.muted = true;
+      video.playsInline = true;
       void video.play().catch(() => undefined);
+    };
+    const io = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting || reduced) { video.pause(); return; }
+      start();
     }, { threshold: 0.35 });
     io.observe(root);
+    // A tap on the poster starts the film in the same gesture. Autoplay alone is ignored on a phone.
+    video.addEventListener("click", start);
     const place = (clientX: number) => {
       const box = string.getBoundingClientRect();
       target = Math.min(1, Math.max(0, (clientX - box.left) / box.width));
@@ -54,6 +61,7 @@ export function RunnerFilm() {
     frame = requestAnimationFrame(tick);
     return () => {
       io.disconnect();
+      video.removeEventListener("click", start);
       cancelAnimationFrame(frame);
       string.removeEventListener("pointerdown", down);
       string.removeEventListener("pointermove", move);

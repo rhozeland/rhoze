@@ -25,7 +25,8 @@ type Reel = {
 // Desktop parks the face in the right third, zoomed out enough to keep the head and the shoulders. A phone parks the face up top.
 const REELS: Reel[] = [
   // The earlier loop was a giant profile. 8.42–8.68 is the kneel: whole head, both shoulders, face clear, before her hand covers it.
-  { name: "Runner's Club", href: "/project/runners-club", tag: "Campaign", src: "/hero/runners-club.mp4", phoneSrc: "/hero/runners-club-720.mp4", poster: "/work/runners-club-cover.webp", start: 8.42, span: 0.26, subject: [0.48, 0.46], desk: { place: [0.70, 0.42], zoom: 1.30 }, phone: { place: [0.5, 0.30], zoom: 1.26 } },
+  // The still is this same frame, so the opening does not stack two different faces.
+  { name: "Runner's Club", href: "/project/runners-club", tag: "Campaign", src: "/hero/runners-club.mp4", phoneSrc: "/hero/runners-club-720.mp4", poster: "/hero/runners-club-poster.webp", start: 8.42, span: 0.26, subject: [0.48, 0.46], desk: { place: [0.70, 0.42], zoom: 1.30 }, phone: { place: [0.5, 0.30], zoom: 1.26 } },
   // The hold is the still two-shot: both faces sharp, her face in the right third, the words on the basket.
   { name: "Rising Phoenix", href: "/project/jsal-rising-phoenix", tag: "Live", src: "/hero/jsal.mp4", phoneSrc: "/hero/jsal-720.mp4", poster: "/covers/jsal-rising-phoenix-16x9.webp", start: 0.3, span: 0.7, subject: [0.68, 0.45], desk: { place: [0.73, 0.24], zoom: 1 }, phone: { place: [0.52, 0.28], zoom: 1.35 } },
   { name: "Toronto Blockchain Week", href: "/project/toronto-blockchain-week", tag: "Event", src: "/videos/rz-toronto-blockchain-week.mp4", poster: "/galleries/toronto-blockchain-week/01.jpg", start: 1.2, span: 5, subject: [0.55, 0.28], desk: { place: [0.76, 0.34], zoom: 1.65 }, phone: { place: [0.5, 0.26], zoom: 1.3 } },
@@ -109,7 +110,14 @@ export function bootHome() {
     video.dataset.subject = `${reel.subject[0]} ${reel.subject[1]}`;
     video.dataset.place = `${shot.place[0]} ${shot.place[1]}`;
     video.dataset.zoom = String(shot.zoom);
-    video.style.objectPosition = `${shot.place[0] * 100}% ${shot.place[1] * 100}%`;
+    const spot = `${shot.place[0] * 100}% ${shot.place[1] * 100}%`;
+    // The still and the film share one crop, so a hand-off cannot show two pictures.
+    video.style.objectPosition = spot;
+    const still = hero.querySelector<HTMLImageElement>(".cine-poster");
+    if (still) {
+      still.style.setProperty("object-position", spot);
+      if (still.getAttribute("src") !== reel.poster) still.src = reel.poster;
+    }
     if (reduced()) {
       video.pause();
       // Nothing plays, so the file stays unloaded.
@@ -300,7 +308,8 @@ export function bootHome() {
       }
       void import("./cine-gl").then((m) => {
         intro = m.playIntro(canvas, video);
-        canvas.addEventListener("cine-open", () => hero.classList.add("is-footage"));
+        // is-footage already shows the film. is-open only fades the grade in once it has a frame.
+        canvas.addEventListener("cine-open", () => hero.classList.add("is-footage", "is-open"));
         const lens = hero.querySelector<HTMLElement>(".cine-lens");
         if (lens) void m.mountLens(lens);
         hero.querySelectorAll<HTMLElement>(".cine-row").forEach((row) => {

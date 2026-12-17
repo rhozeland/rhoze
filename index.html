@@ -80,6 +80,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <!-- Weights only. The opsz axis tuple made Google answer 400 and the built CSS then failed to preload. -->
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- The wallet button asks for DM Sans. A link, not a CSS @import, so the bundle does not wait on Google. -->
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/shared.css" />
   <script src="/shared.js" defer></script>
   <style>
@@ -3219,7 +3221,8 @@
         <!-- Full-bleed reel. The picture is footage. The words sit on top of it. -->
         <section class="cine-hero" data-ink="work" aria-labelledby="homepage-title">
           <div class="cine-stage" data-flux-light>
-            <video class="cine-video" muted playsinline loop preload="none"></video>
+            <img class="cine-poster" src="/hero/runners-club-poster.webp" alt="" width="1080" height="1920" fetchpriority="high" decoding="async" />
+            <video class="cine-video" poster="/hero/runners-club-poster.webp" muted playsinline loop preload="auto"></video>
             <canvas class="cine-gl" aria-hidden="true"></canvas>
           </div>
           <div class="cine-copy">
@@ -3244,7 +3247,7 @@
           <h2>Selected work</h2>
           <!-- Montage hook. data-src is the 720p loop, data-src-mobile the 360p loop, data-poster the self-hosted still. -->
           <div class="cine-glass-row">
-            <a class="cine-glass-card" href="/project/runners-club" data-src="https://vz-4c4059c7-b21.b-cdn.net/c4a31dd3-5f0e-4e10-b911-283533b637b1/play_720p.mp4" data-src-mobile="https://vz-4c4059c7-b21.b-cdn.net/c4a31dd3-5f0e-4e10-b911-283533b637b1/play_360p.mp4" data-poster="/montages/runners-club.webp"><img src="/montages/runners-club.webp" alt="" width="1280" height="720" loading="lazy" decoding="async" /><video muted playsinline loop preload="none" referrerpolicy="no-referrer" poster="/montages/runners-club.webp" aria-hidden="true"></video><span class="cine-gem">Campaign</span><span class="cine-glass-name">Runner's Club</span></a>
+            <a class="cine-glass-card" href="/project/runners-club" data-src="/montages/runners-club-face.mp4" data-src-mobile="/montages/runners-club-face-360.mp4" data-poster="/work/runners-club-cover.webp" data-start="0"><img src="/work/runners-club-cover.webp" alt="" width="1600" height="2400" loading="lazy" decoding="async" /><video muted playsinline loop preload="none" referrerpolicy="no-referrer" poster="/work/runners-club-cover.webp" aria-hidden="true"></video><span class="cine-gem">Campaign</span><span class="cine-glass-name">Runner's Club</span></a>
             <a class="cine-glass-card" href="/project/jsal-rising-phoenix" data-src="https://vz-4c4059c7-b21.b-cdn.net/4ec3f1ad-6b39-4ade-9230-878a4411a5a5/play_720p.mp4" data-src-mobile="https://vz-4c4059c7-b21.b-cdn.net/4ec3f1ad-6b39-4ade-9230-878a4411a5a5/play_360p.mp4" data-poster="/montages/jsal-rising-phoenix.webp"><img src="/montages/jsal-rising-phoenix.webp" alt="" width="1280" height="720" loading="lazy" decoding="async" /><video muted playsinline loop preload="none" referrerpolicy="no-referrer" poster="/montages/jsal-rising-phoenix.webp" aria-hidden="true"></video><span class="cine-gem">Live</span><span class="cine-glass-name">Rising Phoenix</span></a>
             <a class="cine-glass-card" href="/project/just-call-me-ess-b" data-src="https://vz-4c4059c7-b21.b-cdn.net/65caf81a-2e33-487a-b209-79a2def81761/play_720p.mp4" data-src-mobile="https://vz-4c4059c7-b21.b-cdn.net/65caf81a-2e33-487a-b209-79a2def81761/play_360p.mp4" data-poster="/montages/just-call-me-ess-b.webp"><img src="/montages/just-call-me-ess-b.webp" alt="" width="1280" height="720" loading="lazy" decoding="async" /><video muted playsinline loop preload="none" referrerpolicy="no-referrer" poster="/montages/just-call-me-ess-b.webp" aria-hidden="true"></video><span class="cine-gem">Live</span><span class="cine-glass-name">Ess B</span></a>
             <a class="cine-glass-card" href="/project/toronto-blockchain-week" data-src="https://vz-4c4059c7-b21.b-cdn.net/421e828f-4179-475b-b80d-4b9d0853c9b3/play_720p.mp4" data-src-mobile="https://vz-4c4059c7-b21.b-cdn.net/421e828f-4179-475b-b80d-4b9d0853c9b3/play_360p.mp4" data-poster="/montages/toronto-blockchain-week.webp"><img src="/montages/toronto-blockchain-week.webp" alt="" width="1280" height="720" loading="lazy" decoding="async" /><video muted playsinline loop preload="none" referrerpolicy="no-referrer" poster="/montages/toronto-blockchain-week.webp" aria-hidden="true"></video><span class="cine-gem">Event</span><span class="cine-glass-name">Toronto Blockchain Week</span></a>

@@ -229,3 +229,103 @@ html.release-mode .rz-cs-sec,
 html.release-mode .rz-cs-head h1,
 html.release-mode #interviews,
 html.release-mode .rz-iv-card{scroll-margin-top:112px}
+
+/* The home masthead sits directly on the film, aligned with the title and chapters. */
+html.rz-home-page.rz-cinema {
+  --home-margin: clamp(20px, 4.45vw, 100px);
+  --home-type: "Neue Haas Grotesk Display Pro", Inter, sans-serif;
+  --home-accent: #FAE704;
+  --rz-focus: currentColor;
+  --rz-body: var(--home-type);
+  --rz-display: var(--home-type);
+  --rz-ink: #231F20;
+  --rz-paper: #F4F6F7;
+}
+html.rz-home-page.rz-cinema:not(.site-embedded) body:has(.site-nav) {
+  background: var(--rz-paper) !important;
+  padding: 0 !important;
+}
+html.rz-home-page.rz-cinema:not(.site-embedded) body:has(.site-nav) .page-shell {
+  max-width: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  overflow: visible !important;
+  box-shadow: none;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html.rz-home-page.rz-cinema :is(nav.site-nav:not(.rz-hd), .nav-tabs) { display: none !important; }
+html.rz-home-page.rz-cinema header.site-nav.rz-hd {
+  position: absolute !important;
+  top: 0;
+  width: 100%;
+  max-width: none;
+  margin: 0 !important;
+  padding: 0 var(--home-margin) !important;
+  height: clamp(80px, 11svh, 120px) !important;
+  justify-content: space-between;
+}
+html.rz-home-page.rz-cinema .rz-hd .rz-brand {
+  color: white !important;
+  font: 620 clamp(22px, 2vw, 36px)/1 var(--home-type);
+  letter-spacing: -.055em;
+}
+html.rz-home-page.rz-cinema .rz-hd .rz-logo-l { display: none; }
+html.rz-home-page.rz-cinema .rz-hd .rz-logo-d { display: block; width: 1.2em; height: 1.2em; }
+html.rz-home-page.rz-cinema .rz-hd-pill {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: transparent;
+  box-shadow: none;
+  gap: 1vw;
+}
+html.rz-home-page.rz-cinema .rz-hd .rz-ib { color: white !important; }
+html.rz-home-page.rz-cinema .rz-hd-pill svg { display: none; }
+html.rz-home-page.rz-cinema .rz-hd-pill .rz-nav-label { font: 520 16px/1 var(--home-type); }
+html.rz-home-page.rz-cinema .rz-hd .rz-ib:hover { background: #231F20; }
+html.rz-home-page.rz-cinema .rz-hd .rz-cta {
+  background: white;
+  color: #231F20 !important;
+  padding: 0 21px;
+  height: 46px;
+  font: 580 15px/1 var(--home-type);
+  letter-spacing: -.025em;
+  gap: 14px;
+}
+html.rz-home-page.rz-cinema .rz-cta::after {
+  content: "";
+  width: .72em;
+  height: .72em;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 85% 100%, 85% 26%, 11% 100%, 0 89%, 74% 15%, 0 15%);
+}
+html.rz-home-page.rz-cinema .rz-hd .rz-cta:hover { background: var(--home-accent); box-shadow: none; }
+html.rz-home-page.rz-cinema :is(.rz-tabbar, .rz-sheet-bg, .rz-sheet-panel, .rz-ft) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html.rz-home-page.rz-cinema .rz-ft {
+  margin: 0;
+  padding: 4rem var(--home-margin) 2rem;
+  border: 0;
+  border-top: 1px solid var(--rz-line);
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--rz-paper);
+}
+html.rz-home-page.rz-cinema .rz-ft :is(.rz-ft-team,.rz-ft-copy) { opacity: 1; color: #534f50 !important; }
+html.rz-home-page.rz-cinema body:is(.workspace-active,.r-inline-active) .rz-hd { position: relative !important; background: #231F20 !important; }
+@media (max-width: 640px) {
+  html.rz-home-page.rz-cinema.rz-has-tabbar .rz-ft { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 720px) {
+  html.rz-home-page.rz-cinema .rz-hd .rz-brand { gap: 7px; font-size: clamp(18px,5.5vw,22px); }
+  html.rz-home-page.rz-cinema .rz-hd .rz-cta { height: 38px; font-size: 13px; padding: 0 14px; gap: 9px; }
+  html.rz-home-page.rz-cinema .rz-hd .rz-hd-right { margin-right: -8px; }
+  html.rz-home-page.rz-cinema .rz-ft { padding-top: 2.5rem; }
+}
+@media (max-width: 355px) {
+  html.rz-home-page.rz-cinema .rz-hd .rz-cta::after { display: none; }
+  html.rz-home-page.rz-cinema .rz-hd .rz-cta { padding: 0 10px; }
+}

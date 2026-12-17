@@ -435,9 +435,12 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 setupHoverVideos();
+var rzCinemaHome = document.documentElement.matches('html.rz-home-page.rz-cinema');
 // Montage loops. data-src is the 720p file, data-src-mobile the 360p file, data-poster the still.
 // A desktop plays on hover. A phone plays muted while the card is on screen. Less motion keeps the poster.
 window.rzArmMontages = function rzArmMontages() {
+  // boot-home coordinates the reel and its previews with a single observer.
+  if (rzCinemaHome) return;
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var phone = window.matchMedia('(max-width: 720px)').matches;
   document.querySelectorAll('.cine-glass-card[data-src], .cine-row[data-src], .work-card[data-src]').forEach(function (card) {
@@ -515,7 +518,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
     + "window.addEventListener('rz-work-painted', paint);\n"
     + "fetch(API + 'rpc/portfolio_coin_pairs', { method: 'POST', headers: { apikey: ANON, Authorization: 'Bearer ' + ANON, 'Content-Type': 'application/json' }, body: '{}' })\n"
     + ".then(function(r){ return r.ok ? r.json() : []; }).then(function(rows){ pairs = indexCoinPairs(rows); paint(); }).catch(function(){});";
-  document.head.appendChild(boot);
+  if (!rzCinemaHome) document.head.appendChild(boot);
   // Homepage footer stays quiet. Chain and token details do not belong in the main page.
   // Lucide icon paths (stroke 1.75 is set in site-nav.css).
   var I = {"podcast":"<path d=\"M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z\"/><path d=\"M19 10v2a7 7 0 0 1-14 0v-2\"/><path d=\"M12 19v3\"/>","shop":"<path d=\"M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z\"/><path d=\"M3 6h18\"/><path d=\"M16 10a4 4 0 0 1-8 0\"/>","bell":"<path d=\"M19.3 14.8C20.1 16.4 21 17 21 17H3s3-2 3-9c0-3.3 2.7-6 6-6 1 0 1.9.2 2.8.7\"/><path d=\"M10.3 21a1.94 1.94 0 0 0 3.4 0\"/><path d=\"M15 8h6\"/><path d=\"M18 5v6\"/>","work":"<rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"/>","projects":"<path d=\"M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z\"/><path d=\"M8 10v4\"/><path d=\"M12 10v2\"/><path d=\"M16 10v6\"/>","people":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><path d=\"M16 3.13a4 4 0 0 1 0 7.75\"/>","rewards":"<rect x=\"3\" y=\"8\" width=\"18\" height=\"4\" rx=\"1\"/><path d=\"M12 8v13\"/><path d=\"M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7\"/><path d=\"M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5\"/>","about":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/>","create":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","search":"<circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/>","messages":"<path d=\"M7.9 20A9 9 0 1 0 4 16.1L2 22Z\"/>","profile":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/><path d=\"M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662\"/>","rhozeos":"<circle cx=\"12\" cy=\"12\" r=\"3\"/><circle cx=\"19\" cy=\"5\" r=\"2\"/><circle cx=\"5\" cy=\"19\" r=\"2\"/><path d=\"M10.4 21.9a10 10 0 0 0 9.941-15.416\"/><path d=\"M13.5 2.1a10 10 0 0 0-9.841 15.416\"/>","theme":"<path d=\"M12 8a2.83 2.83 0 0 0 4 4 4 4 0 1 1-4-4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.9 4.9 1.4 1.4\"/><path d=\"m17.7 17.7 1.4 1.4\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.3 17.7-1.4 1.4\"/><path d=\"m19.1 4.9-1.4 1.4\"/>","external":"<path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/>","menu":"<line x1=\"4\" x2=\"20\" y1=\"12\" y2=\"12\"/><line x1=\"4\" x2=\"20\" y1=\"6\" y2=\"6\"/><line x1=\"4\" x2=\"20\" y1=\"18\" y2=\"18\"/>","close":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","instagram":"<rect width=\"20\" height=\"20\" x=\"2\" y=\"2\" rx=\"5\" ry=\"5\"/><path d=\"M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z\"/><line x1=\"17.5\" x2=\"17.51\" y1=\"6.5\" y2=\"6.5\"/>","youtube":"<path d=\"M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17\"/><path d=\"m10 15 5-3-5-3z\"/>","music":"<path d=\"M9 18V5l12-2v13\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><circle cx=\"18\" cy=\"16\" r=\"3\"/>","signout":"<path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/><polyline points=\"16 17 21 12 16 7\"/><line x1=\"21\" x2=\"9\" y1=\"12\" y2=\"12\"/>"};
@@ -543,9 +546,10 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
     var pill = NAV.map(function(n){
       return '<a class="rz-ib rz-ib-text" href="' + n[2] + '"' + cur(n[2]) + '>' + ic(n[0], 16) + '<span class="rz-nav-label">' + n[1] + '</span></a>';
     }).join('');
+    var projectStart = rzCinemaHome ? '/start' : '/create.html?new=1';
     var account = sess
       ? '<div class="rz-acct"><a class="rz-ib" href="/me" aria-label="Profile" data-rz-avatar>' + ic('profile', 20) + '</a>'
-        + '<div class="rz-acct-menu"><div data-rz-acct-menu><a href="/me">' + ic('profile', 16) + 'My profile</a><a href="/create.html?new=1">' + ic('create', 16) + 'Start a project</a><a href="/messages">' + ic('messages', 16) + 'Messages</a><a href="/submissions">' + ic('projects', 16) + 'My submissions</a><button type="button" data-rz-signout>' + ic('signout', 16) + 'Sign out</button></div></div></div>'
+        + '<div class="rz-acct-menu"><div data-rz-acct-menu><a href="/me">' + ic('profile', 16) + 'My profile</a><a href="' + projectStart + '">' + ic('create', 16) + 'Start a project</a><a href="/messages">' + ic('messages', 16) + 'Messages</a><a href="/submissions">' + ic('projects', 16) + 'My submissions</a><button type="button" data-rz-signout>' + ic('signout', 16) + 'Sign out</button></div></div></div>'
       : '';
     var h = document.createElement('header');
     h.className = 'site-nav rz-hd';
@@ -632,9 +636,10 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   }
   function mount(){
     if (!document.querySelector('link[href="/site-nav.css"]')) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/site-nav.css'; document.head.appendChild(l); }
-    // The liquid ink field. One shader for every public page.
-    if (!document.querySelector('link[href="/ink-field.css"]')) { var inkCss = document.createElement('link'); inkCss.rel = 'stylesheet'; inkCss.href = '/ink-field.css'; document.head.appendChild(inkCss); }
-    if (!document.querySelector('script[data-rz-ink]')) { var ink = document.createElement('script'); ink.src = '/ink-field.js'; ink.defer = true; ink.setAttribute('data-rz-ink', ''); document.head.appendChild(ink); }
+    if (!rzCinemaHome) {
+      if (!document.querySelector('link[href="/ink-field.css"]')) { var inkCss = document.createElement('link'); inkCss.rel = 'stylesheet'; inkCss.href = '/ink-field.css'; document.head.appendChild(inkCss); }
+      if (!document.querySelector('script[data-rz-ink]')) { var ink = document.createElement('script'); ink.src = '/ink-field.js'; ink.defer = true; ink.setAttribute('data-rz-ink', ''); document.head.appendChild(ink); }
+    }
     header(session()); footer(); focusSearch();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
@@ -651,7 +656,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',normalize); else normalize();
 })();
-(function(){ if (document.querySelector('script[data-rz-fx]')) return; var s = document.createElement('script'); s.src = '/rz-fx.js'; s.defer = true; s.setAttribute('data-rz-fx', ''); document.head.appendChild(s); })();
+(function(){ if (rzCinemaHome || document.querySelector('script[data-rz-fx]')) return; var s = document.createElement('script'); s.src = '/rz-fx.js'; s.defer = true; s.setAttribute('data-rz-fx', ''); document.head.appendChild(s); })();
 // Work buckets: All, Videos, Experiences, Design & Brand, Music. Mirrors src/lib/work-buckets.ts.
 window.rzWorkLabel = function(item){
   item = item || {};
@@ -816,15 +821,17 @@ function rzApplyHoverClips() {
   });
   if (window.setupHoverVideos) window.setupHoverVideos();
 }
-fetch('/covers.json').then(function(r){ return r.ok ? r.json() : {}; }).catch(function(){ return {}; }).then(function(covers){
-  window.RZ_COVERS = Object.assign(window.RZ_COVERS || {}, covers || {});
-  rzApplyCovers();
-});
-fetch('/hover-clips.json').then(function(r){ return r.ok ? r.json() : {}; }).catch(function(){ return {}; }).then(function(clips){
-  window.RZ_HOVER_CLIPS = clips || {};
-  rzApplyHoverClips();
-});
-window.addEventListener('rz-work-painted', rzApplyCovers);
+if (!rzCinemaHome) {
+  fetch('/covers.json').then(function(r){ return r.ok ? r.json() : {}; }).catch(function(){ return {}; }).then(function(covers){
+    window.RZ_COVERS = Object.assign(window.RZ_COVERS || {}, covers || {});
+    rzApplyCovers();
+  });
+  fetch('/hover-clips.json').then(function(r){ return r.ok ? r.json() : {}; }).catch(function(){ return {}; }).then(function(clips){
+    window.RZ_HOVER_CLIPS = clips || {};
+    rzApplyHoverClips();
+  });
+  window.addEventListener('rz-work-painted', rzApplyCovers);
+}
 // A spectral chip on every work card, from the kind already on the card.
 function rzPaintGems(){
   document.querySelectorAll('.work-card').forEach(function(card){

@@ -4,7 +4,7 @@
  *  Swapping a file here does not change the card frame. */
 export const COVER_RATIO = "16 / 9";
 export const WORK_RATIO = "16 / 10";
-export type CoverEntry = { cover?: string; focal?: string; poster: string; hero: string; loop?: string; loop16x9?: string; weak?: true; focus?: string };
+export type CoverEntry = { cover?: string; focal?: string; poster: string; hero: string; loop?: string; loop16x9?: string; weak?: true; focus?: string; fit?: "contain" };
 
 export const COVERS: Record<string, CoverEntry> = {
   "runners-club": {

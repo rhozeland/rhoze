@@ -11,9 +11,19 @@
  */
 
 export type TaxConfig = {
-  cpp: { rate: number; rate2: number; basic_exemption: number; max_pensionable: number; max_pensionable2: number };
-  ei: { rate: number; max_insurable: number; employer_multiplier: number };
-  federal: { basic_personal: number; lowest_rate: number; brackets: { up_to: number | null; rate: number }[]; canada_employment?: number };
+  cpp: {
+    rate: number; rate2: number; basic_exemption: number; max_pensionable: number; max_pensionable2: number;
+    /** Base CPP rate that earns the tax credit (the rest is "enhanced" and deducted from income). */
+    base_rate?: number;
+    /** Annual maximum employee contributions in dollars (derived from the limits when omitted). */
+    max_contribution?: number; max_contribution2?: number;
+  };
+  ei: { rate: number; max_insurable: number; employer_multiplier: number; max_premium?: number; max_employer_premium?: number };
+  federal: {
+    basic_personal: number; lowest_rate: number; brackets: { up_to: number | null; rate: number }[]; canada_employment?: number;
+    /** Basic personal amount phase-out for high incomes (minimum amount and income range). */
+    basic_personal_min?: number; bpa_phaseout_start?: number; bpa_phaseout_end?: number;
+  };
   provincial: Record<string, {
     basic_personal: number;
     lowest_rate: number;
@@ -23,8 +33,12 @@ export type TaxConfig = {
     reduction_basic?: number;
     /** Ontario Health Premium on/off (defaults on for ON). */
     health_premium?: boolean;
+    /** Province-specific extras are not modelled; treat results as an estimate. */
+    approximate?: boolean;
   }>;
 };
+
+export type VacationPayMode = "paid_each_pay" | "accrued";
 
 export type PayrollProfile = {
   worker_type: "employee" | "contractor" | string;
@@ -36,6 +50,8 @@ export type PayrollProfile = {
   ei_exempt: boolean;
   extra_tax_cents: number;        // additional tax requested per pay
   vacation_pay_pct: number;       // e.g. 4 → 4% of earnings
+  /** "paid_each_pay": vacation % is added to every pay and taxed. "accrued": it builds a balance, taxed only when paid out. */
+  vacation_pay_mode?: VacationPayMode | string;
 };
 
 export type YTD = {
@@ -58,12 +74,14 @@ export const DEFAULT_PROFILE: PayrollProfile = {
   ei_exempt: false,
   extra_tax_cents: 0,
   vacation_pay_pct: 4,
+  vacation_pay_mode: "paid_each_pay",
 };
 
 export type PayrollResult = {
   earnings_cents: number;      // hourly + flat + revshare
-  vacation_cents: number;
-  gross_cents: number;         // earnings + vacation (taxable)
+  vacation_cents: number;      // vacation pay actually PAID this period (taxable)
+  vacation_accrued_cents: number; // vacation earned but held back this period (accrued mode, not taxed yet)
+  gross_cents: number;         // earnings + vacation paid (taxable)
   cpp_cents: number;
   cpp2_cents: number;
   ei_cents: number;
@@ -95,9 +113,21 @@ function bracketTax(annualCents: number, brackets: { up_to: number | null; rate:
   return tax;
 }
 
+/** Federal basic personal amount, reduced for high incomes (T4127 "BPAF"). All cents. */
+export function federalBasicPersonal(f: TaxConfig["federal"], annualCents: number): number {
+  const max = c(f.basic_personal);
+  if (f.basic_personal_min == null || f.bpa_phaseout_start == null || f.bpa_phaseout_end == null) return max;
+  const min = c(f.basic_personal_min), start = c(f.bpa_phaseout_start), end = c(f.bpa_phaseout_end);
+  if (annualCents <= start) return max;
+  if (annualCents >= end) return min;
+  return Math.round(max - ((annualCents - start) * (max - min)) / (end - start));
+}
+
 export function calcPayroll(opts: {
   earnings_cents: number;
   expense_cents?: number;
+  /** Accrued-vacation payout to include in this pay (accrued mode only). Taxable. */
+  vacation_payout_cents?: number;
   profile: PayrollProfile;
   ytd?: YTD;
   config: TaxConfig;
@@ -109,68 +139,83 @@ export function calcPayroll(opts: {
   const earnings = Math.max(0, Math.round(opts.earnings_cents));
   const freq = p.pay_frequency > 0 ? p.pay_frequency : 26;
 
-  // Contractors: no source deductions.
+  // Contractors: no source deductions, no vacation pay.
   if (p.worker_type !== "employee") {
     return {
-      earnings_cents: earnings, vacation_cents: 0, gross_cents: earnings,
+      earnings_cents: earnings, vacation_cents: 0, vacation_accrued_cents: 0, gross_cents: earnings,
       cpp_cents: 0, cpp2_cents: 0, ei_cents: 0, fed_tax_cents: 0, prov_tax_cents: 0, ohp_cents: 0,
       deductions_cents: 0, expense_cents: expense, net_cents: earnings + expense,
       employer_cpp_cents: 0, employer_ei_cents: 0,
     };
   }
 
-  const vacation = Math.round((earnings * (Number(p.vacation_pay_pct) || 0)) / 100);
+  // ---- Vacation pay -------------------------------------------------------
+  const vacationEarned = Math.round((earnings * (Number(p.vacation_pay_pct) || 0)) / 100);
+  const accruing = p.vacation_pay_mode === "accrued";
+  const vacation = accruing ? Math.max(0, Math.round(opts.vacation_payout_cents ?? 0)) : vacationEarned;
+  const vacationAccrued = accruing ? vacationEarned : 0;
   const gross = earnings + vacation;
 
-  // ---- CPP + CPP2 -------------------------------------------------------
+  // ---- CPP + CPP2 (T4127 C and C2) ---------------------------------------
+  const maxPens = c(config.cpp.max_pensionable);
+  const maxPens2 = c(config.cpp.max_pensionable2);
+  const maxCppYear = config.cpp.max_contribution != null
+    ? c(config.cpp.max_contribution)
+    : Math.round((maxPens - c(config.cpp.basic_exemption)) * config.cpp.rate);
+  const maxCpp2Year = config.cpp.max_contribution2 != null
+    ? c(config.cpp.max_contribution2)
+    : Math.round((maxPens2 - maxPens) * config.cpp.rate2);
   let cpp = 0, cpp2 = 0;
   if (!p.cpp_exempt) {
-    const maxPens = c(config.cpp.max_pensionable);
-    const maxPens2 = c(config.cpp.max_pensionable2);
-    const exemptionPerPeriod = Math.round(c(config.cpp.basic_exemption) / freq);
-
-    const roomTier1 = Math.max(0, maxPens - ytd.pensionable_cents);
-    const tier1Base = Math.max(0, Math.min(gross, roomTier1) - exemptionPerPeriod);
-    cpp = clampPos(tier1Base * config.cpp.rate);
-    const maxCppYear = Math.round((maxPens - c(config.cpp.basic_exemption)) * config.cpp.rate);
-    cpp = Math.min(cpp, Math.max(0, maxCppYear - ytd.cpp_cents));
+    // CRA drops (does not round) the third decimal of the per-period exemption: $3,500 / 26 = $134.61.
+    const exemptionPerPeriod = Math.floor(c(config.cpp.basic_exemption) / freq);
+    cpp = Math.min(clampPos((gross - exemptionPerPeriod) * config.cpp.rate), Math.max(0, maxCppYear - ytd.cpp_cents));
 
     const tier2Start = Math.max(ytd.pensionable_cents, maxPens);
     const tier2End = Math.min(ytd.pensionable_cents + gross, maxPens2);
-    const tier2Base = Math.max(0, tier2End - tier2Start);
-    cpp2 = clampPos(tier2Base * config.cpp.rate2);
-    const maxCpp2Year = Math.round((maxPens2 - maxPens) * config.cpp.rate2);
-    cpp2 = Math.min(cpp2, Math.max(0, maxCpp2Year - ytd.cpp2_cents));
+    cpp2 = Math.min(clampPos(Math.max(0, tier2End - tier2Start) * config.cpp.rate2), Math.max(0, maxCpp2Year - ytd.cpp2_cents));
   }
 
   // ---- EI ---------------------------------------------------------------
+  const maxEiYear = config.ei.max_premium != null ? c(config.ei.max_premium) : Math.round(c(config.ei.max_insurable) * config.ei.rate);
   let ei = 0;
-  if (!p.ei_exempt) {
-    const maxEiYear = Math.round(c(config.ei.max_insurable) * config.ei.rate);
-    ei = Math.min(clampPos(gross * config.ei.rate), Math.max(0, maxEiYear - ytd.ei_cents));
+  if (!p.ei_exempt) ei = Math.min(clampPos(gross * config.ei.rate), Math.max(0, maxEiYear - ytd.ei_cents));
+  let employerEi = Math.round(ei * config.ei.employer_multiplier);
+  if (config.ei.max_employer_premium != null) {
+    const paid = Math.round(ytd.ei_cents * config.ei.employer_multiplier);
+    employerEi = Math.min(employerEi, Math.max(0, c(config.ei.max_employer_premium) - paid));
   }
 
-  // ---- Income tax (CRA T4127 annualized method) ----------------------
-  // F5: enhanced CPP (the part above the 4.95% base rate) and all CPP2 are
-  // deducted from income; only the base portion earns the K2 credit.
-  const baseShare = config.cpp.rate > 0 ? Math.min(1, 0.0495 / config.cpp.rate) : 1;
+  // ---- Income tax (CRA T4127 Option 1, annualized) --------------------
+  // F5: enhanced CPP (the part above the base rate) and all CPP2 are deducted
+  // from income; only base CPP earns the K2 credit.
+  const baseRate = config.cpp.base_rate ?? 0.0495;
+  const baseShare = config.cpp.rate > 0 ? Math.min(1, baseRate / config.cpp.rate) : 1;
   const enhancedCpp = cpp * (1 - baseShare) + cpp2;
   const annual = Math.max(0, (gross - enhancedCpp) * freq);
-  const annualBaseCpp = cpp * baseShare * freq;
-  const annualEi = ei * freq;
+
+  // K2 credits are capped at the annual maximums; once the employee has maxed
+  // out for the year the full annual maximum is credited.
+  const maxBaseCpp = maxCppYear * baseShare;
+  const cppMaxed = !p.cpp_exempt && ytd.cpp_cents + cpp >= maxCppYear;
+  const eiMaxed = !p.ei_exempt && ytd.ei_cents + ei >= maxEiYear;
+  const annualBaseCpp = cppMaxed ? maxBaseCpp : Math.min(maxBaseCpp, cpp * baseShare * freq);
+  const annualEi = eiMaxed ? maxEiYear : Math.min(maxEiYear, ei * freq);
 
   const prov = config.provincial[p.province] ?? config.provincial.ON;
 
-  const fedClaim = p.td1_federal_cents > 0 ? p.td1_federal_cents : c(config.federal.basic_personal);
-  const cea = Math.min(gross * freq, c(config.federal.canada_employment ?? 0));
+  // Federal: T3 = bracket tax − K1 (TD1 claim) − K2 (CPP/EI) − K4 (Canada employment amount)
+  const fedClaim = p.td1_federal_cents > 0 ? p.td1_federal_cents : federalBasicPersonal(config.federal, annual);
+  const cea = Math.min(annual, c(config.federal.canada_employment ?? 0));
   const fedCredits = (fedClaim + annualBaseCpp + annualEi + cea) * config.federal.lowest_rate;
   const fedAnnual = Math.max(0, bracketTax(annual, config.federal.brackets) - fedCredits);
 
+  // Provincial: T4 = bracket tax − K1P − K2P
   const provClaim = p.td1_provincial_cents > 0 ? p.td1_provincial_cents : c(prov.basic_personal);
   const provCredits = (provClaim + annualBaseCpp + annualEi) * prov.lowest_rate;
   let provAnnual = Math.max(0, bracketTax(annual, prov.brackets) - provCredits);
 
-  // Ontario-style surtax on basic provincial tax
+  // Ontario surtax (V1) on basic provincial tax
   if (prov.surtax?.length) {
     let surtax = 0;
     for (const s of prov.surtax) {
@@ -179,11 +224,16 @@ export function calcPayroll(opts: {
     }
     provAnnual += surtax;
   }
-  // Ontario tax reduction: 2 × basic amount − provincial tax, never negative
-  if (prov.reduction_basic) provAnnual = Math.max(0, provAnnual - Math.max(0, 2 * c(prov.reduction_basic) - provAnnual));
+  // Ontario tax reduction (S): lesser of (T4 + V1) and 2 × basic amount − (T4 + V1), never negative.
+  if (prov.reduction_basic) {
+    const reduction = Math.max(0, Math.min(provAnnual, 2 * c(prov.reduction_basic) - provAnnual));
+    provAnnual -= reduction;
+  }
 
+  // Ontario Health Premium (V2) is added after, and is not reduced by the tax reduction.
   const ohpAnnual = p.province === "ON" && prov.health_premium !== false ? ontarioHealthPremium(annual) : 0;
 
+  // CRA rounding: each amount to the nearest cent.
   const fedTax = Math.round(fedAnnual / freq) + Math.round((p.extra_tax_cents || 0));
   const ohp = Math.round(ohpAnnual / freq);
   const provTax = Math.round(provAnnual / freq) + ohp;
@@ -194,6 +244,7 @@ export function calcPayroll(opts: {
   return {
     earnings_cents: earnings,
     vacation_cents: vacation,
+    vacation_accrued_cents: vacationAccrued,
     gross_cents: gross,
     cpp_cents: cpp,
     cpp2_cents: cpp2,
@@ -205,7 +256,7 @@ export function calcPayroll(opts: {
     expense_cents: expense,
     net_cents: net,
     employer_cpp_cents: cpp + cpp2,
-    employer_ei_cents: Math.round(ei * config.ei.employer_multiplier),
+    employer_ei_cents: employerEi,
   };
 }
 
@@ -235,4 +286,9 @@ export const PAY_FREQUENCIES = [
   { value: 26, label: "Biweekly (26)" },
   { value: 24, label: "Semi-monthly (24)" },
   { value: 12, label: "Monthly (12)" },
+];
+
+export const VACATION_PAY_MODES = [
+  { value: "paid_each_pay", label: "Paid on every pay" },
+  { value: "accrued", label: "Accrued (paid out later)" },
 ];

@@ -47,3 +47,4 @@
 - Show a subtle On-chain pill, linking to RhozeOS, only when that card's own record carries a mint (`releases.coin_mint` / `portfolio_details.coin_mint`) via `public/coin-badges.js`. Never match by artist or title, never put a ticker in the title, and never add a coin search or filter tab.
 - Share PublicProjectCanvas across archive and release presentation using existing public records only; private ProjectBoard remains owner-only and holder sharing stays signature-gated, so matching layouts cannot expose private workspace content.
 - Keep the Create team roster in RhozelandTeam with contact links addressed through the official team inbox, because individual private contact addresses must never be inferred.
+- Keep payroll tax tables year-keyed in `src/team/lib/taxYears.ts` (code wins over `payroll_tax_years`) and read the employer name and CRA account from `payroll_settings`, because rates change yearly and the legal entity may change; never hardcode either.

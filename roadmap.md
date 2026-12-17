@@ -246,3 +246,11 @@
 - [x] Discover cards can no longer stay invisible; Ella Quiere Baila cover cropped to remove baked-in black bars; all 74 card images scanned.
 - [x] Top menu stays icon-only on desktop (owner confirmed Dec 13 2026).
 - [ ] Lucky Charm needs a real wide image to return to the carousel.
+
+## Time & Pay payroll upgrade — draft only (Dec 17 2026)
+- [x] Employer details record (legal name, CRA payroll account) used on pay stubs, remittance reports and T4 export.
+- [x] CRA 2026 tax tables in code, corrected calculator, vacation paid-each-pay or accrued, tests.
+- [x] CRA remittance tracking (Unremitted / Remitted / Overdue) and T4 & T4 Summary CSV.
+- [ ] Compare the sample pays against the CRA online payroll calculator (the sandbox cannot open canada.ca): needs the owner.
+- [ ] Alberta and BC use 2026 brackets only; their province-specific credits are not modelled. Quebec is blocked with a warning.
+- [ ] Remittance due dates assume a regular (monthly) remitter; other remitter types are stored but not scheduled.

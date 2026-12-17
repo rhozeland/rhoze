@@ -393,6 +393,13 @@
       "when": 1797143326961,
       "tag": "0055_scope_brand_profile_public_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1797524959400,
+      "tag": "0056_payroll_settings_remittances_2026_tables",
+      "breakpoints": true
     }
   ]
 }

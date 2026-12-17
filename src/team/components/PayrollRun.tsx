@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,9 @@ import { formatCents, formatDate } from "../lib/format";
 import { cn } from "@/lib/utils";
 import { calcPayroll, DEFAULT_PROFILE, EMPTY_YTD, type TaxConfig, type PayrollProfile, type YTD } from "../lib/payroll";
 import { downloadPayStub } from "../lib/payStubPdf";
+import { resolveTaxConfig, isProvinceSupported, QC_WARNING } from "../lib/taxYears";
+import { usePayrollSettings } from "../lib/payrollSettings";
+import { toCents } from "../lib/format";
 
 const SPECIALIST_RATE_CENTS = 3000;
 
@@ -28,13 +31,19 @@ export default function PayrollRun({ period }: { period: any }) {
   const taxYear = new Date(period.pay_date).getFullYear();
 
   // Tax tables for the year of the pay date
-  const { data: taxConfig, isLoading: loadingTax } = useQuery({
+  // Tax tables for the year of the pay date: the code tables (taxYears.ts) win, the database row is the fallback.
+  const { data: dbTaxConfig, isLoading: loadingTax } = useQuery({
     queryKey: ["payroll_tax_year", taxYear],
     queryFn: async () => {
       const { data } = await supabase.from("payroll_tax_years").select("config").eq("year", taxYear).maybeSingle();
-      return (data?.config ?? null) as TaxConfig | null;
+      return (data?.config ?? null) as unknown as TaxConfig | null;
     },
   });
+  const taxConfig = useMemo(() => resolveTaxConfig(taxYear, dbTaxConfig), [taxYear, dbTaxConfig]);
+  const { settings: employer } = usePayrollSettings();
+
+  // Accrued vacation paid out in this run, typed by the admin per person (dollars).
+  const [payouts, setPayouts] = useState<Record<string, string>>({});
 
   // Approved timesheets in this period
   const { data: timesheets } = useQuery({
@@ -105,6 +114,32 @@ export default function PayrollRun({ period }: { period: any }) {
       return (data ?? []).filter((s: any) => s.timesheet_period_id !== periodId);
     },
   });
+
+  // Accrued vacation carried in from every earlier pay (balances carry across years).
+  const { data: vacationBalances } = useQuery({
+    queryKey: ["pay_stubs_vacation_balance", periodId],
+    queryFn: async () => {
+      const { data } = await (supabase as any).from("pay_stubs")
+        .select("user_id, vacation_accrued_cents, vacation_payout_cents, timesheet_period_id")
+        .or("vacation_accrued_cents.gt.0,vacation_payout_cents.gt.0");
+      const m = new Map<string, number>();
+      (data ?? []).forEach((s: any) => {
+        if (s.timesheet_period_id === periodId) return;
+        m.set(s.user_id, (m.get(s.user_id) ?? 0) + (s.vacation_accrued_cents ?? 0) - (s.vacation_payout_cents ?? 0));
+      });
+      return m;
+    },
+  });
+
+  // Start the payout boxes from what the saved stubs already hold.
+  useEffect(() => {
+    if (!stubs) return;
+    setPayouts((cur) => {
+      const next = { ...cur };
+      stubs.forEach((s: any) => { if (next[s.user_id] == null && s.vacation_payout_cents > 0) next[s.user_id] = String(s.vacation_payout_cents / 100); });
+      return next;
+    });
+  }, [stubs]);
 
   const { data: projectMap } = useQuery({
     queryKey: ["payroll_project_names", projectIdsWithRevenue.join(",")],
@@ -231,8 +266,14 @@ export default function PayrollRun({ period }: { period: any }) {
           vacation_pay_pct: Number(stored?.vacation_pay_pct ?? DEFAULT_PROFILE.vacation_pay_pct),
         };
         const ytd = ytdByUser.get(r.user_id) ?? { ...EMPTY_YTD, fed_tax_cents: 0, prov_tax_cents: 0, net_cents: 0 };
-        const calc = calcPayroll({ earnings_cents: r.earnings_cents, expense_cents: r.expense_cents, profile, ytd, config: taxConfig });
+        const accruing = profile.worker_type === "employee" && profile.vacation_pay_mode === "accrued";
+        const priorVacation = Math.max(0, vacationBalances?.get(r.user_id) ?? 0);
+        const accruedNow = accruing ? Math.round((r.earnings_cents * (Number(profile.vacation_pay_pct) || 0)) / 100) : 0;
+        const available = priorVacation + accruedNow;
+        const payout = accruing ? Math.min(available, Math.max(0, toCents(payouts[r.user_id] || "0"))) : 0;
+        const calc = calcPayroll({ earnings_cents: r.earnings_cents, expense_cents: r.expense_cents, vacation_payout_cents: payout, profile, ytd, config: taxConfig });
         const ytdAfter = {
+          vacation_balance_cents: accruing ? available - payout : 0,
           gross_cents: ytd.gross_cents + calc.gross_cents,
           cpp_cents: ytd.cpp_cents + calc.cpp_cents,
           cpp2_cents: ytd.cpp2_cents + calc.cpp2_cents,
@@ -241,10 +282,10 @@ export default function PayrollRun({ period }: { period: any }) {
           prov_tax_cents: ytd.prov_tax_cents + calc.prov_tax_cents,
           net_cents: ytd.net_cents + calc.net_cents,
         };
-        return { ...r, ...calc, profile, configured: !!stored, ytd: ytdAfter };
+        return { ...r, ...calc, profile, configured: !!stored, ytd: ytdAfter, accruing, vacation_available_cents: available, vacation_payout_cents: payout };
       })
       .sort((a, b) => b.net_cents - a.net_cents);
-  }, [rawRows, payrollProfiles, priorStubs, taxConfig]);
+  }, [rawRows, payrollProfiles, priorStubs, taxConfig, vacationBalances, payouts]);
 
   const stubByUser = new Map<string, any>();
   (stubs ?? []).forEach((s: any) => stubByUser.set(s.user_id, s));
@@ -255,6 +296,7 @@ export default function PayrollRun({ period }: { period: any }) {
       if (unconfigured.length > 0) {
         throw new Error("Complete Payroll setup for every person in this run before generating pay stubs.");
       }
+      if (quebec.length > 0) throw new Error(QC_WARNING);
       const ids = computed.map((r) => r.user_id);
       await supabase.from("pay_stubs").delete().eq("timesheet_period_id", periodId).is("paid_at", null).in("user_id", ids);
       const inserts = computed
@@ -268,6 +310,8 @@ export default function PayrollRun({ period }: { period: any }) {
           expense_cents: r.expense_cents,
           gross_cents: r.gross_cents,
           vacation_cents: r.vacation_cents,
+          vacation_accrued_cents: r.vacation_accrued_cents,
+          vacation_payout_cents: r.vacation_payout_cents,
           cpp_cents: r.cpp_cents,
           cpp2_cents: r.cpp2_cents,
           ei_cents: r.ei_cents,
@@ -286,13 +330,14 @@ export default function PayrollRun({ period }: { period: any }) {
           breakdown: r.breakdown,
         }));
       if (inserts.length === 0) return;
-      const { error } = await supabase.from("pay_stubs").insert(inserts);
+      const { error } = await (supabase as any).from("pay_stubs").insert(inserts);
       if (error) throw error;
     },
     onSuccess: () => {
       toast({ title: "Pay stubs generated" });
       qc.invalidateQueries({ queryKey: ["pay_stubs_for_period", periodId] });
       qc.invalidateQueries({ queryKey: ["pay_stubs_ytd", taxYear, periodId] });
+      qc.invalidateQueries({ queryKey: ["remittance_report"] });
     },
     onError: (e: any) => toast({ title: "Failed", description: e.message, variant: "destructive" }),
   });
@@ -303,6 +348,9 @@ export default function PayrollRun({ period }: { period: any }) {
   const grandDed = sum("deductions_cents");
   const employerCost = grandGross + sum("employer_cpp_cents") + sum("employer_ei_cents") + sum("expense_cents");
   const unconfigured = computed.filter((r) => !r.configured);
+  const employees = computed.filter((r) => r.profile.worker_type === "employee");
+  const quebec = employees.filter((r) => !isProvinceSupported(r.profile.province));
+  const approximate = employees.filter((r) => taxConfig?.provincial[r.profile.province]?.approximate);
 
   return (
     <div className="space-y-5">
@@ -325,7 +373,7 @@ export default function PayrollRun({ period }: { period: any }) {
           <div className="text-xs text-muted-foreground">
             Includes <strong>approved</strong> timesheets + revenue share from payments collected {formatDate(period.start_date)} → {formatDate(period.end_date)}.
           </div>
-          <Button size="sm" onClick={() => generateStubs.mutate()} disabled={generateStubs.isPending || computed.length === 0 || unconfigured.length > 0}>
+          <Button size="sm" onClick={() => generateStubs.mutate()} disabled={generateStubs.isPending || computed.length === 0 || unconfigured.length > 0 || quebec.length > 0}>
             {generateStubs.isPending ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />}
             Generate / refresh pay stubs
           </Button>
@@ -342,6 +390,15 @@ export default function PayrollRun({ period }: { period: any }) {
         </Notice>
       )}
 
+      {quebec.length > 0 && (
+        <Notice tone="warn">{QC_WARNING} Change the province in <strong>Payroll setup</strong> or pay {quebec.length === 1 ? "this person" : "these people"} outside this run.</Notice>
+      )}
+      {approximate.length > 0 && (
+        <Notice tone="warn">
+          Alberta and British Columbia use the 2026 CRA brackets and basic amounts, but province-specific credits are not included. Check those amounts in the CRA payroll calculator before paying.
+        </Notice>
+      )}
+
       {computed.length === 0 ? (
         <div className="text-sm text-muted-foreground border border-dashed border-border rounded-lg p-8 text-center">
           {loadingTax ? "Loading tax tables…" : "Nothing to pay yet. Approve timesheets or record project payments inside this window to populate the run."}
@@ -355,6 +412,9 @@ export default function PayrollRun({ period }: { period: any }) {
               profile={profiles?.get(r.user_id)}
               stub={stubByUser.get(r.user_id)}
               period={period}
+              employer={employer}
+              payout={payouts[r.user_id] ?? ""}
+              onPayout={(v: string) => setPayouts((cur) => ({ ...cur, [r.user_id]: v }))}
               onChanged={() => qc.invalidateQueries({ queryKey: ["pay_stubs_for_period", periodId] })}
             />
           ))}
@@ -374,7 +434,7 @@ function Notice({ tone, children }: any) {
   );
 }
 
-function PayrollRow({ row, profile, stub, period, onChanged }: any) {
+function PayrollRow({ row, profile, stub, period, employer, payout, onPayout, onChanged }: any) {
   const [open, setOpen] = useState(false);
   const [paying, setPaying] = useState(false);
   const [payForm, setPayForm] = useState({
@@ -409,7 +469,7 @@ function PayrollRow({ row, profile, stub, period, onChanged }: any) {
   });
 
   const paid = !!stub?.paid_at;
-  const stale = stub && (stub.gross_cents !== row.gross_cents || stub.net_cents !== row.net_cents);
+  const stale = stub && (stub.gross_cents !== row.gross_cents || stub.net_cents !== row.net_cents || (stub.vacation_accrued_cents ?? 0) !== row.vacation_accrued_cents);
   const isEmployee = row.profile.worker_type === "employee";
 
   return (
@@ -481,7 +541,7 @@ function PayrollRow({ row, profile, stub, period, onChanged }: any) {
             <div className="space-y-3">
               <Detail title="Statement of earnings">
                 <Line left="Earnings" amount={row.earnings_cents} />
-                {row.vacation_cents > 0 && <Line left={`Vacation pay (${row.profile.vacation_pay_pct}%)`} amount={row.vacation_cents} />}
+                {row.vacation_cents > 0 && <Line left={row.accruing ? "Vacation pay (accrued balance paid out)" : `Vacation pay (${row.profile.vacation_pay_pct}%)`} amount={row.vacation_cents} />}
                 <Line left={<strong>Gross pay</strong>} amount={row.gross_cents} bold />
                 {isEmployee ? (
                   <>
@@ -497,6 +557,18 @@ function PayrollRow({ row, profile, stub, period, onChanged }: any) {
                 {row.expense_cents > 0 && <Line left="Expense reimbursement" amount={row.expense_cents} />}
                 <Line left={<strong>Net pay</strong>} amount={row.net_cents} bold />
               </Detail>
+              {row.accruing && (
+                <Detail title="Vacation (accrued — not paid or taxed until paid out)">
+                  <Line left={`Accrued this period (${row.profile.vacation_pay_pct}%)`} amount={row.vacation_accrued_cents} />
+                  <Line left="Accrued vacation balance after this pay" amount={row.ytd.vacation_balance_cents} bold />
+                  {!paid && (
+                    <label className="flex items-center justify-between gap-3 pt-2 text-xs">
+                      <span>Pay out accrued vacation ($) <span className="text-muted-foreground">up to {formatCents(row.vacation_available_cents)}</span></span>
+                      <Input aria-label="Pay out accrued vacation" inputMode="decimal" className="h-8 w-28 text-right text-xs" placeholder="0.00" value={payout} onChange={(e) => onPayout(e.target.value)} />
+                    </label>
+                  )}
+                </Detail>
+              )}
               {isEmployee && (
                 <div className="text-[11px] text-muted-foreground">
                   Employer remittance: CPP {formatCents(row.employer_cpp_cents)} + EI {formatCents(row.employer_ei_cents)}
@@ -513,9 +585,10 @@ function PayrollRow({ row, profile, stub, period, onChanged }: any) {
                 stub,
                 person: { name, email: profile?.email },
                 period,
+                employer,
               })}
             >
-              <Download size={14} /> PDF stub
+              <Download size={14} /> {isEmployee ? "PDF stub" : "PDF payment statement"}
             </Button>
             {paid ? (
               <>

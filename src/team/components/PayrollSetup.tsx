@@ -1,13 +1,15 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 import { toast } from "@/hooks/use-toast";
-import { Loader2, Save, ShieldCheck } from "lucide-react";
+import { AlertTriangle, Building2, Loader2, Pencil, Save, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { DEFAULT_PROFILE, PROVINCES, PAY_FREQUENCIES } from "../lib/payroll";
+import { DEFAULT_PROFILE, PROVINCES, PAY_FREQUENCIES, VACATION_PAY_MODES } from "../lib/payroll";
+import { QC_WARNING, isProvinceSupported } from "../lib/taxYears";
+import { usePayrollSettings, PAYROLL_SETTINGS_KEY, REMITTER_TYPES, type PayrollSettings } from "../lib/payrollSettings";
 import { toCents, formatCents } from "../lib/format";
 
 /**
@@ -34,6 +36,7 @@ export default function PayrollSetup() {
 
   return (
     <div className="space-y-4">
+      <EmployerSettingsCard />
       <div className="rounded-lg border border-border bg-card p-4 flex items-start gap-3">
         <ShieldCheck size={18} className="mt-0.5 text-muted-foreground shrink-0" />
         <div className="text-xs text-muted-foreground">
@@ -70,6 +73,7 @@ function PersonCard({ person, onSaved }: any) {
     ei_exempt: existing?.ei_exempt ?? false,
     extra_tax: ((existing?.extra_tax_cents ?? 0) / 100).toString(),
     vacation_pay_pct: (existing?.vacation_pay_pct ?? 4).toString(),
+    vacation_pay_mode: existing?.vacation_pay_mode ?? "paid_each_pay",
     sin_last4: existing?.sin_last4 ?? "",
   }));
 
@@ -86,9 +90,10 @@ function PersonCard({ person, onSaved }: any) {
         ei_exempt: form.ei_exempt,
         extra_tax_cents: toCents(form.extra_tax || "0"),
         vacation_pay_pct: Number(form.vacation_pay_pct) || 0,
+        vacation_pay_mode: form.vacation_pay_mode,
         sin_last4: form.sin_last4 ? form.sin_last4.slice(-4) : null,
       };
-      const { error } = await supabase.from("payroll_profiles").upsert(payload, { onConflict: "user_id" });
+      const { error } = await (supabase as any).from("payroll_profiles").upsert(payload, { onConflict: "user_id" });
       if (error) throw error;
     },
     onSuccess: () => { toast({ title: "Payroll settings saved" }); onSaved(); },
@@ -145,6 +150,12 @@ function PersonCard({ person, onSaved }: any) {
             </Field>
           </div>
 
+          {isEmployee && !isProvinceSupported(form.province) && (
+            <div className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-200">
+              <AlertTriangle size={14} className="mt-0.5 shrink-0" /><span>{QC_WARNING}</span>
+            </div>
+          )}
+
           {isEmployee && (
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <Field label="TD1 federal claim ($)" hint="0 = basic personal amount">
@@ -155,6 +166,14 @@ function PersonCard({ person, onSaved }: any) {
               </Field>
               <Field label="Vacation pay %">
                 <Input className="h-9 text-xs" inputMode="decimal" value={form.vacation_pay_pct} onChange={(e) => setForm({ ...form, vacation_pay_pct: e.target.value })} />
+              </Field>
+              <Field label="Vacation pay is" hint={form.vacation_pay_mode === "accrued" ? "Builds a balance; taxed when paid out" : "Added to every pay and taxed"}>
+                <Select value={form.vacation_pay_mode} onValueChange={(v) => setForm({ ...form, vacation_pay_mode: v })}>
+                  <SelectTrigger className="h-9 text-xs" aria-label="Vacation pay mode"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {VACATION_PAY_MODES.map((m) => <SelectItem key={m.value} value={m.value}>{m.label}</SelectItem>)}
+                  </SelectContent>
+                </Select>
               </Field>
               <Field label="Extra tax per pay ($)">
                 <Input className="h-9 text-xs" inputMode="decimal" value={form.extra_tax} onChange={(e) => setForm({ ...form, extra_tax: e.target.value })} />
@@ -179,6 +198,76 @@ function PersonCard({ person, onSaved }: any) {
             <Button size="sm" onClick={() => save.mutate()} disabled={save.isPending}>
               {save.isPending ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />} Save
             </Button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Employer of record: printed on pay stubs, CRA remittance reports and T4 exports. Admins only can save. */
+function EmployerSettingsCard() {
+  const qc = useQueryClient();
+  const { settings, isLoading } = usePayrollSettings();
+  const [editing, setEditing] = useState(false);
+  const [form, setForm] = useState<PayrollSettings>(settings);
+  useEffect(() => { if (!editing) setForm(settings); }, [settings, editing]);
+
+  const save = useMutation({
+    mutationFn: async () => {
+      const legal = form.legal_name.trim(); const account = form.cra_payroll_account.replace(/\s+/g, "").toUpperCase();
+      if (!legal) throw new Error("Enter the employer's legal name.");
+      if (!/^\d{9}RP\d{4}$/.test(account)) throw new Error("The CRA payroll account is 9 digits, RP, then 4 digits (e.g. 702481730RP0001).");
+      const { data: userData } = await supabase.auth.getUser();
+      const { error } = await (supabase as any).from("payroll_settings").upsert({
+        id: true, legal_name: legal, operating_name: form.operating_name?.trim() || null, cra_payroll_account: account,
+        address: form.address.trim(), province: form.province, remitter_type: form.remitter_type, updated_by: userData.user?.id ?? null,
+      }, { onConflict: "id" });
+      if (error) throw error;
+    },
+    onSuccess: () => { toast({ title: "Employer details saved" }); setEditing(false); qc.invalidateQueries({ queryKey: PAYROLL_SETTINGS_KEY }); },
+    onError: (e: any) => toast({ title: "Couldn't save", description: e.message, variant: "destructive" }),
+  });
+
+  if (isLoading) return null;
+  return (
+    <div className="rounded-lg border border-border bg-card p-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex items-start gap-3">
+          <Building2 size={18} className="mt-0.5 shrink-0 text-muted-foreground" />
+          <div>
+            <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Employer on pay stubs, CRA remittances and T4s</div>
+            <div className="text-sm font-semibold">{settings.legal_name}</div>
+            <div className="text-xs text-muted-foreground">
+              {settings.operating_name ? `Operating as ${settings.operating_name} · ` : ""}CRA payroll account {settings.cra_payroll_account} · {settings.address}
+            </div>
+          </div>
+        </div>
+        {!editing && <Button size="sm" variant="outline" onClick={() => setEditing(true)}><Pencil size={14} /> Edit employer</Button>}
+      </div>
+      {editing && (
+        <div className="mt-4 space-y-3 border-t border-border pt-4">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <Field label="Legal name"><Input aria-label="Legal name" className="h-9 text-xs" value={form.legal_name} onChange={(e) => setForm({ ...form, legal_name: e.target.value })} /></Field>
+            <Field label="Operating name (optional)"><Input aria-label="Operating name" className="h-9 text-xs" value={form.operating_name ?? ""} onChange={(e) => setForm({ ...form, operating_name: e.target.value })} /></Field>
+            <Field label="CRA payroll account" hint="9 digits + RP + 4 digits"><Input aria-label="CRA payroll account" className="h-9 text-xs" value={form.cra_payroll_account} onChange={(e) => setForm({ ...form, cra_payroll_account: e.target.value })} /></Field>
+            <Field label="Address"><Input aria-label="Address" className="h-9 text-xs" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} /></Field>
+            <Field label="Province">
+              <Select value={form.province} onValueChange={(v) => setForm({ ...form, province: v })}>
+                <SelectTrigger className="h-9 text-xs"><SelectValue /></SelectTrigger>
+                <SelectContent>{PROVINCES.map((p) => <SelectItem key={p.code} value={p.code}>{p.name}</SelectItem>)}</SelectContent>
+              </Select>
+            </Field>
+            <Field label="Remitter type">
+              <Select value={form.remitter_type} onValueChange={(v) => setForm({ ...form, remitter_type: v })}>
+                <SelectTrigger className="h-9 text-xs"><SelectValue /></SelectTrigger>
+                <SelectContent>{REMITTER_TYPES.map((r) => <SelectItem key={r.value} value={r.value}>{r.label}</SelectItem>)}</SelectContent>
+              </Select>
+            </Field>
+          </div>
+          <div className="flex justify-end gap-2">
+            <Button size="sm" variant="ghost" onClick={() => setEditing(false)}>Cancel</Button>
+            <Button size="sm" onClick={() => save.mutate()} disabled={save.isPending}>{save.isPending ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />} Save employer</Button>
           </div>
         </div>
       )}

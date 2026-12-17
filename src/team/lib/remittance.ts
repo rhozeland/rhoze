@@ -46,3 +46,17 @@ export function remittanceDueDate(month: string): string {
   const ny = m === 12 ? y + 1 : y; const nm = m === 12 ? 1 : m + 1;
   return `${ny}-${String(nm).padStart(2, "0")}-15`;
 }
+
+/** A recorded CRA payment for one month of remuneration. Recording only — the payment itself is made in CRA My Business Account. */
+export type RemittanceRecord = {
+  month: string; remitted_on: string; amount_cents: number;
+  confirmation_number?: string | null; note?: string | null;
+};
+
+export type RemittanceStatus = "remitted" | "overdue" | "unremitted";
+
+/** Remitted when a payment is recorded; Overdue when today is past the due date (15th of the next month) with none recorded. */
+export function remittanceStatus(month: string, record: RemittanceRecord | null | undefined, today: string): RemittanceStatus {
+  if (record) return "remitted";
+  return today.slice(0, 10) > remittanceDueDate(month) ? "overdue" : "unremitted";
+}

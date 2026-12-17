@@ -16,6 +16,7 @@ import PayrollSetup from "../components/PayrollSetup";
 import RemittanceReport from "../components/RemittanceReport";
 import MyPayrollSetup from "../components/MyPayrollSetup";
 import { downloadPayStub } from "../lib/payStubPdf";
+import { usePayrollSettings } from "../lib/payrollSettings";
 import {
   Dialog,
   DialogContent,
@@ -433,6 +434,7 @@ export default function TimeAndPay() {
 
 function MyPayStubs({ userId, periods }: { userId: string; periods: any[] }) {
   const { user } = useAuth();
+  const { settings: employer } = usePayrollSettings();
   const { data: profile, isLoading: loadingProfile } = useQuery({
     queryKey: ["my_pay_stub_profile", userId],
     enabled: !!userId,
@@ -524,6 +526,7 @@ function MyPayStubs({ userId, periods }: { userId: string; periods: any[] }) {
                   stub,
                   person: { name: personName, email: profile?.email || user?.email },
                   period: stubPeriod,
+                  employer,
                 })}
               >
                 <FileText size={14} /> PDF

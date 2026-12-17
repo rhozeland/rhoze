@@ -1,32 +1,26 @@
-/* Shop lookbook. Light paper and a slow accent glow, matching the liquid-glass layer
-   without importing that branch. Glass stays on the photo chips. The header button is solid ink. */
+/* Shop lookbook. Same paper as the homepage: white, off-white, ink, and a hairline.
+   The shared stage usually paints a pastel wash. This page turns that wash off. */
 
-.rz-shop2-shell.rz-flow{background:transparent;position:relative}
-.rz-shop2-shell .rz-stage{position:relative;z-index:1;padding:0;background:transparent}
-html:has(.rz-shop2-shell){background:#F4F6F7;overflow-x:clip}
-/* The whole page sits above the fixed colour field, or the field covers the film and the headings. */
-.rz-shop2{position:relative;z-index:1;color:#231F20}
-
-/* Drifting colour, faint enough that type stays ink on paper. */
-.rz-shop-bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:#F4F6F7}
-.rz-shop-blob{position:absolute;width:46vw;height:46vw;min-width:280px;min-height:280px;border-radius:50%;filter:blur(72px);opacity:.7}
-.rz-shop-blob-a{background:rgba(250,231,4,.28);left:-8%;top:-12%}
-.rz-shop-blob-b{background:rgba(124,213,240,.26);right:-10%;top:8%}
-.rz-shop-blob-c{background:rgba(242,76,174,.16);left:28%;bottom:-18%}
-.rz-shop-blob-d{background:rgba(112,205,169,.18);right:12%;bottom:6%}
-@media(prefers-reduced-motion:no-preference){
-  .rz-shop-blob-a{animation:rz-shop-drift-a 46s ease-in-out infinite alternate}
-  .rz-shop-blob-b{animation:rz-shop-drift-b 58s ease-in-out infinite alternate}
-  .rz-shop-blob-c{animation:rz-shop-drift-c 52s ease-in-out infinite alternate}
-  .rz-shop-blob-d{animation:rz-shop-drift-a 64s ease-in-out infinite alternate-reverse}
+.rz-shop2-shell.rz-flow{background:#FFFFFF;position:relative}
+/* The shared spectrum canvas paints a mint wash behind every public page.
+   On the shop that wash is turned off so the page stays white paper. */
+html.rz-spectrum:has(.rz-shop2-shell){background:#FFFFFF !important}
+html.rz-spectrum:has(.rz-shop2-shell) :is(canvas.spectrum-bg, .spectrum-veil){display:none !important}
+html.rz-spectrum:has(.rz-shop2-shell) .rz-flow.rz-shop2-shell,
+html.rz-spectrum:has(.rz-shop2-shell) .rz-flow.rz-shop2-shell .rz-stage,
+.rz-shop2-shell .rz-stage,
+html.dark .rz-shop2-shell .rz-stage{
+  position:relative;z-index:1;padding:0;
+  background:#FFFFFF !important;
+  background-image:none !important;
 }
-@keyframes rz-shop-drift-a{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(8%,6%,0) scale(1.08)}}
-@keyframes rz-shop-drift-b{from{transform:translate3d(0,0,0) scale(1.04)}to{transform:translate3d(-7%,5%,0) scale(.96)}}
-@keyframes rz-shop-drift-c{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(5%,-8%,0) scale(1.06)}}
+html:has(.rz-shop2-shell),
+html.dark:has(.rz-shop2-shell){background:#FFFFFF;overflow-x:clip}
+.rz-shop2{position:relative;z-index:1;color:#231F20}
 
 .rz-shop2 .rz-mono{margin:0;font-family:var(--rz-body);font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#756F70}
 .rz-shop-head{display:grid;gap:8px}
-.rz-shop-head h2,.rz-cat h3{margin:0;font-family:var(--rz-display);font-weight:500;letter-spacing:-.04em;color:#231F20}
+.rz-shop-head h2,.rz-cat h3{margin:0;font-family:var(--rz-display);font-weight:700;letter-spacing:-.015em;color:#231F20}
 .rz-shop-head h2{font-size:clamp(2.4rem,5vw,4.2rem);line-height:.95}
 .rz-cat h3{font-size:clamp(1.7rem,3vw,2.5rem);line-height:1}
 .rz-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
@@ -34,19 +28,14 @@ html:has(.rz-shop2-shell){background:#F4F6F7;overflow-x:clip}
 /* Desktop: a tall still, and the headline sitting on the same bottom edge. The yellow loop stays off. */
 .rz-shop-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(28px,4vw,64px);align-items:end;padding:8px clamp(20px,3vw,48px) clamp(12px,2vw,24px);color:#231F20}
 .rz-shop-hero-copy{display:grid;justify-items:start;align-content:end;max-width:none}
-.rz-shop-hero h1{margin:10px 0 0;font:500 clamp(3.4rem,8.35vw,7.5rem)/.86 var(--rz-display);letter-spacing:-.05em;color:#231F20}
+.rz-shop-hero h1{margin:10px 0 0;font:700 clamp(3.4rem,8.35vw,7.5rem)/.95 var(--rz-display);letter-spacing:-.015em;word-spacing:.04em;color:#231F20}
 .rz-shop-hero-foot{display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px;margin-top:24px}
 .rz-shop-lead{margin:0;max-width:22ch;font:400 clamp(1.05rem,2vw,1.3rem)/1.35 var(--rz-display);color:#4A4546}
 /* Native 9:16, so the shoot fills the frame without a wide crop or black bars. */
-.rz-shop-hero-frame{position:relative;height:calc(100svh - 128px);aspect-ratio:9/16;width:auto;max-width:min(46vw,520px);border-radius:28px;overflow:hidden;background:#1a1816;justify-self:end}
-/* Slow drift across the April still. Still when motion is reduced. */
-.rz-shop-hero-still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.04)}
-@media(prefers-reduced-motion:no-preference){
-  .rz-shop-hero-still{animation:rz-shop-ken 32s ease-in-out infinite alternate}
-}
-@keyframes rz-shop-ken{from{transform:scale(1.03) translate3d(0,0,0)}to{transform:scale(1.08) translate3d(-1.2%,-1%,0)}}
+.rz-shop-hero-frame{position:relative;height:calc(100svh - 128px);aspect-ratio:9/16;width:auto;max-width:min(46vw,520px);border-radius:0;overflow:hidden;background:#F4F6F7;border:1px solid #D5D7D8;justify-self:end}
+.rz-shop-hero-still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 /* Solid ink, like Start a project. A glass pill vanishes on this pale ground. */
-.rz-shop-cta{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 1.4rem;border:0;border-radius:999px;background:#231F20;color:#fff;text-decoration:none;font:500 .9375rem/1 var(--rz-body)}
+.rz-shop-cta{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 20px;border:1px solid #231F20;border-radius:0;background:#231F20;color:#fff;text-decoration:none;font:600 .9375rem/1 var(--rz-body)}
 .rz-shop2 :is(a,button):focus-visible{outline:2px solid #231F20;outline-offset:3px}
 
 .rz-shop-body{--shop-pad:clamp(16px,2.6vw,32px);display:grid;gap:clamp(42px,6vw,72px);padding:clamp(36px,5vw,64px) var(--shop-pad) clamp(56px,7vw,88px)}
@@ -55,7 +44,7 @@ html:has(.rz-shop2-shell){background:#F4F6F7;overflow-x:clip}
 .rz-look-lead{grid-template-columns:1.35fr .9fr}
 .rz-look-pair{grid-template-columns:.82fr 1.18fr}
 .rz-look-close{grid-template-columns:1.55fr .75fr}
-.rz-look-card{position:relative;display:block;margin:0;overflow:hidden;border-radius:22px;background:#dedad4;color:#231F20;text-decoration:none;min-height:clamp(280px,34vw,520px)}
+.rz-look-card{position:relative;display:block;margin:0;overflow:hidden;border-radius:0;border:1px solid #D5D7D8;background:#F4F6F7;color:#231F20;text-decoration:none;min-height:clamp(280px,34vw,520px)}
 .rz-look-lead .rz-look-card{min-height:clamp(460px,52vw,760px)}
 .rz-look-close .rz-look-card{min-height:clamp(260px,28vw,420px)}
 .is-group,.rz-look-card.is-wide{min-height:0;aspect-ratio:16/9}
@@ -67,7 +56,7 @@ html:has(.rz-shop2-shell){background:#F4F6F7;overflow-x:clip}
 }
 
 /* Frosted name and price. Hidden until hover on a pointer, always there on a phone. */
-.rz-look-chip{position:absolute;left:12px;bottom:12px;z-index:2;display:inline-flex;align-items:baseline;gap:10px;max-width:calc(100% - 24px);padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.55);color:#231F20;-webkit-backdrop-filter:blur(22px) saturate(165%);backdrop-filter:blur(22px) saturate(165%);box-shadow:inset 0 1px 0 rgba(255,255,255,.92),0 10px 24px rgba(35,31,32,.12);opacity:0;transform:translateY(6px);transition:opacity .35s ease,transform .45s cubic-bezier(.2,.8,.2,1)}
+.rz-look-chip{position:absolute;left:12px;bottom:12px;z-index:2;display:inline-flex;align-items:baseline;gap:10px;max-width:calc(100% - 24px);padding:8px 14px;border-radius:0;border:1px solid #D5D7D8;background:#FFFFFF;color:#231F20;box-shadow:none;opacity:0;transform:translateY(6px);transition:opacity .14s ease-out}
 .rz-look-chip b{font:500 .95rem/1.2 var(--rz-display);letter-spacing:-.02em}
 .rz-look-chip span{font:500 .85rem/1 var(--rz-body);font-variant-numeric:tabular-nums;color:#4A4546;white-space:nowrap}
 .rz-look-card:hover .rz-look-chip,.rz-look-card:focus-visible .rz-look-chip{opacity:1;transform:none}
@@ -75,9 +64,8 @@ html:has(.rz-shop2-shell){background:#F4F6F7;overflow-x:clip}
 
 /* One card size. The photo fills the frame. A spare wearing shot fades in on hover. */
 .rz-rack-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-.rz-shop-card{position:relative;display:grid;gap:10px;align-content:start;height:100%;padding:8px 8px 16px;border-radius:26px;background:rgba(244,240,234,.92);color:#231F20;text-decoration:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.92),0 14px 36px rgba(35,31,32,.06)}
-/* Warm paper, not pure white, so a white shirt still has an edge. */
-.rz-shop-frame{position:relative;aspect-ratio:4/5;border-radius:18px;overflow:hidden;background:#E4DDD4}
+.rz-shop-card{position:relative;display:grid;gap:10px;align-content:start;height:100%;padding:8px 8px 16px;border-radius:0;border:1px solid #D5D7D8;background:#F4F6F7;color:#231F20;text-decoration:none;box-shadow:none}
+.rz-shop-frame{position:relative;aspect-ratio:4/5;border-radius:0;overflow:hidden;background:#FFFFFF;border:1px solid #D5D7D8}
 .rz-shop-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}
 .rz-shop-wear{opacity:0}
 @media(prefers-reduced-motion:no-preference){
@@ -85,7 +73,7 @@ html:has(.rz-shop2-shell){background:#F4F6F7;overflow-x:clip}
   .rz-shop-card:hover .rz-shop-pack,.rz-shop-card:focus-visible .rz-shop-pack{transform:scale(1.045)}
   .rz-shop-card:hover .rz-shop-wear,.rz-shop-card:focus-visible .rz-shop-wear{opacity:1;transform:scale(1.045)}
 }
-.rz-sold{position:absolute;left:10px;top:10px;z-index:2;padding:7px 10px;border-radius:999px;background:rgba(255,255,255,.72);color:#231F20;-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);font:500 11px/1 var(--rz-body);letter-spacing:.12em;text-transform:uppercase}
+.rz-sold{position:absolute;left:10px;top:10px;z-index:2;padding:7px 10px;border-radius:0;border:1px solid #D5D7D8;background:#FFFFFF;color:#231F20;font:600 11px/1 var(--rz-body);letter-spacing:.06em;text-transform:uppercase}
 .is-sold .rz-shop-pack{opacity:.78}
 .rz-shop-card b{padding:2px 8px 0;font:500 1.05rem/1.25 var(--rz-display);letter-spacing:-.02em}
 .rz-shop-price{padding:0 8px;font:500 .95rem/1 var(--rz-body);font-variant-numeric:tabular-nums}
@@ -104,30 +92,26 @@ html:not(.site-embedded) body:has(.site-nav) .rz-flow.rz-shop2-shell{overflow:vi
   .rz-look-chip{position:static;opacity:1;transform:none;max-width:none;margin-top:8px;padding:0 2px;background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
   .rz-look-card.is-group,.rz-look-card.is-wide{aspect-ratio:3/2}
   .rz-shop-hero{grid-template-columns:1fr;gap:16px;align-items:start;min-height:0;padding:0 0 4px}
-  .rz-shop-hero h1{margin:10px 0 0;font-size:clamp(3.1rem,12vw,3.6rem);line-height:.9;letter-spacing:-.045em}
+  .rz-shop-hero h1{margin:10px 0 0;font-size:clamp(2rem,10vw,3.6rem);line-height:1.04;letter-spacing:-.015em}
   .rz-shop-hero-foot{flex-direction:column;align-items:flex-start;gap:14px;margin-top:14px}
-  .rz-shop-hero-frame{order:-1;height:auto;width:100%;max-width:none;aspect-ratio:9/16;border-radius:0;justify-self:stretch}
+  .rz-shop-hero-frame{order:-1;height:auto;width:100%;max-width:none;aspect-ratio:9/16;border-radius:0;border-left:0;border-right:0;justify-self:stretch}
   .rz-shop-hero-copy{padding:4px 18px 0;max-width:none}
 }
 @media(max-width:720px){.rz-rack-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
 
 @media(prefers-reduced-motion:reduce){
-  .rz-shop-blob,.rz-look-card img,.rz-shop-pack,.rz-shop-wear{animation:none;transition:none}
+  .rz-look-card img,.rz-shop-pack,.rz-shop-wear{animation:none;transition:none}
   .rz-shop-hero-still,.rz-look-card:hover img,.rz-shop-card:hover .rz-shop-pack,.rz-shop-card:hover .rz-shop-wear{animation:none;transform:none}
   .rz-shop-card:hover .rz-shop-wear,.rz-shop-card:focus-visible .rz-shop-wear{opacity:1}
 }
 
-/* Dark shell, if a parent ever sets it. The film stays photographic. */
-html.dark:has(.rz-shop2-shell),.dark .rz-shop-bg{background:#121016}
-.dark .rz-shop2{color:#F4F3F8}
-.dark .rz-shop-head h2,.dark .rz-cat h3,.dark .rz-shop-card,.dark .rz-shop-hero h1{color:#F4F3F8}
-.dark .rz-shop-lead{color:#C9C6D4}
-.dark .rz-shop-hero-frame{background:#1a1822}
-.dark .rz-shop2 .rz-mono{color:#9A96A8}
-.dark .rz-shop-card{background:rgba(22,20,28,.72);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
-.dark .rz-shop-frame{background:#1a1822}
-.dark .rz-look-chip,.dark .rz-sold{background:rgba(22,20,28,.7);color:#F4F3F8;border-color:rgba(255,255,255,.14)}
-.dark .rz-shop-cta{background:#F4F3F8;color:#121016}
-.dark .rz-look-chip span{color:#C9C6D4}
-.dark .rz-shop-blob{opacity:.35}
-.dark .rz-shop-body :is(a,button):focus-visible{outline-color:#F4F3F8}
+/* A stray dark class must not bring the pastel wash back. The shop stays on paper. */
+.dark .rz-shop2,
+.dark .rz-shop-head h2,
+.dark .rz-cat h3,
+.dark .rz-shop-card,
+.dark .rz-shop-hero h1{color:#231F20}
+.dark .rz-shop-card,
+.dark .rz-shop-hero-frame,
+.dark .rz-look-chip,
+.dark .rz-sold{background:#FFFFFF;color:#231F20}

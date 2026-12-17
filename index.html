@@ -10,7 +10,7 @@
       // One bright look for everyone: no manual light/dark switch on public pages.
       document.documentElement.classList.remove('dark');
       // The homepage film starts on the first paint, before the app script arrives.
-      if (location.pathname === '/' || location.pathname === '/index.html') document.documentElement.classList.add('rz-home-page', 'rz-cinema');
+      if (location.pathname === '/' || location.pathname === '/index.html') document.documentElement.classList.add('rz-home-page', 'rz-paper');
     })();
   </script>
   <script>
@@ -74,12 +74,10 @@
     "url": "https://www.rhozeland.com/"
   }
   </script>
-  <!-- The hero film is on Bunny. Opening that connection now is what lets the first frames arrive inside a second. -->
-  <link rel="preconnect" href="https://vz-4c4059c7-b21.b-cdn.net" />
   <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
   <script>
     // Keep the legacy shell and wallet fonts on the app routes only.
-    if (!document.documentElement.classList.contains('rz-cinema')) {
+    if (!document.documentElement.classList.contains('rz-cinema') && !document.documentElement.classList.contains('rz-paper')) {
       ['/rz-home.css', 'https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap'].forEach(function(href) {
         var link = document.createElement('link');
         link.rel = 'stylesheet';
@@ -3009,9 +3007,12 @@
 </script>
   <link rel="stylesheet" href="/site-nav.css" />
   <link rel="stylesheet" href="/src/design/cinema.css" />
+  <link rel="stylesheet" href="/paper-home.css" />
+  <link rel="preload" as="image" type="image/avif" href="/home/plates/cozal-sefra-1200.avif" imagesrcset="/home/plates/cozal-sefra-400.avif 400w, /home/plates/cozal-sefra-640.avif 640w, /home/plates/cozal-sefra-800.avif 800w, /home/plates/cozal-sefra-1200.avif 1200w, /home/plates/cozal-sefra-1440.avif 1440w" imagesizes="(min-width: 1024px) calc(min(1440px, 100vw - 96px) / 2 - 12px), (min-width: 720px) calc(100vw - 64px), calc(100vw - 40px)" fetchpriority="high" />
 </head>
 <body>
-  <div class="page-shell">
+  <a class="paper-skip" href="#content">Skip to content</a>
+  <div class="page-shell" id="top">
     <nav class="navbar site-nav" aria-label="Primary">
       <a class="brand" href="/" aria-label="Rhozeland home">
         <div class="brand-logo-wrap"><img src="/images/logo-black.webp" width="1099" height="1049" alt="Rhozeland logo" class="logo-dark" /><img src="/images/logo-white.webp" width="1099" height="1049" alt="Rhozeland logo" class="logo-light" /><img src="/images/logo-color.webp" width="1099" height="1049" alt="Rhozeland Toybox logo" class="logo-color" /></div>
@@ -3158,101 +3159,84 @@
       </section>
 
 
-      <div class="rz-home">
-        <!-- Full-bleed reel. The picture is footage. The words sit on top of it. -->
-        <section class="cine-hero" aria-labelledby="homepage-title">
-          <div class="cine-stage">
-            <!-- First frame of the one reel. The phone source swaps in before paint, so a narrow screen never flashes the wide still. -->
-            <picture>
-              <source media="(max-width: 720px)" srcset="/hero/hero-reel-mobile-poster.webp" />
-              <img class="cine-poster" src="/hero/hero-reel-poster.webp" alt="" width="1920" height="1080" fetchpriority="high" decoding="async" />
-            </picture>
-            <!-- One film. Chapters are times inside it, not separate files. -->
-            <video class="cine-video" muted playsinline loop preload="auto" fetchpriority="high" aria-hidden="true"></video>
-            <script>
-              (function () {
-                var phone = window.matchMedia("(max-width: 720px)").matches;
-                var v = document.querySelector(".cine-hero video.cine-video");
-                if (!v || !document.documentElement.classList.contains("rz-cinema")) return;
-                v.autoplay = !matchMedia("(prefers-reduced-motion: reduce)").matches;
-                v.poster = phone ? "/hero/hero-reel-mobile-poster.webp" : "/hero/hero-reel-poster.webp";
-                // Same reel as before, hosted where a range request can jump to a later chapter. The still above stays local.
-                v.src = phone
-                  ? "https://vz-4c4059c7-b21.b-cdn.net/4b5f1322-925d-408d-9955-48e04631cc2f/play_720p.mp4"
-                  : "https://vz-4c4059c7-b21.b-cdn.net/c88478f0-5133-4aa6-845c-beb5349ab16d/play_1080p.mp4";
-              })();
-            </script>
-          </div>
-          <div class="cine-copy">
-            <p class="cine-kicker">Toronto content house</p>
-            <h1 id="homepage-title"><span>We make</span> <span>content that</span> <span>launches culture.</span></h1>
-            <p class="cine-lead">Brand campaigns, events, podcasts, music and social. Shot, edited and delivered from Toronto.</p>
-          </div>
-          <div class="cine-controls">
-            <div class="cine-flux" role="tablist" aria-label="Reel chapters">
-              <button type="button" role="tab" data-reel="0" aria-selected="true"><i></i><small>01</small><b>Runner's Club</b></button>
-              <button type="button" role="tab" data-reel="1" aria-label="Rising Phoenix, JSAL" aria-selected="false"><i></i><small>02</small><b>Rising Phoenix</b></button>
-              <button type="button" role="tab" data-reel="2" aria-selected="false"><i></i><small>03</small><b>Toronto Blockchain Week</b></button>
-              <button type="button" role="tab" data-reel="3" aria-selected="false"><i></i><small>04</small><b>Lucky Charm</b></button>
-              <button type="button" role="tab" data-reel="4" aria-selected="false"><i></i><small>05</small><b>After The Night Ends</b></button>
-            </div>
-            <button class="cine-toggle" type="button" aria-label="Pause reel">
-              <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
-                <path class="pause" d="M5 3h3v14H5zm7 0h3v14h-3z"/>
-                <path class="play" d="M5 2l12 8-12 8z"/>
-              </svg>
+      <div class="rz-home paper" id="content">
+        <section class="paper-spread paper-frame" aria-labelledby="homepage-title">
+          <div class="paper-copy">
+            <p class="paper-kicker">Toronto content house</p>
+            <h1 id="homepage-title">We make content that launches culture.</h1>
+            <p class="paper-intro">Brand campaigns, events, podcasts, music and social. Shot, edited and delivered from Toronto.</p>
+            <button type="button" class="paper-reel-open" aria-haspopup="dialog">
+              <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path fill="#FAE704" d="M2 1.2 10.5 6 2 10.8Z"/></svg>
+              <span>Watch showreel</span>
             </button>
           </div>
+          <a class="paper-plate paper-hero" href="/project/sefra-cozal">
+            <picture>
+              <source type="image/avif" srcset="/home/plates/cozal-sefra-400.avif 400w, /home/plates/cozal-sefra-640.avif 640w, /home/plates/cozal-sefra-800.avif 800w, /home/plates/cozal-sefra-1200.avif 1200w, /home/plates/cozal-sefra-1440.avif 1440w" sizes="(min-width: 1024px) calc(min(1440px, 100vw - 96px) / 2 - 12px), (min-width: 720px) calc(100vw - 64px), calc(100vw - 40px)" />
+              <source type="image/webp" srcset="/home/plates/cozal-sefra-400.webp 400w, /home/plates/cozal-sefra-640.webp 640w, /home/plates/cozal-sefra-800.webp 800w, /home/plates/cozal-sefra-1200.webp 1200w, /home/plates/cozal-sefra-1440.webp 1440w" sizes="(min-width: 1024px) calc(min(1440px, 100vw - 96px) / 2 - 12px), (min-width: 720px) calc(100vw - 64px), calc(100vw - 40px)" />
+              <img src="/home/plates/cozal-sefra-1440.jpg" srcset="/home/plates/cozal-sefra-400.jpg 400w, /home/plates/cozal-sefra-640.jpg 640w, /home/plates/cozal-sefra-800.jpg 800w, /home/plates/cozal-sefra-1200.jpg 1200w, /home/plates/cozal-sefra-1440.jpg 1440w" sizes="(min-width: 1024px) calc(min(1440px, 100vw - 96px) / 2 - 12px), (min-width: 720px) calc(100vw - 64px), calc(100vw - 40px)" width="1440" height="810" alt="" fetchpriority="high" decoding="async" />
+            </picture>
+            <span class="paper-cap"><span class="paper-num">01</span><span>Cozal — Sefra</span></span>
+          </a>
         </section>
-        <section class="cine-glass" id="work" aria-labelledby="work-title">
-          <div class="cine-heading">
-            <h2 id="work-title">Selected work<sup aria-hidden="true">(12)</sup></h2>
+        <section class="paper-work paper-frame" aria-labelledby="work-title">
+          <div class="paper-work-head">
+            <h2 id="work-title">Selected Work</h2>
             <a href="/discover.html">All work <span aria-hidden="true">↗</span></a>
           </div>
-          <!-- Montage hook. data-src is the 720p loop, data-src-mobile the 360p loop, data-poster the self-hosted still. -->
-          <div class="cine-glass-row">
-            <a class="cine-glass-card" href="/project/holy-water-cozal" data-src="https://vz-4c4059c7-b21.b-cdn.net/6e8ec8f8-2e65-42b4-9dba-410d959dae19/play_720p.mp4" data-src-mobile="https://vz-4c4059c7-b21.b-cdn.net/6e8ec8f8-2e65-42b4-9dba-410d959dae19/play_360p.mp4" data-poster="/montages/cozal.webp"><img src="/montages/cozal.webp" alt="" width="1280" height="720" loading="lazy" decoding="async" /><video muted playsinline loop preload="none" referrerpolicy="no-referrer" aria-hidden="true"></video><span class="cine-gem">Live</span><span class="cine-glass-name">Cozal</span></a>
-            <a class="cine-glass-card" href="/project/runners-club" data-src="/montages/runners-club-face.mp4" data-src-mobile="/montages/runners-club-face-360.mp4" data-poster="/work/runners-club-cover.webp" data-start="0"><img src="/work/runners-club-cover.webp" alt="" width="1600" height="2400" loading="lazy" decoding="async" /><video muted playsinline loop preload="none" referrerpolicy="no-referrer" aria-hidden="true"></video><span class="cine-gem">Campaign</span><span class="cine-glass-name">Runner's Club</span></a>
-            <a class="cine-glass-card" href="/project/jsal-rising-phoenix" aria-label="Rising Phoenix, JSAL" data-src="https://vz-4c4059c7-b21.b-cdn.net/4ec3f1ad-6b39-4ade-9230-878a4411a5a5/play_720p.mp4" data-src-mobile="https://vz-4c4059c7-b21.b-cdn.net/4ec3f1ad-6b39-4ade-9230-878a4411a5a5/play_360p.mp4" data-poster="/montages/jsal-rising-phoenix.webp"><img src="/montages/jsal-rising-phoenix.webp" alt="" width="1280" height="720" loading="lazy" decoding="async" /><video muted playsinline loop preload="none" referrerpolicy="no-referrer" aria-hidden="true"></video><span class="cine-gem">Live</span><span class="cine-glass-name">Rising Phoenix</span></a>
-            <a class="cine-glass-card" href="/project/just-call-me-ess-b" data-src="https://vz-4c4059c7-b21.b-cdn.net/65caf81a-2e33-487a-b209-79a2def81761/play_720p.mp4" data-src-mobile="https://vz-4c4059c7-b21.b-cdn.net/65caf81a-2e33-487a-b209-79a2def81761/play_360p.mp4" data-poster="/montages/just-call-me-ess-b.webp"><img src="/montages/just-call-me-ess-b.webp" alt="" width="1280" height="720" loading="lazy" decoding="async" /><video muted playsinline loop preload="none" referrerpolicy="no-referrer" aria-hidden="true"></video><span class="cine-gem">Live</span><span class="cine-glass-name">Ess B</span></a>
-            <a class="cine-glass-card" href="/project/toronto-blockchain-week" data-src="https://vz-4c4059c7-b21.b-cdn.net/421e828f-4179-475b-b80d-4b9d0853c9b3/play_720p.mp4" data-src-mobile="https://vz-4c4059c7-b21.b-cdn.net/421e828f-4179-475b-b80d-4b9d0853c9b3/play_360p.mp4" data-poster="/montages/toronto-blockchain-week.webp"><img src="/montages/toronto-blockchain-week.webp" alt="" width="1280" height="720" loading="lazy" decoding="async" /><video muted playsinline loop preload="none" referrerpolicy="no-referrer" aria-hidden="true"></video><span class="cine-gem">Event</span><span class="cine-glass-name">Toronto Blockchain Week</span></a>
-            <a class="cine-glass-card" href="/project/semiah-after-the-night-ends" data-src="https://vz-4c4059c7-b21.b-cdn.net/029fc43f-3b9a-400e-8efa-ee2cdb866387/play_720p.mp4" data-src-mobile="https://vz-4c4059c7-b21.b-cdn.net/029fc43f-3b9a-400e-8efa-ee2cdb866387/play_360p.mp4" data-poster="/montages/semiah-after-the-night-ends.webp"><img src="/montages/semiah-after-the-night-ends.webp" alt="" width="1280" height="720" loading="lazy" decoding="async" /><video muted playsinline loop preload="none" referrerpolicy="no-referrer" aria-hidden="true"></video><span class="cine-gem">Event</span><span class="cine-glass-name">After The Night Ends</span></a>
-            <a class="cine-glass-card" href="/project/lucky-charm-carina" data-src="https://vz-4c4059c7-b21.b-cdn.net/528e9e5d-5c47-48c7-b892-66f4033a12a1/play_720p.mp4" data-src-mobile="https://vz-4c4059c7-b21.b-cdn.net/528e9e5d-5c47-48c7-b892-66f4033a12a1/play_360p.mp4" data-poster="/montages/lucky-charm-carina.webp"><img src="/montages/lucky-charm-carina.webp" alt="" width="1280" height="720" loading="lazy" decoding="async" /><video muted playsinline loop preload="none" referrerpolicy="no-referrer" aria-hidden="true"></video><span class="cine-gem">Campaign</span><span class="cine-glass-name">Lucky Charm</span></a>
-            <!-- The hosted loop opens on a PLAY NOW slate. This still is the mall itself, with no burned-in line. -->
-            <a class="cine-glass-card" href="/project/solstalgia-mall"><img src="/covers/solstalgia-mall.webp" alt="" width="1376" height="768" loading="lazy" decoding="async" /><span class="cine-gem">Campaign</span><span class="cine-glass-name">Solstalgia Mall</span></a>
-            <a class="cine-glass-card" href="/project/mansa-musa-monee-fingaz" data-src="https://vz-4c4059c7-b21.b-cdn.net/7edbdea1-0519-4f9a-b4a9-d59a72385416/play_720p.mp4" data-src-mobile="https://vz-4c4059c7-b21.b-cdn.net/7edbdea1-0519-4f9a-b4a9-d59a72385416/play_360p.mp4" data-poster="/montages/monee-fingaz.webp"><img src="/montages/monee-fingaz.webp" alt="" width="1280" height="720" loading="lazy" decoding="async" /><video muted playsinline loop preload="none" referrerpolicy="no-referrer" aria-hidden="true"></video><span class="cine-gem">Live</span><span class="cine-glass-name">Monee Fingaz</span></a>
-            <a class="cine-glass-card" href="/project/night-come-luckz" data-src="https://vz-4c4059c7-b21.b-cdn.net/34beb027-4d7c-4a0c-973f-a73060a95665/play_720p.mp4" data-src-mobile="https://vz-4c4059c7-b21.b-cdn.net/34beb027-4d7c-4a0c-973f-a73060a95665/play_360p.mp4" data-poster="/montages/luckz.webp"><img src="/montages/luckz.webp" alt="" width="1280" height="720" loading="lazy" decoding="async" /><video muted playsinline loop preload="none" referrerpolicy="no-referrer" aria-hidden="true"></video><span class="cine-gem">Live</span><span class="cine-glass-name">Luckz</span></a>
-            <a class="cine-glass-card" href="/project/ooak" data-src="https://vz-4c4059c7-b21.b-cdn.net/52b22b5a-c27d-4a35-9a91-7c3091fcefcf/play_720p.mp4" data-src-mobile="https://vz-4c4059c7-b21.b-cdn.net/52b22b5a-c27d-4a35-9a91-7c3091fcefcf/play_360p.mp4" data-poster="/montages/ooak.webp"><img src="/montages/ooak.webp" alt="" width="1280" height="720" loading="lazy" decoding="async" /><video muted playsinline loop preload="none" referrerpolicy="no-referrer" aria-hidden="true"></video><span class="cine-gem">Live</span><span class="cine-glass-name">Ooak</span></a>
-            <a class="cine-glass-card" href="/project/the-catacombs" data-src="https://vz-4c4059c7-b21.b-cdn.net/3f0fdd8d-e1e1-4ba4-8ad7-e7f8051c0fd5/play_720p.mp4" data-src-mobile="https://vz-4c4059c7-b21.b-cdn.net/3f0fdd8d-e1e1-4ba4-8ad7-e7f8051c0fd5/play_360p.mp4" data-poster="/montages/the-catacombs.webp"><img src="/montages/the-catacombs.webp" alt="" width="1280" height="720" loading="lazy" decoding="async" /><video muted playsinline loop preload="none" referrerpolicy="no-referrer" aria-hidden="true"></video><span class="cine-gem">Event</span><span class="cine-glass-name">The Catacombs</span></a>
+          <div class="paper-grid">
+            <a class="paper-plate" href="/project/runners-club">
+            <picture>
+              <source type="image/avif" srcset="/home/plates/runners-club-400.avif 400w, /home/plates/runners-club-640.avif 640w, /home/plates/runners-club-800.avif 800w, /home/plates/runners-club-1200.avif 1200w, /home/plates/runners-club-1440.avif 1440w" sizes="(min-width: 1024px) calc((min(1440px, 100vw - 96px) - 48px) / 3), (min-width: 720px) calc((100vw - 64px - 20px) / 2), calc(100vw - 40px)" />
+              <source type="image/webp" srcset="/home/plates/runners-club-400.webp 400w, /home/plates/runners-club-640.webp 640w, /home/plates/runners-club-800.webp 800w, /home/plates/runners-club-1200.webp 1200w, /home/plates/runners-club-1440.webp 1440w" sizes="(min-width: 1024px) calc((min(1440px, 100vw - 96px) - 48px) / 3), (min-width: 720px) calc((100vw - 64px - 20px) / 2), calc(100vw - 40px)" />
+              <img src="/home/plates/runners-club-1440.jpg" srcset="/home/plates/runners-club-400.jpg 400w, /home/plates/runners-club-640.jpg 640w, /home/plates/runners-club-800.jpg 800w, /home/plates/runners-club-1200.jpg 1200w, /home/plates/runners-club-1440.jpg 1440w" sizes="(min-width: 1024px) calc((min(1440px, 100vw - 96px) - 48px) / 3), (min-width: 720px) calc((100vw - 64px - 20px) / 2), calc(100vw - 40px)" width="1440" height="810" alt="" loading="lazy" decoding="async" />
+            </picture>
+            <span class="paper-cap"><span class="paper-num">02</span><span>Runner's Club</span></span>
+          </a><a class="paper-plate" href="/project/jsal-rising-phoenix">
+            <picture>
+              <source type="image/avif" srcset="/home/plates/jsal-rising-phoenix-400.avif 400w, /home/plates/jsal-rising-phoenix-640.avif 640w, /home/plates/jsal-rising-phoenix-800.avif 800w, /home/plates/jsal-rising-phoenix-1200.avif 1200w" sizes="(min-width: 1024px) calc((min(1440px, 100vw - 96px) - 48px) / 3), (min-width: 720px) calc((100vw - 64px - 20px) / 2), calc(100vw - 40px)" />
+              <source type="image/webp" srcset="/home/plates/jsal-rising-phoenix-400.webp 400w, /home/plates/jsal-rising-phoenix-640.webp 640w, /home/plates/jsal-rising-phoenix-800.webp 800w, /home/plates/jsal-rising-phoenix-1200.webp 1200w" sizes="(min-width: 1024px) calc((min(1440px, 100vw - 96px) - 48px) / 3), (min-width: 720px) calc((100vw - 64px - 20px) / 2), calc(100vw - 40px)" />
+              <img src="/home/plates/jsal-rising-phoenix-1200.jpg" srcset="/home/plates/jsal-rising-phoenix-400.jpg 400w, /home/plates/jsal-rising-phoenix-640.jpg 640w, /home/plates/jsal-rising-phoenix-800.jpg 800w, /home/plates/jsal-rising-phoenix-1200.jpg 1200w" sizes="(min-width: 1024px) calc((min(1440px, 100vw - 96px) - 48px) / 3), (min-width: 720px) calc((100vw - 64px - 20px) / 2), calc(100vw - 40px)" width="1200" height="675" alt="" loading="lazy" decoding="async" />
+            </picture>
+            <span class="paper-cap"><span class="paper-num">03</span><span>Rising Phoenix — JSAL</span></span>
+          </a><a class="paper-plate" href="/project/toronto-blockchain-week">
+            <picture>
+              <source type="image/avif" srcset="/home/plates/toronto-blockchain-week-400.avif 400w, /home/plates/toronto-blockchain-week-640.avif 640w, /home/plates/toronto-blockchain-week-800.avif 800w, /home/plates/toronto-blockchain-week-1200.avif 1200w, /home/plates/toronto-blockchain-week-1440.avif 1440w" sizes="(min-width: 1024px) calc((min(1440px, 100vw - 96px) - 48px) / 3), (min-width: 720px) calc((100vw - 64px - 20px) / 2), calc(100vw - 40px)" />
+              <source type="image/webp" srcset="/home/plates/toronto-blockchain-week-400.webp 400w, /home/plates/toronto-blockchain-week-640.webp 640w, /home/plates/toronto-blockchain-week-800.webp 800w, /home/plates/toronto-blockchain-week-1200.webp 1200w, /home/plates/toronto-blockchain-week-1440.webp 1440w" sizes="(min-width: 1024px) calc((min(1440px, 100vw - 96px) - 48px) / 3), (min-width: 720px) calc((100vw - 64px - 20px) / 2), calc(100vw - 40px)" />
+              <img src="/home/plates/toronto-blockchain-week-1200.jpg" srcset="/home/plates/toronto-blockchain-week-400.jpg 400w, /home/plates/toronto-blockchain-week-640.jpg 640w, /home/plates/toronto-blockchain-week-800.jpg 800w, /home/plates/toronto-blockchain-week-1200.jpg 1200w" sizes="(min-width: 1024px) calc((min(1440px, 100vw - 96px) - 48px) / 3), (min-width: 720px) calc((100vw - 64px - 20px) / 2), calc(100vw - 40px)" width="1200" height="675" alt="" loading="lazy" decoding="async" />
+            </picture>
+            <span class="paper-cap"><span class="paper-num">04</span><span>Toronto Blockchain Week</span></span>
+          </a><a class="paper-plate" href="/project/lucky-charm-carina">
+            <picture>
+              <source type="image/avif" srcset="/home/plates/lucky-charm-carina-400.avif 400w, /home/plates/lucky-charm-carina-640.avif 640w, /home/plates/lucky-charm-carina-800.avif 800w" sizes="(min-width: 1024px) calc((min(1440px, 100vw - 96px) - 48px) / 3), (min-width: 720px) calc((100vw - 64px - 20px) / 2), calc(100vw - 40px)" />
+              <source type="image/webp" srcset="/home/plates/lucky-charm-carina-400.webp 400w, /home/plates/lucky-charm-carina-640.webp 640w, /home/plates/lucky-charm-carina-800.webp 800w" sizes="(min-width: 1024px) calc((min(1440px, 100vw - 96px) - 48px) / 3), (min-width: 720px) calc((100vw - 64px - 20px) / 2), calc(100vw - 40px)" />
+              <img src="/home/plates/lucky-charm-carina-800.jpg" srcset="/home/plates/lucky-charm-carina-400.jpg 400w, /home/plates/lucky-charm-carina-640.jpg 640w, /home/plates/lucky-charm-carina-800.jpg 800w" sizes="(min-width: 1024px) calc((min(1440px, 100vw - 96px) - 48px) / 3), (min-width: 720px) calc((100vw - 64px - 20px) / 2), calc(100vw - 40px)" width="800" height="450" alt="" loading="lazy" decoding="async" />
+            </picture>
+            <span class="paper-cap"><span class="paper-num">05</span><span>Lucky Charm — Carina</span></span>
+          </a><a class="paper-plate" href="/project/semiah-after-the-night-ends">
+            <picture>
+              <source type="image/avif" srcset="/home/plates/semiah-after-the-night-ends-400.avif 400w, /home/plates/semiah-after-the-night-ends-640.avif 640w, /home/plates/semiah-after-the-night-ends-800.avif 800w, /home/plates/semiah-after-the-night-ends-1200.avif 1200w, /home/plates/semiah-after-the-night-ends-1440.avif 1440w" sizes="(min-width: 1024px) calc((min(1440px, 100vw - 96px) - 48px) / 3), (min-width: 720px) calc((100vw - 64px - 20px) / 2), calc(100vw - 40px)" />
+              <source type="image/webp" srcset="/home/plates/semiah-after-the-night-ends-400.webp 400w, /home/plates/semiah-after-the-night-ends-640.webp 640w, /home/plates/semiah-after-the-night-ends-800.webp 800w, /home/plates/semiah-after-the-night-ends-1200.webp 1200w, /home/plates/semiah-after-the-night-ends-1440.webp 1440w" sizes="(min-width: 1024px) calc((min(1440px, 100vw - 96px) - 48px) / 3), (min-width: 720px) calc((100vw - 64px - 20px) / 2), calc(100vw - 40px)" />
+              <img src="/home/plates/semiah-after-the-night-ends-1440.jpg" srcset="/home/plates/semiah-after-the-night-ends-400.jpg 400w, /home/plates/semiah-after-the-night-ends-640.jpg 640w, /home/plates/semiah-after-the-night-ends-800.jpg 800w, /home/plates/semiah-after-the-night-ends-1200.jpg 1200w, /home/plates/semiah-after-the-night-ends-1440.jpg 1440w" sizes="(min-width: 1024px) calc((min(1440px, 100vw - 96px) - 48px) / 3), (min-width: 720px) calc((100vw - 64px - 20px) / 2), calc(100vw - 40px)" width="1440" height="810" alt="" loading="lazy" decoding="async" />
+            </picture>
+            <span class="paper-cap"><span class="paper-num">06</span><span>After The Night Ends — Semiah Smith</span></span>
+          </a><a class="paper-plate" href="/project/ooak">
+            <picture>
+              <source type="image/avif" srcset="/home/plates/ooak-400.avif 400w, /home/plates/ooak-640.avif 640w, /home/plates/ooak-800.avif 800w, /home/plates/ooak-1200.avif 1200w, /home/plates/ooak-1440.avif 1440w" sizes="(min-width: 1024px) calc((min(1440px, 100vw - 96px) - 48px) / 3), (min-width: 720px) calc((100vw - 64px - 20px) / 2), calc(100vw - 40px)" />
+              <source type="image/webp" srcset="/home/plates/ooak-400.webp 400w, /home/plates/ooak-640.webp 640w, /home/plates/ooak-800.webp 800w, /home/plates/ooak-1200.webp 1200w, /home/plates/ooak-1440.webp 1440w" sizes="(min-width: 1024px) calc((min(1440px, 100vw - 96px) - 48px) / 3), (min-width: 720px) calc((100vw - 64px - 20px) / 2), calc(100vw - 40px)" />
+              <img src="/home/plates/ooak-1200.jpg" srcset="/home/plates/ooak-400.jpg 400w, /home/plates/ooak-640.jpg 640w, /home/plates/ooak-800.jpg 800w, /home/plates/ooak-1200.jpg 1200w" sizes="(min-width: 1024px) calc((min(1440px, 100vw - 96px) - 48px) / 3), (min-width: 720px) calc((100vw - 64px - 20px) / 2), calc(100vw - 40px)" width="1200" height="675" alt="" loading="lazy" decoding="async" />
+            </picture>
+            <span class="paper-cap"><span class="paper-num">07</span><span>Ooak</span></span>
+          </a>
           </div>
         </section>
-
-        <section class="cine-band" id="start" aria-labelledby="start-title">
-          <a href="/start" aria-label="Start a project">
-            <h2 id="start-title">Start a project<span>.</span></h2>
-            <span class="cine-orb-btn" aria-hidden="true">
-              <svg viewBox="0 0 48 48"><path d="M8 40 40 8M8 8h32v32"/></svg>
-            </span>
-          </a>
-        </section>
-
-        <section class="home-extras" aria-label="More from Rhozeland">
-          <a class="home-shop" href="/shop">
-            <h2>Shop <span aria-hidden="true">↗</span></h2>
-            <!-- Real packshots, loaded with the page so the shop row is never blank. -->
-            <span class="home-merch">
-              <img src="/shop/jeans-women.png" alt="Women’s Vintage Denim Jeans" width="800" height="1000" loading="lazy" decoding="async" />
-              <img src="/shop/jeans-men.png" alt="Men's Vintage Wash Jeans" width="800" height="1000" loading="lazy" decoding="async" />
-              <img src="/shop/pants.png" alt="Dress Pants" width="800" height="1000" loading="lazy" decoding="async" />
-            </span>
-          </a>
-          <a class="home-story" href="/about.html">
-            <h2>Our story <span aria-hidden="true">↗</span></h2>
-            <p>A Toronto content house. Video and content for brands, artists and culture.</p>
+        <section class="paper-close" aria-labelledby="start-title">
+          <a href="/start">
+            <span class="paper-close-label" id="start-title">Start a project</span>
+            <span aria-hidden="true">↗</span>
           </a>
         </section>
       </div>
-
     </main>
 
     <style>
@@ -4489,8 +4473,8 @@
           window.__rShowWorkspace(false, (location.hash || '').split('/')[1]);
         }
         setInterval(loadSignedInHUD, 5 * 60 * 1000);
-        // Keep the hidden portal off the reel’s network and CPU budget.
-        if (document.documentElement.classList.contains("rz-cinema")) return;
+        // The paper homepage stays still. Do not warm the portal or poll the ticker behind it.
+        if (document.documentElement.classList.contains("rz-cinema") || document.documentElement.classList.contains("rz-paper")) return;
         if (readSbSession()) setTimeout(prewarmPortal, 150);
         else if (window.requestIdleCallback) requestIdleCallback(prewarmPortal, { timeout: 4000 });
         else setTimeout(prewarmPortal, 2500);
@@ -4503,10 +4487,10 @@
     })();
   </script>
   <script type="module" src="/src/homepage-workspace-main.tsx"></script>
+  <script src="/paper-reel.js" defer></script>
   <!-- Workflow stills, same hook main uses. No-op when this page has no data-workflow images. -->
-  <script type="module" src="/src/home-workflow-previews.ts"></script>
   <script>
-    if (!document.documentElement.classList.contains('rz-cinema')) {
+    if (!document.documentElement.classList.contains('rz-cinema') && !document.documentElement.classList.contains('rz-paper')) {
       var legacyShell = document.createElement('script');
       legacyShell.src = '/rz-home.js';
       document.head.appendChild(legacyShell);

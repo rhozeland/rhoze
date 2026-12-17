@@ -30,6 +30,11 @@ export type LookStill = {
 type LiveProduct = {
   title?: string;
   handle?: string;
+  vendor?: string;
+  tags?: string | string[];
+  product_type?: string;
+  body_html?: string;
+  description?: string;
   images?: { src?: string }[];
   variants?: { price?: string; available?: boolean }[];
 };
@@ -48,7 +53,6 @@ export const CATALOG: Piece[] = [
   { handle: "rhozeland-base-logo", title: "Rhozeland Base Logo", price: "25.00", priceMax: "27.55", available: true, category: "tops", image: img("https://cdn.shopify.com/s/files/1/0815/3628/6952/files/3e8900b7de174f9fba9ab619d50849ff.png?v=1797134203") },
   { handle: "unisex-sunfade-boxy-long-sleeve-t-shirt", title: "Unisex Sunfade Boxy Long Sleeve T-Shirt", price: "40.00", priceMax: "54.54", available: true, category: "tops", image: img("https://cdn.shopify.com/s/files/1/0815/3628/6952/files/3d02e47d1a3244788aef79f4f523597a.png?v=1797178273") },
   { handle: "unisex-boxy-long-sleeve-shirt-1", title: "Unisex Boxy Long Sleeve Shirt", price: "48.06", priceMax: "50.00", available: false, category: "tops", image: img("https://cdn.shopify.com/s/files/1/0815/3628/6952/files/8ae3bf1bda4e4a70ae9385ca30ba7156_d08e2699-2389-4cd9-9b1b-ceded757b427.png?v=1797135828") },
-  { handle: "unisex-oversized-plaid-color-block-shirt", title: "Unisex Oversized Plaid Color Block Shirt", price: "50.00", priceMax: "75.50", available: true, category: "tops", image: img("https://cdn.shopify.com/s/files/1/0815/3628/6952/files/0984357758bb4a3ba08529db6bace705.png?v=1797138475") },
   { handle: "v-neck-lapel-crop-top", title: "V-Neck Lapel Crop Top", price: "25.00", priceMax: "34.00", available: true, category: "tops", image: img("https://cdn.shopify.com/s/files/1/0815/3628/6952/files/661509235f3b47a29fff0390a2b79e84.png?v=1797134613") },
   { handle: "solstalgia-french-terry-boxy-tank-top", title: "Solstalgia French Terry Boxy Tank Top", price: "38.50", priceMax: "40.00", available: true, category: "tops", image: img("https://cdn.shopify.com/s/files/1/0815/3628/6952/files/26952f901df341af9969ac7b56441c70.png?v=1797179232") },
   { handle: "womens-vintage-denim-jeans", title: "Women’s Vintage Denim Jeans", price: "60.00", priceMax: "60.00", available: true, category: "bottoms", image: img("https://cdn.shopify.com/s/files/1/0815/3628/6952/files/c4d7e5c47b94480f9e2d7d264544a7fb.png?v=1797288008") },
@@ -118,8 +122,18 @@ export function money(price: string, priceMax?: string) {
   return fmt(n);
 }
 
+// Indoléstic is not a Rhozeland line. The plaid shirt never says the brand in its title,
+// but the photo carries the circular badge and this file id, so the name alone is not enough.
+const BLOCKED = /indol|\$indo\b|oversized-plaid-color-block|plaid color block|0984357758bb4a3ba08529db6bace705/i;
+
 export function banned(text: string) {
-  return /indol/i.test(text);
+  return BLOCKED.test(text);
+}
+
+function liveText(product: LiveProduct) {
+  const tags = Array.isArray(product.tags) ? product.tags.join(" ") : product.tags || "";
+  const image = (product.images || []).map((shot) => shot.src || "").join(" ");
+  return [product.title, product.handle, product.vendor, tags, product.product_type, product.body_html, product.description, image].filter(Boolean).join(" ");
 }
 
 /** Fold a live Shopify product list onto the rack. A banned name is ignored, and unknown products are not added. */
@@ -127,12 +141,12 @@ export function applyLive(base: Piece[], products: LiveProduct[]): Piece[] {
   const live = new Map<string, LiveProduct>();
   for (const product of products) {
     const handle = product.handle || "";
-    if (!handle || banned(`${product.title || ""} ${handle}`)) continue;
+    if (!handle || banned(liveText(product))) continue;
     live.set(handle, product);
   }
-  return base.filter((piece) => !banned(`${piece.title} ${piece.handle}`)).map((piece) => {
+  return base.filter((piece) => !banned(`${piece.title} ${piece.handle} ${piece.image}`)).map((piece) => {
     const row = live.get(piece.handle);
-    if (!row) return piece;
+    if (!row || banned(liveText(row))) return piece;
     const variants = row.variants || [];
     const prices = variants.map((v) => Number(v.price)).filter((n) => Number.isFinite(n));
     const min = prices.length ? Math.min(...prices) : Number(piece.price);
@@ -146,7 +160,7 @@ export function applyLive(base: Piece[], products: LiveProduct[]): Piece[] {
       price: min.toFixed(2),
       priceMax: max.toFixed(2),
       available,
-      image: image ? shopImage(image, 900) : shopImage(piece.image, 900),
+      image: image && !banned(image) ? shopImage(image, 900) : shopImage(piece.image, 900),
     };
   });
 }

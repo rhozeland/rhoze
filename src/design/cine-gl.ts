@@ -1,5 +1,6 @@
-// Lazy WebGL. The intro turns footage into a coloured silhouette, then a
-// halftone dither opens onto the real picture. The ripple is the same chunk.
+// Lazy WebGL. The hero shows the real frame as soon as a picture exists.
+// The old halftone dither and the dark pre-roll are gone: they painted stripes
+// and a near-black field over the footage for the whole download.
 import { Camera, Mesh, Program, Renderer, Texture, Transform, Triangle } from "ogl";
 
 const VERT = `
@@ -27,8 +28,6 @@ uniform float uWarp;
 uniform float uTime;
 uniform float uScroll;
 
-float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
-
 // Cover the screen, then park one point of the picture (the face) at one point of the screen.
 vec2 frameUv(vec2 screen) {
   float va = uVideo.x / max(uVideo.y, 1.0);
@@ -40,61 +39,24 @@ vec2 frameUv(vec2 screen) {
   return uSubject + (screen - uPlace) * vis;
 }
 
-float bayer(vec2 p) {
-  vec2 f = floor(mod(p, 4.0));
-  float x = f.x;
-  float y = f.y;
-  float v = 0.0;
-  v += step(abs(x - 0.0) + abs(y - 0.0), 0.1) * 0.0;
-  v += step(abs(x - 1.0) + abs(y - 0.0), 0.1) * 8.0;
-  v += step(abs(x - 2.0) + abs(y - 0.0), 0.1) * 2.0;
-  v += step(abs(x - 3.0) + abs(y - 0.0), 0.1) * 10.0;
-  v += step(abs(x - 0.0) + abs(y - 1.0), 0.1) * 12.0;
-  v += step(abs(x - 1.0) + abs(y - 1.0), 0.1) * 4.0;
-  v += step(abs(x - 2.0) + abs(y - 1.0), 0.1) * 14.0;
-  v += step(abs(x - 3.0) + abs(y - 1.0), 0.1) * 6.0;
-  v += step(abs(x - 0.0) + abs(y - 2.0), 0.1) * 3.0;
-  v += step(abs(x - 1.0) + abs(y - 2.0), 0.1) * 11.0;
-  v += step(abs(x - 2.0) + abs(y - 2.0), 0.1) * 1.0;
-  v += step(abs(x - 3.0) + abs(y - 2.0), 0.1) * 9.0;
-  v += step(abs(x - 0.0) + abs(y - 3.0), 0.1) * 15.0;
-  v += step(abs(x - 1.0) + abs(y - 3.0), 0.1) * 7.0;
-  v += step(abs(x - 2.0) + abs(y - 3.0), 0.1) * 13.0;
-  v += step(abs(x - 3.0) + abs(y - 3.0), 0.1) * 5.0;
-  return v / 16.0;
-}
-
 void main() {
-  // vUv.y is 0 at the bottom of the screen. Screen y here grows downward, matching a photo.
-  // The video texture is stored the other way up, so the sample flips y or the face lands upside down.
+  // No frame yet: stay clear so the poster and the video underneath stay visible.
+  if (uReady < 0.5) {
+    gl_FragColor = vec4(0.0);
+    return;
+  }
+  // vUv.y is 0 at the bottom of the screen. The video texture is stored the other way up.
   vec2 uv = frameUv(vec2(vUv.x, 1.0 - vUv.y));
   // A liquid bend while one project hands off to the next. It settles back to a still frame.
   float wobble = sin(uv.y * 16.0 + uTime * 3.2) * uWarp;
   uv += vec2(wobble, cos(uv.x * 12.0 - uTime * 2.2) * uWarp) * 0.07;
-  vec3 vid = texture2D(tVideo, clamp(vec2(uv.x, 1.0 - uv.y), 0.0, 1.0)).rgb;
-  float L = luma(vid);
-  vec3 pink = vec3(0.949, 0.298, 0.682);
-  vec3 amber = vec3(0.969, 0.553, 0.067);
-  vec3 aqua = vec3(0.486, 0.835, 0.941);
-  // The colour on the film is warped, not a straight ramp from one logo colour to the next.
-  float drift = sin(uv.x * 5.0 + uTime * 0.35) * 0.12 + cos(uv.y * 4.0 - uTime * 0.28) * 0.1;
-  vec3 grad = mix(pink, amber, smoothstep(0.15, 0.85, clamp(uv.y + drift, 0.0, 1.0)));
-  grad = mix(grad, aqua, smoothstep(0.2, 0.9, clamp(uv.x - drift, 0.0, 1.0)) * 0.65);
-  float sil = smoothstep(0.12, 0.62, L);
-  vec3 poster = mix(grad * 0.42, grad, sil);
-  // The picture stays the picture. The flat colour only tints it, so the frame does not turn into a logo gradient.
-  vec3 tinted = mix(poster, vid, 0.82);
-  float cell = bayer(gl_FragCoord.xy / 3.0);
-  tinted = mix(tinted * 0.88, tinted, smoothstep(0.18, 0.82, cell) * 0.5 + 0.5);
-  float cut = smoothstep(0.02, 1.0, uReveal);
-  vec3 col = mix(poster, tinted, cut * uReady);
-  float scrim = smoothstep(0.62, 0.05, gl_FragCoord.y / max(uView.y, 1.0));
-  col *= mix(1.0, 0.42, scrim * cut);
-  // Spectral shimmer only during the hand-off, plus a slow grade that follows the scroll.
+  vec3 col = texture2D(tVideo, clamp(vec2(uv.x, 1.0 - uv.y), 0.0, 1.0)).rgb;
+  // The headline scrim lives in CSS, capped at 35% on the left. This pass does not darken the frame.
+  // Spectral shimmer only during the hand-off.
   vec3 shine = mix(vec3(0.949, 0.298, 0.682), vec3(0.486, 0.835, 0.941), 0.5 + 0.5 * sin(uv.x * 6.0 + uTime + uScroll));
   shine = mix(shine, vec3(0.969, 0.553, 0.067), 0.35 + 0.35 * cos(uv.y * 5.0 - uScroll));
-  col = mix(col, shine, clamp(uWarp, 0.0, 1.0) * 0.62);
-  gl_FragColor = vec4(col, 1.0);
+  col = mix(col, shine, clamp(uWarp, 0.0, 1.0) * 0.35);
+  gl_FragColor = vec4(col, uReveal);
 }
 `;
 
@@ -117,9 +79,11 @@ void main() {
 
 export type IntroHandle = { restart: () => void; stop: () => void };
 
-// The dither opens onto a graded picture and stays there. The canvas never steps aside for the raw clip.
+// The canvas stays clear until a real frame exists, then fades the sharp picture in.
+// It is drawn at the screen's pixel ratio so a low-res buffer is not stretched into stripes.
 export function playIntro(canvas: HTMLCanvasElement, video: HTMLVideoElement): IntroHandle {
-  const renderer = new Renderer({ canvas, dpr: Math.min(window.devicePixelRatio || 1, 1.25), alpha: false, antialias: false });
+  const renderer = new Renderer({ canvas, dpr: Math.min(window.devicePixelRatio || 1, 2), alpha: true, antialias: false });
+  renderer.gl.clearColor(0, 0, 0, 0);
   const gl = renderer.gl;
   const camera = new Camera(gl);
   const scene = new Transform();
@@ -173,7 +137,8 @@ export function playIntro(canvas: HTMLCanvasElement, video: HTMLVideoElement): I
       texture.image = video;
       texture.needsUpdate = true;
       program.uniforms.uReady.value = 1;
-      reveal = Math.min(1, reveal + dt * 0.85);
+      // The first real frame is the picture. No slow fade up from a dark grade.
+      reveal = 1;
     }
     program.uniforms.uReveal.value = reveal;
     renderer.render({ scene, camera, frustumCull: false });

@@ -38,7 +38,13 @@
   object-fit: cover;
   display: block;
 }
-.cine-gl { z-index: 1; }
+/* The still is the first paint. The film fades in once it can play. The canvas stays clear until then. */
+.cine-poster { z-index: 0; object-position: 42% 18%; }
+.cine-video { z-index: 1; opacity: 0; transition: opacity 0.45s ease; }
+.cine-hero.is-footage .cine-video { opacity: 1; }
+.cine-gl { z-index: 2; opacity: 0; pointer-events: none; transition: opacity 0.45s ease; }
+/* The grade fades in only after a real frame is drawn, so it cannot cover the poster with black. */
+.cine-hero.is-open .cine-gl { opacity: 1; }
 .cine-copy {
   position: relative;
   z-index: 3;
@@ -60,7 +66,8 @@
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: linear-gradient(100deg, rgba(8, 6, 10, 0.78) 0%, rgba(8, 6, 10, 0.58) 32%, rgba(8, 6, 10, 0.16) 52%, transparent 68%);
+  /* Headline side only. 35% is the darkest this scrim is allowed to get. */
+  background: linear-gradient(100deg, rgba(8, 6, 10, 0.35) 0%, rgba(8, 6, 10, 0.16) 26%, transparent 46%);
   pointer-events: none;
 }
 .cine-hero h1 {
@@ -662,6 +669,9 @@ html.rz-flux-home .rz-home .cine-edit > .cine-display { color: #F4F6F7; }
   transform: scale(1.16);
   transform-origin: center;
 }
+/* The portrait crop was landing on the yellow globe. Keep the face and the chest logo in the window. */
+.cine-glass-card[href*="runners-club"] img { object-position: center 20%; }
+.cine-glass-card[href*="runners-club"] video { object-position: 76% 36%; }
 .cine-glass-card video { opacity: 0; }
 .cine-glass-card:hover video { opacity: 1; }
 .cine-glass-card::after {

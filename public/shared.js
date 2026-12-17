@@ -460,10 +460,20 @@ window.rzArmMontages = function rzArmMontages() {
     function play() {
       var next = url();
       if (!next) return;
-      if (video.getAttribute('src') !== next) video.src = next;
-      card.classList.add('is-playing', 'is-hover-preview');
-      var pending = video.play();
-      if (pending && pending.catch) pending.catch(function () { card.classList.remove('is-playing', 'is-hover-preview'); });
+      // data-start keeps a card on the face frame instead of whatever the file opens on.
+      var start = Number(card.dataset.start || 0);
+      var kick = function () {
+        if (card.dataset.start != null) {
+          try { video.currentTime = start; } catch (err) { /* seek waits until metadata */ }
+        }
+        card.classList.add('is-playing', 'is-hover-preview');
+        var pending = video.play();
+        if (pending && pending.catch) pending.catch(function () { card.classList.remove('is-playing', 'is-hover-preview'); });
+      };
+      if (video.getAttribute('src') !== next) {
+        video.src = next;
+        video.addEventListener('loadeddata', kick, { once: true });
+      } else kick();
     }
     function stop() {
       card.classList.remove('is-playing', 'is-hover-preview');

@@ -26,7 +26,10 @@
 .rz-cs-gallery img.rz-pillar,.rz-cs-frame img.rz-pillar{object-fit:cover!important;object-position:center!important;transform:none!important}
 .rz-cs-gallery button:hover img.rz-pillar{transform:none!important}
 .rz-cs-frame img,.rz-cs-frame video{view-transition-name:rz-cover;position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:var(--rz-focus,center);image-rendering:auto}
-.rz-cs-frame video{background:transparent}
+/* The still sits under the film. Taps pass through it to the play control. */
+.rz-cs-frame img.rz-cs-poster{pointer-events:none}
+.rz-cs-frame video{background:transparent;z-index:1;pointer-events:auto}
+.rz-cs-frame button.rz-cs-hit{z-index:2}
 /* Cover cards never letterbox, even if an older class still asks for contain. */
 .rz-cs-frame.is-contain{background:#161214}
 .rz-cs-frame.is-contain img{object-fit:cover;background:#161214}
@@ -124,6 +127,9 @@ html:has(.rz-portfolio.rz-cs){scroll-padding-top:168px}
 .rz-iv-play,.rz-iv-stage{position:relative;display:block;width:100%;aspect-ratio:9/16;padding:0;border:0;border-radius:16px;overflow:hidden;background:#161214;cursor:pointer}
 .rz-iv-card.is-lead .rz-iv-play,.rz-iv-card.is-lead .rz-iv-stage{flex:1;aspect-ratio:auto;min-height:0;height:auto}
 .rz-iv-play img,.rz-iv-stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover;display:block;transition:transform .45s ease}
+/* The photo must not eat the tap. The button is the play target. */
+.rz-iv-play{z-index:1}
+.rz-iv-play img{pointer-events:none}
 .rz-iv-play img.is-crop{inset:auto;max-width:none;object-fit:fill}
 .rz-iv-card:hover .rz-iv-play img{transform:scale(1.04)}
 /* Small frosted play control in the corner, so it does not sit on a face. */

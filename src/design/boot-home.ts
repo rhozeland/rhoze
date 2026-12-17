@@ -300,7 +300,8 @@ export function bootHome() {
       }
       void import("./cine-gl").then((m) => {
         intro = m.playIntro(canvas, video);
-        canvas.addEventListener("cine-open", () => hero.classList.add("is-footage"));
+        // is-footage already shows the film. is-open only fades the grade in once it has a frame.
+        canvas.addEventListener("cine-open", () => hero.classList.add("is-footage", "is-open"));
         const lens = hero.querySelector<HTMLElement>(".cine-lens");
         if (lens) void m.mountLens(lens);
         hero.querySelectorAll<HTMLElement>(".cine-row").forEach((row) => {

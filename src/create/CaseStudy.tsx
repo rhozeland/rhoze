@@ -1,5 +1,6 @@
 // Presentational pieces of the v2 project page (case study and lighter archive form). No data access here.
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { BadgeCheck, Check, Copy, Camera, Clapperboard, Film, Handshake, Instagram, Layers, Mic, Play, Scissors, Sparkles, Users, ArrowUpRight, type LucideIcon } from "lucide-react";
 import { coverChain, shortKey, type BtsClip, type BtsStep, type CaseChapter, type RhozeosStamp } from "./case-study";
 import "./case-study.css";
@@ -17,10 +18,13 @@ export function CaseMedia({ youtube, video, cover, ratio, title, fit, focus }: {
   const [size, setSize] = useState<{ w: number; h: number }>();
   const [on, setOn] = useState(false);
   const [dead, setDead] = useState(false);
+  const clip = useRef<HTMLVideoElement>(null);
   const reduced = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // A phone ignores play() that was not started by a tap. The button stays up until that tap.
+  const coarse = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
   useEffect(() => { setI(0); setSize(undefined); setDead(false); setOn(false); }, [youtube, cover, video]);
-  // Poster paints first. Playback starts on the next frame unless the visitor asked for less motion.
-  useEffect(() => { if (!reduced && (youtube || (video && !dead))) setOn(true); }, [reduced, youtube, video, dead]);
+  // Poster paints first. A desktop may start on its own. A phone waits for the tap.
+  useEffect(() => { if (!reduced && !coarse && (youtube || (video && !dead))) setOn(true); }, [reduced, coarse, youtube, video, dead]);
   const poster = i < chain.length ? chain[i] : "";
   // A dead file must not erase the frame. The poster stays and fills it.
   if (!poster && !youtube && (!video || dead)) return null;
@@ -29,12 +33,23 @@ export function CaseMedia({ youtube, video, cover, ratio, title, fit, focus }: {
   const still = <img className="rz-cs-poster" src={poster} alt="" decoding="async" onError={() => setI(i + 1)}
     onLoad={(e) => { const el = e.currentTarget; if (el.naturalWidth <= 120 && i + 1 < chain.length) setI(i + 1); else if (el.naturalWidth) setSize({ w: el.naturalWidth, h: el.naturalHeight }); }} />;
   const playLocal = Boolean(video && !youtube && !dead);
+  // The tap itself calls play(), in this same turn, so iOS and Android accept it.
+  const start = () => {
+    const v = clip.current;
+    if (v) {
+      v.muted = true;
+      v.playsInline = true;
+      void v.play().then(() => flushSync(() => setOn(true))).catch(() => undefined);
+      return;
+    }
+    flushSync(() => setOn(true));
+  };
   return <figure className={`rz-cs-cover rz-cs-stage${shape < 0.99 ? " is-tall" : ""}${shape > 2 ? " is-band" : ""}${Math.abs(shape - 1) < 0.04 ? " is-square" : ""}`}>
     <div className="rz-cs-frame" style={{ "--r": shape, ...(focus ? { "--rz-focus": focus } : {}) } as CSSProperties}>
       {poster && still}
-      {playLocal && <video src={video} poster={poster || undefined} autoPlay={!reduced} muted loop playsInline preload="metadata" aria-label={title} onError={() => setDead(true)} />}
+      {playLocal && <video ref={clip} src={video} poster={poster || undefined} autoPlay={!reduced && !coarse} muted loop playsInline preload="metadata" aria-label={title} onError={() => setDead(true)} onClick={start} />}
       {youtube && on && <iframe src={`https://www.youtube-nocookie.com/embed/${youtube}?autoplay=1&mute=1&rel=0&playsinline=1`} title={title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen />}
-      {youtube && !on && <button type="button" onClick={() => setOn(true)} aria-label={`Play ${title}`}><span className="rz-cs-play" aria-hidden><Play size={24} fill="currentColor" strokeWidth={0} /></span></button>}
+      {(youtube || playLocal) && !on && <button type="button" className="rz-cs-hit" onClick={start} aria-label={`Play ${title}`}><span className="rz-cs-play" aria-hidden><Play size={24} fill="currentColor" strokeWidth={0} /></span></button>}
     </div>
   </figure>;
 }
@@ -116,7 +131,8 @@ function MadeClip({ clip }: { clip: BtsClip }) {
   }, [still]);
   const [w, h] = (clip.ratio || "16/9").split("/").map(Number);
   return <video ref={ref} className="rz-cs-made-clip" style={{ aspectRatio: `${w} / ${h}`, flexGrow: w / h } as CSSProperties} src={near ? clip.src : undefined} poster={clip.poster}
-    muted loop playsInline preload="none" aria-label={clip.label} disablePictureInPicture />;
+    muted loop playsInline preload="none" aria-label={clip.label} disablePictureInPicture
+    onClick={(e) => { const v = e.currentTarget; v.muted = true; v.playsInline = true; if (v.paused) void v.play().catch(() => undefined); }} />;
 }
 
 /** One still. An ultrawide file keeps its own ratio in a full-width band instead of a 16:9 box. */

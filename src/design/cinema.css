@@ -620,11 +620,15 @@ html.rz-flux-home .cine-hero .cine-lead {
   margin: 0 0 18px;
   font: 500 clamp(2rem, 4vw, 3.4rem)/0.95 "Neue Haas Grotesk Display Pro", Inter, system-ui, sans-serif;
   letter-spacing: -0.04em;
-  color: #231F20;
+  color: #F4F6F7;
 }
+/* These headings sit on the dark ink. The shared theme would paint them ink-on-ink. */
+html.rz-flux-home .rz-home .cine-glass h2,
+html.rz-flux-home .rz-home .cine-edit > .cine-display { color: #F4F6F7; }
 .cine-glass-row {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  /* Twelve cards: four across is three full rows. Five across left a short last row. */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
 }
 .cine-glass-card {
@@ -649,6 +653,14 @@ html.rz-flux-home .cine-hero .cine-lead {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center;
+  background: #161214;
+}
+/* The Luckz film is letterboxed. Scale just enough that the bars fall outside the card. */
+.cine-glass-card[href*="luckz"] img,
+.cine-glass-card[href*="luckz"] video {
+  transform: scale(1.16);
+  transform-origin: center;
 }
 .cine-glass-card video { opacity: 0; }
 .cine-glass-card:hover video { opacity: 1; }
@@ -694,6 +706,10 @@ html.rz-flux-home .cine-hero .cine-lead {
   font: 600 0.98rem/1.2 "Neue Haas Grotesk Display Pro", Inter, system-ui, sans-serif;
   letter-spacing: -0.02em;
   text-shadow: none;
+}
+@media (max-width: 1100px) {
+  /* Three across still divides twelve, so the last row stays full. */
+  .cine-glass-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 900px) {
   .cine-glass-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }

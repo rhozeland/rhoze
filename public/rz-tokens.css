@@ -1,5 +1,5 @@
 /* Shared Rhoze design tokens and type scale (Brand Guide 2025: one grotesque, weights 300/400/500 only, five swatches + text). Same names on rhozeland.com and RhozeOS; do not add extra radii, shadows, gradients or fonts. */
-@import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500&display=swap');
+/* Inter is loaded from a link in the page. A CSS @import of the variable font URL made Google return 400 and stopped the production CSS from loading. */
 :root{
   --rz-paper:#F4F6F7;--rz-card:#FFFFFF;--rz-ink:#231F20;--rz-ink-2:#4A4546;--rz-mute:#756F70;--rz-line:rgba(35,31,32,.08);
   --rz-pink:#F24CAE;--rz-sky:#7CD5F0;--rz-orange:#F78D11;--rz-mint:#70CDA9;--rz-yellow:#FAE704;--rz-text:#231F20;--rz-magenta:var(--rz-pink);--rz-aqua:var(--rz-sky);--rz-green:var(--rz-mint);--rz-canvas:linear-gradient(180deg,#C2E6E8 0%,#F4F6F7 100%);--rz-focus:#F24CAE;

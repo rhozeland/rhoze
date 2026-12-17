@@ -52,29 +52,19 @@ void main(){
   vec2 pull=uPointer-uv;
   float near=exp(-dot(pull,pull)*5.5);
   p+=pull*near*0.45 + uVel*0.22;
-  float t=uTime*mix(0.13,0.015,uStill);
+  /* Slow. The field should read as dark liquid, with the brand colours only as a sheen. */
+  float t=uTime*mix(0.045,0.012,uStill);
   vec2 q=vec2(fbm(p+t), fbm(p+vec2(5.2,1.3)-t*0.8));
   vec2 r=vec2(fbm(p+2.1*q+vec2(1.7,9.2)+t*0.4), fbm(p+2.1*q.yx-t*0.3));
   float f=fbm(p+2.6*r + uScroll*vec2(0.4,-0.2));
-  vec3 pink=vec3(0.949,0.298,0.682);
-  vec3 sky=vec3(0.486,0.835,0.941);
-  vec3 orange=vec3(0.969,0.553,0.067);
-  vec3 mint=vec3(0.439,0.804,0.663);
-  vec3 yellow=vec3(0.980,0.906,0.016);
-  vec3 col=mix(uA, uB, smoothstep(0.25,0.75,f));
-  col=mix(col, mix(pink,orange,f), 0.55);
-  col=mix(col, sky, smoothstep(0.4,0.9,r.x)*0.55);
-  col=mix(col, mint, smoothstep(0.5,0.95,q.y)*0.4);
-  col=mix(col, yellow, smoothstep(0.78,0.98,f)*0.22);
-  col=mix(col, uTint, 0.22);
-  float edge=length(r-q);
-  col.r=mix(col.r, pink.r, edge*0.45);
-  col.b=mix(col.b, sky.b, edge*0.4 + uScroll*0.08);
-  float caustic=pow(abs(sin(f*16.0+t*2.0)), 10.0);
-  col+=caustic*0.1;
+  vec3 ink=vec3(0.09,0.075,0.08);
+  vec3 wash=mix(uA, uB, smoothstep(0.3,0.8,f));
+  vec3 col=mix(ink, wash, 0.22);
+  col=mix(col, uTint, 0.06);
+  float sheen=smoothstep(0.62,0.94,f);
+  col+=sheen*0.05;
   float grain=hash(gl_FragCoord.xy+fract(uTime*13.0)*80.0)-0.5;
-  col+=grain*0.04;
-  col=mix(vec3(0.957,0.965,0.969), col, 0.72);
+  col+=grain*0.025;
   o=vec4(col,1.0);
 }`;
   function compile(type, src) {

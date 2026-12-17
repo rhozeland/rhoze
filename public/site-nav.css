@@ -50,6 +50,15 @@ header.site-nav.rz-hd.is-stuck{background:color-mix(in srgb,var(--rz-paper) 80%,
 /* The pill and its label were both ink, so the selected word vanished. White on the ink pill, on every page. */
 .rz-ib[aria-current="page"]{background:#231F20!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
 .rz-ib[aria-current="page"] .rz-nav-label,.rz-ib[aria-current="page"] svg{color:#fff!important;stroke:#fff!important;-webkit-text-fill-color:#fff!important}
+/* Homepage type is ink. That rule was painting the selected word the same colour as this pill, on Shop and every other route. */
+html.rz-home-page .rz-ib[aria-current="page"],
+html.rz-home-page .rz-ib[aria-current="page"] .rz-nav-label,
+.rz-shop2-shell .rz-ib[aria-current="page"],
+.rz-shop2-shell .rz-ib[aria-current="page"] .rz-nav-label{
+  color:#fff!important;-webkit-text-fill-color:#fff!important;
+}
+html.rz-home-page .rz-ib[aria-current="page"] svg,
+.rz-shop2-shell .rz-ib[aria-current="page"] svg{stroke:#fff!important;color:#fff!important}
 .rz-ib img{width:28px;height:28px;border-radius:var(--rz-r-ctrl);object-fit:cover}
 :is(.rz-ib,.rz-cta,.rz-hd-signin,.rz-brand,.rz-room,.rz-sheet-row,.rz-ft a,.rz-tabbar a,.rz-acct-menu :is(a,button)):focus-visible{outline:2px solid var(--rz-focus);outline-offset:2px}
 .rz-ib[data-tip]::after{content:attr(data-tip);position:absolute;top:calc(100% + 8px);left:50%;z-index:5;transform:translate(-50%,-4px);padding:.35rem .65rem;border-radius:var(--rz-r-ctrl);background:var(--rz-ink);color:var(--rz-paper);font:500 .75rem/1 var(--rz-body);letter-spacing:0;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s ease,transform .15s ease}

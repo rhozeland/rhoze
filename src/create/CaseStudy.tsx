@@ -123,7 +123,9 @@ function MadeClip({ clip }: { clip: BtsClip }) {
 function GalleryFrame({ src, title, index, onOpen }: { src: string; title: string; index: number; onOpen: () => void }) {
   const [ratio, setRatio] = useState(0);
   const band = ratio > 2.05;
-  return <li className={band ? "is-band" : ""}>
+  // A tall photo gets a tall tile, so it is not letterboxed inside a wide frame.
+  const portrait = ratio > 0 && ratio < 0.95;
+  return <li className={band ? "is-band" : portrait ? "is-portrait" : ""}>
     <button type="button" onClick={onOpen} aria-label={`Open photo ${index + 1} of ${title}`}>
       <img src={src} alt={`${title}, photo ${index + 1}`} loading="lazy" decoding="async" style={band ? { aspectRatio: String(ratio) } : undefined}
         onLoad={(e) => { const el = e.currentTarget; if (el.naturalWidth) setRatio(el.naturalWidth / el.naturalHeight); }} />

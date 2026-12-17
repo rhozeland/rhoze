@@ -3221,10 +3221,22 @@
         <!-- Full-bleed reel. The picture is footage. The words sit on top of it. -->
         <section class="cine-hero" data-ink="work" aria-labelledby="homepage-title">
           <div class="cine-stage" data-flux-light>
-            <img class="cine-poster" src="/hero/runners-club-poster.webp" alt="" width="1080" height="1920" fetchpriority="high" decoding="async" />
-            <!-- Two players. The one on screen never has its file changed. The spare loads the next clip off to the side. -->
-            <video class="cine-video" muted playsinline preload="none" poster="/hero/runners-club-poster.webp"></video>
-            <video class="cine-video" muted playsinline preload="none" aria-hidden="true"></video>
+            <!-- First frame of the one reel. The phone source swaps in before paint, so a narrow screen never flashes the wide still. -->
+            <picture>
+              <source media="(max-width: 720px)" srcset="/hero/hero-reel-mobile-poster.webp" />
+              <img class="cine-poster" src="/hero/hero-reel-poster.webp" alt="" width="1920" height="1080" fetchpriority="high" decoding="async" />
+            </picture>
+            <!-- One film. Chapters are times inside it, not separate files. -->
+            <video class="cine-video" muted playsinline autoplay loop preload="auto" poster="/hero/hero-reel-poster.webp"></video>
+            <script>
+              (function () {
+                var phone = window.matchMedia("(max-width: 720px)").matches;
+                var v = document.querySelector(".cine-hero video.cine-video");
+                if (!v) return;
+                v.poster = phone ? "/hero/hero-reel-mobile-poster.webp" : "/hero/hero-reel-poster.webp";
+                v.src = phone ? "/hero/hero-reel-mobile.mp4" : "/hero/hero-reel.mp4";
+              })();
+            </script>
             <canvas class="cine-gl" aria-hidden="true"></canvas>
           </div>
           <div class="cine-copy">

@@ -8,7 +8,7 @@ if(film)film.addEventListener('click',function(){
 
 // Story proof tiles and the moving strip use flagship projects only (case-studies.json). Toronto EMC,
 // Angry Mortgage and Young $teelo stay in the /work archive only.
-var skip=/indol[eé]stic|toronto[- ]emc|academy of emc|angry[- ]mortgage|teelo/i;
+var skip=/indol[eé]stic|toronto[- ]emc|academy of emc|angry[- ]mortgage|teelo|toronto[- ]wholesale/i;
 var track=document.querySelector('.story-work-track'), tiles=document.querySelector('[data-flagship-tiles]');
 function flagship(d){return ((d&&d.caseStudies)||[]).filter(function(c){
  // Palapa's photo is banned on this page. The text-only client chip stays.

@@ -23,6 +23,9 @@ uniform vec2 uView;
 uniform vec2 uSubject;
 uniform vec2 uPlace;
 uniform float uZoom;
+uniform float uWarp;
+uniform float uTime;
+uniform float uScroll;
 
 float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
 
@@ -65,23 +68,32 @@ void main() {
   // vUv.y is 0 at the bottom of the screen. Screen y here grows downward, matching a photo.
   // The video texture is stored the other way up, so the sample flips y or the face lands upside down.
   vec2 uv = frameUv(vec2(vUv.x, 1.0 - vUv.y));
+  // A liquid bend while one project hands off to the next. It settles back to a still frame.
+  float wobble = sin(uv.y * 16.0 + uTime * 3.2) * uWarp;
+  uv += vec2(wobble, cos(uv.x * 12.0 - uTime * 2.2) * uWarp) * 0.07;
   vec3 vid = texture2D(tVideo, clamp(vec2(uv.x, 1.0 - uv.y), 0.0, 1.0)).rgb;
   float L = luma(vid);
   vec3 pink = vec3(0.949, 0.298, 0.682);
   vec3 amber = vec3(0.969, 0.553, 0.067);
   vec3 aqua = vec3(0.486, 0.835, 0.941);
-  vec3 grad = mix(pink, amber, smoothstep(0.15, 0.85, uv.y));
-  grad = mix(grad, aqua, smoothstep(0.2, 0.9, uv.x) * 0.85);
+  // The colour on the film is warped, not a straight ramp from one logo colour to the next.
+  float drift = sin(uv.x * 5.0 + uTime * 0.35) * 0.12 + cos(uv.y * 4.0 - uTime * 0.28) * 0.1;
+  vec3 grad = mix(pink, amber, smoothstep(0.15, 0.85, clamp(uv.y + drift, 0.0, 1.0)));
+  grad = mix(grad, aqua, smoothstep(0.2, 0.9, clamp(uv.x - drift, 0.0, 1.0)) * 0.65);
   float sil = smoothstep(0.12, 0.62, L);
   vec3 poster = mix(grad * 0.42, grad, sil);
-  // Settled look: the footage stays inside the colour. A softer, finer dot than before, so hair and a checked jacket keep their detail.
-  vec3 tinted = mix(poster, vid, 0.52);
+  // The picture stays the picture. The flat colour only tints it, so the frame does not turn into a logo gradient.
+  vec3 tinted = mix(poster, vid, 0.82);
   float cell = bayer(gl_FragCoord.xy / 3.0);
   tinted = mix(tinted * 0.88, tinted, smoothstep(0.18, 0.82, cell) * 0.5 + 0.5);
   float cut = smoothstep(0.02, 1.0, uReveal);
   vec3 col = mix(poster, tinted, cut * uReady);
   float scrim = smoothstep(0.62, 0.05, gl_FragCoord.y / max(uView.y, 1.0));
   col *= mix(1.0, 0.42, scrim * cut);
+  // Spectral shimmer only during the hand-off, plus a slow grade that follows the scroll.
+  vec3 shine = mix(vec3(0.949, 0.298, 0.682), vec3(0.486, 0.835, 0.941), 0.5 + 0.5 * sin(uv.x * 6.0 + uTime + uScroll));
+  shine = mix(shine, vec3(0.969, 0.553, 0.067), 0.35 + 0.35 * cos(uv.y * 5.0 - uScroll));
+  col = mix(col, shine, clamp(uWarp, 0.0, 1.0) * 0.62);
   gl_FragColor = vec4(col, 1.0);
 }
 `;
@@ -124,6 +136,9 @@ export function playIntro(canvas: HTMLCanvasElement, video: HTMLVideoElement): I
       uSubject: { value: [0.5, 0.3] },
       uPlace: { value: [0.7, 0.35] },
       uZoom: { value: 1 },
+      uWarp: { value: 0 },
+      uTime: { value: 0 },
+      uScroll: { value: 0 },
     },
   });
   const mesh = new Mesh(gl, { geometry: new Triangle(gl), program });
@@ -149,6 +164,10 @@ export function playIntro(canvas: HTMLCanvasElement, video: HTMLVideoElement): I
     program.uniforms.uSubject.value = [subject[0] || 0.5, subject[1] || 0.3];
     program.uniforms.uPlace.value = [place[0] || 0.7, place[1] || 0.35];
     program.uniforms.uZoom.value = Number(video.dataset.zoom || 1);
+    // The page writes these. Warp is the liquid hand-off. Scroll tints the grade.
+    program.uniforms.uWarp.value = Number(video.dataset.warp || 0);
+    program.uniforms.uTime.value = now / 1000;
+    program.uniforms.uScroll.value = Number(document.documentElement.dataset.fluxShift || 0);
     if (video.videoWidth) program.uniforms.uVideo.value = [video.videoWidth, video.videoHeight];
     if (video.readyState >= 2) {
       texture.image = video;

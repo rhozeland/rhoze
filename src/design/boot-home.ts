@@ -29,8 +29,9 @@ const REELS: Reel[] = [
   // The hold is the still two-shot: both faces sharp, her face in the right third, the words on the basket.
   { name: "Rising Phoenix", href: "/project/jsal-rising-phoenix", tag: "Live", src: "/hero/jsal.mp4", phoneSrc: "/hero/jsal-720.mp4", poster: "/covers/jsal-rising-phoenix-16x9.webp", start: 0.3, span: 0.7, subject: [0.68, 0.45], desk: { place: [0.73, 0.24], zoom: 1 }, phone: { place: [0.52, 0.28], zoom: 1.35 } },
   { name: "Toronto Blockchain Week", href: "/project/toronto-blockchain-week", tag: "Event", src: "/videos/rz-toronto-blockchain-week.mp4", poster: "/galleries/toronto-blockchain-week/01.jpg", start: 1.2, span: 5, subject: [0.55, 0.28], desk: { place: [0.76, 0.34], zoom: 1.65 }, phone: { place: [0.5, 0.26], zoom: 1.3 } },
-  // The master is a face-filling mic close-up, or a couch shot whose face is stuck on the left. Phone keeps the close-up. Desktop uses Rising Phoenix instead.
-  { name: "Ess B", href: "/project/just-call-me-ess-b", tag: "Music", src: "/hero/ess-b.mp4", phoneSrc: "/hero/ess-b-720.mp4", poster: "/covers/just-call-me-ess-b.webp", start: 0.4, span: 1.05, subject: [0.55, 0.3], desk: { place: [0.80, 0.42], zoom: 1.30 }, phone: { place: [0.5, 0.2], zoom: 1.08 }, skipDesk: true },
+  { name: "Ess B", href: "/project/just-call-me-ess-b", tag: "Live", src: "/hero/ess-b.mp4", phoneSrc: "/hero/ess-b-720.mp4", poster: "/covers/just-call-me-ess-b.webp", start: 0.4, span: 1.05, subject: [0.55, 0.3], desk: { place: [0.72, 0.38], zoom: 1.15 }, phone: { place: [0.5, 0.2], zoom: 1.08 } },
+  // The night's stills, graded, with her face in frame. The title in the case file is After The Night Ends.
+  { name: "After The Night Ends", href: "/project/semiah-after-the-night-ends", tag: "Event", src: "/videos/after-the-night-ends.mp4", phoneSrc: "/videos/after-the-night-ends-720.mp4", poster: "/covers/semiah-after-the-night-ends-16x9.webp", start: 0.4, span: 8, subject: [0.42, 0.48], desk: { place: [0.58, 0.42], zoom: 1.05 }, phone: { place: [0.42, 0.32], zoom: 1.15 } },
 ];
 
 const phoneFrame = () => matchMedia("(max-width: 720px)").matches;
@@ -74,7 +75,15 @@ export function bootHome() {
   let orbTarget = 0;
   let orbVel = 0;
   let last = performance.now();
-  const born = last;
+  // How long one project stays up before the liquid hand-off.
+  const HOLD = 6.5;
+  let hold = 0;
+  let warp = 0;
+  let warpVel = 0;
+  let lensX = 0;
+  let lensTarget = 0;
+  let lensVel = 0;
+  let picking = false;
 
   // Ess B stays on a phone. On a desktop the tab is gone, so that close-up never opens there.
   const showTabs = () => {
@@ -87,6 +96,7 @@ export function bootHome() {
     const reel = REELS[i];
     if (!reel || !video) return;
     index = i;
+    hold = 0;
     tabs.forEach((tab, n) => tab.setAttribute("aria-selected", n === i ? "true" : "false"));
     if (name) name.textContent = reel.name;
     if (link) {
@@ -124,6 +134,8 @@ export function bootHome() {
       video.currentTime = reel.start;
     }
     scrubTarget = 0;
+    // Kick the liquid bend. The tick springs it back to a still picture.
+    if (video && reveal) video.dataset.warp = "1";
     if (reveal) intro?.restart();
     const tab = tabs[i];
     if (tab && orb) orbTarget = tab.offsetLeft + tab.offsetWidth / 2;
@@ -132,6 +144,25 @@ export function bootHome() {
   tabs.forEach((tab) => {
     tab.addEventListener("click", () => loadReel(Number(tab.dataset.reel), true));
   });
+  // Drag along the glass bar to land on a project. A click on a name does the same.
+  const fluxBar = hero.querySelector<HTMLElement>(".cine-flux");
+  const pickFrom = (clientX: number) => {
+    if (!fluxBar) return;
+    const r = fluxBar.getBoundingClientRect();
+    const t = Math.min(1, Math.max(0, (clientX - r.left) / Math.max(1, r.width)));
+    const i = Math.round(t * (REELS.length - 1));
+    if (i !== index) loadReel(i, true);
+  };
+  fluxBar?.addEventListener("pointerdown", (e) => {
+    if ((e.target as HTMLElement).closest("button")) return;
+    picking = true;
+    fluxBar.setPointerCapture(e.pointerId);
+    pickFrom(e.clientX);
+  });
+  fluxBar?.addEventListener("pointermove", (e) => { if (picking) pickFrom(e.clientX); });
+  const endPick = () => { picking = false; };
+  fluxBar?.addEventListener("pointerup", endPick);
+  fluxBar?.addEventListener("pointercancel", endPick);
 
   const string = hero.querySelector<SVGSVGElement>(".cine-string");
   const setScrub = (clientX: number) => {
@@ -157,11 +188,7 @@ export function bootHome() {
     });
   });
 
-  // Words fall into place on a spring, one after another.
-  const words = [...document.querySelectorAll<HTMLElement>(".cine-w")];
-  const wordState = words.map(() => ({ y: 48, vel: 0, o: 0 }));
-  words.forEach((el) => { el.style.opacity = "0"; el.style.transform = "translateY(48px)"; });
-
+  // The headline stays solid. A fade-and-drop was landing on the subline and reading as grey type.
   const fan = document.querySelector<HTMLElement>(".cine-fan");
   const fanItems = [...document.querySelectorAll<HTMLElement>(".cine-fan-item")];
   const fanLift = fanItems.map(() => ({ v: 80, vel: 0 }));
@@ -169,23 +196,35 @@ export function bootHome() {
   const tick = (now: number) => {
     const dt = Math.min(0.032, (now - last) / 1000);
     last = now;
-    words.forEach((el, i) => {
-      const delay = i * 0.07;
-      const t = Math.max(0, (now - born) / 1000 - 0.12 - delay);
-      if (t <= 0) return;
-      const next = spring(wordState[i].y, 0, wordState[i].vel, dt, 180, 16);
-      wordState[i].y = next.v;
-      wordState[i].vel = next.vel;
-      wordState[i].o += (1 - wordState[i].o) * Math.min(1, dt * 6);
-      el.style.transform = `translateY(${wordState[i].y.toFixed(2)}px)`;
-      el.style.opacity = wordState[i].o.toFixed(3);
-    });
     const live = tabs[index];
     if (live) orbTarget = live.offsetLeft + live.offsetWidth / 2;
     const orbNext = spring(orbX, orbTarget, orbVel, dt, 320, 24);
     orbX = orbNext.v;
     orbVel = orbNext.vel;
     if (orb) orb.style.transform = `translate(${orbX}px, -50%) translateX(-50%)`;
+    const warpNext = spring(warp, 0, warpVel, dt, 80, 12);
+    warp = warpNext.v;
+    warpVel = warpNext.vel;
+    if (video) video.dataset.warp = Math.max(0, warp).toFixed(3);
+    document.documentElement.dataset.fluxShift = ((window.scrollY || 0) / 700).toFixed(3);
+    const flux = hero.querySelector<HTMLElement>(".cine-flux");
+    const lens = hero.querySelector<HTMLElement>(".cine-flux-lens");
+    const seg = tabs[index];
+    if (seg) {
+      lensTarget = seg.offsetLeft;
+      const lensNext = spring(lensX, lensTarget, lensVel, dt, 280, 22);
+      lensX = lensNext.v;
+      lensVel = lensNext.vel;
+      if (lens) {
+        lens.style.width = `${seg.offsetWidth}px`;
+        lens.style.transform = `translate3d(${lensX.toFixed(1)}px, 0, 0)`;
+      }
+      seg.style.setProperty("--p", Math.min(1, hold / HOLD).toFixed(3));
+    }
+    if (!reduced() && !picking && !dragging) {
+      hold += dt;
+      if (hold >= HOLD) loadReel((index + 1) % REELS.length, true);
+    }
     // Hold the playhead inside this reel's upright window. timeupdate alone misses a seek.
     const reelNow = REELS[index];
     if (!dragging && video && reelNow && video.duration && !reduced()) {
@@ -287,14 +326,22 @@ export function bootHome() {
   }
 
   // Hover films stay unloaded until a pointer actually arrives.
-  document.querySelectorAll<HTMLElement>(".cine-row[data-src]").forEach((row) => {
-    const clip = row.querySelector<HTMLVideoElement>("video");
-    row.addEventListener("pointerenter", () => {
-      if (!clip || reduced()) return;
-      const src = row.dataset.src;
-      if (src && clip.getAttribute("src") !== src) clip.src = src;
-      void clip.play().catch(() => undefined);
+  // A small tilt and a light spot follow the pointer. Reduced motion stays flat.
+  document.querySelectorAll<HTMLElement>(".cine-glass-card").forEach((card) => {
+    card.addEventListener("pointermove", (e) => {
+      if (reduced()) return;
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      card.style.setProperty("--rx", `${(-y * 6).toFixed(2)}deg`);
+      card.style.setProperty("--ry", `${(x * 8).toFixed(2)}deg`);
+      card.style.setProperty("--lx", `${e.clientX - r.left}px`);
+      card.style.setProperty("--ly", `${e.clientY - r.top}px`);
     });
-    row.addEventListener("pointerleave", () => { clip?.pause(); });
+    card.addEventListener("pointerleave", () => {
+      card.style.setProperty("--rx", "0deg");
+      card.style.setProperty("--ry", "0deg");
+    });
   });
+  // The loops themselves are armed in shared.js: hover on a desktop, in-view on a phone.
 }

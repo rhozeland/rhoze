@@ -97,7 +97,10 @@ html:not(.site-embedded) body:has(.site-nav) .rz-flow.rz-shop2-shell{overflow:vi
 @media(max-width:1100px){.rz-rack-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:800px){
   .rz-look-lead,.rz-look-pair,.rz-look-close{grid-template-columns:1fr}
-  .rz-look-card,.rz-look-lead .rz-look-card,.rz-look-close .rz-look-card{min-height:0;aspect-ratio:3/4}
+  .rz-look-card,.rz-look-lead .rz-look-card,.rz-look-close .rz-look-card{min-height:0;aspect-ratio:auto;display:grid;grid-template-rows:auto auto;background:transparent}
+  /* The name sits under the photo on a phone, not across it. */
+  .rz-look-card img{position:relative;inset:auto;width:100%;height:auto;aspect-ratio:3/4;border-radius:22px}
+  .rz-look-chip{position:static;opacity:1;transform:none;max-width:none;margin-top:8px;padding:0 2px;background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
   .rz-look-card.is-group,.rz-look-card.is-wide{aspect-ratio:3/2}
   .rz-shop-hero{grid-template-columns:1fr;gap:16px;align-items:start;min-height:0;padding:0 0 4px}
   .rz-shop-hero h1{margin:10px 0 0;font-size:clamp(3.1rem,12vw,3.6rem);line-height:.9;letter-spacing:-.045em}

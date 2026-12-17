@@ -17,14 +17,11 @@ describe("cover manifest", () => {
     expect(readFileSync("public/rz-discover.css", "utf8")).not.toContain("scale(2.05)");
     expect(readFileSync("src/create/case-study.css", "utf8")).not.toContain("scale(2.25)");
   });
-  it("uses the butcher at work as the meat shop cover", () => {
-    expect(COVERS["toronto-wholesale-meats"].cover).toBe("/work/twm-cover.webp");
-    expect(COVERS["toronto-wholesale-meats"].poster).toBe("/work/twm-cover.webp");
-    expect(COVERS["toronto-wholesale-meats"].hero).toBe("/work/twm-cover.webp");
-    expect(COVERS["toronto-wholesale-meats"].focal).toBe("50% 12%");
+  it("keeps the Runner's Club cover crop and leaves the meat shop off the public list", () => {
+    expect(COVERS["toronto-wholesale-meats" as keyof typeof COVERS]).toBeUndefined();
     expect(COVERS["runners-club"].cover).toBe("/work/runners-club-cover.webp");
     expect(COVERS["runners-club"].focal).toBe("50% 8%");
-    expect(COVERS["toronto-wholesale-meats"].weak).toBeUndefined();
+    expect(COVERS["semiah-after-the-night-ends"].hero).toBe("/covers/semiah-after-the-night-ends-16x9.webp");
   });
   it("keeps weak stills and Saunoa out of the hero list", () => {
     expect(COVERS["saunoa" as keyof typeof COVERS]).toBeUndefined();

@@ -9,7 +9,7 @@ describe("work buckets", () => {
     expect(workBuckets(item)).not.toContain("music");
   });
 
-  it("turns a stored music video category into Music", () => {
+  it("turns a stored film category into Music", () => {
     expect(workLabel({ discipline: ["Music Video"] })).toBe("Music");
     expect(workLabel({ tag: "musicvideo" })).toBe("Music");
     expect(workBuckets({ kind: "music", category: "visual" })).toEqual(expect.arrayContaining(["videos", "music"]));

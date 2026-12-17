@@ -47,12 +47,11 @@ export const COVERS: Record<string, CoverEntry> = {
     "poster": "/covers/house-of-horror-2026.webp",
     "hero": "/covers/house-of-horror-2026-16x9.webp"
   },
-  "toronto-wholesale-meats": {
-    "cover": "/work/twm-cover.webp",
-    // Wider shop photo: his eyes and the chest patch both sit in a 16:9 crop.
-    "focal": "50% 12%",
-    "poster": "/work/twm-cover.webp",
-    "hero": "/work/twm-cover.webp"
+  "semiah-after-the-night-ends": {
+    "poster": "/covers/semiah-after-the-night-ends.webp",
+    "hero": "/covers/semiah-after-the-night-ends-16x9.webp",
+    "loop": "/videos/after-the-night-ends.mp4",
+    "loop16x9": "/videos/after-the-night-ends.mp4"
   },
   "recess": {
     "poster": "/covers/recess.webp",
@@ -322,10 +321,6 @@ export const COVERS: Record<string, CoverEntry> = {
   "capital-conquest": {
     "poster": "/covers/capital-conquest.webp",
     "hero": "/covers/capital-conquest-16x9.webp"
-  },
-  "semiah-after-the-night-ends": {
-    "poster": "/covers/semiah-after-the-night-ends.webp",
-    "hero": "/covers/semiah-after-the-night-ends-16x9.webp"
   },
   "haunted-harbour": {
     "poster": "/covers/haunted-harbour.webp",

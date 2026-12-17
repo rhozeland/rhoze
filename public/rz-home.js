@@ -27,7 +27,7 @@
     'runners-club': '/work/runners-club-cover.webp',
     'cafe-drambuie': '/media/cases/cafe-drambuie/poster.jpg',
     'house-of-horror-2026': '/projects/house-of-horror-2026/poster.jpg',
-    'toronto-wholesale-meats': '/work/twm-cover.webp'
+    'semiah-after-the-night-ends': '/covers/semiah-after-the-night-ends-16x9.webp'
   };
   function caseCard(c, i, total){
     var media;
@@ -39,7 +39,7 @@
       if (!still && c.cover) still = c.cover;
       var src = still || (c.youtube ? 'https://i.ytimg.com/vi/' + encodeURIComponent(c.youtube) + '/hqdefault.jpg' : '');
       // A portrait cover needs its own crop. The focal point is stored with that one picture.
-      var spot = cover.focal || cover.focus || ({ 'jsal-rising-phoenix': '40% 20%', 'runners-club': '50% 8%', 'toronto-wholesale-meats': '50% 12%' }[c.slug] || '');
+      var spot = cover.focal || cover.focus || ({ 'jsal-rising-phoenix': '40% 20%', 'runners-club': '50% 8%', 'semiah-after-the-night-ends': 'center 40%' }[c.slug] || '');
       var face = spot ? ' style="object-position:' + String(spot).replace(/"/g, '') + '"' : '';
       media = '<span class="rz-case-media"><img src="' + esc(src) + '" alt="' + esc(c.title + (c.client ? ' by ' + c.client : '')) + '" decoding="async"' + face + ' /></span>';
     } else {
@@ -53,7 +53,7 @@
       + '<span class="rz-case-body"><span class="rz-mono rz-case-cat">' + esc(cat) + '</span><span class="rz-case-title" data-rz-split>' + esc(c.title) + '</span><span class="rz-case-client">' + esc(c.client) + (c.year || c.released ? ' \u00b7 ' + esc(c.year || c.released) : '') + '</span></span></span></a>';
   }
   // The recent strip links a name only when that project has a real page.
-  var RECENT_PAGES = { 'house of horror 2026': '/project/house-of-horror-2026', 'toronto wholesale meats': '/project/toronto-wholesale-meats', 'recess': '/project/recess' };
+  var RECENT_PAGES = { 'house of horror 2026': '/project/house-of-horror-2026', 'after the night ends': '/project/semiah-after-the-night-ends', 'recess': '/project/recess' };
   function recentPill(item){
     if (/kid logi|world cup anthem/i.test(String(item))) return '';
     var m = /^(.*?)\s*\((.*)\)\s*$/.exec(String(item));

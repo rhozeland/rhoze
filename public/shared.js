@@ -376,6 +376,8 @@ function animateCountUp(el) {
 window.setupHoverVideos = function setupHoverVideos() {
   document.querySelectorAll('[data-hover-video]').forEach(function(card) {
     if (card.dataset.hoverVideoBound === 'true') return;
+    // A montage card brings its own 720p and 360p files. The old hover clip stays out of its way.
+    if (card.dataset.src) return;
 
     var video = card.querySelector('.work-video');
     if (!video) return;
@@ -433,6 +435,57 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 setupHoverVideos();
+// Montage loops. data-src is the 720p file, data-src-mobile the 360p file, data-poster the still.
+// A desktop plays on hover. A phone plays muted while the card is on screen. Less motion keeps the poster.
+window.rzArmMontages = function rzArmMontages() {
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var phone = window.matchMedia('(max-width: 720px)').matches;
+  document.querySelectorAll('.cine-glass-card[data-src], .cine-row[data-src], .work-card[data-src]').forEach(function (card) {
+    if (!card.dataset.src || card.dataset.montageBound === '1') return;
+    var video = card.querySelector('video');
+    if (!video) return;
+    card.dataset.montageBound = '1';
+    video.muted = true;
+    video.defaultMuted = true;
+    video.loop = true;
+    video.playsInline = true;
+    video.preload = 'none';
+    video.setAttribute('referrerpolicy', 'no-referrer');
+    video.referrerPolicy = 'no-referrer';
+    if (card.dataset.poster) video.poster = card.dataset.poster;
+    if (reduced) return;
+    function url() {
+      return (phone && card.dataset.srcMobile) || card.dataset.src;
+    }
+    function play() {
+      var next = url();
+      if (!next) return;
+      if (video.getAttribute('src') !== next) video.src = next;
+      card.classList.add('is-playing', 'is-hover-preview');
+      var pending = video.play();
+      if (pending && pending.catch) pending.catch(function () { card.classList.remove('is-playing', 'is-hover-preview'); });
+    }
+    function stop() {
+      card.classList.remove('is-playing', 'is-hover-preview');
+      video.pause();
+    }
+    if (phone) {
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (ents) {
+          ents.forEach(function (e) { if (e.isIntersecting) play(); else stop(); });
+        }, { threshold: 0.55 });
+        io.observe(card);
+      }
+    } else {
+      card.addEventListener('mouseenter', play);
+      card.addEventListener('mouseleave', stop);
+      card.addEventListener('focusin', play);
+      card.addEventListener('focusout', stop);
+    }
+  });
+};
+window.rzArmMontages();
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', window.rzArmMontages);
 // Shared header, mobile sheet, tab bar and footer for static pages (design spec sections 4-6).
 // Mirrors src/components/SiteNav.tsx and SiteFooter.tsx: same classes, labels, icons and order.
 (function(){
@@ -569,6 +622,9 @@ setupHoverVideos();
   }
   function mount(){
     if (!document.querySelector('link[href="/site-nav.css"]')) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/site-nav.css'; document.head.appendChild(l); }
+    // The liquid ink field. One shader for every public page.
+    if (!document.querySelector('link[href="/ink-field.css"]')) { var inkCss = document.createElement('link'); inkCss.rel = 'stylesheet'; inkCss.href = '/ink-field.css'; document.head.appendChild(inkCss); }
+    if (!document.querySelector('script[data-rz-ink]')) { var ink = document.createElement('script'); ink.src = '/ink-field.js'; ink.defer = true; ink.setAttribute('data-rz-ink', ''); document.head.appendChild(ink); }
     header(session()); footer(); focusSearch();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
@@ -580,6 +636,7 @@ setupHoverVideos();
     if (/^\/projects\/?$/.test(location.pathname)) { location.replace('/discover.html' + location.search); return; }
     if (/^\/work\/?$/.test(location.pathname) && !document.getElementById('projectsGrid')) { location.replace('/discover.html' + location.search); return; } // /work alias when the host serves the home page for it
     document.querySelectorAll('a[href="/projects.html"]').forEach(function(a){ a.href='/discover.html'; if (/^(Featured Projects|Projects|Work)$/.test(a.textContent.trim())) a.textContent='Discover'; });
+    if (/^\/project\/toronto-wholesale-meats\/?$/.test(location.pathname)) location.replace('/work');
     // A leftover nav label is pointed at the intake form and renamed on screen.
     document.querySelectorAll('a').forEach(function(a){ if (/^Book a project$/i.test(a.textContent.trim())) { a.href='/create.html?new=1'; a.textContent='Start a project'; } });
   }
@@ -592,7 +649,7 @@ window.rzWorkLabel = function(item){
   var disc = (item.discipline || []).map(function(s){ return String(s || '').trim(); }).filter(Boolean);
   var blob = [item.title, item.category, item.tag, item.kind].concat(disc).join(' ').toLowerCase();
   if (blob.indexOf('podcast') >= 0) return 'Podcast';
-  // A stored "music video" category must never reach the screen.
+  // A stored film-category label must never reach the screen under that old name.
   function shown(s){ return /music\s*video|musicvideo/i.test(s) ? 'Music' : s; }
   if (disc.length) return shown(disc[0]);
   var tag = String(item.tag || '').trim();
@@ -656,7 +713,7 @@ window.rzMatchesWork = function(card, filter){
     studies.forEach(function(c){
       // No empty cards, and no pages we have taken off the work grid.
       if (!c || !c.slug || !c.cover || /palapa/i.test(c.slug + ' ' + (c.title || '') + ' ' + (c.cover || ''))) return;
-      if (/^(the-mask-ooak|saint-flair-west-ooak|saunoa|true-north-transparency-true-north-transparency)$/.test(c.slug)) return;
+      if (/^(the-mask-ooak|saint-flair-west-ooak|saunoa|true-north-transparency-true-north-transparency|toronto-wholesale-meats)$/.test(c.slug)) return;
       if (window.rzIsArchiveOnly && window.rzIsArchiveOnly(c)) return;
       var href = '/project/' + encodeURIComponent(c.slug);
       if (have[href]) return;
@@ -708,7 +765,8 @@ function rzApplyCovers(){
     var still = cover.cover || cover.poster;
     if (!still) return;
     var img = card.querySelector('img');
-    if (img) {
+    // A montage card already has its own still. Leave that picture in place.
+    if (img && !card.dataset.poster) {
       img.src = still;
       img.loading = 'eager';
       var spot = cover.focal || cover.focus;
@@ -716,7 +774,7 @@ function rzApplyCovers(){
     }
     var video = card.querySelector('video');
     // Keep the hover clip. A cover loop only fills a preview that does not already have one.
-    if (video) { video.poster = still; if (cover.loop && !video.getAttribute('src')) video.src = cover.loop; }
+    if (video && !card.dataset.src) { video.poster = still; if (cover.loop && !video.getAttribute('src')) video.src = cover.loop; }
   });
   rzDedupeWork();
   rzApplyHoverClips();
@@ -727,6 +785,8 @@ function rzApplyHoverClips() {
   if (!clips) return;
   document.querySelectorAll('.work-card[href*="/project/"], .rz-picks-grid a[href*="/project/"], .rz-plain-row a[href*="/project/"]').forEach(function(card) {
     var slug = decodeURIComponent((card.getAttribute('href') || '').split('/project/')[1] || '').split(/[?#]/)[0].replace(/\/$/, '');
+    // The card hook already names the film. Do not swap in an older local clip.
+    if (card.dataset.src) return;
     var src = clips[slug];
     if (!src) return;
     var video = card.querySelector('video.work-video');
@@ -756,4 +816,18 @@ fetch('/hover-clips.json').then(function(r){ return r.ok ? r.json() : {}; }).cat
   rzApplyHoverClips();
 });
 window.addEventListener('rz-work-painted', rzApplyCovers);
+// A spectral chip on every work card, from the kind already on the card.
+function rzPaintGems(){
+  document.querySelectorAll('.work-card').forEach(function(card){
+    if (card.querySelector('.cine-gem')) return;
+    var kind = (card.getAttribute('data-kind') || '').toLowerCase();
+    var label = kind.indexOf('event') >= 0 ? 'Event' : (kind.indexOf('music') >= 0 || kind.indexOf('release') >= 0 ? 'Live' : 'Campaign');
+    var gem = document.createElement('span');
+    gem.className = 'cine-gem';
+    gem.textContent = label;
+    card.appendChild(gem);
+  });
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', rzPaintGems); else rzPaintGems();
+window.addEventListener('rz-work-painted', rzPaintGems);
 // RhozeOS links leave this site. No waitlist sheet on rhozeland.com.

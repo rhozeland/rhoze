@@ -72,15 +72,15 @@
     "categories": "visual"
   },
   {
-    "slug": "toronto-wholesale-meats",
-    "title": "Toronto Wholesale Meats",
-    "artist": "Toronto Wholesale Meats",
-    "image": "/work/twm-cover.webp",
+    "slug": "semiah-after-the-night-ends",
+    "title": "After The Night Ends",
+    "artist": "Semiah Smith",
+    "image": "/covers/semiah-after-the-night-ends-16x9.webp",
     "source_url": "",
-    "tag": "Content day",
-    "date": "2026",
+    "tag": "Event",
+    "date": "2023",
     "categories": "visual",
-    "video": ""
+    "video": "/videos/after-the-night-ends.mp4"
   },
   {
     "slug": "recess",

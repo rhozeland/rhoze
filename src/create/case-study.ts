@@ -31,12 +31,15 @@ export function publicSlugRedirect(pathname: string): string | null {
 }
 /** These project addresses now send people to the work page. */
 export const PROJECTS_GONE = new Set(["the-mask-ooak", "saint-flair-west-ooak", "true-north-transparency-true-north-transparency"]);
+export type BunnyClip = { title: string; bunnyId: string; orientation: "landscape" | "portrait"; poster?: string };
 export type CaseChapter = {
   title: string;
   date: string;
   note?: string;
   photos: string[];
   films?: { src?: string; poster: string; label: string; ratio?: string }[];
+  /** Bunny films for this shoot. Same player as the Rising Phoenix page. */
+  clips?: BunnyClip[];
 };
 export type CaseStudy = {
   slug: string; title: string; client: string; year?: string; released?: string; discipline?: string[];
@@ -79,6 +82,8 @@ export type CaseStudy = {
   interviewMedia?: { title: string; bunnyId: string; orientation: "landscape" | "portrait"; poster?: string; line?: string; focus?: string; crop?: { x: number; y: number; w: number; h: number; imgW: number; imgH: number } }[];
   /** Live films from the same Bunny library. Same card as an interview. */
   liveMedia?: { title: string; bunnyId: string; orientation: "landscape" | "portrait"; poster?: string; line?: string; focus?: string }[];
+  /** Optional behind-the-scenes films, same player. */
+  btsMedia?: BunnyClip[];
   /** Extra films on the page, such as a cleared interview edit. */
   films?: { src: string; label: string }[];
   /** Extra official links, such as Apple Music beside a Spotify player. */
@@ -102,8 +107,8 @@ export const visibleCredit = (name: string) => !/indol[eé]stic|\booak\b/i.test(
 export function houseCopy(slug: string, text: string): string {
   let s = String(text || "");
   if (CREDIT_PAGES.has(slug)) s = s.replace(/,?\s*indol[eé]stic/gi, "").replace(/indol[eé]stic,?\s*/gi, "");
-  // Drop the barred artist name wherever a sentence still carries it.
-  s = s.replace(/\booak\b/gi, "");
+  // Drop the barred artist name on every page except Ooak's own.
+  if (slug !== "ooak") s = s.replace(/\booak\b/gi, "");
   if (slug === "fus" || slug.includes("fus-")) s = s.replace(/\bstudio\b/gi, "content house");
   return s.replace(/\s{2,}/g, " ").replace(/\s+([,.;])/g, "$1").trim();
 }

@@ -1,5 +1,6 @@
 // Presentational pieces of the v2 project page (case study and lighter archive form). No data access here.
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import InterviewClips from "./InterviewClips";
 import { BadgeCheck, Check, Copy, Camera, Clapperboard, Film, Handshake, Instagram, Layers, Mic, Play, Scissors, Sparkles, Users, ArrowUpRight, type LucideIcon } from "lucide-react";
 import { coverChain, shortKey, type BtsClip, type BtsStep, type CaseChapter, type RhozeosStamp } from "./case-study";
 import "./case-study.css";
@@ -174,12 +175,13 @@ export function MusicEmbed({ url, title, note }: { url: string; title: string; n
   </div>;
 }
 
-/** One shoot at a time. A shoot with no pictures is left out, so the page never shows an empty block. */
+/** One shoot at a time. A shoot with no pictures or films is left out, so the page never shows an empty block. */
 export function CaseChapters({ chapters }: { chapters: CaseChapter[] }) {
   const reduced = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const shown = chapters.filter((chapter) => chapter.photos?.length || chapter.films?.length);
+  const shown = chapters.filter((chapter) => chapter.photos?.length || chapter.films?.length || chapter.clips?.length);
   return <div className="rz-cs-chapters">{shown.map((chapter) => <section key={chapter.title} className="rz-cs-chapter">
-    <header><p className="rz-mono">{chapter.date}</p><h2>{chapter.title}</h2>{chapter.note && <p>{chapter.note}</p>}</header>
+    <header>{chapter.date && <p className="rz-mono">{chapter.date}</p>}<h2>{chapter.title}</h2>{chapter.note && <p>{chapter.note}</p>}</header>
+    {!!chapter.clips?.length && <InterviewClips items={chapter.clips} />}
     {!!chapter.films?.length && <div className="rz-cs-chapter-films">{chapter.films.map((film) => <figure key={film.poster}>
       {film.src
         ? <video src={film.src} poster={film.poster} muted loop playsInline autoPlay={!reduced} controls={reduced} preload="metadata" aria-label={film.label} style={{ aspectRatio: (film.ratio || "16/9").replace("/", " / ") }} />

@@ -636,7 +636,6 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
     if (/^\/projects\/?$/.test(location.pathname)) { location.replace('/discover.html' + location.search); return; }
     if (/^\/work\/?$/.test(location.pathname) && !document.getElementById('projectsGrid')) { location.replace('/discover.html' + location.search); return; } // /work alias when the host serves the home page for it
     document.querySelectorAll('a[href="/projects.html"]').forEach(function(a){ a.href='/discover.html'; if (/^(Featured Projects|Projects|Work)$/.test(a.textContent.trim())) a.textContent='Discover'; });
-    if (/^\/project\/toronto-wholesale-meats\/?$/.test(location.pathname)) location.replace('/work');
     // A leftover nav label is pointed at the intake form and renamed on screen.
     document.querySelectorAll('a').forEach(function(a){ if (/^Book a project$/i.test(a.textContent.trim())) { a.href='/create.html?new=1'; a.textContent='Start a project'; } });
   }
@@ -713,7 +712,7 @@ window.rzMatchesWork = function(card, filter){
     studies.forEach(function(c){
       // No empty cards, and no pages we have taken off the work grid.
       if (!c || !c.slug || !c.cover || /palapa/i.test(c.slug + ' ' + (c.title || '') + ' ' + (c.cover || ''))) return;
-      if (/^(the-mask-ooak|saint-flair-west-ooak|saunoa|true-north-transparency-true-north-transparency|toronto-wholesale-meats)$/.test(c.slug)) return;
+      if (/^(the-mask-ooak|saint-flair-west-ooak|saunoa|true-north-transparency-true-north-transparency)$/.test(c.slug)) return;
       if (window.rzIsArchiveOnly && window.rzIsArchiveOnly(c)) return;
       var href = '/project/' + encodeURIComponent(c.slug);
       if (have[href]) return;

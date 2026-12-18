@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import AuthModal from "@/create/AuthModal";
-import { Menu, X, MessageCircle, Plus, LayoutGrid, FolderKanban, Users, Info, CircleUser, LogOut, ShoppingBag, Mic } from "lucide-react";
+import { Menu, X, MessageCircle, Plus, LayoutGrid, FolderKanban, Users, Info, CircleUser, LogOut, ShoppingBag } from "lucide-react";
 import { hasTeamAccess } from "@/team/lib/adminRules";
 import { GlassNav } from "@/design/GlassNav";
 import { GlassSurface } from "@/design/GlassSurface";
@@ -10,11 +10,10 @@ import { GlassSurface } from "@/design/GlassSurface";
 const ICON = { size: 20, strokeWidth: 1.75, "aria-hidden": true } as const;
 const CREATE = "/create.html?new=1";
 type Props = { extra?: ReactNode; signIn?: () => void; signedIn?: boolean; flux?: boolean };
-// Same four words on every page. RhozeOS stays in the footer, not this bar.
+// Work, Shop and About. The podcast lives on the About page. RhozeOS stays in the footer, not this bar.
 const links = [
   { href: "/discover.html", label: "Work", icon: LayoutGrid },
   { href: "/shop", label: "Shop", icon: ShoppingBag },
-  { href: "/podcast", label: "Podcast", icon: Mic },
   { href: "/about.html", label: "About", icon: Info },
 ];
 export default function SiteNav({ extra, signIn, signedIn = false, flux = false }: Props) {

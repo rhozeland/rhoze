@@ -22,6 +22,8 @@
   </script>
   <script>
     (function(){
+      var path = location.pathname.replace(/\/+$/,'') || '/';
+      if (path === '/podcast') { location.replace('/about.html#podcast'); return; }
       var staticRoutes = {
         '/about':'/about.html',
         '/projects':'/projects.html',
@@ -30,7 +32,6 @@
         '/contact':'/contact.html',
         '/live':'/live.html'
       };
-      var path = location.pathname.replace(/\/+$/,'') || '/';
       if(staticRoutes[path]) location.replace(staticRoutes[path] + location.search + location.hash);
     })();
   </script>

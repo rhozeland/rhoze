@@ -43,8 +43,10 @@ if (bannedSlug) {
   el.id = "profile-root";
   document.body.appendChild(el);
   createRoot(el).render(location.pathname.startsWith("/get-featured") ? <GetFeaturedPage /> : <MySubmissionsPage />);
-} else if (/^\/podcast(\/|$)/.test(location.pathname)) {
-  // Same public show as podcast.html, for hosts that open every address through the homepage.
+} else if (/^\/podcast\/?$/.test(location.pathname)) {
+  location.replace("/about#podcast");
+} else if (/^\/podcast\//.test(location.pathname)) {
+  // Episode pages stay here. The series index lives on the About page.
   document.documentElement.classList.add("release-mode");
   const el = document.createElement("div");
   el.id = "profile-root";

@@ -1,12 +1,11 @@
-import { LayoutGrid, ShoppingBag, Info, Instagram, Youtube, Music, Mic } from "lucide-react";
+import { LayoutGrid, ShoppingBag, Info, Instagram, Youtube, Music } from "lucide-react";
 
 // Shared footer (design spec section 6). public/shared.js builds the same markup for static pages.
 const ICON = { size: 20, strokeWidth: 1.75, "aria-hidden": true } as const;
 const links = [
   { href: "/discover.html", label: "Work", icon: LayoutGrid },
-  { href: "/podcast", label: "Podcast", icon: Mic },
-  { href: "/about.html", label: "About", icon: Info },
   { href: "/shop", label: "Shop", icon: ShoppingBag },
+  { href: "/about.html", label: "About", icon: Info },
 ];
 const socials = [
   { href: "https://www.instagram.com/rhozeland/", label: "Instagram", icon: Instagram },

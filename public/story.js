@@ -1,34 +1,65 @@
-(function(){
-var film=document.querySelector('.story-film-play');
-if(film)film.addEventListener('click',function(){
- var src=film.getAttribute('data-embed');if(!src)return;
- var fr=document.createElement('iframe');fr.src=src;fr.title='The Rhozeland documentary';fr.setAttribute('allow','accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');fr.setAttribute('allowfullscreen','');
- film.replaceWith(fr);
-});
+(function () {
+  var reduce = false;
+  try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { reduce = false; }
+  var revealObs = null;
+  var eraObs = null;
+  var seen = new Map();
 
-// Story proof tiles and the moving strip use flagship projects only (case-studies.json). Toronto EMC,
-// Angry Mortgage and Young $teelo stay in the /work archive only.
-var skip=/indol[eé]stic|toronto[- ]emc|academy of emc|angry[- ]mortgage|teelo|toronto[- ]wholesale/i;
-var track=document.querySelector('.story-work-track'), tiles=document.querySelector('[data-flagship-tiles]');
-function flagship(d){return ((d&&d.caseStudies)||[]).filter(function(c){
- // Palapa's photo is banned on this page. The text-only client chip stays.
- if(!c||!c.slug||!c.title||!c.cover)return false;
- if(/palapa/i.test([c.slug,c.title,c.client,c.cover].join(' ')))return false;
- return !skip.test([c.title,c.client,c.slug].join(' '))&&!(window.rzIsArchiveOnly&&window.rzIsArchiveOnly(c));
-});}
-function card(c,cls){var a=document.createElement('a');a.href='/project/'+encodeURIComponent(c.slug);a.setAttribute('data-rz-vt','');if(cls)a.className=cls;var img=document.createElement('img');img.src=c.cover;img.alt=c.title+' by '+c.client;img.loading='eager';img.decoding='sync';if(c.slug==='jsal-rising-phoenix')img.style.objectPosition='38% 15%';var span=document.createElement('span');span.textContent=c.title;var small=document.createElement('small');small.textContent=c.client+(c.released?' · '+c.released:'');span.appendChild(small);a.append(img,span);return a;}
-if(track||tiles) fetch('/case-studies.json').then(function(r){if(!r.ok)throw Error();return r.json();}).then(function(d){
- var list=flagship(d);if(!list.length)throw Error();
- if(tiles){list.slice(0,4).forEach(function(c){tiles.appendChild(card(c,'story-tile'));});if(window.rzFxScan)window.rzFxScan();}
- if(track){var set=document.createElement('div');set.className='story-work-set';list.forEach(function(c){set.appendChild(card(c));});
-  track.replaceChildren(set);var clone=set.cloneNode(true);clone.setAttribute('aria-hidden','true');clone.querySelectorAll('a').forEach(function(a){a.tabIndex=-1;});track.appendChild(clone);}
-}).catch(function(){if(track)track.remove();if(tiles)tiles.remove();});
+  function mark(id) {
+    var links = document.querySelectorAll(".tl-rail a");
+    for (var i = 0; i < links.length; i++) {
+      var on = links[i].getAttribute("href") === "#" + id;
+      if (on) links[i].setAttribute("aria-current", "true");
+      else links[i].removeAttribute("aria-current");
+    }
+  }
 
-// Recent client work: names only, from the same list the home page uses.
-var recent=document.querySelector('[data-recent-work]');
-if(recent) fetch('/case-studies.json').then(function(r){if(!r.ok)throw Error();return r.json();}).then(function(d){
- var names=(d.recentClientWork||[]).map(function(t){return String(t).split(' (')[0];}).filter(function(t){return t&&!skip.test(t);});
- if(!names.length)throw Error();
- names.forEach(function(t){var li=document.createElement('li');li.textContent=t;recent.appendChild(li);});
-}).catch(function(){var sec=recent.closest('section');if(sec)sec.remove();});
+  window.rzStoryScan = function () {
+    var page = document.querySelector(".tl-page");
+    if (!page) return;
+    if (!reduce) document.documentElement.classList.add("tl-motion");
+    var reveals = page.querySelectorAll(".tl-reveal");
+    if (revealObs) revealObs.disconnect();
+    if (!reduce && "IntersectionObserver" in window) {
+      revealObs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("is-in");
+          revealObs.unobserve(entry.target);
+        });
+      }, { rootMargin: "0px 0px -10% 0px", threshold: 0.08 });
+      reveals.forEach(function (el) {
+        var box = el.getBoundingClientRect();
+        if (box.top < window.innerHeight * 0.92 && box.bottom > 0) el.classList.add("is-in");
+        else revealObs.observe(el);
+      });
+    } else {
+      reveals.forEach(function (el) { el.classList.add("is-in"); });
+    }
+
+    var eras = page.querySelectorAll("[data-tl-era]");
+    if (eraObs) eraObs.disconnect();
+    if (!("IntersectionObserver" in window)) return;
+    seen = new Map();
+    eraObs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) seen.set(entry.target, entry.boundingClientRect.top);
+        else seen.delete(entry.target);
+      });
+      var current = null;
+      var top = Infinity;
+      seen.forEach(function (value, el) {
+        var y = Math.abs(el.getBoundingClientRect().top);
+        if (y < top) { top = y; current = el; }
+      });
+      if (current) mark(current.getAttribute("data-tl-era"));
+    }, { rootMargin: "-18% 0px -45% 0px", threshold: [0, 0.2, 0.5] });
+    eras.forEach(function (el) { eraObs.observe(el); });
+  };
+
+  var tries = 0;
+  (function wait() {
+    if (document.querySelector(".tl-page")) window.rzStoryScan();
+    else if (tries++ < 180) requestAnimationFrame(wait);
+  })();
 })();

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { PROJECT_SLUG_ALIASES, YOUTUBE_VIEWS, coverChain, houseCopy, moreFrom, paletteFor, PALETTES, publicSlugRedirect, rhozeosStamp, shortKey, visibleCredit, youtubeId } from "./case-study";
+import { PROJECT_SLUG_ALIASES, PROJECTS_GONE, YOUTUBE_VIEWS, coverChain, houseCopy, moreFrom, paletteFor, PALETTES, publicSlugRedirect, rhozeosStamp, shortKey, visibleCredit, youtubeId } from "./case-study";
 
 describe("case-study helpers", () => {
   it("picks the same named palette for a slug every time", () => {
@@ -46,6 +46,12 @@ describe("verified counts and credits", () => {
   it("does not name Kid Logi or the World Cup campaign", () => {
     const raw = readFileSync("public/case-studies.json", "utf8");
     expect(raw).not.toMatch(/Kid Logi|World Cup Anthem/i);
+  });
+  it("keeps The Catacombs off the public case file and sends the old address to Discover", () => {
+    // The session, its episode titles, and the cover path must not remain in the case file.
+    const raw = readFileSync("public/case-studies.json", "utf8");
+    expect(raw).not.toMatch(/catacomb/i);
+    expect(PROJECTS_GONE.has("the-catacombs")).toBe(true);
   });
 });
 

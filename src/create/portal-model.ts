@@ -1,6 +1,7 @@
 // Client portal words and demo records. Points are a thank-you balance, not a coin.
 
 export const PIPELINE = [
+  ["pending_approval", "Pending approval"],
   ["submitted", "Submitted"],
   ["in_review", "In review"],
   ["proposal_sent", "Proposal sent"],
@@ -13,23 +14,34 @@ export const PIPELINE = [
 
 export type PortalStatus = (typeof PIPELINE)[number][0];
 
+const canonical = (status: string) => {
+  if (status === "completed") return "complete";
+  // Team approval stores "active". On the client path that is the open working room.
+  if (status === "active") return "in_production";
+  return status;
+};
+
 export function statusLabel(status: string) {
-  return PIPELINE.find(([id]) => id === status)?.[1] || "In progress";
+  return PIPELINE.find(([id]) => id === canonical(status))?.[1] || "In progress";
 }
 
 export function statusIndex(status: string) {
-  const i = PIPELINE.findIndex(([id]) => id === status);
-  return i < 0 ? 0 : i;
+  const key = canonical(status);
+  const i = PIPELINE.findIndex(([id]) => id === key);
+  // Unknown states stay on Submitted, so a blank status does not look pending.
+  if (i < 0) return PIPELINE.findIndex(([id]) => id === "submitted");
+  return i;
 }
 
 /** The one thing the client should do next. Team-owned steps stay quiet. */
 export function nextAction(status: string, openDeliverable = false) {
+  if (status === "pending_approval") return "Waiting for admin approval";
   if (status === "proposal_sent") return "Review proposal";
   if (status === "accepted") return "Pay deposit";
   if (status === "in_production" && openDeliverable) return "Review deliverable";
-  if (status === "in_production") return "Approve roadmap";
+  if (status === "active" || status === "in_production") return "Approve roadmap";
   if (status === "delivered") return "Review deliverable";
-  if (status === "complete") return "Share the release";
+  if (status === "complete" || status === "completed") return "Distribute";
   if (status === "deposit_paid") return "Project starts";
   return "Waiting on Rhozeland";
 }

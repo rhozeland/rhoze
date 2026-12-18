@@ -13,6 +13,66 @@ export type HandoffTicks = {
   backersGet: string;
 };
 
+export type RewardSlice = { kind: string; points: number; reference: string; created_at: string };
+
+/** Identity that rhozeland.app uses to keep the same person, profile, and rewards. */
+export type HandoffAccount = {
+  user_id: string;
+  email: string;
+  email_verified: true;
+  name: string;
+  avatar_url: string | null;
+  bio: string;
+  socials: { website: string; portfolio: string; handle: string; instagram: string };
+  points_balance: number;
+  rewards: { total: number; recent: RewardSlice[] };
+};
+
+const httpsOnly = (value: string | null | undefined) => {
+  const raw = String(value || "").trim();
+  return /^https:\/\//i.test(raw) ? raw.slice(0, 500) : "";
+};
+
+/** Packs the signed-in person. Payroll, phone, and address stay behind. Keep in sync with src/create/handoff-contract.ts. */
+export function buildAccount(input: {
+  user_id: string;
+  email: string;
+  name?: string | null;
+  avatar_url?: string | null;
+  bio?: string | null;
+  website?: string | null;
+  portfolio?: string | null;
+  handle?: string | null;
+  instagram?: string | null;
+  ledger?: { kind?: string | null; points?: number | null; reference?: string | null; created_at?: string | null }[];
+}): HandoffAccount {
+  const ledger = input.ledger || [];
+  const recent = ledger.slice(0, 8).map((row) => ({
+    kind: String(row.kind || "").slice(0, 40),
+    points: Math.trunc(Number(row.points) || 0),
+    reference: String(row.reference || "").slice(0, 120),
+    created_at: String(row.created_at || ""),
+  }));
+  const total = ledger.reduce((sum, row) => sum + (Number(row.points) || 0), 0);
+  const instagram = httpsOnly(input.instagram) || String(input.instagram || "").trim().replace(/^@/, "").slice(0, 80);
+  return {
+    user_id: input.user_id,
+    email: input.email,
+    email_verified: true,
+    name: String(input.name || "").trim().slice(0, 80),
+    avatar_url: httpsOnly(input.avatar_url) || null,
+    bio: String(input.bio || "").trim().slice(0, 500),
+    socials: {
+      website: httpsOnly(input.website),
+      portfolio: httpsOnly(input.portfolio),
+      handle: String(input.handle || "").trim().replace(/^@/, "").slice(0, 80),
+      instagram,
+    },
+    points_balance: Math.trunc(total),
+    rewards: { total: Math.trunc(total), recent },
+  };
+}
+
 export type HandoffClaims = {
   iss: "rhozeland.com";
   aud: "rhozeos";
@@ -102,7 +162,7 @@ type Source = {
 };
 
 /** Builds the payload RhozeOS imports. Unticked groups are omitted. Amounts stay out of public fields. */
-export function buildSnapshot(src: Source, ticks: HandoffTicks, account?: { user_id: string; email: string; points_balance: number }) {
+export function buildSnapshot(src: Source, ticks: HandoffTicks, account?: HandoffAccount) {
   const snapshot = {
     schema_version: HANDOFF_SCHEMA_VERSION,
     source: "rhozeland",
@@ -123,7 +183,8 @@ export function buildSnapshot(src: Source, ticks: HandoffTicks, account?: { user
     team: ticks.team ? src.team.map(({ name, role }) => ({ name, role: role || "" })) : [],
     files: src.files.filter((f) => ticks.files.includes(f.id)).map(({ id, name, url, kind }) => ({ id, name, url, kind })),
     payments: ticks.payments ? src.payments.map((p) => ({ ...p, visibility: "owner" as const, source: "square" as const })) : [],
-    account: account ? { user_id: account.user_id, email: account.email, points_balance: account.points_balance } : undefined,
+    // The same person on both sites: verified email, public profile, and the points they have now.
+    account: account || undefined,
   };
   return snapshot;
 }

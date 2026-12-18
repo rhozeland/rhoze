@@ -3465,6 +3465,7 @@ export type Database = {
           linked_at: string | null
           rhozeland_user_id: string
           rhozeos_user_id: string | null
+          status: string
         }
         ComputedFields: never
         Insert: {
@@ -3472,12 +3473,14 @@ export type Database = {
           linked_at?: string | null
           rhozeland_user_id: string
           rhozeos_user_id?: string | null
+          status?: string
         }
         Update: {
           email?: string | null
           linked_at?: string | null
           rhozeland_user_id?: string
           rhozeos_user_id?: string | null
+          status?: string
         }
         Relationships: []
       }

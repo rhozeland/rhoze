@@ -5,17 +5,40 @@ import { Button } from "@/components/ui/button";
 import { Shell } from "./shared";
 import ProjectWorkspace from "./ProjectWorkspace";
 import ClientWorkspace from "./client-workspace";
+import { workspaceDemoStatus } from "./workspace-gate";
 import "./project-content.css";
+
+const previewProject = (status: string) => ({
+  id: "preview",
+  title: "Night Drive",
+  client_status: status,
+  kind: "client",
+  answers: { making: "A night film, told in one drive.", flow: "designlab", visibility: "private", categories: ["Film & Video"] },
+  creator_name: "Ada",
+  cover_url: null,
+  slug: null,
+});
 
 export default function PrivateWorkspace({ id }: { id: string }) {
   const [project, setProject] = useState<any>(undefined);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const search = typeof location !== "undefined" ? new URLSearchParams(location.search) : new URLSearchParams();
+  const demoStatus = workspaceDemoStatus(search.get("demo"));
+  const legacyStatus = search.get("status");
+  // ?demo=pending|approved|complete paints a local room so the three states can be reviewed with no database.
+  const preview = id === "preview" || !!demoStatus;
   useEffect(() => {
-    supabase.rpc("my_releases").then(({ data, error }) => {
-      setProject(error ? null : data?.find((r) => r.id === id) || null);
+    if (preview) { setProject(previewProject(demoStatus || legacyStatus || "in_production")); return; }
+    // The client and a teammate both open this id. Owners still fall back to their own list if the new read is missing.
+    supabase.rpc("rz_open_workspace" as never, { p_id: id } as never).then(async ({ data, error }) => {
+      if (!error && data) { setProject(data); return; }
+      const mine = await supabase.rpc("my_releases");
+      const row = mine.error ? null : mine.data?.find((r) => r.id === id) || null;
+      setProject(row);
+      if (!row) setError(error ? "Sign in with the client account, or a Rhozeland team account, to open this workspace." : "");
     });
-  }, [id]);
+  }, [id, preview, demoStatus, legacyStatus]);
   const makePrivate = async () => {
     if (!window.confirm("Remove this project from Discover and make it private?")) return;
     setBusy(true); setError("");
@@ -32,11 +55,12 @@ export default function PrivateWorkspace({ id }: { id: string }) {
     if (error) { setError(/title/.test(error.message) ? "Add a project name before publishing." : "Couldn't publish. Try again."); return; }
     location.href = `/release/${data}`;
   };
-  // Client briefs use the glass workspace. Preview is a local look at that layout.
-  if (id === "preview" || project?.kind === "client" || project?.answers?.flow === "designlab") {
-    const wanted = typeof location !== "undefined" ? new URLSearchParams(location.search).get("status") : "";
-    const model = id === "preview" ? { id: "preview", title: "Night Drive", client_status: wanted || "in_production", kind: "client", answers: { making: "A night film, told in one drive.", flow: "designlab" }, creator_name: "", cover_url: null, slug: null } : project;
-    return <Shell><ClientWorkspace project={model} preview={id === "preview"} /></Shell>;
+  // Hold the shared-room decision until the record arrives, so a client project does not flash the creator editor.
+  if (!preview && project === undefined) return <Shell><p>Loading…</p></Shell>;
+  // Client briefs use the shared room. Preview and demo queries never touch the database.
+  if (preview || project?.kind === "client" || project?.answers?.flow === "designlab" || project?.client_status === "pending_approval") {
+    const model = preview ? (project || previewProject(demoStatus || legacyStatus || "in_production")) : project;
+    return <Shell><ClientWorkspace project={model} preview={preview} /></Shell>;
   }
   return <Shell><div className="rz-private-head">
     {project && <div className="rz-actions"><Button variant="outline" asChild><a href={`/create.html?draft=${id}`}>Edit project</a></Button>{project.status !== "published" && <Button variant="outline" disabled={busy} onClick={publish}>{busy ? "Publishing…" : "Publish to Discover"}</Button>}{project.status === "published" && <Button variant="outline" disabled={busy} onClick={makePrivate}>Make private</Button>}<Button variant="ghost" asChild><a href="/me">My profile</a></Button></div>}

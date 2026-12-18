@@ -36,4 +36,21 @@ describe("about timeline", () => {
     expect(page).toContain('src="/story.js"');
     expect(about + page).not.toMatch(banned);
   });
+
+  it("keeps both about addresses on one history page", () => {
+    const about = readFileSync("src/about/AboutPage.tsx", "utf8");
+    const vite = readFileSync("vite.config.ts", "utf8");
+    const story = readFileSync("public/story.js", "utf8");
+    const css = readFileSync("public/story.css", "utf8");
+    expect(existsSync("about.html")).toBe(true);
+    expect(vite).toContain('req.url.replace(/^\\/about\\/?/, "/about.html")');
+    expect(vite).toContain('path.join(aboutDir, "index.html")');
+    expect(about).toContain('data-tl-live');
+    expect(about).toContain("<TimelineSpine");
+    expect(about).toContain("<DepthFrame");
+    expect(story).toContain("data-tl-live");
+    expect(css).toContain(".tl-spine");
+    expect(css).toContain("prefers-reduced-motion");
+    expect(about + css).not.toMatch(/rainbow|iridescent|conic-gradient/i);
+  });
 });

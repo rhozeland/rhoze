@@ -17,6 +17,8 @@
   window.rzStoryScan = function () {
     var page = document.querySelector(".tl-page");
     if (!page) return;
+    // The React history page owns the spine, reveals and image depth.
+    if (page.hasAttribute("data-tl-live")) return;
     if (!reduce) document.documentElement.classList.add("tl-motion");
     var reveals = page.querySelectorAll(".tl-reveal");
     if (revealObs) revealObs.disconnect();

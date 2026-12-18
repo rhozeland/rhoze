@@ -329,3 +329,39 @@ html.rz-home-page.rz-cinema body:is(.workspace-active,.r-inline-active) .rz-hd {
   html.rz-home-page.rz-cinema .rz-hd .rz-cta::after { display: none; }
   html.rz-home-page.rz-cinema .rz-hd .rz-cta { padding: 0 10px; }
 }
+
+/* Shop storefront sits on the charcoal field. The pill stays white; the wordmark and menu read light. */
+html:has(.rz-shop2-shell) body,
+html.release-mode:has(.rz-shop2-shell) body:has(.site-nav){background:#26282b !important}
+html.dark:has(.rz-shop2-shell) body{background:#16181b !important}
+.rz-shop2-shell > header.site-nav.rz-hd{
+  position:absolute !important;top:16px !important;left:50% !important;right:auto !important;
+  transform:translateX(-50%) !important;z-index:50 !important;width:max-content !important;margin:0 !important;
+}
+.rz-shop2-shell > header.site-nav.rz-hd.is-stuck{
+  position:fixed !important;top:0 !important;left:0 !important;right:0 !important;transform:none !important;
+  width:100% !important;max-width:none !important;padding:12px 16px !important;
+}
+.rz-shop2-shell > header.site-nav.rz-hd .rz-brand{color:#fff !important}
+.rz-shop2-shell > header.site-nav.rz-hd .rz-logo-l{display:none !important}
+.rz-shop2-shell > header.site-nav.rz-hd .rz-logo-d{display:block !important}
+.rz-shop2-shell > header.site-nav.rz-hd .rz-hd-menu,
+.rz-shop2-shell > header.site-nav.rz-hd .rz-hd-menu svg{color:#fff !important;stroke:#fff !important}
+.rz-shop2-shell > header.site-nav.rz-hd .rz-cta{background:#fff !important;color:#141213 !important;box-shadow:0 8px 22px rgba(0,0,0,.28) !important}
+.rz-shop2-shell > header.site-nav.rz-hd.is-stuck::before,
+html.release-mode .rz-shop2-shell > header.site-nav.rz-hd.is-stuck::before{
+  height:88px !important;
+  background:linear-gradient(to bottom,rgba(38,40,43,.9) 0%,rgba(38,40,43,.55) 70%,rgba(38,40,43,0) 100%) !important;
+}
+@media(max-width:900px){
+  .rz-shop2-shell > header.site-nav.rz-hd.is-stuck,
+  html.release-mode .rz-shop2-shell > header.site-nav.rz-hd.is-stuck{padding:10px 8px !important}
+  .rz-shop2-shell > header.site-nav.rz-hd.is-stuck::before{height:84px !important}
+}
+@media(max-width:760px){
+  .rz-shop2-shell > header.site-nav.rz-hd,
+  .rz-shop2-shell > header.site-nav.rz-hd.is-stuck{
+    left:8px !important;right:60px !important;width:auto !important;max-width:calc(100% - 68px) !important;
+    transform:none !important;justify-content:flex-start !important;top:12px !important;padding:0 8px !important;
+  }
+}

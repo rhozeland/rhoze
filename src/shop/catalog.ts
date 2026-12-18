@@ -15,6 +15,41 @@ export const COLLECTIONS: { id: CollectionId; title: string }[] = [
   { id: "indolestic", title: "Indoléstic" },
 ];
 
+/** Official homepage artwork from rhozeland.shop, in the live slider order. Toybox is first so it opens centered. */
+export const COLLECTION_ART: Record<CollectionId, { src: string; color: string; width: number; height: number }> = {
+  frontpage: {
+    src: "https://rhozeland.shop/cdn/shop/collections/rhozeland-avatar-v1-pulse.gif?v=1792761751&width=900",
+    color: "#a9c4f5",
+    width: 900,
+    height: 900,
+  },
+  "solstalgia-mall": {
+    src: "https://rhozeland.shop/cdn/shop/collections/solstalgia-dtg-12-skylight.png?v=1792761823&width=900",
+    color: "#a9c4f5",
+    width: 900,
+    height: 900,
+  },
+  indolestic: {
+    src: "https://rhozeland.shop/cdn/shop/collections/dismantling-c-white-1000.png?v=1797135343&width=900",
+    color: "#a9c4f5",
+    width: 900,
+    height: 1222,
+  },
+};
+
+/** Storefront prices, matching rhozeland.shop (`$60.00 CAD`). */
+export function cad(amount: string) {
+  const n = Number(amount);
+  if (!Number.isFinite(n)) return "";
+  const formatted = new Intl.NumberFormat("en-CA", {
+    style: "currency",
+    currency: "CAD",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(n);
+  return /CAD/i.test(formatted) ? formatted : `${formatted} CAD`;
+}
+
 export type ShopVariant = { id: string; title: string; price: string; available: boolean };
 
 export type ShopProduct = {

@@ -2,7 +2,8 @@ import { readFileSync, statSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { notifyEmail } from "./shop-notify";
 import { CATALOG, CATEGORIES, HOVER_STILL, LOOK, applyLive, banned, money, productUrl, shopImage } from "./lookbook";
-import { SNAPSHOT, addLine, cartPermalink, collectionFromQuery, collectionUrls, fromAjax, loadLiveCatalog, mergeCatalog, setLineQty } from "./catalog";
+import { COLLECTION_ART, SNAPSHOT, addLine, cad, cartPermalink, collectionFromQuery, collectionUrls, fromAjax, loadLiveCatalog, mergeCatalog, setLineQty } from "./catalog";
+import { cardPose, centerOn, settleIndex, wrapOffset } from "./carousel";
 
 describe("shop page", () => {
   const page = readFileSync("src/shop/ShopPage.tsx", "utf8");
@@ -73,16 +74,22 @@ describe("shop page", () => {
     expect(poisoned).toHaveLength(CATALOG.length);
   });
 
-  it("keeps the page copy plain, lazy, and poster-first", () => {
+  it("keeps the native storefront on the Rhozeland shell", () => {
     expect(page).toContain("Shell");
-    expect(page).toContain("Shop the drop");
-    expect(page).toContain("The current collection.");
+    expect(page).toContain("View collection");
     expect(page).toContain("Sold out");
     expect(page).toContain('loading="lazy"');
-    expect(page).toContain("rz-shop-hero-still");
+    expect(page).toContain("Velocity");
+    expect(page).toContain("Archivo");
+    expect(page).toContain("Add to bag");
+    expect(page).toContain(">Collections<");
     const css = readFileSync("src/shop/shop-page.css", "utf8");
-    expect(css).toContain("#FFFFFF");
-    expect(css).not.toMatch(/rz-shop-blob|radial-gradient|rgba\(124,\s*213,\s*240|rgba\(242,\s*76,\s*174/);
+    expect(css).toContain("#26282b");
+    expect(css).toContain("#a9c4f5");
+    expect(css).toContain("radial-gradient");
+    expect(css).toContain("perspective:1400px");
+    expect(css).toContain("font-stretch:125%");
+    expect(css).toContain("Archivo");
     expect(page).toContain("useReducedMotion");
     expect(page).not.toMatch(/varsity-navy-loop|alley-loop/);
     expect(readFileSync("src/shop/lookbook.ts", "utf8")).not.toMatch(/varsity-navy-loop|alley-loop/);
@@ -92,7 +99,6 @@ describe("shop page", () => {
     expect(catalog).not.toContain("https://rhozeland.shop/products.json");
     expect(page).toContain("shop-catalog");
     expect(page).toContain("Buy now");
-    expect(page).toContain(">All<");
     expect(readFileSync("src/shop/lookbook.ts", "utf8")).toContain("width");
     expect(page).not.toContain("Make it with Rhozeland");
     expect(page).not.toContain("Toybox Series and Solstalgia Mall");
@@ -101,10 +107,37 @@ describe("shop page", () => {
     expect(page).not.toMatch(/music video/i);
     expect(page).not.toMatch(/crypto|bitcoin|blockchain/i);
     expect(page).not.toMatch(/Part [12]/);
-    expect(css).toContain("#FAE704");
     expect(catalog).toContain("Indoléstic");
     expect(catalog).toContain("Toybox Series");
     expect(catalog).toContain("Solstalgia Mall");
+    expect(COLLECTION_ART.frontpage.src).toContain("rhozeland-avatar-v1-pulse.gif");
+    expect(COLLECTION_ART["solstalgia-mall"].src).toContain("solstalgia-dtg-12-skylight.png");
+    expect(COLLECTION_ART.indolestic.src).toContain("dismantling-c-white-1000.png");
+    expect(COLLECTION_ART.frontpage.color).toBe("#a9c4f5");
+    expect(cad("60.00")).toMatch(/60\.00/);
+    expect(cad("60.00")).toMatch(/CAD/);
+    const center = cardPose(0, false);
+    expect(center.scale).toBe(1);
+    expect(center.rotateY).toBe(0);
+    expect(center.opacity).toBe(1);
+    const next = cardPose(1, false);
+    expect(next.shift).toBe(118);
+    expect(next.scale).toBeCloseTo(0.72);
+    expect(next.rotateY).toBeCloseTo(-16);
+    expect(next.opacity).toBeCloseTo(0.55);
+    const prev = cardPose(-1, false);
+    expect(prev.shift).toBe(-118);
+    expect(prev.rotateY).toBeCloseTo(16);
+    expect(cardPose(1, true).scale).toBeCloseTo(0.66);
+    expect(cardPose(1, true).rotateY).toBeCloseTo(-14);
+    expect(wrapOffset(0, 0, 3)).toBe(0);
+    expect(wrapOffset(1, 0, 3)).toBe(1);
+    expect(wrapOffset(2, 0, 3)).toBe(-1);
+    expect(centerOn(0, 2, 3)).toBe(-1);
+    expect(settleIndex(0.2, 0)).toBe(0);
+    expect(settleIndex(0.1, 2, 0)).toBe(1);
+    expect(settleIndex(0.9, -2)).toBe(0);
+    expect(settleIndex(1.19, 2, 0)).toBe(1);
   });
 
   it("loads the three live collections and checks out through the store cart", async () => {

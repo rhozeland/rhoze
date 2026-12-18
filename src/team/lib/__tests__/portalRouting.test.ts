@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { portalDestination } from "../portalRouting";
+import { portalDestination, teamPortalUrl } from "../portalRouting";
 
 describe("shared account portal routing", () => {
   it("sends employee entry to the team dashboard", () => {
@@ -19,5 +19,13 @@ describe("shared account portal routing", () => {
   });
   it("routes an existing employee without requiring a second account", () => {
     expect(portalDestination(["employee"], null)).toBe("/");
+  });
+  it("sends clean /team addresses to the team.html hash app", () => {
+    expect(teamPortalUrl("/team", "", "")).toBe("/team.html#/");
+    expect(teamPortalUrl("/team/", "?x=1", "")).toBe("/team.html?x=1#/");
+    expect(teamPortalUrl("/team/projects", "", "")).toBe("/team.html#/projects");
+    expect(teamPortalUrl("/team", "", "#/portal")).toBe("/team.html#/portal");
+    expect(teamPortalUrl("/team.html", "", "#/")).toBeNull();
+    expect(teamPortalUrl("/teams", "", "")).toBeNull();
   });
 });

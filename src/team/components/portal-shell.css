@@ -10,7 +10,14 @@
 /* v2 skin for the portal shell (team, client, sign-in): pale aqua canvas, frosted glass, 24px cards, pill buttons.
    Presentation only; scoped to the shell classes so page logic and dialogs are untouched. */
 .team-layout,.client-layout,.portal-auth,.portal-shell{--pv-canvas:var(--rz-paper,#F4F6F7);--pv-glass:var(--rz-glass,rgba(255,255,255,.62));--pv-line:var(--rz-line,rgba(35,31,32,.08));--pv-blur:blur(22px) saturate(140%);--pv-ambient:0 20px 60px -20px rgba(35,31,32,.18);--pv-edge:inset 0 1px 0 rgba(255,255,255,.7)}
-.dark :is(.team-layout,.client-layout,.portal-auth,.portal-shell){--pv-canvas:#0D0C12;--pv-glass:rgba(26,24,36,.62);--pv-line:rgba(255,255,255,.1);--pv-ambient:0 20px 60px -20px rgba(0,0,0,.6);--pv-edge:inset 0 1px 0 rgba(255,255,255,.06)}
+.dark :is(.team-layout,.client-layout,.portal-auth,.portal-shell){--pv-canvas:#231F20;--pv-glass:rgba(35,31,32,.92);--pv-line:rgba(244,246,247,.16);--pv-ambient:0 20px 60px -20px rgba(0,0,0,.6);--pv-edge:inset 0 1px 0 rgba(255,255,255,.06)}
+/* Loading and crash states stay on paper, so a dark theme cannot turn them into an empty black screen. */
+.portal-fallback{min-height:100dvh;display:grid;place-items:center;padding:24px;background:#F4F6F7;color:#231F20}
+.portal-fallback-card{width:min(28rem,100%);background:#fff;border:1px solid rgba(35,31,32,.15);border-radius:24px;padding:28px;text-align:center}
+.portal-fallback-card h1{margin:0 0 8px;font-size:1.5rem;font-weight:500}
+.portal-fallback-card p{margin:0;font-weight:300}
+.portal-fallback-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+.portal-fallback-actions a,.portal-fallback-actions button{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #231F20;background:#FAE704;color:#231F20;font:500 .9rem/1 inherit;text-decoration:none;cursor:pointer}
 .portal-shell{background:var(--pv-canvas)}
 /* Flat ink and paper. No color wash behind the team portal. */
 .team-layout,.client-layout,.portal-auth{background:var(--pv-canvas)!important}

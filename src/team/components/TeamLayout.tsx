@@ -16,6 +16,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { AccentPicker } from "@/components/AccentPicker";
 import { canAccessSection, loadSectionAccess } from "../lib/access";
 import NotificationBell from "./NotificationBell";
+import { PortalErrorBoundary } from "./PortalFallback";
 
 const nav = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
@@ -170,7 +171,7 @@ export default function TeamLayout() {
           </div>
           <div className="rounded-xl border border-border bg-card overflow-hidden">
             <div className="max-h-[72vh] overflow-y-auto p-3 sm:p-5">
-              <Outlet />
+              <PortalErrorBoundary key={location.pathname}><Outlet /></PortalErrorBoundary>
             </div>
           </div>
         </div>
@@ -325,7 +326,7 @@ export default function TeamLayout() {
           <NotificationBell />
         </div>
         <div className="max-w-6xl mx-auto p-4 sm:p-6 md:p-8">
-          <Outlet />
+          <PortalErrorBoundary key={location.pathname}><Outlet /></PortalErrorBoundary>
         </div>
       </main>
     </div>

@@ -30,8 +30,27 @@
   gtag('config', 'G-JTWKCV7WWC', { send_page_view: false });
 </script>
 </head>
-<body>
-  <div id="root"></div>
+<body style="margin:0;background:#F4F6F7;color:#231F20">
+  <div id="root">
+    <!-- Stays until React paints. A crash or a blocked script leaves this instead of a black page. -->
+    <div id="team-boot" style="min-height:100vh;display:grid;place-items:center;padding:24px;font-family:Inter,sans-serif">
+      <div style="max-width:28rem;background:#fff;border:1px solid rgba(35,31,32,.15);border-radius:24px;padding:28px;text-align:center">
+        <h1 style="margin:0 0 8px;font-size:1.5rem;font-weight:500">Opening the team portal</h1>
+        <p style="margin:0;font-weight:300">If this stays here, reload the page or return to the website.</p>
+        <p style="margin:16px 0 0"><a href="/team.html#/portal" style="color:#231F20">Try again</a> · <a href="/" style="color:#231F20">Rhozeland</a></p>
+      </div>
+    </div>
+  </div>
+  <script>
+    window.addEventListener('error', function () {
+      var boot = document.getElementById('team-boot');
+      if (!boot) return;
+      var title = boot.querySelector('h1');
+      var copy = boot.querySelector('p');
+      if (title) title.textContent = 'The team portal hit a problem';
+      if (copy) copy.textContent = 'This screen could not be drawn. Reload the page, or go back to the website.';
+    });
+  </script>
   <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>

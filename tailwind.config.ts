@@ -50,7 +50,7 @@ export default {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
-        // Liquid-glass layer. Same five accents as the brand, yellow is the highlight.
+        // Liquid-glass layer. Same accents as the brand. The highlight is the shared iridescent gradient.
         flux: {
           paper: "#F4F6F7",
           ink: "#231F20",
@@ -58,7 +58,6 @@ export default {
           sky: "#7CD5F0",
           orange: "#F78D11",
           mint: "#70CDA9",
-          yellow: "#FAE704",
         },
         rhoze: {
           mint: "hsl(var(--rhoze-mint))",
@@ -68,6 +67,12 @@ export default {
           surface: "hsl(var(--rhoze-surface))",
           "surface-hover": "hsl(var(--rhoze-surface-hover))",
         },
+      },
+      backgroundImage: {
+        "rhoze-accent": "var(--rhoze-accent-gradient)",
+      },
+      boxShadow: {
+        "rhoze-sheen": "inset 0 1px 1px rgba(255, 255, 255, 0.65)",
       },
       borderRadius: {
         lg: "var(--rz-r-card)",

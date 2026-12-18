@@ -44,9 +44,10 @@ html.rz-ink .cine-glass-name {
   -webkit-backdrop-filter: url(#rz-refract) blur(14px) saturate(160%);
   backdrop-filter: url(#rz-refract) blur(14px) saturate(160%);
 }
-/* Same yellow Live chip. The ink field used to slide a rainbow through this pill. */
+/* Same iridescent Live chip. Ink type stays readable on the gradient. */
 html.rz-ink .cine-gem {
-  background: #FAE704;
+  background: var(--rhoze-accent-gradient);
+  box-shadow: var(--rhoze-accent-sheen);
   color: #231F20;
 }
 html.rz-ink .cine-glass-card,

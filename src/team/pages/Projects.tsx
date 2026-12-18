@@ -45,8 +45,8 @@ type ReleaseRow = {
 type Person = { id: string; display_name: string | null; email: string | null };
 
 const priorityTone: Record<string, string> = {
-  urgent: "bg-[#FAE704] text-[#231F20]",
-  high: "bg-[#FAE704] text-[#231F20]",
+  urgent: "rhoze-gradient text-[#231F20]",
+  high: "rhoze-gradient text-[#231F20]",
   normal: "bg-[#231F20] text-[#F4F6F7]",
   low: "border border-[#231F20]/30 text-[#231F20] dark:border-[#F4F6F7]/30 dark:text-[#F4F6F7]",
 };
@@ -167,7 +167,7 @@ export default function Projects() {
             key={id}
             type="button"
             onClick={() => setTab(id)}
-            className={`rounded-full border px-4 py-1.5 text-sm capitalize ${tab === id ? "border-[#231F20] bg-[#FAE704] text-[#231F20]" : "border-[#231F20]/20 dark:border-[#F4F6F7]/25"}`}
+            className={`rounded-full border px-4 py-1.5 text-sm capitalize ${tab === id ? "border-[#231F20] rhoze-gradient text-[#231F20]" : "border-[#231F20]/20 dark:border-[#F4F6F7]/25"}`}
           >
             {id}{id === "inbox" ? ` (${openRows.length})` : ""}
           </button>
@@ -181,7 +181,7 @@ export default function Projects() {
             <article
               key={row.id}
               id={`req-${row.id}`}
-              className={`rounded-lg border bg-[#F4F6F7] p-4 dark:bg-[#231F20] ${focusId === row.id ? "border-[#FAE704] ring-2 ring-[#FAE704]" : "border-[#231F20]/15 dark:border-[#F4F6F7]/20"}`}
+              className={`rounded-lg border bg-[#F4F6F7] p-4 dark:bg-[#231F20] ${focusId === row.id ? "rhoze-gradient-ring" : "border-[#231F20]/15 dark:border-[#F4F6F7]/20"}`}
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
@@ -190,7 +190,7 @@ export default function Projects() {
                   <p className="mt-1 text-xs uppercase tracking-wide opacity-70">{row.status} · {new Date(row.created_at).toLocaleString()}</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <Button className="bg-[#FAE704] text-[#231F20] hover:bg-[#FAE704]/90" onClick={() => accept(row)}>Approve</Button>
+                  <Button className="rhoze-gradient text-[#231F20] hover:brightness-[1.03]" onClick={() => accept(row)}>Approve</Button>
                   {row.release_id && <Button variant="outline" asChild><a href={`/workspace/${row.release_id}`}>Review submitted brief</a></Button>}
                   <Button variant="outline" onClick={() => dismiss(row)}>Dismiss</Button>
                 </div>
@@ -291,14 +291,14 @@ function ReleaseCard({
             key={status}
             type="button"
             onClick={() => onMove(row.id, status)}
-            className={`rounded-full border px-2 py-1 text-xs ${row.client_status === status ? "border-[#231F20] bg-[#FAE704] text-[#231F20]" : "border-[#231F20]/20 dark:border-[#F4F6F7]/25"}`}
+            className={`rounded-full border px-2 py-1 text-xs ${row.client_status === status ? "border-[#231F20] rhoze-gradient text-[#231F20]" : "border-[#231F20]/20 dark:border-[#F4F6F7]/25"}`}
           >
             {label}
           </button>
         ))}
-        <button type="button" onClick={onPropose} className="rounded-full border border-[#231F20] px-2 py-1 text-xs dark:border-[#FAE704]">Send proposal</button>
+        <button type="button" onClick={onPropose} className="rhoze-gradient-border rounded-full border border-[#231F20] px-2 py-1 text-xs">Send proposal</button>
         {/* Same room the client opens after approval. */}
-        <a href={`/workspace/${row.id}`} className="rounded-full bg-[#FAE704] px-2 py-1 text-xs font-medium text-[#231F20]">Open Project Workspace</a>
+        <a href={`/workspace/${row.id}`} className="rhoze-gradient rounded-full px-2 py-1 text-xs font-medium text-[#231F20]">Open Project Workspace</a>
       </div>
     </article>
   );

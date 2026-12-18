@@ -23,7 +23,7 @@ const pillars = [
     label: "Development",
     desc: "Tools and the app.",
     Icon: Activity,
-    gradient: "#FAE704",
+    gradient: "var(--rhoze-accent-gradient)",
   },
   {
     href: "/events.html",

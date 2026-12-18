@@ -10,7 +10,7 @@
   --flux-sky: #7CD5F0;
   --flux-orange: #F78D11;
   --flux-mint: #70CDA9;
-  --flux-yellow: #FAE704;
+  --flux-yellow: var(--rhoze-accent-gradient);
   --flux-glass: rgba(255, 255, 255, 0.52);
   --flux-blur: blur(22px) saturate(165%);
   --flux-rim: #231F20;
@@ -189,7 +189,7 @@ html.rz-flux-home .rz-house-grid article::before {
 }
 html.rz-flux-home .rz-picks-grid a:hover::before,
 html.rz-flux-home .rz-house-grid article:hover::before {
-  background: rgba(250, 231, 4, 0.85);
+  background: var(--rhoze-accent-gradient);
 }
 html.rz-flux-home .rz-case,
 html.rz-flux-home .rz-duo-card {

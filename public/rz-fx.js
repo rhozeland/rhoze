@@ -12,7 +12,7 @@
     aqua:    { name: 'AQUA',    cols: ['#F4F6F7', '#E3F5FB', '#7CD5F0', '#FFFFFF'], dark: ['#0D0D10', '#1B3335', '#7CD5F0', '#FFFFFF'] },
     orange:  { name: 'ORANGE',  cols: ['#F4F6F7', '#FDECD6', '#F78D11', '#FFFFFF'], dark: ['#0D0D10', '#35230F', '#F78D11', '#FFFFFF'] },
     green:   { name: 'GREEN',   cols: ['#F4F6F7', '#E2F4EC', '#70CDA9', '#FFFFFF'], dark: ['#0D0D10', '#162A1E', '#70CDA9', '#FFFFFF'] },
-    yellow:  { name: 'YELLOW',  cols: ['#F4F6F7', '#FDF9D0', '#FAE704', '#FFFFFF'], dark: ['#0D0D10', '#33320F', '#FAE704', '#FFFFFF'] }
+    yellow:  { name: 'YELLOW',  cols: ['#F4F6F7', '#FFD6A5', '#F9A8D4', '#FFFFFF'], dark: ['#0D0D10', '#3A2A32', '#C4B5FD', '#FFFFFF'] }
   };
   var ORDER = ['magenta', 'aqua', 'orange', 'green', 'yellow'];
 

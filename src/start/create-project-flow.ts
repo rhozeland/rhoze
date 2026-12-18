@@ -1,16 +1,16 @@
-// Cohort Create Project flow. One step is one screen. Hire stays private.
+// Cohort Create Project flow. One step is one screen.
+// Start offers Create project only. Details keeps the budget. There is no team step.
 // No vibe picker, no SmartBoard, no extra category chips, no call credits.
 
 export const CATEGORIES = ["Music", "Film & Video", "Art & Design", "Fashion", "Brand campaigns"] as const;
 export const HELP = ["Equipment", "Locations", "Permits", "Collaborators", "Production support", "Other needs"] as const;
 export const CURRENCIES = ["CAD", "USD"] as const;
-export const RATE_UNITS = ["per day", "per week", "per project", "per hour"] as const;
 export const HIRE_BUTTON = "Send brief to Rhozeland";
 export const CALL_LINE = "Book a 20-minute call.";
 export const SKIP_LINE = "Continue without scheduling a consultation.";
 
 export type Intent = "" | "create" | "hire";
-export type StepId = "start" | "idea" | "details" | "team" | "conversation" | "review" | "confirm";
+export type StepId = "start" | "idea" | "details" | "conversation" | "review" | "confirm";
 export type Role = {
   id: string; title: string; count: string; timing: string; amount: string; currency: string;
   rateUnit: string; discuss: boolean; location: string; responsibilities: string; skills: string;
@@ -48,12 +48,12 @@ export const EMPTY: Draft = {
 };
 
 const LABELS: Record<StepId, string> = {
-  start: "Start", idea: "Your idea", details: "Details", team: "Team", conversation: "Conversation", review: "Publishing review", confirm: "Confirm Project",
+  start: "Start", idea: "Your idea", details: "Details", conversation: "Conversation", review: "Publishing review", confirm: "Confirm Project",
 };
 export const stepLabel = (id: StepId) => LABELS[id];
 
 export function stepsFor(d: Draft): StepId[] {
-  const base: StepId[] = ["start", "idea", "details", "team", "conversation"];
+  const base: StepId[] = ["start", "idea", "details", "conversation"];
   if (d.intent === "create" && d.visibility === "public") return [...base, "review", "confirm"];
   return [...base, "confirm"];
 }
@@ -61,18 +61,6 @@ export function stepsFor(d: Draft): StepId[] {
 export function applyIntent(d: Draft, intent: Intent): Draft {
   if (intent === "hire") return { ...d, intent, visibility: "private", estimateHelp: true, team: d.team.filter((t) => t !== "open_roles") };
   return { ...d, intent, estimateHelp: false };
-}
-
-const https = (v: string) => /^https?:\/\/\S+$/i.test(v.trim());
-
-export function roleErrors(r: Role): Record<string, string> {
-  const out: Record<string, string> = {};
-  if (!r.title.trim()) out.title = "Add a role title.";
-  if (!r.count.trim() || Number(r.count) < 1) out.count = "Add how many people.";
-  if (!r.discuss && !r.amount.trim()) out.amount = "Add compensation, or mark it to be discussed.";
-  if (!r.location.trim()) out.location = "Add a location or remote arrangement.";
-  if (!r.responsibilities.trim()) out.responsibilities = "Describe what this person will do.";
-  return out;
 }
 
 /** Public role shape. Compensation never leaves the owner view. */
@@ -93,19 +81,10 @@ export function stepErrors(step: StepId, d: Draft): Record<string, string> {
     const out: Record<string, string> = {};
     if (!d.title.trim()) out.title = "Name your project.";
     if (!d.making.trim()) out.making = "Write a few sentences about your project.";
-    if (d.referenceLink.trim() && !https(d.referenceLink)) out.referenceLink = "Paste a full link.";
     return out;
   }
-  if (step === "details") {
-    if (d.intent === "hire") return {};
-    return d.visibility ? {} : { visibility: "Choose how your project should appear." };
-  }
-  if (step === "team") {
-    if (!d.team.length) return { team: "Choose who is involved." };
-    if (d.team.includes("known") && !d.people.length) return { people: "Add a name or email, or clear that choice." };
-    if (d.intent !== "hire" && d.team.includes("open_roles") && !d.roles.length) return { roles: "Add an open role, or clear that choice." };
-    return {};
-  }
+  // Budget is optional. Visibility, timing, and place are no longer collected here.
+  if (step === "details") return {};
   if (step === "conversation") {
     if (!d.call) return { call: "Choose a call, or skip it." };
     if (d.call === "schedule" && !d.slot) return { slot: "Pick a time." };

@@ -19,8 +19,18 @@
   width: 100%; box-sizing: border-box; border: 1px solid var(--rz-line); border-radius: 14px; background: #fff; color: var(--rz-ink);
   font: 300 1rem/1.4 var(--rz-display), Inter, sans-serif; padding: 12px 14px; min-height: 48px;
 }
+.rz-cp-field textarea.rz-cp-compact {
+  min-height: 0; height: 4.5rem; max-height: 4.5rem; resize: none; overflow: auto;
+  line-height: 1.35; padding: 8px 12px;
+}
 .rz-cp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .rz-cp-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.rz-cp-row > input { flex: 1 1 12rem; width: auto; min-width: 0; }
+.rz-cp-row > select { flex: 0 0 7.5rem; width: auto; }
+.check input[type="checkbox"] {
+  width: 1.125rem; height: 1.125rem; min-height: 0; margin: 0; padding: 0; flex: none;
+  accent-color: #231F20;
+}
 .rz-cp-choices { display: grid; gap: 10px; }
 .rz-cp-choices button, .rz-cp-chips button, .rz-cp-role {
   text-align: left; border: 1px solid var(--rz-line); background: #fff; border-radius: 16px; padding: 14px 16px; color: var(--rz-ink); cursor: pointer;
@@ -37,8 +47,11 @@
 .rz-cp-summary li { display: grid; gap: 4px; padding: 12px; border-radius: 14px; background: var(--rz-paper, #f4f6f7); }
 .rz-cp-steps { display: grid; gap: 12px; padding: 0; list-style: none; }
 .rz-cp-steps li { display: grid; }
-.check { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0; font-weight: 300; }
-.dark .rz-cp-sheet, .dark .rz-cp-icons a, .dark .rz-cp-icons button, .dark .rz-cp-choices button, .dark .rz-cp-chips button { background: var(--rz-card); color: var(--rz-ink); }
+.check { display: flex; gap: 8px; align-items: center; margin: 8px 0; font-weight: 300; width: fit-content; color: var(--rz-ink, #231F20); }
+.dark .rz-cp-sheet, .dark .rz-cp-icons a, .dark .rz-cp-icons button, .dark .rz-cp-choices button, .dark .rz-cp-chips button,
+.dark .rz-cp-field input, .dark .rz-cp-field textarea, .dark .rz-cp-field select, .dark .rz-cp-row input, .dark .rz-cp-row select {
+  background: var(--rz-card); color: var(--rz-ink); border-color: var(--rz-line);
+}
 @media (max-width: 720px) {
   .rz-cp { width: calc(100% - 20px); }
   .rz-cp-grid { grid-template-columns: 1fr; }

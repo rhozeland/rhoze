@@ -14,18 +14,19 @@ describe("create project flow", () => {
     const hire = applyIntent(EMPTY, "hire");
     expect(hire.visibility).toBe("private");
     expect(hire.estimateHelp).toBe(true);
-    expect(stepsFor(hire)).toEqual(["start", "idea", "details", "team", "conversation", "confirm"]);
-    expect(stepsFor({ ...EMPTY, intent: "create", visibility: "public" })).toContain("review");
+    expect(stepsFor(hire)).toEqual(["start", "idea", "details", "conversation", "confirm"]);
+    expect(stepsFor({ ...EMPTY, intent: "create", visibility: "public" })).toEqual(["start", "idea", "details", "conversation", "review", "confirm"]);
+    expect(stepsFor({ ...EMPTY, intent: "create" })).not.toContain("team");
     expect(`${CALL_LINE} ${SKIP_LINE} ${HIRE_BUTTON}`.toLowerCase()).not.toContain("credit");
     expect(HIRE_BUTTON).toBe("Send brief to Rhozeland");
   });
   it("requires a name and a description on the idea step", () => {
     expect(stepErrors("idea", EMPTY).title).toBeTruthy();
-    expect(stepErrors("idea", { ...EMPTY, title: "Night Drive", making: "A night film." })).toEqual({});
+    expect(stepErrors("idea", { ...EMPTY, title: "Night Drive", making: "A night film.", referenceLink: "not-a-link" })).toEqual({});
   });
-  it("does not ask hire clients to pick visibility", () => {
+  it("lets the budget step continue without the removed fields", () => {
     expect(stepErrors("details", applyIntent(EMPTY, "hire"))).toEqual({});
-    expect(stepErrors("details", { ...EMPTY, intent: "create" }).visibility).toBeTruthy();
+    expect(stepErrors("details", { ...EMPTY, intent: "create" })).toEqual({});
   });
   it("strips compensation from the public role", () => {
     expect(publicRole(role())).toEqual({ name: "Editor", count: 1, location: "Remote", timing: "Two days", description: "Cut the film", requirements: "" });
@@ -36,6 +37,9 @@ describe("create project flow", () => {
     expect(saved.draft.categories).toEqual(["Music"]);
     expect(saved.index).toBe(1);
     expect(readSaved("nope").index).toBe(0);
+    const pastTeam = readSaved(JSON.stringify({ draft: { intent: "create", title: "Night Drive", making: "A night film." }, index: 3 }));
+    expect(stepsFor(pastTeam.draft)).toEqual(["start", "idea", "details", "conversation", "confirm"]);
+    expect(pastTeam.index).toBe(3);
   });
   it("writes a team summary without an em dash", () => {
     const msg = briefMessage({ ...applyIntent(EMPTY, "hire"), title: "Night Drive", making: "A film" }, "ada@example.com");

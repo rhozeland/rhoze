@@ -40,14 +40,23 @@ export default function NotificationBell() {
   // Live updates: the database pushes a new row and the badge counts it.
   useEffect(() => {
     if (!user?.id) return;
-    const channel = supabase
-      .channel(`rz-notifications-${user.id}`)
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "rz_notifications", filter: `user_id=eq.${user.id}` },
-        () => qc.invalidateQueries({ queryKey: ["rz-notifications", user.id] }),
-      )
-      .subscribe();
+    // The phone header and the desktop bar each mount a bell. Supabase keeps one
+    // channel per name and throws if a second bell adds a listener after the
+    // first has subscribed. That throw is what blanked the whole portal.
+    const channel = supabase.channel(`rz-notifications-${user.id}-${crypto.randomUUID()}`);
+    try {
+      channel
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "rz_notifications", filter: `user_id=eq.${user.id}` },
+          () => qc.invalidateQueries({ queryKey: ["rz-notifications", user.id] }),
+        )
+        .subscribe();
+    } catch (error) {
+      // A reused channel must not take the page down. The list still loads from the query.
+      console.error("team portal notifications", error);
+      return;
+    }
     return () => { supabase.removeChannel(channel); };
   }, [user?.id, qc]);
 

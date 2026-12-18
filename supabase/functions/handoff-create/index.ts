@@ -1,7 +1,7 @@
 // Issues a one-time signed handoff. The browser only receives a short token, not the snapshot.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
-import { buildSnapshot, handoffRedirect, sha256Hex, signHandoff, type HandoffClaims } from "../_shared/handoff-contract.ts";
+import { buildAccount, buildSnapshot, handoffRedirect, sha256Hex, signHandoff, type HandoffClaims } from "../_shared/handoff-contract.ts";
 
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
@@ -21,20 +21,41 @@ Deno.serve(async (req) => {
     const { data: team } = await sb.rpc("is_team_member", { _user_id: user.id });
     const owner = release.user_id === user.id;
     if (!owner && !(team && body.owner_consent)) return json({ error: "Only the owner can send this" }, 403);
-    const ready = release.kind !== "client" || ["active", "paused", "completed"].includes(release.client_status);
-    if (!ready) return json({ error: "Pay the deposit before taking this to RhozeOS" }, 409);
+    // Finished projects distribute. Earlier active states still use the older Continue path.
+    const ready = release.kind !== "client" || ["active", "paused", "completed", "complete", "in_production", "delivered", "deposit_paid"].includes(release.client_status);
+    if (!ready) {
+      const waiting = release.client_status === "pending_approval";
+      return json({ error: waiting ? "Rhozeland still needs to approve this project." : "This project is not ready to distribute." }, 409);
+    }
 
     const { data: existing } = await sb.from("rz_handoffs").select("status,rhozeos_url").eq("release_id", releaseId).eq("status", "imported").maybeSingle();
     if (existing?.rhozeos_url) return json({ redirect: existing.rhozeos_url, already: true });
 
     const ticks = body.ticks || {};
-    const [{ data: phases }, { data: members }, { data: files }, { data: payments }] = await Promise.all([
+    const [{ data: phases }, { data: members }, { data: files }, { data: payments }, { data: profile }, { data: creator }, { data: ledger }] = await Promise.all([
       sb.from("rz_milestones").select("title,deliverable,due_on,status,amount_cents").eq("release_id", releaseId),
       sb.from("release_team_members").select("display_name,email").eq("release_id", releaseId),
       sb.from("rz_files").select("id,name,storage_path,kind").eq("release_id", releaseId),
       sb.from("rz_invoices").select("kind,status,paid_at,amount_cents").eq("release_id", releaseId),
+      sb.from("profiles").select("display_name,avatar_url,bio,website,portfolio_url,social_handle").eq("id", user.id).maybeSingle(),
+      sb.from("creator_directory").select("display_name,photo_url,bio,instagram_url,website_url,portfolio_url").eq("user_id", user.id).maybeSingle(),
+      sb.from("rz_points_ledger").select("kind,points,reference,created_at").eq("user_id", user.id).order("created_at", { ascending: false }),
     ]);
-    const wantedFiles = ticks.files ? (files || []).map((f) => f.id) : [];
+    const fileRows = files || [];
+    // `files: true` means every file. An id list still means only those files.
+    const wantedFiles = ticks.files === true ? fileRows.map((f) => f.id) : Array.isArray(ticks.files) ? ticks.files : [];
+    const account = buildAccount({
+      user_id: user.id,
+      email: user.email,
+      name: profile?.display_name || creator?.display_name || release.creator_name,
+      avatar_url: profile?.avatar_url || creator?.photo_url,
+      bio: profile?.bio || creator?.bio,
+      website: profile?.website || creator?.website_url,
+      portfolio: profile?.portfolio_url || creator?.portfolio_url,
+      handle: profile?.social_handle,
+      instagram: creator?.instagram_url,
+      ledger: ledger || [],
+    });
     const snapshot = buildSnapshot({
       release_id: releaseId,
       title: release.title || "",
@@ -54,7 +75,7 @@ Deno.serve(async (req) => {
       goalCad: ticks.goal_cad == null ? null : Number(ticks.goal_cad),
       deadline: ticks.deadline || null,
       backersGet: String(ticks.backers_get || ""),
-    });
+    }, account);
     const secret = Deno.env.get("RHOZEOS_HANDOFF_SECRET") || "";
     if (!secret) return json({ error: "Handoff signing is not configured" }, 500);
     const hash = await sha256Hex(JSON.stringify(snapshot));
@@ -65,9 +86,18 @@ Deno.serve(async (req) => {
     const claims: HandoffClaims = {
       iss: "rhozeland.com", aud: "rhozeos", sub: user.id, email: user.email, email_verified: true,
       handoff_id: row.id, snapshot_hash: hash, schema_version: 1, exp: Math.floor(Date.now() / 1000) + 15 * 60, jti: row.id,
+      points_balance: account.points_balance,
     };
     const token = await signHandoff(secret, claims);
-    const base = Deno.env.get("RHOZEOS_APP_BASE") || "https://app.rhozeland.com";
+    // Remember that this account traveled with a project. Do not wipe a link RhozeOS already confirmed.
+    const { data: link } = await sb.from("rhozeos_links").select("rhozeos_user_id,status").eq("rhozeland_user_id", user.id).maybeSingle();
+    if (!link) {
+      await sb.from("rhozeos_links").insert({ rhozeland_user_id: user.id, email: user.email, status: "sent" });
+    } else if (!link.rhozeos_user_id && link.status !== "linked") {
+      await sb.from("rhozeos_links").update({ email: user.email, status: "sent" }).eq("rhozeland_user_id", user.id);
+    }
+    const rawBase = Deno.env.get("RHOZEOS_APP_BASE") || "https://rhozeland.app";
+    const base = /lovable\.app|atlas/i.test(rawBase) ? "https://rhozeland.app" : rawBase;
     return json({ redirect: handoffRedirect(base, token), handoff_id: row.id });
   } catch (e) {
     console.error("handoff-create", e);

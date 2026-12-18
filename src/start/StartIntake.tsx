@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Shell } from "@/create/shared";
 import AuthModal from "@/create/AuthModal";
 import { callDays, fmtTime, slotsForDay } from "@/create/call-slots";
+import { PendingApproval } from "@/create/PendingApproval";
 import {
   CALL_LINE, CATEGORIES, CURRENCIES, EMPTY, HELP, HIRE_BUTTON, RATE_UNITS, SKIP_LINE,
   applyIntent, briefMessage, demoDraft, publicAnswers, publicRole, readSaved, roleErrors, stepErrors, stepLabel, stepsFor,
@@ -27,14 +28,16 @@ export default function StartIntake() {
   const demoBoot = useMemo(() => {
     const q = new URLSearchParams(location.search);
     const kind = q.get("demo");
+    // pending, approved, and complete skip the form so each ending can be opened directly.
+    if (kind === "pending" || kind === "approved" || kind === "complete") return { draft: demoDraft("create"), index: 0, done: kind as "pending" | "approved" | "complete" };
     if (kind !== "create" && kind !== "hire") return null;
     const draft = demoDraft(kind);
     const steps = stepsFor(draft);
     const wanted = q.get("step") as StepId | null;
     const index = wanted && steps.includes(wanted) ? steps.indexOf(wanted) : 0;
-    return { draft, index };
+    return { draft, index, done: "" as const };
   }, []);
-  const saved = useMemo(() => demoBoot ?? (function () { try { return readSaved(localStorage.getItem(KEY)); } catch { return readSaved(null); } })(), [demoBoot]);
+  const saved = useMemo(() => demoBoot ?? (function () { try { return { ...readSaved(localStorage.getItem(KEY)), done: "" as const }; } catch { return { ...readSaved(null), done: "" as const }; } })(), [demoBoot]);
   const sentPath = typeof location !== "undefined" && (location.pathname.includes("brief-sent") || location.hash.includes("brief-sent"));
   const [d, setD] = useState<Draft>(saved.draft);
   const [index, setIndex] = useState(saved.index);
@@ -48,7 +51,7 @@ export default function StartIntake() {
   const [sessionEmail, setSessionEmail] = useState("");
   const [uid, setUid] = useState("");
   const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState<"brief" | "live" | "private" | "">(sentPath ? "brief" : "");
+  const [done, setDone] = useState<"pending" | "approved" | "complete" | "">(saved.done || (sentPath ? "pending" : ""));
   const [releaseId, setReleaseId] = useState("");
   const [ai, setAi] = useState("");
   const reduce = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -95,7 +98,7 @@ export default function StartIntake() {
 
   const finish = async () => {
     if (demoBoot) {
-      setDone(hire ? "brief" : d.visibility === "public" ? "live" : "private");
+      setDone("pending");
       return;
     }
     if (!uid) return;
@@ -118,7 +121,8 @@ export default function StartIntake() {
       call_slot: d.slot,
       help: d.help,
       message: briefMessage(d, email),
-      publish: d.intent === "create" && d.visibility === "public",
+      // Approval comes first. The visibility choice is stored on the brief and is not published here.
+      publish: false,
     };
     const { data, error } = await supabase.rpc("rz_finalize_project" as never, { p_token: token, p_data: payload } as never);
     setBusy(false);
@@ -126,10 +130,8 @@ export default function StartIntake() {
     const id = String((data as { release_id?: string }).release_id || data);
     setReleaseId(id);
     localStorage.removeItem(KEY);
-    if (hire) {
-      setDone("brief");
-      if (!location.pathname.includes("brief-sent")) history.pushState({}, "", "/start/brief-sent");
-    } else setDone(d.visibility === "public" ? "live" : "private");
+    setDone("pending");
+    if (!location.pathname.includes("brief-sent")) history.pushState({}, "", "/start/brief-sent");
   };
 
   const slots = day ? slotsForDay(day, []).slice(0, 8) : [];
@@ -137,7 +139,7 @@ export default function StartIntake() {
   return (
     <Shell className="rz-lab">
       <div className="rz-cp">
-        {done ? <Done kind={done} email={sessionEmail} releaseId={releaseId} /> : (
+        {done ? <Done kind={done} draft={d} releaseId={releaseId} /> : (
           <>
             <header className="rz-cp-bar">
               <div className="rz-cp-progress" aria-label="Progress">
@@ -170,7 +172,7 @@ export default function StartIntake() {
                 {step === "confirm" && !uid && !demoBoot && <AuthModal inline onClose={() => {}} onDone={() => {}} redirectTo={location.href} action={hire ? " and send your brief" : " and continue"} />}
                 {step === "confirm" && (uid || demoBoot) && (
                   <button type="button" className="rz-pill" disabled={busy} onClick={finish}>
-                    {busy ? "Saving" : hire ? HIRE_BUTTON : d.visibility === "public" ? "Publish Project" : "Create private project"}
+                    {busy ? "Saving" : hire ? HIRE_BUTTON : "Submit for approval"}
                   </button>
                 )}
               </motion.section>
@@ -185,7 +187,7 @@ export default function StartIntake() {
           <div className="rz-modal-back" onClick={() => setHelp(false)}>
             <div className="rz-modal" onClick={(e) => e.stopPropagation()}>
               <h2>Help</h2>
-              <p>You can leave a field blank when it says optional. Nothing here is published until you choose that on the last step. Hiring Rhozeland does not commit you to a price.</p>
+              <p>You can leave a field blank when it says optional. Rhozeland reviews the brief before the workspace opens. Hiring Rhozeland does not commit you to a price.</p>
               <a className="rz-pill" href="mailto:collab@rhozeland.com">collab@rhozeland.com</a>
               <button type="button" className="ghost" onClick={() => setHelp(false)}>Close</button>
             </div>
@@ -355,7 +357,7 @@ function StepBody(props: {
     <>
       <h1>Review before publishing</h1>
       <p className="lead">Give supporters a clear idea of where the project is headed and one concrete way to help now. Everything else can wait.</p>
-      <p>{d.title || "This project"} is private now. It becomes public when you publish.</p>
+      <p>{d.title || "This project"} stays private until Rhozeland approves it.</p>
       <Field label="What's happening next?" hint="Required. Show your current phase or next milestone." error={errors.nextMilestone}>
         <input value={d.nextMilestone} placeholder="Current phase or next milestone" onChange={(e) => patch({ nextMilestone: e.target.value })} />
       </Field>
@@ -368,12 +370,11 @@ function StepBody(props: {
       <p className="quiet">Estimated budget, release date, and a video introduction can stay blank.</p>
     </>
   );
-  const vis = hire || d.visibility !== "public";
   return (
     <>
       <h1>Confirm Project</h1>
-      <p className="lead">{vis ? "Check your details and make any edits before creating your private project." : "Check what you're sharing before making your project public."}</p>
-      <p>{vis ? "This project will remain private and visible only to you and people you invite." : "This project will be visible on Rhozeland after publishing."}</p>
+      <p className="lead">Check your details before you send this to Rhozeland for approval.</p>
+      <p>This stays private until Rhozeland approves it. You and the team then share one workspace.</p>
       <ul className="rz-cp-summary">
         <li><b>Project information</b><span>{d.title || "Not added yet"}</span><span>{d.making || "Not added yet · Optional"}</span></li>
         <li><b>Planning details</b><span>{d.budgetUnsure || !d.budget ? "Estimated budget: Not decided yet · Optional" : "Budget noted privately"}</span><span>{d.estimateHelp ? "Estimate help: requested" : "Estimate help: not requested"}</span></li>
@@ -381,37 +382,31 @@ function StepBody(props: {
         <li><b>Roadmap</b><span>{d.nextMilestone || "Your roadmap and milestones can be planned in your project workspace."}</span></li>
         <li><b>Rhozeland consultation</b><span>{d.slot ? `Requested: ${new Date(d.slot).toLocaleString("en-US", { timeZone: "America/New_York" })} ET` : "No booking confirmed · Optional"}</span>{d.help.length ? <span>Help with: {d.help.join(", ")}</span> : null}</li>
       </ul>
-      {vis ? <p>Ready to create your private project? Sign in or create an account on the next screen to open your private workspace.</p> : <p>Your draft stays private until you select Publish Project.</p>}
+      <p>Sign in to send this brief. You can review it while you wait for approval.</p>
     </>
   );
 }
 
-function Done({ kind, email, releaseId }: { kind: "brief" | "live" | "private"; email: string; releaseId: string }) {
-  const workspace = releaseId ? `/workspace/${releaseId}` : "/start";
-  if (kind === "brief") return (
+function Done({ kind, draft, releaseId }: { kind: "pending" | "approved" | "complete"; draft: Draft; releaseId: string }) {
+  const workspace = releaseId ? `/workspace/${releaseId}` : "/workspace/preview?demo=pending";
+  if (kind === "approved") return (
     <section className="rz-cp-sheet">
-      <h1>Brief received.</h1>
-      <ol className="rz-cp-steps">
-        <li><b>We review your brief</b></li>
-        <li><b>You get a custom estimate</b><span>From Rhozeland through Square, sent to {email || "the email you gave us"}.</span></li>
-        <li><b>Accept and pay the deposit</b><span>Full deposit upfront in Square. Work begins once it is received.</span></li>
-      </ol>
-      <a className="rz-pill" href={workspace}>Open project workspace</a>
+      <h1>Approved</h1>
+      <p>You and Rhozeland now share one project workspace. Messages, files, and the roadmap live there.</p>
+      <a className="rz-pill" href={releaseId ? workspace : "/workspace/preview?demo=approved"}>Open Project Workspace</a>
     </section>
   );
-  if (kind === "live") return (
+  if (kind === "complete") return (
     <section className="rz-cp-sheet">
-      <h1>Your project is live</h1>
-      <p>Your project has been successfully created and is now visible on Rhozeland.</p>
-      <a className="rz-pill" href={workspace}>Open project workspace</a>
-      <a className="rz-pill rz-pill--glass" href={workspace}>Open your project</a>
+      <h1>This project is complete</h1>
+      <p>Distribute sends it to rhozeland.app with your account, profile, and rewards.</p>
+      <a className="rz-pill" href="/workspace/preview?demo=complete">Open the finished workspace</a>
     </section>
   );
   return (
-    <section className="rz-cp-sheet">
-      <h1>Your project has been created</h1>
-      <p>Your private workspace is ready. Only you and people you invite can see it. Add milestones as the project develops.</p>
-      <a className="rz-pill" href={workspace}>Open project workspace</a>
-    </section>
+    <PendingApproval
+      brief={{ title: draft.title, making: draft.making, creatorName: draft.creatorName, visibility: draft.visibility, categories: draft.categories, timing: draft.timing }}
+      href={workspace}
+    />
   );
 }

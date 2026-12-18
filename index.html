@@ -28,7 +28,8 @@
         '/leaderboard':'/leaderboard.html',
         '/events':'/events.html',
         '/contact':'/contact.html',
-        '/live':'/live.html'
+        '/live':'/live.html',
+        '/team':'/team.html'
       };
       var path = location.pathname.replace(/\/+$/,'') || '/';
       if(staticRoutes[path]) location.replace(staticRoutes[path] + location.search + location.hash);
@@ -37,7 +38,12 @@
   <script>
     (function(){
       var path = location.pathname.replace(/\/+$/,'') || '/';
-      if (/^\/client(?:\/|$)/.test(path) || /^\/portal(?:\/|$)/.test(path)) {
+      // /team is not a file. Without this, the homepage shell loads and the portal never mounts.
+      if (/^\/team(?:\/|$)/.test(path)) {
+        var tail = path.replace(/^\/team\/?/, '');
+        var hash = location.hash || (tail ? '#/' + tail : '#/');
+        location.replace('/team.html' + location.search + hash);
+      } else if (/^\/client(?:\/|$)/.test(path) || /^\/portal(?:\/|$)/.test(path)) {
         location.replace('/team.html#' + path + location.search);
       }
     })();

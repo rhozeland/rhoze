@@ -27,6 +27,7 @@ import ClientProfile from "./pages/ClientProfile";
 import ClientRequests from "./pages/ClientRequests";
 import { useAuth } from "./lib/auth";
 import { canAccessSection, DEPT_LABELS, loadSectionAccess } from "./lib/access";
+import { PortalFallback } from "./components/PortalFallback";
 
 function RequireSection({ path, children }: { path: string; children: React.ReactNode }) {
   const { isAdmin, department } = useAuth();
@@ -47,7 +48,7 @@ function RequireSection({ path, children }: { path: string; children: React.Reac
 function RequireTeam({ children }: { children: React.ReactNode }) {
   const { loading, session, isTeam } = useAuth();
   // A token refresh keeps the session, so the open page stays mounted.
-  if (loading && !session) return <div className="p-8 text-sm text-muted-foreground">Loading…</div>;
+  if (loading && !session) return <PortalFallback quiet title="Opening the team portal" detail="Checking your sign-in. This usually takes a moment." />;
   if (!session) return <Navigate to="/login?as=team" replace />;
   if (!isTeam)
     return (
@@ -65,7 +66,7 @@ function RequireTeam({ children }: { children: React.ReactNode }) {
 
 function RequireClient({ children }: { children: React.ReactNode }) {
   const { loading, session } = useAuth();
-  if (loading) return <div className="p-8 text-sm text-muted-foreground">Loading…</div>;
+  if (loading) return <PortalFallback quiet title="Opening the team portal" detail="Checking your sign-in. This usually takes a moment." />;
   if (!session) return <Navigate to="/client" replace />;
   return <>{children}</>;
 }
@@ -131,7 +132,7 @@ export default function TeamApp() {
         <Route path="newsroom" element={<Navigate to="/site-content?tab=newsroom" replace />} />
         <Route path="invest" element={<InvestAdmin />} />
       </Route>
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="*" element={<PortalFallback title="That page is not in the portal" detail="The link does not match a team screen. Open the dashboard or go back to the website." />} />
     </Routes>
   );
 }

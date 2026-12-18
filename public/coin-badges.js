@@ -33,7 +33,7 @@ function slugFromHref(href) {
 
 export function applyCoinBadges(grid, pairs, appBase) {
   if (!grid || !pairs) return 0;
-  const base = String(appBase || 'https://app.rhozeland.com').replace(/\/+$/, '');
+  const base = String(appBase || 'https://rhozeland.app').replace(/\/+$/, '');
   let added = 0;
   for (const card of grid.querySelectorAll('a.work-card[href], a.rz-case[href]')) {
     if (card.querySelector('.work-onchain')) continue;

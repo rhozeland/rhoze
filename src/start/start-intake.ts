@@ -67,7 +67,8 @@ export function prefillFrom(study: CaseStudy | undefined, d: Draft): Draft {
 
 /** Pitch link for RhozeOS. The brief travels in the query. Email stays on this site. */
 export function briefPitchUrl(appBase: string, b: { who: string; name: string; type: string; idea: string; timeline: string; budget?: string; references?: string[]; ref?: string }): string {
-  const base = String(appBase || "https://app.rhozeland.com").replace(/\/+$/, "");
+  // Same default as RHOZEOS_APP_BASE. A caller can still pass another host.
+  const base = String(appBase || "https://rhozeland.app").replace(/\/+$/, "");
   const params = new URLSearchParams();
   params.set("from", "rhozeland");
   params.set("who", b.who === "brand" ? "brand" : "artist");

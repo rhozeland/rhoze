@@ -20,7 +20,9 @@ import PodcastApp from "@/podcast/PodcastPages";
 import { GetFeaturedPage, MySubmissionsPage } from "@/create/GetFeatured";
 import ClientDashboard from "@/create/ClientDashboard";
 import { FluxHome } from "@/design/FluxHome";
+import { teamPortalUrl } from "@/team/lib/portalRouting";
 
+const teamJump = teamPortalUrl(location.pathname, location.search, location.hash);
 const bannedSlug = publicSlugRedirect(location.pathname);
 
 const releaseMatch = location.pathname.match(/^\/release\/([^/]+)\/?$/);
@@ -35,7 +37,10 @@ const profileMatch = location.pathname.match(/^\/(creator|brand)\/([^/]+)\/?$/);
 
 const acctMatch = location.pathname.match(/^\/(saved|messages)\/?$/);
 const productMatch = location.pathname.match(/^\/product\/([^/]+)\/?$/);
-if (bannedSlug) {
+if (teamJump) {
+  // The head script usually gets there first. This catches a homepage bundle that already started.
+  location.replace(teamJump);
+} else if (bannedSlug) {
   location.replace(bannedSlug + location.search + location.hash);
 } else if (/^\/(get-featured|submissions)\/?$/.test(location.pathname)) {
   document.documentElement.classList.add("release-mode");

@@ -30,34 +30,42 @@ function SeasonRail({ season }: { season: number }) {
   );
 }
 
+/** The show itself: stills, seasons, episode cards and the link through to each player. */
+export function PodcastBoard({ embedded = false }: { embedded?: boolean }) {
+  const Title = embedded ? "h2" : "h1";
+  return (
+    <div className={`rz-pod${embedded ? " rz-pod-embed" : ""}`}>
+      {/* One picture, words on the paper under it. The two-column opener is gone. */}
+      <section className={embedded ? "rz-pod-hero" : "rz-pod-hero pub-hero"} data-ink="event" aria-labelledby="pod-title">
+        {/* A clean frame from the episode file. The illustrated poster stays on the small cards. */}
+        <img src="/podcast/frames/ep01-studio.webp" alt="Michael Lé and Vanshika Khanna recording The Rhoze Podcast" width={1920} height={1080} loading={embedded ? "lazy" : "eager"} decoding="async" />
+        <div className="pub-hero-copy">
+          <span className="pub-bar" aria-hidden="true" />
+          <p className="pub-kicker">The Rhoze Podcast</p>
+          <Title id="pod-title">Conversations from the house.</Title>
+          <p>{PODCAST.blurb}</p>
+          <p className="rz-pod-host">Hosted by {PODCAST.host}. Open to everyone.</p>
+        </div>
+      </section>
+      <SeasonRail season={1} />
+      {/* A second picture between the seasons, using a real episode still. */}
+      <a className="pub-band" href="/podcast/ep02-ezra">
+        <img src="/podcast/frames/ep02-studio.webp" alt="" width={1920} height={1080} loading="lazy" decoding="async" />
+        <span className="pub-band-copy">
+          <span className="pub-kicker">Episode 2</span>
+          <span className="pub-band-title">Ezra Dey</span>
+        </span>
+      </a>
+      <SeasonRail season={2} />
+    </div>
+  );
+}
+
 export function PodcastHome() {
   useEffect(() => { document.title = "The Rhoze Podcast | Rhozeland"; }, []);
   return (
     <Shell className="rz-pod-shell">
-      <div className="rz-pod">
-        {/* One picture, words on the scrim. The two-column opener is gone. */}
-        <section className="rz-pod-hero pub-hero" data-ink="event" aria-labelledby="pod-title">
-          {/* A clean frame from the episode file. The illustrated poster stays on the small cards. */}
-          <img src="/podcast/frames/ep01-studio.webp" alt="Michael Lé and Vanshika Khanna recording The Rhoze Podcast" width={1920} height={1080} fetchPriority="high" />
-          <div className="pub-hero-copy">
-            <span className="pub-bar" aria-hidden="true" />
-            <p className="pub-kicker">The Rhoze Podcast</p>
-            <h1 id="pod-title">Conversations from the house.</h1>
-            <p>{PODCAST.blurb}</p>
-            <p className="rz-pod-host">Hosted by {PODCAST.host}. Open to everyone.</p>
-          </div>
-        </section>
-        <SeasonRail season={1} />
-        {/* A second picture between the seasons, using a real episode still. */}
-        <a className="pub-band" href="/podcast/ep02-ezra">
-          <img src="/podcast/frames/ep02-studio.webp" alt="" width={1920} height={1080} loading="lazy" decoding="async" />
-          <span className="pub-band-copy">
-            <span className="pub-kicker">Episode 2</span>
-            <span className="pub-band-title">Ezra Dey</span>
-          </span>
-        </a>
-        <SeasonRail season={2} />
-      </div>
+      <PodcastBoard />
     </Shell>
   );
 }
@@ -98,7 +106,7 @@ export function EpisodePage({ slug }: { slug: string }) {
       <Shell className="rz-pod-shell">
         <div className="rz-pod rz-pod-missing">
           <h1>That episode is not on the show.</h1>
-          <a className="rz-pill" href="/podcast">Back to the podcast</a>
+          <a className="rz-pill" href="/about#podcast">Back to the podcast</a>
         </div>
       </Shell>
     );
@@ -106,7 +114,7 @@ export function EpisodePage({ slug }: { slug: string }) {
   return (
     <Shell className="rz-pod-shell">
       <article className="rz-pod rz-pod-episode">
-        <p className="rz-mono"><a href="/podcast">The Rhoze Podcast</a> · Season {episode.season} · Episode {episode.number}</p>
+        <p className="rz-mono"><a href="/about#podcast">The Rhoze Podcast</a> · Season {episode.season} · Episode {episode.number}</p>
         <h1>{episode.title}</h1>
         <p className="rz-pod-guest">{episode.guest} · {episode.duration}</p>
         <BunnyPlayer episode={episode} />
@@ -121,9 +129,10 @@ export function EpisodePage({ slug }: { slug: string }) {
   );
 }
 
-/** /podcast is the series. /podcast/slug is one episode. Both are public. */
+/** /podcast/slug is one episode. The series itself lives on the About page. */
 export default function PodcastApp() {
   const match = location.pathname.match(/^\/podcast\/([^/]+)\/?$/);
   if (match) return <EpisodePage slug={decodeURIComponent(match[1])} />;
-  return <PodcastHome />;
+  location.replace("/about#podcast");
+  return null;
 }

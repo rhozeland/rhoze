@@ -12,6 +12,14 @@ export default defineConfig(({ mode }) => ({
     hmr: {
       overlay: false,
     },
+    // Same-origin read of the Online Store catalog during dev, so /shop does not depend on browser CORS.
+    proxy: {
+      "/api/shop": {
+        target: "https://rhozeland.shop",
+        changeOrigin: true,
+        rewrite: (path: string) => path.replace(/^\/api\/shop/, ""),
+      },
+    },
   },
   plugins: [react(), mode === "development" && componentTagger(), {
     // Wallet UI CSS starts with a Google @import. Left in the bundle, that import

@@ -1,0 +1,1915 @@
+{
+  "products": [
+    {
+      "handle": "men-s-vintage-wash-jeans",
+      "title": "Men's Vintage Wash Jeans",
+      "collection": "frontpage",
+      "image": "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/a445e6055739483bacdb96e29e83bbbc.png?v=1797287952",
+      "images": [
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/a445e6055739483bacdb96e29e83bbbc.png?v=1797287952",
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/e03b3c65e5c944fc83c288519ec7d9a5.png?v=1797287984"
+      ],
+      "price": "60.00",
+      "priceMax": "60.00",
+      "available": true,
+      "variants": [
+        {
+          "id": "68729301893352",
+          "title": "Jeans Blue / S",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "68729301926120",
+          "title": "Jeans Blue / M",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "68729301958888",
+          "title": "Jeans Blue / L",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "68729301991656",
+          "title": "Jeans Blue / XL",
+          "price": "60.00",
+          "available": true
+        }
+      ]
+    },
+    {
+      "handle": "womens-vintage-denim-jeans",
+      "title": "Women’s Vintage Denim Jeans",
+      "collection": "frontpage",
+      "image": "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/c4d7e5c47b94480f9e2d7d264544a7fb.png?v=1797288008",
+      "images": [
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/c4d7e5c47b94480f9e2d7d264544a7fb.png?v=1797288008",
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/4658f55c9f744d58a5e5bd5a0bfbb44f.png?v=1797288022",
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/75405313bca9456c978ca0f2122dc530.png?v=1797288065",
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/3de92758a42241389e5632571a70cabf.png?v=1797288081"
+      ],
+      "price": "60.00",
+      "priceMax": "60.00",
+      "available": true,
+      "variants": [
+        {
+          "id": "68729303761128",
+          "title": "Jeans Blue / S",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "68729303793896",
+          "title": "Jeans Blue / M",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "68729303826664",
+          "title": "Jeans Blue / L",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "68729303859432",
+          "title": "Jeans Blue / XL",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "68729303892200",
+          "title": "Jeans Blue / 2XL",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "68729303924968",
+          "title": "Black / S",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "68729303957736",
+          "title": "Black / M",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "68729303990504",
+          "title": "Black / L",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "68729304023272",
+          "title": "Black / XL",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "68729304056040",
+          "title": "Black / 2XL",
+          "price": "60.00",
+          "available": true
+        }
+      ]
+    },
+    {
+      "handle": "unisex-boxy-long-sleeve-shirt-1",
+      "title": "Unisex Boxy Long Sleeve Shirt",
+      "collection": "frontpage",
+      "image": "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/8ae3bf1bda4e4a70ae9385ca30ba7156_d08e2699-2389-4cd9-9b1b-ceded757b427.png?v=1797135828",
+      "images": [
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/8ae3bf1bda4e4a70ae9385ca30ba7156_d08e2699-2389-4cd9-9b1b-ceded757b427.png?v=1797135828",
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/9664d7c242094585b7037d337ab8c0cb_db791f96-7fdc-4d3d-b6d4-ba71fad2fa70.png?v=1797135855",
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/6775aaa12179407893d8a02422964ce2_0bd3fe5a-7a1c-4ec6-bb17-f13125240f46.png?v=1797135893",
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/a6e0f482de754f828bed2dbfde1d03e8_0b5cbd15-7b67-49cb-a5d4-d54477ab621c.png?v=1797135921"
+      ],
+      "price": "48.06",
+      "priceMax": "50.00",
+      "available": false,
+      "variants": [
+        {
+          "id": "68697269895400",
+          "title": "Sky Blue / S",
+          "price": "50.00",
+          "available": false
+        },
+        {
+          "id": "68697269928168",
+          "title": "Sky Blue / M",
+          "price": "48.06",
+          "available": false
+        },
+        {
+          "id": "68697269960936",
+          "title": "Sky Blue / L",
+          "price": "48.06",
+          "available": false
+        },
+        {
+          "id": "68697269993704",
+          "title": "Sky Blue / XL",
+          "price": "48.06",
+          "available": false
+        },
+        {
+          "id": "68697270026472",
+          "title": "Sky Blue / 2XL",
+          "price": "48.06",
+          "available": false
+        },
+        {
+          "id": "68697270059240",
+          "title": "White / S",
+          "price": "48.06",
+          "available": false
+        },
+        {
+          "id": "68697270092008",
+          "title": "White / M",
+          "price": "48.06",
+          "available": false
+        },
+        {
+          "id": "68697270124776",
+          "title": "White / L",
+          "price": "48.06",
+          "available": false
+        },
+        {
+          "id": "68697270157544",
+          "title": "White / XL",
+          "price": "48.06",
+          "available": false
+        },
+        {
+          "id": "68697270190312",
+          "title": "White / 2XL",
+          "price": "48.06",
+          "available": false
+        },
+        {
+          "id": "68697270223080",
+          "title": "Light Green / S",
+          "price": "48.06",
+          "available": false
+        },
+        {
+          "id": "68697270255848",
+          "title": "Light Green / M",
+          "price": "48.06",
+          "available": false
+        },
+        {
+          "id": "68697270288616",
+          "title": "Light Green / L",
+          "price": "48.06",
+          "available": false
+        },
+        {
+          "id": "68697270321384",
+          "title": "Light Green / XL",
+          "price": "48.06",
+          "available": false
+        },
+        {
+          "id": "68697270354152",
+          "title": "Light Green / 2XL",
+          "price": "48.06",
+          "available": false
+        }
+      ]
+    },
+    {
+      "handle": "unisex-sunfade-boxy-long-sleeve-t-shirt",
+      "title": "Unisex Sunfade Boxy Long Sleeve T-Shirt",
+      "collection": "frontpage",
+      "image": "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/3d02e47d1a3244788aef79f4f523597a.png?v=1797178273",
+      "images": [
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/3d02e47d1a3244788aef79f4f523597a.png?v=1797178273",
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/412c5a7ce8174f52b05f76ebae0a6668.png?v=1797178293"
+      ],
+      "price": "40.00",
+      "priceMax": "54.54",
+      "available": true,
+      "variants": [
+        {
+          "id": "68697276612840",
+          "title": "Sky Blue / S",
+          "price": "40.00",
+          "available": true
+        },
+        {
+          "id": "68697276645608",
+          "title": "Sky Blue / M",
+          "price": "54.54",
+          "available": true
+        },
+        {
+          "id": "68697276678376",
+          "title": "Sky Blue / L",
+          "price": "54.54",
+          "available": true
+        },
+        {
+          "id": "68697276711144",
+          "title": "Sky Blue / XL",
+          "price": "54.54",
+          "available": true
+        },
+        {
+          "id": "68697276743912",
+          "title": "Sky Blue / 2XL",
+          "price": "54.54",
+          "available": true
+        }
+      ]
+    },
+    {
+      "handle": "mens-barrel-leg-pants",
+      "title": "Dress Pants",
+      "collection": "frontpage",
+      "image": "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/Black_Wide-Leg_Trousers_Back_View.png?v=1797180649",
+      "images": [
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/Black_Wide-Leg_Trousers_Back_View.png?v=1797180649",
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/Cream_Wide-Leg_Pants_with_Cube_Logo.png?v=1797180696",
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/97a0d6aeccee4a118b2db7a1e691ddbe.png?v=1797180807",
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/72219d4a203041bc9a9f81c92dde2fdf.png?v=1797178152"
+      ],
+      "price": "60.00",
+      "priceMax": "60.00",
+      "available": true,
+      "variants": [
+        {
+          "id": "68697277825256",
+          "title": "Mild Apricot / S",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "68697277858024",
+          "title": "Mild Apricot / M",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "68697277890792",
+          "title": "Mild Apricot / L",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "68697277923560",
+          "title": "Mild Apricot / XL",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "68697277956328",
+          "title": "Mild Apricot / 2XL",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "68697277989096",
+          "title": "Army Green / S",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "68697278021864",
+          "title": "Army Green / M",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "68697278054632",
+          "title": "Army Green / L",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "68697278087400",
+          "title": "Army Green / XL",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "68697278120168",
+          "title": "Army Green / 2XL",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "68697278152936",
+          "title": "Black / S",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "68697278185704",
+          "title": "Black / M",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "68697278218472",
+          "title": "Black / L",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "68697278251240",
+          "title": "Black / XL",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "68697278284008",
+          "title": "Black / 2XL",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "68697278316776",
+          "title": "Dark Gray / S",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "68697278349544",
+          "title": "Dark Gray / M",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "68697278382312",
+          "title": "Dark Gray / L",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "68697278415080",
+          "title": "Dark Gray / XL",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "68697278447848",
+          "title": "Dark Gray / 2XL",
+          "price": "60.00",
+          "available": true
+        }
+      ]
+    },
+    {
+      "handle": "gradient-hoodie",
+      "title": "Gradient Hoodie",
+      "collection": "frontpage",
+      "image": "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/473fc2690d094fbebed8538f46013f01.png?v=1797138948",
+      "images": [
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/473fc2690d094fbebed8538f46013f01.png?v=1797138948",
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/6a11fee31ef54cfda4231c58174a0d21.png?v=1797138968",
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/d2577f28169a435d9b556d6dd71cadca.png?v=1797138988",
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/c7fa7aaed9664a7c98406cad622f889e.png?v=1797139005"
+      ],
+      "price": "58.00",
+      "priceMax": "80.00",
+      "available": true,
+      "variants": [
+        {
+          "id": "67870270685416",
+          "title": "Pink / S",
+          "price": "80.00",
+          "available": true
+        },
+        {
+          "id": "67870270718184",
+          "title": "Pink / M",
+          "price": "58.00",
+          "available": true
+        },
+        {
+          "id": "67870270750952",
+          "title": "Pink / L",
+          "price": "58.00",
+          "available": true
+        },
+        {
+          "id": "67870270783720",
+          "title": "Pink / XL",
+          "price": "58.00",
+          "available": true
+        },
+        {
+          "id": "67870270816488",
+          "title": "Pink / 2XL",
+          "price": "58.00",
+          "available": true
+        },
+        {
+          "id": "67870270849256",
+          "title": "Jeans Blue / S",
+          "price": "58.00",
+          "available": true
+        },
+        {
+          "id": "67870270882024",
+          "title": "Jeans Blue / M",
+          "price": "58.00",
+          "available": true
+        },
+        {
+          "id": "67870270914792",
+          "title": "Jeans Blue / L",
+          "price": "58.00",
+          "available": true
+        },
+        {
+          "id": "67870270947560",
+          "title": "Jeans Blue / XL",
+          "price": "58.00",
+          "available": true
+        },
+        {
+          "id": "67870270980328",
+          "title": "Jeans Blue / 2XL",
+          "price": "58.00",
+          "available": true
+        },
+        {
+          "id": "67870271013096",
+          "title": "Black / S",
+          "price": "58.00",
+          "available": true
+        },
+        {
+          "id": "67870271045864",
+          "title": "Black / M",
+          "price": "58.00",
+          "available": true
+        },
+        {
+          "id": "67870271078632",
+          "title": "Black / L",
+          "price": "58.00",
+          "available": true
+        },
+        {
+          "id": "67870271111400",
+          "title": "Black / XL",
+          "price": "58.00",
+          "available": true
+        },
+        {
+          "id": "67870271144168",
+          "title": "Black / 2XL",
+          "price": "58.00",
+          "available": true
+        },
+        {
+          "id": "67870271176936",
+          "title": "Gray Blue / S",
+          "price": "58.00",
+          "available": true
+        },
+        {
+          "id": "67870271209704",
+          "title": "Gray Blue / M",
+          "price": "58.00",
+          "available": true
+        },
+        {
+          "id": "67870271242472",
+          "title": "Gray Blue / L",
+          "price": "58.00",
+          "available": true
+        },
+        {
+          "id": "67870271275240",
+          "title": "Gray Blue / XL",
+          "price": "58.00",
+          "available": true
+        },
+        {
+          "id": "67870271308008",
+          "title": "Gray Blue / 2XL",
+          "price": "58.00",
+          "available": true
+        },
+        {
+          "id": "67870271340776",
+          "title": "Green / S",
+          "price": "58.00",
+          "available": true
+        },
+        {
+          "id": "67870271373544",
+          "title": "Green / M",
+          "price": "58.00",
+          "available": true
+        },
+        {
+          "id": "67870271406312",
+          "title": "Green / L",
+          "price": "58.00",
+          "available": true
+        },
+        {
+          "id": "67870271439080",
+          "title": "Green / XL",
+          "price": "58.00",
+          "available": true
+        },
+        {
+          "id": "67870271471848",
+          "title": "Green / 2XL",
+          "price": "58.00",
+          "available": true
+        }
+      ]
+    },
+    {
+      "handle": "v-neck-lapel-crop-top",
+      "title": "V-Neck Lapel Crop Top",
+      "collection": "frontpage",
+      "image": "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/661509235f3b47a29fff0390a2b79e84.png?v=1797134613",
+      "images": [
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/661509235f3b47a29fff0390a2b79e84.png?v=1797134613",
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/b6947712559b403da7f35ac2aca60fbc.png?v=1797134626"
+      ],
+      "price": "25.00",
+      "priceMax": "34.00",
+      "available": true,
+      "variants": [
+        {
+          "id": "67870272389352",
+          "title": "White / S",
+          "price": "25.00",
+          "available": true
+        },
+        {
+          "id": "67870272422120",
+          "title": "White / M",
+          "price": "34.00",
+          "available": true
+        },
+        {
+          "id": "67870272454888",
+          "title": "White / L",
+          "price": "34.00",
+          "available": true
+        },
+        {
+          "id": "67870272487656",
+          "title": "White / XL",
+          "price": "34.00",
+          "available": true
+        }
+      ]
+    },
+    {
+      "handle": "contrast-side-stripe-fleece-cropped-track-jacket",
+      "title": "Contrast Side Stripe Fleece Cropped Track Jacket",
+      "collection": "frontpage",
+      "image": "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/2dbde744f9334587aa7fa9cb8ab7fef4.png?v=1797139192",
+      "images": [
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/2dbde744f9334587aa7fa9cb8ab7fef4.png?v=1797139192",
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/eae1962a214946deba1e825cb29519ad.png?v=1797139209",
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/3f3208c0275b404483cb6603136a17e5.png?v=1797139352",
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/b630404cd8634a05946cf7954c844b2f.png?v=1797139389"
+      ],
+      "price": "60.00",
+      "priceMax": "67.00",
+      "available": true,
+      "variants": [
+        {
+          "id": "67870272946408",
+          "title": "Red / S",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "67870272979176",
+          "title": "Red / M",
+          "price": "67.00",
+          "available": true
+        },
+        {
+          "id": "67870273011944",
+          "title": "Red / L",
+          "price": "67.00",
+          "available": true
+        },
+        {
+          "id": "67870273044712",
+          "title": "Red / XL",
+          "price": "67.00",
+          "available": true
+        },
+        {
+          "id": "67870273077480",
+          "title": "Plum Purple / S",
+          "price": "67.00",
+          "available": true
+        },
+        {
+          "id": "67870273110248",
+          "title": "Plum Purple / M",
+          "price": "67.00",
+          "available": true
+        },
+        {
+          "id": "67870273143016",
+          "title": "Plum Purple / L",
+          "price": "67.00",
+          "available": true
+        },
+        {
+          "id": "67870273175784",
+          "title": "Plum Purple / XL",
+          "price": "67.00",
+          "available": true
+        },
+        {
+          "id": "67870273208552",
+          "title": "Black / S",
+          "price": "67.00",
+          "available": true
+        },
+        {
+          "id": "67870273241320",
+          "title": "Black / M",
+          "price": "67.00",
+          "available": true
+        },
+        {
+          "id": "67870273274088",
+          "title": "Black / L",
+          "price": "67.00",
+          "available": true
+        },
+        {
+          "id": "67870273306856",
+          "title": "Black / XL",
+          "price": "67.00",
+          "available": true
+        }
+      ]
+    },
+    {
+      "handle": "toybox-vest",
+      "title": "Toybox Vest",
+      "collection": "frontpage",
+      "image": "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/31db11eb4d334594a005a9c5d3830341.png?v=1797138945",
+      "images": [
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/31db11eb4d334594a005a9c5d3830341.png?v=1797138945",
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/af918c272353484f9807b0d737ba0b79.png?v=1797138972",
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/18dc2f23e1364d629935662c2f5fa1c3.png?v=1797138994",
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/4ff7c0001eb84c7f96f11503b562a3f3.png?v=1797139011"
+      ],
+      "price": "45.00",
+      "priceMax": "45.00",
+      "available": true,
+      "variants": [
+        {
+          "id": "67870273896680",
+          "title": "Dark Green / XS",
+          "price": "45.00",
+          "available": true
+        },
+        {
+          "id": "67870273929448",
+          "title": "Dark Green / S",
+          "price": "45.00",
+          "available": true
+        },
+        {
+          "id": "67870273962216",
+          "title": "Dark Green / M",
+          "price": "45.00",
+          "available": true
+        },
+        {
+          "id": "67870273994984",
+          "title": "Dark Green / L",
+          "price": "45.00",
+          "available": true
+        },
+        {
+          "id": "67870274027752",
+          "title": "Dark Green / XL",
+          "price": "45.00",
+          "available": true
+        },
+        {
+          "id": "67870274060520",
+          "title": "Dark Green / 2XL",
+          "price": "45.00",
+          "available": true
+        },
+        {
+          "id": "67870274093288",
+          "title": "Mild Apricot / XS",
+          "price": "45.00",
+          "available": true
+        },
+        {
+          "id": "67870274126056",
+          "title": "Mild Apricot / S",
+          "price": "45.00",
+          "available": true
+        },
+        {
+          "id": "67870274158824",
+          "title": "Mild Apricot / M",
+          "price": "45.00",
+          "available": true
+        },
+        {
+          "id": "67870274191592",
+          "title": "Mild Apricot / L",
+          "price": "45.00",
+          "available": true
+        },
+        {
+          "id": "67870274224360",
+          "title": "Mild Apricot / XL",
+          "price": "45.00",
+          "available": true
+        },
+        {
+          "id": "67870274257128",
+          "title": "Mild Apricot / 2XL",
+          "price": "45.00",
+          "available": true
+        },
+        {
+          "id": "67870274289896",
+          "title": "Khaki / XS",
+          "price": "45.00",
+          "available": true
+        },
+        {
+          "id": "67870274322664",
+          "title": "Khaki / S",
+          "price": "45.00",
+          "available": true
+        },
+        {
+          "id": "67870274355432",
+          "title": "Khaki / M",
+          "price": "45.00",
+          "available": true
+        },
+        {
+          "id": "67870274388200",
+          "title": "Khaki / L",
+          "price": "45.00",
+          "available": true
+        },
+        {
+          "id": "67870274420968",
+          "title": "Khaki / XL",
+          "price": "45.00",
+          "available": true
+        },
+        {
+          "id": "67870274453736",
+          "title": "Khaki / 2XL",
+          "price": "45.00",
+          "available": true
+        },
+        {
+          "id": "67870274486504",
+          "title": "Black / XS",
+          "price": "45.00",
+          "available": true
+        },
+        {
+          "id": "67870274519272",
+          "title": "Black / S",
+          "price": "45.00",
+          "available": true
+        },
+        {
+          "id": "67870274552040",
+          "title": "Black / M",
+          "price": "45.00",
+          "available": true
+        },
+        {
+          "id": "67870274584808",
+          "title": "Black / L",
+          "price": "45.00",
+          "available": true
+        },
+        {
+          "id": "67870274617576",
+          "title": "Black / XL",
+          "price": "45.00",
+          "available": true
+        },
+        {
+          "id": "67870274650344",
+          "title": "Black / 2XL",
+          "price": "45.00",
+          "available": true
+        }
+      ]
+    },
+    {
+      "handle": "heavyweight-toybox",
+      "title": "Heavyweight (Toybox)",
+      "collection": "frontpage",
+      "image": "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/e2f01b9d9b0a45198493d4ad9a29a152.png?v=1797139834",
+      "images": [
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/e2f01b9d9b0a45198493d4ad9a29a152.png?v=1797139834",
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/065c8a618d3840039b07c04bbd54f6bf.png?v=1797139853",
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/ecf50bbbcbee44bea8b1a6dcb9defc52.png?v=1797139866",
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/7dd6edc3d49e428aa54ba9eda82c680d.png?v=1797139879"
+      ],
+      "price": "60.00",
+      "priceMax": "60.00",
+      "available": true,
+      "variants": [
+        {
+          "id": "67870275174632",
+          "title": "Dark Blue / S",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "67870275207400",
+          "title": "Dark Blue / M",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "67870275240168",
+          "title": "Dark Blue / L",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "67870275272936",
+          "title": "Dark Blue / XL",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "67870275305704",
+          "title": "Black / S",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "67870275338472",
+          "title": "Black / M",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "67870275371240",
+          "title": "Black / L",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "67870275404008",
+          "title": "Black / XL",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "67870275436776",
+          "title": "Dark Gray / S",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "67870275469544",
+          "title": "Dark Gray / M",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "67870275502312",
+          "title": "Dark Gray / L",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "67870275535080",
+          "title": "Dark Gray / XL",
+          "price": "60.00",
+          "available": true
+        }
+      ]
+    },
+    {
+      "handle": "varsity",
+      "title": "Varsity",
+      "collection": "frontpage",
+      "image": "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/8e471d10c6d84046b148d9bcd5f8a857.png?v=1797140047",
+      "images": [
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/8e471d10c6d84046b148d9bcd5f8a857.png?v=1797140047",
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/35869768873743a3bef4b707941c097f.png?v=1797140066",
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/0d8e467b957a48caa8679d9e6f8a2894.png?v=1797140181",
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/010f49f2e7074bd9b6fce9483ae78b83.png?v=1797140207"
+      ],
+      "price": "52.00",
+      "priceMax": "80.00",
+      "available": true,
+      "variants": [
+        {
+          "id": "67870276190440",
+          "title": "Navy Blue with Apricot / XS",
+          "price": "80.00",
+          "available": true
+        },
+        {
+          "id": "67870276223208",
+          "title": "Navy Blue with Apricot / S",
+          "price": "52.00",
+          "available": true
+        },
+        {
+          "id": "67870276255976",
+          "title": "Navy Blue with Apricot / M",
+          "price": "52.00",
+          "available": true
+        },
+        {
+          "id": "67870276288744",
+          "title": "Navy Blue with Apricot / L",
+          "price": "52.00",
+          "available": true
+        },
+        {
+          "id": "67870276321512",
+          "title": "Navy Blue with Apricot / XL",
+          "price": "52.00",
+          "available": true
+        },
+        {
+          "id": "67870276354280",
+          "title": "Navy Blue with Apricot / 2XL",
+          "price": "52.00",
+          "available": true
+        },
+        {
+          "id": "67870276387048",
+          "title": "Garnet with Apricot / XS",
+          "price": "52.00",
+          "available": true
+        },
+        {
+          "id": "67870276419816",
+          "title": "Garnet with Apricot / S",
+          "price": "52.00",
+          "available": true
+        },
+        {
+          "id": "67870276452584",
+          "title": "Garnet with Apricot / M",
+          "price": "52.00",
+          "available": true
+        },
+        {
+          "id": "67870276485352",
+          "title": "Garnet with Apricot / L",
+          "price": "52.00",
+          "available": true
+        },
+        {
+          "id": "67870276518120",
+          "title": "Garnet with Apricot / XL",
+          "price": "52.00",
+          "available": true
+        },
+        {
+          "id": "67870276550888",
+          "title": "Garnet with Apricot / 2XL",
+          "price": "52.00",
+          "available": true
+        },
+        {
+          "id": "67870276583656",
+          "title": "Black with Apricot / XS",
+          "price": "52.00",
+          "available": true
+        },
+        {
+          "id": "67870276616424",
+          "title": "Black with Apricot / S",
+          "price": "52.00",
+          "available": true
+        },
+        {
+          "id": "67870276649192",
+          "title": "Black with Apricot / M",
+          "price": "52.00",
+          "available": true
+        },
+        {
+          "id": "67870276681960",
+          "title": "Black with Apricot / L",
+          "price": "52.00",
+          "available": true
+        },
+        {
+          "id": "67870276714728",
+          "title": "Black with Apricot / XL",
+          "price": "52.00",
+          "available": true
+        },
+        {
+          "id": "67870276747496",
+          "title": "Black with Apricot / 2XL",
+          "price": "52.00",
+          "available": true
+        },
+        {
+          "id": "67870276780264",
+          "title": "Green with Apricot / XS",
+          "price": "52.00",
+          "available": true
+        },
+        {
+          "id": "67870276813032",
+          "title": "Green with Apricot / S",
+          "price": "52.00",
+          "available": true
+        },
+        {
+          "id": "67870276845800",
+          "title": "Green with Apricot / M",
+          "price": "52.00",
+          "available": true
+        },
+        {
+          "id": "67870276878568",
+          "title": "Green with Apricot / L",
+          "price": "52.00",
+          "available": true
+        },
+        {
+          "id": "67870276911336",
+          "title": "Green with Apricot / XL",
+          "price": "52.00",
+          "available": true
+        },
+        {
+          "id": "67870276944104",
+          "title": "Green with Apricot / 2XL",
+          "price": "52.00",
+          "available": true
+        }
+      ]
+    },
+    {
+      "handle": "heavyweight-white-toybox",
+      "title": "Heavyweight (White Toybox)",
+      "collection": "frontpage",
+      "image": "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/18b9291f0652428183843f1a497da215.png?v=1797179377",
+      "images": [
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/18b9291f0652428183843f1a497da215.png?v=1797179377",
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/d1d9e1aed9a34835b04a4aed9e587a41.png?v=1797179396",
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/5b2aee60a8c849bca0b94d88cbbf52ec.png?v=1797179413",
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/1e1e46245e83474ebbb4babc3e8180e7.png?v=1797179430"
+      ],
+      "price": "60.00",
+      "priceMax": "60.00",
+      "available": true,
+      "variants": [
+        {
+          "id": "67870277468392",
+          "title": "Dark Blue / S",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "67870277501160",
+          "title": "Dark Blue / M",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "67870277533928",
+          "title": "Dark Blue / L",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "67870277566696",
+          "title": "Dark Blue / XL",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "67870277599464",
+          "title": "Black / S",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "67870277632232",
+          "title": "Black / M",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "67870277665000",
+          "title": "Black / L",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "67870277697768",
+          "title": "Black / XL",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "67870277730536",
+          "title": "Dark Gray / S",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "67870277763304",
+          "title": "Dark Gray / M",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "67870277796072",
+          "title": "Dark Gray / L",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "67870277828840",
+          "title": "Dark Gray / XL",
+          "price": "60.00",
+          "available": true
+        }
+      ]
+    },
+    {
+      "handle": "rhozeland-base-logo",
+      "title": "Rhozeland Base Logo",
+      "collection": "frontpage",
+      "image": "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/3e8900b7de174f9fba9ab619d50849ff.png?v=1797134203",
+      "images": [
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/3e8900b7de174f9fba9ab619d50849ff.png?v=1797134203",
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/41b014f96f594bc0b9d01bb1ccdf93f4.png?v=1797134215",
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/f82369886f754885b1d5fd4139a07902.png?v=1797134230",
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/78ec062500344397a4cd244f48e4532a.png?v=1797134253"
+      ],
+      "price": "25.00",
+      "priceMax": "27.55",
+      "available": true,
+      "variants": [
+        {
+          "id": "67870268326120",
+          "title": "White / XS",
+          "price": "25.00",
+          "available": true
+        },
+        {
+          "id": "67870268358888",
+          "title": "White / S",
+          "price": "27.55",
+          "available": true
+        },
+        {
+          "id": "67870268391656",
+          "title": "White / M",
+          "price": "27.55",
+          "available": true
+        },
+        {
+          "id": "67870268424424",
+          "title": "White / L",
+          "price": "27.55",
+          "available": true
+        },
+        {
+          "id": "67870268457192",
+          "title": "White / XL",
+          "price": "27.55",
+          "available": true
+        },
+        {
+          "id": "67870268489960",
+          "title": "White / XXL",
+          "price": "27.55",
+          "available": true
+        },
+        {
+          "id": "67870268522728",
+          "title": "Black / XS",
+          "price": "27.55",
+          "available": true
+        },
+        {
+          "id": "67870268555496",
+          "title": "Black / S",
+          "price": "27.55",
+          "available": true
+        },
+        {
+          "id": "67870268588264",
+          "title": "Black / M",
+          "price": "27.55",
+          "available": true
+        },
+        {
+          "id": "67870268621032",
+          "title": "Black / L",
+          "price": "27.55",
+          "available": true
+        },
+        {
+          "id": "67870268653800",
+          "title": "Black / XL",
+          "price": "27.55",
+          "available": true
+        },
+        {
+          "id": "67870268686568",
+          "title": "Black / XXL",
+          "price": "27.55",
+          "available": true
+        },
+        {
+          "id": "67870268719336",
+          "title": "Milk Tea / XS",
+          "price": "27.55",
+          "available": true
+        },
+        {
+          "id": "67870268752104",
+          "title": "Milk Tea / S",
+          "price": "27.55",
+          "available": true
+        },
+        {
+          "id": "67870268784872",
+          "title": "Milk Tea / M",
+          "price": "27.55",
+          "available": true
+        },
+        {
+          "id": "67870268817640",
+          "title": "Milk Tea / L",
+          "price": "27.55",
+          "available": true
+        },
+        {
+          "id": "67870268850408",
+          "title": "Milk Tea / XL",
+          "price": "27.55",
+          "available": true
+        },
+        {
+          "id": "67870268883176",
+          "title": "Milk Tea / XXL",
+          "price": "27.55",
+          "available": true
+        },
+        {
+          "id": "67870268915944",
+          "title": "Colorful Blue / XS",
+          "price": "27.55",
+          "available": true
+        },
+        {
+          "id": "67870268948712",
+          "title": "Colorful Blue / S",
+          "price": "27.55",
+          "available": true
+        },
+        {
+          "id": "67870268981480",
+          "title": "Colorful Blue / M",
+          "price": "27.55",
+          "available": true
+        },
+        {
+          "id": "67870269014248",
+          "title": "Colorful Blue / L",
+          "price": "27.55",
+          "available": true
+        },
+        {
+          "id": "67870269047016",
+          "title": "Colorful Blue / XL",
+          "price": "27.55",
+          "available": true
+        },
+        {
+          "id": "67870269079784",
+          "title": "Colorful Blue / XXL",
+          "price": "27.55",
+          "available": true
+        }
+      ]
+    },
+    {
+      "handle": "solstalgia-mall-fleeced-boxy-hoodie",
+      "title": "Solstalgia Mall Fleeced Boxy Hoodie",
+      "collection": "solstalgia-mall",
+      "image": "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/1222e71437b94c55b7f4a72bea3af565.png?v=1797179299",
+      "images": [
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/1222e71437b94c55b7f4a72bea3af565.png?v=1797179299",
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/067fdd4f00444f9993ceb60c52036b5b.png?v=1797179326",
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/516198ba40fe441ab81f840b3e1dfbc3.jpg?v=1797137630",
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/f5acc643e697408ca5fc5a62185ed32a.jpg?v=1797137630"
+      ],
+      "price": "65.00",
+      "priceMax": "65.00",
+      "available": true,
+      "variants": [
+        {
+          "id": "67972952293608",
+          "title": "Black / S",
+          "price": "65.00",
+          "available": true
+        },
+        {
+          "id": "67972952326376",
+          "title": "Black / M",
+          "price": "65.00",
+          "available": true
+        },
+        {
+          "id": "67972952359144",
+          "title": "Black / L",
+          "price": "65.00",
+          "available": true
+        },
+        {
+          "id": "67972952391912",
+          "title": "Black / XL",
+          "price": "65.00",
+          "available": true
+        },
+        {
+          "id": "67972952424680",
+          "title": "Black / 2XL",
+          "price": "65.00",
+          "available": true
+        }
+      ]
+    },
+    {
+      "handle": "solstalgia-french-terry-boxy-tank-top",
+      "title": "Solstalgia French Terry Boxy Tank Top",
+      "collection": "solstalgia-mall",
+      "image": "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/26952f901df341af9969ac7b56441c70.png?v=1797179232",
+      "images": [
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/26952f901df341af9969ac7b56441c70.png?v=1797179232",
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/152cc325c2854dfeb69c5e41261b6c7e.png?v=1797179250",
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/639930a9d1474c398a0fb1c8417f3bb0.jpg?v=1797138818",
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/6b601e686326420abab4e507958ba9a9.jpg?v=1797138818"
+      ],
+      "price": "38.50",
+      "priceMax": "40.00",
+      "available": true,
+      "variants": [
+        {
+          "id": "67972953178344",
+          "title": "Black / S",
+          "price": "40.00",
+          "available": true
+        },
+        {
+          "id": "67972953211112",
+          "title": "Black / M",
+          "price": "38.50",
+          "available": true
+        },
+        {
+          "id": "67972953243880",
+          "title": "Black / L",
+          "price": "38.50",
+          "available": true
+        },
+        {
+          "id": "67972953276648",
+          "title": "Black / XL",
+          "price": "38.50",
+          "available": true
+        },
+        {
+          "id": "67972953309416",
+          "title": "Black / 2XL",
+          "price": "38.50",
+          "available": true
+        }
+      ]
+    },
+    {
+      "handle": "lelonglegs-tee-indolstic-drop-01",
+      "title": "LELONGLEGS Tee — Indoléstic Drop 01",
+      "collection": "indolestic",
+      "image": "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/8618dc6e7e4e47a0af07a9b8e3edfb32.png?v=1797180252",
+      "images": [
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/8618dc6e7e4e47a0af07a9b8e3edfb32.png?v=1797180252",
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/fbb0b2fa420547c7abe81cb04a4266d8.png?v=1797180243"
+      ],
+      "price": "60.00",
+      "priceMax": "62.00",
+      "available": true,
+      "variants": [
+        {
+          "id": "68541159801064",
+          "title": "Sky Blue / S",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "68541159833832",
+          "title": "Sky Blue / M",
+          "price": "62.00",
+          "available": true
+        },
+        {
+          "id": "68541159866600",
+          "title": "Sky Blue / L",
+          "price": "62.00",
+          "available": true
+        },
+        {
+          "id": "68541159899368",
+          "title": "Sky Blue / XL",
+          "price": "62.00",
+          "available": true
+        },
+        {
+          "id": "68541159932136",
+          "title": "Sky Blue / 2XL",
+          "price": "62.00",
+          "available": true
+        }
+      ]
+    },
+    {
+      "handle": "fang-tee-indolstic-drop-01",
+      "title": "FANG Tee — Indoléstic Drop 01",
+      "collection": "indolestic",
+      "image": "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/9ecd1899b0444bdeac3015acf65a29e4.png?v=1797179055",
+      "images": [
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/9ecd1899b0444bdeac3015acf65a29e4.png?v=1797179055",
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/2e868ca8185d4466954655ac377c18a4.png?v=1797179069"
+      ],
+      "price": "70.00",
+      "priceMax": "70.00",
+      "available": true,
+      "variants": [
+        {
+          "id": "68541161177320",
+          "title": "Black / S",
+          "price": "70.00",
+          "available": true
+        },
+        {
+          "id": "68541161210088",
+          "title": "Black / M",
+          "price": "70.00",
+          "available": true
+        },
+        {
+          "id": "68541161242856",
+          "title": "Black / L",
+          "price": "70.00",
+          "available": true
+        },
+        {
+          "id": "68541161275624",
+          "title": "Black / XL",
+          "price": "70.00",
+          "available": true
+        },
+        {
+          "id": "68541161308392",
+          "title": "Black / 2XL",
+          "price": "70.00",
+          "available": true
+        }
+      ]
+    },
+    {
+      "handle": "lovin-it-tee-indolstic-drop-01",
+      "title": "LOVIN’ IT Tee — Indoléstic Drop 01",
+      "collection": "indolestic",
+      "image": "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/b25fcb2e89584426a9c87817eae48c86.png?v=1797179006",
+      "images": [
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/b25fcb2e89584426a9c87817eae48c86.png?v=1797179006",
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/51676ed72f3b47918a9d48d218921437.png?v=1797179021"
+      ],
+      "price": "60.00",
+      "priceMax": "62.00",
+      "available": true,
+      "variants": [
+        {
+          "id": "68541162782952",
+          "title": "White / S",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "68541162815720",
+          "title": "White / M",
+          "price": "62.00",
+          "available": true
+        },
+        {
+          "id": "68541162848488",
+          "title": "White / L",
+          "price": "62.00",
+          "available": true
+        },
+        {
+          "id": "68541162881256",
+          "title": "White / XL",
+          "price": "62.00",
+          "available": true
+        },
+        {
+          "id": "68541162914024",
+          "title": "White / 2XL",
+          "price": "62.00",
+          "available": true
+        }
+      ]
+    },
+    {
+      "handle": "togetherness-hoodie-indolstic-drop-01",
+      "title": "TOGETHERNESS Hoodie — Indoléstic Drop 01",
+      "collection": "indolestic",
+      "image": "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/88fe2ffb36bf45d18864559ca212ede9.png?v=1797178875",
+      "images": [
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/88fe2ffb36bf45d18864559ca212ede9.png?v=1797178875",
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/7b2f0bfdd7404335bca16e0def47ac1c.png?v=1797178965"
+      ],
+      "price": "80.00",
+      "priceMax": "105.00",
+      "available": true,
+      "variants": [
+        {
+          "id": "68541163241704",
+          "title": "Gray Apricot / S",
+          "price": "80.00",
+          "available": true
+        },
+        {
+          "id": "68541163274472",
+          "title": "Gray Apricot / M",
+          "price": "105.00",
+          "available": true
+        },
+        {
+          "id": "68541163307240",
+          "title": "Gray Apricot / L",
+          "price": "105.00",
+          "available": true
+        },
+        {
+          "id": "68541163340008",
+          "title": "Gray Apricot / XL",
+          "price": "105.00",
+          "available": true
+        },
+        {
+          "id": "68541163372776",
+          "title": "Gray Apricot / 2XL",
+          "price": "105.00",
+          "available": true
+        }
+      ]
+    },
+    {
+      "handle": "splash-boxy-tee-indolstic-drop-01",
+      "title": "SPLASH! Boxy Tee — Indoléstic Drop 01",
+      "collection": "indolestic",
+      "image": "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/0734701b7f9742659a7e78b11f9e4af5.png?v=1797178793",
+      "images": [
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/0734701b7f9742659a7e78b11f9e4af5.png?v=1797178793",
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/59c3dfe36c674879a584be1c9755f9b3.png?v=1797178816"
+      ],
+      "price": "60.00",
+      "priceMax": "78.00",
+      "available": true,
+      "variants": [
+        {
+          "id": "68541163667688",
+          "title": "Gray / S",
+          "price": "60.00",
+          "available": true
+        },
+        {
+          "id": "68541163700456",
+          "title": "Gray / M",
+          "price": "78.00",
+          "available": true
+        },
+        {
+          "id": "68541163733224",
+          "title": "Gray / L",
+          "price": "78.00",
+          "available": true
+        },
+        {
+          "id": "68541163765992",
+          "title": "Gray / XL",
+          "price": "78.00",
+          "available": true
+        },
+        {
+          "id": "68541163798760",
+          "title": "Gray / 2XL",
+          "price": "78.00",
+          "available": true
+        }
+      ]
+    },
+    {
+      "handle": "sunflora-tee-indolstic-drop-01",
+      "title": "SUNFLORA Tee — Indoléstic Drop 01",
+      "collection": "indolestic",
+      "image": "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/3dc7bc48a3fd4628a143666602ca7aeb.png?v=1797178717",
+      "images": [
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/3dc7bc48a3fd4628a143666602ca7aeb.png?v=1797178717",
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/53f6d99243874012b61bab885df74852.png?v=1797178738"
+      ],
+      "price": "45.00",
+      "priceMax": "70.00",
+      "available": true,
+      "variants": [
+        {
+          "id": "68541164585192",
+          "title": "Mild Apricot / S",
+          "price": "45.00",
+          "available": true
+        },
+        {
+          "id": "68541164617960",
+          "title": "Mild Apricot / M",
+          "price": "70.00",
+          "available": true
+        },
+        {
+          "id": "68541164650728",
+          "title": "Mild Apricot / L",
+          "price": "70.00",
+          "available": true
+        },
+        {
+          "id": "68541164683496",
+          "title": "Mild Apricot / XL",
+          "price": "70.00",
+          "available": true
+        },
+        {
+          "id": "68541164716264",
+          "title": "Mild Apricot / 2XL",
+          "price": "70.00",
+          "available": true
+        }
+      ]
+    },
+    {
+      "handle": "where-were-you-crewneck-indolstic-drop-01",
+      "title": "WHERE WERE YOU? Crewneck — Indoléstic Drop 01",
+      "collection": "indolestic",
+      "image": "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/7ca4edddd5aa4d208139acea9295079e.png?v=1797134211",
+      "images": [
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/7ca4edddd5aa4d208139acea9295079e.png?v=1797134211",
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/b872ad1001884f6f854eaf2b5b1e7f8a.png?v=1797134233"
+      ],
+      "price": "50.00",
+      "priceMax": "98.00",
+      "available": true,
+      "variants": [
+        {
+          "id": "68541165207784",
+          "title": "Black / S",
+          "price": "50.00",
+          "available": true
+        },
+        {
+          "id": "68541165240552",
+          "title": "Black / M",
+          "price": "98.00",
+          "available": true
+        },
+        {
+          "id": "68541165273320",
+          "title": "Black / L",
+          "price": "98.00",
+          "available": true
+        },
+        {
+          "id": "68541165306088",
+          "title": "Black / XL",
+          "price": "98.00",
+          "available": true
+        },
+        {
+          "id": "68541165338856",
+          "title": "Black / 2XL",
+          "price": "98.00",
+          "available": true
+        },
+        {
+          "id": "68541165371624",
+          "title": "Black / 3XL",
+          "price": "98.00",
+          "available": true
+        }
+      ]
+    },
+    {
+      "handle": "keelesdale-boxy-tee-indolstic-drop-01",
+      "title": "KEELESDALE Boxy Tee — Indoléstic Drop 01",
+      "collection": "indolestic",
+      "image": "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/61e6c283dacd47fda3a1ed0c50cc6b68.png?v=1797139420",
+      "images": [
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/61e6c283dacd47fda3a1ed0c50cc6b68.png?v=1797139420",
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/d6eec273024443ea8c3812fdca89d2a8.png?v=1797139447"
+      ],
+      "price": "45.00",
+      "priceMax": "78.00",
+      "available": true,
+      "variants": [
+        {
+          "id": "68541166715112",
+          "title": "Black / S",
+          "price": "45.00",
+          "available": true
+        },
+        {
+          "id": "68541166747880",
+          "title": "Black / M",
+          "price": "78.00",
+          "available": true
+        },
+        {
+          "id": "68541166780648",
+          "title": "Black / L",
+          "price": "78.00",
+          "available": true
+        },
+        {
+          "id": "68541166813416",
+          "title": "Black / XL",
+          "price": "78.00",
+          "available": true
+        },
+        {
+          "id": "68541166846184",
+          "title": "Black / 2XL",
+          "price": "78.00",
+          "available": true
+        }
+      ]
+    },
+    {
+      "handle": "colour-hoodie-indolstic-drop-01",
+      "title": "COLO(U)R Hoodie — Indoléstic Drop 01",
+      "collection": "indolestic",
+      "image": "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/8aad8bc894f9490885cfee410871cb00.png?v=1797139118",
+      "images": [
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/8aad8bc894f9490885cfee410871cb00.png?v=1797139118",
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/d96553cc86f14cbfaefee70a12e228c9.png?v=1797139135"
+      ],
+      "price": "80.00",
+      "priceMax": "125.00",
+      "available": true,
+      "variants": [
+        {
+          "id": "68541168058600",
+          "title": "Black / S",
+          "price": "80.00",
+          "available": true
+        },
+        {
+          "id": "68541168091368",
+          "title": "Black / M",
+          "price": "125.00",
+          "available": true
+        },
+        {
+          "id": "68541168124136",
+          "title": "Black / L",
+          "price": "125.00",
+          "available": true
+        },
+        {
+          "id": "68541168156904",
+          "title": "Black / XL",
+          "price": "125.00",
+          "available": true
+        },
+        {
+          "id": "68541168189672",
+          "title": "Black / 2XL",
+          "price": "125.00",
+          "available": true
+        }
+      ]
+    },
+    {
+      "handle": "unisex-oversized-plaid-color-block-shirt",
+      "title": "Unisex Oversized Plaid Color Block Shirt",
+      "collection": "indolestic",
+      "image": "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/0984357758bb4a3ba08529db6bace705.png?v=1797138475",
+      "images": [
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/0984357758bb4a3ba08529db6bace705.png?v=1797138475",
+        "https://cdn.shopify.com/s/files/1/0815/3628/6952/files/ee0485dc92654a5e8849af425bd7a710.png?v=1797138491"
+      ],
+      "price": "50.00",
+      "priceMax": "75.50",
+      "available": true,
+      "variants": [
+        {
+          "id": "68697284542696",
+          "title": "Navy Blue with Yellow / S",
+          "price": "50.00",
+          "available": true
+        },
+        {
+          "id": "68697284575464",
+          "title": "Navy Blue with Yellow / M",
+          "price": "75.50",
+          "available": true
+        },
+        {
+          "id": "68697284608232",
+          "title": "Navy Blue with Yellow / L",
+          "price": "75.50",
+          "available": true
+        },
+        {
+          "id": "68697284641000",
+          "title": "Navy Blue with Yellow / XL",
+          "price": "75.50",
+          "available": true
+        },
+        {
+          "id": "68697284673768",
+          "title": "Navy Blue with Yellow / 2XL",
+          "price": "75.50",
+          "available": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,5 @@
-import { banned } from "./lookbook";
-// The rack and the product page share one door. A banned name never gets through either.
+// Product route and cart mutations for pieces the Storefront channel publishes.
+// The /shop rack does not use this list: that channel omits Solstalgia Mall and part of Toybox.
 export type Money = { amount: string; currencyCode: string };
 export type Variant = { id: string; title: string; availableForSale: boolean; price: Money; selectedOptions: { name: string; value: string }[] };
 export type Product = { id: string; handle: string; title: string; description: string; images: { nodes: { url: string; altText: string | null }[] }; variants: { nodes: Variant[] } };
@@ -15,19 +15,13 @@ export async function storefrontApiRequest<T>(query: string, variables: Record<s
  return result.data as T;
 }
 const productFields = `id handle title description images(first:5){nodes{url altText}} variants(first:100){nodes{id title availableForSale price{amount currencyCode} selectedOptions{name value}}}`;
-function allowed(product: Product | null): product is Product {
-  if (!product) return false;
-  const shots = product.images?.nodes?.map((shot) => shot.url).join(" ") || "";
-  return !banned(`${product.title} ${product.handle} ${product.description} ${shots}`);
-}
 export async function getProducts(): Promise<Product[]> {
   const nodes = (await storefrontApiRequest<{products:{nodes:Product[]}}>(`query{products(first:50){nodes{${productFields}}}}`)).products.nodes;
-  return nodes.filter(allowed);
+  return nodes.filter((product) => Boolean(product?.handle));
 }
 export async function getProduct(handle: string): Promise<Product | null> {
-  if (banned(handle)) return null;
-  const product = (await storefrontApiRequest<{product:Product|null}>(`query($handle:String!){product(handle:$handle){${productFields}}}`, {handle})).product;
-  return allowed(product) ? product : null;
+  if (!handle) return null;
+  return (await storefrontApiRequest<{product:Product|null}>(`query($handle:String!){product(handle:$handle){${productFields}}}`, {handle})).product;
 }
 export const cartFields = `id checkoutUrl totalQuantity cost{subtotalAmount{amount currencyCode}} lines(first:100){nodes{id quantity merchandise{... on ProductVariant{id title availableForSale price{amount currencyCode} selectedOptions{name value} product{title handle featuredImage{url altText}}}}}}`;
 export async function readCart(id: string) { return (await storefrontApiRequest<{cart:Cart|null}>(`query($id:ID!){cart(id:$id){${cartFields}}}`,{id})).cart; }

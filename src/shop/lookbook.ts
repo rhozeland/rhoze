@@ -122,8 +122,8 @@ export function money(price: string, priceMax?: string) {
   return fmt(n);
 }
 
-// Indoléstic is not a Rhozeland line. The plaid shirt never says the brand in its title,
-// but the photo carries the circular badge and this file id, so the name alone is not enough.
+// Lookbook stills stay on the April pieces. A live row that renames one of them
+// into the Indoléstic line is ignored here. The collection rack shows that line.
 const BLOCKED = /indol|\$indo\b|oversized-plaid-color-block|plaid color block|0984357758bb4a3ba08529db6bace705/i;
 
 export function banned(text: string) {

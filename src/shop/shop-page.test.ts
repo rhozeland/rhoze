@@ -2,6 +2,7 @@ import { readFileSync, statSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { notifyEmail } from "./shop-notify";
 import { CATALOG, CATEGORIES, HOVER_STILL, LOOK, applyLive, banned, money, productUrl, shopImage } from "./lookbook";
+import { SNAPSHOT, addLine, cartPermalink, collectionFromQuery, collectionUrls, fromAjax, loadLiveCatalog, mergeCatalog, setLineQty } from "./catalog";
 
 describe("shop page", () => {
   const page = readFileSync("src/shop/ShopPage.tsx", "utf8");
@@ -85,13 +86,65 @@ describe("shop page", () => {
     expect(page).toContain("useReducedMotion");
     expect(page).not.toMatch(/varsity-navy-loop|alley-loop/);
     expect(readFileSync("src/shop/lookbook.ts", "utf8")).not.toMatch(/varsity-navy-loop|alley-loop/);
-    expect(page).toContain("/products.json");
+    const catalog = readFileSync("src/shop/catalog.ts", "utf8");
+    expect(catalog).toContain("/collections/");
+    expect(catalog).toContain("products.json");
+    expect(catalog).not.toContain("https://rhozeland.shop/products.json");
+    expect(page).toContain("shop-catalog");
+    expect(page).toContain("Buy now");
+    expect(page).toContain(">All<");
     expect(readFileSync("src/shop/lookbook.ts", "utf8")).toContain("width");
     expect(page).not.toContain("Make it with Rhozeland");
     expect(page).not.toContain("Toybox Series and Solstalgia Mall");
     expect(page).not.toMatch(/creative house/i);
+    expect(page).not.toMatch(/studio/i);
+    expect(page).not.toMatch(/music video/i);
     expect(page).not.toMatch(/crypto|bitcoin|blockchain/i);
-    expect(page).not.toMatch(/indol/i);
+    expect(page).not.toMatch(/Part [12]/);
+    expect(css).toContain("#FAE704");
+    expect(catalog).toContain("Indoléstic");
+    expect(catalog).toContain("Toybox Series");
+    expect(catalog).toContain("Solstalgia Mall");
+  });
+
+  it("loads the three live collections and checks out through the store cart", async () => {
+    expect(SNAPSHOT.filter((product) => product.collection === "frontpage")).toHaveLength(13);
+    expect(SNAPSHOT.filter((product) => product.collection === "solstalgia-mall")).toHaveLength(2);
+    expect(SNAPSHOT.filter((product) => product.collection === "indolestic")).toHaveLength(10);
+    expect(SNAPSHOT.every((product) => product.image.startsWith("https://cdn.shopify.com/") && product.variants.length > 0 && product.title)).toBe(true);
+    expect(SNAPSHOT.some((product) => product.handle === "men-s-vintage-wash-jeans")).toBe(true);
+    expect(SNAPSHOT.some((product) => product.handle === "solstalgia-mall-fleeced-boxy-hoodie")).toBe(true);
+    expect(SNAPSHOT.some((product) => product.handle === "unisex-oversized-plaid-color-block-shirt")).toBe(true);
+    expect(collectionFromQuery("Solstalgia Mall")).toBe("solstalgia-mall");
+    expect(collectionFromQuery("indolestic")).toBe("indolestic");
+    expect(collectionFromQuery("Toybox Series")).toBe("frontpage");
+    expect(collectionFromQuery("")).toBe("all");
+    expect(collectionUrls("frontpage", false)).toEqual(["https://rhozeland.shop/collections/frontpage/products.json?limit=250"]);
+    expect(collectionUrls("frontpage", true)[0]).toBe("/api/shop/collections/frontpage/products.json?limit=250");
+    expect(cartPermalink([{ id: "67972952293608", qty: 2 }])).toBe("https://rhozeland.shop/cart/67972952293608:2");
+    expect(cartPermalink([{ id: "1", qty: 1 }, { id: "2", qty: 3 }])).toBe("https://rhozeland.shop/cart/1:1,2:3");
+    expect(fromAjax({
+      handle: "sample",
+      title: "Sample",
+      images: [{ src: "https://cdn.shopify.com/s/files/a.png" }],
+      variants: [{ id: 9, title: "M", price: "40.00", available: false }, { id: 10, title: "L", price: "44.00", available: true }],
+    }, "indolestic")?.price).toBe("40.00");
+    expect(fromAjax({ handle: "x", title: "X", images: [{ src: "https://example.com/a.png" }], variants: [{ id: 1, price: "1.00", available: true }] }, "frontpage")).toBeNull();
+    const live = await loadLiveCatalog(async (url) => {
+      const address = String(url);
+      if (address.includes("solstalgia") || address.includes("indolestic")) return { ok: false, json: async () => ({}) } as Response;
+      return {
+        ok: true,
+        json: async () => ({ products: [{ handle: "varsity", title: "Varsity", images: [{ src: "https://cdn.shopify.com/s/files/a.png" }], variants: [{ id: 5, title: "S", price: "52.00", available: true }] }] }),
+      } as Response;
+    }, false);
+    const merged = mergeCatalog(SNAPSHOT, live);
+    expect(merged.find((product) => product.handle === "varsity" && product.collection === "frontpage")?.price).toBe("52.00");
+    expect(merged.filter((product) => product.collection === "solstalgia-mall")).toHaveLength(2);
+    expect(merged.filter((product) => product.collection === "indolestic")).toHaveLength(10);
+    const line = { variantId: "5", handle: "varsity", title: "Varsity", variant: "S", price: "52.00", image: "", qty: 1 };
+    expect(addLine([line], { ...line, qty: 2 })).toEqual([{ ...line, qty: 3 }]);
+    expect(setLineQty([line], "5", 0)).toEqual([]);
   });
 
   it("accepts only a real email for Notify me", () => {

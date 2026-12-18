@@ -30,7 +30,13 @@ export function publicSlugRedirect(pathname: string): string | null {
   return "/discover.html";
 }
 /** These project addresses now send people to the work page. */
-export const PROJECTS_GONE = new Set(["the-mask-ooak", "saint-flair-west-ooak", "true-north-transparency-true-north-transparency"]);
+export const PROJECTS_GONE = new Set([
+  "the-mask-ooak",
+  "saint-flair-west-ooak",
+  "true-north-transparency-true-north-transparency",
+  // The Catacombs session page was removed. Old links open Discover instead of an empty project.
+  "the-catacombs",
+]);
 export type BunnyClip = { title: string; bunnyId: string; orientation: "landscape" | "portrait"; poster?: string };
 export type CaseChapter = {
   title: string;

@@ -1,5 +1,5 @@
 // Create Project intake. One question group per screen, rising into place.
-// Hire stays private. The Creator Board is not part of this form.
+// The Creator Board is not part of this form.
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Bookmark, CircleHelp, X } from "lucide-react";
@@ -9,20 +9,15 @@ import AuthModal from "@/create/AuthModal";
 import { callDays, fmtTime, slotsForDay } from "@/create/call-slots";
 import { PendingApproval } from "@/create/PendingApproval";
 import {
-  CALL_LINE, CATEGORIES, CURRENCIES, EMPTY, HELP, HIRE_BUTTON, RATE_UNITS, SKIP_LINE,
-  applyIntent, briefMessage, demoDraft, publicAnswers, publicRole, readSaved, roleErrors, stepErrors, stepLabel, stepsFor,
-  type Draft, type Role, type StepId,
+  CALL_LINE, CATEGORIES, CURRENCIES, HELP, HIRE_BUTTON, SKIP_LINE,
+  applyIntent, briefMessage, demoDraft, publicAnswers, publicRole, readSaved, stepErrors, stepLabel, stepsFor,
+  type Draft, type StepId,
 } from "./create-project-flow";
 import "@/create/liquid-board.css";
 import "./start-intake.css";
 
 const KEY = "rz-create-project-v1";
 const ease = [0.2, 0.8, 0.2, 1] as const;
-
-const newRole = (): Role => ({
-  id: crypto.randomUUID(), title: "", count: "1", timing: "", amount: "", currency: "CAD",
-  rateUnit: "per day", discuss: false, location: "", responsibilities: "", skills: "",
-});
 
 export default function StartIntake() {
   const demoBoot = useMemo(() => {
@@ -44,9 +39,6 @@ export default function StartIntake() {
   const [dir, setDir] = useState(1);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [help, setHelp] = useState(false);
-  const [role, setRole] = useState<Role | null>(null);
-  const [roleErr, setRoleErr] = useState<Record<string, string>>({});
-  const [person, setPerson] = useState("");
   const [day, setDay] = useState(() => callDays()[0] || "");
   const [sessionEmail, setSessionEmail] = useState("");
   const [uid, setUid] = useState("");
@@ -80,14 +72,6 @@ export default function StartIntake() {
     setErrors({});
     setDir(next > index ? 1 : -1);
     setIndex(Math.max(0, Math.min(steps.length - 1, next)));
-  };
-
-  const saveRole = () => {
-    if (!role) return;
-    const errs = roleErrors(role);
-    if (Object.keys(errs).length) { setRoleErr(errs); return; }
-    patch({ roles: [...d.roles.filter((r) => r.id !== role.id), role] });
-    setRole(null); setRoleErr({});
   };
 
   const suggest = async () => {
@@ -167,7 +151,7 @@ export default function StartIntake() {
                 className="rz-cp-sheet"
               >
                 <p className="rz-cp-count">Step {index + 1} of {steps.length}</p>
-                <StepBody step={step} d={d} hire={hire} errors={errors} patch={patch} setD={setD} role={role} setRole={setRole} roleErr={roleErr} saveRole={saveRole} person={person} setPerson={setPerson} day={day} setDay={setDay} slots={slots} suggest={suggest} ai={ai} setAi={setAi} />
+                <StepBody step={step} d={d} hire={hire} errors={errors} patch={patch} setD={setD} day={day} setDay={setDay} slots={slots} suggest={suggest} ai={ai} setAi={setAi} />
                 {errors.form && <p role="alert">{errors.form}</p>}
                 {step === "confirm" && !uid && !demoBoot && <AuthModal inline onClose={() => {}} onDone={() => {}} redirectTo={location.href} action={hire ? " and send your brief" : " and continue"} />}
                 {step === "confirm" && (uid || demoBoot) && (
@@ -187,7 +171,7 @@ export default function StartIntake() {
           <div className="rz-modal-back" onClick={() => setHelp(false)}>
             <div className="rz-modal" onClick={(e) => e.stopPropagation()}>
               <h2>Help</h2>
-              <p>You can leave a field blank when it says optional. Rhozeland reviews the brief before the workspace opens. Hiring Rhozeland does not commit you to a price.</p>
+              <p>You can leave a field blank when it says optional. Rhozeland reviews the brief before the workspace opens.</p>
               <a className="rz-pill" href="mailto:collab@rhozeland.com">collab@rhozeland.com</a>
               <button type="button" className="ghost" onClick={() => setHelp(false)}>Close</button>
             </div>
@@ -204,34 +188,31 @@ function Field({ label, hint, error, children }: { label: string; hint?: string;
 
 function StepBody(props: {
   step: StepId; d: Draft; hire: boolean; errors: Record<string, string>; patch: (p: Partial<Draft>) => void; setD: React.Dispatch<React.SetStateAction<Draft>>;
-  role: Role | null; setRole: (r: Role | null) => void; roleErr: Record<string, string>; saveRole: () => void;
-  person: string; setPerson: (s: string) => void; day: string; setDay: (s: string) => void; slots: Date[];
+  day: string; setDay: (s: string) => void; slots: Date[];
   suggest: () => void; ai: string; setAi: (s: string) => void;
 }) {
-  const { step, d, hire, errors, patch, setD, role, setRole, roleErr, saveRole, person, setPerson, day, setDay, slots, suggest, ai, setAi } = props;
+  const { step, d, hire, errors, patch, setD, day, setDay, slots, suggest, ai, setAi } = props;
   if (step === "start") return (
     <>
       <h1>What would you like to do?</h1>
       <p className="lead">Choose the closest starting point.</p>
       <div className="rz-cp-choices">
         <button type="button" aria-pressed={d.intent === "create"} onClick={() => setD(applyIntent(d, "create"))}><b>Create project</b><span>I have an idea and want a clear place to develop it.</span></button>
-        <button type="button" aria-pressed={d.intent === "hire"} onClick={() => setD(applyIntent(d, "hire"))}><b>Discuss hiring Rhozeland</b><span>I want to explore working with Rhozeland's creative team.</span></button>
       </div>
       {errors.intent && <p role="alert">{errors.intent}</p>}
-      <p className="quiet">You can change this later. Requesting help does not commit you to hiring.</p>
       <p className="quiet">You can start here without an account. We'll ask you to sign in or create one later.</p>
     </>
   );
   if (step === "idea") return (
     <>
       <h1>Tell us what you're making</h1>
-      <p className="lead">Start with what you know. Your project stays private until you choose to publish it.</p>
+      <p className="lead">Start with what you know. Your project stays private until Rhozeland approves it.</p>
       <div className="rz-cp-grid">
         <Field label="Project name" hint="Required" error={errors.title}><input value={d.title} placeholder="Name your project" maxLength={120} onChange={(e) => patch({ title: e.target.value })} /></Field>
         <Field label="Creator or organization name" hint="Optional"><input value={d.creatorName} placeholder="Your name or organization" maxLength={100} onChange={(e) => patch({ creatorName: e.target.value })} /></Field>
       </div>
-      <Field label="What are you creating, and what do you hope to achieve?" hint="Required. Write a short description, record a video, or do both." error={errors.making}>
-        <textarea value={d.making} placeholder="Write a few sentences about your project" maxLength={4000} rows={5} onChange={(e) => patch({ making: e.target.value })} />
+      <Field label="What are you creating, and what do you hope to achieve?" hint="Required. A short description is enough." error={errors.making}>
+        <textarea className="rz-cp-compact" value={d.making} placeholder="Write a few sentences about your project" maxLength={4000} rows={2} onChange={(e) => patch({ making: e.target.value })} />
       </Field>
       <div className="rz-cp-row">
         <button type="button" className="rz-pill rz-pill--glass" onClick={suggest}>Refine with AI</button>
@@ -248,87 +229,21 @@ function StepBody(props: {
       <Field label="Category" hint="Optional. Select all that apply">
         <div className="rz-cp-chips">{CATEGORIES.map((c) => <button type="button" key={c} aria-pressed={d.categories.includes(c)} onClick={() => patch({ categories: d.categories.includes(c) ? d.categories.filter((x) => x !== c) : [...d.categories, c] })}>{c}</button>)}</div>
       </Field>
-      <Field label="Project banner" hint="Optional. Appears at the top of your workspace and can be used on your public project page.">
-        <input type="range" min={0} max={100} value={d.bannerPosition} aria-label="Vertical position" onChange={(e) => patch({ bannerPosition: Number(e.target.value) })} />
-      </Field>
-      <Field label="Share your inspiration" hint="Optional. Private references. Only you and our team can see these." error={errors.referenceLink}>
-        <input value={d.referenceLink} placeholder="Paste a link" onChange={(e) => patch({ referenceLink: e.target.value })} />
-      </Field>
     </>
   );
   if (step === "details") return (
     <>
       <h1>What do you know so far?</h1>
-      <p className="lead">{hire ? "Add any planning details you know. This brief stays private." : "Add any planning details you know, then choose a visibility option. Your draft stays private until you choose to publish."}</p>
+      <p className="lead">{hire ? "Add a budget if you have one. This brief stays private." : "Add a budget if you have one. A rough estimate is fine, and you can leave this blank."}</p>
       <Field label="Estimated budget" hint="Optional. What do you expect the whole project to cost? A rough estimate is fine.">
         <div className="rz-cp-row">
           <input inputMode="decimal" value={d.budget} disabled={d.budgetUnsure} placeholder="Amount" onChange={(e) => patch({ budget: e.target.value })} />
           <select value={d.currency} aria-label="Currency" onChange={(e) => patch({ currency: e.target.value })}>{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</select>
         </div>
-        <label className="check"><input type="checkbox" checked={d.budgetUnsure} onChange={(e) => patch({ budgetUnsure: e.target.checked })} /> Not sure yet</label>
       </Field>
-      <label className="check"><input type="checkbox" checked={d.estimateHelp} onChange={(e) => patch({ estimateHelp: e.target.checked })} /> Request help with an estimate. The Rhozeland team can help you work through an estimate.</label>
-      <h2>Timing and place</h2>
-      <Field label="Estimated release date or timeframe" hint="Optional"><input value={d.timing} placeholder="e.g. Fall 2026 or not sure yet" onChange={(e) => patch({ timing: e.target.value })} /></Field>
-      <label className="check"><input type="checkbox" checked={d.timingFlexible} onChange={(e) => patch({ timingFlexible: e.target.checked })} /> My timing is flexible</label>
-      <Field label="Location or remote preference" hint="Optional"><input value={d.place} placeholder="City, region, or remote" onChange={(e) => patch({ place: e.target.value })} /></Field>
-      {!hire && (
-        <Field label="Project visibility" hint="Required. Choose how your project should appear when you publish. You can change this later." error={errors.visibility}>
-          <div className="rz-cp-choices">
-            <button type="button" aria-pressed={d.visibility === "public"} onClick={() => patch({ visibility: "public" })}><b>Public project</b><span>Visible on Rhozeland after publishing.</span></button>
-            <button type="button" aria-pressed={d.visibility === "private"} onClick={() => patch({ visibility: "private" })}><b>Private project</b><span>Only visible to you and people you invite.</span></button>
-          </div>
-        </Field>
-      )}
+      <label className="check"><input type="checkbox" checked={d.budgetUnsure} onChange={(e) => patch({ budgetUnsure: e.target.checked })} /> Not sure yet</label>
     </>
   );
-  if (step === "team") {
-    const options = hire
-      ? [["just_me", "Just me for now"], ["known", "Add people I know"], ["rhozeland", "Request help from Rhozeland"]]
-      : [["just_me", "Just me for now"], ["known", "Add people I know"], ["open_roles", "Find collaborators through open roles"], ["rhozeland", "Request help from Rhozeland"]];
-    return (
-      <>
-        <h1>Who's involved?</h1>
-        <p className="lead">Work on your own, list people you know, outline open roles, or ask Rhozeland for support.</p>
-        <div className="rz-cp-chips">{options.map(([id, label]) => <button type="button" key={id} aria-pressed={d.team.includes(id)} onClick={() => patch({ team: d.team.includes(id) ? d.team.filter((t) => t !== id) : [...d.team, id] })}>{label}</button>)}</div>
-        {errors.team && <p role="alert">{errors.team}</p>}
-        {d.team.includes("known") && (
-          <Field label="People you know" hint="Not invited yet. Invitations are a later step." error={errors.people}>
-            <div className="rz-cp-row">
-              <input value={person} placeholder="Name or email" onChange={(e) => setPerson(e.target.value)} />
-              <button type="button" className="rz-pill rz-pill--glass" onClick={() => { if (!person.trim()) return; patch({ people: [...d.people, person.trim()] }); setPerson(""); }}>Add</button>
-            </div>
-            {d.people.map((p) => <span key={p} className="rz-cp-person">{p} <button type="button" aria-label={`Remove ${p}`} onClick={() => patch({ people: d.people.filter((x) => x !== p) })}>Remove</button></span>)}
-          </Field>
-        )}
-        {!hire && d.team.includes("open_roles") && (
-          <div>
-            <div className="rz-cp-row"><h2>Open roles</h2><button type="button" className="rz-pill rz-pill--glass" onClick={() => setRole(newRole())}>Add open role</button></div>
-            {errors.roles && <p role="alert">{errors.roles}</p>}
-            {d.roles.map((r) => <article key={r.id} className="rz-cp-role"><b>{r.title}</b><span>{r.count} {Number(r.count) === 1 ? "person" : "people"}</span><p>{r.responsibilities}</p><button type="button" onClick={() => setRole(r)}>Edit</button><button type="button" onClick={() => patch({ roles: d.roles.filter((x) => x.id !== r.id) })}>Remove</button></article>)}
-            {role && (
-              <div className="rz-cp-ai">
-                <h2>Add an open role</h2>
-                <Field label="Role title" hint="Required" error={roleErr.title}><input value={role.title} placeholder="Editor" onChange={(e) => setRole({ ...role, title: e.target.value })} /></Field>
-                <Field label="Number of people" hint="Required" error={roleErr.count}><input value={role.count} onChange={(e) => setRole({ ...role, count: e.target.value })} /></Field>
-                <Field label="Timing or commitment" hint="Optional"><input value={role.timing} placeholder="Approximately two days" onChange={(e) => setRole({ ...role, timing: e.target.value })} /></Field>
-                <Field label="Compensation amount" error={roleErr.amount}><input value={role.amount} disabled={role.discuss} onChange={(e) => setRole({ ...role, amount: e.target.value })} /></Field>
-                <div className="rz-cp-row">
-                  <select aria-label="Currency" value={role.currency} onChange={(e) => setRole({ ...role, currency: e.target.value })}>{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</select>
-                  <select aria-label="Rate unit" value={role.rateUnit} onChange={(e) => setRole({ ...role, rateUnit: e.target.value })}>{RATE_UNITS.map((c) => <option key={c}>{c}</option>)}</select>
-                </div>
-                <label className="check"><input type="checkbox" checked={role.discuss} onChange={(e) => setRole({ ...role, discuss: e.target.checked })} /> Compensation to be discussed</label>
-                <Field label="Location or remote arrangement" hint="Required" error={roleErr.location}><input value={role.location} placeholder="Remote, with collaborators in Toronto" onChange={(e) => setRole({ ...role, location: e.target.value })} /></Field>
-                <Field label="Responsibilities" hint="Required. What will this person do?" error={roleErr.responsibilities}><textarea value={role.responsibilities} onChange={(e) => setRole({ ...role, responsibilities: e.target.value })} /></Field>
-                <Field label="Skills or requirements" hint="Optional for drafts"><textarea value={role.skills} onChange={(e) => setRole({ ...role, skills: e.target.value })} /></Field>
-                <div className="rz-cp-row"><button type="button" className="rz-pill" onClick={saveRole}>Save role</button><button type="button" className="rz-pill rz-pill--glass" onClick={() => setRole(null)}>Cancel</button></div>
-              </div>
-            )}
-          </div>
-        )}
-      </>
-    );
-  }
   if (step === "conversation") return (
     <>
       <h1>Would you like to schedule a call with Rhozeland?</h1>
@@ -377,8 +292,8 @@ function StepBody(props: {
       <p>This stays private until Rhozeland approves it. You and the team then share one workspace.</p>
       <ul className="rz-cp-summary">
         <li><b>Project information</b><span>{d.title || "Not added yet"}</span><span>{d.making || "Not added yet · Optional"}</span></li>
-        <li><b>Planning details</b><span>{d.budgetUnsure || !d.budget ? "Estimated budget: Not decided yet · Optional" : "Budget noted privately"}</span><span>{d.estimateHelp ? "Estimate help: requested" : "Estimate help: not requested"}</span></li>
-        <li><b>Open roles</b><span>{d.roles.length ? d.roles.map((r) => publicRole(r).name).join(", ") : "Not added yet · Optional"}</span></li>
+        <li><b>Planning details</b><span>{d.budgetUnsure || !d.budget ? "Estimated budget: Not decided yet · Optional" : "Budget noted privately"}</span>{d.estimateHelp ? <span>Estimate help: requested</span> : null}</li>
+        {d.roles.length ? <li><b>Open roles</b><span>{d.roles.map((r) => publicRole(r).name).join(", ")}</span></li> : null}
         <li><b>Roadmap</b><span>{d.nextMilestone || "Your roadmap and milestones can be planned in your project workspace."}</span></li>
         <li><b>Rhozeland consultation</b><span>{d.slot ? `Requested: ${new Date(d.slot).toLocaleString("en-US", { timeZone: "America/New_York" })} ET` : "No booking confirmed · Optional"}</span>{d.help.length ? <span>Help with: {d.help.join(", ")}</span> : null}</li>
       </ul>

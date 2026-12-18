@@ -95,7 +95,7 @@ window.rzIsArchiveOnly = function(){
     drop: '<span style="font-size:0.5rem;font-weight:500;letter-spacing:0.14em;text-transform:uppercase;color:rgba(255,255,255,0.85)">Out now · Album</span>',
     space: '<span style="display:inline-flex;align-items:center;gap:4px;font-size:0.5rem;font-weight:500;color:rgba(255,255,255,0.85)"><span style="width:6px;height:6px;border-radius:50%;background:hsl(135 80% 55%);animation:cm-eq 1.4s ease-in-out infinite"></span>12 in space</span>',
     event: '<span style="font-size:0.5rem;font-weight:500;letter-spacing:0.14em;text-transform:uppercase;color:rgba(255,255,255,0.85)">Sat · 8 PM · RSVP</span>',
-    rewards: '<span style="position:relative;display:block;height:5px;width:100%;border-radius:999px;background:rgba(255,255,255,0.15);overflow:hidden"><span style="position:absolute;inset:0;width:62%;border-radius:999px;background:#FAE704"></span></span>'
+    rewards: '<span style="position:relative;display:block;height:5px;width:100%;border-radius:999px;background:rgba(255,255,255,0.15);overflow:hidden"><span style="position:absolute;inset:0;width:62%;border-radius:999px;background:var(--rhoze-accent-gradient)"></span></span>'
   };
   var distSlides = [
     { kind:'music',   tag: 'Now Playing',     title: 'FUS: Rhozeland',         cover: '#231F20' },

@@ -14,7 +14,7 @@ interface RequestProps {
 
 const ink = '#231F20'
 const paper = '#F4F6F7'
-const accent = '#FAE704'
+const accent = 'linear-gradient(115deg, #FDE68A 0%, #FFD6A5 18%, #F9A8D4 42%, #C4B5FD 66%, #7DD3FC 84%, #6EE7B7 100%)'
 
 const NewProjectRequestEmail = (p: RequestProps) => (
   <Html lang="en" dir="ltr">
@@ -27,7 +27,7 @@ const NewProjectRequestEmail = (p: RequestProps) => (
         <Text style={{ fontSize: '15px', lineHeight: '1.5', margin: '0 0 20px' }}>
           {p.contactName || 'Someone'} sent a brief. Reply goes back to them.
         </Text>
-        <Section style={{ backgroundColor: '#ffffff', border: `1px solid ${ink}`, borderLeft: `6px solid ${accent}`, padding: '16px 18px' }}>
+        <Section style={{ backgroundColor: '#ffffff', backgroundImage: `linear-gradient(#ffffff, #ffffff), ${accent}`, backgroundSize: 'calc(100% - 6px) 100%, 6px 100%', backgroundPosition: 'right top, left top', backgroundRepeat: 'no-repeat', border: `1px solid ${ink}`, padding: '16px 18px' }}>
           <Text style={{ margin: '0 0 8px', fontSize: '14px' }}><strong>Name:</strong> {p.contactName || '—'}</Text>
           <Text style={{ margin: '0 0 8px', fontSize: '14px' }}><strong>Email:</strong> {p.contactEmail || '—'}</Text>
           <Text style={{ margin: '0 0 8px', fontSize: '14px' }}><strong>Phone:</strong> {p.contactPhone || '—'}</Text>

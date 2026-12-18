@@ -94,7 +94,7 @@ html.rz-paper .paper-ft a:hover { text-decoration: underline; text-underline-off
 }
 .paper-copy { grid-column: span 6; }
 .paper-hero { grid-column: span 6; }
-/* Eyebrow is a quiet paper pill with one yellow dot. Not a rainbow chip. */
+/* Eyebrow is a quiet paper pill with one iridescent dot. */
 .paper-kicker {
   display: inline-flex;
   align-items: center;
@@ -112,7 +112,8 @@ html.rz-paper .paper-ft a:hover { text-decoration: underline; text-underline-off
   width: 8px;
   height: 8px;
   border-radius: 999px;
-  background: #FAE704;
+  background: var(--rhoze-accent-gradient);
+  box-shadow: var(--rhoze-accent-sheen);
   flex: none;
 }
 /* Tracking stays at -0.015em so "launches culture." never collapses into one word. */
@@ -233,8 +234,8 @@ html.rz-paper .paper h1 {
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
-/* Live chips stay solid yellow with ink type. Never a rainbow. */
-.paper-kind.is-live { background: #FAE704; color: #231F20; }
+/* Live chips use the shared iridescent accent with ink type. */
+.paper-kind.is-live { background: var(--rhoze-accent-gradient); box-shadow: var(--rhoze-accent-sheen); color: #231F20; }
 .paper-work {
   border-top: 1px solid #D5D7D8;
   padding-top: 24px;
@@ -269,7 +270,7 @@ html.rz-paper .paper h2 {
   padding-bottom: 72px;
   background: transparent;
 }
-/* Closing banner. A dark rounded slab with one yellow pill. */
+/* Closing banner. A dark rounded slab with one iridescent pill. */
 .paper-close-banner {
   display: grid;
   justify-items: start;
@@ -299,7 +300,8 @@ html.rz-paper .paper-close h2 {
   margin-top: 8px;
   padding: 0 22px;
   border-radius: 9999px;
-  background: #FAE704;
+  background: var(--rhoze-accent-gradient);
+  box-shadow: var(--rhoze-accent-sheen);
   color: #231F20 !important;
   font: 600 1.05rem/1 Inter, Arial, sans-serif;
   text-decoration: none;

@@ -142,7 +142,7 @@ export default function Dashboard() {
   };
 
   const tabClass = (on: boolean) =>
-    `inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm ${on ? "border-[#231F20] bg-[#FAE704] text-[#231F20]" : "border-[#231F20]/20 text-[#231F20] dark:border-[#F4F6F7]/25 dark:text-[#F4F6F7]"}`;
+    `inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm ${on ? "border-[#231F20] rhoze-gradient text-[#231F20]" : "border-[#231F20]/20 text-[#231F20] dark:border-[#F4F6F7]/25 dark:text-[#F4F6F7]"}`;
 
   return (
     <div className="space-y-5 text-[#231F20] dark:text-[#F4F6F7]">
@@ -152,7 +152,7 @@ export default function Dashboard() {
           <p className="mt-1 text-sm opacity-70">One board per person. The soonest due date sits at the top.</p>
         </div>
         {isAdmin && (
-          <button type="button" className="rounded-full bg-[#FAE704] px-4 py-2 text-sm font-semibold text-[#231F20]" onClick={() => setHuddleOpen(true)}>
+          <button type="button" className="rhoze-gradient rounded-full px-4 py-2 text-sm font-semibold text-[#231F20]" onClick={() => setHuddleOpen(true)}>
             Huddle recap
           </button>
         )}
@@ -195,7 +195,7 @@ export default function Dashboard() {
             <option value="">No project</option>
             {(releases ?? []).map((release) => <option key={release.id} value={release.id}>{release.title || "Untitled"}</option>)}
           </select>
-          <button type="submit" className="inline-flex items-center justify-center gap-1 rounded-md bg-[#FAE704] px-3 py-2 text-sm font-semibold text-[#231F20]">
+          <button type="submit" className="rhoze-gradient inline-flex items-center justify-center gap-1 rounded-md px-3 py-2 text-sm font-semibold text-[#231F20]">
             <Plus size={14} /> Add
           </button>
         </form>
@@ -210,7 +210,7 @@ export default function Dashboard() {
               const id = e.dataTransfer.getData("text/plain");
               if (id && canEdit) save(id, { urgent: quad.urgent, important: quad.important });
             }}
-            className={`min-h-[220px] rounded-lg border border-[#231F20]/15 bg-[#F4F6F7] p-4 dark:border-[#F4F6F7]/20 dark:bg-[#231F20] ${quad.key === "do" ? "border-l-4 border-l-[#FAE704]" : ""}`}
+            className={`min-h-[220px] rounded-lg border border-[#231F20]/15 bg-[#F4F6F7] p-4 dark:border-[#F4F6F7]/20 dark:bg-[#231F20] ${quad.key === "do" ? "rhoze-accent-edge" : ""}`}
           >
             <div className="mb-3 flex items-baseline justify-between">
               <div>
@@ -231,7 +231,7 @@ export default function Dashboard() {
                     <button
                       type="button"
                       aria-label={`Complete ${task.title}`}
-                      className="mt-0.5 text-[#231F20] dark:text-[#FAE704]"
+                      className="mt-0.5 text-[#231F20] dark:text-white"
                       onClick={() => save(task.id, { done: true }, !!task.assigned_by)}
                     >
                       <Check size={16} />
@@ -283,5 +283,5 @@ export default function Dashboard() {
 
 function Count({ n }: { n: number }) {
   if (!n) return null;
-  return <span className="inline-flex min-w-[1.1rem] items-center justify-center rounded-full bg-[#231F20] px-1 text-[10px] font-bold text-[#FAE704]">{n}</span>;
+  return <span className="inline-flex min-w-[1.1rem] items-center justify-center rounded-full bg-[#231F20] px-1 text-[10px] font-bold"><span className="rhoze-gradient-text">{n}</span></span>;
 }

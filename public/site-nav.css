@@ -48,17 +48,17 @@ header.site-nav.rz-hd.is-stuck{background:color-mix(in srgb,var(--rz-paper) 80%,
 .rz-hd-pill .rz-nav-label{display:inline;font:500 .92rem/1 Inter,"Helvetica Neue",Helvetica,Arial,sans-serif}
 .rz-ib:hover{background:color-mix(in srgb,var(--rz-ink) 7%,transparent)}
 /* The pill and its label were both ink, so the selected word vanished. White on the ink pill, on every page. */
-.rz-ib[aria-current="page"]{background:#231F20!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
-.rz-ib[aria-current="page"] .rz-nav-label,.rz-ib[aria-current="page"] svg{color:#fff!important;stroke:#fff!important;-webkit-text-fill-color:#fff!important}
-/* Homepage type is ink. That rule was painting the selected word the same colour as this pill, on Shop and every other route. */
+.rz-ib[aria-current="page"]{background:var(--rhoze-accent-gradient)!important;color:#231F20!important;-webkit-text-fill-color:#231F20!important;box-shadow:var(--rhoze-accent-sheen)!important}
+.rz-ib[aria-current="page"] .rz-nav-label,.rz-ib[aria-current="page"] svg{color:#231F20!important;stroke:#231F20!important;-webkit-text-fill-color:#231F20!important}
+/* Homepage and shop type stay ink on the iridescent active pill, on every route. */
 html.rz-home-page .rz-ib[aria-current="page"],
 html.rz-home-page .rz-ib[aria-current="page"] .rz-nav-label,
 .rz-shop2-shell .rz-ib[aria-current="page"],
 .rz-shop2-shell .rz-ib[aria-current="page"] .rz-nav-label{
-  color:#fff!important;-webkit-text-fill-color:#fff!important;
+  color:#231F20!important;-webkit-text-fill-color:#231F20!important;
 }
 html.rz-home-page .rz-ib[aria-current="page"] svg,
-.rz-shop2-shell .rz-ib[aria-current="page"] svg{stroke:#fff!important;color:#fff!important}
+.rz-shop2-shell .rz-ib[aria-current="page"] svg{stroke:#231F20!important;color:#231F20!important}
 .rz-ib img{width:28px;height:28px;border-radius:var(--rz-r-ctrl);object-fit:cover}
 :is(.rz-ib,.rz-cta,.rz-hd-signin,.rz-brand,.rz-room,.rz-sheet-row,.rz-ft a,.rz-tabbar a,.rz-acct-menu :is(a,button)):focus-visible{outline:2px solid var(--rz-focus);outline-offset:2px}
 .rz-ib[data-tip]::after{content:attr(data-tip);position:absolute;top:calc(100% + 8px);left:50%;z-index:5;transform:translate(-50%,-4px);padding:.35rem .65rem;border-radius:var(--rz-r-ctrl);background:var(--rz-ink);color:var(--rz-paper);font:500 .75rem/1 var(--rz-body);letter-spacing:0;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s ease,transform .15s ease}
@@ -92,8 +92,8 @@ html.rz-home-page .rz-ib[aria-current="page"] svg,
 .rz-sheet-panel{position:absolute;inset:12px 0 0;display:flex;flex-direction:column;padding:.75rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom));overflow-y:auto;background:var(--rz-paper);border:1px solid var(--rz-line);border-bottom:0;border-radius:var(--rz-r-card) var(--rz-r-card) 0 0;box-shadow:var(--rz-shadow-lift);color:var(--rz-ink);animation:rz-sheet-up .28s cubic-bezier(.2,.7,.2,1)}
 .rz-sheet-top{display:flex;align-items:center;justify-content:space-between;height:52px;margin-bottom:.5rem}
 .rz-sheet-row{display:flex;align-items:center;gap:1rem;width:100%;padding:.85rem .25rem;border:0;border-bottom:1px solid var(--rz-line);background:transparent;color:var(--rz-ink)!important;font:500 1.5rem/1.1 var(--rz-display);letter-spacing:-.035em;text-align:left;text-decoration:none!important;cursor:pointer;opacity:0;animation:rz-row-up .42s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--i,0) * 40ms + 80ms)}
-.rz-sheet-row[aria-current="page"]{background:#231F20!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-radius:999px;padding-inline:14px}
-.rz-sheet-row[aria-current="page"] svg{stroke:#fff!important}
+.rz-sheet-row[aria-current="page"]{background:var(--rhoze-accent-gradient)!important;color:#231F20!important;-webkit-text-fill-color:#231F20!important;border-radius:999px;padding-inline:14px;box-shadow:var(--rhoze-accent-sheen)}
+.rz-sheet-row[aria-current="page"] svg{stroke:#231F20!important}
 .rz-sheet-row[aria-current="page"]::after{content:"";width:8px;height:8px;margin-left:auto;border-radius:var(--rz-r-ctrl);background:var(--rz-ink)}
 .rz-sheet-row--quiet{font:500 1.0625rem/1.2 var(--rz-body);letter-spacing:0;color:var(--rz-ink-2)!important}
 @keyframes rz-sheet-up{from{transform:translateY(100%)}to{transform:none}}
@@ -165,8 +165,8 @@ html.rz-flux-public header.site-nav.rz-hd:not(.is-stuck) .rz-ib,
 html.rz-flux-public header.site-nav.rz-hd:not(.is-stuck) .rz-nav-label{color:#fff!important}
 html.rz-flux-public header.site-nav.rz-hd:not(.is-stuck) .rz-logo-l{display:none}
 html.rz-flux-public header.site-nav.rz-hd:not(.is-stuck) .rz-logo-d{display:block}
-html.rz-flux-public header.site-nav.rz-hd:not(.is-stuck) .rz-ib[aria-current="page"]{background:#231F20!important;color:#fff!important}
-html.rz-flux-public header.site-nav.rz-hd:not(.is-stuck) .rz-ib[aria-current="page"] .rz-nav-label{color:#fff!important;-webkit-text-fill-color:#fff!important}
+html.rz-flux-public header.site-nav.rz-hd:not(.is-stuck) .rz-ib[aria-current="page"]{background:var(--rhoze-accent-gradient)!important;color:#231F20!important;box-shadow:var(--rhoze-accent-sheen)!important}
+html.rz-flux-public header.site-nav.rz-hd:not(.is-stuck) .rz-ib[aria-current="page"] .rz-nav-label{color:#231F20!important;-webkit-text-fill-color:#231F20!important}
 html.rz-flux-public header.site-nav.rz-hd:not(.is-stuck) .rz-cta{background:#fff!important;color:#141213!important}
 html.rz-flux-public header.site-nav.rz-hd.is-stuck{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
 html.rz-flux-public header.site-nav.rz-hd.is-stuck .rz-hd-pill{background:#fff!important;box-shadow:0 10px 28px rgba(35,31,32,.12)!important}
@@ -234,7 +234,7 @@ html.release-mode .rz-iv-card{scroll-margin-top:112px}
 html.rz-home-page.rz-cinema {
   --home-margin: clamp(20px, 4.45vw, 100px);
   --home-type: "Neue Haas Grotesk Display Pro", Inter, sans-serif;
-  --home-accent: #FAE704;
+  --home-accent: var(--rhoze-accent-gradient);
   --rz-focus: currentColor;
   --rz-body: var(--home-type);
   --rz-display: var(--home-type);
@@ -300,7 +300,7 @@ html.rz-home-page.rz-cinema .rz-cta::after {
   background: currentColor;
   clip-path: polygon(0 0, 100% 0, 100% 100%, 85% 100%, 85% 26%, 11% 100%, 0 89%, 74% 15%, 0 15%);
 }
-html.rz-home-page.rz-cinema .rz-hd .rz-cta:hover { background: var(--home-accent); box-shadow: none; }
+html.rz-home-page.rz-cinema .rz-hd .rz-cta:hover { background: var(--rhoze-accent-gradient); color: #231F20 !important; box-shadow: var(--rhoze-accent-sheen); }
 html.rz-home-page.rz-cinema :is(.rz-tabbar, .rz-sheet-bg, .rz-sheet-panel, .rz-ft) {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;

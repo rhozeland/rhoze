@@ -136,7 +136,7 @@ export default function HuddleRecap({
           })}
         </div>
         <Button
-          className="mt-4 bg-[#FAE704] text-[#231F20] hover:bg-[#FAE704]/90"
+          className="rhoze-gradient mt-4 text-[#231F20] hover:brightness-[1.03]"
           disabled={busy}
           onClick={send}
         >

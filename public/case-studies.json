@@ -24,7 +24,7 @@
         "name": "Aurora",
         "stops": [
           "#70CDA9",
-          "#FAE704",
+          "#FDE68A",
           "#70CDA9"
         ]
       },
@@ -308,7 +308,7 @@
         "stops": [
           "#F78D11",
           "#F24CAE",
-          "#FAE704"
+          "#FDE68A"
         ]
       },
       "gallery": "jsal-rising-phoenix",
@@ -771,7 +771,7 @@
         "stops": [
           "#F78D11",
           "#F24CAE",
-          "#FAE704"
+          "#FDE68A"
         ]
       },
       "video": "/media/cases/vibrant-media-night/reel.mp4",
@@ -876,7 +876,7 @@
       "palette": {
         "stops": [
           "#F78D11",
-          "#FAE704",
+          "#FDE68A",
           "#F24CAE"
         ]
       },
@@ -1044,7 +1044,7 @@
         "name": "Solar",
         "stops": [
           "#F24CAE",
-          "#FAE704",
+          "#FDE68A",
           "#7CD5F0"
         ]
       },
@@ -1383,9 +1383,9 @@
       "palette": {
         "name": "Gilt",
         "stops": [
-          "#FAE704",
+          "#FDE68A",
           "#F78D11",
-          "#FAE704"
+          "#FDE68A"
         ]
       },
       "youtube": "w9dYE595cBw",
@@ -1592,7 +1592,7 @@
       "palette": {
         "name": "Gilt",
         "stops": [
-          "#FAE704",
+          "#FDE68A",
           "#F78D11",
           "#F24CAE"
         ]
@@ -2037,7 +2037,7 @@
         "stops": [
           "#7CD5F0",
           "#F24CAE",
-          "#FAE704"
+          "#FDE68A"
         ]
       },
       "process": [
@@ -2919,7 +2919,7 @@
         "stops": [
           "#F24CAE",
           "#7CD5F0",
-          "#FAE704"
+          "#FDE68A"
         ]
       },
       "cover": "/projects/solstalgia-mall/poster.jpg",

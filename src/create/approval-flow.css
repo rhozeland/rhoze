@@ -1,4 +1,4 @@
-/* Approval and Distribute. Ink, paper, and one yellow. No spectral color. */
+/* Approval and Distribute. Ink, paper, and the shared iridescent accent. */
 
 .rz-pending {
   width: min(720px, 100%);
@@ -14,7 +14,8 @@
 .rz-pending-kicker {
   display: inline-flex;
   align-items: center;
-  background: #fae704;
+  background: var(--rhoze-accent-gradient);
+  box-shadow: var(--rhoze-accent-sheen);
   color: #231f20;
   border-radius: 999px;
   padding: 4px 10px;
@@ -42,7 +43,8 @@
   padding: 0 22px;
   border-radius: 999px;
   border: 1px solid #231f20;
-  background: #fae704;
+  background: var(--rhoze-accent-gradient);
+  box-shadow: var(--rhoze-accent-sheen);
   color: #231f20;
   font: 500 1rem/1 inherit;
   cursor: pointer;
@@ -71,7 +73,7 @@
   background: #231f20;
   display: block;
 }
-.rz-link-pill.is-on { background: #fae704; border-color: #231f20; }
+.rz-link-pill.is-on { background: var(--rhoze-accent-gradient); box-shadow: var(--rhoze-accent-sheen); border-color: #231f20; }
 .rz-link-pill.is-on i { background: #231f20; }
 
 html.dark .rz-pending {
@@ -87,5 +89,5 @@ html.dark .rz-link-pill {
 }
 html.dark .rz-link-pill i { background: #f4f6f7; }
 html.dark .rz-link-pill.is-on,
-html.dark .rz-distribute { background: #fae704; color: #231f20; border-color: #fae704; }
+html.dark .rz-distribute { background: var(--rhoze-accent-gradient); color: #231f20; border-color: transparent; box-shadow: var(--rhoze-accent-sheen); }
 html.dark .rz-link-pill.is-on i { background: #231f20; }

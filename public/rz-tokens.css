@@ -1,8 +1,12 @@
-/* Shared Rhoze design tokens and type scale (Brand Guide 2025: one grotesque, weights 300/400/500 only, five swatches + text). Same names on rhozeland.com and RhozeOS; do not add extra radii, shadows, gradients or fonts. */
+/* Shared Rhoze design tokens and type scale (Brand Guide 2025: one grotesque, weights 300/400/500 only, five swatches + text). Same names on rhozeland.com and RhozeOS. The one brand accent gradient lives here so every surface shares it. */
 /* Inter is loaded from a link in the page. A CSS @import of the variable font URL made Google return 400 and stopped the production CSS from loading. */
 :root{
   --rz-paper:#F4F6F7;--rz-card:#FFFFFF;--rz-ink:#231F20;--rz-ink-2:#4A4546;--rz-mute:#756F70;--rz-line:rgba(35,31,32,.08);
-  --rz-pink:#F24CAE;--rz-sky:#7CD5F0;--rz-orange:#F78D11;--rz-mint:#70CDA9;--rz-yellow:#FAE704;--rz-text:#231F20;--rz-magenta:var(--rz-pink);--rz-aqua:var(--rz-sky);--rz-green:var(--rz-mint);--rz-canvas:#F4F6F7;--rz-focus:#231F20;
+  --rz-pink:#F24CAE;--rz-sky:#7CD5F0;--rz-orange:#F78D11;--rz-mint:#70CDA9;--rz-text:#231F20;--rz-magenta:var(--rz-pink);--rz-aqua:var(--rz-sky);--rz-green:var(--rz-mint);--rz-canvas:#F4F6F7;--rz-focus:#231F20;
+  /* Luminous pastel iridescent accent. Butter/peach → rose → lavender → sky/mint. */
+  --rhoze-accent-gradient:linear-gradient(115deg,#FDE68A 0%,#FFD6A5 18%,#F9A8D4 42%,#C4B5FD 66%,#7DD3FC 84%,#6EE7B7 100%);
+  --rhoze-accent-sheen:inset 0 1px 1px rgba(255,255,255,0.65);
+  --rz-yellow:var(--rhoze-accent-gradient);
   --rz-paper-d:#0D0D10;--rz-card-d:#151519;--rz-ink-d:#F4F4F5;--rz-line-d:rgba(255,255,255,.08);
   --rz-grad:#231F20;
   /* Soft brand tints for section surfaces only (owner ruling Dec 8 2026). Never for text, buttons or gradients. */
@@ -14,7 +18,21 @@
   --rz-body:"Neue Haas Grotesk Display Pro","Helvetica Neue","Inter",system-ui,sans-serif;
 }
 /* Dark mode resolves the working tokens to their -d values; no shadows, hairline borders instead. */
-.dark{--rz-tint-magenta:color-mix(in srgb,#F24CAE 12%,#151519);--rz-tint-aqua:color-mix(in srgb,#7CD5F0 10%,#151519);--rz-tint-orange:color-mix(in srgb,#F78D11 12%,#151519);--rz-tint-green:color-mix(in srgb,#70CDA9 14%,#151519);--rz-tint-yellow:color-mix(in srgb,#FAE704 9%,#151519);--rz-paper:var(--rz-paper-d);--rz-card:var(--rz-card-d);--rz-ink:var(--rz-ink-d);--rz-ink-2:#C8C8CD;--rz-mute:#9A9AA0;--rz-line:var(--rz-line-d);--rz-shadow:none;--rz-shadow-lift:none}
+.dark{--rz-tint-magenta:color-mix(in srgb,#F24CAE 12%,#151519);--rz-tint-aqua:color-mix(in srgb,#7CD5F0 10%,#151519);--rz-tint-orange:color-mix(in srgb,#F78D11 12%,#151519);--rz-tint-green:color-mix(in srgb,#70CDA9 14%,#151519);--rz-tint-yellow:color-mix(in srgb,#FDE68A 14%,#151519);--rz-paper:var(--rz-paper-d);--rz-card:var(--rz-card-d);--rz-ink:var(--rz-ink-d);--rz-ink-2:#C8C8CD;--rz-mute:#9A9AA0;--rz-line:var(--rz-line-d);--rz-shadow:none;--rz-shadow-lift:none}
+
+/* Shared accent fill. The gloss sits on its own layer so it does not replace a focus ring. */
+.rhoze-gradient{background:var(--rhoze-accent-gradient);color:#231F20;position:relative}
+.rhoze-gradient::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:var(--rhoze-accent-sheen);pointer-events:none}
+.rhoze-gradient-text{background-image:var(--rhoze-accent-gradient);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+/* Soft wash for unread rows that used a 30% yellow tint. */
+.rhoze-gradient-wash{background-image:linear-gradient(115deg,rgba(253,230,138,.34),rgba(255,214,165,.34) 18%,rgba(249,168,212,.34) 42%,rgba(196,181,253,.34) 66%,rgba(125,211,252,.34) 84%,rgba(110,231,183,.34))}
+/* 1px gradient edge when a border was the old yellow and the fill must stay put. */
+.rhoze-gradient-ring{--rhoze-ring-fill:#F4F6F7;border-color:transparent !important;background-image:linear-gradient(var(--rhoze-ring-fill),var(--rhoze-ring-fill)),var(--rhoze-accent-gradient);background-origin:padding-box,border-box;background-clip:padding-box,border-box;box-shadow:0 0 0 2px rgba(196,181,253,.45)}
+.dark .rhoze-gradient-ring{--rhoze-ring-fill:#231F20}
+html.dark .rhoze-gradient-border{border-color:transparent;background-image:linear-gradient(transparent,transparent),var(--rhoze-accent-gradient);background-origin:padding-box,border-box;background-clip:padding-box,border-box}
+/* Left accent bar on a card that already has a hairline frame. */
+.rhoze-accent-edge{position:relative}
+.rhoze-accent-edge::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:8px 0 0 8px;background:var(--rhoze-accent-gradient);pointer-events:none}
 
 /* Type scale. :where keeps these at zero specificity so existing page rules still win until each page is redesigned. */
 :where(.display-xxl,.display-xl,.display-lg,.title){font-family:var(--rz-display);letter-spacing:-.02em;color:var(--rz-ink);margin:0}

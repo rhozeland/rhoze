@@ -17,7 +17,7 @@
 .portal-fallback-card h1{margin:0 0 8px;font-size:1.5rem;font-weight:500}
 .portal-fallback-card p{margin:0;font-weight:300}
 .portal-fallback-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
-.portal-fallback-actions a,.portal-fallback-actions button{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #231F20;background:#FAE704;color:#231F20;font:500 .9rem/1 inherit;text-decoration:none;cursor:pointer}
+.portal-fallback-actions a,.portal-fallback-actions button{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #231F20;background:var(--rhoze-accent-gradient);box-shadow:var(--rhoze-accent-sheen);color:#231F20;font:500 .9rem/1 inherit;text-decoration:none;cursor:pointer}
 .portal-shell{background:var(--pv-canvas)}
 /* Flat ink and paper. No color wash behind the team portal. */
 .team-layout,.client-layout,.portal-auth{background:var(--pv-canvas)!important}

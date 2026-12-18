@@ -86,7 +86,7 @@ export default function NotificationBell() {
         >
           <Bell size={18} />
           {unread.length > 0 && (
-            <span className="absolute right-1.5 top-1.5 inline-flex min-w-[16px] items-center justify-center rounded-full bg-[#FAE704] px-1 text-[10px] font-bold text-[#231F20]">
+            <span className="rhoze-gradient absolute right-1.5 top-1.5 inline-flex min-w-[16px] items-center justify-center rounded-full px-1 text-[10px] font-bold text-[#231F20]">
               {unread.length > 9 ? "9+" : unread.length}
             </span>
           )}
@@ -111,7 +111,7 @@ export default function NotificationBell() {
               key={note.id}
               type="button"
               onClick={() => open(note)}
-              className={`block w-full border-b border-[#231F20]/10 px-3 py-2.5 text-left text-sm last:border-0 dark:border-[#F4F6F7]/10 ${note.read_at ? "opacity-60" : "bg-[#FAE704]/30"}`}
+              className={`block w-full border-b border-[#231F20]/10 px-3 py-2.5 text-left text-sm last:border-0 dark:border-[#F4F6F7]/10 ${note.read_at ? "opacity-60" : "rhoze-gradient-wash"}`}
             >
               <span className="block">{note.body}</span>
               <span className="mt-1 block text-[10px] uppercase tracking-wide opacity-70">

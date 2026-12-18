@@ -311,11 +311,11 @@ const Navbar = () => {
                         <span className="inline-flex items-center gap-1.5 text-[0.7rem] font-bold">
                           <span
                             className="h-3 w-3 rounded"
-                            style={{ background: "#FAE704", boxShadow: "inset 0 0 0 1px hsl(0 0% 100% / 0.2)" }}
+                            style={{ background: "var(--rhoze-accent-gradient)", boxShadow: "var(--rhoze-accent-sheen), inset 0 0 0 1px hsl(0 0% 100% / 0.2)" }}
                           />
                           Creator OS
                         </span>
-                        <span className="inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[0.5rem] font-bold tracking-[0.18em]" style={{ background: "#FAE704", color: "#231F20" }}>
+                        <span className="rhoze-gradient inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[0.5rem] font-bold tracking-[0.18em]" style={{ color: "#231F20" }}>
                           <span className="h-1 w-1 animate-pulse rounded-full bg-[hsl(135_80%_55%)]" />
                           LIVE
                         </span>
@@ -341,7 +341,7 @@ const Navbar = () => {
                                           key={i}
                                           className="block w-[2px] rounded-[1px]"
                                           style={{
-                                            background: "#FAE704",
+                                            background: "var(--rhoze-accent-gradient)",
                                             animation: "cm-eq 1.1s ease-in-out infinite",
                                             animationDelay: `${-(((i * 37) % 100) / 100).toFixed(2)}s`,
                                             height: "60%",
@@ -364,7 +364,7 @@ const Navbar = () => {
                                   )}
                                   {distributeSlides[distIdx].kind === "rewards" && (
                                     <span className="relative block h-[5px] w-full shrink overflow-hidden rounded-full bg-white/15">
-                                      <span className="absolute inset-y-0 left-0 w-[62%] rounded-full" style={{ background: "#FAE704" }} />
+                                      <span className="absolute inset-y-0 left-0 w-[62%] rounded-full" style={{ background: "var(--rhoze-accent-gradient)" }} />
                                     </span>
                                   )}
                                 </div>

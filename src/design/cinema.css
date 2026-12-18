@@ -157,7 +157,7 @@ html:has(.rz-flux):not(.site-embedded) body:has(.site-nav) div:has(> .site-nav) 
   content: "";
   width: .72em;
   height: .72em;
-  background: var(--home-accent);
+  background: var(--rhoze-accent-gradient);
 }
 .rz-home h1 {
   margin: .24em 0 .26em -.045em;
@@ -192,7 +192,7 @@ html:has(.rz-flux):not(.site-embedded) body:has(.site-nav) div:has(> .site-nav) 
 }
 .cine-flux b { font-weight: 500; }
 .cine-flux small { font-size: .78em; font-variant-numeric: tabular-nums; letter-spacing: .04em; }
-.cine-flux button[aria-selected=true] small { color: var(--home-accent); }
+.cine-flux button[aria-selected=true] small { background-image: var(--rhoze-accent-gradient); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
 .cine-flux button[aria-selected=true] b { font-weight: 680; }
 .cine-flux i {
   position: absolute;
@@ -206,7 +206,7 @@ html:has(.rz-flux):not(.site-embedded) body:has(.site-nav) div:has(> .site-nav) 
   height: 100%;
   transform: scaleX(0);
   transform-origin: left;
-  background: var(--home-accent);
+  background: var(--rhoze-accent-gradient);
 }
 .cine-flux button[aria-selected=true] i::after {
   transform: scaleX(max(.04,var(--progress,0)));
@@ -226,7 +226,7 @@ html:has(.rz-flux):not(.site-embedded) body:has(.site-nav) div:has(> .site-nav) 
 .cine-toggle:hover { background: white; color: #231F20; }
 .cine-toggle[aria-label="Play reel"] .pause, .cine-toggle[aria-label="Pause reel"] .play { display: none; }
 .rz-home :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
-.rz-home .cine-glass-card:focus-visible { outline: 3px solid var(--home-accent); outline-offset: -4px; }
+.rz-home .cine-glass-card:focus-visible { outline: 3px solid #C4B5FD; outline-offset: -4px; }
 
 /* Twelve projects. Each still stays visible until its own first decoded frame. */
 .cine-glass { padding: clamp(56px,6vw,120px) var(--home-margin); }
@@ -319,7 +319,7 @@ html:has(.rz-flux):not(.site-embedded) body:has(.site-nav) div:has(> .site-nav) 
   width: .65em;
   height: .65em;
   transform: rotate(45deg);
-  background: var(--home-accent);
+  background: var(--rhoze-accent-gradient);
 }
 .cine-glass-card:is([href*="runners-club"],[href*="lucky-charm"]) .cine-gem {
   left: auto;
@@ -337,7 +337,7 @@ html:has(.rz-flux):not(.site-embedded) body:has(.site-nav) div:has(> .site-nav) 
   justify-content: space-between;
 }
 .cine-band h2 { font-size: 10.9vw; }
-.cine-band h2 span { color: var(--home-accent); }
+.cine-band h2 span { background-image: var(--rhoze-accent-gradient); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
 .cine-orb-btn {
   display: grid;
   place-items: center;

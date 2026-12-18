@@ -5,6 +5,10 @@ import { supabase } from "@/integrations/supabase/client";
 import GlassStage from "./glass-stage";
 import LiquidBoard, { demoBoard } from "./liquid-board";
 import TakeToRhozeOS from "./TakeToRhozeOS";
+import DistributeButton from "./DistributeButton";
+import RhozeosLink from "./RhozeosLink";
+import { PendingApproval } from "./PendingApproval";
+import { canDistribute, isPendingApproval } from "./workspace-gate";
 import { DeliverablePanel, DepositGate, LiveMessages, MessageThread, NextCard, PayHistory, StatusPath, UpdateFeed } from "./portal-panels";
 import "./liquid-board.css";
 import "./portal.css";
@@ -83,7 +87,10 @@ export default function ClientWorkspace({ project, preview = false }: { project:
   const [note, setNote] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState("");
-  const paid = ["deposit_paid", "in_production", "delivered", "complete", "active", "paused", "completed"].includes(project.client_status) || preview;
+  const status = project.client_status || "in_production";
+  const pending = isPendingApproval(status);
+  const distribute = canDistribute(status);
+  const paid = ["deposit_paid", "in_production", "delivered", "complete", "active", "paused", "completed"].includes(status) || (preview && !pending);
 
   useEffect(() => {
     if (preview) return;
@@ -155,6 +162,26 @@ export default function ClientWorkspace({ project, preview = false }: { project:
     setNote("");
   };
 
+  if (pending) {
+    const answers = project.answers || {};
+    return (
+      <div className="rz-lab">
+        <div className="rz-lab-page" style={{ paddingBottom: 48 }}>
+          <PendingApproval
+            brief={{
+              title: project.title,
+              making: answers.making || answers.description,
+              creatorName: project.creator_name,
+              visibility: answers.visibility,
+              categories: answers.categories,
+              timing: answers.timing,
+            }}
+          />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="rz-lab">
       <div className={`rz-lab-page${tab === "messages" ? " is-chat" : ""}`} style={{ paddingBottom: tab === "messages" ? 12 : 48 }}>
@@ -166,10 +193,20 @@ export default function ClientWorkspace({ project, preview = false }: { project:
           <span className="readout" style={{ color: "#fff", padding: "0 12px", fontWeight: 500 }}>{project.title || "Project"}</span>
         </div>
         {err && <p role="alert" style={{ margin: 0 }}>{err}</p>}
+        <RhozeosLink preview={preview && distribute ? "linked" : preview ? "none" : undefined} />
+        {distribute && (
+          <article className="rz-next" style={{ width: "min(1100px, calc(100vw - 32px))", marginBottom: 14 }}>
+            <div>
+              <p>Next</p>
+              <h2>Distribute</h2>
+            </div>
+            <DistributeButton project={project} preview={preview} />
+          </article>
+        )}
         {tab === "overview" && (
           <div className="rz-overview">
-            <StatusPath status={project.client_status || "in_production"} />
-            <NextCard status={project.client_status || "in_production"} onAct={() => { if ((project.client_status || "") === "accepted") setDepositOpen(true); }} />
+            <StatusPath status={status} />
+            {!distribute && <NextCard status={status} onAct={() => { if (status === "accepted") setDepositOpen(true); }} />}
           </div>
         )}
         {tab === "overview" && (
@@ -206,7 +243,7 @@ export default function ClientWorkspace({ project, preview = false }: { project:
             {cards.length === 0 && <p className="rz-status">The roadmap appears here when Rhozeland publishes the plan.</p>}
           </div>
         )}
-        {tab === "overview" && paid && <TakeToRhozeOS project={project} startOpen={sheetOpen} asCard />}
+        {tab === "overview" && paid && !distribute && <TakeToRhozeOS project={project} startOpen={sheetOpen} asCard />}
         {tab === "messages" && (preview ? <MessageThread /> : <LiveMessages releaseId={project.id} />)}
         {tab === "deliverables" && (preview ? <DeliverablePanel /> : <p>Deliverables appear here when Rhozeland posts them.</p>)}
         {tab === "updates" && (preview ? <UpdateFeed /> : <p>Updates from Rhozeland appear here.</p>)}

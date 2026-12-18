@@ -3,7 +3,7 @@ import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import type { Dept } from "./access";
 import { hasTeamAccess, type TeamRole } from "./adminRules";
-import { Button } from "@/components/ui/button";
+import { PortalFallback } from "../components/PortalFallback";
 
 export type AppRole = TeamRole;
 
@@ -162,14 +162,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return <Ctx.Provider value={value}>{authError ? (
-    <div className="min-h-screen flex items-center justify-center bg-background px-6">
-      <div className="max-w-sm space-y-4 text-center">
-        <h1 className="text-xl font-semibold">Account service unavailable</h1>
-        <p className="text-sm text-muted-foreground">We couldn't check your account or team access. Your saved sign-in has not been removed. Please try again shortly.</p>
-        <Button onClick={() => window.location.reload()}>Try again</Button>
-        <Button asChild variant="outline"><a href="/">Back to website</a></Button>
-      </div>
-    </div>
+    <PortalFallback
+      title="Account service unavailable"
+      detail="We couldn't check your account or team access. Your saved sign-in has not been removed. Please try again shortly."
+      onRetry={() => window.location.reload()}
+    />
   ) : children}</Ctx.Provider>;
 }
 

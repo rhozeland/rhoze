@@ -26,7 +26,7 @@ describe("send to distribution", () => {
   });
   it("links to the RhozeOS pitch for the project", () => {
     const fromEnv = String(import.meta.env.VITE_RHOZEOS_APP_BASE || "").replace(/\/+$/, "");
-    const expected = !fromEnv || /lovable\.app|atlas/i.test(fromEnv) ? "https://app.rhozeland.com" : fromEnv;
+    const expected = !fromEnv || /lovable\.app|atlas/i.test(fromEnv) ? "https://rhozeland.app" : fromEnv;
     expect(RHOZEOS_APP_BASE).toBe(expected);
     const url = new URL(pitchUrl({ id: "abc", title: "Just Call Me", creator_name: "Ess B", slug: "just-call-me-ess-b", cover_url: "https://example.com/cover.jpg" }, defaultHandoffForm("A new single")));
     expect(url.pathname).toBe("/pitch");

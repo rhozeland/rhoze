@@ -8,6 +8,7 @@ import { CreatorPass, PassBenefits } from "./CreatorPass";
 import { RewardsCard } from "./Rewards";
 import Leaderboard from "./Leaderboard";
 import RewardsIntro, { RewardsSmallPrint } from "./RewardsIntro";
+import RhozeosLink from "./RhozeosLink";
 export default function RewardsPage() {
  const [uid,setUid] = useState<string | null | undefined>();
  const [tab,setTab] = useState<"pass"|"balance"|"leaders">(() => { const t = new URLSearchParams(location.search).get("tab"); return t==="leaders" || t==="balance" ? t : "pass"; });
@@ -15,6 +16,7 @@ export default function RewardsPage() {
  useEffect(() => {if(new URLSearchParams(location.search).get("tab")==="shop"){location.replace("/shop");return;} document.title="Rewards & Creator Pass | Rhozeland"; supabase.auth.getSession().then(({data})=>setUid(data.session?.user.id ?? null)); const {data}=supabase.auth.onAuthStateChange((_e,s)=>setUid(s?.user.id ?? null)); return()=>data.subscription.unsubscribe();},[]);
  return <Shell><div className="rz-rewards-page">
   <RewardsIntro userId={uid} onSignIn={()=>setAuth(true)}/>
+  {uid && <RhozeosLink />}
   <div className="rz-rewards-tabs" role="tablist" aria-label="Rewards views">
    {([["pass","Pass",Award],["balance","Balance",Gift],["leaders","Leaders",Trophy]] as const).map(([key,label,Icon])=><Button key={key} variant="outline" className={`rz-btn${tab===key ? " pri":""}`} role="tab" aria-selected={tab===key} onClick={()=>{setTab(key);history.replaceState(null,"",`?tab=${key}`);}}><Icon size={16}/>{label}</Button>)}
   </div>

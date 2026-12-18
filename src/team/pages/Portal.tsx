@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { toast } from "@/hooks/use-toast";
 import { z } from "zod";
 import { portalDestination, type PortalIntent } from "../lib/portalRouting";
+import { PortalFallback } from "../components/PortalFallback";
 
 /**
  * Unified portal — one page handles client + team, sign-in + sign-up,
@@ -216,13 +217,7 @@ export default function Portal() {
   }
 
   if (loading || redeeming) {
-    return (
-      <div className="portal-auth min-h-screen flex items-center justify-center bg-background px-6">
-        <div className="text-sm text-muted-foreground">
-          {redeeming ? "Linking your project…" : "Loading…"}
-        </div>
-      </div>
-    );
+    return <PortalFallback quiet title={redeeming ? "Linking your project" : "Opening the team portal"} detail={redeeming ? "Connecting the project to this account." : "Checking your sign-in. This usually takes a moment."} />;
   }
 
   // Signed-in: show interstitial / chooser. Users with both roles pick.

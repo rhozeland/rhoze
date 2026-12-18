@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildSnapshot, handoffRedirect, signHandoff, verifyHandoff, type HandoffClaims, type HandoffTicks } from "./handoff-contract";
+import { buildAccount, buildSnapshot, handoffRedirect, signHandoff, verifyHandoff, type HandoffClaims, type HandoffTicks } from "./handoff-contract";
 
 const src = {
   release_id: "rel-1", title: "Night Drive", making: "A night film.", creator_name: "Ada",
@@ -37,6 +37,33 @@ describe("rhozeos handoff contract", () => {
     expect(await verifyHandoff("secret", stale)).toBeNull();
   });
   it("sends the browser to the RhozeOS handoff path", () => {
-    expect(handoffRedirect("https://app.rhozeland.com/", "a.b.c")).toBe("https://app.rhozeland.com/handoff?token=a.b.c");
+    expect(handoffRedirect("https://rhozeland.app/", "a.b.c")).toBe("https://rhozeland.app/handoff?token=a.b.c");
+  });
+  it("carries the verified person, profile, and points without payroll fields", () => {
+    const account = buildAccount({
+      user_id: "user-1",
+      email: "ada@example.com",
+      name: "Ada",
+      avatar_url: "https://rhozeland.com/a.jpg",
+      bio: "Makes night films",
+      website: "http://insecure.example",
+      portfolio: "https://rhozeland.com/ada",
+      handle: "@ada",
+      instagram: "ada.film",
+      ledger: [
+        { kind: "complete_project", points: 80, reference: "rel-1", created_at: "2026-12-01" },
+        { kind: "pay_on_time", points: 40, reference: "rel-1:deposit", created_at: "2026-11-01" },
+      ],
+    });
+    expect(account.points_balance).toBe(120);
+    expect(account.rewards.recent).toHaveLength(2);
+    expect(account.socials.website).toBe("");
+    expect(account.socials.portfolio).toBe("https://rhozeland.com/ada");
+    expect(account.socials.handle).toBe("ada");
+    expect(account.avatar_url).toBe("https://rhozeland.com/a.jpg");
+    const snap = buildSnapshot(src, ticks, account);
+    expect(snap.account?.email).toBe("ada@example.com");
+    expect(JSON.stringify(snap.account)).not.toContain("hourly");
+    expect(JSON.stringify(snap.team)).not.toContain("sam@example.com");
   });
 });

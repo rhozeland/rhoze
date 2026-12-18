@@ -507,8 +507,8 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   var API = 'https://hdlpvcsxyxirywjkhsui.supabase.co/rest/v1/';
   var ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhkbHB2Y3N4eXhpcnl3amtoc3VpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc0MTAwMzQsImV4cCI6MjA5Mjk4NjAzNH0.mfI7RcFIMUEH3QzxhtYI7Z2gkm-V2VdKAcGaF6p523w';
   // Same address as RHOZEOS_APP_BASE in src/create/distribution.ts.
-  var RHOZEOS = String(window.RHOZEOS_APP_BASE || 'https://app.rhozeland.com').replace(/\/+$/, '');
-  if (/lovable\.app|atlas/i.test(RHOZEOS)) RHOZEOS = 'https://app.rhozeland.com'; // Public links always open the live RhozeOS app.
+  var RHOZEOS = String(window.RHOZEOS_APP_BASE || 'https://rhozeland.app').replace(/\/+$/, '');
+  if (/lovable\.app|atlas/i.test(RHOZEOS)) RHOZEOS = 'https://rhozeland.app'; // Public links always open the live RhozeOS app.
   window.rzRhozeosUrl = RHOZEOS;
   var boot = document.createElement('script');
   boot.type = 'module';

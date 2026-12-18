@@ -13,6 +13,7 @@ import { ProfileProgress } from "./CreatorPass";
 import { ProfileDepth } from "./ProfileDepth";
 import ProfileSections from "./ProfileSections";
 import { useHandoffs, HandoffBadge } from "./SendToDistribution";
+import RhozeosLink from "./RhozeosLink";
 export const slugify = (t: string) => (t || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 const db = supabase as any;
 const fromSlug = () => new URLSearchParams(location.search).get("from");
@@ -218,6 +219,7 @@ export function CreatorProfile({ slug }: { slug: string }) {
               <Avatar src={c.photo_url} name={c.display_name} className="rz-pf-photo" />
               <div className="rz-pf-id">
                 <h1>{c.display_name}</h1>
+                {isSelf && <RhozeosLink />}
                 {c.bio?.trim() && <p className="rz-pf-bio rz-profile-intro">{c.bio}</p>}
                 {c.user_id && <ProfileProgress userId={c.user_id} />}
                 {!!c.disciplines?.length && <div className="rz-pf-tags">{c.disciplines.map((d) => <span key={d}>{d}</span>)}</div>}
@@ -448,6 +450,7 @@ export function BrandProfile({ slug }: { slug: string }) {
               <Avatar src={brand?.logo_url} name={name} className="rz-pf-photo rz-pf-logo" />
               <div className="rz-pf-id">
                 <h1>{name}</h1>
+                {isSelf && <RhozeosLink />}
                 {brand?.user_id && <ProfileProgress userId={brand.user_id} />}
                 <div className="rz-pf-tags"><span>{brand?.category || "Brand"}</span></div>
                 {brand?.bio?.trim() && <p className="rz-pf-bio" style={{ margin: ".4rem 0 .7rem" }}>{brand.bio}</p>}

@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 
 const OPEN = ["new", "concierge", "pending"];
 const PIPE = [
+  ["pending_approval", "Pending approval"],
   ["brief", "Brief"],
   ["estimate_sent", "Estimate sent"],
   ["deposit_pending", "Deposit pending"],
@@ -108,7 +109,7 @@ export default function Projects() {
       toast({ title: "Couldn't accept that request", description: error.message, variant: "destructive" });
       return;
     }
-    toast({ title: "In the pipeline", description: `${row.contact_name} is now a client project.` });
+    toast({ title: "Approved", description: `${row.contact_name} can open the same workspace as the team.` });
     qc.invalidateQueries({ queryKey: ["project-inbox"] });
     qc.invalidateQueries({ queryKey: ["project-pipeline"] });
     setTab("pipeline");
@@ -158,7 +159,7 @@ export default function Projects() {
     <div className="space-y-5 text-[#231F20] dark:text-[#F4F6F7]">
       <header>
         <h1 className="text-3xl font-semibold">Projects</h1>
-        <p className="mt-1 text-sm opacity-70">New requests come in on the left. Accepted work moves along the pipeline.</p>
+        <p className="mt-1 text-sm opacity-70">New requests wait for approval. Accepting one unlocks the shared workspace.</p>
       </header>
       <div className="flex gap-2">
         {(["inbox", "pipeline"] as const).map((id) => (
@@ -188,8 +189,9 @@ export default function Projects() {
                   <p className="text-sm">{row.contact_email}{row.contact_phone ? ` · ${row.contact_phone}` : ""}</p>
                   <p className="mt-1 text-xs uppercase tracking-wide opacity-70">{row.status} · {new Date(row.created_at).toLocaleString()}</p>
                 </div>
-                <div className="flex gap-2">
-                  <Button className="bg-[#FAE704] text-[#231F20] hover:bg-[#FAE704]/90" onClick={() => accept(row)}>Accept into pipeline</Button>
+                <div className="flex flex-wrap gap-2">
+                  <Button className="bg-[#FAE704] text-[#231F20] hover:bg-[#FAE704]/90" onClick={() => accept(row)}>Approve</Button>
+                  {row.release_id && <Button variant="outline" asChild><a href={`/workspace/${row.release_id}`}>Review submitted brief</a></Button>}
                   <Button variant="outline" onClick={() => dismiss(row)}>Dismiss</Button>
                 </div>
               </div>
@@ -295,6 +297,8 @@ function ReleaseCard({
           </button>
         ))}
         <button type="button" onClick={onPropose} className="rounded-full border border-[#231F20] px-2 py-1 text-xs dark:border-[#FAE704]">Send proposal</button>
+        {/* Same room the client opens after approval. */}
+        <a href={`/workspace/${row.id}`} className="rounded-full bg-[#FAE704] px-2 py-1 text-xs font-medium text-[#231F20]">Open Project Workspace</a>
       </div>
     </article>
   );

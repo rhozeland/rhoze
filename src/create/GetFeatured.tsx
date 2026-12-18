@@ -4,6 +4,7 @@ import { Shell } from "./shared";
 import AuthModal from "./AuthModal";
 import { useSession } from "./ProfileExtras";
 import { FEATURED_CATEGORIES, CATEGORY_FIELDS, STATUS_LABELS, MAX_SUPPORTING, aboutError, contentError, type FeaturedCategory, type FeaturedStatus } from "./featured";
+import { badgeClass, buildProjectSubmissions, exactIlike, type ProjectSubmission, type IntakeRow, type ReleaseRow } from "./submissions";
 import "./get-featured.css";
 
 const db = supabase as any;
@@ -144,21 +145,84 @@ function ApplyForm({ uid, onCancel, onDone }: { uid: string; onCancel: () => voi
 
 /* ---------------- /submissions (account area) ---------------- */
 type Sub = { id: string; name: string; category: string; status: FeaturedStatus; created_at: string; info_request: string | null; applicant_reply: string | null; decision_message: string | null; scheduled_for: string | null; published_at: string | null; instagram_url: string | null; facebook_url: string | null };
+const RELEASE_COLS = "id,title,created_at,status,client_status,kind,user_id,creator_email,answers";
+
+// Keep only the fields the list renders. my_releases also returns owner_token, and that must not sit in page state.
+function slimRelease(row: Record<string, unknown>): ReleaseRow {
+  const answers = row.answers && typeof row.answers === "object" ? row.answers as ReleaseRow["answers"] : null;
+  return {
+    id: String(row.id || ""),
+    title: typeof row.title === "string" ? row.title : "",
+    created_at: typeof row.created_at === "string" ? row.created_at : "",
+    status: typeof row.status === "string" ? row.status : null,
+    client_status: typeof row.client_status === "string" ? row.client_status : null,
+    kind: typeof row.kind === "string" ? row.kind : null,
+    user_id: typeof row.user_id === "string" ? row.user_id : null,
+    creator_email: typeof row.creator_email === "string" ? row.creator_email : null,
+    answers,
+  };
+}
+
 export function MySubmissionsPage() {
   const uid = useSession();
   const [rows, setRows] = useState<Sub[] | undefined>(undefined);
+  const [projects, setProjects] = useState<ProjectSubmission[] | undefined>(undefined);
+  const [problem, setProblem] = useState("");
+  const [missed, setMissed] = useState({ featured: false, projects: false });
   const [auth, setAuth] = useState(false);
-  const load = () => db.from("featured_applications").select("id,name,category,status,created_at,info_request,applicant_reply,decision_message,scheduled_for,published_at,instagram_url,facebook_url").eq("user_id", uid).order("created_at", { ascending: false }).then(({ data }: any) => setRows(data ?? []));
+  // Projects come from /start (releases + intake briefs). Get Featured stays its own list so neither pile hides the other.
+  const load = async () => {
+    if (!uid) return;
+    const { data: sessionData } = await supabase.auth.getSession();
+    const email = sessionData.session?.user?.email || "";
+    const pattern = email ? exactIlike(email) : "";
+    const featured = db.from("featured_applications").select("id,name,category,status,created_at,info_request,applicant_reply,decision_message,scheduled_for,published_at,instagram_url,facebook_url").eq("user_id", uid).order("created_at", { ascending: false });
+    const owned = db.from("releases").select(RELEASE_COLS).eq("user_id", uid);
+    const mailed = pattern ? db.from("releases").select(RELEASE_COLS).ilike("creator_email", pattern) : Promise.resolve({ data: [], error: null });
+    const briefs = pattern
+      ? db.from("intake_requests").select("id,contact_name,contact_email,message,status,release_id,created_at,cart").ilike("contact_email", pattern)
+      : Promise.resolve({ data: [], error: null });
+    // my_releases is the owner-checked read that already works when a SELECT policy is missing.
+    const mine = db.rpc("my_releases");
+    const [feat, own, mail, brief, rpc] = await Promise.all([featured, owned, mailed, briefs, mine]);
+    setRows(feat.error ? [] : (feat.data ?? []));
+    const releases = [...(own.data || []), ...(mail.data || []), ...(rpc.error ? [] : (rpc.data || []))].map(slimRelease);
+    setProjects(buildProjectSubmissions(releases, brief.error ? [] : ((brief.data || []) as IntakeRow[]), uid, email));
+    const projectMiss = !!(own.error && rpc.error);
+    const notes = [];
+    if (feat.error) notes.push("Get Featured applications couldn't load. Try again.");
+    if (projectMiss) notes.push("Projects couldn't load. Try again.");
+    if (brief.error) notes.push("An older brief could not be checked.");
+    setMissed({ featured: !!feat.error, projects: projectMiss || !!brief.error });
+    setProblem(notes.join(" "));
+  };
   useEffect(() => { document.title = "My submissions | Rhozeland"; if (uid) load(); }, [uid]);
+  const sentOn = (iso: string) => {
+    const time = new Date(iso);
+    return Number.isNaN(time.getTime()) ? "" : time.toLocaleDateString();
+  };
   return (
     <Shell>
-      <div className="rz-card">
-        {uid === null ? <div className="rz-head"><h1>My submissions</h1><p>Sign in to see your Get Featured applications.</p><div className="rz-actions"><button className="rz-btn pri" onClick={() => setAuth(true)}>Sign in</button></div></div> : <>
-          <div className="rz-head"><h1>My submissions</h1><p>Your Get Featured applications and where they stand.</p></div>
-          {rows === undefined && <div className="rz-skel" />}
-          {rows?.length === 0 && <p className="rz-pf-empty">No applications yet. <a href="/get-featured">Apply to Get Featured</a>.</p>}
-          <ul className="gf-subs">{rows?.map((s) => <SubCard key={s.id} s={s} onChange={load} />)}</ul>
-          {!!rows?.length && <div className="rz-actions"><a className="rz-btn" href="/get-featured">Submit another</a></div>}
+      <div className="rz-card gf-mine">
+        {uid === null ? <div className="rz-head"><h1>My submissions</h1><p>Sign in to see projects you sent in and your Get Featured applications.</p><div className="rz-actions"><button className="rz-btn pri" onClick={() => setAuth(true)}>Sign in</button></div></div> : <>
+          <div className="rz-head"><h1>My submissions</h1><p>Projects you sent in, and your Get Featured applications.</p></div>
+          {(rows === undefined || projects === undefined) && <div className="rz-skel" />}
+          {problem && <p className="rz-err" role="alert">{problem}</p>}
+          {projects && <section className="gf-group" aria-labelledby="submission-projects">
+            <h2 id="submission-projects">Projects</h2>
+            {projects.length === 0 && !missed.projects && <p className="rz-pf-empty">No projects yet. <a href="/start">Start a project</a>.</p>}
+            <ul className="gf-subs">{projects.map((project) => <li className="gf-sub" key={project.key}>
+              <header><div><b>{project.title}</b><br /><small>Sent {sentOn(project.submittedAt)}</small></div>
+                <span className={`gf-badge ${badgeClass(project.badge)}`}>{project.badge}</span></header>
+              {project.workspaceId && <div className="gf-links"><a href={`/workspace/${project.workspaceId}`}>Open workspace</a></div>}
+            </li>)}</ul>
+          </section>}
+          {rows && <section className="gf-group" aria-labelledby="submission-featured">
+            <h2 id="submission-featured">Get Featured</h2>
+            {rows.length === 0 && !missed.featured && <p className="rz-pf-empty">No applications yet. <a href="/get-featured">Apply to Get Featured</a>.</p>}
+            <ul className="gf-subs">{rows.map((s) => <SubCard key={s.id} s={s} onChange={load} />)}</ul>
+            {!!rows.length && <div className="rz-actions"><a className="rz-btn" href="/get-featured">Submit another</a></div>}
+          </section>}
         </>}
         {auth && <AuthModal action="" redirectTo={location.href} onClose={() => setAuth(false)} onDone={() => setAuth(false)} />}
       </div>

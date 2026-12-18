@@ -22,3 +22,23 @@
 .gf-badge.declined{background:hsl(var(--line));color:hsl(var(--ink))}
 .gf-sub p{margin:.45rem 0 0}.gf-links{display:flex;gap:.6rem;margin-top:.45rem}.gf-links a{color:hsl(var(--ink));font-weight:500}
 .gf-featured{display:flex;flex-wrap:wrap;gap:.4rem}
+/* My submissions: ink, paper, and one yellow accent. The floating pill nav stays on the shared header. */
+.rz-flow:has(.gf-mine){background:#F4F6F7}
+.rz-flow:has(.gf-mine) .rz-stage{background:#F4F6F7}
+.gf-mine{background:#FFFFFF;color:#231F20}
+.gf-mine .rz-head h1,.gf-mine .rz-head p,.gf-mine .gf-group h2,.gf-mine .gf-sub,.gf-mine .rz-pf-empty,.gf-mine .rz-pf-empty a{color:#231F20}
+.gf-group{margin-top:1.4rem}
+.gf-group h2{font-size:.95rem;margin:0 0 .7rem;padding-bottom:.35rem;border-bottom:2px solid #FAE704}
+.gf-mine .gf-sub{background:#FFFFFF;border-color:#E4E7E8}
+.gf-mine .gf-sub small{color:#231F20;opacity:.72}
+.gf-mine .gf-badge.pending{background:#FAE704;color:#231F20}
+.gf-mine .gf-badge.approved,.gf-mine .gf-badge.done{background:#231F20;color:#FFFFFF}
+.gf-mine .gf-badge.progress,.gf-mine .gf-badge.cancelled{background:#F4F6F7;color:#231F20;border:1px solid #231F20}
+.gf-mine .gf-links a{color:#231F20}
+.dark .rz-flow:has(.gf-mine),.dark .rz-flow:has(.gf-mine) .rz-stage{background:#161515}
+.dark .gf-mine{background:#231F20;color:#F4F6F7}
+.dark .gf-mine .rz-head h1,.dark .gf-mine .rz-head p,.dark .gf-mine .gf-group h2,.dark .gf-mine .gf-sub,.dark .gf-mine .gf-sub small,.dark .gf-mine .rz-pf-empty,.dark .gf-mine .rz-pf-empty a,.dark .gf-mine .gf-links a{color:#F4F6F7}
+.dark .gf-mine .gf-sub{background:#1c1b1b;border-color:#3a3636}
+.dark .gf-mine .gf-badge.pending{background:#8a7a04;color:#FFFFFF}
+.dark .gf-mine .gf-badge.approved,.dark .gf-mine .gf-badge.done{background:#F4F6F7;color:#231F20}
+.dark .gf-mine .gf-badge.progress,.dark .gf-mine .gf-badge.cancelled{background:#2a2727;color:#F4F6F7;border-color:#F4F6F7}

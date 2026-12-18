@@ -276,5 +276,6 @@ var HEADLINES=['New release · Sefra by Cozal now streaming','Emote Temple 2.0 �
 function buildWire(){var items=[];HEADLINES.forEach(function(h){items.push(h)});var html=items.map(function(h){return '<span class="wire-item"><span class="wire-mark"></span><span>'+esc(h)+'</span></span><span class="wire-sep">◆</span>'}).join('');document.getElementById('wire-track').innerHTML=html+html}
 buildWire();loadLiveContent();setInterval(loadLiveContent,120000);
 </script>
+<script src="/rz-liquid.js" defer></script>
 </body>
 </html>

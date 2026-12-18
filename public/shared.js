@@ -678,6 +678,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',normalize); else normalize();
 })();
 (function(){ if (rzCinemaHome || document.querySelector('script[data-rz-fx]')) return; var s = document.createElement('script'); s.src = '/rz-fx.js'; s.defer = true; s.setAttribute('data-rz-fx', ''); document.head.appendChild(s); })();
+(function(){ if (document.querySelector('script[src="/rz-liquid.js"]')) return; var s = document.createElement('script'); s.src = '/rz-liquid.js'; s.defer = true; s.setAttribute('data-rz-liquid', ''); document.head.appendChild(s); })();
 // Work buckets: All, Videos, Experiences, Design & Brand, Music. Mirrors src/lib/work-buckets.ts.
 window.rzWorkLabel = function(item){
   item = item || {};

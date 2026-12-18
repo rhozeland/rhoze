@@ -3,9 +3,19 @@
 :root{
   --rz-paper:#F4F6F7;--rz-card:#FFFFFF;--rz-ink:#231F20;--rz-ink-2:#4A4546;--rz-mute:#756F70;--rz-line:rgba(35,31,32,.08);
   --rz-pink:#F24CAE;--rz-sky:#7CD5F0;--rz-orange:#F78D11;--rz-mint:#70CDA9;--rz-text:#231F20;--rz-magenta:var(--rz-pink);--rz-aqua:var(--rz-sky);--rz-green:var(--rz-mint);--rz-canvas:#F4F6F7;--rz-focus:#231F20;
-  /* Luminous pastel iridescent accent. Butter/peach → rose → lavender → sky/mint. */
-  --rhoze-accent-gradient:linear-gradient(115deg,#FDE68A 0%,#FFD6A5 18%,#F9A8D4 42%,#C4B5FD 66%,#7DD3FC 84%,#6EE7B7 100%);
-  --rhoze-accent-sheen:inset 0 1px 1px rgba(255,255,255,0.65);
+  /* Pearlescent liquid glass. Frosted white with a whisper of ice, blush, lavender and warm pearl. rz-liquid.js moves --mx/--my. */
+  --mx:36%;--my:28%;--pointer-active:0;
+  --rhoze-ice:rgba(186,230,253,.34);--rhoze-blush:rgba(249,168,212,.26);--rhoze-lavender:rgba(196,181,253,.28);--rhoze-warm:rgba(254,243,199,.20);
+  --rhoze-accent-gradient:
+    radial-gradient(46% 120% at var(--mx) var(--my),rgba(255,255,255,.82) 0%,rgba(255,255,255,0) 58%),
+    linear-gradient(115deg,#F7FBFE 0%,#E0F2FE 24%,#FCE7F3 50%,#EDE9FE 76%,#FBF6EA 100%);
+  --rhoze-accent-gradient-soft:linear-gradient(115deg,var(--rhoze-ice) 0%,var(--rhoze-blush) 36%,var(--rhoze-lavender) 68%,var(--rhoze-warm) 100%);
+  --rhoze-glass-fill:
+    radial-gradient(110px 64px at var(--mx) var(--my),rgba(255,255,255,.92),rgba(224,242,254,.42) 38%,rgba(255,255,255,0) 72%),
+    linear-gradient(115deg,rgba(224,242,254,.22),rgba(252,231,243,.14) 48%,rgba(237,233,254,.18)),
+    #fff;
+  --rhoze-rim:radial-gradient(58px 58px at var(--mx) var(--my),rgba(255,255,255,.98) 0%,rgba(186,230,253,.84) 24%,rgba(249,168,212,.5) 48%,rgba(196,181,253,.4) 66%,rgba(254,243,199,.16) 100%);
+  --rhoze-accent-sheen:inset 0 1px 0 rgba(255,255,255,.88),inset 0 0 0 1px rgba(255,255,255,.5),0 0 0 1px rgba(186,230,253,.42),0 0 16px rgba(196,181,253,.22);
   --rz-yellow:var(--rhoze-accent-gradient);
   --rz-paper-d:#0D0D10;--rz-card-d:#151519;--rz-ink-d:#F4F4F5;--rz-line-d:rgba(255,255,255,.08);
   --rz-grad:#231F20;
@@ -20,16 +30,24 @@
 /* Dark mode resolves the working tokens to their -d values; no shadows, hairline borders instead. */
 .dark{--rz-tint-magenta:color-mix(in srgb,#F24CAE 12%,#151519);--rz-tint-aqua:color-mix(in srgb,#7CD5F0 10%,#151519);--rz-tint-orange:color-mix(in srgb,#F78D11 12%,#151519);--rz-tint-green:color-mix(in srgb,#70CDA9 14%,#151519);--rz-tint-yellow:color-mix(in srgb,#FDE68A 14%,#151519);--rz-paper:var(--rz-paper-d);--rz-card:var(--rz-card-d);--rz-ink:var(--rz-ink-d);--rz-ink-2:#C8C8CD;--rz-mute:#9A9AA0;--rz-line:var(--rz-line-d);--rz-shadow:none;--rz-shadow-lift:none}
 
-/* Shared accent fill. The gloss sits on its own layer so it does not replace a focus ring. */
-.rhoze-gradient{background:var(--rhoze-accent-gradient);color:#231F20;position:relative}
-.rhoze-gradient::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:var(--rhoze-accent-sheen);pointer-events:none}
+/* Shared accent fill. Ink stays #231F20. The rim is a 1.5px specular edge; the sheen does not replace a focus ring. */
+.rhoze-gradient{background:var(--rhoze-accent-gradient);color:#231F20;-webkit-text-fill-color:#231F20;position:relative;box-shadow:var(--rhoze-accent-sheen)}
+.rhoze-gradient::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 1px 0 rgba(255,255,255,.65);pointer-events:none}
 .rhoze-gradient-text{background-image:var(--rhoze-accent-gradient);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
-/* Soft wash for unread rows that used a 30% yellow tint. */
-.rhoze-gradient-wash{background-image:linear-gradient(115deg,rgba(253,230,138,.34),rgba(255,214,165,.34) 18%,rgba(249,168,212,.34) 42%,rgba(196,181,253,.34) 66%,rgba(125,211,252,.34) 84%,rgba(110,231,183,.34))}
-/* 1px gradient edge when a border was the old yellow and the fill must stay put. */
-.rhoze-gradient-ring{--rhoze-ring-fill:#F4F6F7;border-color:transparent !important;background-image:linear-gradient(var(--rhoze-ring-fill),var(--rhoze-ring-fill)),var(--rhoze-accent-gradient);background-origin:padding-box,border-box;background-clip:padding-box,border-box;box-shadow:0 0 0 2px rgba(196,181,253,.45)}
+/* Soft wash for unread rows. */
+.rhoze-gradient-wash{background-image:var(--rhoze-accent-gradient-soft)}
+/* 1px pearl edge when a border was the old yellow and the fill must stay put. */
+.rhoze-gradient-ring{--rhoze-ring-fill:#F4F6F7;border-color:transparent !important;background-image:linear-gradient(var(--rhoze-ring-fill),var(--rhoze-ring-fill)),var(--rhoze-accent-gradient-soft);background-origin:padding-box,border-box;background-clip:padding-box,border-box;box-shadow:0 0 0 1px rgba(186,230,253,.45),0 0 12px rgba(196,181,253,.22)}
 .dark .rhoze-gradient-ring{--rhoze-ring-fill:#231F20}
-html.dark .rhoze-gradient-border{border-color:transparent;background-image:linear-gradient(transparent,transparent),var(--rhoze-accent-gradient);background-origin:padding-box,border-box;background-clip:padding-box,border-box}
+html.dark .rhoze-gradient-border{border-color:transparent;background-image:linear-gradient(transparent,transparent),var(--rhoze-accent-gradient-soft);background-origin:padding-box,border-box;background-clip:padding-box,border-box}
+/* Thin specular rim. The bright part sits on --mx/--my, so the edge nearest the pointer lights up. */
+:is(.rz-hd-pill,.rz-ib[aria-current="page"],.rz-sheet-row[aria-current="page"],.rhoze-gradient,.paper-yellow,.paper-kind.is-live,.tl-rail a[aria-current="true"],.cm-app__live,.cine-gem,.flux-lens,.rz-cp .rz-pill:not(.rz-pill--glass))::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:var(--rhoze-rim);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;pointer-events:none;z-index:2;opacity:calc(.58 + var(--pointer-active) * .42)}
+html.rz-flux-home .rz-hd-pill::before,
+html.rz-flux-public header.site-nav.rz-hd:not(.is-stuck) .rz-hd-pill::before{content:none}
+:is(.paper-yellow,.paper-kind.is-live,.tl-rail a[aria-current="true"],.rz-sheet-row[aria-current="page"],.cm-app__live,.rz-cp .rz-pill:not(.rz-pill--glass)){position:relative}
+@media (prefers-reduced-motion:reduce){
+  :is(.rz-hd-pill,.rz-ib[aria-current="page"],.rhoze-gradient,.paper-yellow,.tl-rail a)::before{opacity:.7}
+}
 /* Left accent bar on a card that already has a hairline frame. */
 .rhoze-accent-edge{position:relative}
 .rhoze-accent-edge::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:8px 0 0 8px;background:var(--rhoze-accent-gradient);pointer-events:none}

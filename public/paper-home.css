@@ -113,7 +113,7 @@ html.rz-paper .paper-ft a:hover { text-decoration: underline; text-underline-off
   height: 8px;
   border-radius: 999px;
   background: var(--rhoze-accent-gradient);
-  box-shadow: var(--rhoze-accent-sheen);
+  box-shadow: var(--rhoze-accent-sheen), 0 0 8px rgba(186, 230, 253, 0.55);
   flex: none;
 }
 /* Tracking stays at -0.015em so "launches culture." never collapses into one word. */
@@ -234,8 +234,8 @@ html.rz-paper .paper h1 {
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
-/* Live chips use the shared iridescent accent with ink type. */
-.paper-kind.is-live { background: var(--rhoze-accent-gradient); box-shadow: var(--rhoze-accent-sheen); color: #231F20; }
+/* Live chips use the shared pearl accent with ink type. */
+.paper-kind.is-live { background: var(--rhoze-accent-gradient); box-shadow: var(--rhoze-accent-sheen); color: #231F20; -webkit-text-fill-color: #231F20; }
 .paper-work {
   border-top: 1px solid #D5D7D8;
   padding-top: 24px;
@@ -303,6 +303,7 @@ html.rz-paper .paper-close h2 {
   background: var(--rhoze-accent-gradient);
   box-shadow: var(--rhoze-accent-sheen);
   color: #231F20 !important;
+  -webkit-text-fill-color: #231F20;
   font: 600 1.05rem/1 Inter, Arial, sans-serif;
   text-decoration: none;
 }

@@ -50,6 +50,13 @@ export default function SiteNav({ extra, signIn, signedIn = false, flux = false 
       script.setAttribute("data-rz-fx", "");
       document.head.appendChild(script);
     }
+    if (!document.querySelector('script[src="/rz-liquid.js"]')) {
+      const liquid = document.createElement("script");
+      liquid.src = "/rz-liquid.js";
+      liquid.defer = true;
+      liquid.setAttribute("data-rz-liquid", "");
+      document.head.appendChild(liquid);
+    }
     if (!document.querySelector('script[src="/project-view.js"]')) {
       const script = document.createElement("script");
       script.src = "/project-view.js";

@@ -94,10 +94,8 @@
   z-index: 0;
   border-radius: 999px;
   pointer-events: none;
-  background: #FFFFFF;
-  box-shadow:
-    inset 0 1px 0 #fff,
-    0 8px 18px rgba(35, 31, 32, 0.08);
+  background: var(--rhoze-accent-gradient);
+  box-shadow: var(--rhoze-accent-sheen), 0 8px 18px rgba(35, 31, 32, 0.08);
 }
 .flux-nav,
 .flux-tabs-track {
@@ -151,8 +149,8 @@ html.rz-flux-home header.site-nav.rz-hd::before {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  padding: 1px;
-  background: var(--flux-rim);
+  padding: 1.5px;
+  background: var(--rhoze-rim);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;

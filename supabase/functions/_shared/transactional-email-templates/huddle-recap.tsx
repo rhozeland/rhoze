@@ -20,7 +20,7 @@ interface RecapProps {
 
 const ink = '#231F20'
 const paper = '#F4F6F7'
-const accent = 'linear-gradient(115deg, #FDE68A 0%, #FFD6A5 18%, #F9A8D4 42%, #C4B5FD 66%, #7DD3FC 84%, #6EE7B7 100%)'
+const accent = 'linear-gradient(115deg, #F7FBFE 0%, #E0F2FE 28%, #FCE7F3 52%, #EDE9FE 76%, #FBF8F1 100%)'
 
 const HuddleRecapEmail = ({ title, notes, heldAt, people }: RecapProps) => (
   <Html lang="en" dir="ltr">
@@ -32,7 +32,7 @@ const HuddleRecapEmail = ({ title, notes, heldAt, people }: RecapProps) => (
         <Heading style={{ fontSize: '26px', lineHeight: '1.2', margin: '0 0 8px', color: ink }}>{title || 'Huddle recap'}</Heading>
         <Text style={{ fontSize: '13px', margin: '0 0 16px' }}>{heldAt || ''}</Text>
         {notes ? (
-          <Section style={{ backgroundColor: '#FFD6A5', backgroundImage: accent, color: ink, padding: '14px 16px', marginBottom: '20px' }}>
+          <Section style={{ backgroundColor: '#F7FBFE', backgroundImage: accent, color: ink, padding: '14px 16px', marginBottom: '20px' }}>
             <Text style={{ margin: 0, fontSize: '14px', whiteSpace: 'pre-wrap' as const }}>{notes}</Text>
           </Section>
         ) : null}

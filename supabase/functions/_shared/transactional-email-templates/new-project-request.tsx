@@ -14,7 +14,7 @@ interface RequestProps {
 
 const ink = '#231F20'
 const paper = '#F4F6F7'
-const accent = 'linear-gradient(115deg, #FDE68A 0%, #FFD6A5 18%, #F9A8D4 42%, #C4B5FD 66%, #7DD3FC 84%, #6EE7B7 100%)'
+const accent = 'linear-gradient(115deg, #F7FBFE 0%, #E0F2FE 28%, #FCE7F3 52%, #EDE9FE 76%, #FBF8F1 100%)'
 
 const NewProjectRequestEmail = (p: RequestProps) => (
   <Html lang="en" dir="ltr">

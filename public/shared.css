@@ -762,12 +762,10 @@ button { background: none; border: 0; cursor: pointer; }
   transform: scale(1.06);
 }
 
-.work-card[data-hover-video]:hover img,
 .work-card.is-hover-preview img {
   opacity: 0;
 }
 
-.work-card[data-hover-video]:hover .work-video,
 .work-card.is-hover-preview .work-video {
   opacity: 1;
   transform: scale(1.03);

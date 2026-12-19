@@ -29,7 +29,7 @@ export default function RelatedProjects({ href, artist, categories }: { href: st
   return <section className="rz-related" aria-label="More like this">
     <header className="rz-related-heading"><h2>More like this</h2><Button variant="outline" size="sm" asChild><a href="/discover.html" target="_top">View all projects <ArrowUpRight size={14} /></a></Button></header>
     <div className="rz-related-grid">
-      {recommendations.map(work => <a className="rz-related-card" key={work.href} href={work.href} target="_top" onMouseEnter={playCardClip} onMouseLeave={stopCardClip}>
+      {recommendations.map(work => <a className="rz-related-card" key={work.href} href={work.href} target="_top" onMouseEnter={playCardClip} onMouseLeave={stopCardClip} onFocus={playCardClip} onBlur={stopCardClip}>
         <div className="rz-related-art">{work.image ? <HoverFrame slug={work.href.split('/project/')[1] || ''} image={work.image} /> : <span>{work.title}</span>}</div>
         <h3>{work.title}</h3><p>{work.artist}</p>
       </a>)}

@@ -209,7 +209,7 @@ export default function PortfolioPage({ slug }: { slug: string }) {
       {entry && <div className="rz-portfolio-activity rz-cs-activity" aria-label="Project activity"><ProjectRewards portfolioSlug={slug} /></div>}
       {more.length > 0 && <section className="rz-cs-more" aria-label={`More from ${study?.client || artists[0]}`}>
         <h2>More from {study?.client || artists[0]}</h2>
-        <div className="rz-cs-more-row">{more.map(m => <a key={m.slug} href={`/project/${m.slug}`} onMouseEnter={playCardClip} onMouseLeave={stopCardClip}><HoverFrame slug={m.slug} image={m.image} /><b>{m.title}</b><span className="rz-mono">{[m.tag, m.date].filter(Boolean).join(' · ')}</span></a>)}</div>
+        <div className="rz-cs-more-row">{more.map(m => <a key={m.slug} href={`/project/${m.slug}`} onMouseEnter={playCardClip} onMouseLeave={stopCardClip} onFocus={playCardClip} onBlur={stopCardClip}><HoverFrame slug={m.slug} image={m.image} /><b>{m.title}</b><span className="rz-mono">{[m.tag, m.date].filter(Boolean).join(' · ')}</span></a>)}</div>
       </section>}
       {entry && more.length === 0 && <RelatedProjects href={`/project/${slug}`} artist={entry.artist} categories={entry.categories || entry.tag} />}
       <section className="rz-cs-launch">

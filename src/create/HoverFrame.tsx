@@ -8,20 +8,33 @@ export function loadHoverClips() {
   return clipsPromise;
 }
 
-// Start the clip when the pointer enters the card, and park it on the first frame when the pointer leaves.
+const previewRequests = new WeakSet<Element>();
+
+// Keep the still visible until the muted clip is really playing.
 export function playCardClip(event: { currentTarget: Element }) {
-  const video = event.currentTarget.querySelector('video');
-  if (!video) return;
-  video.currentTime = 0;
+  const card = event.currentTarget;
+  const video = card.querySelector('video');
+  if (!video || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  previewRequests.add(card);
+  video.muted = true;
+  video.defaultMuted = true;
+  if (video.readyState > 0) video.currentTime = 0;
   const pending = video.play();
-  if (pending && typeof pending.catch === 'function') pending.catch(() => {});
+  if (pending && typeof pending.then === 'function') {
+    pending.then(() => {
+      if (previewRequests.has(card)) card.classList.add('is-hover-preview');
+    }).catch(() => card.classList.remove('is-hover-preview'));
+  }
 }
 
 export function stopCardClip(event: { currentTarget: Element }) {
-  const video = event.currentTarget.querySelector('video');
+  const card = event.currentTarget;
+  const video = card.querySelector('video');
+  previewRequests.delete(card);
+  card.classList.remove('is-hover-preview');
   if (!video) return;
   video.pause();
-  video.currentTime = 0;
+  if (video.readyState > 0) video.currentTime = 0;
 }
 
 // Still on the bottom, clip on top. The clip stays invisible until the card is hovered.

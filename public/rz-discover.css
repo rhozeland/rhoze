@@ -35,10 +35,8 @@
 /* Each card keeps its own crop. The inline object-position comes from that project's focal point. */
 .page-projects .projects-grid .work-card:hover>img,.page-projects .projects-grid .work-card:hover>.work-video,.page-projects .projects-grid .work-card.is-hover-preview>img,.page-projects .projects-grid .work-card.is-hover-preview>.work-video{transform:scale(1.02)}
 .page-projects .projects-grid .work-card>.work-video{opacity:0;pointer-events:none}
-/* Pointer on the card shows the clip immediately, the same way the shared Work card does. The class is what the play script adds. */
-.page-projects .projects-grid .work-card[data-hover-video]:hover>.work-video,
+/* The script reveals a clip only after playback starts; a slow or blocked file leaves the cover visible. */
 .page-projects .projects-grid .work-card.is-hover-preview>.work-video{opacity:1}
-.page-projects .projects-grid .work-card[data-hover-video]:hover>img,
 .page-projects .projects-grid .work-card.is-hover-preview>img{opacity:0}
 .page-projects .projects-grid .work-type-tag,.page-projects .projects-grid .work-tag-icon,.page-projects .projects-grid .work-card-progress,.page-projects .projects-grid .work-views{display:none!important}
 .page-projects .projects-grid .work-date{display:inline!important;grid-column:2;justify-self:end;margin:0!important;font:400 .75rem/1.3 var(--rz-body)!important;color:var(--rz-mute)!important}

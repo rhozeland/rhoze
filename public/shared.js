@@ -383,24 +383,37 @@ window.setupHoverVideos = function setupHoverVideos() {
     if (!video) return;
 
     card.dataset.hoverVideoBound = 'true';
+    video.muted = true;
+    video.defaultMuted = true;
+    video.loop = true;
+    video.playsInline = true;
+    var wantsPreview = false;
 
     function startPreview() {
-      card.classList.add('is-hover-preview');
-      video.currentTime = 0;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      wantsPreview = true;
+      if (video.readyState > 0) video.currentTime = 0;
       var playPromise = video.play();
-      if (playPromise && typeof playPromise.catch === 'function') {
-        playPromise.catch(function() {
+      if (playPromise && typeof playPromise.then === 'function') {
+        playPromise.then(function() {
+          // Keep the cover in place until a real frame is playing.
+          if (wantsPreview) card.classList.add('is-hover-preview');
+        }).catch(function() {
           card.classList.remove('is-hover-preview');
         });
       }
     }
 
     function stopPreview() {
+      wantsPreview = false;
       card.classList.remove('is-hover-preview');
       video.pause();
-      video.currentTime = 0;
+      if (video.readyState > 0) video.currentTime = 0;
     }
 
+    video.addEventListener('playing', function() {
+      if (wantsPreview) card.classList.add('is-hover-preview');
+    });
     card.addEventListener('mouseenter', startPreview);
     card.addEventListener('mouseleave', stopPreview);
     card.addEventListener('focusin', startPreview);
@@ -435,7 +448,7 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 setupHoverVideos();
-// Paper home is a still page. Treat it like the old cinema flag so the kinetic scripts and extra films stay off.
+// Paper home keeps its first paint still; only intentional card hover/focus loads a preview.
 var rzCinemaHome = document.documentElement.matches('html.rz-home-page.rz-cinema, html.rz-paper');
 // Montage loops. data-src is the 720p file, data-src-mobile the 360p file, data-poster the still.
 // A desktop plays on hover. A phone plays muted while the card is on screen. Less motion keeps the poster.
@@ -458,28 +471,36 @@ window.rzArmMontages = function rzArmMontages() {
     video.referrerPolicy = 'no-referrer';
     if (card.dataset.poster) video.poster = card.dataset.poster;
     if (reduced) return;
+    var wantsPreview = false;
+    video.addEventListener('playing', function () {
+      if (wantsPreview) card.classList.add('is-playing', 'is-hover-preview');
+    });
     function url() {
       return (phone && card.dataset.srcMobile) || card.dataset.src;
     }
     function play() {
       var next = url();
       if (!next) return;
+      wantsPreview = true;
       // data-start keeps a card on the face frame instead of whatever the file opens on.
       var start = Number(card.dataset.start || 0);
       var kick = function () {
+        if (!wantsPreview) return;
         if (card.dataset.start != null) {
           try { video.currentTime = start; } catch (err) { /* seek waits until metadata */ }
         }
-        card.classList.add('is-playing', 'is-hover-preview');
         var pending = video.play();
         if (pending && pending.catch) pending.catch(function () { card.classList.remove('is-playing', 'is-hover-preview'); });
       };
       if (video.getAttribute('src') !== next) {
         video.src = next;
         video.addEventListener('loadeddata', kick, { once: true });
+        // preload="none" otherwise waits forever: kick cannot run before a load is requested.
+        video.load();
       } else kick();
     }
     function stop() {
+      wantsPreview = false;
       card.classList.remove('is-playing', 'is-hover-preview');
       video.pause();
     }
@@ -819,7 +840,7 @@ function rzApplyCovers(){
 function rzApplyHoverClips() {
   var clips = window.RZ_HOVER_CLIPS;
   if (!clips) return;
-  document.querySelectorAll('.work-card[href*="/project/"], .rz-picks-grid a[href*="/project/"], .rz-plain-row a[href*="/project/"]').forEach(function(card) {
+  document.querySelectorAll('.work-card[href*="/project/"], .paper-plate[href*="/project/"], .rz-picks-grid a[href*="/project/"], .rz-plain-row a[href*="/project/"]').forEach(function(card) {
     var slug = decodeURIComponent((card.getAttribute('href') || '').split('/project/')[1] || '').split(/[?#]/)[0].replace(/\/$/, '');
     // The card hook already names the film. Do not swap in an older local clip.
     if (card.dataset.src) return;
@@ -830,12 +851,15 @@ function rzApplyHoverClips() {
       video = document.createElement('video');
       video.className = 'work-video';
       video.muted = true;
+      video.defaultMuted = true;
       video.loop = true;
       video.playsInline = true;
       video.preload = 'none';
       video.setAttribute('aria-hidden', 'true');
+      var picture = card.querySelector('picture');
       var img = card.querySelector('img');
-      if (img) img.insertAdjacentElement('afterend', video);
+      if (card.classList.contains('paper-plate') && picture) picture.insertAdjacentElement('afterend', video);
+      else if (img) img.insertAdjacentElement('afterend', video);
       else card.insertBefore(video, card.firstChild);
     }
     if (!video.getAttribute('src')) video.src = src;
@@ -848,12 +872,13 @@ if (!rzCinemaHome) {
     window.RZ_COVERS = Object.assign(window.RZ_COVERS || {}, covers || {});
     rzApplyCovers();
   });
-  fetch('/hover-clips.json').then(function(r){ return r.ok ? r.json() : {}; }).catch(function(){ return {}; }).then(function(clips){
-    window.RZ_HOVER_CLIPS = clips || {};
-    rzApplyHoverClips();
-  });
   window.addEventListener('rz-work-painted', rzApplyCovers);
 }
+// Paper cards stay still in the first document; their existing clip loads only for this interaction layer.
+fetch('/hover-clips.json').then(function(r){ return r.ok ? r.json() : {}; }).catch(function(){ return {}; }).then(function(clips){
+  window.RZ_HOVER_CLIPS = clips || {};
+  rzApplyHoverClips();
+});
 // A spectral chip on every work card, from the kind already on the card.
 function rzPaintGems(){
   document.querySelectorAll('.work-card').forEach(function(card){

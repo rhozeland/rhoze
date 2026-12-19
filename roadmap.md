@@ -254,3 +254,6 @@
 - [ ] Compare the sample pays against the CRA online payroll calculator (the sandbox cannot open canada.ca): needs the owner.
 - [ ] Alberta and BC use 2026 brackets only; their province-specific credits are not modelled. Quebec is blocked with a warning.
 - [ ] Remittance due dates assume a regular (monthly) remitter; other remitter types are stored but not scheduled.
+
+## Living project cards — Dec 19 2026
+- [x] Play existing clips muted on hover/focus across homepage, Discover and related cards; covers stay until playback starts; verified all six homepage films, five formerly blocked Discover films, pause/reset, related cards and reduced motion.

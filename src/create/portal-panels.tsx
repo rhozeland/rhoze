@@ -1,9 +1,9 @@
 // Extra workspace panels: the status path, messages, deliverables, pay history, and the deposit gate.
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { DEMO_DELIVERABLE, DEMO_MESSAGES, DEMO_NOTES, DEMO_PAY, PIPELINE, nextAction, statusIndex, statusLabel } from "./portal-model";
 
-export function StatusPath({ status }: { status: string }) {
+export function StatusPath({ status, children }: { status: string; children?: ReactNode }) {
   const at = statusIndex(status);
   return (
     <section className="rz-status-timeline" aria-label="Project timeline">
@@ -16,6 +16,7 @@ export function StatusPath({ status }: { status: string }) {
           </li>
         ))}
       </ol>
+      <div className="rz-status-content">
       <div className="rz-status-summary">
         <p className="rz-status-code">Current stage · {String(at + 1).padStart(2, "0")} / {String(PIPELINE.length).padStart(2, "0")}</p>
         <h2>{statusLabel(status)}</h2>
@@ -23,6 +24,8 @@ export function StatusPath({ status }: { status: string }) {
           <span>{at < PIPELINE.length - 1 ? "Up next" : "Final stage"}</span>
           <p>{PIPELINE[at + 1]?.[1] || "Complete"}</p>
         </div>
+      </div>
+      {children}
       </div>
     </section>
   );

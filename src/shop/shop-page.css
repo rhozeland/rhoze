@@ -25,6 +25,9 @@ html:has(.rz-shop2-shell),
 html.dark:has(.rz-shop2-shell){overflow-x:hidden}
 .rz-shop2-shell > header.site-nav.rz-hd{display:flex !important}
 .rz-shop2-shell .rz-hd-pill{max-width:100%}
+/* Phones: the shop bar also carries a fixed bag button, so the wordmark steps back
+   to make room for the profile icon and the menu. */
+@media(max-width:520px){.rz-shop2-shell > header.site-nav.rz-hd .rz-brand span{display:none}}
 html:not(.site-embedded) body:has(.site-nav) .rz-flow.rz-shop2-shell{overflow:visible !important}
 
 .rz-store-live{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}

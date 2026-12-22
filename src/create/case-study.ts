@@ -1,3 +1,4 @@
+import { publicArtists } from "@/lib/hidden-public";
 // Case-study data helpers for /project/:slug. Facts come only from public/case-studies.json and the archive.
 /** Old project links that now live on one combined page. */
 export const PROJECT_SLUG_ALIASES: Record<string, string> = {
@@ -93,8 +94,25 @@ export type CaseStudy = {
   /** Extra films on the page, such as a cleared interview edit. */
   films?: { src: string; label: string }[];
   /** Extra official links, such as Apple Music beside a Spotify player. */
-  links?: { label: string; href: string }[];
+  links?: { label: string; href: string }[];  /** Full date line as the owner wrote it, e.g. "Dec 8, 2023". */
+  date?: string; venue?: string;
+  /** ISO date used only to order the Work grid, newest first. */
+  sort?: string;
+  /** True when `video` is a short silent loop: it plays muted on a loop instead of behind a play button. */
+  loop?: boolean;
+  /** Public event pages (Luma, Eventbrite). Opened in a new tab. */
+  eventLinks?: { label: string; href: string }[];
 };
+export type MoreCovered = { title: string; date?: string; venue?: string; href?: string };
+export const WORK_CATEGORIES = ["Commercials", "Music Videos", "Events & Experiences"] as const;
+/** Work grid rows for one filter ("All" or a category), newest first. */
+export function filterWork<T extends { category?: string; sort?: string }>(rows: T[], filter: string): T[] {
+  return rows.filter((r) => filter === "All" || r.category === filter).sort((a, b) => String(b.sort || "").localeCompare(String(a.sort || "")));
+}
+/** The clip a Work card plays on hover: its landscape clip, or its own loop. Nothing when the project has neither. */
+export const hoverClip = (c: { clip?: string; video?: string; loop?: boolean }): string => c.clip || (c.loop && c.video) || "";
+/** Only http(s) event links are ever rendered. */
+export const eventLinksOf = (c?: { eventLinks?: { label: string; href: string }[] } | null) => (c?.eventLinks || []).filter((l) => l && /^https:\/\//.test(l.href) && l.label);
 /** YouTube view counts checked 15 Dec 2026. Label them "YouTube views". No other numbers. */
 export const YOUTUBE_VIEWS: Record<string, number> = {
   "just-call-me-ess-b": 168560,
@@ -194,7 +212,7 @@ export function coverChain(youtube?: string, cover?: string | null): string[] {
   return [cover || "", id && `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`, id && `https://i.ytimg.com/vi/${id}/hqdefault.jpg`].filter(Boolean) as string[];
 }
 const norm = (s: string) => s.normalize("NFC").trim().toLowerCase();
-export const artistsOf = (artist?: string) => String(artist || "").split(",").map((n) => n.trim()).filter(Boolean);
+export const artistsOf = (artist?: string) => publicArtists(artist);
 /** Other archive entries that share an artist with this project. */
 export function moreFrom<T extends { slug: string; artist: string }>(rows: T[], slug: string, names: string[]): T[] {
   const want = new Set(names.map(norm).filter(Boolean));

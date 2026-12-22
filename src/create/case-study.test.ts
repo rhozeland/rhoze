@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { PROJECT_SLUG_ALIASES, PROJECTS_GONE, YOUTUBE_VIEWS, coverChain, houseCopy, moreFrom, paletteFor, PALETTES, publicSlugRedirect, rhozeosStamp, shortKey, visibleCredit, youtubeId } from "./case-study";
+import { eventLinksOf, filterWork, hoverClip, WORK_CATEGORIES, PROJECT_SLUG_ALIASES, PROJECTS_GONE, YOUTUBE_VIEWS, coverChain, houseCopy, moreFrom, paletteFor, PALETTES, publicSlugRedirect, rhozeosStamp, shortKey, visibleCredit, youtubeId } from "./case-study";
 
 describe("case-study helpers", () => {
   it("picks the same named palette for a slug every time", () => {
@@ -81,5 +81,22 @@ describe("RhozeOS stamp", () => {
     const records = [...studies, ...archive].filter((p: { rhozeos?: unknown }) => p.rhozeos).map((p: { rhozeos: { mint?: string } }) => p.rhozeos);
     for (const r of records) expect(rhozeosStamp(r, base)).not.toBeNull();
     expect(records.filter((r) => r.mint === mint).length).toBeLessThanOrEqual(1);
+  });
+});
+
+describe("work grid", () => {
+  const rows = [{ slug: "a", category: "Commercials", sort: "2025-08-22" }, { slug: "b", category: "Music Videos", sort: "2026-07-01" }, { slug: "c", category: "Events & Experiences", sort: "2026-11-25" }, { slug: "d", category: "Events & Experiences", sort: "2023-06-23" }];
+  it("shows everything under All, newest first, and only the chosen category otherwise", () => {
+    expect(filterWork(rows, "All").map((r) => r.slug)).toEqual(["c", "b", "a", "d"]);
+    expect(filterWork(rows, "Events & Experiences").map((r) => r.slug)).toEqual(["c", "d"]);
+    expect(filterWork(rows, "Commercials").map((r) => r.slug)).toEqual(["a"]);
+    expect([...WORK_CATEGORIES]).toEqual(["Commercials", "Music Videos", "Events & Experiences"]);
+  });
+  it("plays a hover clip only when the project has one, and renders only https event links", () => {
+    expect(hoverClip({ video: "/videos/x.mp4", loop: true })).toBe("/videos/x.mp4");
+    expect(hoverClip({ video: "/videos/full.mp4" })).toBe("");
+    expect(hoverClip({ clip: "/videos/c.mp4", video: "/videos/full.mp4" })).toBe("/videos/c.mp4");
+    expect(eventLinksOf({ eventLinks: [{ label: "Event page", href: "https://luma.com/x" }, { label: "Bad", href: "javascript:alert(1)" }] })).toEqual([{ label: "Event page", href: "https://luma.com/x" }]);
+    expect(eventLinksOf(null)).toEqual([]);
   });
 });

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
@@ -77,8 +78,8 @@ export default function AuthModal({ onClose, onDone, redirectTo, intro, inline =
     finally { setBusy(false); }
   };
 
-  return (
-    <div className={`rz-auth ${inline ? "rz-auth-inline" : "rz-modal"}`} onClick={() => !inline && !busy && onClose()}>
+  const content = (
+    <div className={`rz-auth ${inline ? "rz-auth-inline" : "rz-auth-overlay"}`} role={inline ? undefined : "dialog"} aria-modal={inline ? undefined : true} aria-label={inline ? undefined : "Account sign in"} onClick={() => !inline && !busy && onClose()}>
       <div className={inline ? "rz-auth-inline-content" : "rz-card"} style={inline ? undefined : { maxWidth: 400 }} onClick={(e) => e.stopPropagation()}>
         {sent ? (
           <div className="rz-head" style={{ marginBottom: 0 }}>
@@ -113,4 +114,6 @@ export default function AuthModal({ onClose, onDone, redirectTo, intro, inline =
       </div>
     </div>
   );
+  // Keep fixed overlays outside animated cards, but inside the active page shell.
+  return inline ? content : createPortal(content, document.querySelector(".rz-flow") || document.getElementById("root") || document.body);
 }

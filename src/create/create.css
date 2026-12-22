@@ -139,7 +139,8 @@
 .rz-auth :is(.rz-btn,.rz-chipbtn):focus-visible{outline:2px solid hsl(var(--ink));outline-offset:3px}
 .rz-auth :is(.rz-btn,.rz-chipbtn):disabled{background:hsl(var(--strong));color:hsl(var(--card));border-color:hsl(var(--strong));opacity:.75}
 .rz-auth .rz-textlink,.rz-auth .rz-textlink:hover{background:transparent;color:hsl(var(--ink));border:0}
-.rz-auth.rz-modal>.rz-card{max-height:calc(100dvh - 2rem);overflow-y:auto}
+.rz-auth-overlay{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:1rem;background:hsl(0 0% 0%/.4);color:hsl(var(--ink));overflow-y:auto}
+.rz-auth-overlay>.rz-card{max-height:calc(100dvh - 2rem);overflow-y:auto;color:hsl(var(--ink));animation:none!important}
 .rz-feed{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.9rem}
 .rz-feed-card{display:flex;flex-direction:column;gap:.6rem;border:1px solid hsl(var(--line));border-radius:var(--rz-r-sm);padding:.7rem;background:hsl(var(--card));text-decoration:none;color:hsl(var(--ink));transition:.15s}
 .rz-feed-card:hover{border-color:hsl(var(--strong));transform:translateY(-2px)}

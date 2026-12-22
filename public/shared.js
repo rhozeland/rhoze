@@ -575,7 +575,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
     var account = sess
       ? '<div class="rz-acct"><a class="rz-ib" href="/me" aria-label="Profile" data-rz-avatar>' + ic('profile', 20) + '</a>'
         + '<div class="rz-acct-menu"><div data-rz-acct-menu><a href="/me">' + ic('profile', 16) + 'My profile</a><a href="' + projectStart + '">' + ic('create', 16) + 'Start a project</a><a href="/messages">' + ic('messages', 16) + 'Messages</a><a href="/submissions">' + ic('projects', 16) + 'My submissions</a><button type="button" data-rz-signout>' + ic('signout', 16) + 'Sign out</button></div></div></div>'
-      : '';
+      : '<div class="rz-acct"><a class="rz-ib" href="/me" aria-label="Sign in">' + ic('profile', 20) + '</a></div>';
     var h = document.createElement('header');
     h.className = 'site-nav rz-hd';
     h.innerHTML = '<a class="rz-brand" href="/" aria-label="Rhozeland home"><img class="rz-logo-l" src="/images/logo-black.webp" width="1099" height="1049" alt="" /><img class="rz-logo-d" src="/images/logo-white.webp" width="1099" height="1049" alt="" /><span>Rhozeland</span></a>'
@@ -589,6 +589,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 
     var rows = NAV.map(function(n){ return [n[0], n[1], n[2], false]; });
     rows.push(['create', 'Start a project', '/start', false]);
+    rows.push(['projects', 'My submissions', '/submissions', false]);
     // The homepage sheet lists the project button, then Create, and stops there. No second bar at the bottom.
     if (document.documentElement.classList.contains('rz-paper')) rows.push(['projects', 'Create', '/create.html', false]);
     if (sess) rows.push(['profile', 'Profile', '/me', false]);

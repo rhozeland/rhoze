@@ -71,7 +71,7 @@ html.rz-home-page .rz-ib[aria-current="page"] svg,
 .rz-hd-signin:hover{background:color-mix(in srgb,var(--rz-ink) 7%,transparent)}
 .rz-cta{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;height:40px;margin-left:.35rem;padding:0 1.1rem 0 .85rem;flex:none;border:0;border-radius:var(--rz-r-ctrl);background:var(--rz-ink);color:var(--rz-paper)!important;font:500 .875rem/1 var(--rz-body);text-decoration:none!important;transition:transform .15s ease}
 .rz-cta:hover{transform:translateY(-1px)}
-.rz-hd-menu{display:none}
+.rz-hd-menu{display:inline-grid}
 .rz-acct{position:relative;display:inline-flex}
 .rz-acct-menu{position:absolute;top:100%;right:0;z-index:6;display:none;padding-top:8px}
 .rz-acct:hover .rz-acct-menu,.rz-acct:focus-within .rz-acct-menu{display:block}

@@ -123,10 +123,11 @@ export default function SiteNav({ extra, signIn, signedIn = false, flux = false 
           <button type="button" onClick={signOut}><LogOut size={16} strokeWidth={1.75} aria-hidden="true" />Sign out</button>
         </div></div>
       </div>
-    : null;
+    : <div className="rz-acct"><a className="rz-ib" href="/me" aria-label="Sign in"><CircleUser {...ICON} /></a></div>;
   const sheetRows: { key: string; node: (i: number) => ReactNode }[] = [
     ...links.map(({ href, label, icon: Icon }) => ({ key: href, node: (i: number) => <a className="rz-sheet-row" style={{ "--i": i } as CSSProperties} href={href} aria-current={current(href)} onClick={() => setOpen(false)}><Icon size={24} strokeWidth={1.75} aria-hidden="true" />{label}</a> })),
     { key: "start", node: (i) => <a className="rz-sheet-row" style={{ "--i": i } as CSSProperties} href="/start" onClick={() => setOpen(false)}><Plus size={24} strokeWidth={1.75} aria-hidden="true" />Start a project</a> },
+    { key: "submissions", node: (i) => <a className="rz-sheet-row" style={{ "--i": i } as CSSProperties} href="/submissions"><FolderKanban size={24} strokeWidth={1.75} aria-hidden="true" />My submissions</a> },
     ...(isSignedIn ? [
       { key: "profile", node: (i: number) => <a className="rz-sheet-row" style={{ "--i": i } as CSSProperties} href="/me"><CircleUser size={24} strokeWidth={1.75} aria-hidden="true" />Profile</a> },
     ] : []),

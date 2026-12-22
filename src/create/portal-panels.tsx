@@ -6,11 +6,25 @@ import { DEMO_DELIVERABLE, DEMO_MESSAGES, DEMO_NOTES, DEMO_PAY, PIPELINE, nextAc
 export function StatusPath({ status }: { status: string }) {
   const at = statusIndex(status);
   return (
-    <ol className="rz-steps" aria-label="Project status">
-      {PIPELINE.map(([id, label], i) => (
-        <li key={id} className={i === at ? "on" : i < at ? "done" : ""}>{label}</li>
-      ))}
-    </ol>
+    <section className="rz-status-timeline" aria-label="Project timeline">
+      <ol className="rz-status-rail" aria-label="Project status">
+        {PIPELINE.map(([id, label], i) => (
+          <li key={id} className={i === at ? "on" : i < at ? "done" : ""} aria-current={i === at ? "step" : undefined}>
+            <span className="rz-status-tick" aria-hidden="true">{i < at ? "✓" : ""}</span>
+            <span>{label}</span>
+            <span className="rz-status-sr">{i < at ? " — Completed" : i === at ? " — Current stage" : " — Upcoming"}</span>
+          </li>
+        ))}
+      </ol>
+      <div className="rz-status-summary">
+        <p className="rz-status-code">Current stage · {String(at + 1).padStart(2, "0")} / {String(PIPELINE.length).padStart(2, "0")}</p>
+        <h2>{statusLabel(status)}</h2>
+        <div className="rz-status-up-next">
+          <span>{at < PIPELINE.length - 1 ? "Up next" : "Final stage"}</span>
+          <p>{PIPELINE[at + 1]?.[1] || "Complete"}</p>
+        </div>
+      </div>
+    </section>
   );
 }
 

@@ -683,10 +683,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   }
   function mount(){
     if (!document.querySelector('link[href="/site-nav.css"]')) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/site-nav.css'; document.head.appendChild(l); }
-    if (!rzCinemaHome) {
-      if (!document.querySelector('link[href="/ink-field.css"]')) { var inkCss = document.createElement('link'); inkCss.rel = 'stylesheet'; inkCss.href = '/ink-field.css'; document.head.appendChild(inkCss); }
-      if (!document.querySelector('script[data-rz-ink]')) { var ink = document.createElement('script'); ink.src = '/ink-field.js'; ink.defer = true; ink.setAttribute('data-rz-ink', ''); document.head.appendChild(ink); }
-    }
+    // The light moving mesh in rz-fx.js is the public ground. The old dark ink field stays off.
     header(session()); footer(); focusSearch();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
@@ -703,7 +700,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',normalize); else normalize();
 })();
-(function(){ if (rzCinemaHome || document.querySelector('script[data-rz-fx]')) return; var s = document.createElement('script'); s.src = '/rz-fx.js'; s.defer = true; s.setAttribute('data-rz-fx', ''); document.head.appendChild(s); })();
+(function(){ if (document.querySelector('script[data-rz-fx]')) return; var s = document.createElement('script'); s.src = '/rz-fx.js'; s.defer = true; s.setAttribute('data-rz-fx', ''); document.head.appendChild(s); })();
 (function(){ if (document.querySelector('script[src="/rz-liquid.js"]')) return; var s = document.createElement('script'); s.src = '/rz-liquid.js'; s.defer = true; s.setAttribute('data-rz-liquid', ''); document.head.appendChild(s); })();
 // Work buckets: All, Videos, Experiences, Design & Brand, Music. Mirrors src/lib/work-buckets.ts.
 window.rzWorkLabel = function(item){

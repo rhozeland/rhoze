@@ -10,7 +10,7 @@ html.rz-flux-public {
   background: var(--pub-paper);
   color: var(--pub-ink);
 }
-/* A quiet wash of the five brand colours. Same family as the homepage field, held still so it does not cost a paint every frame. */
+/* The shared mesh in rz-fx.js paints the moving field. This still paper veil stays only when that canvas is absent. */
 html.rz-flux-public body::before {
   content: "";
   position: fixed;
@@ -19,6 +19,7 @@ html.rz-flux-public body::before {
   pointer-events: none;
   background: var(--pub-paper);
 }
+html.rz-spectrum.rz-flux-public body::before { display: none; content: none; }
 html.rz-flux-public body { background: transparent !important; color: var(--pub-ink); }
 html.rz-flux-public .gradient-canvas { display: none; }
 html.rz-flux-public .page-shell,

@@ -79,6 +79,9 @@ html.rz-spectrum :is(.page-shell,.rz-flow:not(.rz-release-view),.rz-flow:not(.rz
   [data-rz-kin].rz-kin:not(.rz-kin-in){opacity:0}
   .rz-kin:focus-visible{scale:1.03;z-index:2}
   .rz-kin:hover{scale:1.03;z-index:2}
+  .rz-sink{transform:perspective(800px) translateZ(var(--sink,0px)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))!important;transform-style:preserve-3d}
+  .rz-sink:hover,.rz-sink:focus-visible{translate:none!important;scale:none!important}
+  .rz-tilt-sheen{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3}
   .rz-kb .rz-case-media img,.projects-grid .work-card.rz-kb>img,.story-tile.rz-kb img{animation:rz-kenburns 24s ease-in-out infinite alternate}
   .rz-kb:nth-child(2n) .rz-case-media img,.projects-grid .work-card.rz-kb:nth-child(2n)>img{animation-duration:30s;animation-direction:alternate-reverse}
   .rz-hl .rz-ln{display:inline-block;overflow:hidden;vertical-align:top;padding:.08em .04em .16em;margin:-.08em -.04em -.16em}

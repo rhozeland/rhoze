@@ -21,10 +21,10 @@
 .page-projects #discoverWorkSection{max-width:1600px;margin-inline:auto;padding:8px 40px 96px!important;box-sizing:border-box}
 .page-projects .projects-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-rows:auto!important;grid-auto-flow:row!important;gap:16px!important;align-items:start}
 .page-projects .projects-grid .work-card{position:relative!important;grid-row:auto!important;display:flex!important;flex-direction:column!important;aspect-ratio:auto!important;height:auto!important;border:1px solid var(--rz-line);border-radius:var(--rz-r-card);background:var(--rz-card);box-shadow:var(--rz-shadow);overflow:hidden;color:var(--rz-ink);transition:transform .35s var(--rz-ease),box-shadow .35s var(--rz-ease)}
-.page-projects .projects-grid .work-card:hover,.page-projects .projects-grid .work-card:focus-visible{transform:translateY(-2px);box-shadow:var(--rz-shadow-lift)}
+.page-projects .projects-grid .work-card:hover,.page-projects .projects-grid .work-card:focus-visible{box-shadow:var(--rz-shadow-lift)}
 /* A card with no clip still answers the pointer: the still grows slowly and the card lifts.
    The slow ken-burns animation would otherwise hold the picture still. */
-.page-projects .projects-grid .work-card:not([data-hover-video]):hover{translate:0 -2px}
+.page-projects .projects-grid .work-card:not([data-hover-video]):hover{translate:none}
 .page-projects .projects-grid .work-card:not([data-hover-video])>img{transition:transform 1.1s ease}
 .page-projects .projects-grid .work-card:not([data-hover-video]):hover>img{animation:none;transform:scale(1.04)}
 .page-projects .projects-grid{grid-auto-flow:row!important}

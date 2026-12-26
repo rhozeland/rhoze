@@ -250,20 +250,67 @@
     });
   })();
 
-  // Kinetic portfolio: cards spring in on scroll (staggered), tilt toward the cursor, covers drift slowly (ken-burns)
-  // while in view. Everything here is off under reduced motion; tilt only runs on hover-capable pointers.
+  // Kinetic portfolio: cards spring in on scroll (staggered), covers drift slowly (ken-burns)
+  // while in view. Project cards sink under the pointer. Everything here is off under reduced motion.
   var fine = window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches;
   var KIN = '[data-rz-kin],.projects-grid .work-card,.story-tile';
+  var SINK = '.work-card,.paper-gallery-card,.paper-plate,.rz-feed-card,.rz-related-card,.rz-picks-grid a[href*="/project/"]';
+  var tilts = [], tiltRaf = 0;
   var kio = null, kbio = null, kBatch = 0, kTimer = 0;
-  function tilt(el){
-    el.addEventListener('pointermove', function(e){
-      var r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-      el.classList.add('rz-kin-live');
-      el.style.setProperty('--ry', (x * 7).toFixed(2) + 'deg'); el.style.setProperty('--rx', (-y * 7).toFixed(2) + 'deg');
+  function paintTilt(t){
+    var rx = (-t.y * 10).toFixed(2), ry = (t.x * 10).toFixed(2), sink = (-14 * t.lit).toFixed(2);
+    t.face.style.setProperty('--rx', rx + 'deg');
+    t.face.style.setProperty('--ry', ry + 'deg');
+    t.face.style.setProperty('--sink', sink + 'px');
+    var px = ((t.x + 1) / 2) * 100, py = ((t.y + 1) / 2) * 100;
+    var dark = (0.55 * 0.6 * t.lit).toFixed(3), rim = (0.34 * 0.6 * t.lit).toFixed(3);
+    t.sheen.style.backgroundImage = 'radial-gradient(42% 34% at ' + px + '% ' + py + '%, rgba(9,14,28,' + dark + ') 0%, rgba(9,14,28,0) 100%), radial-gradient(52% 42% at ' + (100 - px) + '% ' + (100 - py) + '%, rgba(255,255,255,' + rim + ') 0%, rgba(255,255,255,0) 100%)';
+  }
+  function tickTilt(){
+    var moving = false;
+    tilts.forEach(function(t){
+      t.x += (t.tx - t.x) * 0.18; t.y += (t.ty - t.y) * 0.18; t.lit += (t.tlit - t.lit) * 0.18;
+      if (Math.abs(t.tx - t.x) > 0.002 || Math.abs(t.ty - t.y) > 0.002 || Math.abs(t.tlit - t.lit) > 0.002) moving = true;
+      else { t.x = t.tx; t.y = t.ty; t.lit = t.tlit; }
+      paintTilt(t);
     });
-    el.addEventListener('pointerleave', function(){ el.classList.remove('rz-kin-live'); el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); });
+    tiltRaf = moving ? requestAnimationFrame(tickTilt) : 0;
+  }
+  function kickTilt(){ if (!tiltRaf) tiltRaf = requestAnimationFrame(tickTilt); }
+  function sinkCard(card){
+    if (card.__rzSink || reduce) return;
+    card.__rzSink = true;
+    var gallery = card.classList.contains('paper-gallery-card');
+    var face = gallery ? card.querySelector('img') : card;
+    if (!face) return;
+    if (getComputedStyle(card).position === 'static') card.style.position = 'relative';
+    var sheen = document.createElement('span');
+    sheen.className = 'rz-tilt-sheen';
+    sheen.setAttribute('aria-hidden', 'true');
+    card.appendChild(sheen);
+    face.classList.add('rz-sink');
+    var state = { face: face, sheen: sheen, x: 0, y: 0, lit: 0, tx: 0, ty: 0, tlit: 0 };
+    tilts.push(state);
+    card.addEventListener('pointermove', function(e){
+      var r = card.getBoundingClientRect();
+      state.tx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
+      state.ty = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
+      state.tlit = 1;
+      kickTilt();
+    });
+    function rest(e){
+      if (e && e.relatedTarget && card.contains(e.relatedTarget)) return;
+      state.tx = 0; state.ty = 0; state.tlit = 0; kickTilt();
+    }
+    card.addEventListener('pointerleave', rest);
+    card.addEventListener('pointercancel', rest);
+  }
+  function sinkAll(){
+    if (reduce) return;
+    document.querySelectorAll(SINK).forEach(sinkCard);
   }
   function kinetic(){
+    sinkAll();
     var cards = document.querySelectorAll(KIN);
     if (reduce || !('IntersectionObserver' in window)) { cards.forEach(function(el){ el.classList.add('rz-kin-in'); }); return; }
     if (!kio) kio = new IntersectionObserver(function(es){ es.forEach(function(e){
@@ -275,8 +322,8 @@
     cards.forEach(function(el){
       if (el.__rzKin) return; el.__rzKin = true;
       el.classList.add('rz-kin'); kio.observe(el); kbio.observe(el);
-      if (fine) tilt(el);
     });
+    sinkAll();
   }
 
   // Headline clip reveals: each word sits in an overflow-hidden wrapper and slides up from 100%, staggered per line.
@@ -311,8 +358,12 @@
   }, true);
   addEventListener('pageshow', function(){ document.querySelectorAll('[data-rz-vt-on]').forEach(function(el){ el.style.viewTransitionName = ''; el.removeAttribute('data-rz-vt-on'); }); });
 
-  function scan(){ background(); watchSections(); split(); reveal(); kinetic(); loops(); parallax(); }
-  if ('MutationObserver' in window) { var mt = 0; new MutationObserver(function(){ clearTimeout(mt); mt = setTimeout(function(){ split(); reveal(); kinetic(); loops(); parallax(); }, 120); }).observe(root, { childList: true, subtree: true }); }
+  function scan(){
+    // The paper homepage keeps its still spread. Project cards there still sink under the pointer.
+    if (root.classList.contains('rz-paper')) { sinkAll(); return; }
+    background(); watchSections(); split(); reveal(); kinetic(); loops(); parallax();
+  }
+  if ('MutationObserver' in window) { var mt = 0; new MutationObserver(function(){ clearTimeout(mt); mt = setTimeout(function(){ if (root.classList.contains('rz-paper')) { sinkAll(); return; } split(); reveal(); kinetic(); loops(); parallax(); }, 120); }).observe(root, { childList: true, subtree: true }); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scan); else scan();
   [400, 1200, 2600].forEach(function(ms){ setTimeout(scan, ms); });
   window.rzFxScan = scan;

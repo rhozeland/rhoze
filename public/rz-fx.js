@@ -291,11 +291,12 @@
   addEventListener('pageshow', function(){ document.querySelectorAll('[data-rz-vt-on]').forEach(function(el){ el.style.viewTransitionName = ''; el.removeAttribute('data-rz-vt-on'); }); });
 
   function scan(){
-    // The paper homepage keeps its still spread. Project cards there still sink under the pointer.
+    // The paper homepage keeps its magazine layout. The light mesh still sits behind it, and project cards still sink.
+    background();
     if (root.classList.contains('rz-paper')) { sinkAll(); return; }
-    background(); watchSections(); split(); reveal(); kinetic(); loops(); parallax();
+    watchSections(); split(); reveal(); kinetic(); loops(); parallax();
   }
-  if ('MutationObserver' in window) { var mt = 0; new MutationObserver(function(){ clearTimeout(mt); mt = setTimeout(function(){ if (root.classList.contains('rz-paper')) { sinkAll(); return; } split(); reveal(); kinetic(); loops(); parallax(); }, 120); }).observe(root, { childList: true, subtree: true }); }
+  if ('MutationObserver' in window) { var mt = 0; new MutationObserver(function(){ clearTimeout(mt); mt = setTimeout(function(){ background(); if (root.classList.contains('rz-paper')) { sinkAll(); return; } split(); reveal(); kinetic(); loops(); parallax(); }, 120); }).observe(root, { childList: true, subtree: true }); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scan); else scan();
   [400, 1200, 2600].forEach(function(ms){ setTimeout(scan, ms); });
   window.rzFxScan = scan;

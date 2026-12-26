@@ -33,35 +33,30 @@ function useActiveEra(ids: readonly string[]) {
   const [active, setActive] = useState(ids[0] ?? "");
   useEffect(() => {
     const nodes = ids.map((id) => document.getElementById(id)).filter((node): node is HTMLElement => Boolean(node));
-    if (!nodes.length || !("IntersectionObserver" in window)) return;
-    const seen = new Set<Element>();
+    if (!nodes.length) return;
+    // The year under the reading line is the one whose section has crossed it. Tall eras stay current until the next one arrives.
     const pick = () => {
-      let bestId = "";
-      let bestDist = Infinity;
-      seen.forEach((el) => {
-        const node = el as HTMLElement;
-        const dist = Math.abs(node.getBoundingClientRect().top - window.innerHeight * 0.28);
-        if (dist < bestDist) {
-          bestDist = dist;
-          bestId = node.id;
-        }
-      });
-      if (bestId) setActive(bestId);
-    };
-    const obs = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) seen.add(entry.target);
-        else seen.delete(entry.target);
+      const line = window.innerHeight * 0.32;
+      let current = nodes[0];
+      for (const node of nodes) {
+        if (node.getBoundingClientRect().top <= line) current = node;
       }
-      pick();
-    }, { rootMargin: "-16% 0px -40% 0px", threshold: [0, 0.15, 0.35, 0.6] });
-    nodes.forEach((node) => obs.observe(node));
-    return () => obs.disconnect();
+      if (current?.id) setActive(current.id);
+    };
+    pick();
+    window.addEventListener("scroll", pick, { passive: true });
+    window.addEventListener("resize", pick);
+    return () => {
+      window.removeEventListener("scroll", pick);
+      window.removeEventListener("resize", pick);
+    };
   }, [ids]);
   useEffect(() => {
     const link = document.querySelector<HTMLAnchorElement>('.tl-rail a[aria-current="true"]');
     const rail = link?.closest(".tl-rail");
     if (!link || !(rail instanceof HTMLElement)) return;
+    // A vertical year rail must stay put. Horizontal scrolling is only for the narrow chip row.
+    if (rail.scrollWidth <= rail.clientWidth + 4) return;
     const left = link.offsetLeft - (rail.clientWidth - link.clientWidth) / 2;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     rail.scrollTo({ left: Math.max(0, left), behavior: reduce ? "instant" : "smooth" });

@@ -844,7 +844,7 @@ function rzApplyCovers(){
 function rzApplyHoverClips() {
   var clips = window.RZ_HOVER_CLIPS;
   if (!clips) return;
-  document.querySelectorAll('.work-card[href*="/project/"], .paper-plate[href*="/project/"], .rz-picks-grid a[href*="/project/"], .rz-plain-row a[href*="/project/"]').forEach(function(card) {
+  document.querySelectorAll('.work-card[href*="/project/"], .paper-plate[href*="/project/"], .hero-reel-card[href*="/project/"], .rz-picks-grid a[href*="/project/"], .rz-plain-row a[href*="/project/"]').forEach(function(card) {
     var slug = decodeURIComponent((card.getAttribute('href') || '').split('/project/')[1] || '').split(/[?#]/)[0].replace(/\/$/, '');
     // The card hook already names the film. Do not swap in an older local clip.
     if (card.dataset.src) return;

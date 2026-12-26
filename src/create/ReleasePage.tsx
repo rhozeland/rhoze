@@ -102,9 +102,13 @@ function ReleaseInner({ slug, connErr, setConnErr }: { slug: string; connErr: bo
 
   useEffect(() => {
     (supabase.from as any)("releases")
-      .select("id,title,creator_name,answers,budget_cents,artist_pct,fee_pct,cause_pct,cause_name,milestones,coin_mint,coin_ticker,coin_name,coin_image,cover_url,user_id,published_at,status,owner_note")
+      .select("id,slug,title,creator_name,answers,budget_cents,artist_pct,fee_pct,cause_pct,cause_name,milestones,coin_mint,coin_ticker,coin_name,coin_image,cover_url,user_id,published_at,status,owner_note")
       .eq("slug", slug).eq("status", "published").maybeSingle()
       .then(async ({ data }: any) => {
+        if (data && !String(data.creator_name || "").trim() && data.user_id) {
+          const { data: person } = await (supabase.from as any)("creator_directory").select("display_name").eq("user_id", data.user_id).limit(1).maybeSingle();
+          if (person?.display_name) data.creator_name = person.display_name;
+        }
         setR(data ?? null);
         if (!data) return;
         document.title = `${data.title} | Rhozeland`;

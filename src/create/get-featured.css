@@ -16,6 +16,9 @@
 .gf-add{width:84px;height:84px;border-radius:10px;border:1px dashed hsl(var(--strong));background:transparent;color:hsl(var(--ink));font-size:.68rem;cursor:pointer;font-family:inherit}
 .gf-check{display:flex;gap:.5rem;align-items:flex-start;font-size:.74rem;color:hsl(var(--ink))}.gf-check input{margin-top:.15rem}
 .gf-subs{list-style:none;padding:0;margin:0;display:grid;gap:.6rem}
+.gf-subs-sec{margin-top:1rem}
+.gf-subs-sec h2{font-size:.95rem;margin:0 0 .55rem;color:hsl(var(--ink))}
+.gf-sub a{color:hsl(var(--ink));font-weight:500}
 .gf-sub{border:1px solid hsl(var(--line));border-radius:12px;padding:.75rem;background:hsl(var(--card));color:hsl(var(--ink));font-size:.78rem}
 .gf-sub header{display:flex;justify-content:space-between;gap:.5rem;align-items:center}.gf-sub small{color:hsl(var(--mut))}
 .gf-badge{font-size:.64rem;font-weight:500;border-radius:999px;padding:.15rem .55rem;background:hsl(var(--ink));color:hsl(var(--card));white-space:nowrap}

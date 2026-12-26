@@ -1,5 +1,5 @@
 // Cohort Create Project flow. One step is one screen.
-// Start offers Create project only. Details keeps the budget. There is no team step.
+// The flow opens on the idea. Details keeps the budget. There is no team step.
 // No vibe picker, no SmartBoard, no extra category chips, no call credits.
 
 export const CATEGORIES = ["Music", "Film & Video", "Art & Design", "Fashion", "Brand campaigns"] as const;
@@ -10,7 +10,7 @@ export const CALL_LINE = "Book a 20-minute call.";
 export const SKIP_LINE = "Continue without scheduling a consultation.";
 
 export type Intent = "" | "create" | "hire";
-export type StepId = "start" | "idea" | "details" | "conversation" | "review" | "confirm";
+export type StepId = "idea" | "details" | "conversation" | "review" | "confirm";
 export type Role = {
   id: string; title: string; count: string; timing: string; amount: string; currency: string;
   rateUnit: string; discuss: boolean; location: string; responsibilities: string; skills: string;
@@ -42,18 +42,19 @@ export type Draft = {
 };
 
 export const EMPTY: Draft = {
-  intent: "", title: "", creatorName: "", making: "", categories: [], bannerPosition: 50, referenceLink: "",
+  intent: "create", title: "", creatorName: "", making: "", categories: [], bannerPosition: 50, referenceLink: "",
   budget: "", currency: "CAD", budgetUnsure: false, estimateHelp: false, timing: "", timingFlexible: false, place: "",
   visibility: "", team: [], people: [], roles: [], call: "", slot: "", help: [], nextMilestone: "", involve: [],
 };
 
 const LABELS: Record<StepId, string> = {
-  start: "Start", idea: "Your idea", details: "Details", conversation: "Conversation", review: "Publishing review", confirm: "Confirm Project",
+  idea: "Your idea", details: "Details", conversation: "Conversation", review: "Publishing review", confirm: "Confirm Project",
 };
+const FLOW = 2;
 export const stepLabel = (id: StepId) => LABELS[id];
 
 export function stepsFor(d: Draft): StepId[] {
-  const base: StepId[] = ["start", "idea", "details", "conversation"];
+  const base: StepId[] = ["idea", "details", "conversation"];
   if (d.intent === "create" && d.visibility === "public") return [...base, "review", "confirm"];
   return [...base, "confirm"];
 }
@@ -76,7 +77,6 @@ export function publicRole(r: Role) {
 }
 
 export function stepErrors(step: StepId, d: Draft): Record<string, string> {
-  if (step === "start") return d.intent ? {} : { intent: "Choose a starting point." };
   if (step === "idea") {
     const out: Record<string, string> = {};
     if (!d.title.trim()) out.title = "Name your project.";
@@ -108,8 +108,9 @@ export function resumeIndex(saved: number, d: Draft) {
 
 export function readSaved(raw: string | null): { draft: Draft; index: number } {
   try {
-    const data = JSON.parse(raw || "") as { draft?: Partial<Draft>; index?: number };
+    const data = JSON.parse(raw || "") as { draft?: Partial<Draft>; index?: number; flow?: number };
     const draft: Draft = { ...EMPTY, ...(data.draft || {}) };
+    if (!draft.intent) draft.intent = "create";
     draft.categories = (draft.categories || []).filter((c) => (CATEGORIES as readonly string[]).includes(c));
     draft.team = Array.isArray(draft.team) ? draft.team : [];
     draft.people = Array.isArray(draft.people) ? draft.people.filter((p) => typeof p === "string").slice(0, 12) : [];
@@ -117,7 +118,10 @@ export function readSaved(raw: string | null): { draft: Draft; index: number } {
     draft.help = Array.isArray(draft.help) ? draft.help : [];
     draft.involve = Array.isArray(draft.involve) ? draft.involve : [];
     if (draft.intent === "hire") draft.visibility = "private";
-    return { draft, index: resumeIndex(Number(data.index), draft) };
+    // Older drafts counted a removed first screen. Shift those indexes onto the idea step.
+    const savedIndex = Number(data.index);
+    const index = data.flow === FLOW || !Number.isInteger(savedIndex) ? savedIndex : Math.max(0, savedIndex - 1);
+    return { draft, index: resumeIndex(index, draft) };
   } catch {
     return { draft: { ...EMPTY }, index: 0 };
   }

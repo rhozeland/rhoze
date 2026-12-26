@@ -22,7 +22,8 @@ Deno.serve(async (req) => {
     const owner = release.user_id === user.id;
     if (!owner && !(team && body.owner_consent)) return json({ error: "Only the owner can send this" }, 403);
     // Finished projects distribute. Earlier active states still use the older Continue path.
-    const ready = release.kind !== "client" || ["active", "paused", "completed", "complete", "in_production", "delivered", "deposit_paid"].includes(release.client_status);
+    // A published project can open its RhozeOS draft even while the client pipeline is still moving.
+    const ready = release.status === "published" || release.kind !== "client" || ["active", "paused", "completed", "complete", "in_production", "delivered", "deposit_paid"].includes(release.client_status);
     if (!ready) {
       const waiting = release.client_status === "pending_approval";
       return json({ error: waiting ? "Rhozeland still needs to approve this project." : "This project is not ready to distribute." }, 409);

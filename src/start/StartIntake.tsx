@@ -10,7 +10,7 @@ import { callDays, fmtTime, slotsForDay } from "@/create/call-slots";
 import { PendingApproval } from "@/create/PendingApproval";
 import {
   CALL_LINE, CATEGORIES, CURRENCIES, HELP, HIRE_BUTTON, SKIP_LINE,
-  applyIntent, briefMessage, demoDraft, publicAnswers, publicRole, readSaved, stepErrors, stepLabel, stepsFor,
+  briefMessage, demoDraft, publicAnswers, publicRole, readSaved, stepErrors, stepLabel, stepsFor,
   type Draft, type StepId,
 } from "./create-project-flow";
 import "@/create/liquid-board.css";
@@ -52,7 +52,7 @@ export default function StartIntake() {
   const step = steps[Math.min(index, steps.length - 1)];
   const hire = d.intent === "hire";
 
-  useEffect(() => { if (!demoBoot) localStorage.setItem(KEY, JSON.stringify({ draft: d, index })); }, [d, index, demoBoot]);
+  useEffect(() => { if (!demoBoot) localStorage.setItem(KEY, JSON.stringify({ draft: d, index, flow: 2 })); }, [d, index, demoBoot]);
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
       setUid(data.session?.user.id || "");
@@ -135,7 +135,7 @@ export default function StartIntake() {
                 ))}
               </div>
               <div className="rz-cp-icons">
-                <button type="button" aria-label="Save draft" onClick={() => { localStorage.setItem(KEY, JSON.stringify({ draft: d, index })); }}><Bookmark size={18} /></button>
+                <button type="button" aria-label="Save draft" onClick={() => { localStorage.setItem(KEY, JSON.stringify({ draft: d, index, flow: 2 })); }}><Bookmark size={18} /></button>
                 <button type="button" aria-label="Help" onClick={() => setHelp(true)}><CircleHelp size={18} /></button>
                 <a href="/discover.html" aria-label="Exit"><X size={18} /></a>
               </div>
@@ -151,7 +151,7 @@ export default function StartIntake() {
                 className="rz-cp-sheet"
               >
                 <p className="rz-cp-count">Step {index + 1} of {steps.length}</p>
-                <StepBody step={step} d={d} hire={hire} errors={errors} patch={patch} setD={setD} day={day} setDay={setDay} slots={slots} suggest={suggest} ai={ai} setAi={setAi} />
+                <StepBody step={step} d={d} hire={hire} errors={errors} patch={patch} day={day} setDay={setDay} slots={slots} suggest={suggest} ai={ai} setAi={setAi} />
                 {errors.form && <p role="alert">{errors.form}</p>}
                 {step === "confirm" && !uid && !demoBoot && <AuthModal inline onClose={() => {}} onDone={() => {}} redirectTo={location.href} action={hire ? " and send your brief" : " and continue"} />}
                 {step === "confirm" && (uid || demoBoot) && (
@@ -187,22 +187,11 @@ function Field({ label, hint, error, children }: { label: string; hint?: string;
 }
 
 function StepBody(props: {
-  step: StepId; d: Draft; hire: boolean; errors: Record<string, string>; patch: (p: Partial<Draft>) => void; setD: React.Dispatch<React.SetStateAction<Draft>>;
+  step: StepId; d: Draft; hire: boolean; errors: Record<string, string>; patch: (p: Partial<Draft>) => void;
   day: string; setDay: (s: string) => void; slots: Date[];
   suggest: () => void; ai: string; setAi: (s: string) => void;
 }) {
-  const { step, d, hire, errors, patch, setD, day, setDay, slots, suggest, ai, setAi } = props;
-  if (step === "start") return (
-    <>
-      <h1>What would you like to do?</h1>
-      <p className="lead">Choose the closest starting point.</p>
-      <div className="rz-cp-choices">
-        <button type="button" aria-pressed={d.intent === "create"} onClick={() => setD(applyIntent(d, "create"))}><b>Create project</b><span>I have an idea and want a clear place to develop it.</span></button>
-      </div>
-      {errors.intent && <p role="alert">{errors.intent}</p>}
-      <p className="quiet">You can start here without an account. We'll ask you to sign in or create one later.</p>
-    </>
-  );
+  const { step, d, hire, errors, patch, day, setDay, slots, suggest, ai, setAi } = props;
   if (step === "idea") return (
     <>
       <h1>Tell us what you're making</h1>

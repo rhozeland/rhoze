@@ -7,7 +7,7 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: {
   from: (table: string) => {
     let thread: string | undefined; let inserted: any;
     const chain: any = {
-      select: () => chain, order: () => chain, in: () => chain, range: () => chain,
+      select: () => chain, order: () => chain, in: () => chain, range: () => chain, limit: () => chain, update: () => chain,
       eq: (_field: string, id: string) => { thread = id; return chain; },
       insert: (data: any) => { inserted = data; state.sent.push(data); return chain; },
       single: async () => { const m = { ...inserted, id: "sent", created_at: new Date().toISOString() }; state.messages.push(m); return { data: m, error: null }; },

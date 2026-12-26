@@ -39,6 +39,15 @@ export default defineConfig(({ mode }) => ({
         if (req.url && /^\/discover\/?(?:\?|$)/.test(req.url)) req.url = req.url.replace(/^\/discover\/?/, "/discover.html");
         if (req.url && /^\/work\/?(?:\?|$)/.test(req.url)) req.url = req.url.replace(/^\/work\/?/, "/discover.html");
         if (req.url && /^\/about\/?(?:\?|$)/.test(req.url)) req.url = req.url.replace(/^\/about\/?/, "/about.html");
+        // Clean Start and Shop addresses must serve their own entries. Falling through to index.html paints the homepage first.
+        if (req.url && /^\/start(?:\/|\?|$)/.test(req.url)) {
+          const query = req.url.includes("?") ? req.url.slice(req.url.indexOf("?")) : "";
+          req.url = "/start.html" + query;
+        }
+        if (req.url && /^\/shop\/?(?:\?|$)/.test(req.url)) {
+          const query = req.url.includes("?") ? req.url.slice(req.url.indexOf("?")) : "";
+          req.url = "/shop.html" + query;
+        }
         // The show index lives on the About page. Episode pages and picture files keep their own addresses.
         const podcastPath = (req.url || "").split("?")[0];
         if (podcastPath === "/podcast" || podcastPath === "/podcast/") {

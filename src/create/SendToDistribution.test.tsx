@@ -2,34 +2,39 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import SendToDistribution from "./SendToDistribution";
 
-const mocks = vi.hoisted(() => ({ insert: vi.fn() }));
+const mocks = vi.hoisted(() => ({ insert: vi.fn(), invoke: vi.fn() }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {
   auth: { getSession: async () => ({ data: { session: null } }) },
   from: () => ({ insert: mocks.insert }),
+  functions: { invoke: mocks.invoke },
 } }));
 
-afterEach(() => { cleanup(); vi.restoreAllMocks(); });
+afterEach(() => { cleanup(); vi.restoreAllMocks(); mocks.invoke.mockReset(); });
 const project = { id: "project-id", title: "Just Call Me", creator_name: "Ess B", slug: "just-call-me-ess-b", status: "published", answers: { description: "A Toronto session." } };
 async function send() {
   render(<SendToDistribution project={project} isOwner />);
   fireEvent.click(screen.getByRole("button", { name: "Send" }));
   fireEvent.click(screen.getByRole("button", { name: "Continue" }));
   fireEvent.click(screen.getByRole("button", { name: "Send to RhozeOS" }));
-  return screen.findByRole("link", { name: "Open in RhozeOS" });
+  return screen.findByRole("button", { name: "Open in RhozeOS" });
 }
 
 describe("click-only distribution hand-off", () => {
-  it("provides a working pitch link even when the insert returns an error", async () => {
+  it("opens RhozeOS through the signed account handoff", async () => {
     mocks.insert.mockResolvedValue({ error: { message: "Unavailable" } });
-    const link = await send();
-    expect(new URL(link.getAttribute("href") || "").searchParams.get("p")).toBe("A Toronto session.");
+    mocks.invoke.mockResolvedValue({ data: { redirect: "https://rhozeland.app/handoff?token=abc" }, error: null });
+    const assign = vi.fn();
+    vi.stubGlobal("location", { ...window.location, assign });
+    const button = await send();
+    fireEvent.click(button);
+    await vi.waitFor(() => expect(mocks.invoke).toHaveBeenCalledWith("handoff-create", expect.objectContaining({ body: expect.objectContaining({ release_id: "project-id" }) })));
+    expect(assign).toHaveBeenCalledWith("https://rhozeland.app/handoff?token=abc");
     expect(mocks.insert).toHaveBeenCalledWith(expect.objectContaining({ project_id: "project-id", pitch: "A Toronto session." }));
   });
-  it("provides a pitch link even when the request throws", async () => {
+  it("keeps the pitch step available when the record cannot be saved", async () => {
     mocks.insert.mockRejectedValue(new Error("Offline"));
-    const link = await send();
-    expect(new URL(link.getAttribute("href") || "").pathname).toBe("/pitch");
-    expect(new URL(link.getAttribute("href") || "").searchParams.get("id")).toBe("project-id");
+    const button = await send();
+    expect(button).toBeInTheDocument();
   });
   it("never opens a new window automatically after a successful save", async () => {
     mocks.insert.mockResolvedValue({ error: null });

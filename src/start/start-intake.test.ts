@@ -1,11 +1,19 @@
 // The old one-question brief was replaced by the cohort Create Project flow.
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { CATEGORIES, HIRE_BUTTON } from "./create-project-flow";
+import { CATEGORIES, HIRE_BUTTON, stepsFor, EMPTY } from "./create-project-flow";
 
 describe("start intake", () => {
   it("is the cohort flow, without extra category chips", () => {
     expect(CATEGORIES).not.toContain("Events");
     expect(CATEGORIES).not.toContain("Content / social");
     expect(HIRE_BUTTON).toBe("Send brief to Rhozeland");
+  });
+
+  it("opens on the idea, without the starting-point screen", () => {
+    const page = readFileSync("src/start/StartIntake.tsx", "utf8");
+    expect(stepsFor(EMPTY)[0]).toBe("idea");
+    expect(page).not.toContain("What would you like to do?");
+    expect(page).toContain("Tell us what you're making");
   });
 });

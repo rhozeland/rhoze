@@ -95,14 +95,15 @@
 
   function layout() {
     var width = stage.clientWidth || window.innerWidth;
-    var spacing = width / 3.7;
+    var cardWidth = cards[0].offsetWidth || Math.min(width * 0.22, 280);
+    var spacing = Math.max(cardWidth * 0.72, width / 6.4);
     cards.forEach(function (card, index) {
       var delta = wrap(index - progress);
       var depth = Math.abs(delta);
       var x = delta * spacing * spread;
       var y = (1 - spread) * ((index % 3) - 1) * 18;
-      var rotate = clamp(delta, -1.7, 1.7) * -36 * spread;
-      var scale = (0.78 + 0.22 * spread) * (1.08 - Math.min(depth, 2.2) * 0.05);
+      var rotate = clamp(delta, -1.7, 1.7) * -28 * spread;
+      var scale = (0.72 + 0.28 * spread) * (1.2 - Math.min(depth, 2.6) * 0.16);
       var z = Math.round(40 - depth * 10);
       var reveal = reduce || depth < 0.55 ? 1 : clamp(1 - (depth - 0.55) / 1.7, 0, 1) * spread;
       card.style.zIndex = String(z);

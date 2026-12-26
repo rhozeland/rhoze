@@ -62,7 +62,6 @@ html.rz-start #rz-ink { display: none !important; }
   font-style: italic;
   font-weight: 400;
 }
-.rz-start-title.is-soft { filter: blur(12px); opacity: 0.38; }
 
 .rz-start-ask {
   display: flex;

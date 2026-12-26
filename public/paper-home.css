@@ -319,7 +319,7 @@ html.rz-paper .paper h2 {
 .paper-gallery-stage {
   position: relative;
   width: 100%;
-  height: min(48vh, 420px);
+  height: min(54vh, 480px);
   overflow: visible;
   perspective: 820px;
   perspective-origin: 50% 46%;
@@ -333,7 +333,7 @@ html.rz-paper .paper h2 {
   left: 50%;
   top: 42%;
   display: block;
-  width: min(18vw, 248px);
+  width: min(20vw, 268px);
   aspect-ratio: 3 / 4;
   overflow: visible;
   border-radius: 16px;
@@ -425,17 +425,22 @@ html.rz-paper .paper-gallery-title {
   background: transparent;
 }
 /* Closing banner. A dark rounded slab with one iridescent pill. */
+.paper-hero-copy {
+  padding: 28px 0 72px;
+  background: transparent;
+}
+.paper-hero-copy .paper-intro { max-width: 46ch; }
 .paper-close-banner {
   display: grid;
   justify-items: start;
   gap: 16px;
-  padding: clamp(36px, 5vw, 64px);
-  border-radius: 28px;
-  background: #231F20;
-  color: #FFFFFF;
+  padding: clamp(36px, 5vw, 64px) 0;
+  border-radius: 0;
+  background: transparent;
+  color: #231F20;
 }
 html.rz-paper .paper-close h2 {
-  color: #FFFFFF;
+  color: #231F20;
   font-size: clamp(2.4rem, 5vw, 4.25rem);
   letter-spacing: -0.015em;
   line-height: 1.02;
@@ -443,7 +448,7 @@ html.rz-paper .paper-close h2 {
 .paper-close-banner p {
   margin: 0;
   max-width: 36ch;
-  color: #F4F6F7;
+  color: #231F20;
   font: 400 1.05rem/1.45 Inter, Arial, sans-serif;
 }
 .paper-yellow {
@@ -473,7 +478,7 @@ html.rz-paper :is(a, button) {
   /* Below 1024 the photograph moves under the words, across the full column. */
   .paper-spread { display: flex; flex-direction: column; padding: 48px 0 64px; }
   .paper-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .paper-gallery-card { width: min(28vw, 210px); }
+  .paper-gallery-card { width: min(30vw, 220px); }
   html.rz-paper .paper-gallery-title { margin-top: 48px !important; }
 }
 /* Phones hide the centre word pill, so this bar is only the logo, the project
@@ -503,7 +508,7 @@ html.rz-paper :is(a, button) {
   .paper-grid { grid-template-columns: 1fr; row-gap: 32px; margin-top: 20px; }
   .paper-gallery { height: 460vh; }
   .paper-gallery-stage { height: min(46vh, 380px); }
-  .paper-gallery-card { width: min(46vw, 188px); }
+  .paper-gallery-card { width: min(52vw, 210px); }
   html.rz-paper .paper-gallery-title { margin-top: 40px !important; font-size: 0.95rem; }
   .paper-close { margin-top: 48px; padding-bottom: 40px; }
   .paper-meta { flex-wrap: wrap; }

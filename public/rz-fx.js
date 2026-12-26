@@ -6,43 +6,42 @@
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   var VERT = 'attribute vec2 p; void main(){ gl_Position = vec4(p,0.,1.); }';
-  // Domain-warped mesh: large soft colour masses fold over each other, always moving, kept light.
+  // Moving colour blobs: distinct drifting masses, soft edges, brand colours, kept light enough to read.
   var FRAG = [
   'precision mediump float;',
   'uniform vec2 uRes; uniform float uTime;',
   'float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }',
   'float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);',
   '  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x), f.y); }',
-  'float fbm(vec2 p){ float v=0., a=.5; for(int i=0;i<5;i++){ v+=a*noise(p); p=p*2.03+vec2(1.7,9.2); a*=.5; } return v; }',
+  'float blob(vec2 p, vec2 c, float r){ float d = length(p - c); return smoothstep(r, r * .28, d); }',
   'void main(){',
   '  vec2 uv = gl_FragCoord.xy / uRes; float asp = uRes.x / uRes.y;',
   '  vec2 p = (uv - .5) * vec2(asp, 1.);',
-  '  float t = uTime * .072;',
-  '  vec2 q = vec2(fbm(p * 1.18 + vec2(t, -t * .62)), fbm(p * 1.18 + vec2(4.8, 1.7) - t * .74));',
-  '  vec2 r = vec2(fbm(p * 1.18 + 2.35 * q + vec2(1.7, 9.2) + t * .34), fbm(p * 1.18 + 2.35 * q.yx + vec2(8.3, 2.8) - t * .29));',
-  '  float f = fbm(p * 1.12 + 2.85 * r);',
-  '  float g = fbm(p * .90 + 2.15 * r.yx + vec2(-t * .2, t * .24));',
-  '  float h = fbm(p * 1.38 + 1.75 * q + vec2(t * .22, -t * .16));',
-  '  vec2 lobeA = vec2(.38 * sin(t * .62), .26 * cos(t * .47));',
-  '  vec2 lobeB = vec2(.48 * cos(t * .41 + 1.1), -.30 * sin(t * .53));',
-  '  float a = exp(-dot(p - lobeA, p - lobeA) * 1.8);',
-  '  float b = exp(-dot(p - lobeB, p - lobeB) * 1.6);',
-  '  vec3 paper = vec3(.980, .984, .988);',
+  '  float t = uTime * .11;',
+  '  vec2 c1 = vec2(-.42 + .16*sin(t*.70), .18 + .12*cos(t*.53));',
+  '  vec2 c2 = vec2(.46 + .14*cos(t*.48), .22 + .13*sin(t*.61));',
+  '  vec2 c3 = vec2(.18 + .18*sin(t*.39+1.2), -.34 + .11*cos(t*.57));',
+  '  vec2 c4 = vec2(-.28 + .15*cos(t*.44+2.1), -.30 + .14*sin(t*.51));',
+  '  vec2 c5 = vec2(.02 + .20*sin(t*.33), .02 + .16*cos(t*.41));',
+  '  float n = noise(p * 2.4 + t);',
+  '  float b1 = blob(p, c1, .62 + .04*n);',
+  '  float b2 = blob(p, c2, .58);',
+  '  float b3 = blob(p, c3, .54 + .03*n);',
+  '  float b4 = blob(p, c4, .50);',
+  '  float b5 = blob(p, c5, .46);',
+  '  vec3 paper = vec3(.973, .980, .984);',
   '  vec3 sky = vec3(.486, .835, .941);',
-  '  vec3 pink = vec3(.949, .298, .682);',
+  '  vec3 pink = vec3(.949, .420, .720);',
   '  vec3 mint = vec3(.439, .804, .663);',
-  '  vec3 peach = vec3(.969, .553, .067);',
+  '  vec3 peach = vec3(.980, .640, .280);',
   '  vec3 lilac = vec3(.769, .710, .992);',
   '  vec3 col = paper;',
-  '  col = mix(col, mix(paper, sky, .52), smoothstep(.20, .68, f));',
-  '  col = mix(col, mix(paper, lilac, .46), smoothstep(.28, .74, g) * .92);',
-  '  col = mix(col, mix(paper, pink, .42), smoothstep(.40, .86, f * .52 + g * .58));',
-  '  col = mix(col, mix(paper, mint, .36), a * .62);',
-  '  col = mix(col, mix(paper, peach, .34), b * .55);',
-  '  col = mix(col, mix(paper, lilac, .40), smoothstep(.50, .90, h) * .48);',
-  '  float wash = smoothstep(-.05, .58, uv.x);',
-  '  col = mix(paper, col, .50 + .50 * wash);',
-  '  col += (hash(gl_FragCoord.xy + fract(uTime * .7) * 80.) - .5) * .030;',
+  '  col = mix(col, mix(paper, sky, .78), b1);',
+  '  col = mix(col, mix(paper, pink, .70), b2);',
+  '  col = mix(col, mix(paper, mint, .68), b3);',
+  '  col = mix(col, mix(paper, peach, .58), b4);',
+  '  col = mix(col, mix(paper, lilac, .64), b5 * .9);',
+  '  col += (hash(gl_FragCoord.xy + fract(uTime * .7) * 80.) - .5) * .018;',
   '  gl_FragColor = vec4(col, 1.);',
   '}'].join('\n');
 
@@ -61,7 +60,7 @@
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     var loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     var uRes = gl.getUniformLocation(prog, 'uRes'), uTime = gl.getUniformLocation(prog, 'uTime');
-    var scale = coarse ? 0.45 : 0.65, fpsCap = coarse ? 30 : 45;
+    var scale = coarse ? 0.75 : 0.85, fpsCap = coarse ? 30 : 45;
     var raf = 0, last = 0, t0 = performance.now(), visible = true;
     function resize(){
       var w = Math.max(1, Math.round(innerWidth * scale)), hgt = Math.max(1, Math.round(innerHeight * scale));

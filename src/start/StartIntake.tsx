@@ -1,14 +1,13 @@
 // Create Project intake. One question per screen on the shared light mesh.
 // The Creator Board is not part of this form.
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Bookmark, CircleHelp, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Shell } from "@/create/shared";
-import AuthModal from "@/create/AuthModal";
 import { callDays, fmtTime, slotsForDay } from "@/create/call-slots";
 import {
-  CALL_LINE, CATEGORIES, CURRENCIES, HELP, HIRE_BUTTON, SKIP_LINE,
+  CALL_LINE, CATEGORIES, CURRENCIES, HELP, SKIP_LINE,
   briefMessage, demoDraft, publicAnswers, readSaved, stepErrors, stepsFor,
   type Draft, type StepId,
 } from "./create-project-flow";
@@ -46,12 +45,13 @@ export default function StartIntake() {
   const [releaseId, setReleaseId] = useState("");
   const [ai, setAi] = useState("");
   const reduce = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const submitting = useRef(false);
 
   const steps = stepsFor(d);
   const step = steps[Math.min(index, steps.length - 1)];
   const hire = d.intent === "hire";
   const screen = step === "idea" ? `idea-${ideaPart}` : step;
-  const soft = step === "idea" ? (ideaPart === "title" ? d.title.trim().length > 0 : d.making.trim().length > 0) : step === "details" && (d.budget.trim().length > 0 || d.budgetUnsure);
+  const submitAfterSignIn = typeof location !== "undefined" && new URLSearchParams(location.search).get("submit") === "1";
 
   useEffect(() => {
     document.documentElement.classList.add("rz-start");
@@ -69,6 +69,10 @@ export default function StartIntake() {
     });
     return () => sub.subscription.unsubscribe();
   }, []);
+  useEffect(() => {
+    if (!submitAfterSignIn || !uid || done || demoBoot) return;
+    void finish();
+  }, [submitAfterSignIn, uid]);
 
   const patch = (p: Partial<Draft>) => setD((cur) => ({ ...cur, ...p }));
   const go = (next: number) => {
@@ -111,7 +115,13 @@ export default function StartIntake() {
       setDone("pending");
       return;
     }
-    if (!uid) return;
+    if (!uid) {
+      localStorage.setItem(KEY, JSON.stringify({ draft: d, index, flow: 2 }));
+      location.assign("/auth?redirect=" + encodeURIComponent("/start?submit=1"));
+      return;
+    }
+    if (submitting.current) return;
+    submitting.current = true;
     setBusy(true); setErrors({});
     const token = localStorage.getItem("rz_release_token") || crypto.randomUUID().replace(/-/g, "") + crypto.randomUUID().replace(/-/g, "").slice(0, 8);
     localStorage.setItem("rz_release_token", token);
@@ -135,7 +145,7 @@ export default function StartIntake() {
     };
     const { data, error } = await supabase.rpc("rz_finalize_project" as never, { p_token: token, p_data: payload } as never);
     setBusy(false);
-    if (error || !data) { setErrors({ form: "We couldn't save this yet. Your draft is still on this device." }); return; }
+    if (error || !data) { submitting.current = false; setErrors({ form: "We couldn't save this yet. Your draft is still on this device." }); return; }
     const id = String((data as { release_id?: string }).release_id || data);
     setReleaseId(id);
     localStorage.removeItem(KEY);
@@ -168,12 +178,11 @@ export default function StartIntake() {
                 exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.84, filter: "blur(18px)" }}
                 transition={{ duration: reduce ? 0.01 : 0.55, ease }}
               >
-                <StepBody step={step} ideaPart={ideaPart} soft={soft} d={d} hire={hire} errors={errors} patch={patch} day={day} setDay={setDay} slots={slots} suggest={suggest} ai={ai} setAi={setAi} onAdvance={advance} />
+                <StepBody step={step} ideaPart={ideaPart} d={d} hire={hire} errors={errors} patch={patch} day={day} setDay={setDay} slots={slots} suggest={suggest} ai={ai} setAi={setAi} onAdvance={advance} />
                 {errors.form && <p className="rz-start-error" role="alert">{errors.form}</p>}
-                {step === "confirm" && !uid && !demoBoot && <AuthModal inline onClose={() => {}} onDone={() => {}} redirectTo={location.href} action={hire ? " and send your brief" : " and continue"} />}
-                {step === "confirm" && (uid || demoBoot) && (
+                {step === "confirm" && (
                   <button type="button" className="rz-start-next" disabled={busy} onClick={finish}>
-                    {busy ? "Saving" : hire ? HIRE_BUTTON : "Submit"}
+                    {busy ? "Saving" : "Submit"}
                   </button>
                 )}
               </motion.section>
@@ -196,14 +205,14 @@ export default function StartIntake() {
 }
 
 function StepBody(props: {
-  step: StepId; ideaPart: "title" | "making"; soft: boolean; d: Draft; hire: boolean; errors: Record<string, string>; patch: (p: Partial<Draft>) => void;
+  step: StepId; ideaPart: "title" | "making"; d: Draft; hire: boolean; errors: Record<string, string>; patch: (p: Partial<Draft>) => void;
   day: string; setDay: (s: string) => void; slots: Date[];
   suggest: () => void; ai: string; setAi: (s: string) => void; onAdvance: () => void;
 }) {
-  const { step, ideaPart, soft, d, hire, errors, patch, day, setDay, slots, suggest, ai, setAi, onAdvance } = props;
+  const { step, ideaPart, d, hire, errors, patch, day, setDay, slots, suggest, ai, setAi, onAdvance } = props;
   if (step === "idea" && ideaPart === "title") return (
     <>
-      <h1 className={`rz-start-title${soft ? " is-soft" : ""}`}>Start a project.<em>Tell us the name.</em></h1>
+      <h1 className="rz-start-title">Start a project.<em>Tell us the name.</em></h1>
       <label className={`rz-start-ask${d.title.trim() ? " is-filled" : ""}`}>
         <input aria-label="Project name" autoFocus value={d.title} placeholder="your project" maxLength={120} onChange={(e) => patch({ title: e.target.value })} onKeyDown={(e) => { if (e.key === "Enter") onAdvance(); }} />
       </label>
@@ -214,7 +223,7 @@ function StepBody(props: {
   );
   if (step === "idea") return (
     <>
-      <h1 className={`rz-start-title${soft ? " is-soft" : ""}`}>Tell us what you're making.<em>A few sentences is enough.</em></h1>
+      <h1 className="rz-start-title">Tell us what you're making.<em>A few sentences is enough.</em></h1>
       <label className={`rz-start-ask${d.making.trim() ? " is-filled" : ""}`}>
         <textarea aria-label="What are you creating, and what do you hope to achieve?" autoFocus value={d.making} placeholder="your idea" maxLength={4000} rows={2} onChange={(e) => patch({ making: e.target.value })} />
       </label>
@@ -233,7 +242,7 @@ function StepBody(props: {
   );
   if (step === "details") return (
     <>
-      <h1 className={`rz-start-title${soft ? " is-soft" : ""}`}>What do you know so far?<em>{hire ? "A budget, if you have one." : "A rough estimate is fine."}</em></h1>
+      <h1 className="rz-start-title">What do you know so far?<em>{hire ? "A budget, if you have one." : "A rough estimate is fine."}</em></h1>
       <label className={`rz-start-ask is-budget${d.budget.trim() || d.budgetUnsure ? " is-filled" : ""}`}>
         <span className="rz-start-mark" aria-hidden="true">$</span>
         <input aria-label="Estimated budget" inputMode="decimal" value={d.budgetUnsure ? "" : d.budget} disabled={d.budgetUnsure} placeholder="your budget" style={{ width: `${Math.max(6, (d.budgetUnsure || !d.budget ? "your budget" : d.budget).length)}ch` }} onChange={(e) => patch({ budget: e.target.value, budgetUnsure: false })} onKeyDown={(e) => { if (e.key === "Enter") onAdvance(); }} />
@@ -265,7 +274,7 @@ function StepBody(props: {
   );
   if (step === "review") return (
     <>
-      <h1 className={`rz-start-title${d.nextMilestone.trim() ? " is-soft" : ""}`}>Review before publishing.<em>What happens next?</em></h1>
+      <h1 className="rz-start-title">Review before publishing.<em>What happens next?</em></h1>
       <label className="rz-start-ask">
         <input aria-label="What's happening next?" value={d.nextMilestone} placeholder="next milestone" onChange={(e) => patch({ nextMilestone: e.target.value })} />
       </label>

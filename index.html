@@ -15,6 +15,7 @@
     return;
   }
   if (path === "/shop") location.replace("/shop.html" + location.search + location.hash);
+  if (path === "/auth") location.replace("/auth.html" + location.search + location.hash);
 })();
 </script>
 <script>if(/^\/release\/[^/]+/.test(location.pathname)||/^\/discover\/?$/.test(location.pathname)||/^\/project\/[^/]+/.test(location.pathname)||/^\/workspace\/[^/]+/.test(location.pathname)||/^\/product\/[^/]+/.test(location.pathname)||/^\/(creator|brand)\/[^/]+/.test(location.pathname)||/^\/(saved|messages|rewards|waitlist|me|dashboard|start|shop)\/?$/.test(location.pathname)||/^\/start\//.test(location.pathname)||/^\/podcast(\/[^/]+)?\/?$/.test(location.pathname)){document.documentElement.classList.add("release-mode");}</script><style>html.release-mode{background:#0d0d10}html.release-mode body>*:not(#release-root):not(#discover-root):not(#profile-root):not(.wallet-adapter-modal):not(.rz-os-back):not(script){display:none!important}</style>
@@ -3203,9 +3204,7 @@
               <div class="paper-gallery-meter" aria-hidden="true"><i></i></div>
             </div>
           </div>
-        </section>
-        <section class="paper-spread paper-frame" aria-labelledby="homepage-title">
-          <div class="paper-copy">
+          <div class="paper-hero-copy paper-frame">
             <p class="paper-kicker"><span class="paper-kicker-dot" aria-hidden="true"></span>Toronto content house</p>
             <h2 id="homepage-title">We make content that launches culture.</h2>
             <p class="paper-intro">Brand campaigns, events, podcasts, music and social. Shot, edited and delivered from Toronto.</p>
@@ -3215,14 +3214,6 @@
               <a class="paper-ghost" href="/start">Start a project</a>
             </div>
           </div>
-          <a class="paper-plate paper-hero" href="/project/sefra-cozal">
-            <picture>
-              <source type="image/avif" srcset="/home/plates/cozal-sefra-400.avif 400w, /home/plates/cozal-sefra-640.avif 640w, /home/plates/cozal-sefra-800.avif 800w, /home/plates/cozal-sefra-1200.avif 1200w, /home/plates/cozal-sefra-1440.avif 1440w" sizes="(min-width: 1024px) calc(min(1440px, 100vw - 96px) / 2 - 12px), (min-width: 720px) calc(100vw - 64px), calc(100vw - 40px)" />
-              <source type="image/webp" srcset="/home/plates/cozal-sefra-400.webp 400w, /home/plates/cozal-sefra-640.webp 640w, /home/plates/cozal-sefra-800.webp 800w, /home/plates/cozal-sefra-1200.webp 1200w, /home/plates/cozal-sefra-1440.webp 1440w" sizes="(min-width: 1024px) calc(min(1440px, 100vw - 96px) / 2 - 12px), (min-width: 720px) calc(100vw - 64px), calc(100vw - 40px)" />
-              <img src="/home/plates/cozal-sefra-1440.jpg" srcset="/home/plates/cozal-sefra-400.jpg 400w, /home/plates/cozal-sefra-640.jpg 640w, /home/plates/cozal-sefra-800.jpg 800w, /home/plates/cozal-sefra-1200.jpg 1200w, /home/plates/cozal-sefra-1440.jpg 1440w" sizes="(min-width: 1024px) calc(min(1440px, 100vw - 96px) / 2 - 12px), (min-width: 720px) calc(100vw - 64px), calc(100vw - 40px)" width="1440" height="810" alt="" fetchpriority="high" decoding="async" />
-            </picture>
-            <span class="paper-hero-bar"><span>01 · Cozal — Sefra</span><span class="paper-hero-go">View project ↗</span></span>
-          </a>
         </section>
         <section class="paper-close paper-frame" aria-labelledby="start-title">
           <div class="paper-close-banner">

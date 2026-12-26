@@ -17,6 +17,10 @@ describe("start intake", () => {
     expect(page).toContain("Tell us what you're making");
     expect(page).not.toContain("rz-start-reel");
     expect(page).not.toContain("rz-start-dark");
+    expect(page).not.toContain("is-soft");
+    expect(page).not.toContain("AuthModal");
+    expect(page).toContain("/auth?redirect=");
+    expect(page).toContain("Submit");
   });
 
   it("keeps Start on the shared light mesh, without a black canvas", () => {

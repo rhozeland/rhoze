@@ -89,7 +89,7 @@ export function RewardsCard({ userId, hideEmpty = false }: { userId: string; hid
           <li><span>Publish a project</span><b>+{formatRhoze(REWARD_AMOUNTS.release_published)}</b></li>
           <li><span>Like a project</span><b>+{formatRhoze(REWARD_AMOUNTS.project_like)}</b></li>
           <li><span>Apply to collaborate on a project</span><b>+{formatRhoze(REWARD_AMOUNTS.role_application)}</b></li>
-          <li><span>Pay toward your project (per $1)</span><b>+{formatRhoze(REWARD_AMOUNTS.project_payment_per_dollar)}</b></li>
+          <li><span>Pay toward your project (per dollar)</span><b>+{formatRhoze(REWARD_AMOUNTS.project_payment_per_dollar)}</b></li>
           <li><span>Refer people</span><b>Coming soon</b></li>
         </ul>
       </div>

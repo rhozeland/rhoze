@@ -205,12 +205,9 @@ export default function ClientWorkspace({ project, preview = false }: { project:
         )}
         {tab === "overview" && (
           <div className="rz-overview">
-            <StatusPath status={status} />
+            <StatusPath status={status}>
             {!distribute && <NextCard status={status} onAct={() => { if (status === "accepted") setDepositOpen(true); }} />}
-          </div>
-        )}
-        {tab === "overview" && (
-          <div className="rz-artboard rz-road" style={{ width: "min(1100px, calc(100vw - 32px))", height: panelH }}>
+          <div className="rz-artboard rz-road" style={{ width: "100%", height: panelH }}>
             <div className="rz-road-scroll">
               <div className="rz-road-track" style={{ width: trackW, height: panelH }}>
                 {/* The dune painting covers the whole panel, including the space under the cards. */}
@@ -242,8 +239,10 @@ export default function ClientWorkspace({ project, preview = false }: { project:
             </div>
             {cards.length === 0 && <p className="rz-status">The roadmap appears here when Rhozeland publishes the plan.</p>}
           </div>
+          {paid && !distribute && <TakeToRhozeOS project={project} startOpen={sheetOpen} asCard />}
+            </StatusPath>
+          </div>
         )}
-        {tab === "overview" && paid && !distribute && <TakeToRhozeOS project={project} startOpen={sheetOpen} asCard />}
         {tab === "messages" && (preview ? <MessageThread /> : <LiveMessages releaseId={project.id} />)}
         {tab === "deliverables" && (preview ? <DeliverablePanel /> : <p>Deliverables appear here when Rhozeland posts them.</p>)}
         {tab === "updates" && (preview ? <UpdateFeed /> : <p>Updates from Rhozeland appear here.</p>)}

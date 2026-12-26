@@ -50,7 +50,7 @@ export default function RewardsIntro({ userId, onSignIn }: { userId?: string | n
 
     <section className="rz-rw2-sec" aria-labelledby="rw-earn">
       <p className="rz-mono">01 / Earn</p><h2 id="rw-earn">Earn</h2>
-      <ul className="rz-rw2-grid">{EARN_ACTIONS.map((a) => { const Icon = ICONS[a.kind]; const amount = a.kind === "project_payment" ? `+${n(REWARD_AMOUNTS.project_payment_per_dollar)} per $1` : `+${n(amounts[a.kind])}`; return <li key={a.kind} className="rz-rw2-card"><Icon size={22} strokeWidth={1.75} aria-hidden /><b>{a.title}</b><p>{a.note}</p><span className="rz-rw2-amount">{amount}<small className="rz-mono"> points</small></span></li>; })}</ul>
+      <ul className="rz-rw2-grid">{EARN_ACTIONS.map((a) => { const Icon = ICONS[a.kind]; const amount = a.kind === "project_payment" ? `+${n(REWARD_AMOUNTS.project_payment_per_dollar)} per dollar` : `+${n(amounts[a.kind])}`; return <li key={a.kind} className="rz-rw2-card"><Icon size={22} strokeWidth={1.75} aria-hidden /><b>{a.title}</b><p>{a.note}</p><span className="rz-rw2-amount">{amount}<small className="rz-mono"> points</small></span></li>; })}</ul>
       <p className="rz-rw2-note">Each action counts once per project or role, so repeating it adds nothing. The Rhozeland team can also add points for contributions.</p>
     </section>
 

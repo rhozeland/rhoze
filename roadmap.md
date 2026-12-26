@@ -1,3 +1,12 @@
+## Final production polish (Dec 12 2026) — draft only
+- [x] Save the last three covers; hero WebGL cylinder carousel with CSS fallback, pill controls and seven slides.
+- [x] One Work grid (All / Commercials / Music Videos / Events & Experiences) from case-studies.json with 23 entries; case pages show date, category, venue and event links.
+- [x] Guardrails: ruled-out names and projects removed, no dollar figures or Pump.fun wording on public pages, RhozeOS links to rhozeland.app.
+- [ ] Sefra hero slide is poster-only: the only Sefra file on hand is vertical; needs a 16:9 loop from the owner.
+- [ ] Budget choices on the Start, Book and Contact intake forms still list dollar ranges: needs the owner's call, since intake was not to be changed.
+- [ ] Project web addresses that contain a ruled-out name (e.g. collab slugs) are unchanged, because renaming breaks existing links and likes.
+- [ ] After updating to the newer site (Dec 22 2026): the paper homepage, combined project pages and newer project list replace this draft's homepage carousel, Work grid and project entries; the carousel files stay in `src/home/`, unmounted, pending the owner's call.
+
 ## RhozeOS early access — draft only
 - [x] Home waitlist section, header Join waitlist link, click-only popup renamed to RhozeOS early access.
 

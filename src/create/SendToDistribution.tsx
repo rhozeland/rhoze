@@ -167,7 +167,7 @@ export default function SendToDistribution({ project, isOwner }: { project: any;
             <p className="rz-dist-confirm">{HANDOFF_CONFIRM}</p>
             <label className="rz-dist-toggle"><div><b>Open for backers</b><small>People on RhozeOS can back this pitch.</small></div><Switch checked={form.openForBackers} onCheckedChange={(v) => set({ openForBackers: v })} aria-label="Open for backers" /></label>
             <label className="rz-dist-toggle"><div><b>Optional token link</b><small>Off by default. Most projects don't need one.</small></div><Switch checked={form.tokenOn} onCheckedChange={(v) => set({ tokenOn: v })} aria-label="Optional token link" /></label>
-            {form.tokenOn && <label className="rz-dist-field rz-dist-reveal"><span>pump.fun token address <small>Optional. Test network only</small></span>
+            {form.tokenOn && <label className="rz-dist-field rz-dist-reveal"><span>Token address <small>Optional. Test network only</small></span>
               <input className="rz-in" value={form.tokenAddress} onChange={(e) => set({ tokenAddress: e.target.value })} placeholder="Paste the token address" /></label>}
           </div>}
 

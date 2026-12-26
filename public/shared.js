@@ -1,16 +1,20 @@
 // Shared JS for all Rhozeland pages
 // Public exclusion lists (owner ruling Dec 12 2026), mirrored for React in src/lib/hidden-public.ts.
 // RZ_HIDDEN_PUBLIC matches as a substring; RZ_HIDDEN_PUBLIC_EXACT matches a whole slug only, so short slugs never hide other work.
-window.RZ_HIDDEN_PUBLIC = ["teelo", "steelo", "songwriting camp", "annabelle", "pump.fun", "pumpfun", "1st spliff", "1st-spliff"];
-window.RZ_HIDDEN_PUBLIC_EXACT = ["d", "lala", "fefe", "jean-collection-1e8a", "winter", "winter-blues", "rhozeland-01de", "rc-runner-s-club", "u-outta-know-young-teelo", "sofina-young-teelo", "photoshoot-young-teelo", "photoshoot-young-teelo-2", "my-love-young-teelo", "angry-mortgage-podcast-indolestic-marv", "who-runs-the-world-runner-s-club", "true-north-transparency-true-north-transparency", "server-incognito-indolestic", "privilege-jevy", "lost-straightdizzy", "collection-2-straightdizzy-indolestic", "89-32-rhozeland-roosevelth-straightdizzy-indolestic"];
+window.RZ_HIDDEN_PUBLIC = ["teelo", "steelo", "songwriting camp", "annabelle", "pump.fun", "pumpfun", "1st spliff", "1st-spliff", "toronto academy", "toronto-academy", "toronto emc", "toronto-emc"];
+// Names that never appear in public credits: an entry credited only to them is hidden, and they are dropped from shared credits.
+window.RZ_HIDDEN_NAMES = ["indoléstic", "indolestic", "annabelle"];
+window.rzPublicArtists = function(artist){ return String(artist == null ? '' : artist).split(',').map(function(n){ return n.trim(); }).filter(function(n){ return n && window.RZ_HIDDEN_NAMES.indexOf(n.toLowerCase()) < 0; }); };
+window.RZ_HIDDEN_PUBLIC_EXACT = ["d", "lala", "fefe", "jean-collection-1e8a", "winter", "winter-blues", "rhozeland-01de", "rc-runner-s-club", "u-outta-know-young-teelo", "sofina-young-teelo", "photoshoot-young-teelo", "photoshoot-young-teelo-2", "my-love-young-teelo", "angry-mortgage-podcast-indolestic-marv", "who-runs-the-world-runner-s-club", "true-north-transparency-true-north-transparency", "server-incognito-indolestic", "privilege-jevy", "lost-straightdizzy", "collection-2-straightdizzy-indolestic", "89-32-rhozeland-roosevelth-straightdizzy-indolestic", "indo-lelonglegs-indolestic", "hacking-the-tower-indolestic"];
 window.rzIsHiddenPublic = function(){
   var args = Array.prototype.slice.call(arguments);
   var last = function(h){ return typeof h === 'string' ? h.split(/[?#]/)[0].replace(/\/+$/, '').split('/').pop().toLowerCase() : ''; };
   var text = args.map(function(v){ return v && typeof v === 'object' ? [v.title, v.name, v.slug, v.href, v.artist].join(' ') : String(v == null ? '' : v); }).join(' ').toLowerCase();
   if (window.RZ_HIDDEN_PUBLIC.some(function(k){ return text.indexOf(k) >= 0; })) return true;
+  if (args.some(function(v){ return v && typeof v === 'object' && [v.artist, v.name, v.client].some(function(f){ return typeof f === 'string' && f.trim() && !window.rzPublicArtists(f).length; }); })) return true;
   return args.some(function(v){ return v && typeof v === 'object' && [String(v.slug || '').toLowerCase(), String(v.id || '').toLowerCase(), last(v.href)].some(function(s){ return s && window.RZ_HIDDEN_PUBLIC_EXACT.indexOf(s) >= 0; }); });
 };
-window.rzIsHiddenProfile = function(name){ return /\(sample\)|@/i.test(String(name || '')); };
+window.rzIsHiddenProfile = function(name){ return /\(sample\)|@/i.test(String(name || '')) || window.RZ_HIDDEN_NAMES.indexOf(String(name || '').trim().toLowerCase()) >= 0; };
 // Archive-only work: real projects that stay in the archive but never take a home, hero, flagship or story spot.
 window.RZ_ARCHIVE_ONLY = ["toronto academy of emc", "toronto-academy-of-emc", "teelo", "steelo", "indoléstic", "indolestic", "flaundy", "summer daydream", "summer-daydream"];
 // Old public addresses that still name someone who is off the site.
@@ -571,7 +575,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
     var account = sess
       ? '<div class="rz-acct"><a class="rz-ib" href="/me" aria-label="Profile" data-rz-avatar>' + ic('profile', 20) + '</a>'
         + '<div class="rz-acct-menu"><div data-rz-acct-menu><a href="/me">' + ic('profile', 16) + 'My profile</a><a href="' + projectStart + '">' + ic('create', 16) + 'Start a project</a><a href="/messages">' + ic('messages', 16) + 'Messages</a><a href="/submissions">' + ic('projects', 16) + 'My submissions</a><button type="button" data-rz-signout>' + ic('signout', 16) + 'Sign out</button></div></div></div>'
-      : '';
+      : '<div class="rz-acct"><a class="rz-ib" href="/me" aria-label="Sign in">' + ic('profile', 20) + '</a></div>';
     var h = document.createElement('header');
     h.className = 'site-nav rz-hd';
     h.innerHTML = '<a class="rz-brand" href="/" aria-label="Rhozeland home"><img class="rz-logo-l" src="/images/logo-black.webp" width="1099" height="1049" alt="" /><img class="rz-logo-d" src="/images/logo-white.webp" width="1099" height="1049" alt="" /><span>Rhozeland</span></a>'
@@ -585,6 +589,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 
     var rows = NAV.map(function(n){ return [n[0], n[1], n[2], false]; });
     rows.push(['create', 'Start a project', '/start', false]);
+    rows.push(['projects', 'My submissions', '/submissions', false]);
     // The homepage sheet lists the project button, then Create, and stops there. No second bar at the bottom.
     if (document.documentElement.classList.contains('rz-paper')) rows.push(['projects', 'Create', '/create.html', false]);
     if (sess) rows.push(['profile', 'Profile', '/me', false]);

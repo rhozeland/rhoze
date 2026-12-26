@@ -16,8 +16,10 @@ export const COVERS: Record<string, CoverEntry> = {
   },
   "sefra-cozal": {
     "poster": "/covers/sefra-cozal.webp",
-    "hero": "/covers/sefra-cozal-16x9.webp"
-    // No local loop: the old files were the wrong person. The project page plays the YouTube film.
+    "hero": "/covers/sefra-cozal-16x9.webp",
+    // Local loop is the verified Sefra footage. The header plays this file instead of a YouTube frame.
+    "loop": "/covers/sefra-cozal-16x9.mp4",
+    "loop16x9": "/covers/sefra-cozal-16x9.mp4"
   },
   "just-call-me-ess-b": {
     "poster": "/covers/just-call-me-ess-b.webp",

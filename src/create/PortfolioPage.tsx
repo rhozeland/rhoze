@@ -7,7 +7,7 @@ import { ArrowLeft, Share2, MessageCircle, Plus } from 'lucide-react';
 import { archiveStatus } from './ProjectHero';
 import './project-paper.css';
 import { CaseChapters, CaseGallery, CaseIndex, CaseMedia, CaseSection, HowWeMadeIt, MusicEmbed, SourceLink, btsIcon, paletteStyle } from './CaseStudy';
-import { MUSIC_EMBEDS, MUSIC_NOTES, YOUTUBE_VIEWS, artistsOf, houseCopy, moreFrom, paletteFor, safeEmbed, safeEventUrl, viewsLabel, visibleCredit, youtubeId, type CaseStudy, type RhozeosRecord } from './case-study';
+import { MUSIC_EMBEDS, MUSIC_NOTES, YOUTUBE_VIEWS, artistsOf, houseCopy, moreFrom, paletteFor, safeEmbed, safeEventUrl, viewsLabel, visibleCredit, type CaseStudy, type RhozeosRecord } from './case-study';
 import { COVERS } from '@/data/covers';
 import "./portfolio.css";
 import { hasProjectStoryContent } from "./project-story-content";
@@ -106,20 +106,21 @@ export default function PortfolioPage({ slug }: { slug: string }) {
     return () => { if (previous != null) tag.setAttribute("content", previous); };
   }, [poster]);
   const frames = [...(study?.stills || []), ...pack.stills, ...photos];
-  const yt = study?.youtube || youtubeId(entry?.source_url);
-  const source = study?.instagram ? (/^https?:/.test(study.instagram) ? study.instagram : '') : !yt ? entry?.source_url || '' : '';
+  // One layout for every project: a section shows only when its data exists, so archive entries simply carry fewer of them.
+  const embed = safeEmbed(study?.embed || MUSIC_EMBEDS[slug]);
+  // A single YouTube film plays in the header. A playlist or music embed stays in Listen.
+  const embedId = (embed.match(/\/embed\/([\w-]{11})(?:\?|$)/) || [])[1] || "";
+  // Archive YouTube links stay off the header. A blocked embed was covering Bank and other stills with a black sign-in wall.
+  const headerYt = film ? "" : (embedId || study?.youtube || "");
+  const source = study?.instagram ? (/^https?:/.test(study.instagram) ? study.instagram : '') : !headerYt ? entry?.source_url || '' : '';
   const more = moreFrom(archive, slug, artists).slice(0, 8);
   const status = entry ? archiveStatus(entry.tag, entry.date) : '';
   const catLabel = study ? workLabel(study) : "";
   const tags = study ? (catLabel ? [catLabel] : []) : entry ? [entry.tag, entry.date, status].filter(Boolean) : [];
   const eyebrow = study ? ["Case study", catLabel, study.year].filter(Boolean).join(" · ") : ["Project archive", entry?.tag, entry?.date].filter(Boolean).join(" · ");
   const hasStory = [saved.story, saved.cultural_context, saved.rhozeland_contribution].some(t => hasProjectStoryContent(t));
-  // One layout for every project: a section shows only when its data exists, so archive entries simply carry fewer of them.
-  const embed = safeEmbed(study?.embed || MUSIC_EMBEDS[slug]);
-  // A single YouTube film plays in the header. A playlist or music embed stays in Listen.
-  const embedId = (embed.match(/\/embed\/([\w-]{11})(?:\?|$)/) || [])[1] || "";
-  const headerYt = film ? "" : (embedId || yt);
-  const listen = embedId ? "" : embed;
+  // A local loop owns the header. The full YouTube film then stays in Listen, so a blocked embed cannot replace the still.
+  const listen = embedId && film ? embed : (embedId ? "" : embed);
   const eventUrl = safeEventUrl(study?.eventUrl);
   const note = MUSIC_NOTES[slug] || null;
   useEffect(() => {

@@ -48,6 +48,10 @@ export default defineConfig(({ mode }) => ({
           const query = req.url.includes("?") ? req.url.slice(req.url.indexOf("?")) : "";
           req.url = "/shop.html" + query;
         }
+        if (req.url && /^\/auth\/?(?:\?|$)/.test(req.url)) {
+          const query = req.url.includes("?") ? req.url.slice(req.url.indexOf("?")) : "";
+          req.url = "/auth.html" + query;
+        }
         // The show index lives on the About page. Episode pages and picture files keep their own addresses.
         const podcastPath = (req.url || "").split("?")[0];
         if (podcastPath === "/podcast" || podcastPath === "/podcast/") {
@@ -102,6 +106,7 @@ export default defineConfig(({ mode }) => ({
         team: path.resolve(__dirname, "team.html"),
         start: path.resolve(__dirname, "start.html"),
         shop: path.resolve(__dirname, "shop.html"),
+        auth: path.resolve(__dirname, "auth.html"),
         podcast: path.resolve(__dirname, "podcast.html"),
         about: path.resolve(__dirname, "about.html"),
         invest: path.resolve(__dirname, "invest.html"),

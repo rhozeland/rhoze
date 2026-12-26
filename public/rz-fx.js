@@ -87,8 +87,7 @@
 
   function designedCanvas(){
     var path = location.pathname.replace(/\/+$/, '') || '/';
-    return root.classList.contains('site-embedded') || root.classList.contains('rz-start-dark') ||
-      path === '/start' || path.indexOf('/start/') === 0 || path === '/start.html' ||
+    return root.classList.contains('site-embedded') ||
       path === '/shop' || path === '/shop.html' || !!document.querySelector('.rz-shop2-shell');
   }
 

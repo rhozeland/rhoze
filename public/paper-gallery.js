@@ -14,8 +14,8 @@
   var count = cards.length;
   var progress = 0;
   var target = 0;
-  var spread = reduce ? 1 : 0;
-  var spreadTarget = reduce ? 1 : 0;
+  var spread = 1;
+  var spreadTarget = 1;
   var active = -1;
   var raf = 0;
   var dragging = false;
@@ -65,7 +65,7 @@
   function readScroll() {
     if (root.classList.contains("is-static")) return;
     target = sectionProgress() * count;
-    if (sectionProgress() > 0.02) spreadTarget = 1;
+    spreadTarget = 1;
     kick();
   }
 

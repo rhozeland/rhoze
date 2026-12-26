@@ -1,4 +1,4 @@
-// Create Project intake. One question per screen on a black canvas.
+// Create Project intake. One question per screen on the shared light mesh.
 // The Creator Board is not part of this form.
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -17,15 +17,6 @@ import "./start-intake.css";
 
 const KEY = "rz-create-project-v1";
 const ease = [0.2, 0.8, 0.2, 1] as const;
-const REEL = [
-  "/home/plates/cozal-sefra-800.jpg",
-  "/home/plates/runners-club-800.jpg",
-  "/home/plates/jsal-rising-phoenix-800.jpg",
-  "/home/plates/toronto-blockchain-week-800.jpg",
-  "/home/plates/lucky-charm-carina-800.jpg",
-  "/home/plates/semiah-after-the-night-ends-800.jpg",
-  "/home/plates/ooak-800.jpg",
-];
 
 export default function StartIntake() {
   const demoBoot = useMemo(() => {
@@ -63,8 +54,8 @@ export default function StartIntake() {
   const soft = step === "idea" ? (ideaPart === "title" ? d.title.trim().length > 0 : d.making.trim().length > 0) : step === "details" && (d.budget.trim().length > 0 || d.budgetUnsure);
 
   useEffect(() => {
-    document.documentElement.classList.add("rz-start-dark");
-    return () => document.documentElement.classList.remove("rz-start-dark");
+    document.documentElement.classList.add("rz-start");
+    return () => document.documentElement.classList.remove("rz-start");
   }, []);
   useEffect(() => { if (!demoBoot) localStorage.setItem(KEY, JSON.stringify({ draft: d, index, flow: 2 })); }, [d, index, demoBoot]);
   useEffect(() => {
@@ -200,19 +191,7 @@ export default function StartIntake() {
           </div>
         )}
       </div>
-      {step !== "confirm" && !done && <Reel />}
     </Shell>
-  );
-}
-
-function Reel() {
-  const shots = [...REEL, ...REEL];
-  return (
-    <div className="rz-start-reel" aria-hidden="true">
-      <div className="rz-start-reel-track">
-        {shots.map((src, i) => <img key={`${src}-${i}`} src={src} alt="" />)}
-      </div>
-    </div>
   );
 }
 
@@ -243,7 +222,7 @@ function StepBody(props: {
       <button type="button" className="rz-start-skip" onClick={suggest}>Refine with AI</button>
       {ai && (
         <div>
-          <p className="rz-start-error" style={{ color: "rgba(255,255,255,.7)" }}>{ai}</p>
+          <p className="rz-start-error" style={{ color: "rgba(35,31,32,.72)" }}>{ai}</p>
           <button type="button" className="rz-start-next" onClick={() => { patch({ making: ai }); setAi(""); }}>Use suggestion</button>
           <button type="button" className="rz-start-skip" onClick={() => setAi("")}>Keep my original</button>
         </div>

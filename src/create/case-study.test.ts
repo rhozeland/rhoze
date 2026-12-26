@@ -52,6 +52,9 @@ describe("verified counts and credits", () => {
     const raw = readFileSync("public/case-studies.json", "utf8");
     expect(raw).not.toMatch(/catacomb/i);
     expect(PROJECTS_GONE.has("the-catacombs")).toBe(true);
+    expect(PROJECTS_GONE.has("saunoa")).toBe(true);
+    expect(PROJECTS_GONE.has("toronto-wholesale-meats")).toBe(true);
+    expect(raw).not.toMatch(/saunoa|wholesale meats/i);
   });
 });
 

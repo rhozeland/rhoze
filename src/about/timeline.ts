@@ -25,7 +25,7 @@ export type TlEra = {
 };
 
 export const TIMELINE_INTRO =
-  "Rhozeland is a Toronto content house. The record starts in 2016, with a circle of friends making music and visuals, and runs through the rooms, releases and client work since.";
+  "Rhozeland is a Toronto content house. Since 2016 the same crew has made four kinds of work in one place: films and pictures for artists, coverage of the nights people gather, worlds we build ourselves, and campaigns brands take to market. A record, a room, a story and a brand share the same shoot, the same edit, and the same city, from the first conversation to the day the work goes out.";
 
 export const ERAS: TlEra[] = [
   {
@@ -33,7 +33,7 @@ export const ERAS: TlEra[] = [
     code: "ERA 01",
     years: "2016–2021",
     title: "A circle of friends",
-    copy: "Music and visuals with independent artists in Toronto. A circle of friends sharing music, art, and culture. In 2021 the circle had a first home: a co-working space on College St. for visual and sound creatives.",
+    copy: "The house started as music and pictures with independent artists in Toronto. Friends shared records, art and culture. In 2021 that circle had a first home: a co-working space on College St. for visual and sound work. Artist films were the first lane.",
     media: [
       { src: "/images/timeline-2016.webp", alt: "Rhozeland in 2016" },
       { src: "/images/julz-blast-processing.webp", alt: "Blast Processing by JulzMadeThisOne, March 2018" },
@@ -93,7 +93,7 @@ export const ERAS: TlEra[] = [
     code: "ERA 02",
     years: "2022–2024",
     title: "In the room",
-    copy: "Rhozeland and Vero Media wanted engineers, producers, artists and videographers in one room. The mixers were free. The same years hold the shows and the first campaigns.",
+    copy: "The work moved into the room. Rhozeland and Vero Media put engineers, producers, artists and videographers together for free mixers. The same years hold the first live shows and the first brand campaigns, so events and client production sat beside the artist films.",
     media: [
       { src: "/galleries/vero-media/01.jpg", alt: "Vero Media Mixer" },
       { src: "/covers/semiah-after-the-night-ends-16x9.webp", alt: "After The Night Ends, Semiah Smith, June 30, 2023" },
@@ -161,7 +161,7 @@ export const ERAS: TlEra[] = [
     code: "ERA 03",
     years: "2025–2026",
     title: "A content house",
-    copy: "Video and content, events and releases, with no fixed walls. Campaigns, live nights and long-form conversations from the Toronto content house.",
+    copy: "The four lanes now run together. Artist films such as Sefra, live nights such as Rising Phoenix and After The Night Ends, conference coverage for Toronto Blockchain Week, in-house worlds such as Solstalgia Mall, and brand campaigns for Runner's Club all come out of the same Toronto content house.",
     media: [
       { src: "/hero/we-the-ones.jpg", alt: "We The Ones, MONEE FINGAZ and 1CUZZMN, 2025" },
       { src: "/galleries/cozal-sefra/01.jpg", alt: "Sefra, Cozal, 2026" },
@@ -267,6 +267,42 @@ export const ERAS: TlEra[] = [
           { src: "/galleries/toronto-blockchain-week/01.jpg", alt: "Toronto Blockchain Week" },
           { src: "/galleries/toronto-blockchain-week/02.jpg", alt: "Toronto Blockchain Week" },
           { src: "/galleries/toronto-blockchain-week/03.jpg", alt: "Toronto Blockchain Week" },
+        ],
+      },
+      {
+        id: "y-carina",
+        year: "2026",
+        title: "Lucky Charm",
+        copy: "Green screen day April 16, 2026. A vertical promo reel for Carina, with the worlds built in post.",
+        meta: "Carina",
+        links: [{ href: "/project/lucky-charm-carina", label: "Lucky Charm" }],
+        media: [
+          { src: "/covers/lucky-charm-carina-16x9.webp", alt: "Lucky Charm, Carina" },
+          { src: "/galleries/lucky-charm-carina/01.webp", alt: "Lucky Charm" },
+        ],
+      },
+      {
+        id: "y-ooak",
+        year: "2026",
+        title: "Ooak",
+        copy: "A freestyle and a shop shoot with Ooak, plus the Rhoze Podcast conversation.",
+        meta: "Ooak",
+        links: [{ href: "/project/ooak", label: "Ooak" }],
+        media: [
+          { src: "/covers/ooak-cover.webp", alt: "Ooak" },
+          { src: "/galleries/ooak/01.webp", alt: "Ooak shop shoot" },
+        ],
+      },
+      {
+        id: "y-solstalgia",
+        year: "2026",
+        title: "Solstalgia Mall",
+        copy: "A playable liminal horror game set in a 1990s department-store mall. Made in Toronto as a Rhozeland in-house production, with trailers, livestreams and a shop collection.",
+        meta: "Rhozeland",
+        links: [{ href: "/project/solstalgia-mall", label: "Solstalgia Mall" }],
+        media: [
+          { src: "/covers/solstalgia-mall-16x9.webp", alt: "Solstalgia Mall" },
+          { src: "/projects/solstalgia-mall/poster.jpg", alt: "Solstalgia Mall" },
         ],
       },
     ],

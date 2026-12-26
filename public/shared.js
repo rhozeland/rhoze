@@ -772,7 +772,7 @@ window.rzMatchesWork = function(card, filter){
     studies.forEach(function(c){
       // No empty cards, and no pages we have taken off the work grid.
       if (!c || !c.slug || !c.cover || /palapa/i.test(c.slug + ' ' + (c.title || '') + ' ' + (c.cover || ''))) return;
-      if (/^(the-mask-ooak|saint-flair-west-ooak|saunoa|true-north-transparency-true-north-transparency)$/.test(c.slug)) return;
+      if (/^(the-mask-ooak|saint-flair-west-ooak|saunoa|toronto-wholesale-meats|the-catacombs|true-north-transparency-true-north-transparency)$/.test(c.slug)) return;
       if (window.rzIsArchiveOnly && window.rzIsArchiveOnly(c)) return;
       var href = '/project/' + encodeURIComponent(c.slug);
       if (have[href]) return;
@@ -781,6 +781,8 @@ window.rzMatchesWork = function(card, filter){
       var kind = /podcast/i.test(label) ? 'podcast' : buckets.indexOf('music') >= 0 && /film/i.test(label) ? 'music' : buckets.indexOf('experiences') >= 0 ? 'event' : buckets.indexOf('design') >= 0 ? 'artwork' : 'brand';
       var a = document.createElement('a');
       a.href = href; a.className = 'work-card fade-in visible'; a.setAttribute('data-kind', kind); a.setAttribute('data-category', c.category || '');
+      // Keep injected case studies behind the curated Cozal-first row unless the case names its own order.
+      a.setAttribute('data-order', c.home ? '0.9' : '40');
       a.setAttribute('data-label', label); a.setAttribute('data-buckets', buckets.join(',')); a.setAttribute('data-discipline', (c.discipline || []).join('|'));
       var safe = function(s){ return String(s || '').replace(/[&<>"]/g, function(ch){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]); }); };
       var known = window.RZ_COVERS && window.RZ_COVERS[c.slug];

@@ -123,7 +123,7 @@ export function money(price: string, priceMax?: string) {
 }
 
 // Lookbook stills stay on the April pieces. A live row that renames one of them
-// into the Indoléstic line is ignored here. The collection rack shows that line.
+// into the Indoléstic line is ignored here. That line never appears on /shop.
 const BLOCKED = /indol|\$indo\b|oversized-plaid-color-block|plaid color block|0984357758bb4a3ba08529db6bace705/i;
 
 export function banned(text: string) {

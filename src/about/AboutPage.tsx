@@ -76,7 +76,7 @@ export default function AboutPage() {
   const [active, setActive] = useActiveEra(eraIds);
 
   useEffect(() => {
-    document.title = "History · Rhozeland";
+    document.title = "About · Rhozeland";
     const run = () => {
       const scan = (window as Window & { rzStoryScan?: () => void }).rzStoryScan;
       scan?.();
@@ -102,8 +102,17 @@ export default function AboutPage() {
           </Reveal>
           <Reveal delay={0.05}>
             <Drift range={12}>
-              <h1 id="story-title">History</h1>
+              <h1 id="story-title">About</h1>
             </Drift>
+          </Reveal>
+          {/* Four lanes, so a first visit can see how the house actually works. */}
+          <Reveal delay={0.08}>
+            <ul className="tl-lanes">
+              <li><b>Artists</b><span>Films, performances and the pictures that carry a release. Sefra, Lucky Charm, Ooak.</span></li>
+              <li><b>Live events</b><span>Concerts, conferences and nights, covered while they happen. Rising Phoenix, After The Night Ends, Toronto Blockchain Week.</span></li>
+              <li><b>Worlds and IP</b><span>Stories the house owns, from Solstalgia Mall to the merch around it.</span></li>
+              <li><b>Brand production</b><span>Campaigns, stills and social for Toronto brands. Runner's Club is the long repeat client.</span></li>
+            </ul>
           </Reveal>
           <Reveal delay={0.1}>
             <p className="tl-lede">{TIMELINE_INTRO}</p>

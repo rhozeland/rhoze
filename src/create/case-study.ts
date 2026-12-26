@@ -37,6 +37,9 @@ export const PROJECTS_GONE = new Set([
   "true-north-transparency-true-north-transparency",
   // The Catacombs session page was removed. Old links open Discover instead of an empty project.
   "the-catacombs",
+  // Saunoa branding and the meat-shop case stay off the public site.
+  "saunoa",
+  "toronto-wholesale-meats",
 ]);
 export type BunnyClip = { title: string; bunnyId: string; orientation: "landscape" | "portrait"; poster?: string };
 export type CaseChapter = {

@@ -6,16 +6,12 @@
   /* Pearlescent liquid glass. Frosted white with a whisper of ice, blush, lavender and warm pearl. rz-liquid.js moves --mx/--my. */
   --mx:36%;--my:28%;--pointer-active:0;
   --rhoze-ice:rgba(186,230,253,.34);--rhoze-blush:rgba(249,168,212,.26);--rhoze-lavender:rgba(196,181,253,.28);--rhoze-warm:rgba(254,243,199,.20);
-  --rhoze-accent-gradient:
-    radial-gradient(46% 120% at var(--mx) var(--my),rgba(255,255,255,.82) 0%,rgba(255,255,255,0) 58%),
-    linear-gradient(115deg,#F7FBFE 0%,#E0F2FE 24%,#FCE7F3 50%,#EDE9FE 76%,#FBF6EA 100%);
-  --rhoze-accent-gradient-soft:linear-gradient(115deg,var(--rhoze-ice) 0%,var(--rhoze-blush) 36%,var(--rhoze-lavender) 68%,var(--rhoze-warm) 100%);
-  --rhoze-glass-fill:
-    radial-gradient(110px 64px at var(--mx) var(--my),rgba(255,255,255,.92),rgba(224,242,254,.42) 38%,rgba(255,255,255,0) 72%),
-    linear-gradient(115deg,rgba(224,242,254,.22),rgba(252,231,243,.14) 48%,rgba(237,233,254,.18)),
-    #fff;
-  --rhoze-rim:radial-gradient(58px 58px at var(--mx) var(--my),rgba(255,255,255,.98) 0%,rgba(186,230,253,.84) 24%,rgba(249,168,212,.5) 48%,rgba(196,181,253,.4) 66%,rgba(254,243,199,.16) 100%);
-  --rhoze-accent-sheen:inset 0 1px 0 rgba(255,255,255,.88),inset 0 0 0 1px rgba(255,255,255,.5),0 0 0 1px rgba(186,230,253,.42),0 0 16px rgba(196,181,253,.22);
+  /* One brand accent: ink on paper. No rainbow, iridescent, or multi-colour spectral fill. */
+  --rhoze-accent-gradient:linear-gradient(#231F20,#231F20);
+  --rhoze-accent-gradient-soft:linear-gradient(rgba(35,31,32,.08),rgba(35,31,32,.08));
+  --rhoze-glass-fill:#fff;
+  --rhoze-rim:linear-gradient(rgba(35,31,32,.12),rgba(35,31,32,.12));
+  --rhoze-accent-sheen:inset 0 1px 0 rgba(255,255,255,.18),0 0 0 1px rgba(35,31,32,.08);
   --rz-yellow:var(--rhoze-accent-gradient);
   --rz-paper-d:#0D0D10;--rz-card-d:#151519;--rz-ink-d:#F4F4F5;--rz-line-d:rgba(255,255,255,.08);
   --rz-grad:#231F20;
@@ -31,7 +27,7 @@
 .dark{--rz-tint-magenta:color-mix(in srgb,#F24CAE 12%,#151519);--rz-tint-aqua:color-mix(in srgb,#7CD5F0 10%,#151519);--rz-tint-orange:color-mix(in srgb,#F78D11 12%,#151519);--rz-tint-green:color-mix(in srgb,#70CDA9 14%,#151519);--rz-tint-yellow:color-mix(in srgb,#FDE68A 14%,#151519);--rz-paper:var(--rz-paper-d);--rz-card:var(--rz-card-d);--rz-ink:var(--rz-ink-d);--rz-ink-2:#C8C8CD;--rz-mute:#9A9AA0;--rz-line:var(--rz-line-d);--rz-shadow:none;--rz-shadow-lift:none}
 
 /* Shared accent fill. Ink stays #231F20. The rim is a 1.5px specular edge; the sheen does not replace a focus ring. */
-.rhoze-gradient{background:var(--rhoze-accent-gradient);color:#231F20;-webkit-text-fill-color:#231F20;position:relative;box-shadow:var(--rhoze-accent-sheen)}
+.rhoze-gradient{background:var(--rhoze-accent-gradient);color:#fff;-webkit-text-fill-color:#fff;position:relative;box-shadow:var(--rhoze-accent-sheen)}
 .rhoze-gradient::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 1px 0 rgba(255,255,255,.65);pointer-events:none}
 .rhoze-gradient-text{background-image:var(--rhoze-accent-gradient);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 /* Soft wash for unread rows. */

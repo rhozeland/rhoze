@@ -8,19 +8,16 @@ export type CoverEntry = { cover?: string; focal?: string; poster: string; hero:
 
 export const COVERS: Record<string, CoverEntry> = {
   "runners-club": {
-    "cover": "/work/runners-club-cover.webp",
-    // Wide cards were cutting her eyes. 8% keeps the eyes and the shirt logo in the frame.
-    "focal": "50% 8%",
-    "poster": "/work/runners-club-cover.webp",
-    "hero": "/work/runners-club-cover.webp",
+    // Outdoor 16:9 still and loop. The old red portrait crop is off the public cards.
+    "poster": "/covers/runners-club.webp",
+    "hero": "/covers/runners-club-16x9.webp",
     "loop": "/covers/runners-club.mp4",
     "loop16x9": "/covers/runners-club-16x9.mp4"
   },
   "sefra-cozal": {
     "poster": "/covers/sefra-cozal.webp",
-    "hero": "/covers/sefra-cozal-16x9.webp",
-    "loop": "/covers/sefra-cozal.mp4",
-    "loop16x9": "/covers/sefra-cozal-16x9.mp4"
+    "hero": "/covers/sefra-cozal-16x9.webp"
+    // No local loop: the old files were the wrong person. The project page plays the YouTube film.
   },
   "just-call-me-ess-b": {
     "poster": "/covers/just-call-me-ess-b.webp",
@@ -133,7 +130,10 @@ export const COVERS: Record<string, CoverEntry> = {
   },
   "show-me-something-marv": {
     "poster": "/covers/show-me-something-marv.webp",
-    "hero": "/covers/show-me-something-marv-16x9.webp"
+    "hero": "/covers/show-me-something-marv-16x9.webp",
+    // Local film so the project header is never a black frame.
+    "loop": "/videos/marv-show-me-something.mp4",
+    "loop16x9": "/videos/marv-show-me-something.mp4"
   },
   "withdrawals-semiah": {
     "poster": "/covers/withdrawals-semiah.webp",
@@ -329,5 +329,9 @@ export const COVERS: Record<string, CoverEntry> = {
   "toronto-blockchain-week": {
     "poster": "/covers/toronto-blockchain-week.webp",
     "hero": "/covers/toronto-blockchain-week-16x9.webp"
+  },
+  "ooak": {
+    "poster": "/covers/ooak-cover.webp",
+    "hero": "/covers/ooak-cover.webp"
   }
 };

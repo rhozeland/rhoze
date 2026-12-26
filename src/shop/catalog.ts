@@ -7,12 +7,11 @@
 import snapshotFile from "./store-snapshot.json";
 import { shopImage, STORE_URL } from "./lookbook";
 
-export type CollectionId = "frontpage" | "solstalgia-mall" | "indolestic";
+export type CollectionId = "frontpage" | "solstalgia-mall";
 
 export const COLLECTIONS: { id: CollectionId; title: string }[] = [
   { id: "frontpage", title: "Toybox Series" },
   { id: "solstalgia-mall", title: "Solstalgia Mall" },
-  { id: "indolestic", title: "Indoléstic" },
 ];
 
 /** Official homepage artwork from rhozeland.shop, in the live slider order. Toybox is first so it opens centered. */
@@ -28,12 +27,6 @@ export const COLLECTION_ART: Record<CollectionId, { src: string; color: string; 
     color: "#a9c4f5",
     width: 900,
     height: 900,
-  },
-  indolestic: {
-    src: "https://rhozeland.shop/cdn/shop/collections/dismantling-c-white-1000.png?v=1797135343&width=900",
-    color: "#a9c4f5",
-    width: 900,
-    height: 1222,
   },
 };
 
@@ -87,7 +80,11 @@ function present(product: ShopProduct): ShopProduct {
   return { ...product, image, images: images.length ? images : image ? [image] : [] };
 }
 
-export const SNAPSHOT: ShopProduct[] = (snapshotFile.products as ShopProduct[]).map(present);
+// Indoléstic clothing stays off rhozeland.com, including the plaid color-block shirt.
+const PUBLIC_COLLECTIONS = new Set<string>(COLLECTIONS.map((collection) => collection.id));
+export const SNAPSHOT: ShopProduct[] = (snapshotFile.products as ShopProduct[])
+  .filter((product) => PUBLIC_COLLECTIONS.has(product.collection) && !/indol|plaid color block|oversized-plaid/i.test(`${product.title} ${product.handle}`))
+  .map(present);
 
 export function collectionTitle(id: CollectionId) {
   return COLLECTIONS.find((collection) => collection.id === id)?.title || "";
@@ -97,7 +94,8 @@ export function collectionFromQuery(value: string): CollectionId | "all" {
   const text = value.trim().toLowerCase();
   if (!text || text === "all") return "all";
   if (text.includes("solstalgia")) return "solstalgia-mall";
-  if (text.includes("indol")) return "indolestic";
+  // Old Indoléstic collection links land on the full rack, not a hidden line.
+  if (text.includes("indol")) return "all";
   if (text.includes("toybox") || text === "frontpage") return "frontpage";
   return "all";
 }

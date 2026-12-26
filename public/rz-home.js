@@ -24,7 +24,7 @@
     'we-the-ones-monee-fingaz-1cuzzmn': '/images/fingaz-we-the-ones-poster.jpg',
     'sefra-cozal': '/covers/sefra-cozal.webp',
     'jsal-rising-phoenix': '/hero/jsal.jpg',
-    'runners-club': '/work/runners-club-cover.webp',
+    'runners-club': '/covers/runners-club-16x9.webp',
     'cafe-drambuie': '/media/cases/cafe-drambuie/poster.jpg',
     'house-of-horror-2026': '/projects/house-of-horror-2026/poster.jpg',
     'semiah-after-the-night-ends': '/covers/semiah-after-the-night-ends-16x9.webp'

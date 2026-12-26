@@ -15,17 +15,44 @@
 /* Motion tokens (spec section 8) */
 :root{--rz-ease:cubic-bezier(.2,.8,.2,1);--rz-ease-io:cubic-bezier(.65,0,.35,1)}
 
-/* Spectrum background: the only gradient on the site. Fixed behind every page with a paper veil on top. */
-html.rz-spectrum{background:var(--rz-paper)}
-:root{--rz-canvas-veil:#F4F6F7}
-/* html.dark outranks the :root light canvas in rz-tokens.css, which loads later; without it dark pages kept a light backdrop under light text. */
-html.dark{--rz-canvas:var(--rz-paper);--rz-canvas-veil:color-mix(in srgb,var(--rz-paper) 86%,transparent)}
-html.rz-spectrum body{background:transparent!important}
-.spectrum-bg{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;display:block;pointer-events:none;background:var(--rz-canvas)}
-.dark .spectrum-bg{background:#0D0D10}
-.spectrum-veil{position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--rz-canvas-veil)}
-html.rz-home-page .spectrum-veil{background:var(--rz-canvas-veil)}
+/* Light moving mesh: fixed behind every public page. Page grounds go clear so the field can show. */
+html.rz-spectrum,
+html.rz-spectrum body,
+html.rz-spectrum.rz-paper,
+html.rz-spectrum.rz-paper body,
+html.rz-spectrum.rz-flux-public,
+html.rz-spectrum.rz-flux-public body,
+html.rz-spectrum.tl-history,
+html.rz-spectrum.tl-history body,
+html.rz-spectrum.release-mode,
+html.rz-spectrum.release-mode body{background:transparent!important;background-image:none!important}
+html.rz-spectrum.rz-flux-public body::before{display:none!important;content:none!important}
+html.rz-spectrum.rz-paper:not(.site-embedded) body:has(.site-nav) .page-shell,
+html.rz-spectrum.rz-flux-public:not(.site-embedded) body:has(.site-nav),
+html.rz-spectrum.release-mode:not(.site-embedded) body:has(.site-nav),
+html.rz-spectrum.tl-history:not(.site-embedded) body:has(.site-nav),
+html.rz-spectrum.tl-history:not(.site-embedded) body:has(.site-nav) div:has(> .site-nav){background:transparent!important}
+.spectrum-bg{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;display:block;pointer-events:none;background:
+  radial-gradient(70% 80% at 18% 40%, rgba(124,213,240,.22), transparent 62%),
+  radial-gradient(64% 70% at 82% 28%, rgba(242,76,174,.16), transparent 60%),
+  radial-gradient(58% 64% at 70% 82%, rgba(247,141,17,.12), transparent 58%),
+  #F7F9FA}
+.spectrum-bg[data-fallback="true"]{background:
+  radial-gradient(70% 80% at 18% 40%, rgba(124,213,240,.22), transparent 62%),
+  radial-gradient(64% 70% at 82% 28%, rgba(242,76,174,.16), transparent 60%),
+  radial-gradient(58% 64% at 70% 82%, rgba(247,141,17,.12), transparent 58%),
+  #F7F9FA}
 html.rz-spectrum :is(.page-shell,.rz-flow:not(.rz-release-view),.rz-flow:not(.rz-release-view) .rz-stage){background:transparent!important}
+html.rz-spectrum .rz-flow.rz-release-view,
+html.rz-spectrum .rz-flow.rz-release-view .rz-stage{background:transparent!important}
+html.rz-spectrum #rz-ink{display:none!important}
+html.rz-spectrum .community-stage,
+html.rz-spectrum .tl-page,
+html.rz-spectrum .story-page,
+html.rz-spectrum .tl-shell.rz-flow,
+html.rz-spectrum .tl-shell .rz-stage,
+html.rz-spectrum .tl-rail,
+html.rz-spectrum.tl-history:not(.site-embedded) body:has(.site-nav) div:has(> .site-nav){background:transparent!important}
 .gradient-canvas{display:none!important}
 
 /* Quiet link: underline grows on hover, 44px hit area */

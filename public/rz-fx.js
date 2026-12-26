@@ -1,173 +1,105 @@
-/* Rhoze visual layer: Spectrum background (raw WebGL, no dependencies)
-   fixed behind every page, palette per section via data-spectrum, plus .rv scroll reveals. */
+/* Rhoze visual layer: a light moving mesh behind every public page, plus .rv scroll reveals. */
 (function(){
   if (window.__rzFx) return; window.__rzFx = true;
   if (!document.querySelector('link[data-rz-fx]')) { var l=document.createElement('link'); l.rel='stylesheet'; l.href='/rz-fx.css'; l.setAttribute('data-rz-fx',''); document.head.appendChild(l); }
   var root = document.documentElement;
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Rhoze palettes: c0 paper, c1 soft tint, c2 accent, c3 white highlight. Dark mode: same accents over #0D0D10.
-  var STATES = {
-    magenta: { name: 'MAGENTA', cols: ['#F4F6F7', '#FCE4F2', '#F24CAE', '#FFFFFF'], dark: ['#0D0D10', '#2A1A24', '#F24CAE', '#FFFFFF'] },
-    aqua:    { name: 'AQUA',    cols: ['#F4F6F7', '#E3F5FB', '#7CD5F0', '#FFFFFF'], dark: ['#0D0D10', '#1B3335', '#7CD5F0', '#FFFFFF'] },
-    orange:  { name: 'ORANGE',  cols: ['#F4F6F7', '#FDECD6', '#F78D11', '#FFFFFF'], dark: ['#0D0D10', '#35230F', '#F78D11', '#FFFFFF'] },
-    green:   { name: 'GREEN',   cols: ['#F4F6F7', '#E2F4EC', '#70CDA9', '#FFFFFF'], dark: ['#0D0D10', '#162A1E', '#70CDA9', '#FFFFFF'] },
-    yellow:  { name: 'YELLOW',  cols: ['#F4F6F7', '#FFD6A5', '#F9A8D4', '#FFFFFF'], dark: ['#0D0D10', '#3A2A32', '#C4B5FD', '#FFFFFF'] }
-  };
-  var ORDER = ['magenta', 'aqua', 'orange', 'green', 'yellow'];
-
   var VERT = 'attribute vec2 p; void main(){ gl_Position = vec4(p,0.,1.); }';
+  // Domain-warped mesh: large soft colour masses fold over each other, always moving, kept light.
   var FRAG = [
   'precision mediump float;',
-  'uniform vec2 uRes; uniform float uTime; uniform vec2 uMouse; uniform float uVel;',
-  'uniform float uScroll; uniform float uPulse; uniform float uLight; uniform vec3 c0,c1,c2,c3;',
-  'float h(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }',
-  'float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);',
-  '  return mix(mix(h(i),h(i+vec2(1,0)),f.x), mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x), f.y); }',
-  'float fbm(vec2 p){ float v=0., a=.5; for(int i=0;i<4;i++){ v+=a*n(p); p=p*2.03+vec2(1.7,9.2); a*=.5; } return v; }',
+  'uniform vec2 uRes; uniform float uTime;',
+  'float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }',
+  'float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);',
+  '  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x), f.y); }',
+  'float fbm(vec2 p){ float v=0., a=.5; for(int i=0;i<5;i++){ v+=a*noise(p); p=p*2.03+vec2(1.7,9.2); a*=.5; } return v; }',
   'void main(){',
   '  vec2 uv = gl_FragCoord.xy / uRes; float asp = uRes.x / uRes.y;',
   '  vec2 p = (uv - .5) * vec2(asp, 1.);',
-  '  vec2 m = (uMouse - .5) * vec2(asp, 1.);',
-  '  float t = uTime * .016;',
-  '  vec2 c = mix(vec2(0.), m, .35);',                                   // tunnel centre leans toward the cursor
-  '  vec2 d = p - c; float r = length(d); float a = atan(d.y, d.x);',
-  '  float z = log(r + .08) * .9 - t * 1.4 - uScroll * 1.6;',
-  '  vec2 q = vec2(cos(a + t * .5), sin(a + t * .5)) * 1.25 + vec2(1., .7) * z;',
-  '  float k = .9 + uVel * 2.2 + uPulse * 1.5;',                         // cursor speed adds disruption
-  '  vec2 w = vec2(fbm(q * .8 + t), fbm(q * .8 - t + 4.1));',
-  '  float f = fbm(q * .65 + k * w * .8);',
-  '  float lobeM = exp(-pow(length(p - m) / (.2 + .1 * uVel), 2.));',
-  '  vec2 drift = vec2(sin(t * 2.3) * .45 * asp, cos(t * 1.7) * .25);',
-  '  float lobeD = exp(-pow(length(p - drift) / .38, 2.)) * .7;',
-  '  float v = clamp(f * 1.0 + lobeM * .26 + lobeD * .28 - r * .4, 0., 1.);',
-  '  vec3 col = mix(c0, c1, smoothstep(.0, .45, v));',
-  '  col = mix(col, c2, smoothstep(.35, .75, v) * mix(.7, .6, uLight));',
-  '  col = mix(col, c3, smoothstep(.78, 1.15, v + lobeM * .2) * .45);',
-  '  float vig = smoothstep(1.25, .2, length(p * vec2(.85, 1.)));',
-  // dark: the original finish (vignette, desaturate, dim). light: the field eases back to paper at the edges.
-  '  vec3 dk = (col + c3 * lobeM * .03) * (.55 + .45 * vig);',
-  '  float lum = dot(dk, vec3(.299,.587,.114)); dk = mix(vec3(lum), dk, .6) * .6;',
-  '  vec3 lt = mix(c0, col, .6 + .4 * vig);',
-  '  col = mix(dk, lt, uLight);',
-  '  col += (h(gl_FragCoord.xy + fract(uTime) * 91.) - .5) * mix(.035, .02, uLight);',
+  '  float t = uTime * .072;',
+  '  vec2 q = vec2(fbm(p * 1.18 + vec2(t, -t * .62)), fbm(p * 1.18 + vec2(4.8, 1.7) - t * .74));',
+  '  vec2 r = vec2(fbm(p * 1.18 + 2.35 * q + vec2(1.7, 9.2) + t * .34), fbm(p * 1.18 + 2.35 * q.yx + vec2(8.3, 2.8) - t * .29));',
+  '  float f = fbm(p * 1.12 + 2.85 * r);',
+  '  float g = fbm(p * .90 + 2.15 * r.yx + vec2(-t * .2, t * .24));',
+  '  float h = fbm(p * 1.38 + 1.75 * q + vec2(t * .22, -t * .16));',
+  '  vec2 lobeA = vec2(.38 * sin(t * .62), .26 * cos(t * .47));',
+  '  vec2 lobeB = vec2(.48 * cos(t * .41 + 1.1), -.30 * sin(t * .53));',
+  '  float a = exp(-dot(p - lobeA, p - lobeA) * 1.8);',
+  '  float b = exp(-dot(p - lobeB, p - lobeB) * 1.6);',
+  '  vec3 paper = vec3(.980, .984, .988);',
+  '  vec3 sky = vec3(.486, .835, .941);',
+  '  vec3 pink = vec3(.949, .298, .682);',
+  '  vec3 mint = vec3(.439, .804, .663);',
+  '  vec3 peach = vec3(.969, .553, .067);',
+  '  vec3 lilac = vec3(.769, .710, .992);',
+  '  vec3 col = paper;',
+  '  col = mix(col, mix(paper, sky, .52), smoothstep(.20, .68, f));',
+  '  col = mix(col, mix(paper, lilac, .46), smoothstep(.28, .74, g) * .92);',
+  '  col = mix(col, mix(paper, pink, .42), smoothstep(.40, .86, f * .52 + g * .58));',
+  '  col = mix(col, mix(paper, mint, .36), a * .62);',
+  '  col = mix(col, mix(paper, peach, .34), b * .55);',
+  '  col = mix(col, mix(paper, lilac, .40), smoothstep(.50, .90, h) * .48);',
+  '  float wash = smoothstep(-.05, .58, uv.x);',
+  '  col = mix(paper, col, .50 + .50 * wash);',
+  '  col += (hash(gl_FragCoord.xy + fract(uTime * .7) * 80.) - .5) * .030;',
   '  gl_FragColor = vec4(col, 1.);',
   '}'].join('\n');
 
-  function hex(s){ return [1, 3, 5].map(function(i){ return parseInt(s.slice(i, i + 2), 16) / 255; }); }
-  function isDark(){ return root.classList.contains('dark'); }
-  // Only the visible homepage hero forces light; other sections and embedded pages keep their theme.
-  function lightHomeHero(){
-    if (!root.classList.contains('rz-home-page') || document.querySelector('body.r-inline-active,body.workspace-active')) return false;
-    var hero = document.querySelector('.rz-home > .rz-hero');
-    return !!hero && hero.getBoundingClientRect().bottom > 64;
-  }
-
-  function createSpectrum(canvas, opts){
-    // No WebGL on the public site. The old field was a cycling rainbow wash.
-    opts = opts || {};
-    if (canvas) canvas.dataset.fallback = 'true';
-    return { setState: function(){}, destroy: function(){}, fallback: true, release: function(){}, getState: function(){ return { reduced: true }; } };
+  function createSpectrum(canvas){
     var coarse = window.matchMedia('(pointer: coarse)').matches;
     var gl = null; try { gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' }); } catch(e) {}
-    if (!gl) { canvas.dataset.fallback = 'true'; return { setState: function(){}, destroy: function(){}, fallback: true }; }
+    if (!gl) { canvas.dataset.fallback = 'true'; return { destroy: function(){}, fallback: true }; }
     function sh(type, src){ var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null; }
     var vs = sh(gl.VERTEX_SHADER, VERT), fs = sh(gl.FRAGMENT_SHADER, FRAG);
     var prog = gl.createProgram();
-    if (!vs || !fs) { canvas.dataset.fallback = 'true'; return { setState: function(){}, destroy: function(){}, fallback: true }; }
-    gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog); gl.useProgram(prog);
+    if (!vs || !fs) { canvas.dataset.fallback = 'true'; return { destroy: function(){}, fallback: true }; }
+    gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { canvas.dataset.fallback = 'true'; return { destroy: function(){}, fallback: true }; }
+    gl.useProgram(prog);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); // one full-screen triangle
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     var loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    var U = {}; ['uRes', 'uTime', 'uMouse', 'uVel', 'uScroll', 'uPulse', 'uLight', 'c0', 'c1', 'c2', 'c3'].forEach(function(k){ U[k] = gl.getUniformLocation(prog, k); });
-
-    var scale = coarse ? 0.35 : 0.5;            // render resolution vs CSS pixels (well under the 1.5 DPR cap)
-    var fpsCap = coarse ? 30 : 60;
-    // Per visit (never stored): random start palette, time offset and speed within 15%.
-    var cur = opts.state ? ORDER.indexOf(opts.state) : Math.floor(Math.random() * ORDER.length); if (cur < 0) cur = 0;
-    var speed = 0.85 + Math.random() * 0.3, offset = Math.random() * 600;
-    function dark(){ return isDark() && !(opts.homeHero && lightHomeHero()); }
-    function cols(key){ return (dark() ? STATES[key].dark : STATES[key].cols).map(hex); }
-    var pal = cols(ORDER[cur]), target = pal.map(function(c){ return c.slice(); });
-    var light = dark() ? 0 : 1, lightT = light;
-    var manual = false, lastSwitch = 0;
-    var mouse = { x: .5, y: .5, sx: .5, sy: .5, vel: 0 }, pulse = 0, scroll = 0, sScroll = 0;
-    var raf = 0, last = 0, t0 = performance.now(), slow = 0, visible = true;
-
+    var uRes = gl.getUniformLocation(prog, 'uRes'), uTime = gl.getUniformLocation(prog, 'uTime');
+    var scale = coarse ? 0.45 : 0.65, fpsCap = coarse ? 30 : 45;
+    var raf = 0, last = 0, t0 = performance.now(), visible = true;
     function resize(){
-      var w = Math.max(1, Math.round(canvas.clientWidth * scale)), hgt = Math.max(1, Math.round(canvas.clientHeight * scale));
+      var w = Math.max(1, Math.round(innerWidth * scale)), hgt = Math.max(1, Math.round(innerHeight * scale));
       if (canvas.width !== w || canvas.height !== hgt) { canvas.width = w; canvas.height = hgt; gl.viewport(0, 0, w, hgt); }
-      if (reduce) still();
+      if (reduce) draw(t0 + 12000);
     }
-    function setState(key, isManual){
-      var i = ORDER.indexOf(key); if (i < 0) return; cur = i; manual = isManual !== false; lastSwitch = performance.now();
-      target = cols(key); if (opts.onState) opts.onState(key, STATES[key]);
-      if (reduce) still();
-    }
-    function onMove(e){ var nx = e.clientX / innerWidth, ny = 1 - e.clientY / innerHeight;
-      if (opts.homeHero && lightHomeHero()) { nx = .5 + (nx - .5) * .17; ny = .5 + (ny - .5) * .17; }
-      mouse.vel = Math.min(1, mouse.vel + Math.hypot(nx - mouse.x, ny - mouse.y) * 4); mouse.x = nx; mouse.y = ny; }
-    function onDown(){ pulse = 1; }
-    function onScroll(){ var max = root.scrollHeight - innerHeight; scroll = max > 0 ? scrollY / max : 0; if (opts.homeHero) onTheme(); }
-    function onVis(){ visible = !document.hidden; if (visible && !reduce && !raf) loop(performance.now()); }
-    function onTheme(){ target = cols(ORDER[cur]); lightT = dark() ? 0 : 1; if (reduce) still(); }
-
     function draw(now){
-      var t = (now - t0) / 1000 * speed + offset;
-      mouse.sx += (mouse.x - mouse.sx) * .06; mouse.sy += (mouse.y - mouse.sy) * .06;
-      if (coarse) { var homeDrift = opts.homeHero && lightHomeHero(); mouse.x = .5 + Math.sin(t * .21) * (homeDrift ? .06 : .25); mouse.y = .5 + Math.cos(t * .17) * (homeDrift ? .06 : .18); } // touch: gentle drift
-      mouse.vel *= .94; pulse *= .95; sScroll += (scroll - sScroll) * .08; light += (lightT - light) * .05;
-      for (var i = 0; i < 4; i++) for (var j = 0; j < 3; j++) pal[i][j] += (target[i][j] - pal[i][j]) * .02; // slow cross-fade
-      gl.uniform2f(U.uRes, canvas.width, canvas.height); gl.uniform1f(U.uTime, t);
-      gl.uniform2f(U.uMouse, mouse.sx, mouse.sy); gl.uniform1f(U.uVel, mouse.vel); gl.uniform1f(U.uScroll, sScroll); gl.uniform1f(U.uPulse, pulse);
-      gl.uniform1f(U.uLight, light);
-      ['c0', 'c1', 'c2', 'c3'].forEach(function(k, i){ gl.uniform3fv(U[k], pal[i]); });
+      gl.uniform2f(uRes, canvas.width, canvas.height);
+      gl.uniform1f(uTime, (now - t0) / 1000);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
-    function still(){ pal = target.map(function(c){ return c.slice(); }); light = lightT; draw(t0 + 20000); } // reduced motion: one static frame
     function loop(now){
       raf = 0; if (!visible) return; raf = requestAnimationFrame(loop);
-      var dt = now - last; if (dt < 1000 / fpsCap - 1) return; last = now;
-      // adaptive quality: if frames run long, drop the render scale once or twice
-      if (dt > 34 && ++slow > 30 && scale > .25) { scale -= .1; slow = 0; resize(); }
-      if (!manual && opts.autoCycle !== false && now - lastSwitch > (opts.cycleMs || 14000)) setState(ORDER[(cur + 1) % ORDER.length], false);
-      draw(now);
+      if (now - last < 1000 / fpsCap - 1) return; last = now; draw(now);
     }
-
-    resize(); addEventListener('resize', resize);
-    addEventListener('pointermove', onMove, { passive: true }); addEventListener('pointerdown', onDown, { passive: true });
-    addEventListener('scroll', onScroll, { passive: true }); document.addEventListener('visibilitychange', onVis);
-    var themeWatch = new MutationObserver(onTheme); themeWatch.observe(root, { attributes: true, attributeFilter: ['class'] });
+    function onVis(){ visible = !document.hidden; if (visible && !reduce && !raf) loop(performance.now()); }
+    resize(); addEventListener('resize', resize); document.addEventListener('visibilitychange', onVis);
     canvas.addEventListener('webglcontextlost', function(e){ e.preventDefault(); visible = false; canvas.dataset.fallback = 'true'; });
-    lastSwitch = performance.now(); setState(ORDER[cur], false);
-    if (reduce) still(); else loop(performance.now());
-
-    return {
-      setState: setState, states: STATES, order: ORDER, reduced: reduce,
-      getState: function(){ return { key: ORDER[cur], vel: mouse.vel, reduced: reduce, coarse: coarse }; },
-      release: function(){ manual = false; },
-      destroy: function(){ cancelAnimationFrame(raf); themeWatch.disconnect(); removeEventListener('resize', resize); removeEventListener('pointermove', onMove);
-        removeEventListener('pointerdown', onDown); removeEventListener('scroll', onScroll); document.removeEventListener('visibilitychange', onVis); }
-    };
+    if (reduce) draw(t0 + 12000); else loop(performance.now());
+    return { destroy: function(){ cancelAnimationFrame(raf); removeEventListener('resize', resize); document.removeEventListener('visibilitychange', onVis); }, fallback: false };
   }
   window.createSpectrum = createSpectrum;
 
-  // SpectrumBackground: one fixed canvas + paper veil behind every page (not inside embedded frames).
+  function designedCanvas(){
+    var path = location.pathname.replace(/\/+$/, '') || '/';
+    return root.classList.contains('site-embedded') || root.classList.contains('rz-start-dark') ||
+      path === '/start' || path.indexOf('/start/') === 0 || path === '/start.html' ||
+      path === '/shop' || path === '/shop.html' || !!document.querySelector('.rz-shop2-shell');
+  }
+
+  // One fixed canvas behind every light public page. Start and Shop keep their own designed grounds.
   var spec = null;
   function background(){
-    // Solid paper only. The old canvas cycled magenta, aqua, orange, green and yellow behind every page.
-    return;
-    if (spec || root.classList.contains('site-embedded') || root.querySelector('canvas.spectrum-bg')) return;
+    if (spec || designedCanvas() || root.querySelector('canvas.spectrum-bg')) return;
     var cv = document.createElement('canvas'); cv.className = 'spectrum-bg'; cv.setAttribute('aria-hidden', 'true');
-    var veil = document.createElement('div'); veil.className = 'spectrum-veil'; veil.setAttribute('aria-hidden', 'true');
-    root.appendChild(cv); root.appendChild(veil); // on <html>, so page shells that hide body children never hide it
+    root.appendChild(cv); // on <html>, so page shells that hide body children never hide it
     root.classList.add('rz-spectrum');
-    var home = !!document.querySelector('.rz-home > .rz-hero');
-    spec = createSpectrum(cv, { cycleMs: 60000, state: home ? 'magenta' : undefined, homeHero: true }); window.rzSpectrum = spec;
-    if (!('IntersectionObserver' in window)) return;
-    var io = new IntersectionObserver(function(es){ es.forEach(function(e){ var s = e.target.getAttribute('data-spectrum'); if (e.isIntersecting && s) spec.setState(s); }); }, { rootMargin: '-48% 0px -48% 0px', threshold: 0 });
-    var seen = new WeakSet();
-    watchSections = function(){ document.querySelectorAll('[data-spectrum]').forEach(function(el){ if (!seen.has(el)) { seen.add(el); io.observe(el); } }); };
+    spec = createSpectrum(cv); window.rzSpectrum = spec;
   }
   var watchSections = function(){};
 
@@ -359,11 +291,12 @@
   addEventListener('pageshow', function(){ document.querySelectorAll('[data-rz-vt-on]').forEach(function(el){ el.style.viewTransitionName = ''; el.removeAttribute('data-rz-vt-on'); }); });
 
   function scan(){
-    // The paper homepage keeps its still spread. Project cards there still sink under the pointer.
+    // The paper homepage keeps its magazine layout. The light mesh still sits behind it, and project cards still sink.
+    background();
     if (root.classList.contains('rz-paper')) { sinkAll(); return; }
-    background(); watchSections(); split(); reveal(); kinetic(); loops(); parallax();
+    watchSections(); split(); reveal(); kinetic(); loops(); parallax();
   }
-  if ('MutationObserver' in window) { var mt = 0; new MutationObserver(function(){ clearTimeout(mt); mt = setTimeout(function(){ if (root.classList.contains('rz-paper')) { sinkAll(); return; } split(); reveal(); kinetic(); loops(); parallax(); }, 120); }).observe(root, { childList: true, subtree: true }); }
+  if ('MutationObserver' in window) { var mt = 0; new MutationObserver(function(){ clearTimeout(mt); mt = setTimeout(function(){ background(); if (root.classList.contains('rz-paper')) { sinkAll(); return; } split(); reveal(); kinetic(); loops(); parallax(); }, 120); }).observe(root, { childList: true, subtree: true }); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scan); else scan();
   [400, 1200, 2600].forEach(function(ms){ setTimeout(scan, ms); });
   window.rzFxScan = scan;

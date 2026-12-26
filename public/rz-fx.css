@@ -18,6 +18,7 @@
 /* Light moving mesh: fixed behind every public page. Page grounds go clear so the field can show. */
 html.rz-spectrum,
 html.rz-spectrum body,
+html.rz-spectrum #root,
 html.rz-spectrum.rz-paper,
 html.rz-spectrum.rz-paper body,
 html.rz-spectrum.rz-flux-public,
@@ -27,6 +28,19 @@ html.rz-spectrum.tl-history body,
 html.rz-spectrum.release-mode,
 html.rz-spectrum.release-mode body{background:transparent!important;background-image:none!important}
 html.rz-spectrum.rz-flux-public body::before{display:none!important;content:none!important}
+/* One continuous field. The old inset shell, gutter and solid page fills split the ground. */
+html.rz-spectrum:not(.site-embedded) body:has(.site-nav),
+html.rz-spectrum.rz-flux-public:not(.site-embedded) body:has(.site-nav),
+html.rz-spectrum.release-mode:not(.site-embedded) body:has(.site-nav),
+html.rz-spectrum.tl-history:not(.site-embedded) body:has(.site-nav),
+html.rz-spectrum.rz-home-page body{padding:0!important;background:transparent!important}
+html.rz-spectrum:not(.site-embedded) body:has(.site-nav) .page-shell,
+html.rz-spectrum:not(.site-embedded) body:has(.site-nav) div:has(> .site-nav),
+html.rz-spectrum .page-shell,
+html.rz-spectrum .rz-flow,
+html.rz-spectrum .rz-flow .rz-stage,
+html.rz-spectrum .rz-ft,
+html.rz-spectrum .paper-ft{max-width:none!important;margin-left:0!important;margin-right:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important;background:transparent!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html.rz-spectrum.rz-paper:not(.site-embedded) body:has(.site-nav) .page-shell,
 html.rz-spectrum.rz-flux-public:not(.site-embedded) body:has(.site-nav),
 html.rz-spectrum.release-mode:not(.site-embedded) body:has(.site-nav),

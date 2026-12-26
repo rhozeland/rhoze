@@ -15,5 +15,16 @@ describe("start intake", () => {
     expect(stepsFor(EMPTY)[0]).toBe("idea");
     expect(page).not.toContain("What would you like to do?");
     expect(page).toContain("Tell us what you're making");
+    expect(page).not.toContain("rz-start-reel");
+    expect(page).not.toContain("rz-start-dark");
+  });
+
+  it("keeps Start on the shared light mesh, without a black canvas", () => {
+    const css = readFileSync("src/start/start-intake.css", "utf8");
+    const html = readFileSync("start.html", "utf8");
+    expect(css).not.toContain("background: #000");
+    expect(css).not.toContain("rz-start-reel");
+    expect(html).not.toContain("background:#000");
+    expect(html).toContain("/rz-fx.js");
   });
 });

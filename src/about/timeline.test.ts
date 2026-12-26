@@ -50,8 +50,13 @@ describe("about timeline", () => {
     expect(about).toContain("<DepthFrame");
     expect(story).toContain("data-tl-live");
     expect(css).toContain(".tl-spine");
-    expect(css).toContain("overflow-x:visible");
-    expect(readFileSync("public/site-nav.css", "utf8")).toContain("html.tl-history:not(.site-embedded) body:has(.site-nav){padding:var(--site-page-gutter)!important");
+    expect(css).toContain("overflow:visible");
+    expect(readFileSync("public/site-nav.css", "utf8")).toContain("html.tl-history:not(.site-embedded) body:has(.site-nav){padding:0!important;background:transparent!important");
+    expect(readFileSync("about.html", "utf8")).toContain('src="/rz-fx.js"');
+    expect(readFileSync("about.html", "utf8")).toContain('href="/rz-fx.css"');
+    expect(readFileSync("public/story.css", "utf8")).toContain("background:transparent");
+    expect(readFileSync("public/story.css", "utf8")).toContain("html.tl-history{background:");
+    expect(css).toContain("min-width:148px");
     expect(readFileSync("public/site-nav.css", "utf8")).toContain("html.release-mode:not(.site-embedded) body:has(.site-nav){padding:var(--site-page-gutter)!important");
     expect(css).toContain("prefers-reduced-motion");
     expect(about + css).not.toMatch(/rainbow|iridescent|conic-gradient/i);

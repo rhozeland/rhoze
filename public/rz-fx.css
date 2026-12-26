@@ -66,6 +66,9 @@ html.rz-spectrum .story-page,
 html.rz-spectrum .tl-shell.rz-flow,
 html.rz-spectrum .tl-shell .rz-stage,
 html.rz-spectrum .tl-rail,
+html.rz-spectrum .tl-podcast,
+html.rz-spectrum .rz-flow,
+html.rz-spectrum .rz-stage,
 html.rz-spectrum.tl-history:not(.site-embedded) body:has(.site-nav) div:has(> .site-nav){background:transparent!important}
 .gradient-canvas{display:none!important}
 

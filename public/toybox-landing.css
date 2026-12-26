@@ -63,6 +63,9 @@ html.toy-intro-lock, html.toy-intro-lock body { overflow: hidden; }
   transform: translate(-50%, -50%) scale(0.4);
   transition: left 700ms cubic-bezier(.2,.8,.2,1), top 700ms cubic-bezier(.2,.8,.2,1), opacity 280ms ease, transform 700ms cubic-bezier(.2,.8,.2,1);
 }
+.toy-intro.is-formed .toy-mosaic {
+  animation: toy-breathe 3.6s ease-in-out infinite;
+}
 .toy-mosaic img {
   display: block;
   width: 100%;
@@ -70,7 +73,6 @@ html.toy-intro-lock, html.toy-intro-lock body { overflow: hidden; }
   object-fit: cover;
   border-radius: 16px;
 }
-.toy-intro.is-formed .toy-mosaic { opacity: 1; }
 .toy-skip {
   position: absolute;
   right: 24px;
@@ -96,6 +98,22 @@ html.toy-intro-lock, html.toy-intro-lock body { overflow: hidden; }
   transform: translateZ(0);
   clip-path: inset(0);
 }
+.toy-hero .toy-kicker,
+.toy-hero h1,
+.toy-hero > p,
+.toy-hero .toy-actions,
+.toy-cylinder-wrap,
+.toy-scroll-hint {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 700ms cubic-bezier(.2,.8,.2,1), transform 800ms cubic-bezier(.2,.8,.2,1);
+}
+.toy-hero.is-in .toy-kicker { opacity: 1; transform: none; transition-delay: 40ms; }
+.toy-hero.is-in h1 { opacity: 1; transform: none; transition-delay: 120ms; }
+.toy-hero.is-in > p { opacity: 1; transform: none; transition-delay: 200ms; }
+.toy-hero.is-in .toy-actions { opacity: 1; transform: none; transition-delay: 280ms; }
+.toy-hero.is-in .toy-cylinder-wrap { opacity: 1; transform: translateY(0); transition-delay: 360ms; }
+.toy-hero.is-in .toy-scroll-hint { opacity: 1; transform: none; transition-delay: 520ms; }
 .toy-hero h1 {
   margin: 0;
   max-width: 16ch;
@@ -175,17 +193,28 @@ html.toy-intro-lock, html.toy-intro-lock body { overflow: hidden; }
   font: 500 0.75rem/1 Inter, Arial, sans-serif;
   letter-spacing: 0.14em;
   text-transform: uppercase;
+  animation: toy-bob 2.4s ease-in-out infinite;
 }
 .toy-hero { position: relative; }
 .toy-statement, .toy-scatter, .toy-work, .toy-services, .toy-approach, .toy-strip, .toy-close {
   padding: 120px 24px 88px;
   background: transparent;
 }
-.toy-statement {
-  min-height: 70vh;
+.toy-statement, .toy-scatter, .toy-services, .toy-approach, .toy-strip {
+  padding: 0;
+  height: 220vh;
+}
+.toy-scatter { height: 240vh; }
+.toy-services { height: 280vh; }
+.toy-strip { height: 200vh; overflow: hidden; }
+.toy-pin {
+  position: sticky;
+  top: 0;
+  min-height: 100vh;
   display: grid;
   place-items: center;
-  text-align: center;
+  padding: 108px 24px 48px;
+  box-sizing: border-box;
 }
 .toy-statement h2, .toy-scatter h2, .toy-work h2, .toy-services h2, .toy-approach h2, .toy-close h2 {
   margin: 0;
@@ -193,18 +222,32 @@ html.toy-intro-lock, html.toy-intro-lock body { overflow: hidden; }
   font: 700 clamp(2rem, 4.6vw, 4.2rem)/1.02 "Neue Haas Grotesk Display Pro", Inter, Arial, sans-serif;
   letter-spacing: -0.035em;
 }
-.toy-statement h2 { max-width: 16ch; }
-.toy-scatter {
-  position: relative;
-  min-height: 100vh;
+.toy-phrases { position: relative; width: min(920px, 92vw); min-height: 2.6em; text-align: center; }
+.toy-phrases h2 { width: 100%; }
+.toy-phrases h2 {
+  position: absolute;
+  inset: 0;
   display: grid;
   place-items: center;
-  overflow: hidden;
-  transform: translateZ(0);
+  max-width: none;
+  opacity: 0;
+  transform: translateY(18px) scale(0.96);
 }
+.toy-scatter { overflow: hidden; }
+.toy-scatter .toy-pin { overflow: hidden; }
+.toy-scatter h2 { position: relative; z-index: 3; }
 .toy-scatter .toy-card {
   position: absolute;
+  z-index: 1;
   width: min(22vw, 150px);
+  will-change: transform;
+}
+.toy-work { padding-top: 72px; }
+.toy-work-head {
+  position: sticky;
+  top: 84px;
+  z-index: 5;
+  padding: 12px 0 18px;
 }
 .toy-work-head, .toy-services-head {
   display: flex;
@@ -233,7 +276,10 @@ html.toy-intro-lock, html.toy-intro-lock body { overflow: hidden; }
   align-items: center;
   color: inherit;
   text-decoration: none;
+  opacity: 0.28;
+  transform: translateY(36px);
 }
+.toy-story.is-in { opacity: 1; transform: none; }
 .toy-story .toy-thumbs { display: grid; gap: 8px; }
 .toy-story .toy-thumbs .toy-card,
 .toy-story .toy-cover.toy-card {
@@ -249,11 +295,22 @@ html.toy-intro-lock, html.toy-intro-lock body { overflow: hidden; }
   font: 700 clamp(1.4rem, 2.4vw, 2.2rem)/1.05 "Neue Haas Grotesk Display Pro", Inter, Arial, sans-serif;
 }
 .toy-story p { margin: 0; font: 400 0.98rem/1.45 Inter, Arial, sans-serif; }
+.toy-sweep {
+  margin: 0 0 8px;
+  min-height: 1.2em;
+  font: 700 clamp(1.6rem, 3.4vw, 2.8rem)/1 "Neue Haas Grotesk Display Pro", Inter, Arial, sans-serif;
+  letter-spacing: -0.03em;
+  text-align: center;
+}
+.toy-sweep b {
+  display: inline-block;
+  font-weight: 700;
+}
 .toy-services-stage {
   position: relative;
   width: min(980px, 100%);
-  min-height: 680px;
-  margin: 28px auto 0;
+  min-height: min(68vh, 680px);
+  margin: 8px auto 0;
 }
 .toy-service {
   position: absolute;
@@ -262,8 +319,7 @@ html.toy-intro-lock, html.toy-intro-lock body { overflow: hidden; }
   width: min(22vw, 168px);
   color: inherit;
   text-decoration: none;
-  transform: translate(-50%, -50%) rotate(var(--stack, 0deg));
-  transition: transform 700ms cubic-bezier(.2,.8,.2,1);
+  will-change: transform;
 }
 .toy-service .toy-card {
   position: relative;
@@ -278,15 +334,10 @@ html.toy-intro-lock, html.toy-intro-lock body { overflow: hidden; }
   font: 500 0.72rem/1.2 Inter, Arial, sans-serif;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  opacity: 0;
 }
-.toy-services.is-open .toy-service {
-  top: 8px;
-  transform: translate(calc(-50% + var(--gx)), var(--gy)) rotate(0deg);
-}
-.toy-approach {
-  min-height: 70vh;
-  display: grid;
-  place-items: center;
+.toy-approach .toy-pin {
+  clip-path: circle(0% at 50% 100%);
 }
 .toy-approach blockquote {
   margin: 18px 0 0;
@@ -296,12 +347,12 @@ html.toy-intro-lock, html.toy-intro-lock body { overflow: hidden; }
   border-radius: 24px;
   font: 400 1.05rem/1.5 Inter, Arial, sans-serif;
 }
-.toy-strip { overflow: hidden; padding-left: 0; padding-right: 0; }
+.toy-strip-pin { padding: 128px 0 48px; overflow: hidden; align-content: center; }
 .toy-strip-track {
   display: flex;
   gap: 18px;
   width: max-content;
-  animation: toy-marquee 28s linear infinite;
+  will-change: transform;
 }
 .toy-strip .toy-card { position: relative; left: auto; top: auto; width: 180px; flex: 0 0 auto; }
 .toy-strip-copy {
@@ -320,8 +371,20 @@ html.toy-intro-lock, html.toy-intro-lock body { overflow: hidden; }
   padding-bottom: 96px;
 }
 .toy-close p { margin: 0; max-width: 40ch; }
+.toy-close [data-toy-type]::after {
+  content: "";
+  display: inline-block;
+  width: 0.08em;
+  height: 0.82em;
+  margin-left: 0.06em;
+  background: #231F20;
+  animation: toy-caret 0.9s steps(1) infinite;
+  vertical-align: -0.06em;
+}
 @keyframes toy-spin { to { transform: rotate(360deg); } }
-@keyframes toy-marquee { to { transform: translateX(-50%); } }
+@keyframes toy-bob { 50% { transform: translateY(6px); } }
+@keyframes toy-breathe { 50% { transform: translate(-50%, -50%) scale(1.04); } }
+@keyframes toy-caret { 50% { opacity: 0; } }
 @media (max-width: 800px) {
   .toy-story { grid-template-columns: 1fr; }
   .toy-story .toy-thumbs { grid-template-columns: repeat(3, 1fr); }
@@ -331,11 +394,19 @@ html.toy-intro-lock, html.toy-intro-lock body { overflow: hidden; }
   .toy-logo-stage { width: min(78vw, 320px); height: min(74vw, 306px); }
   .toy-cylinder .toy-card { width: min(24vw, 92px); }
   .toy-cylinder-wrap { height: min(40vh, 320px); margin-top: 24px; }
-  .toy-services-stage { min-height: 980px; }
+  .toy-statement, .toy-scatter, .toy-services, .toy-approach, .toy-strip { height: 190vh; }
   .toy-service { width: min(36vw, 140px); }
   .toy-scroll-hint { right: 16px; bottom: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .toy-orbit-words, .toy-strip-track { animation: none; }
+  .toy-orbit-words, .toy-scroll-hint, .toy-intro.is-formed .toy-mosaic, .toy-close [data-toy-type]::after { animation: none; }
   .toy-mosaic, .toy-service { transition: none; }
+  .toy-hero .toy-kicker, .toy-hero h1, .toy-hero > p, .toy-hero .toy-actions, .toy-cylinder-wrap, .toy-scroll-hint,
+  .toy-story { opacity: 1; transform: none; }
+  .toy-statement, .toy-scatter, .toy-services, .toy-approach, .toy-strip { height: auto; }
+  .toy-pin { position: relative; min-height: 0; }
+  .toy-phrases h2 { position: relative; opacity: 1; transform: none; }
+  .toy-phrases h2 + h2 { display: none; }
+  .toy-approach .toy-pin { clip-path: none; }
+  .toy-service-label { opacity: 1; }
 }

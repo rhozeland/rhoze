@@ -366,8 +366,8 @@ html.release-mode .rz-shop2-shell > header.site-nav.rz-hd.is-stuck::before{
     transform:none !important;justify-content:flex-start !important;top:12px !important;padding:0 8px !important;
   }
 }
-/* History keeps the landing-page menu inset. The frame stays unclipped so the year rail is fully visible. */
-html.tl-history:not(.site-embedded) body:has(.site-nav){padding:var(--site-page-gutter)!important;background:#fff!important}
-html.tl-history:not(.site-embedded) body:has(.site-nav) div:has(> .site-nav){overflow:visible!important;background:#fff!important}
+/* History keeps the year rail unclipped and lets the shared moving mesh show through. */
+html.tl-history:not(.site-embedded) body:has(.site-nav){padding:0!important;background:transparent!important}
+html.tl-history:not(.site-embedded) body:has(.site-nav) div:has(> .site-nav){overflow:visible!important;background:transparent!important;max-width:none!important;border:0!important;border-radius:0!important}
 html.dark.tl-history:not(.site-embedded) body:has(.site-nav),
-html.dark.tl-history:not(.site-embedded) body:has(.site-nav) div:has(> .site-nav){background:#161314!important}
+html.dark.tl-history:not(.site-embedded) body:has(.site-nav) div:has(> .site-nav){background:transparent!important}

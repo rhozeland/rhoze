@@ -28,6 +28,18 @@
   var stage = home.querySelector("[data-toy-logo]");
   var cylinder = home.querySelector("[data-toy-cylinder]");
   var skip = home.querySelector("[data-toy-skip]");
+  var hero = home.querySelector(".toy-hero");
+  var scatterCards = [];
+  var serviceItems = [];
+  var storyNodes = [];
+  var spin = 0;
+  var shown = { statement: 0, scatter: 0, services: 0, approach: 0, strip: 0, hero: 0 };
+  var typed = 0;
+  var typeStarted = 0;
+
+  function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function ease(t) { return 1 - Math.pow(1 - t, 3); }
 
   function cardLink(project, className) {
     var a = document.createElement("a");
@@ -118,6 +130,7 @@
     if (!intro || intro.classList.contains("is-done")) return;
     intro.classList.add("is-done");
     document.documentElement.classList.remove("toy-intro-lock");
+    if (hero) hero.classList.add("is-in");
     if (window.rzFxScan) window.rzFxScan();
   }
 
@@ -140,6 +153,7 @@
         card.style.width = tileW * 0.78 + "%";
         card.style.height = tileH * 0.78 + "%";
         card.style.transitionDelay = Math.min(i * 18, 420) + "ms";
+        card.style.animationDelay = (i % 7) * 120 + "ms";
         var photo = document.createElement("img");
         photo.src = project.image;
         photo.alt = "";
@@ -172,19 +186,24 @@
         var project = projects[(r * 3 + i) % projects.length];
         var card = cardLink(project);
         var angle = (i / cols) * 360 + (r % 2 ? 180 / cols : 0);
-        card.style.transform = "translate(-50%, -50%) rotateY(" + angle + "deg) translateZ(" + radius + "px) translateY(" + (y0 + r * rowGap) + "px)";
+        card.dataset.angle = String(angle);
+        card.dataset.radius = String(radius);
+        card.dataset.lift = String(y0 + r * rowGap);
         cylinder.appendChild(card);
       }
     }
-    if (reduce) return;
-    var spin = 0;
-    function tick() {
-      spin += 0.16;
-      cylinder.style.transform = "rotateY(" + spin + "deg)";
-      clipCardsUnderHeader();
-      requestAnimationFrame(tick);
-    }
-    requestAnimationFrame(tick);
+  }
+
+  function placeCylinder(time) {
+    if (!cylinder) return;
+    cylinder.querySelectorAll(".toy-card").forEach(function (card, i) {
+      var angle = Number(card.dataset.angle || 0);
+      var radius = Number(card.dataset.radius || 280);
+      var lift = Number(card.dataset.lift || 0);
+      var bob = reduce ? 0 : Math.sin(time / 700 + i * 0.7) * 6;
+      card.style.transform = "translate(-50%, -50%) rotateY(" + angle + "deg) translateZ(" + radius + "px) translateY(" + (lift + bob) + "px)";
+    });
+    if (!reduce) cylinder.style.transform = "rotateY(" + spin + "deg)";
   }
 
   function clipCardsUnderHeader() {
@@ -203,17 +222,22 @@
   }
 
   function buildScatter() {
-    var scatter = home.querySelector("[data-toy-scatter]");
+    var scatter = home.querySelector("[data-toy-scatter] .toy-pin") || home.querySelector("[data-toy-scatter]");
     if (!scatter) return;
     var spots = [
-      [8, 16], [78, 12], [4, 68], [82, 64], [18, 78], [70, 80], [46, 8]
+      [8, 18], [78, 14], [6, 68], [80, 64], [20, 78], [68, 80], [46, 8]
     ];
     projects.forEach(function (project, i) {
       var card = cardLink(project);
-      var spot = spots[i % spots.length];
-      card.style.left = spot[0] + "%";
-      card.style.top = spot[1] + "%";
       scatter.appendChild(card);
+      scatterCards.push({
+        el: card,
+        x: spots[i % spots.length][0],
+        y: spots[i % spots.length][1],
+        speed: 0.55 + (i % 4) * 0.22,
+        phase: i * 0.9,
+        rot: ((i % 5) - 2) * 4
+      });
     });
   }
 
@@ -239,26 +263,17 @@
       a.appendChild(cover);
       a.appendChild(copy);
       host.appendChild(a);
+      storyNodes.push(a);
     });
   }
 
   function buildServices() {
     var stageEl = home.querySelector("[data-toy-services]");
-    var section = home.querySelector(".toy-services");
-    if (!stageEl || !section) return;
+    if (!stageEl) return;
     services.forEach(function (service, i) {
-      var cols = window.innerWidth < 800 ? 2 : 4;
-      var col = i % cols;
-      var row = Math.floor(i / cols);
       var item = document.createElement("a");
       item.className = "toy-service";
       item.href = service.href;
-      var gapX = window.innerWidth < 800 ? 156 : 200;
-      var gapY = window.innerWidth < 800 ? 236 : 268;
-      var originX = (cols - 1) / 2;
-      item.style.setProperty("--gx", ((col - originX) * gapX) + "px");
-      item.style.setProperty("--gy", (row * gapY) + "px");
-      item.style.setProperty("--stack", (((i % 5) - 2) * 8) + "deg");
       var card = document.createElement("span");
       card.className = "toy-card";
       var img = document.createElement("img");
@@ -271,14 +286,8 @@
       item.appendChild(card);
       item.appendChild(label);
       stageEl.appendChild(item);
+      serviceItems.push(item);
     });
-    if (reduce || !("IntersectionObserver" in window)) { section.classList.add("is-open"); return; }
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) section.classList.add("is-open");
-      });
-    }, { threshold: 0.18, rootMargin: "0px 0px -8% 0px" });
-    io.observe(section);
   }
 
   function buildStrip() {
@@ -293,6 +302,211 @@
     }
     fill();
     fill();
+    fill();
+  }
+
+  function sectionProgress(el) {
+    if (!el) return 0;
+    var rect = el.getBoundingClientRect();
+    var total = el.offsetHeight - window.innerHeight;
+    if (total <= 1) return rect.top < window.innerHeight * 0.45 ? 1 : 0;
+    return clamp(-rect.top / total, 0, 1);
+  }
+
+  function paintStatement(progress) {
+    var phrases = home.querySelectorAll(".toy-phrases h2");
+    if (!phrases.length) return;
+    var slot = 1 / phrases.length;
+    phrases.forEach(function (phrase, i) {
+      var local = clamp((progress - i * slot) / slot, 0, 1);
+      var fadeIn = ease(clamp(local / 0.28, 0, 1));
+      var fadeOut = i === phrases.length - 1 ? 1 : 1 - ease(clamp((local - 0.72) / 0.28, 0, 1));
+      var vis = Math.min(fadeIn, fadeOut);
+      if (progress <= 0.001 && i === 0) vis = 1;
+      phrase.style.opacity = vis.toFixed(3);
+      phrase.style.transform = "translateY(" + ((1 - vis) * 22).toFixed(1) + "px) scale(" + (0.94 + vis * 0.06).toFixed(3) + ")";
+    });
+  }
+
+  function paintScatter(progress, time) {
+    var title = home.querySelector("#culture-title");
+    if (title) {
+      var titleIn = ease(clamp(progress / 0.18, 0, 1));
+      title.style.opacity = titleIn.toFixed(3);
+      title.style.transform = "scale(" + (0.92 + titleIn * 0.08).toFixed(3) + ")";
+    }
+    scatterCards.forEach(function (card, i) {
+      var spread = ease(clamp((progress + 0.18) / 0.46, 0, 1));
+      var drift = (progress - 0.35) * card.speed * 10;
+      var bob = reduce ? 0 : Math.sin(time / 640 + card.phase) * 10;
+      var x = clamp(lerp(46, card.x, spread), 8, 86);
+      var y = clamp(lerp(42, card.y, spread) + drift, 14, 82);
+      var scale = lerp(0.78, 1, spread);
+      if (progress > 0.78 && i === 2) {
+        var grow = ease(clamp((progress - 0.78) / 0.22, 0, 1));
+        scale = lerp(1, 1.7, grow);
+        x = lerp(card.x, 42, grow);
+        y = lerp(y, 36, grow);
+      }
+      card.el.style.left = x + "%";
+      card.el.style.top = y + "%";
+      card.el.style.transform = "translate(-50%, -50%) translateY(" + bob.toFixed(1) + "px) rotate(" + (card.rot * (1 - spread * 0.4)).toFixed(2) + "deg) scale(" + scale.toFixed(3) + ")";
+    });
+  }
+
+  function paintStories(time) {
+    storyNodes.forEach(function (story, i) {
+      var box = story.getBoundingClientRect();
+      var enter = clamp((window.innerHeight * 0.92 - box.top) / (window.innerHeight * 0.38), 0, 1);
+      var leave = clamp((box.bottom - 80) / 180, 0, 1);
+      var vis = reduce ? 1 : Math.min(ease(enter), leave);
+      story.style.opacity = (0.2 + vis * 0.8).toFixed(3);
+      story.style.transform = "translateY(" + ((1 - vis) * 42).toFixed(1) + "px)";
+      story.querySelectorAll(".toy-card").forEach(function (card, c) {
+        var bob = reduce ? 0 : Math.sin(time / 780 + i + c) * 5;
+        card.style.transform = "translateY(" + bob.toFixed(1) + "px)";
+      });
+    });
+  }
+
+  function paintServices(progress, time) {
+    var sweep = home.querySelector("[data-toy-sweep]");
+    var head = home.querySelector(".toy-services-head");
+    if (head) head.style.opacity = (1 - clamp((progress - 0.12) / 0.16, 0, 1) * 0.15).toFixed(3);
+    if (sweep) {
+      var word = sweep.querySelector("b");
+      var lead = sweep.querySelector("span");
+      var inWord = ease(clamp((progress + 0.02) / 0.16, 0, 1));
+      if (lead) lead.style.transform = "translateX(" + ((1 - inWord) * -24).toFixed(1) + "px)";
+      if (word) {
+        word.style.opacity = inWord.toFixed(3);
+        word.style.transform = "translateX(" + ((1 - inWord) * 48).toFixed(1) + "px)";
+      }
+      sweep.style.opacity = (1 - clamp((progress - 0.34) / 0.12, 0, 1)).toFixed(3);
+    }
+    var mobile = window.innerWidth < 800;
+    var cols = mobile ? 2 : 4;
+    var gapX = mobile ? 156 : 200;
+    var gapY = mobile ? 236 : 278;
+    serviceItems.forEach(function (item, i) {
+      var fly = ease(clamp((progress - 0.18 - i * 0.035) / 0.22, 0, 1));
+      var open = ease(clamp((progress - 0.62) / 0.28, 0, 1));
+      var col = i % cols;
+      var row = Math.floor(i / cols);
+      var originX = (cols - 1) / 2;
+      var stackRot = ((i % 5) - 2) * 8;
+      var arcX = lerp(window.innerWidth * 0.46, 0, fly) + Math.sin(fly * Math.PI) * 70;
+      var arcY = lerp(80, 0, fly) - Math.sin(fly * Math.PI) * 90;
+      var gridX = (col - originX) * gapX;
+      var gridY = row * gapY - 40;
+      var x = lerp(arcX, gridX, open);
+      var y = lerp(arcY, gridY, open);
+      var rot = lerp(lerp(18, stackRot, fly), 0, open);
+      var bob = reduce ? 0 : Math.sin(time / 700 + i) * 6;
+      var scale = lerp(0.72, 1, fly);
+      item.style.opacity = fly.toFixed(3);
+      item.style.transform = "translate(calc(-50% + " + x.toFixed(1) + "px), calc(-50% + " + (y + bob).toFixed(1) + "px)) rotate(" + rot.toFixed(2) + "deg) scale(" + scale.toFixed(3) + ")";
+      var label = item.querySelector(".toy-service-label");
+      if (label) label.style.opacity = open.toFixed(3);
+    });
+  }
+
+  function paintApproach(progress) {
+    var pin = home.querySelector("[data-toy-approach] .toy-pin");
+    if (!pin) return;
+    var open = reduce ? 1 : ease(clamp(progress / 0.55, 0, 1));
+    pin.style.clipPath = "circle(" + (open * 140).toFixed(1) + "% at 50% 100%)";
+    var copy = pin.firstElementChild;
+    if (copy) {
+      copy.style.opacity = open.toFixed(3);
+      copy.style.transform = "translateY(" + ((1 - open) * 28).toFixed(1) + "px)";
+    }
+  }
+
+  function paintStrip(progress, time) {
+    var track = home.querySelector("[data-toy-strip]");
+    if (!track) return;
+    var max = Math.max(0, track.scrollWidth / 3);
+    var idle = reduce ? 0 : (time / 40) % Math.max(max, 1);
+    var shift = (progress * max + idle) % Math.max(max, 1);
+    track.style.transform = "translateX(" + (-shift).toFixed(1) + "px)";
+    track.querySelectorAll(".toy-card").forEach(function (card, i) {
+      var bob = reduce ? 0 : Math.sin(time / 620 + i) * 7;
+      card.style.transform = "translateY(" + bob.toFixed(1) + "px) rotate(" + (Math.sin(time / 900 + i) * 2).toFixed(2) + "deg)";
+    });
+  }
+
+  function paintClose(time) {
+    var node = home.querySelector("[data-toy-type]");
+    var section = home.querySelector(".toy-close");
+    if (!node || !section) return;
+    var full = "Start a project.";
+    if (reduce) { node.textContent = full; return; }
+    var box = section.getBoundingClientRect();
+    if (box.top < window.innerHeight * 0.78 && !typeStarted) typeStarted = time;
+    if (!typeStarted) { node.textContent = ""; return; }
+    var count = clamp(Math.floor((time - typeStarted) / 70), 0, full.length);
+    if (count !== typed) {
+      typed = count;
+      node.textContent = full.slice(0, typed);
+    }
+    section.querySelectorAll(".toy-actions a").forEach(function (btn, i) {
+      var bob = Math.sin(time / 700 + i) * 3;
+      btn.style.transform = "translateY(" + bob.toFixed(1) + "px)";
+    });
+  }
+
+  function paintHero(time) {
+    if (!hero) return;
+    var rect = hero.getBoundingClientRect();
+    var leave = clamp((-rect.top) / Math.max(rect.height * 0.7, 1), 0, 1);
+    shown.hero += (leave - shown.hero) * 0.16;
+    var copy = hero.querySelectorAll(".toy-kicker, h1, p, .toy-actions");
+    copy.forEach(function (el) {
+      if (!hero.classList.contains("is-in")) return;
+      el.style.opacity = (1 - shown.hero).toFixed(3);
+      el.style.transform = "translateY(" + (-shown.hero * 36).toFixed(1) + "px)";
+    });
+    var wrap = hero.querySelector(".toy-cylinder-wrap");
+    if (wrap && hero.classList.contains("is-in")) {
+      wrap.style.opacity = (1 - shown.hero * 0.35).toFixed(3);
+      wrap.style.transform = "translateY(" + (shown.hero * 28).toFixed(1) + "px) scale(" + (1 - shown.hero * 0.06).toFixed(3) + ")";
+    }
+  }
+
+  function tick(time) {
+    if (!reduce) spin += 0.16;
+    placeCylinder(time);
+    var statement = home.querySelector("[data-toy-statement]");
+    var scatter = home.querySelector("[data-toy-scatter]");
+    var servicesSection = home.querySelector(".toy-services");
+    var approach = home.querySelector("[data-toy-approach]");
+    var strip = home.querySelector(".toy-strip");
+    shown.statement += (sectionProgress(statement) - shown.statement) * 0.18;
+    shown.scatter += (sectionProgress(scatter) - shown.scatter) * 0.16;
+    shown.services += (sectionProgress(servicesSection) - shown.services) * 0.16;
+    shown.approach += (sectionProgress(approach) - shown.approach) * 0.16;
+    shown.strip += (sectionProgress(strip) - shown.strip) * 0.16;
+    if (!reduce) {
+      paintHero(time);
+      paintStatement(shown.statement);
+      paintScatter(shown.scatter, time);
+      paintStories(time);
+      paintServices(shown.services, time);
+      paintApproach(shown.approach);
+      paintStrip(shown.strip, time);
+      paintClose(time);
+    } else {
+      paintStatement(1);
+      paintScatter(0.55, time);
+      paintStories(time);
+      paintServices(1, time);
+      paintApproach(1);
+      paintStrip(0, time);
+      paintClose(time);
+    }
+    clipCardsUnderHeader();
+    requestAnimationFrame(tick);
   }
 
   buildOrbit();
@@ -303,8 +517,7 @@
   buildStrip();
   if (skip) skip.addEventListener("click", finishIntro);
   playIntro();
-  clipCardsUnderHeader();
-  window.addEventListener("scroll", clipCardsUnderHeader, { passive: true });
-  window.addEventListener("resize", clipCardsUnderHeader);
+  if (reduce && hero) hero.classList.add("is-in");
+  requestAnimationFrame(tick);
   if (window.rzFxScan) window.rzFxScan();
 })();

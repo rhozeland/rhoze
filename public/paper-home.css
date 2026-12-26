@@ -282,11 +282,13 @@ html.rz-paper .paper h2 {
   row-gap: 40px;
   margin-top: 32px;
 }
-/* Curved project gallery. Scroll moves the row; each card opens its project. */
+/* Curved project gallery. The row runs edge to edge; scroll reveals each project. */
 .paper-gallery {
   position: relative;
+  width: 100vw;
   height: 520vh;
   margin-top: 8px;
+  margin-left: calc(50% - 50vw);
 }
 .paper-gallery-pin {
   position: sticky;
@@ -298,8 +300,11 @@ html.rz-paper .paper h2 {
 }
 .paper-gallery-stage {
   position: relative;
-  height: min(62vh, 560px);
-  perspective: 1400px;
+  width: 100%;
+  height: min(68vh, 640px);
+  overflow: hidden;
+  perspective: 820px;
+  perspective-origin: 50% 46%;
   touch-action: pan-y;
   cursor: grab;
 }
@@ -307,17 +312,17 @@ html.rz-paper .paper h2 {
 .paper-gallery-card {
   position: absolute;
   left: 50%;
-  top: 46%;
+  top: 48%;
   display: block;
-  width: min(24vw, 280px);
+  width: min(28vw, 420px);
   aspect-ratio: 3 / 4;
   overflow: visible;
-  border-radius: 18px;
+  border-radius: 16px;
   background: transparent;
   color: #231F20;
   text-decoration: none;
   transform-style: preserve-3d;
-  will-change: transform, opacity;
+  will-change: transform, opacity, filter;
 }
 .paper-gallery-card img {
   display: block;
@@ -325,8 +330,25 @@ html.rz-paper .paper h2 {
   height: 100%;
   object-fit: cover;
   object-position: center;
-  border-radius: 18px;
+  border-radius: 16px;
   background: #161214;
+  box-shadow: 0 10px 18px rgba(35, 31, 32, 0.28), 0 28px 48px rgba(35, 31, 32, 0.26), 0 54px 90px rgba(35, 31, 32, 0.16);
+}
+.paper-gallery-reveal {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  grid-template-rows: repeat(9, 1fr);
+  overflow: hidden;
+  border-radius: 16px;
+  pointer-events: none;
+}
+.paper-gallery-reveal i {
+  background: #161214;
+  opacity: clamp(0, calc((var(--t, 0) - var(--reveal, 1)) * 9 + 0.2), 1);
+  transition: opacity 180ms linear;
 }
 .paper-gallery-label {
   position: absolute;
@@ -431,7 +453,7 @@ html.rz-paper :is(a, button) {
   /* Below 1024 the photograph moves under the words, across the full column. */
   .paper-spread { display: flex; flex-direction: column; padding: 48px 0 64px; }
   .paper-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .paper-gallery-card { width: min(42vw, 230px); }
+  .paper-gallery-card { width: min(38vw, 300px); }
 }
 /* Phones hide the centre word pill, so this bar is only the logo, the project
    button and the menu. A clear bar lets those dark marks sink into the work
@@ -459,8 +481,8 @@ html.rz-paper :is(a, button) {
   .paper-work { padding-top: 16px; }
   .paper-grid { grid-template-columns: 1fr; row-gap: 32px; margin-top: 20px; }
   .paper-gallery { height: 460vh; }
-  .paper-gallery-stage { height: min(58vh, 460px); }
-  .paper-gallery-card { width: min(62vw, 230px); }
+  .paper-gallery-stage { height: min(62vh, 520px); }
+  .paper-gallery-card { width: min(62vw, 280px); }
   .paper-close { margin-top: 48px; padding-bottom: 40px; }
   .paper-meta { flex-wrap: wrap; }
   html.rz-paper .paper-ft { padding: 20px 0; }
@@ -468,6 +490,6 @@ html.rz-paper :is(a, button) {
 @media (prefers-reduced-motion: reduce) {
   html.rz-paper :is(a, button) { transition: none; }
   .paper-plate, .paper-plate img, .paper-plate > .work-video { transition: none; }
-  .paper-gallery-card { transition: none; }
+  .paper-gallery-card, .paper-gallery-reveal i { transition: none; }
   .paper-plate:hover, .paper-plate:hover img, .paper-plate.is-hover-preview > .work-video { transform: none; }
 }

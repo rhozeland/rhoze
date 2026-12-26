@@ -27,6 +27,19 @@
 
   if (reduce) root.classList.add("is-static");
 
+  cards.forEach(function (card) {
+    if (card.querySelector(".paper-gallery-reveal")) return;
+    var layer = document.createElement("span");
+    layer.className = "paper-gallery-reveal";
+    layer.setAttribute("aria-hidden", "true");
+    for (var tile = 0; tile < 63; tile += 1) {
+      var cell = document.createElement("i");
+      cell.style.setProperty("--t", String(((tile * 17) % 63) / 63));
+      layer.appendChild(cell);
+    }
+    card.appendChild(layer);
+  });
+
   function clamp(value, min, max) {
     return Math.max(min, Math.min(max, value));
   }
@@ -82,21 +95,24 @@
 
   function layout() {
     var width = stage.clientWidth || window.innerWidth;
-    var spacing = Math.min(width * 0.22, 250);
+    var spacing = width / 3.7;
     cards.forEach(function (card, index) {
       var delta = wrap(index - progress);
       var depth = Math.abs(delta);
       var x = delta * spacing * spread;
       var y = (1 - spread) * ((index % 3) - 1) * 18;
-      var rotate = delta * -16 * spread;
-      var scale = (0.72 + 0.28 * spread) * (1 - Math.min(depth, 2.4) * 0.08);
+      var rotate = clamp(delta, -1.7, 1.7) * -36 * spread;
+      var scale = (0.78 + 0.22 * spread) * (1.08 - Math.min(depth, 2.2) * 0.05);
       var z = Math.round(40 - depth * 10);
+      var reveal = reduce || depth < 0.55 ? 1 : clamp(1 - (depth - 0.55) / 1.7, 0, 1) * spread;
       card.style.zIndex = String(z);
-      card.style.opacity = depth > 3.15 ? "0" : String(1 - Math.max(0, depth - 2.2) * 0.55);
-      card.style.pointerEvents = depth > 2.6 ? "none" : "auto";
+      card.style.opacity = depth > 3.4 ? "0" : "1";
+      card.style.filter = "brightness(" + (1 - Math.min(depth, 2.4) * 0.16) + ")";
+      card.style.pointerEvents = depth > 2.8 ? "none" : "auto";
+      card.style.setProperty("--reveal", reveal.toFixed(3));
       card.style.transform =
-        "translate(-50%, -50%) translate3d(" + x + "px," + y + "px," + (-depth * 70 * spread) + "px) rotateY(" + rotate + "deg) scale(" + scale + ")";
-      card.setAttribute("aria-hidden", depth > 2.6 ? "true" : "false");
+        "translate(-50%, -50%) translate3d(" + x + "px," + y + "px," + ((70 - depth * 90) * spread) + "px) rotateY(" + rotate + "deg) scale(" + scale + ")";
+      card.setAttribute("aria-hidden", depth > 2.8 ? "true" : "false");
       card.tabIndex = depth < 0.5 ? 0 : -1;
     });
     if (meter) meter.style.transform = "scaleX(" + (nearest(progress) + 1) / count + ")";

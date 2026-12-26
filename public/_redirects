@@ -13,3 +13,7 @@
 # The Catacombs case study was removed. Old addresses open Discover.
 /project/the-catacombs /discover.html 301
 /project/the-catacombs/ /discover.html 301
+/project/saunoa /discover.html 301
+/project/saunoa/ /discover.html 301
+/project/toronto-wholesale-meats /discover.html 301
+/project/toronto-wholesale-meats/ /discover.html 301

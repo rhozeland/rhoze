@@ -17,10 +17,12 @@ describe("cover manifest", () => {
     expect(readFileSync("public/rz-discover.css", "utf8")).not.toContain("scale(2.05)");
     expect(readFileSync("src/create/case-study.css", "utf8")).not.toContain("scale(2.25)");
   });
-  it("keeps the Runner's Club cover crop and leaves the meat shop off the public list", () => {
+  it("keeps the Runner's Club card on the outdoor 16:9 still and leaves the meat shop off the public list", () => {
     expect(COVERS["toronto-wholesale-meats" as keyof typeof COVERS]).toBeUndefined();
-    expect(COVERS["runners-club"].cover).toBe("/work/runners-club-cover.webp");
-    expect(COVERS["runners-club"].focal).toBe("50% 8%");
+    // The red portrait crop is gone. Cards use the outdoor still that matches the loop.
+    expect(COVERS["runners-club"].cover).toBeUndefined();
+    expect(COVERS["runners-club"].hero).toBe("/covers/runners-club-16x9.webp");
+    expect(COVERS["sefra-cozal"].loop16x9).toBeUndefined();
     expect(COVERS["semiah-after-the-night-ends"].hero).toBe("/covers/semiah-after-the-night-ends-16x9.webp");
   });
   it("keeps weak stills and Saunoa out of the hero list", () => {

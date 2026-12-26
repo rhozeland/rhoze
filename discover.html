@@ -3,12 +3,12 @@
 <head>
   <!-- YouTube refuses a player with no Referer (error 153). Bunny clips set their own policy on the element. -->
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-<script>!function(){document.documentElement.classList.remove('dark');document.documentElement.classList.add('rz-flux-public');}();</script>
+<script>!function(){document.documentElement.classList.remove('dark');}();</script>
 <!--URL-CLEAN--><script>!function(){try{var p=location.pathname;if(/\.html$/i.test(p)){var clean=p.replace(/\.html$/i,"")||"/";history.replaceState(null,"",clean+location.search+location.hash);}}catch(e){}}();</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Rhozeland: Discover</title>
-  <meta name="description" content="Explore Rhozeland's portfolio: a content house and ecosystem helping independent artists, musicians, and designers build, ship, and grow through one integrated platform." />
+  <meta name="description" content="Selected work from Rhozeland, a Toronto content house. Campaigns, events, live shows and photo." />
   <link rel="icon" href="/favicon.ico" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -27,7 +27,7 @@
   <link rel="stylesheet" href="/discover-toolbar.css" />
   <link rel="stylesheet" href="/rz-discover.css" />
   <link rel="stylesheet" href="/flux-public.css" />
-  <link rel="preload" as="image" href="/work/runners-club-cover.webp" />
+  <link rel="preload" as="image" href="/covers/sefra-cozal-16x9.webp" />
 </head>
 <body class="page-projects">
   <div class="gradient-canvas" aria-hidden="true"></div>
@@ -57,17 +57,12 @@
 
     <main>
 
-      <!-- Opening picture. The words sit on the scrim. Search and the category chips stay underneath. -->
-      <section class="pub-hero" data-ink="work" aria-labelledby="work-hero-title">
-        <!-- Same cover as Selected work: face and the Runner's Club mark, not a tight red crop. -->
-        <img src="/work/runners-club-cover.webp" alt="" width="1600" height="2400" fetchpriority="high" style="object-position:50% 8%" />
-        <div class="pub-hero-copy">
-          <span class="pub-bar" aria-hidden="true"></span>
-          <p class="pub-kicker">{ selected work }</p>
-          <h1 id="work-hero-title">The work.</h1>
-          <p>Campaigns, events, live shows and photo. Made in Toronto.</p>
-          <a class="rz-pill" href="/start">Start a project</a>
-        </div>
+      <!-- Paper header only. The old full-bleed red hero and the second huge band sat on top of the grid. -->
+      <section class="work-open" aria-labelledby="work-hero-title">
+        <p class="work-open-kicker">Toronto content house</p>
+        <h1 id="work-hero-title">The work.</h1>
+        <p>Campaigns, events, live shows and photo. Made in Toronto.</p>
+        <a class="rz-pill" href="/start">Start a project</a>
       </section>
 
       <div id="discover-explorer-root"></div>
@@ -130,15 +125,28 @@
         </div>
       </div>
 
-      <!-- One full-bleed picture before the grid. The cards below keep every project. -->
-      <a class="pub-band" href="/project/jsal-rising-phoenix">
-        <img src="/covers/jsal-rising-phoenix-16x9.webp" alt="" width="1376" height="768" loading="lazy" decoding="async" />
-        <span class="pub-band-copy"><span class="pub-kicker">{ live }</span><span class="pub-band-title">Rising Phoenix</span></span>
-      </a>
-
-      <!-- PROJECT GRID -->
+      <!-- PROJECT GRID. Cozal leads. Required case studies sit in the same 16:9 frame as every other card. -->
       <section class="section" id="discoverWorkSection" style="padding-left:0; padding-right:0; padding-top:0;">
         <div class="projects-grid" id="projectsGrid">
+          <a href="/project/sefra-cozal" data-kind="music" data-source-url="https://www.youtube.com/watch?v=WLpDRh8JsxY" class="work-card fade-in" data-hover-video="true" data-category="visual,audio" data-artist="Cozal" data-date="2026-07" data-order="0.1">
+            <img src="/covers/sefra-cozal-16x9.webp" alt="Sefra: Cozal" loading="eager" />
+            <video class="work-video" src="/covers/sefra-cozal-16x9.mp4" poster="/covers/sefra-cozal-16x9.webp" muted playsinline loop preload="none" aria-hidden="true"></video>
+            <div class="work-body"><h3>Sefra</h3><p class="artist-link" data-artist="Cozal">Cozal</p><span class="work-date">Jul 2026</span></div>
+          </a>
+          <a href="/project/jsal-rising-phoenix" data-kind="event" class="work-card fade-in" data-hover-video data-category="visual" data-artist="JSAL" data-date="2026-05" data-order="0.2">
+            <img src="/covers/jsal-rising-phoenix-16x9.webp" alt="Rising Phoenix: JSAL" loading="lazy" />
+            <video class="work-video" src="/videos/hover/jsal-rising-phoenix.mp4" poster="/covers/jsal-rising-phoenix-16x9.webp" muted playsinline loop preload="none" aria-hidden="true"></video>
+            <div class="work-body"><h3>Rising Phoenix</h3><p class="artist-link" data-artist="JSAL">JSAL</p><span class="work-date">May 2026</span></div>
+          </a>
+          <a href="/project/toronto-blockchain-week" data-kind="event" class="work-card fade-in" data-hover-video data-category="visual" data-artist="Web3 TO" data-date="2026-11" data-order="0.3">
+            <img src="/covers/toronto-blockchain-week-16x9.webp" alt="Toronto Blockchain Week" loading="lazy" />
+            <video class="work-video" src="/videos/hover/toronto-blockchain-week.mp4" poster="/covers/toronto-blockchain-week-16x9.webp" muted playsinline loop preload="none" aria-hidden="true"></video>
+            <div class="work-body"><h3>Toronto Blockchain Week</h3><p class="artist-link" data-artist="Web3 TO">Web3 TO</p><span class="work-date">Nov 2026</span></div>
+          </a>
+          <a href="/project/ooak" data-kind="music" class="work-card fade-in" data-category="visual" data-artist="Ooak" data-date="2026-01" data-order="0.4">
+            <img src="/covers/ooak-cover.webp" alt="Ooak" loading="lazy" />
+            <div class="work-body"><h3>Ooak</h3><p class="artist-link" data-artist="Ooak">Ooak</p><span class="work-date">2026</span></div>
+          </a>
           <a href="/project/server-incognito" data-kind="event" class="work-card fade-in" data-category="visual" data-artist="Michael Lé" data-date="2025-07" data-order="1.7">
             <img src="/projects/server-incognito/poster.jpg" alt="Server Incognito at InterAccess" loading="lazy" />
             <div class="work-body"><h3>Server Incognito</h3><p class="artist-link" data-artist="Rhozeland">Rhozeland</p><span class="work-date">2025</span></div>
@@ -154,9 +162,9 @@
             <div class="work-body"><h3>Café Drambuie</h3><p class="artist-link" data-artist="VIBRANT">VIBRANT</p><span class="work-date">2026</span></div>
           </a>
 
-          <a href="/project/runners-club" data-kind="brand" class="work-card fade-in" data-category="visual" data-artist="Runner's Club" data-date="2025-12" data-order="1.4" data-src="/covers/runners-club-16x9.mp4" data-src-mobile="/covers/runners-club-16x9.mp4" data-poster="/montages/runners-club.webp">
-            <img src="/montages/runners-club.webp" alt="Runner's Club" />
-            <video class="work-video" poster="/montages/runners-club.webp" muted playsinline loop preload="none" referrerpolicy="no-referrer" aria-hidden="true"></video>
+          <a href="/project/runners-club" data-kind="brand" class="work-card fade-in" data-category="visual" data-artist="Runner's Club" data-date="2025-12" data-order="1.4" data-src="/covers/runners-club-16x9.mp4" data-src-mobile="/covers/runners-club-16x9.mp4" data-poster="/covers/runners-club-16x9.webp">
+            <img src="/covers/runners-club-16x9.webp" alt="Runner's Club" />
+            <video class="work-video" poster="/covers/runners-club-16x9.webp" muted playsinline loop preload="none" referrerpolicy="no-referrer" aria-hidden="true"></video>
             <div class="work-body"><h3>Runner's Club</h3><p class="artist-link" data-artist="Runner's Club">Runner's Club</p><span class="work-date">2025</span></div>
           </a>
           <a href="/project/solstalgia-mall" data-kind="brand" class="work-card fade-in" data-category="visual" data-artist="Rhozeland" data-date="2026-01" data-order="1.41">
@@ -178,12 +186,6 @@
             <div class="work-body"><h3>Recess</h3><p class="artist-link" data-artist="Recess">Recess</p><span class="work-date">2026</span></div>
           </a>
 
-          <a href="/project/sefra-cozal" data-kind="music" data-source-url="https://www.youtube.com/watch?v=WLpDRh8JsxY" class="work-card work-card--square fade-in" data-hover-video="true" data-category="visual,audio" data-artist="Cozal" data-date="2026-07" data-order="0.1">
-            <img src="/covers/rz-cover-cozal-sefra.jpg" alt="Sefra: Cozal" loading="lazy" />
-            <video class="work-video" src="/__l5e/assets-v1/c61cdc0d-14ef-4698-a361-3cbe05ac8be6/cozal-sefra.mp4" poster="/covers/rz-cover-cozal-sefra.jpg" muted playsinline loop preload="none" aria-hidden="true"></video>
-            <span class="work-type-tag">Music</span>
-            <div class="work-body"><span class="work-tag-icon"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></span><h3>Sefra</h3><p class="artist-link" data-artist="Cozal">Cozal</p><span class="work-date">Jul 2026</span></div>
-          </a>
           <a href="/project/just-call-me-ess-b" data-kind="music" data-source-url="https://www.youtube.com/watch?v=2Nuyr57Xe3o" class="work-card fade-in" data-category="visual,audio" data-artist="Ess B" data-date="2026-04" data-order="0.5" data-src="/videos/ess-b-just-call-me.mp4" data-src-mobile="/videos/ess-b-just-call-me.mp4" data-poster="/montages/just-call-me-ess-b.webp">
             <img src="/montages/just-call-me-ess-b.webp" alt="Just Call Me: Ess B" loading="lazy" />
             <video class="work-video" poster="/montages/just-call-me-ess-b.webp" muted playsinline loop preload="none" referrerpolicy="no-referrer" aria-hidden="true"></video>
@@ -346,9 +348,9 @@
             <div class="work-body"><span class="work-tag-icon"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></span><h3>3561</h3><p class="artist-link" data-artist="Luckz">Luckz</p><span class="work-date">Mar 2024</span></div>
           </a>
           <a href="/project/bank-marv" data-kind="release" data-source-url="https://youtu.be/Y_-kHUwLCWM" class="work-card work-card--square fade-in" data-category="audio,visual" data-artist="MARV" data-date="2024-04" data-order="26">
-            <img src="https://cdn.prod.website-files.com/68953b64959803ee0c77db20/690e8b17b7931a27455c65b9_admin-ajax%20(7).png" alt="Bank: Marv" loading="lazy" />
+            <img src="/covers/bank-marv-16x9.webp" alt="Bank: MARV" loading="lazy" />
             <span class="work-type-tag">Single</span>
-            <div class="work-body"><span class="work-tag-icon"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></span><h3>Bank</h3><p class="artist-link" data-artist="MARV">Marv</p><span class="work-date">Jan 2024</span></div>
+            <div class="work-body"><span class="work-tag-icon"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></span><h3>Bank</h3><p class="artist-link" data-artist="MARV">MARV</p><span class="work-date">Jan 2024</span></div>
           </a>
           <a href="/project/60-seconds-luckz" data-kind="release" data-source-url="https://www.youtube.com/watch?v=Tg3XY_SnswM&amp;list=RDTg3XY_SnswM&amp;start_radio=1" class="work-card work-card--square fade-in" data-category="audio" data-artist="Luckz" data-date="2023-11" data-order="27">
             <img src="https://cdn.prod.website-files.com/68953b64959803ee0c77db20/690e8a3ed8b1cc652638e388_admin-ajax%20(6).png" alt="60 Seconds: Luckz" loading="lazy" />
@@ -653,7 +655,9 @@
     };
 
     function getOrder(card) {
-      return parseFloat(card.dataset.order || '0') || 0;
+      // Cards with no order used to become 0 and jump ahead of Cozal. Park them after the curated row.
+      var n = parseFloat(card.dataset.order || '');
+      return Number.isFinite(n) ? n : 50;
     }
 
     function getSearchText(card) {
@@ -734,7 +738,8 @@
       cards = Array.from(grid.querySelectorAll('.work-card'));
       window.__rzRenderGrid = renderGrid;
       var visible = getOrderedCards(cards.filter(function(c) { return matchesSearch(c) && matchesCategory(c) && (!connectedOnly || (window.__rzMatchesCoinFilter && window.__rzMatchesCoinFilter(c, true))); }));
-      if (mode === 'shuffle' || currentFilter === 'portfolio') visible = shuffleList(visible);
+      // Curated keeps the written order, so Cozal stays first. Shuffle only runs when asked.
+      if (mode === 'shuffle') visible = shuffleList(visible);
       var hidden = cards.filter(function(card) { return visible.indexOf(card) === -1; });
 
       visible.forEach(function(card) {
@@ -956,7 +961,8 @@
           a.setAttribute('data-kind', /video|visual/.test(cat) ? 'music' : /music|audio|song|album|single|ep\b|release/.test(cat) ? 'release' : /brand|commercial|campaign|content/.test(cat) ? 'brand' : /event|live/.test(cat) ? 'event' : /photo/.test(cat) ? 'photography' : /art|design/.test(cat) ? 'artwork' : '');
           a.setAttribute('data-artist', r.creator_name || '');
           a.setAttribute('data-date', d.toISOString().slice(0, 7));
-          a.setAttribute('data-order', '0');
+          // Published community work sits after the curated Cozal-first row.
+          a.setAttribute('data-order', '1.2');
           a.innerHTML = '<img src="' + esc(img) + '" alt="' + esc(r.title) + '" loading="lazy" />' +
             '<span class="work-type-tag">' + esc(/music\s*video|musicvideo/i.test(String((r.answers && r.answers.category) || '')) ? 'Music' : ((r.answers && r.answers.category) || 'Project')) + '</span>' +
             '<div class="work-body"><h3>' + esc(r.title) + '</h3><p class="profile-link" data-href="' + esc(href) + '">' + esc(r.creator_name || 'Creator') + '</p>' +

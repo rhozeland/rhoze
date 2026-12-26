@@ -191,7 +191,7 @@
         "Four short-form cut-downs",
         "Release support"
       ],
-      "cover": "/covers/rz-cover-cozal-sefra.jpg",
+      "cover": "/covers/sefra-cozal-16x9.webp",
       "category": "music",
       "palette": {
         "stops": [
@@ -252,7 +252,7 @@
         },
         {
           "role": "Direction and edit",
-          "name": "Michael L\u00e9"
+          "name": "Michael Lé"
         },
         {
           "role": "Video model",
@@ -470,7 +470,7 @@
         "Event coverage",
         "Posters and expo designs"
       ],
-      "cover": "/work/runners-club-cover.webp",
+      "cover": "/covers/runners-club-16x9.webp",
       "category": "commercial",
       "palette": {
         "stops": [
@@ -749,7 +749,7 @@
     },
     {
       "slug": "vibrant-media-night",
-      "title": "Collectors Vault (Pok\u00e9mon) by EB Trends",
+      "title": "Collectors Vault (Pokémon) by EB Trends",
       "client": "VIBRANT for EB Trends",
       "year": "2025",
       "discipline": [
@@ -757,7 +757,7 @@
       ],
       "home": false,
       "short": false,
-      "brief": "VIBRANT, the agency behind the launch, needed the opening of Collectors Vault by EB Trends, a Pok\u00e9mon and trading card retail space at CF Toronto Eaton Centre, turned into content that sells the experience: the store, the drops, the lines and the fans.",
+      "brief": "VIBRANT, the agency behind the launch, needed the opening of Collectors Vault by EB Trends, a Pokémon and trading card retail space at CF Toronto Eaton Centre, turned into content that sells the experience: the store, the drops, the lines and the fans.",
       "role": "Event coverage (two nights), Storefront pass, Customer interviews, Edit (sizzle and four themed reels), Subtitled and clean versions",
       "deliverables": [
         "Main sizzle, 60 seconds, 16:9, with and without subtitles, plus an alternate",
@@ -813,7 +813,7 @@
       "facts": [
         {
           "metric": "Repeat client",
-          "value": "VIBRANT came back in 2026 for Caf\u00e9 Drambuie, Next Stop Japan and eBay Live."
+          "value": "VIBRANT came back in 2026 for Café Drambuie, Next Stop Japan and eBay Live."
         }
       ],
       "people": [
@@ -852,11 +852,11 @@
           "label": "Interview 4"
         }
       ],
-      "outcome": "Launch coverage for a Pok\u00e9mon collectors store at CF Toronto Eaton Centre: one sizzle, four themed reels and four customer interviews."
+      "outcome": "Launch coverage for a Pokémon collectors store at CF Toronto Eaton Centre: one sizzle, four themed reels and four customer interviews."
     },
     {
       "slug": "cafe-drambuie",
-      "title": "Caf\u00e9 Drambuie",
+      "title": "Café Drambuie",
       "client": "VIBRANT for Drambuie",
       "year": "2026",
       "discipline": [
@@ -864,7 +864,7 @@
       ],
       "home": true,
       "short": false,
-      "brief": "VIBRANT built Caf\u00e9 Drambuie, a pop-up at 225 King St W serving shaken espresso samplings and cocktail demonstrations on October 7 and 8, 2026. They needed content that shows the bar, the pour and the people tasting it.",
+      "brief": "VIBRANT built Café Drambuie, a pop-up at 225 King St W serving shaken espresso samplings and cocktail demonstrations on October 7 and 8, 2026. They needed content that shows the bar, the pour and the people tasting it.",
       "role": "Shot list, Activation capture (video and photo), Edit (main reel and short cuts), Music selection, Photo editing",
       "deliverables": [
         "Main reel, 9:16, 30 s (four music versions)",
@@ -896,7 +896,7 @@
         },
         {
           "date": "2026-10-07",
-          "event": "Caf\u00e9 Drambuie opens (Oct 7 and 8, 12 to 6 PM)"
+          "event": "Café Drambuie opens (Oct 7 and 8, 12 to 6 PM)"
         },
         {
           "date": "2026-10-08",
@@ -1150,7 +1150,7 @@
         },
         {
           "role": "Direction and edit",
-          "name": "Michael L\u00e9"
+          "name": "Michael Lé"
         },
         {
           "role": "Music production",
@@ -1817,71 +1817,6 @@
       "outcome": "One content day on the waterfront for The Haunted Walk, finished into a main film with drone."
     },
     {
-      "slug": "saunoa",
-      "title": "Saunoa",
-      "client": "Saunoa",
-      "year": "2026",
-      "discipline": [
-        "Brand hero film, drone and photo"
-      ],
-      "home": false,
-      "short": false,
-      "brief": "Saunoa needed a hero film for its website and Google Ads, vertical cuts for Toronto and Ottawa, and a photo library.",
-      "role": "Content days, Hero film, Vertical cuts, Drone (day and night), Photo editing",
-      "deliverables": [
-        "Hero film",
-        "Toronto and Ottawa vertical cuts",
-        "Drone footage",
-        "150 edited photos"
-      ],
-      "cover": "/covers/rz-cover-saunoa.jpg",
-      "category": "commercial",
-      "palette": {
-        "stops": [
-          "#7CD5F0",
-          "#70CDA9",
-          "#F4F6F7"
-        ]
-      },
-      "gallery": "saunoa",
-      "process": [
-        "Content day April 8, 2026, including a cold plunge livestream.",
-        "First drafts May 1, 2026 (three horizontal, five vertical).",
-        "Hero film for website and ads, September 18, 2026; Toronto and Ottawa 9:16 cuts September 21.",
-        "Edited photo batch October 5, 2026 (109 horizontal, 41 vertical).",
-        "Drone shoot November 14 (night) and 15 (day), 2026."
-      ],
-      "timeline": [
-        {
-          "date": "2026-04-08",
-          "event": "Content day"
-        },
-        {
-          "date": "2026-05-01",
-          "event": "First drafts"
-        },
-        {
-          "date": "2026-09-18",
-          "event": "Hero film"
-        },
-        {
-          "date": "2026-10-05",
-          "event": "Photo batch"
-        },
-        {
-          "date": "2026-11-14",
-          "event": "Drone (Nov 14 and 15)"
-        }
-      ],
-      "people": [
-        {
-          "role": "Shoot and edit",
-          "name": "Rhozeland"
-        }
-      ],
-      "outcome": "Website and ad hero film, city cuts, drone and a 150-image photo edit for Saunoa."
-    },
-    {
       "slug": "toronto-blockchain-week",
       "title": "Toronto Blockchain Week",
       "client": "Web3 TO",
@@ -2309,7 +2244,7 @@
         "Music"
       ],
       "home": false,
-      "short": true,
+      "short": false,
       "category": "music",
       "palette": {
         "stops": [
@@ -2317,7 +2252,12 @@
           "#7CD5F0",
           "#F78D11"
         ]
-      }
+      },
+      "cover": "/covers/show-me-something-marv-16x9.webp",
+      "video": "/videos/marv-show-me-something.mp4",
+      "youtube": "c7HxJdX_jyQ",
+      "released": "Apr 2025",
+      "brief": "Show Me Something is a MARV film released in April 2025."
     },
     {
       "slug": "withdrawals-semiah",
@@ -2500,7 +2440,7 @@
       ],
       "home": false,
       "short": false,
-      "category": "commercial",
+      "category": "music",
       "palette": {
         "stops": [
           "#F24CAE",
@@ -2523,7 +2463,8 @@
             }
           ]
         }
-      ]
+      ],
+      "cover": "/covers/bank-marv-16x9.webp"
     },
     {
       "slug": "60-seconds-luckz",
@@ -2985,7 +2926,7 @@
     {
       "slug": "server-incognito",
       "title": "Server Incognito",
-      "client": "Michael L\u00e9",
+      "client": "Michael Lé",
       "year": "2025",
       "home": false,
       "short": false,
@@ -3032,7 +2973,7 @@
       "people": [
         {
           "role": "Artist",
-          "name": "Michael L\u00e9"
+          "name": "Michael Lé"
         },
         {
           "role": "Photos",
@@ -3064,7 +3005,7 @@
       "home": false,
       "short": false,
       "category": "music",
-      "brief": "A freestyle and a shop shoot with Ooak.",
+      "brief": "A freestyle and a shop shoot with Ooak, plus the Rhoze Podcast conversation.",
       "cover": "/covers/ooak-cover.webp",
       "palette": {
         "stops": [
@@ -3094,7 +3035,13 @@
           "date": "",
           "photos": [
             "/galleries/ooak/01.webp",
-            "/galleries/ooak/06.webp"
+            "/galleries/ooak/02.webp",
+            "/galleries/ooak/03.webp",
+            "/galleries/ooak/04.webp",
+            "/galleries/ooak/05.webp",
+            "/galleries/ooak/06.webp",
+            "/galleries/ooak/07.webp",
+            "/galleries/ooak/08.webp"
           ],
           "clips": []
         },
@@ -3111,7 +3058,9 @@
             }
           ]
         }
-      ]
+      ],
+      "role": "Live film, shop photography, podcast",
+      "outcome": "A live film, a shop photo set, and the podcast episode with Ooak."
     }
   ],
   "recentClientWork": [

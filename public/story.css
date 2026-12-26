@@ -103,13 +103,19 @@ html.dark .tl-page{--tl-ink:#F4F6F7;--tl-paper:transparent;--tl-band:transparent
 .tl-open{margin:0 auto;padding:128px 24px 28px;box-sizing:border-box}
 .tl-kicker{margin:0 0 14px;font:500 12px/1 var(--rz-body),Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--tl-soft)}
 .tl-open h1{margin:0;max-width:12ch;font:500 clamp(3.4rem,8vw,6.4rem)/.92 var(--rz-display),Inter,sans-serif;letter-spacing:-.045em}
-.tl-lede{margin:22px 0 0;max-width:min(46ch,100%);font:400 clamp(1.05rem,1.6vw,1.25rem)/1.55 var(--rz-body),Inter,sans-serif}
+.tl-lede{margin:22px 0 0;max-width:min(54ch,100%);font:400 clamp(1.05rem,1.6vw,1.25rem)/1.55 var(--rz-body),Inter,sans-serif}
+/* Four lanes under the About lede, so the house reads as one practice. */
+.tl-lanes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:28px 0 0;padding:0;list-style:none}
+.tl-lanes li{padding:16px 18px;border:1px solid var(--tl-line);border-radius:18px;background:rgba(255,255,255,.72)}
+.tl-lanes b{display:block;font:500 1rem/1.2 var(--rz-display),Inter,sans-serif;letter-spacing:-.02em}
+.tl-lanes span{display:block;margin-top:6px;font:400 .92rem/1.45 var(--rz-body),Inter,sans-serif;color:var(--tl-soft)}
+@media(max-width:640px){.tl-lanes{grid-template-columns:1fr}}
 .tl-rule{height:1px;margin:8px auto 0;background:var(--tl-line);border:0}
 /* In the column, under the title. Wide screens lift it into the left margin so it never covers a picture. */
 .tl-rail{position:static;z-index:25;display:flex;flex-wrap:wrap;gap:8px 18px;max-width:min(1040px,100%);margin:0 auto;padding:4px 24px 0;box-sizing:border-box;background:transparent}
 .tl-rail a{display:grid;grid-template-columns:22px auto;align-items:center;gap:8px;color:var(--tl-ink);text-decoration:none;font:500 11px/1 var(--rz-body),Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;border-radius:999px;padding:6px 10px 6px 4px;transition:background-color .35s ease,color .35s ease}
 .tl-tick{display:block;width:10px;height:2px;background:var(--tl-line);transition:width .35s ease,background-color .35s ease}
-.tl-rail a[aria-current="true"]{background:var(--rhoze-accent-gradient);color:#231F20;-webkit-text-fill-color:#231F20;box-shadow:var(--rhoze-accent-sheen)}
+.tl-rail a[aria-current="true"]{background:#231F20;color:#fff;-webkit-text-fill-color:#fff;box-shadow:none}
 .tl-rail a[aria-current="true"] .tl-tick{width:16px;background:#231F20}
 .tl-era,.tl-close{margin:0 auto;padding:56px 24px 8px;box-sizing:border-box}
 .tl-era{scroll-margin-top:128px}

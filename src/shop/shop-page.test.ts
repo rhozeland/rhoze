@@ -110,12 +110,12 @@ describe("shop page", () => {
     expect(page).not.toMatch(/music video/i);
     expect(page).not.toMatch(/crypto|bitcoin|blockchain/i);
     expect(page).not.toMatch(/Part [12]/);
-    expect(catalog).toContain("Indoléstic");
+    expect(catalog).not.toMatch(/title: "Indoléstic"/);
     expect(catalog).toContain("Toybox Series");
     expect(catalog).toContain("Solstalgia Mall");
     expect(COLLECTION_ART.frontpage.src).toContain("rhozeland-avatar-v1-pulse.gif");
     expect(COLLECTION_ART["solstalgia-mall"].src).toContain("solstalgia-dtg-12-skylight.png");
-    expect(COLLECTION_ART.indolestic.src).toContain("dismantling-c-white-1000.png");
+    expect(COLLECTION_ART).not.toHaveProperty("indolestic");
     expect(COLLECTION_ART.frontpage.color).toBe("#a9c4f5");
     expect(cad("60.00")).toMatch(/60\.00/);
     expect(cad("60.00")).toMatch(/CAD/);
@@ -146,13 +146,13 @@ describe("shop page", () => {
   it("loads the three live collections and checks out through the store cart", async () => {
     expect(SNAPSHOT.filter((product) => product.collection === "frontpage")).toHaveLength(13);
     expect(SNAPSHOT.filter((product) => product.collection === "solstalgia-mall")).toHaveLength(2);
-    expect(SNAPSHOT.filter((product) => product.collection === "indolestic")).toHaveLength(10);
+    expect(SNAPSHOT.some((product) => /indol|plaid/i.test(product.title + product.handle + product.collection))).toBe(false);
     expect(SNAPSHOT.every((product) => product.image.startsWith("https://cdn.shopify.com/") && product.variants.length > 0 && product.title)).toBe(true);
     expect(SNAPSHOT.some((product) => product.handle === "men-s-vintage-wash-jeans")).toBe(true);
     expect(SNAPSHOT.some((product) => product.handle === "solstalgia-mall-fleeced-boxy-hoodie")).toBe(true);
-    expect(SNAPSHOT.some((product) => product.handle === "unisex-oversized-plaid-color-block-shirt")).toBe(true);
+    expect(SNAPSHOT.some((product) => product.handle === "unisex-oversized-plaid-color-block-shirt")).toBe(false);
     expect(collectionFromQuery("Solstalgia Mall")).toBe("solstalgia-mall");
-    expect(collectionFromQuery("indolestic")).toBe("indolestic");
+    expect(collectionFromQuery("indolestic")).toBe("all");
     expect(collectionFromQuery("Toybox Series")).toBe("frontpage");
     expect(collectionFromQuery("")).toBe("all");
     expect(collectionUrls("frontpage", false)).toEqual(["https://rhozeland.shop/collections/frontpage/products.json?limit=250"]);
@@ -164,11 +164,11 @@ describe("shop page", () => {
       title: "Sample",
       images: [{ src: "https://cdn.shopify.com/s/files/a.png" }],
       variants: [{ id: 9, title: "M", price: "40.00", available: false }, { id: 10, title: "L", price: "44.00", available: true }],
-    }, "indolestic")?.price).toBe("40.00");
+    }, "frontpage")?.price).toBe("40.00");
     expect(fromAjax({ handle: "x", title: "X", images: [{ src: "https://example.com/a.png" }], variants: [{ id: 1, price: "1.00", available: true }] }, "frontpage")).toBeNull();
     const live = await loadLiveCatalog(async (url) => {
       const address = String(url);
-      if (address.includes("solstalgia") || address.includes("indolestic")) return { ok: false, json: async () => ({}) } as Response;
+      if (address.includes("solstalgia")) return { ok: false, json: async () => ({}) } as Response;
       return {
         ok: true,
         json: async () => ({ products: [{ handle: "varsity", title: "Varsity", images: [{ src: "https://cdn.shopify.com/s/files/a.png" }], variants: [{ id: 5, title: "S", price: "52.00", available: true }] }] }),
@@ -177,7 +177,7 @@ describe("shop page", () => {
     const merged = mergeCatalog(SNAPSHOT, live);
     expect(merged.find((product) => product.handle === "varsity" && product.collection === "frontpage")?.price).toBe("52.00");
     expect(merged.filter((product) => product.collection === "solstalgia-mall")).toHaveLength(2);
-    expect(merged.filter((product) => product.collection === "indolestic")).toHaveLength(10);
+    expect(merged.some((product) => /indol|plaid/i.test(product.title + product.handle))).toBe(false);
     const line = { variantId: "5", handle: "varsity", title: "Varsity", variant: "S", price: "52.00", image: "", qty: 1 };
     expect(addLine([line], { ...line, qty: 2 })).toEqual([{ ...line, qty: 3 }]);
     expect(setLineQty([line], "5", 0)).toEqual([]);

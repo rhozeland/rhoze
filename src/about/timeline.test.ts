@@ -7,6 +7,7 @@ describe("about timeline", () => {
   it("starts in 2016 and uses published pictures", () => {
     expect(ERAS[0]?.years.startsWith("2016")).toBe(true);
     expect(TIMELINE_INTRO.toLowerCase()).toContain("toronto content house");
+    expect(TIMELINE_INTRO.toLowerCase()).toMatch(/artists|live events|worlds|brand/);
     const blob = TIMELINE_INTRO + JSON.stringify(ERAS);
     expect(blob).not.toMatch(banned);
     const srcs = new Set<string>();

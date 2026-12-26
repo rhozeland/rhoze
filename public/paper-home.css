@@ -309,11 +309,11 @@ html.rz-paper .paper h2 {
   left: 50%;
   top: 46%;
   display: block;
-  width: min(28vw, 250px);
+  width: min(24vw, 280px);
   aspect-ratio: 3 / 4;
-  overflow: hidden;
+  overflow: visible;
   border-radius: 18px;
-  background: #161214;
+  background: transparent;
   color: #231F20;
   text-decoration: none;
   transform-style: preserve-3d;
@@ -325,6 +325,8 @@ html.rz-paper .paper h2 {
   height: 100%;
   object-fit: cover;
   object-position: center;
+  border-radius: 18px;
+  background: #161214;
 }
 .paper-gallery-label {
   position: absolute;

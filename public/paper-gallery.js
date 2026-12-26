@@ -133,12 +133,12 @@
     moved = 0;
     dragX = event.clientX;
     dragStart = target;
-    stage.setPointerCapture(event.pointerId);
   });
   stage.addEventListener("pointermove", function (event) {
     if (!dragging) return;
     var dx = event.clientX - dragX;
     moved = Math.max(moved, Math.abs(dx));
+    if (moved < 8) return;
     target = dragStart - dx / 180;
     spreadTarget = 1;
     kick();
@@ -178,7 +178,7 @@
         spreadTarget = 1;
         kick();
       }
-    }, { threshold: 0.35 }).observe(root);
+    }, { threshold: 0.2 }).observe(root.querySelector(".paper-gallery-pin") || root);
   } else {
     spreadTarget = 1;
   }

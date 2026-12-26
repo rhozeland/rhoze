@@ -3014,8 +3014,9 @@
   <link rel="stylesheet" href="/site-nav.css" />
   <link rel="stylesheet" href="/src/design/cinema.css" />
   <link rel="stylesheet" href="/paper-home.css" />
-  <!-- Dec 15 paper homepage: quiet type, one still row, selected-work grid. No toy-box intro. -->
+  <!-- Homepage hero: logo intro, title, Start a project, then the project reel. -->
   <link rel="stylesheet" href="/rz-home.css" />
+  <link rel="stylesheet" href="/hero-stage.css" />
   <link rel="preload" as="image" href="/covers/sefra-cozal-16x9.webp" fetchpriority="high" />
 </head>
 <body>
@@ -3168,37 +3169,15 @@
 
 
       <div class="rz-home paper" id="content">
-        <!-- Quiet opening from the Dec 15 review week: type first, then four stills. Cozal leads. -->
-        <section class="rz-plain" aria-labelledby="homepage-title">
-          <div class="rz-plain-bar" aria-hidden="true"></div>
-          <p class="rz-plain-kicker">Toronto content house</p>
-          <h1 id="homepage-title">We make content that launches culture.</h1>
-          <p>Brand campaigns, events, podcasts, music and social. Shot, edited and delivered from Toronto.</p>
-          <div class="rz-plain-actions">
-            <a class="rz-pill" href="/start">Start a project</a>
-            <a class="rz-plain-quiet" href="/discover.html">See the work</a>
-          </div>
-          <div class="rz-plain-row">
-            <a href="/project/sefra-cozal"><span class="rz-still"><img src="/covers/sefra-cozal-16x9.webp" alt="" width="800" height="450" /></span><span><b>Sefra</b><em>Cozal · Music</em></span></a>
-            <a href="/project/jsal-rising-phoenix"><span class="rz-still"><img src="/covers/jsal-rising-phoenix-16x9.webp" alt="" width="800" height="450" /></span><span><b>Rising Phoenix</b><em>JSAL · Live</em></span></a>
-            <a href="/project/runners-club"><span class="rz-still"><img src="/covers/runners-club-16x9.webp" alt="" width="800" height="450" /></span><span><b>Runner's Club</b><em>Campaign</em></span></a>
-            <a href="/project/toronto-blockchain-week"><span class="rz-still"><img src="/covers/toronto-blockchain-week-16x9.webp" alt="" width="800" height="450" /></span><span><b>Toronto Blockchain Week</b><em>Event</em></span></a>
-          </div>
+        <section class="hero-intro" data-hero-intro aria-label="Rhozeland projects forming the toy box logo">
+          <div class="hero-logo" data-hero-logo></div>
+          <button class="hero-skip" type="button" data-hero-skip>Skip intro</button>
         </section>
-        <!-- Uniform 16:9 cards. Hover clips load only on pointer, from hover-clips.json. -->
-        <section class="rz-picks" aria-labelledby="work-title">
-          <h2 id="work-title">Selected work</h2>
-          <div class="rz-picks-grid">
-            <a href="/project/sefra-cozal"><span class="rz-still"><img src="/covers/sefra-cozal-16x9.webp" alt="" width="800" height="450" /></span><span><b>Sefra</b><em>Cozal · Music</em></span></a>
-            <a href="/project/jsal-rising-phoenix"><span class="rz-still"><img src="/covers/jsal-rising-phoenix-16x9.webp" alt="" width="800" height="450" /></span><span><b>Rising Phoenix</b><em>JSAL · Live</em></span></a>
-            <a href="/project/runners-club"><span class="rz-still"><img src="/covers/runners-club-16x9.webp" alt="" width="800" height="450" /></span><span><b>Runner's Club</b><em>Campaign</em></span></a>
-            <a href="/project/toronto-blockchain-week"><span class="rz-still"><img src="/covers/toronto-blockchain-week-16x9.webp" alt="" width="800" height="450" /></span><span><b>Toronto Blockchain Week</b><em>Event</em></span></a>
-            <a href="/project/semiah-after-the-night-ends"><span class="rz-still"><img src="/covers/semiah-after-the-night-ends-16x9.webp" alt="" width="800" height="450" /></span><span><b>After The Night Ends</b><em>Semiah · Event</em></span></a>
-            <a href="/project/lucky-charm-carina"><span class="rz-still"><img src="/covers/lucky-charm-carina-16x9.webp" alt="" width="800" height="450" /></span><span><b>Lucky Charm</b><em>Carina · Music</em></span></a>
-            <a href="/project/ooak"><span class="rz-still"><img src="/covers/ooak-cover.webp" alt="" width="800" height="450" /></span><span><b>Ooak</b><em>Live</em></span></a>
-            <a href="/project/solstalgia-mall"><span class="rz-still"><img src="/covers/solstalgia-mall-16x9.webp" alt="" width="800" height="450" /></span><span><b>Solstalgia Mall</b><em>World</em></span></a>
-            <a href="/project/show-me-something-marv"><span class="rz-still"><img src="/covers/show-me-something-marv-16x9.webp" alt="" width="800" height="450" /></span><span><b>Show Me Something</b><em>MARV · Music</em></span></a>
-          </div>
+        <section class="hero-stage" data-hero-stage aria-labelledby="homepage-title">
+          <h1 id="homepage-title">We make content that launches culture.</h1>
+          <a class="hero-cta" href="/start">Start a project <span aria-hidden="true">↗</span></a>
+          <div class="hero-reel" data-hero-reel aria-label="Projects. Drag to turn the reel. Open a card to see the project."></div>
+          <p class="hero-reel-title" data-hero-reel-title>Sefra</p>
         </section>
         <section class="rz-house" aria-labelledby="services-title">
           <div class="rz-house-inner">
@@ -4480,6 +4459,7 @@
       else start();
     })();
   </script>
+  <script src="/hero-stage.js" defer></script>
   <script src="/rz-fx.js" defer></script>
   <script type="module" src="/src/homepage-workspace-main.tsx"></script>
   <!-- Workflow stills, same hook main uses. No-op when this page has no data-workflow images. -->

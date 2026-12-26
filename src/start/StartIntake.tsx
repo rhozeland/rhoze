@@ -1,16 +1,15 @@
-// Create Project intake. One question group per screen, rising into place.
+// Create Project intake. One question per screen on a black canvas.
 // The Creator Board is not part of this form.
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, Bookmark, CircleHelp, X } from "lucide-react";
+import { Bookmark, CircleHelp, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Shell } from "@/create/shared";
 import AuthModal from "@/create/AuthModal";
 import { callDays, fmtTime, slotsForDay } from "@/create/call-slots";
-import { PendingApproval } from "@/create/PendingApproval";
 import {
   CALL_LINE, CATEGORIES, CURRENCIES, HELP, HIRE_BUTTON, SKIP_LINE,
-  briefMessage, demoDraft, publicAnswers, publicRole, readSaved, stepErrors, stepLabel, stepsFor,
+  briefMessage, demoDraft, publicAnswers, readSaved, stepErrors, stepsFor,
   type Draft, type StepId,
 } from "./create-project-flow";
 import "@/create/liquid-board.css";
@@ -18,12 +17,20 @@ import "./start-intake.css";
 
 const KEY = "rz-create-project-v1";
 const ease = [0.2, 0.8, 0.2, 1] as const;
+const REEL = [
+  "/home/plates/cozal-sefra-800.jpg",
+  "/home/plates/runners-club-800.jpg",
+  "/home/plates/jsal-rising-phoenix-800.jpg",
+  "/home/plates/toronto-blockchain-week-800.jpg",
+  "/home/plates/lucky-charm-carina-800.jpg",
+  "/home/plates/semiah-after-the-night-ends-800.jpg",
+  "/home/plates/ooak-800.jpg",
+];
 
 export default function StartIntake() {
   const demoBoot = useMemo(() => {
     const q = new URLSearchParams(location.search);
     const kind = q.get("demo");
-    // pending, approved, and complete skip the form so each ending can be opened directly.
     if (kind === "pending" || kind === "approved" || kind === "complete") return { draft: demoDraft("create"), index: 0, done: kind as "pending" | "approved" | "complete" };
     if (kind !== "create" && kind !== "hire") return null;
     const draft = demoDraft(kind);
@@ -36,6 +43,7 @@ export default function StartIntake() {
   const sentPath = typeof location !== "undefined" && (location.pathname.includes("brief-sent") || location.hash.includes("brief-sent"));
   const [d, setD] = useState<Draft>(saved.draft);
   const [index, setIndex] = useState(saved.index);
+  const [ideaPart, setIdeaPart] = useState<"title" | "making">(saved.draft.title.trim() && !saved.draft.making.trim() ? "making" : "title");
   const [dir, setDir] = useState(1);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [help, setHelp] = useState(false);
@@ -51,7 +59,13 @@ export default function StartIntake() {
   const steps = stepsFor(d);
   const step = steps[Math.min(index, steps.length - 1)];
   const hire = d.intent === "hire";
+  const screen = step === "idea" ? `idea-${ideaPart}` : step;
+  const soft = step === "idea" ? (ideaPart === "title" ? d.title.trim().length > 0 : d.making.trim().length > 0) : step === "details" && (d.budget.trim().length > 0 || d.budgetUnsure);
 
+  useEffect(() => {
+    document.documentElement.classList.add("rz-start-dark");
+    return () => document.documentElement.classList.remove("rz-start-dark");
+  }, []);
   useEffect(() => { if (!demoBoot) localStorage.setItem(KEY, JSON.stringify({ draft: d, index, flow: 2 })); }, [d, index, demoBoot]);
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -71,7 +85,28 @@ export default function StartIntake() {
     if (next > index && Object.keys(errs).length) { setErrors(errs); return; }
     setErrors({});
     setDir(next > index ? 1 : -1);
-    setIndex(Math.max(0, Math.min(steps.length - 1, next)));
+    const clamped = Math.max(0, Math.min(steps.length - 1, next));
+    if (steps[clamped] === "idea") setIdeaPart(next < index ? "making" : "title");
+    setIndex(clamped);
+  };
+  const advance = () => {
+    if (step === "idea" && ideaPart === "title") {
+      if (!d.title.trim()) { setErrors({ title: "Name your project." }); return; }
+      setErrors({});
+      setDir(1);
+      setIdeaPart("making");
+      return;
+    }
+    go(index + 1);
+  };
+  const retreat = () => {
+    if (step === "idea" && ideaPart === "making") {
+      setErrors({});
+      setDir(-1);
+      setIdeaPart("title");
+      return;
+    }
+    go(index - 1);
   };
 
   const suggest = async () => {
@@ -105,7 +140,6 @@ export default function StartIntake() {
       call_slot: d.slot,
       help: d.help,
       message: briefMessage(d, email),
-      // Approval comes first. The visibility choice is stored on the brief and is not published here.
       publish: false,
     };
     const { data, error } = await supabase.rpc("rz_finalize_project" as never, { p_token: token, p_data: payload } as never);
@@ -119,52 +153,40 @@ export default function StartIntake() {
   };
 
   const slots = day ? slotsForDay(day, []).slice(0, 8) : [];
+  const canBack = !(index === 0 && ideaPart === "title");
 
   return (
-    <Shell className="rz-lab">
-      <div className="rz-cp">
+    <Shell className="rz-lab rz-start">
+      <div className="rz-start-stage">
         {done ? <Done kind={done} draft={d} releaseId={releaseId} /> : (
           <>
-            <header className="rz-cp-bar">
-              <div className="rz-cp-progress" aria-label="Progress">
-                {steps.map((id, i) => (
-                  <button key={id} type="button" aria-label={stepLabel(id)} aria-current={i === index ? "step" : undefined} className={i === index ? "on" : i < index ? "done" : ""} onClick={() => i < index && go(i)}>
-                    <i />
-                    {i === index && <span>{stepLabel(id)}</span>}
-                  </button>
-                ))}
+            <div className="rz-start-bar">
+              <button type="button" className="rz-start-back" onClick={retreat} disabled={!canBack}>Back</button>
+              <div className="rz-start-tools">
+                <button type="button" className="rz-start-icon" aria-label="Save draft" onClick={() => { localStorage.setItem(KEY, JSON.stringify({ draft: d, index, flow: 2 })); }}><Bookmark size={18} /></button>
+                <button type="button" className="rz-start-icon" aria-label="Help" onClick={() => setHelp(true)}><CircleHelp size={18} /></button>
+                <a className="rz-start-icon" href="/discover.html" aria-label="Exit"><X size={18} /></a>
               </div>
-              <div className="rz-cp-icons">
-                <button type="button" aria-label="Save draft" onClick={() => { localStorage.setItem(KEY, JSON.stringify({ draft: d, index, flow: 2 })); }}><Bookmark size={18} /></button>
-                <button type="button" aria-label="Help" onClick={() => setHelp(true)}><CircleHelp size={18} /></button>
-                <a href="/discover.html" aria-label="Exit"><X size={18} /></a>
-              </div>
-            </header>
+            </div>
             <AnimatePresence mode="wait" custom={dir}>
               <motion.section
-                key={step}
+                key={screen}
                 custom={dir}
-                initial={reduce ? { opacity: 0 } : { opacity: 0, y: 56 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={reduce ? { opacity: 0 } : { opacity: 0, y: -28 }}
+                initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.86, filter: "blur(16px)" }}
+                animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+                exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.84, filter: "blur(18px)" }}
                 transition={{ duration: reduce ? 0.01 : 0.55, ease }}
-                className="rz-cp-sheet"
               >
-                <p className="rz-cp-count">Step {index + 1} of {steps.length}</p>
-                <StepBody step={step} d={d} hire={hire} errors={errors} patch={patch} day={day} setDay={setDay} slots={slots} suggest={suggest} ai={ai} setAi={setAi} />
-                {errors.form && <p role="alert">{errors.form}</p>}
+                <StepBody step={step} ideaPart={ideaPart} soft={soft} d={d} hire={hire} errors={errors} patch={patch} day={day} setDay={setDay} slots={slots} suggest={suggest} ai={ai} setAi={setAi} onAdvance={advance} />
+                {errors.form && <p className="rz-start-error" role="alert">{errors.form}</p>}
                 {step === "confirm" && !uid && !demoBoot && <AuthModal inline onClose={() => {}} onDone={() => {}} redirectTo={location.href} action={hire ? " and send your brief" : " and continue"} />}
                 {step === "confirm" && (uid || demoBoot) && (
-                  <button type="button" className="rz-pill" disabled={busy} onClick={finish}>
-                    {busy ? "Saving" : hire ? HIRE_BUTTON : "Submit for approval"}
+                  <button type="button" className="rz-start-next" disabled={busy} onClick={finish}>
+                    {busy ? "Saving" : hire ? HIRE_BUTTON : "Submit"}
                   </button>
                 )}
               </motion.section>
             </AnimatePresence>
-            <footer className="rz-cp-foot">
-              <button type="button" className="rz-pill rz-pill--glass" onClick={() => go(index - 1)} disabled={index === 0} aria-label="Back"><ArrowLeft size={18} /></button>
-              {step !== "confirm" && <button type="button" className="rz-pill" onClick={() => go(index + 1)}>{step === "conversation" && d.intent === "create" && d.visibility === "public" ? "Continue to publishing review" : "Continue"} <ArrowRight size={18} /></button>}
-            </footer>
           </>
         )}
         {help && (
@@ -178,115 +200,113 @@ export default function StartIntake() {
           </div>
         )}
       </div>
+      {step !== "confirm" && !done && <Reel />}
     </Shell>
   );
 }
 
-function Field({ label, hint, error, children }: { label: string; hint?: string; error?: string; children: React.ReactNode }) {
-  return <label className="rz-cp-field"><span>{label}</span>{hint && <small>{hint}</small>}{children}{error && <em role="alert">{error}</em>}</label>;
+function Reel() {
+  const shots = [...REEL, ...REEL];
+  return (
+    <div className="rz-start-reel" aria-hidden="true">
+      <div className="rz-start-reel-track">
+        {shots.map((src, i) => <img key={`${src}-${i}`} src={src} alt="" />)}
+      </div>
+    </div>
+  );
 }
 
 function StepBody(props: {
-  step: StepId; d: Draft; hire: boolean; errors: Record<string, string>; patch: (p: Partial<Draft>) => void;
+  step: StepId; ideaPart: "title" | "making"; soft: boolean; d: Draft; hire: boolean; errors: Record<string, string>; patch: (p: Partial<Draft>) => void;
   day: string; setDay: (s: string) => void; slots: Date[];
-  suggest: () => void; ai: string; setAi: (s: string) => void;
+  suggest: () => void; ai: string; setAi: (s: string) => void; onAdvance: () => void;
 }) {
-  const { step, d, hire, errors, patch, day, setDay, slots, suggest, ai, setAi } = props;
+  const { step, ideaPart, soft, d, hire, errors, patch, day, setDay, slots, suggest, ai, setAi, onAdvance } = props;
+  if (step === "idea" && ideaPart === "title") return (
+    <>
+      <h1 className={`rz-start-title${soft ? " is-soft" : ""}`}>Start a project.<em>Tell us the name.</em></h1>
+      <label className={`rz-start-ask${d.title.trim() ? " is-filled" : ""}`}>
+        <input aria-label="Project name" autoFocus value={d.title} placeholder="your project" maxLength={120} onChange={(e) => patch({ title: e.target.value })} onKeyDown={(e) => { if (e.key === "Enter") onAdvance(); }} />
+      </label>
+      <input className="rz-start-quiet" value={d.creatorName} placeholder="your name, optional" maxLength={100} onChange={(e) => patch({ creatorName: e.target.value })} />
+      {errors.title && <p className="rz-start-error" role="alert">{errors.title}</p>}
+      {d.title.trim() && <button type="button" className="rz-start-next" onClick={onAdvance}>Okay, next</button>}
+    </>
+  );
   if (step === "idea") return (
     <>
-      <h1>Tell us what you're making</h1>
-      <p className="lead">Start with what you know. Your project stays private until Rhozeland approves it.</p>
-      <div className="rz-cp-grid">
-        <Field label="Project name" hint="Required" error={errors.title}><input value={d.title} placeholder="Name your project" maxLength={120} onChange={(e) => patch({ title: e.target.value })} /></Field>
-        <Field label="Creator or organization name" hint="Optional"><input value={d.creatorName} placeholder="Your name or organization" maxLength={100} onChange={(e) => patch({ creatorName: e.target.value })} /></Field>
-      </div>
-      <Field label="What are you creating, and what do you hope to achieve?" hint="Required. A short description is enough." error={errors.making}>
-        <textarea className="rz-cp-compact" value={d.making} placeholder="Write a few sentences about your project" maxLength={4000} rows={2} onChange={(e) => patch({ making: e.target.value })} />
-      </Field>
-      <div className="rz-cp-row">
-        <button type="button" className="rz-pill rz-pill--glass" onClick={suggest}>Refine with AI</button>
-      </div>
+      <h1 className={`rz-start-title${soft ? " is-soft" : ""}`}>Tell us what you're making.<em>A few sentences is enough.</em></h1>
+      <label className={`rz-start-ask${d.making.trim() ? " is-filled" : ""}`}>
+        <textarea aria-label="What are you creating, and what do you hope to achieve?" autoFocus value={d.making} placeholder="your idea" maxLength={4000} rows={2} onChange={(e) => patch({ making: e.target.value })} />
+      </label>
+      <div className="rz-start-chips">{CATEGORIES.map((c) => <button type="button" key={c} aria-pressed={d.categories.includes(c)} onClick={() => patch({ categories: d.categories.includes(c) ? d.categories.filter((x) => x !== c) : [...d.categories, c] })}>{c}</button>)}</div>
+      <button type="button" className="rz-start-skip" onClick={suggest}>Refine with AI</button>
       {ai && (
-        <div className="rz-cp-ai">
-          <p className="eyebrow">AI suggestion</p>
-          <p>Suggested revision. Your original stays unchanged until you choose a version.</p>
-          <p>{ai}</p>
-          <button type="button" className="rz-pill" onClick={() => { patch({ making: ai }); setAi(""); }}>Use suggestion</button>
-          <button type="button" className="rz-pill rz-pill--glass" onClick={() => setAi("")}>Keep my original</button>
+        <div>
+          <p className="rz-start-error" style={{ color: "rgba(255,255,255,.7)" }}>{ai}</p>
+          <button type="button" className="rz-start-next" onClick={() => { patch({ making: ai }); setAi(""); }}>Use suggestion</button>
+          <button type="button" className="rz-start-skip" onClick={() => setAi("")}>Keep my original</button>
         </div>
       )}
-      <Field label="Category" hint="Optional. Select all that apply">
-        <div className="rz-cp-chips">{CATEGORIES.map((c) => <button type="button" key={c} aria-pressed={d.categories.includes(c)} onClick={() => patch({ categories: d.categories.includes(c) ? d.categories.filter((x) => x !== c) : [...d.categories, c] })}>{c}</button>)}</div>
-      </Field>
+      {errors.making && <p className="rz-start-error" role="alert">{errors.making}</p>}
+      {d.making.trim() && <button type="button" className="rz-start-next" onClick={onAdvance}>Okay, next</button>}
     </>
   );
   if (step === "details") return (
     <>
-      <h1>What do you know so far?</h1>
-      <p className="lead">{hire ? "Add a budget if you have one. This brief stays private." : "Add a budget if you have one. A rough estimate is fine, and you can leave this blank."}</p>
-      <Field label="Estimated budget" hint="Optional. What do you expect the whole project to cost? A rough estimate is fine.">
-        <div className="rz-cp-row">
-          <input inputMode="decimal" value={d.budget} disabled={d.budgetUnsure} placeholder="Amount" onChange={(e) => patch({ budget: e.target.value })} />
-          <select value={d.currency} aria-label="Currency" onChange={(e) => patch({ currency: e.target.value })}>{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</select>
-        </div>
-      </Field>
-      <label className="check"><input type="checkbox" checked={d.budgetUnsure} onChange={(e) => patch({ budgetUnsure: e.target.checked })} /> Not sure yet</label>
+      <h1 className={`rz-start-title${soft ? " is-soft" : ""}`}>What do you know so far?<em>{hire ? "A budget, if you have one." : "A rough estimate is fine."}</em></h1>
+      <label className={`rz-start-ask is-budget${d.budget.trim() || d.budgetUnsure ? " is-filled" : ""}`}>
+        <span className="rz-start-mark" aria-hidden="true">$</span>
+        <input aria-label="Estimated budget" inputMode="decimal" value={d.budgetUnsure ? "" : d.budget} disabled={d.budgetUnsure} placeholder="your budget" style={{ width: `${Math.max(6, (d.budgetUnsure || !d.budget ? "your budget" : d.budget).length)}ch` }} onChange={(e) => patch({ budget: e.target.value, budgetUnsure: false })} onKeyDown={(e) => { if (e.key === "Enter") onAdvance(); }} />
+      </label>
+      <div className="rz-start-chips">{CURRENCIES.map((c) => <button type="button" key={c} aria-pressed={d.currency === c} onClick={() => patch({ currency: c })}>{c}</button>)}</div>
+      <button type="button" className="rz-start-skip" onClick={() => patch({ budgetUnsure: !d.budgetUnsure, budget: d.budgetUnsure ? d.budget : "" })}>{d.budgetUnsure ? "Add a budget" : "Not sure yet"}</button>
+      {(d.budget.trim() || d.budgetUnsure) ? <button type="button" className="rz-start-next" onClick={onAdvance}>Okay, next</button> : <button type="button" className="rz-start-skip" onClick={onAdvance}>Skip for now</button>}
     </>
   );
   if (step === "conversation") return (
     <>
-      <h1>Would you like to schedule a call with Rhozeland?</h1>
-      <p className="lead">Talk through your project with the team, or go straight to review.</p>
-      <div className="rz-cp-choices">
-        <button type="button" aria-pressed={d.call === "schedule"} onClick={() => patch({ call: "schedule" })}><b>Schedule a call</b><span>{CALL_LINE}</span></button>
-        <button type="button" aria-pressed={d.call === "skip"} onClick={() => patch({ call: "skip", slot: "" })}><b>Skip the call for now</b><span>{SKIP_LINE}</span></button>
+      <h1 className="rz-start-title">Would you like a call?<em>Talk it through, or go straight to review.</em></h1>
+      <div className="rz-start-choices">
+        <button type="button" className="rz-start-choice" aria-pressed={d.call === "schedule"} onClick={() => patch({ call: "schedule" })}><b>Schedule a call</b><span>{CALL_LINE}</span></button>
+        <button type="button" className="rz-start-choice" aria-pressed={d.call === "skip"} onClick={() => patch({ call: "skip", slot: "" })}><b>Skip the call for now</b><span>{SKIP_LINE}</span></button>
       </div>
-      {errors.call && <p role="alert">{errors.call}</p>}
-      {d.call === "skip" && <p className="quiet">If you skip, your project can still be published and managed normally. You can request support or schedule a call later from your workspace.</p>}
-      <Field label="Where might you need help?" hint="Optional. Select all that apply">
-        <div className="rz-cp-chips">{HELP.map((h) => <button type="button" key={h} aria-pressed={d.help.includes(h)} onClick={() => patch({ help: d.help.includes(h) ? d.help.filter((x) => x !== h) : [...d.help, h] })}>{h}</button>)}</div>
-      </Field>
+      {errors.call && <p className="rz-start-error" role="alert">{errors.call}</p>}
+      <div className="rz-start-chips">{HELP.map((h) => <button type="button" key={h} aria-pressed={d.help.includes(h)} onClick={() => patch({ help: d.help.includes(h) ? d.help.filter((x) => x !== h) : [...d.help, h] })}>{h}</button>)}</div>
       {d.call === "schedule" && (
-        <div className="rz-cp-cal">
-          <div className="rz-cp-chips">{callDays().slice(0, 10).map((k) => <button type="button" key={k} aria-pressed={day === k} onClick={() => setDay(k)}>{k.slice(5)}</button>)}</div>
-          <p>Time zone: Eastern Time (ET)</p>
-          <div className="rz-cp-chips">{slots.map((s) => <button type="button" key={s.toISOString()} aria-pressed={d.slot === s.toISOString()} onClick={() => patch({ slot: s.toISOString() })}>{fmtTime(s)}</button>)}</div>
-          {errors.slot && <p role="alert">{errors.slot}</p>}
-          {d.slot && <p>Selected time: {new Date(d.slot).toLocaleString("en-US", { timeZone: "America/New_York", dateStyle: "full", timeStyle: "short" })} ET</p>}
+        <div>
+          <div className="rz-start-chips">{callDays().slice(0, 10).map((k) => <button type="button" key={k} aria-pressed={day === k} onClick={() => setDay(k)}>{k.slice(5)}</button>)}</div>
+          <p className="rz-start-skip" style={{ cursor: "default" }}>Eastern Time</p>
+          <div className="rz-start-chips">{slots.map((s) => <button type="button" key={s.toISOString()} aria-pressed={d.slot === s.toISOString()} onClick={() => patch({ slot: s.toISOString() })}>{fmtTime(s)}</button>)}</div>
+          {errors.slot && <p className="rz-start-error" role="alert">{errors.slot}</p>}
         </div>
       )}
+      {d.call && (d.call === "skip" || d.slot) && <button type="button" className="rz-start-next" onClick={onAdvance}>Okay, next</button>}
     </>
   );
   if (step === "review") return (
     <>
-      <h1>Review before publishing</h1>
-      <p className="lead">Give supporters a clear idea of where the project is headed and one concrete way to help now. Everything else can wait.</p>
-      <p>{d.title || "This project"} stays private until Rhozeland approves it.</p>
-      <Field label="What's happening next?" hint="Required. Show your current phase or next milestone." error={errors.nextMilestone}>
-        <input value={d.nextMilestone} placeholder="Current phase or next milestone" onChange={(e) => patch({ nextMilestone: e.target.value })} />
-      </Field>
-      <Field label="How can someone get involved right now?" hint="Required. Add at least one." error={errors.involve}>
-        <div className="rz-cp-chips">
-          {["Funding", "A perk", ...d.roles.map((r) => r.title || "Open role")].map((label) => <button type="button" key={label} aria-pressed={d.involve.includes(label)} onClick={() => patch({ involve: d.involve.includes(label) ? d.involve.filter((x) => x !== label) : [...d.involve, label] })}>{label}</button>)}
-        </div>
-      </Field>
-      <h2>Not needed to publish</h2>
-      <p className="quiet">Estimated budget, release date, and a video introduction can stay blank.</p>
+      <h1 className={`rz-start-title${d.nextMilestone.trim() ? " is-soft" : ""}`}>Review before publishing.<em>What happens next?</em></h1>
+      <label className="rz-start-ask">
+        <input aria-label="What's happening next?" value={d.nextMilestone} placeholder="next milestone" onChange={(e) => patch({ nextMilestone: e.target.value })} />
+      </label>
+      <div className="rz-start-chips">
+        {["Funding", "A perk", ...d.roles.map((r) => r.title || "Open role")].map((label) => <button type="button" key={label} aria-pressed={d.involve.includes(label)} onClick={() => patch({ involve: d.involve.includes(label) ? d.involve.filter((x) => x !== label) : [...d.involve, label] })}>{label}</button>)}
+      </div>
+      {errors.nextMilestone && <p className="rz-start-error" role="alert">{errors.nextMilestone}</p>}
+      {errors.involve && <p className="rz-start-error" role="alert">{errors.involve}</p>}
+      <button type="button" className="rz-start-next" onClick={onAdvance}>Okay, next</button>
     </>
   );
   return (
     <>
-      <h1>Confirm Project</h1>
-      <p className="lead">Check your details before you send this to Rhozeland for approval.</p>
-      <p>This stays private until Rhozeland approves it. You and the team then share one workspace.</p>
-      <ul className="rz-cp-summary">
-        <li><b>Project information</b><span>{d.title || "Not added yet"}</span><span>{d.making || "Not added yet · Optional"}</span></li>
-        <li><b>Planning details</b><span>{d.budgetUnsure || !d.budget ? "Estimated budget: Not decided yet · Optional" : "Budget noted privately"}</span>{d.estimateHelp ? <span>Estimate help: requested</span> : null}</li>
-        {d.roles.length ? <li><b>Open roles</b><span>{d.roles.map((r) => publicRole(r).name).join(", ")}</span></li> : null}
-        <li><b>Roadmap</b><span>{d.nextMilestone || "Your roadmap and milestones can be planned in your project workspace."}</span></li>
-        <li><b>Rhozeland consultation</b><span>{d.slot ? `Requested: ${new Date(d.slot).toLocaleString("en-US", { timeZone: "America/New_York" })} ET` : "No booking confirmed · Optional"}</span>{d.help.length ? <span>Help with: {d.help.join(", ")}</span> : null}</li>
+      <h1 className="rz-start-title">Confirm Project.<em>Check this before it goes to Rhozeland.</em></h1>
+      <ul className="rz-start-recap">
+        <li><b>Project</b><span>{d.title || "Not added yet"}</span><span>{d.making || "Not added yet"}</span></li>
+        <li><b>Budget</b><span>{d.budgetUnsure || !d.budget ? "Not decided yet" : `${d.currency} ${d.budget}`}</span></li>
+        <li><b>Call</b><span>{d.slot ? `${new Date(d.slot).toLocaleString("en-US", { timeZone: "America/New_York" })} ET` : "No call requested"}</span></li>
       </ul>
-      <p>Sign in to send this brief. You can review it while you wait for approval.</p>
+      <p className="rz-start-skip" style={{ cursor: "default" }}>This stays private until Rhozeland approves it.</p>
     </>
   );
 }
@@ -294,23 +314,30 @@ function StepBody(props: {
 function Done({ kind, draft, releaseId }: { kind: "pending" | "approved" | "complete"; draft: Draft; releaseId: string }) {
   const workspace = releaseId ? `/workspace/${releaseId}` : "/workspace/preview?demo=pending";
   if (kind === "approved") return (
-    <section className="rz-cp-sheet">
-      <h1>Approved</h1>
-      <p>You and Rhozeland now share one project workspace. Messages, files, and the roadmap live there.</p>
-      <a className="rz-pill" href={releaseId ? workspace : "/workspace/preview?demo=approved"}>Open Project Workspace</a>
+    <section className="rz-start-done">
+      <div className="rz-start-check" aria-hidden="true">✓</div>
+      <h1>Approved.<em>The workspace is open.</em></h1>
+      <p>You and Rhozeland now share one project workspace.</p>
+      <a className="rz-start-next" href={releaseId ? workspace : "/workspace/preview?demo=approved"}>Open Project Workspace</a>
     </section>
   );
   if (kind === "complete") return (
-    <section className="rz-cp-sheet">
-      <h1>This project is complete</h1>
-      <p>Distribute sends it to rhozeland.app with your account, profile, and rewards.</p>
-      <a className="rz-pill" href="/workspace/preview?demo=complete">Open the finished workspace</a>
+    <section className="rz-start-done">
+      <div className="rz-start-check" aria-hidden="true">✓</div>
+      <h1>This project is complete.</h1>
+      <a className="rz-start-next" href="/workspace/preview?demo=complete">Open the finished workspace</a>
     </section>
   );
   return (
-    <PendingApproval
-      brief={{ title: draft.title, making: draft.making, creatorName: draft.creatorName, visibility: draft.visibility, categories: draft.categories, timing: draft.timing }}
-      href={workspace}
-    />
+    <section className="rz-start-done">
+      <div className="rz-start-check" aria-hidden="true">✓</div>
+      <h1>Submission accepted.<em>We'll be in touch shortly.</em></h1>
+      <p>Rhozeland reviews this brief before the shared workspace opens.</p>
+      <ul className="rz-start-recap">
+        <li><b>project</b><span>{draft.title || "Your project"}</span></li>
+        <li><b>budget</b><span>{draft.budgetUnsure || !draft.budget ? "Not decided yet" : `${draft.currency} ${draft.budget}`}</span></li>
+      </ul>
+      <a className="rz-start-next" href={workspace}>Review your brief</a>
+    </section>
   );
 }

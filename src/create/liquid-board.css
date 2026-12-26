@@ -1,20 +1,19 @@
-/* Creator Board. Dotted paper page, one rounded artboard, black pill chrome.
+/* Creator Board. One rounded artboard on the shared mesh, black pill chrome.
    Type stays at 300 and 500. Colour lives in the artboard, not in the buttons. */
 .rz-lab {
   --lab-ink: #111111;
-  --lab-paper: #f4f6f7;
+  --lab-paper: transparent;
   min-height: 100%;
-  background-color: var(--lab-paper);
-  background-image: radial-gradient(rgba(35, 31, 32, 0.22) 1px, transparent 1.2px);
-  background-size: 16px 16px;
+  background-color: transparent;
+  background-image: none;
   color: var(--rz-ink, #231f20);
   font-family: var(--rz-display), "Helvetica Neue", Inter, system-ui, sans-serif;
   font-weight: 300;
 }
 .dark .rz-lab {
-  --lab-paper: #16141c;
-  background-color: var(--lab-paper);
-  background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1.2px);
+  --lab-paper: transparent;
+  background-color: transparent;
+  background-image: none;
 }
 .rz-lab-page {
   display: grid;

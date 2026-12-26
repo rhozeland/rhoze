@@ -58,6 +58,10 @@ describe("about timeline", () => {
     expect(readFileSync("public/story.css", "utf8")).toContain("background:transparent");
     expect(readFileSync("public/story.css", "utf8")).toContain("html.tl-history{background:");
     expect(css).toContain("min-width:148px");
+    expect(css).toContain("html.site-embedded .tl-rail{top:28px;transform:none}");
+    expect(readFileSync("index.html", "utf8")).toContain("routeKey === 'about'");
+    expect(about).toContain("rail.scrollWidth <= rail.clientWidth + 4");
+    expect(readFileSync("src/create/liquid-board.css", "utf8")).toContain("background-image: none");
     expect(readFileSync("public/site-nav.css", "utf8")).toContain("html.release-mode:not(.site-embedded) body:has(.site-nav){padding:var(--site-page-gutter)!important");
     expect(css).toContain("prefers-reduced-motion");
     expect(about + css).not.toMatch(/rainbow|iridescent|conic-gradient/i);

@@ -168,6 +168,7 @@ html.tl-motion .tl-tick{transition:width .35s ease,background-color .35s ease}
   .tl-shell.rz-flow,.tl-shell .rz-stage,.tl-page{overflow:visible}
   .tl-rail{position:fixed;left:max(36px,env(safe-area-inset-left));top:50%;transform:translateY(-50%);display:grid;gap:14px;width:max-content;min-width:148px;max-width:180px;margin:0;padding:10px 8px 10px 8px;background:transparent;overflow:visible}
   .tl-rail a{white-space:nowrap;overflow:visible}
+  html.site-embedded .tl-rail{top:28px;transform:none}
 }
 /* A paper veil behind the existing pill, so a picture cannot show through the wordmark. The pill itself is unchanged. */
 html.tl-history header.site-nav.rz-hd::before{content:none}
@@ -194,7 +195,10 @@ html.tl-history header.site-nav.rz-hd::before{content:none}
   .tl-sheen,.tl-face::after{opacity:0}
 }
 html.site-embedded .tl-open{padding-top:36px}
-html.site-embedded .tl-rail{top:12px}
+/* The wide rail is centred with translateY(-50%). Embedded About must drop that shift, or the first years sit above the frame. */
+html.site-embedded .tl-rail{top:28px;transform:none}
+/* The embedded frame is the viewport. Leave the document free to scroll, or the year rail cannot follow. */
+html.site-embedded.tl-history,html.site-embedded.tl-history body{height:auto;overflow:visible}
 
 /* Scroll spine, era markers, and floating image depth. Ink, paper, yellow. */
 .tl-story{position:relative}

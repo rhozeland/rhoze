@@ -2,8 +2,7 @@
   var reduce = false;
   try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { reduce = false; }
   var revealObs = null;
-  var eraObs = null;
-  var seen = new Map();
+  var eraScroll = null;
 
   function mark(id) {
     var links = document.querySelectorAll(".tl-rail a");
@@ -40,23 +39,17 @@
     }
 
     var eras = page.querySelectorAll("[data-tl-era]");
-    if (eraObs) eraObs.disconnect();
-    if (!("IntersectionObserver" in window)) return;
-    seen = new Map();
-    eraObs = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) seen.set(entry.target, entry.boundingClientRect.top);
-        else seen.delete(entry.target);
-      });
-      var current = null;
-      var top = Infinity;
-      seen.forEach(function (value, el) {
-        var y = Math.abs(el.getBoundingClientRect().top);
-        if (y < top) { top = y; current = el; }
-      });
+    if (eraScroll) window.removeEventListener("scroll", eraScroll);
+    eraScroll = function () {
+      var line = window.innerHeight * 0.32;
+      var current = eras[0];
+      for (var i = 0; i < eras.length; i++) {
+        if (eras[i].getBoundingClientRect().top <= line) current = eras[i];
+      }
       if (current) mark(current.getAttribute("data-tl-era"));
-    }, { rootMargin: "-18% 0px -45% 0px", threshold: [0, 0.2, 0.5] });
-    eras.forEach(function (el) { eraObs.observe(el); });
+    };
+    eraScroll();
+    window.addEventListener("scroll", eraScroll, { passive: true });
   };
 
   var tries = 0;

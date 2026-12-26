@@ -4245,6 +4245,13 @@
               // Auto-size iframe to inner content so there is no wasted whitespace.
               var resize = function(){
                 try {
+                  // About keeps a viewport-height frame so the year rail can stay fixed and follow the inner scroll.
+                  // Stretching that frame to the full history makes the rail scroll away and misread the current year.
+                  if (routeKey === 'about') {
+                    var top = frame.getBoundingClientRect().top;
+                    frame.style.height = Math.max(480, window.innerHeight - Math.max(0, top)) + 'px';
+                    return;
+                  }
                   // Use body scrollHeight as the source of truth; documentElement often reports viewport height.
                   var bodyH = doc.body ? doc.body.scrollHeight : 0;
                   var docH  = doc.documentElement ? doc.documentElement.scrollHeight : 0;

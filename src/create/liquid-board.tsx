@@ -1,4 +1,4 @@
-// Creator Board. A rounded artboard on a dotted page. Notes and labels are liquid glass.
+// Creator Board. A rounded artboard on the shared mesh. Notes and labels are liquid glass.
 // Photos and video stay crisp. The black pill and the dial rail follow the reference tool.
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";

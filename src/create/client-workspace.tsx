@@ -1,4 +1,4 @@
-// Client project workspace. Same tool language as the Creator Board: dotted paper,
+// Client project workspace. Same tool language as the Creator Board: the shared mesh,
 // a rounded artboard, glass cards, and a black pill. Not an admin table.
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";

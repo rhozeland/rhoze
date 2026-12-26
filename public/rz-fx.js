@@ -179,7 +179,7 @@
   // while in view. Project cards sink under the pointer. Everything here is off under reduced motion.
   var fine = window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches;
   var KIN = '[data-rz-kin],.projects-grid .work-card,.story-tile';
-  var SINK = '.work-card,.paper-gallery-card,.paper-plate,.rz-feed-card,.rz-related-card,.rz-picks-grid a[href*="/project/"]';
+  var SINK = '.work-card,.paper-gallery-card,.toy-card,.paper-plate,.rz-feed-card,.rz-related-card,.rz-picks-grid a[href*="/project/"]';
   var tilts = [], tiltRaf = 0;
   var kio = null, kbio = null, kBatch = 0, kTimer = 0;
   function paintTilt(t){
@@ -205,7 +205,7 @@
   function sinkCard(card){
     if (card.__rzSink || reduce) return;
     card.__rzSink = true;
-    var gallery = card.classList.contains('paper-gallery-card');
+    var gallery = card.classList.contains('paper-gallery-card') || card.classList.contains('toy-card');
     var face = gallery ? card.querySelector('img') : card;
     if (!face) return;
     if (getComputedStyle(card).position === 'static') card.style.position = 'relative';

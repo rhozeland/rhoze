@@ -84,7 +84,10 @@ describe("shop page", () => {
     expect(page).toContain("Add to bag");
     expect(page).toContain(">Collections<");
     const css = readFileSync("src/shop/shop-page.css", "utf8");
-    expect(css).toContain("#26282b");
+    expect(css).toContain("same light moving mesh as Start a project");
+    expect(css).toContain("background:transparent !important");
+    expect(css).not.toContain("canvas.spectrum-bg, .spectrum-veil){display:none");
+    expect(readFileSync("src/shop/live-field.tsx", "utf8")).not.toContain("#26282b");
     expect(css).toContain("#a9c4f5");
     expect(css).toContain("radial-gradient");
     expect(css).toContain("perspective:1400px");

@@ -1,20 +1,20 @@
 /* Native rhozeland.shop storefront on /shop.
-   Charcoal field, Archivo at width 125, and the live slider's 3D poses.
+   Same light moving mesh as Start a project, Archivo at width 125, and the live slider's 3D poses.
    The shared Rhozeland pill stays in the header. */
 
 .rz-shop2-shell.rz-flow{
   position:relative;z-index:0;min-height:100svh;
-  background:#26282b !important;color:#f1f1ee;
+  background:transparent !important;color:#231F20;
 }
 html:has(.rz-shop2-shell),
 html.dark:has(.rz-shop2-shell),
 html.release-mode:has(.rz-shop2-shell),
 html.release-mode:has(.rz-shop2-shell) body,
 html.release-mode:not(.site-embedded) body:has(.rz-shop2-shell){
-  background:#26282b !important;
+  background:transparent !important;
 }
-html.rz-spectrum:has(.rz-shop2-shell){background:#26282b !important}
-html.rz-spectrum:has(.rz-shop2-shell) :is(canvas.spectrum-bg, .spectrum-veil){display:none !important}
+html.rz-spectrum:has(.rz-shop2-shell){background:transparent !important}
+html.rz-spectrum:has(.rz-shop2-shell) :is(canvas.spectrum-bg, .spectrum-veil){display:block !important}
 .rz-shop2-shell .rz-stage,
 html.dark .rz-shop2-shell .rz-stage{
   position:relative;z-index:auto;padding:0 !important;
@@ -33,7 +33,7 @@ html:not(.site-embedded) body:has(.site-nav) .rz-flow.rz-shop2-shell{overflow:vi
 .rz-store-live{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 .rz-shop2{
   --px:0;--py:0;--c:#a9c4f5;
-  position:relative;min-height:100svh;color:#f1f1ee;
+  position:relative;min-height:100svh;color:#231F20;
   font-family:Archivo,system-ui,-apple-system,sans-serif;
 }
 .rz-shop2::after{
@@ -220,16 +220,53 @@ html:not(.site-embedded) body:has(.site-nav) .rz-flow.rz-shop2-shell{overflow:vi
   .rz-store-dot.is-active::after{animation:none;transform:scaleX(1)}
 }
 
-/* Dark mode keeps the store, a step darker than the live charcoal. */
-.dark .rz-shop2-shell.rz-flow,
-.dark .rz-shop2-shell .rz-stage,
+/* Shop uses the same light moving mesh as Start a project. */
+html:has(.rz-shop2-shell),
 html.dark:has(.rz-shop2-shell),
-html.dark:has(.rz-shop2-shell) body{background:#16181b !important;color:#f1f1ee}
-.dark .rz-shop2,
-.dark .rz-store-title,
-.dark .rz-store-collhead h1,
-.dark .rz-store-piece,
-.dark .rz-store-dialog,
-.dark .rz-store-drawer{color:#f1f1ee}
-.dark .rz-store-buy{background:#ecece8;color:#16181b}
-.dark .rz-store-buy.is-line,.dark .rz-store-back,.dark .rz-store-close,.dark .rz-store-qty button{background:#ffffff1a;color:#f1f1ee}
+html.release-mode:has(.rz-shop2-shell),
+html.release-mode:has(.rz-shop2-shell) body,
+html.release-mode:not(.site-embedded) body:has(.rz-shop2-shell),
+html.rz-spectrum:has(.rz-shop2-shell),
+.rz-shop2-shell.rz-flow,
+.rz-shop2-shell .rz-stage,
+html.dark .rz-shop2-shell.rz-flow,
+html.dark .rz-shop2-shell .rz-stage,
+html.dark:has(.rz-shop2-shell) body{
+  background:transparent !important;
+  color:#231F20;
+}
+html.rz-spectrum:has(.rz-shop2-shell) :is(canvas.spectrum-bg, .spectrum-veil){display:block !important}
+.rz-shop2,
+.rz-store-card,
+.rz-store-title,
+.rz-store-meta,
+.rz-store-collhead h1,
+.rz-store-collhead p,
+.rz-store-piece,
+.rz-store-empty,
+.rz-store-dialog,
+.rz-store-drawer,
+.rz-store-dialog-copy h2,
+.rz-store-link,
+.rz-store-lines p,
+.rz-store-drawer footer p{color:#231F20}
+.rz-store-hud{color:#231F20;mix-blend-mode:normal}
+.rz-store-dot{background:rgba(35,31,32,.18)}
+.rz-store-dot::after{background:#231F20}
+.rz-store-back,
+.rz-store-close,
+.rz-store-qty button,
+.rz-store-buy.is-line,
+.rz-store-field select{background:rgba(255,255,255,.62);color:#231F20}
+.rz-store-dialog,.rz-store-drawer{
+  background:rgba(255,255,255,.78);
+  color:#231F20;
+  border-color:rgba(35,31,32,.12);
+}
+.rz-store-dialog-photo,.rz-store-lines img,.rz-store-thumbs button{background:rgba(255,255,255,.45)}
+.rz-store-thumbs button.is-on{border-color:#231F20;background:rgba(255,255,255,.8)}
+.rz-store-lines article{border-bottom-color:rgba(35,31,32,.12)}
+.rz-store-buy{background:#231F20;color:#fff}
+.rz-store-buy.is-line{background:rgba(255,255,255,.62);color:#231F20}
+.rz-shop2 :is(a,button):focus-visible{outline-color:#231F20}
+.rz-store-art img{filter:drop-shadow(0 24px 36px rgba(35,31,32,.18))}

@@ -30,5 +30,8 @@ describe("start intake", () => {
     expect(css).not.toContain("rz-start-reel");
     expect(html).not.toContain("background:#000");
     expect(html).toContain("/rz-fx.js");
+    expect(readFileSync("public/rz-fx.js", "utf8")).not.toContain("path === '/shop'");
+    expect(readFileSync("shop.html", "utf8")).toContain("/rz-fx.js");
+    expect(readFileSync("src/auth/sign-in.css", "utf8")).toContain(".rz-signin-collage { display: none; }");
   });
 });

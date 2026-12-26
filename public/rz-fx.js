@@ -80,12 +80,10 @@
   window.createSpectrum = createSpectrum;
 
   function designedCanvas(){
-    var path = location.pathname.replace(/\/+$/, '') || '/';
-    return root.classList.contains('site-embedded') ||
-      path === '/shop' || path === '/shop.html' || !!document.querySelector('.rz-shop2-shell');
+    return root.classList.contains('site-embedded');
   }
 
-  // One fixed canvas behind every light public page. Start and Shop keep their own designed grounds.
+  // One fixed canvas behind every public page, including Shop.
   var spec = null;
   function background(){
     if (spec || designedCanvas() || root.querySelector('canvas.spectrum-bg')) return;

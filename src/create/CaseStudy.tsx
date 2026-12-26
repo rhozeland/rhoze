@@ -8,8 +8,8 @@ import "./case-study.css";
 
 /**
  * The film sits full width at the top of a project page. A poster shows first.
- * A local file plays muted on a loop. A YouTube film starts muted once the poster is up.
- * Reduced motion stays on the poster until the visitor presses play.
+ * A local file plays muted on a loop. A YouTube film waits for a tap, so a blocked
+ * embed cannot cover the still with a sign-in wall. Reduced motion stays on the poster.
  */
 export function CaseMedia({ youtube, video, cover, ratio, title, fit, focus }: { youtube?: string; video?: string; cover?: string | null; ratio?: string; title: string; fit?: "contain"; focus?: string }) {
   const chain = coverChain(youtube, cover);
@@ -22,8 +22,8 @@ export function CaseMedia({ youtube, video, cover, ratio, title, fit, focus }: {
   // A phone ignores play() that was not started by a tap. The button stays up until that tap.
   const coarse = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
   useEffect(() => { setI(0); setSize(undefined); setDead(false); setOn(false); }, [youtube, cover, video]);
-  // Poster paints first. A desktop may start on its own. A phone waits for the tap.
-  useEffect(() => { if (!reduced && !coarse && (youtube || (video && !dead))) setOn(true); }, [reduced, coarse, youtube, video, dead]);
+  // Poster paints first. A local file may start muted on a desktop. YouTube waits for the tap.
+  useEffect(() => { if (!reduced && !coarse && video && !youtube && !dead) setOn(true); }, [reduced, coarse, youtube, video, dead]);
   const poster = i < chain.length ? chain[i] : "";
   // A dead file must not erase the frame. The poster stays and fills it.
   if (!poster && !youtube && (!video || dead)) return null;

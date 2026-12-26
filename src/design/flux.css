@@ -258,6 +258,9 @@ html.release-mode:has(.rz-flux) { background: var(--flux-paper) !important; }
   white-space: nowrap;
 }
 .rz-flux .flux-tab span { position: relative; z-index: 1; }
+/* The sliding lens is solid ink. The current tab has to stay white or the label disappears. */
+.rz-flux .flux-tab[aria-selected="true"],
+.rz-flux .flux-tab[aria-selected="true"] span { color: #fff; -webkit-text-fill-color: #fff; }
 .rz-flux .rz-cs-index { display: none; }
 .rz-flux .rz-cs-body { grid-template-columns: minmax(0, 1fr); }
 .rz-flux .rz-cs-head h1,

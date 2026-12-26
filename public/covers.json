@@ -7,7 +7,9 @@
   },
   "sefra-cozal": {
     "poster": "/covers/sefra-cozal.webp",
-    "hero": "/covers/sefra-cozal-16x9.webp"
+    "hero": "/covers/sefra-cozal-16x9.webp",
+    "loop": "/covers/sefra-cozal-16x9.mp4",
+    "loop16x9": "/covers/sefra-cozal-16x9.mp4"
   },
   "just-call-me-ess-b": {
     "poster": "/covers/just-call-me-ess-b.webp",

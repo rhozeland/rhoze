@@ -8,15 +8,7 @@
   position: relative;
   overflow: hidden;
 }
-.rz-signin-collage {
-  position: fixed;
-  inset: -20% -10%;
-  display: flex;
-  gap: 16px;
-  transform: rotate(-12deg);
-  pointer-events: none;
-  opacity: 0.34;
-}
+.rz-signin-collage { display: none; }
 .rz-signin-track { flex: 1; animation: rz-signin-drift 96s linear infinite; }
 .rz-signin-track:nth-child(even) { animation-direction: reverse; animation-duration: 112s; }
 .rz-signin-group { display: flex; flex-direction: column; gap: 16px; padding-bottom: 16px; }

@@ -47,17 +47,15 @@ html.rz-spectrum.release-mode:not(.site-embedded) body:has(.site-nav),
 html.rz-spectrum.tl-history:not(.site-embedded) body:has(.site-nav),
 html.rz-spectrum.tl-history:not(.site-embedded) body:has(.site-nav) div:has(> .site-nav){background:transparent!important}
 .spectrum-bg{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;display:block;pointer-events:none;background:
-  radial-gradient(46% 52% at 16% 28%, rgba(124,213,240,.55), transparent 68%),
-  radial-gradient(42% 48% at 84% 24%, rgba(242,76,174,.42), transparent 66%),
-  radial-gradient(40% 46% at 72% 78%, rgba(112,205,169,.40), transparent 64%),
-  radial-gradient(36% 42% at 22% 78%, rgba(247,141,17,.28), transparent 62%),
-  #F7F9FA}
+  radial-gradient(58% 64% at 78% 22%, rgba(176,214,234,.55), transparent 70%),
+  radial-gradient(52% 58% at 86% 78%, rgba(244,232,178,.46), transparent 68%),
+  radial-gradient(48% 54% at 62% 48%, rgba(202,226,238,.36), transparent 72%),
+  #FCFDFE}
 .spectrum-bg[data-fallback="true"]{background:
-  radial-gradient(46% 52% at 16% 28%, rgba(124,213,240,.55), transparent 68%),
-  radial-gradient(42% 48% at 84% 24%, rgba(242,76,174,.42), transparent 66%),
-  radial-gradient(40% 46% at 72% 78%, rgba(112,205,169,.40), transparent 64%),
-  radial-gradient(36% 42% at 22% 78%, rgba(247,141,17,.28), transparent 62%),
-  #F7F9FA}
+  radial-gradient(58% 64% at 78% 22%, rgba(176,214,234,.55), transparent 70%),
+  radial-gradient(52% 58% at 86% 78%, rgba(244,232,178,.46), transparent 68%),
+  radial-gradient(48% 54% at 62% 48%, rgba(202,226,238,.36), transparent 72%),
+  #FCFDFE}
 html.rz-spectrum :is(.page-shell,.rz-flow:not(.rz-release-view),.rz-flow:not(.rz-release-view) .rz-stage){background:transparent!important}
 html.rz-spectrum .rz-flow.rz-release-view,
 html.rz-spectrum .rz-flow.rz-release-view .rz-stage{background:transparent!important}

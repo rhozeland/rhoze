@@ -4,6 +4,7 @@ import { Shell } from "./shared";
 import AuthModal from "./AuthModal";
 import { useSession } from "./ProfileExtras";
 import { FEATURED_CATEGORIES, CATEGORY_FIELDS, STATUS_LABELS, MAX_SUPPORTING, aboutError, contentError, type FeaturedCategory, type FeaturedStatus } from "./featured";
+import { statusLabel } from "./portal-model";
 import "./get-featured.css";
 
 const db = supabase as any;
@@ -144,20 +145,50 @@ function ApplyForm({ uid, onCancel, onDone }: { uid: string; onCancel: () => voi
 
 /* ---------------- /submissions (account area) ---------------- */
 type Sub = { id: string; name: string; category: string; status: FeaturedStatus; created_at: string; info_request: string | null; applicant_reply: string | null; decision_message: string | null; scheduled_for: string | null; published_at: string | null; instagram_url: string | null; facebook_url: string | null };
+type ProjectSub = { id: string; title: string; status: string; client_status: string | null; slug: string | null; created_at: string; updated_at: string };
 export function MySubmissionsPage() {
   const uid = useSession();
   const [rows, setRows] = useState<Sub[] | undefined>(undefined);
+  const [projects, setProjects] = useState<ProjectSub[] | undefined>(undefined);
+  const [err, setErr] = useState("");
   const [auth, setAuth] = useState(false);
-  const load = () => db.from("featured_applications").select("id,name,category,status,created_at,info_request,applicant_reply,decision_message,scheduled_for,published_at,instagram_url,facebook_url").eq("user_id", uid).order("created_at", { ascending: false }).then(({ data }: any) => setRows(data ?? []));
+  const load = async () => {
+    setErr("");
+    const [featured, mine] = await Promise.all([
+      db.from("featured_applications").select("id,name,category,status,created_at,info_request,applicant_reply,decision_message,scheduled_for,published_at,instagram_url,facebook_url").eq("user_id", uid).order("created_at", { ascending: false }),
+      supabase.rpc("my_releases"),
+    ]);
+    if (featured.error || mine.error) {
+      setErr("Your submissions couldn't load. Try again.");
+      setRows(featured.data ?? []);
+      setProjects([]);
+      return;
+    }
+    setRows(featured.data ?? []);
+    setProjects(((mine.data || []) as ProjectSub[]).filter((row) => row.status !== "archived"));
+  };
   useEffect(() => { document.title = "My submissions | Rhozeland"; if (uid) load(); }, [uid]);
+  const empty = rows?.length === 0 && projects?.length === 0;
   return (
     <Shell>
       <div className="rz-card">
-        {uid === null ? <div className="rz-head"><h1>My submissions</h1><p>Sign in to see your Get Featured applications.</p><div className="rz-actions"><button className="rz-btn pri" onClick={() => setAuth(true)}>Sign in</button></div></div> : <>
-          <div className="rz-head"><h1>My submissions</h1><p>Your Get Featured applications and where they stand.</p></div>
-          {rows === undefined && <div className="rz-skel" />}
-          {rows?.length === 0 && <p className="rz-pf-empty">No applications yet. <a href="/get-featured">Apply to Get Featured</a>.</p>}
-          <ul className="gf-subs">{rows?.map((s) => <SubCard key={s.id} s={s} onChange={load} />)}</ul>
+        {uid === null ? <div className="rz-head"><h1>My submissions</h1><p>Sign in to see the projects and Get Featured applications you sent.</p><div className="rz-actions"><button className="rz-btn pri" onClick={() => setAuth(true)}>Sign in</button></div></div> : <>
+          <div className="rz-head"><h1>My submissions</h1><p>Projects you sent to Rhozeland, and Get Featured applications.</p></div>
+          {(rows === undefined || projects === undefined) && !err && <div className="rz-skel" />}
+          {err && <p className="rz-err" role="alert">{err} <button type="button" className="rz-link" onClick={load}>Try again</button></p>}
+          {!!projects?.length && <section className="gf-subs-sec" aria-label="Project submissions">
+            <h2>Projects</h2>
+            <ul className="gf-subs">{projects.map((p) => <li key={p.id} className="gf-sub">
+              <header><div><b>{p.title || "Untitled project"}</b><br /><small>Sent {new Date(p.created_at || p.updated_at).toLocaleDateString()}</small></div>
+                <span className="gf-badge">{p.status === "published" ? "Published" : statusLabel(p.client_status || "pending_approval")}</span></header>
+              <p><a href={`/workspace/${p.id}`}>Open workspace</a>{p.slug && p.status === "published" ? <> · <a href={`/release/${p.slug}`}>View project</a></> : null}</p>
+            </li>)}</ul>
+          </section>}
+          {!!rows?.length && <section className="gf-subs-sec" aria-label="Get Featured applications">
+            <h2>Get Featured</h2>
+            <ul className="gf-subs">{rows.map((s) => <SubCard key={s.id} s={s} onChange={load} />)}</ul>
+          </section>}
+          {empty && !err && <p className="rz-pf-empty">Nothing submitted yet. <a href="/start">Start a project</a> or <a href="/get-featured">apply to Get Featured</a>.</p>}
           {!!rows?.length && <div className="rz-actions"><a className="rz-btn" href="/get-featured">Submit another</a></div>}
         </>}
         {auth && <AuthModal action="" redirectTo={location.href} onClose={() => setAuth(false)} onDone={() => setAuth(false)} />}

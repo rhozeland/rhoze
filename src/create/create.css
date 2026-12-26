@@ -33,7 +33,7 @@
 .rz-nav{display:flex;align-items:center;justify-content:space-between;padding:.75rem 1.1rem;background:hsl(var(--card));border-bottom:1px solid hsl(var(--line));min-height:4rem}
 .rz-nav img{height:26px}
 .rz-nav a.rz-link{font-size:.72rem;font-weight:500;color:hsl(var(--ink));text-decoration:none;border:1px solid hsl(var(--ink));border-radius:999px;padding:.4rem .85rem}
-.rz-stage{flex:1;padding:1.25rem .9rem 2.5rem;background:hsl(var(--surface))}
+.rz-stage{flex:0 1 auto;padding:1.25rem .9rem 1.5rem;background:hsl(var(--surface))}
 .rz-card{position:relative;width:min(760px,100%);margin:0 auto;background:hsl(var(--card));border:1px solid hsl(var(--line));border-radius:var(--rz-r-card);box-shadow:0 12px 28px hsl(0 0% 0%/.13);padding:1.4rem 1.1rem 1.6rem}
 .rz-settings{position:absolute;top:.9rem;right:.9rem;z-index:5}
 .rz-profile-controls{display:flex;align-items:center;justify-content:flex-end;gap:.5rem;margin-bottom:.75rem}
@@ -46,7 +46,7 @@
 .rz-settings-vis{display:flex;flex-direction:column;gap:.4rem}
 .rz-settings-vis small{opacity:.65;font-size:.62rem}
 .rz-card-wide{width:min(980px,100%)}
-@media(min-width:720px){.rz-stage{padding:3rem 2rem}.rz-card{padding:1.95rem 3.25rem 2.25rem}}
+@media(min-width:720px){.rz-stage{padding:1.5rem 2rem 1.75rem}.rz-card{padding:1.5rem 1.75rem 1.6rem}}
 .rz-progress{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;margin-bottom:1.6rem}
 .rz-pi{position:relative;text-align:center;color:hsl(var(--mut));font-size:.64rem;font-weight:500;padding-top:1.6rem}
 .rz-pi:not(:last-child)::after{content:"";position:absolute;left:50%;right:-50%;top:.48rem;height:1px;background:hsl(var(--strong))}

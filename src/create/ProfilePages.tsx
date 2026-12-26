@@ -206,16 +206,16 @@ export function CreatorProfile({ slug }: { slug: string }) {
   return (
     <Shell>
       <div className="rz-card rz-profile-glass">
-        <div className="rz-profile-controls">
-          {!isSelf && <SavedShortcut />}
-          {isSelf && <OwnerSettings editing={editing} onEdit={() => setEditing((e) => !e)} visibility={{ isPublic: c?.is_public !== false, busy: visBusy, onChange: setVisibility }} />}
-        </div>
         {c === undefined && <><div className="rz-skel" /><div className="rz-skel" /></>}
         {c === null && <NotFound what="Creator" />}
         {c && (
           <>
             {isSelf && fan && uid && <SupporterHome userId={uid} heading="Your supporter home" />}
             <div className="rz-pf-top"><ProfileDepth />
+              <div className="rz-profile-controls">
+                {!isSelf && <SavedShortcut />}
+                {isSelf && <OwnerSettings editing={editing} onEdit={() => setEditing((e) => !e)} visibility={{ isPublic: c?.is_public !== false, busy: visBusy, onChange: setVisibility }} />}
+              </div>
               <Avatar src={c.photo_url} name={c.display_name} className="rz-pf-photo" />
               <div className="rz-pf-id">
                 <h1>{c.display_name}</h1>
@@ -438,15 +438,15 @@ export function BrandProfile({ slug }: { slug: string }) {
   return (
     <Shell>
       <div className="rz-card rz-profile-glass">
-        <div className="rz-profile-controls">
-          {!isSelf && <SavedShortcut />}
-          {isSelf && exists && <OwnerSettings editing={editing} onEdit={() => setEditing((e) => !e)} />}
-        </div>
         {rels === undefined && <><div className="rz-skel" /><div className="rz-skel" /></>}
         {rels !== undefined && !exists && <NotFound what="Brand" />}
         {rels !== undefined && exists && (
           <>
             <div className="rz-pf-top"><ProfileDepth />
+              <div className="rz-profile-controls">
+                {!isSelf && <SavedShortcut />}
+                {isSelf && exists && <OwnerSettings editing={editing} onEdit={() => setEditing((e) => !e)} />}
+              </div>
               <Avatar src={brand?.logo_url} name={name} className="rz-pf-photo rz-pf-logo" />
               <div className="rz-pf-id">
                 <h1>{name}</h1>

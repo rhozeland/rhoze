@@ -5,7 +5,7 @@ import { ArrowRight, ArrowUpRight, Check, Megaphone, Send, X } from "lucide-reac
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { buildHandoff, defaultHandoffForm, pitchUrl, PITCH_MAX, HANDOFF_CONFIRM, type HandoffForm } from "./distribution";
+import { buildHandoff, defaultHandoffForm, PITCH_MAX, HANDOFF_CONFIRM, type HandoffForm } from "./distribution";
 import "./distribution.css";
 
 const db = supabase as any;
@@ -44,6 +44,29 @@ export default function SendToDistribution({ project, isOwner }: { project: any;
   const [form, setForm] = useState<HandoffForm>(() => defaultHandoffForm());
   const [err, setErr] = useState("");
   const [recordFailed, setRecordFailed] = useState(false);
+  const [opening, setOpening] = useState(false);
+  const openRhozeOS = async (pitch: string, goal: number | null) => {
+    setOpening(true); setErr("");
+    const { data, error } = await supabase.functions.invoke("handoff-create", {
+      body: {
+        release_id: project.id,
+        owner_consent: true,
+        ticks: { roadmap: true, team: true, files: true, payments: false, goal_cad: goal, deadline: null, backers_get: pitch },
+      },
+    });
+    setOpening(false);
+    const redirect = data?.redirect as string | undefined;
+    if (error || !redirect) {
+      let message = data?.error as string | undefined;
+      const context = (error as { context?: Response } | null)?.context;
+      if (!message && context) {
+        try { message = (await context.json())?.error; } catch { /* The function body is optional. */ }
+      }
+      setErr(message || "We couldn't open rhozeland.app with your account. Try again.");
+      return;
+    }
+    window.location.assign(redirect);
+  };
   const handoff = useHandoffs(isOwner || team ? [project.id] : [])[project.id];
   const summary = String(project.answers?.description || project.answers?.making || "").trim();
 
@@ -100,9 +123,10 @@ export default function SendToDistribution({ project, isOwner }: { project: any;
       <section className="rz-dist-card is-sent" aria-label="Sent to distribution">
         {pitchCard(handoff)}
         <div className="rz-dist-actions">
-          <Button asChild className="rz-btn pri"><a href={pitchUrl(project, { ...defaultHandoffForm(handoff.pitch), goal: handoff.goal_cad == null ? "" : String(handoff.goal_cad) })} target="_blank" rel="noopener">Open in RhozeOS <ArrowUpRight size={18} /></a></Button>
+          <Button className="rz-btn pri" disabled={opening} onClick={() => openRhozeOS(handoff.pitch, handoff.goal_cad)}>{opening ? "Opening" : "Open in RhozeOS"} <ArrowUpRight size={18} /></Button>
           <Button variant="outline" className="rz-btn" onClick={start}>Send an update</Button>
         </div>
+        {err && <p className="rz-dist-err" role="alert">{err}</p>}
       </section>
     ) : (
       <section className="rz-dist-card" aria-label="Send to distribution">
@@ -167,7 +191,7 @@ export default function SendToDistribution({ project, isOwner }: { project: any;
             {step === 1 && <Button variant="outline" className="rz-btn" onClick={() => { setErr(""); setStep(0); }}>Back</Button>}
             {step === 0 && <Button className="rz-btn pri" onClick={next}>Continue <ArrowRight size={18} /></Button>}
             {step === 1 && <Button className="rz-btn pri" onClick={send}><Send size={18} /> Send to RhozeOS</Button>}
-            {step === 3 && <><Button variant="outline" className="rz-btn" onClick={() => setOpen(false)}>Done</Button><Button asChild className="rz-btn pri"><a href={pitchUrl(project, form)} target="_blank" rel="noopener">Open in RhozeOS <ArrowUpRight size={18} /></a></Button></>}
+            {step === 3 && <><Button variant="outline" className="rz-btn" onClick={() => setOpen(false)}>Done</Button><Button className="rz-btn pri" disabled={opening} onClick={() => openRhozeOS(form.pitch, buildHandoff(project.id, form).row?.goal_cad ?? null)}>{opening ? "Opening" : "Open in RhozeOS"} <ArrowUpRight size={18} /></Button></>}
           </footer>
         </div>
       </div>,

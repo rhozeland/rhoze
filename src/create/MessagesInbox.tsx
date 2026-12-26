@@ -11,6 +11,7 @@ type Message = { id: string; thread_id: string; sender_id: string; body: string;
 type Person = { user_id: string; slug: string; display_name: string; photo_url: string | null; disciplines: string[] };
 type Thread = { id: string; starter_id: string; owner_id: string | null; profile_kind: string; profile_slug: string; profile_name: string; last_at: string; personal_started: boolean; person?: Person; latest?: Message; personal: boolean };
 type Application = { id: string; release_id: string; role_name: string; role_index: number; name: string; link: string; description: string; files: { name: string; url: string; kind?: string }[]; status: string; created_at: string; updated_at: string; project_title: string; project_slug: string; brand_name: string; is_owner: boolean; applicant_user_id: string | null; profile_slug: string | null; photo_url: string | null; skills: string[] };
+type ProjectNote = { id: string; body: string; created_at: string; release_id: string | null; link: string | null; read_at: string | null; kind: string | null };
 const statusLabel = (s: string) => ({ applied: "Submitted", hired: "Accepted", submitted: "Submitted", under_review: "Under Review", accepted: "Accepted", rejected: "Rejected" }[s] || s.replace(/_/g, " "));
 const date = (s: string) => new Date(s).toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric" });
 const stamp = (s: string) => new Date(s).toLocaleDateString("en-CA", { month: "short", day: "numeric" });
@@ -40,6 +41,7 @@ export default function MessagesInbox({ uid }: { uid: string }) {
   const [tab, setTab] = useState(["applications", "applicants"].includes(params.get("tab") || "") ? params.get("tab") || "messages" : "messages");
   const [threads, setThreads] = useState<Thread[]>([]);
   const [applications, setApplications] = useState<Application[]>([]);
+  const [notes, setNotes] = useState<ProjectNote[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [active, setActive] = useState<string | null>(params.get("t"));
@@ -53,8 +55,20 @@ export default function MessagesInbox({ uid }: { uid: string }) {
   const markRead = useCallback((id: string, time: string) => setRead(old => { const next = { ...old, [id]: time }; localStorage.setItem(`rz-dm-read:${uid}`, JSON.stringify(next)); return next; }), [uid]);
 
   const load = useCallback(async () => {
-    const [tr, ar] = await Promise.all([db.from("dm_threads").select("*").order("last_at", { ascending: false }), db.rpc("my_application_inbox")]);
+    const [tr, ar, nr, mr] = await Promise.all([
+      db.from("dm_threads").select("*").order("last_at", { ascending: false }),
+      db.rpc("my_application_inbox"),
+      db.from("rz_notifications").select("id,body,created_at,release_id,link,read_at,kind").eq("user_id", uid).order("created_at", { ascending: false }).limit(40),
+      db.from("rz_messages").select("id,body,created_at,release_id,author_id,read_at").order("created_at", { ascending: false }).limit(40),
+    ]);
     if (tr.error || ar.error) { setError("Could not load your inbox. Please try again."); setLoading(false); return; }
+    const projectNotes: ProjectNote[] = [
+      ...((nr.data || []) as ProjectNote[]),
+      ...((mr.data || []) as { id: string; body: string; created_at: string; release_id: string; author_id: string; read_at: string | null }[])
+        .filter((m) => m.author_id !== uid)
+        .map((m) => ({ id: `msg-${m.id}`, body: m.body, created_at: m.created_at, release_id: m.release_id, link: m.release_id ? `/workspace/${m.release_id}` : null, read_at: m.read_at, kind: "project_message" })),
+    ].sort((a, b) => b.created_at.localeCompare(a.created_at));
+    setNotes(projectNotes);
     const rows: Thread[] = tr.data || [];
     let messages: Message[] = [];
     if (rows.length) {
@@ -133,6 +147,7 @@ export default function MessagesInbox({ uid }: { uid: string }) {
       {error && <div role="alert" className="rz-inbox-error">{error}<Button variant="ghost" className="rz-inbox-text-button" onClick={load}>Retry</Button></div>}
       {loading ? <p role="status" className="rz-inbox-loading">Loading your inbox…</p> : <>
         <TabsContent value="messages">
+          {!!notes.length && <section className="rz-inbox-notes" aria-label="Project updates">{notes.map((n) => <a key={n.id} className={`rz-inbox-note${n.read_at ? "" : " unread"}`} href={n.link || (n.release_id ? `/workspace/${n.release_id}` : "/messages")} onClick={() => { if (!n.id.startsWith("msg-")) db.from("rz_notifications").update({ read_at: new Date().toISOString() }).eq("id", n.id); }}><b>{n.kind === "project_message" ? "Project message" : "Project update"}</b><span>{n.body}</span><time dateTime={n.created_at}>{stamp(n.created_at)}</time></a>)}</section>}
           {!personal.length ? <Empty title="No conversations yet" text="Your personal conversations will appear here." browse="people" /> : <div className={`rz-inbox-chat${active ? " has-active" : ""}`}>
             <aside className="rz-inbox-conversations" aria-label="Conversations">{personal.map(t => { const unread = t.latest && t.latest.sender_id !== uid && (!read[t.id] || t.latest.created_at > read[t.id]) && t.id !== active; return <Button variant="ghost" key={t.id} className={`rz-conversation${t.id === active ? " on" : ""}`} onClick={() => openChat(t.id)} aria-label={`${name(t)}${unread ? ", unread" : ""}`}>
               <Photo src={t.person?.photo_url} name={name(t)} /><span className="rz-conversation-copy"><b>{name(t)}</b><small>{t.latest ? (isApplicationMessage(t.latest.body) ? "Application submitted" : t.latest.body) : "New conversation"}</small></span><span className="rz-conversation-meta"><time dateTime={t.latest?.created_at || t.last_at}>{stamp(t.latest?.created_at || t.last_at)}</time>{unread && <i aria-label="Unread" />}</span>

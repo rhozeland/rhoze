@@ -50,6 +50,9 @@ describe("about timeline", () => {
     expect(about).toContain("<DepthFrame");
     expect(story).toContain("data-tl-live");
     expect(css).toContain(".tl-spine");
+    expect(css).toContain("overflow-x:visible");
+    expect(readFileSync("public/site-nav.css", "utf8")).toContain("html.tl-history:not(.site-embedded) body:has(.site-nav){padding:var(--site-page-gutter)!important");
+    expect(readFileSync("public/site-nav.css", "utf8")).toContain("html.release-mode:not(.site-embedded) body:has(.site-nav){padding:var(--site-page-gutter)!important");
     expect(css).toContain("prefers-reduced-motion");
     expect(about + css).not.toMatch(/rainbow|iridescent|conic-gradient/i);
   });

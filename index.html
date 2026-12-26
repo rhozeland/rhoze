@@ -3,7 +3,21 @@
 <head>
   <!-- YouTube refuses a player with no Referer (error 153). Bunny clips set their own policy on the element. -->
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-<script>if(/^\/release\/[^/]+/.test(location.pathname)||/^\/discover\/?$/.test(location.pathname)||/^\/project\/[^/]+/.test(location.pathname)||/^\/workspace\/[^/]+/.test(location.pathname)||/^\/product\/[^/]+/.test(location.pathname)||/^\/(creator|brand)\/[^/]+/.test(location.pathname)||/^\/(saved|messages|rewards|waitlist|me|dashboard)\/?$/.test(location.pathname)||/^\/podcast(\/[^/]+)?\/?$/.test(location.pathname)){document.documentElement.classList.add("release-mode");}</script><style>html.release-mode{background:#0d0d10}html.release-mode body>*:not(#release-root):not(#discover-root):not(#profile-root):not(.wallet-adapter-modal):not(.rz-os-back):not(script){display:none!important}</style>
+<script>
+(function(){
+  // /start and /shop are not files. The host serves this homepage shell, which paints before the app chunk.
+  // Open the dedicated entries first so Start and Shop never flash the home page.
+  var path = location.pathname.replace(/\/+$/, "") || "/";
+  if (path === "/start" || path.indexOf("/start/") === 0) {
+    var tail = path === "/start" ? "" : path.slice(7);
+    var hash = location.hash || (tail ? "#" + tail : "");
+    location.replace("/start.html" + location.search + hash);
+    return;
+  }
+  if (path === "/shop") location.replace("/shop.html" + location.search + location.hash);
+})();
+</script>
+<script>if(/^\/release\/[^/]+/.test(location.pathname)||/^\/discover\/?$/.test(location.pathname)||/^\/project\/[^/]+/.test(location.pathname)||/^\/workspace\/[^/]+/.test(location.pathname)||/^\/product\/[^/]+/.test(location.pathname)||/^\/(creator|brand)\/[^/]+/.test(location.pathname)||/^\/(saved|messages|rewards|waitlist|me|dashboard|start|shop)\/?$/.test(location.pathname)||/^\/start\//.test(location.pathname)||/^\/podcast(\/[^/]+)?\/?$/.test(location.pathname)){document.documentElement.classList.add("release-mode");}</script><style>html.release-mode{background:#0d0d10}html.release-mode body>*:not(#release-root):not(#discover-root):not(#profile-root):not(.wallet-adapter-modal):not(.rz-os-back):not(script){display:none!important}</style>
 
   <script>
     (function(){
@@ -84,7 +98,8 @@
   <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
   <script>
     // Keep the legacy shell and wallet fonts on the app routes only.
-    if (!document.documentElement.classList.contains('rz-cinema') && !document.documentElement.classList.contains('rz-paper')) {
+    var homePath = location.pathname === '/' || location.pathname === '/index.html';
+    if (homePath && !document.documentElement.classList.contains('rz-cinema') && !document.documentElement.classList.contains('rz-paper')) {
       ['/rz-home.css', 'https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap'].forEach(function(href) {
         var link = document.createElement('link');
         link.rel = 'stylesheet';
@@ -4481,7 +4496,8 @@
   <script type="module" src="/src/homepage-workspace-main.tsx"></script>
   <!-- Workflow stills, same hook main uses. No-op when this page has no data-workflow images. -->
   <script>
-    if (!document.documentElement.classList.contains('rz-cinema') && !document.documentElement.classList.contains('rz-paper')) {
+    var homePath = location.pathname === '/' || location.pathname === '/index.html';
+    if (homePath && !document.documentElement.classList.contains('rz-cinema') && !document.documentElement.classList.contains('rz-paper')) {
       var legacyShell = document.createElement('script');
       legacyShell.src = '/rz-home.js';
       document.head.appendChild(legacyShell);

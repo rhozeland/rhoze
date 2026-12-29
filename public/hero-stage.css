@@ -1,207 +1,136 @@
-/* Homepage hero. Cards form the toy-box logo, then the title, Start a project, and the project reel. */
-html.hero-intro-lock,
-html.hero-intro-lock body { overflow: hidden; }
-
-.hero-intro {
-  position: fixed;
-  inset: 0;
-  z-index: 30;
-  display: grid;
-  place-items: center;
-  background: transparent;
-}
-.hero-intro.is-done { display: none; }
-
-.hero-logo {
-  position: relative;
-  width: min(78vw, 560px);
-  height: min(78vw, 560px);
-}
-.hero-logo-mark {
-  position: absolute;
-  inset: 8%;
-  width: 84%;
-  height: 84%;
-  object-fit: contain;
-  opacity: 0.16;
-  pointer-events: none;
-}
-.hero-logo-card {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: min(16vw, 92px);
-  aspect-ratio: 3 / 4;
-  overflow: hidden;
-  border-radius: 16px;
-  box-shadow: 0 16px 32px rgba(35, 31, 32, 0.16);
-  opacity: 0;
-  transform: translate(-50%, -50%) scale(0.35);
-  transition:
-    left 980ms cubic-bezier(.16, .84, .24, 1),
-    top 980ms cubic-bezier(.16, .84, .24, 1),
-    transform 980ms cubic-bezier(.16, .84, .24, 1),
-    opacity 320ms ease;
-}
-.hero-logo-card img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.hero-skip {
-  position: absolute;
-  right: 28px;
-  bottom: 28px;
-  border: 0;
-  background: transparent;
-  color: #231F20;
-  font: 500 0.72rem/1 Inter, Arial, sans-serif;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-
+/* Homepage hero. One headline, one action, and one Holy Water film. The reel and toy-box intro are gone. */
 .hero-stage {
-  /* Keep the hero to its content so the reel caption sits under the cards, not at the bottom of the screen. */
-  min-height: 0;
   display: grid;
-  justify-items: center;
-  align-content: start;
-  padding: 120px 0 28px;
-  text-align: center;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: 40px 48px;
+  align-items: center;
+  width: min(1400px, calc(100% - 96px));
+  margin: 0 auto;
+  padding: 128px 0 24px;
   background: transparent;
-  visibility: hidden;
 }
-.hero-stage.is-in { visibility: visible; }
-
+/* The old homepage stylesheet still pads .hero-copy for a side panel. This opening already has its own film column. */
+html.rz-paper .paper .hero-stage .hero-copy,
+.hero-stage .hero-copy {
+  min-width: 0;
+  max-width: none;
+  padding-right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  pointer-events: auto;
+}
 html.rz-paper .paper .hero-stage h1,
-html.rz-paper .paper #homepage-title,
+html.rz-paper .paper .hero-stage #homepage-title,
 .hero-stage h1 {
   margin: 0;
-  max-width: 16ch;
-  padding: 0 20px;
+  max-width: 11ch;
+  padding: 0;
   color: #231F20;
   font-family: "Neue Haas Grotesk Display Pro", Inter, Arial, sans-serif;
-  font-size: clamp(3.2rem, 7.6vw, 6.6rem);
+  font-size: clamp(2.8rem, 5.4vw, 5.2rem);
   font-weight: 700;
   font-synthesis: none;
-  line-height: 0.9;
-  letter-spacing: -0.045em;
-  word-spacing: 0;
-  clip-path: inset(46% 0 46% 0);
-  transform: scaleY(0.72);
-}
-html.rz-paper .paper .hero-stage.is-in h1,
-html.rz-paper .paper .hero-stage.is-in #homepage-title,
-.hero-stage.is-in h1 {
-  clip-path: inset(0 0 0 0);
+  line-height: 0.96;
+  letter-spacing: -0.035em;
+  text-align: left;
+  opacity: 1;
   transform: none;
-  transition: clip-path 900ms cubic-bezier(.16, .84, .24, 1), transform 900ms cubic-bezier(.16, .84, .24, 1);
+  animation: none;
 }
-
+.hero-lead {
+  margin: 18px 0 0;
+  max-width: 34ch;
+  color: #231F20;
+  font: 400 1.125rem/1.45 Inter, Arial, sans-serif;
+}
 .hero-cta {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  min-height: 40px;
-  margin-top: 26px;
-  padding: 0 18px;
-  border: 1px solid #231F20;
-  border-radius: 10px;
-  background: transparent;
+  min-height: 48px;
+  margin-top: 28px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  background: #FAE704;
   color: #231F20 !important;
   text-decoration: none;
-  font: 500 0.78rem/1 Inter, Arial, sans-serif;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  opacity: 0;
-  transform: translateY(12px);
+  font: 600 0.95rem/1 Inter, Arial, sans-serif;
+  white-space: nowrap;
 }
 .hero-cta:hover,
-.hero-cta:focus-visible {
-  background: #231F20;
-  color: #fff !important;
-}
-.hero-stage.is-in .hero-cta {
-  opacity: 1;
-  transform: none;
-  transition: opacity 500ms ease 180ms, transform 600ms cubic-bezier(.16, .84, .24, 1) 180ms, background 180ms ease, color 180ms ease;
-}
-
-.hero-reel {
+.hero-cta:focus-visible { filter: brightness(0.97); }
+.hero-film {
   position: relative;
-  width: 100vw;
-  /* Tall enough for the larger centre card, short enough that the title stays close. */
-  height: min(54vh, 460px);
-  margin-top: 28px;
-  overflow: hidden;
-  perspective: 1400px;
-  cursor: grab;
-  touch-action: pan-y;
-  opacity: 0;
-  transform: translateY(28px);
-}
-.hero-stage.is-in .hero-reel {
-  opacity: 1;
-  transform: none;
-  transition: opacity 700ms ease 280ms, transform 800ms cubic-bezier(.16, .84, .24, 1) 280ms;
-}
-.hero-reel.is-drag { cursor: grabbing; }
-
-.hero-reel-card {
-  position: absolute;
-  left: 50%;
-  top: 50%;
   display: block;
-  width: min(22vw, 260px);
-  aspect-ratio: 3 / 4;
   overflow: hidden;
-  border-radius: 22px;
-  background: #f4f6f7;
+  aspect-ratio: 16 / 9;
+  border-radius: 24px;
+  background: #e7e9eb;
+  color: inherit;
   text-decoration: none;
-  transform-origin: center center;
-  will-change: transform;
-  box-shadow: 0 18px 40px rgba(35, 31, 32, 0.16);
 }
-.hero-reel-card img,
-.hero-reel-card video {
+.hero-film img,
+.hero-film video {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: inherit;
+  object-position: 52% 38%;
 }
-.hero-reel-title {
-  margin: 16px 0 0;
-  min-height: 1.2em;
+.hero-film video {
+  position: absolute;
+  inset: 0;
+}
+.hero-film figcaption,
+.hero-film-caption {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(244, 246, 247, 0.92);
   color: #231F20;
-  font: 500 clamp(1.15rem, 2.4vw, 1.8rem)/1 "Neue Haas Grotesk Display Pro", Inter, Arial, sans-serif;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font: 500 0.85rem/1 Inter, Arial, sans-serif;
+}
+/* Quiet entrance. Text lifts a little, the film settles from 0.98. */
+.hero-copy,
+.hero-film {
+  animation: hero-in 500ms cubic-bezier(.16, .84, .24, 1) both;
+}
+.hero-film { animation-delay: 60ms; }
+@keyframes hero-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+.hero-film { animation-name: hero-film-in; }
+@keyframes hero-film-in {
+  from { opacity: 0; transform: scale(0.98); }
+  to { opacity: 1; transform: none; }
 }
 
-@media (max-width: 800px) {
-  .hero-stage { padding-top: 104px; padding-bottom: 16px; }
-  .hero-logo-card { width: min(20vw, 72px); border-radius: 12px; }
+@media (max-width: 900px) {
+  .hero-stage {
+    grid-template-columns: 1fr;
+    width: min(1400px, calc(100% - 40px));
+    gap: 28px;
+    padding: 108px 0 8px;
+  }
   html.rz-paper .paper .hero-stage h1,
-  html.rz-paper .paper #homepage-title,
-  .hero-stage h1 { font-size: clamp(2.6rem, 12vw, 3.6rem); max-width: 10ch; }
-  .hero-reel { height: min(46vh, 360px); margin-top: 20px; }
-  /* One large card on a phone, with the next card peeking instead of a sliced sliver. */
-  .hero-reel-card { width: min(62vw, 240px); border-radius: 18px; }
-  .hero-reel-title { margin-top: 12px; }
+  html.rz-paper .paper .hero-stage #homepage-title,
+  .hero-stage h1 { font-size: clamp(2.4rem, 11vw, 3.4rem); max-width: 11ch; }
+  .hero-film { border-radius: 20px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-logo-card,
-  .hero-stage h1,
-  .hero-cta,
-  .hero-reel { transition: none; }
-  html.rz-paper .paper .hero-stage h1,
-  html.rz-paper .paper #homepage-title,
-  .hero-stage h1 { clip-path: none; transform: none; }
-  .hero-cta,
-  .hero-reel { opacity: 1; transform: none; }
+  .hero-copy,
+  .hero-film { animation: none; }
 }
+
+/* Dark shells keep the same ink on the muted ground. */
+.dark .hero-stage h1,
+.dark .hero-lead,
+.dark .hero-film-caption { color: var(--rz-ink, #F4F6F7); }
+.dark .hero-film-caption { background: rgba(35, 31, 32, 0.88); }

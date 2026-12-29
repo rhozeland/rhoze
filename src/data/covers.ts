@@ -11,6 +11,7 @@ export const COVERS: Record<string, CoverEntry> = {
     // Outdoor 16:9 still and loop. The old red portrait crop is off the public cards.
     "poster": "/covers/runners-club.webp",
     "hero": "/covers/runners-club-16x9.webp",
+    "focal": "42% 42%",
     "loop": "/covers/runners-club.mp4",
     "loop16x9": "/covers/runners-club-16x9.mp4"
   },
@@ -26,6 +27,7 @@ export const COVERS: Record<string, CoverEntry> = {
   "just-call-me-ess-b": {
     "poster": "/covers/just-call-me-ess-b.webp",
     "hero": "/covers/just-call-me-ess-b-16x9.webp",
+    "focal": "48% 36%",
     "loop": "/covers/just-call-me-ess-b.mp4",
     "loop16x9": "/covers/just-call-me-ess-b-16x9.mp4"
   },
@@ -51,12 +53,15 @@ export const COVERS: Record<string, CoverEntry> = {
   "semiah-after-the-night-ends": {
     "poster": "/covers/semiah-after-the-night-ends.webp",
     "hero": "/covers/semiah-after-the-night-ends-16x9.webp",
+    "focal": "38% 36%",
     "loop": "/videos/after-the-night-ends.mp4",
     "loop16x9": "/videos/after-the-night-ends.mp4"
   },
   "recess": {
+    // Tighter crop of the album art so the balloon and both figures fill the card.
     "poster": "/covers/recess.webp",
-    "hero": "/covers/recess-16x9.webp"
+    "hero": "/covers/recess-16x9.webp",
+    "focal": "50% 48%"
   },
   "fus": {
     "poster": "/covers/fus.webp",
@@ -79,8 +84,8 @@ export const COVERS: Record<string, CoverEntry> = {
   "holy-water-cozal": {
     "poster": "/covers/holy-water-cozal.webp",
     "hero": "/covers/holy-water-cozal-16x9.webp",
-    // Orchard still of Cozal with the full face in frame, including the chin. The card shows Cozal, not the title card.
-    "focal": "52% 38%",
+    // Studio portrait against the liquid wall. The face sits in the centre of the card.
+    "focal": "50% 36%",
     "loop": "/covers/holy-water-cozal-16x9.mp4",
     "loop16x9": "/covers/holy-water-cozal-16x9.mp4"
   },
@@ -287,10 +292,11 @@ export const COVERS: Record<string, CoverEntry> = {
     "loop16x9": "/covers/server-incognito-16x9.mp4"
   },
   "jsal-rising-phoenix": {
-    "cover": "/covers/jsal-rising-phoenix.webp",
-    "focal": "40% 20%",
-    "poster": "/covers/jsal-rising-phoenix.webp",
-    "hero": "/covers/jsal-rising-phoenix.webp"
+    // Studio portrait. The event hover clip cuts faces, so cards keep this still.
+    "cover": "/covers/jsal-rising-phoenix-16x9.webp",
+    "focal": "50% 22%",
+    "poster": "/covers/jsal-rising-phoenix-16x9.webp",
+    "hero": "/covers/jsal-rising-phoenix-16x9.webp"
   },
   "vibrant-media-night": {
     "poster": "/covers/vibrant-media-night.webp",
@@ -299,10 +305,10 @@ export const COVERS: Record<string, CoverEntry> = {
     "loop16x9": "/covers/vibrant-media-night-16x9.mp4"
   },
   "cafe-drambuie": {
+    // Gallery still of the guest with the full face in frame. The hover reel is recipe title cards, so the card stays on this picture.
     "poster": "/covers/cafe-drambuie.webp",
     "hero": "/covers/cafe-drambuie-16x9.webp",
-    "loop": "/covers/cafe-drambuie.mp4",
-    "loop16x9": "/covers/cafe-drambuie-16x9.mp4"
+    "focal": "68% 42%"
   },
   "ebay-live": {
     "poster": "/covers/ebay-live.webp",
@@ -336,7 +342,8 @@ export const COVERS: Record<string, CoverEntry> = {
   },
   "toronto-blockchain-week": {
     "poster": "/covers/toronto-blockchain-week.webp",
-    "hero": "/covers/toronto-blockchain-week-16x9.webp"
+    "hero": "/covers/toronto-blockchain-week-16x9.webp",
+    "focal": "50% 42%"
   },
   "ooak": {
     // Cover is the studio frame of Ooak, face fully in view. The bagel-shop shoot stays in the gallery.

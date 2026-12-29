@@ -821,6 +821,9 @@ function rzApplyCovers(){
     if (img && !card.dataset.poster) {
       img.src = still;
       img.loading = 'eager';
+    }
+    // Apply the focal point even when the card already named its still. The crop still has to hold the face.
+    if (img) {
       var spot = cover.focal || cover.focus;
       if (spot) { card.setAttribute('data-focus', '1'); img.style.objectPosition = spot; }
     }

@@ -288,10 +288,10 @@
   function scan(){
     // The paper homepage keeps its magazine layout. The light mesh still sits behind it, and project cards still sink.
     background();
-    if (root.classList.contains('rz-paper')) { sinkAll(); return; }
+    if (root.classList.contains('rz-paper')) { sinkAll(); loops(); return; }
     watchSections(); split(); reveal(); kinetic(); loops(); parallax();
   }
-  if ('MutationObserver' in window) { var mt = 0; new MutationObserver(function(){ clearTimeout(mt); mt = setTimeout(function(){ background(); if (root.classList.contains('rz-paper')) { sinkAll(); return; } split(); reveal(); kinetic(); loops(); parallax(); }, 120); }).observe(root, { childList: true, subtree: true }); }
+  if ('MutationObserver' in window) { var mt = 0; new MutationObserver(function(){ clearTimeout(mt); mt = setTimeout(function(){ background(); if (root.classList.contains('rz-paper')) { sinkAll(); loops(); return; } split(); reveal(); kinetic(); loops(); parallax(); }, 120); }).observe(root, { childList: true, subtree: true }); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scan); else scan();
   [400, 1200, 2600].forEach(function(ms){ setTimeout(scan, ms); });
   window.rzFxScan = scan;

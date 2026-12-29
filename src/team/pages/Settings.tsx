@@ -252,7 +252,7 @@ export default function Settings() {
 
   return (
     <div className="profile-page space-y-6">
-      <div>
+      <div className="profile-page__intro">
         <p className="text-xs uppercase tracking-[0.16em] text-muted-foreground">Team profile</p>
         <h1 className="mt-1 text-2xl font-semibold">
           {(form.display_name || user?.email?.split("@")[0] || "Your profile").trim()}
@@ -288,7 +288,7 @@ export default function Settings() {
       </div>
 
       <Tabs value={settingsTab} onValueChange={setSettingsTab} className="space-y-4">
-        <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1">
+        <TabsList className="profile-tabs flex h-auto w-full flex-wrap justify-start gap-1">
           <TabsTrigger value="profile"><Pencil size={13} className="mr-1.5" /> Profile</TabsTrigger>
           <TabsTrigger value="personal">Personal &amp; emergency</TabsTrigger>
           <TabsTrigger value="availability">Availability</TabsTrigger>
@@ -337,7 +337,7 @@ export default function Settings() {
           </div>
           <div className="space-y-1.5">
             <Label>Email</Label>
-            <Input value={user?.email ?? profile?.email ?? ""} disabled readOnly />
+            <Input className="w-full" value={user?.email ?? profile?.email ?? ""} disabled readOnly />
             <div className="text-[11px] text-muted-foreground">Change in the Account tab.</div>
           </div>
           <div className="space-y-1.5 sm:col-span-2">

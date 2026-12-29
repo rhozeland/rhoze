@@ -466,7 +466,7 @@ export default function TimesheetEditor({
         </div>
       )}
 
-      <div className="flex items-center justify-end flex-wrap gap-2">
+      <div className="timesheet-actions flex items-center justify-end flex-wrap gap-2">
         {isLocked && timesheet.status === "submitted" && !periodClosed && (
           <Button size="sm" variant="ghost" onClick={recall}>Recall</Button>
         )}
@@ -540,27 +540,36 @@ function EntryCard({
           </button>
         )}
       </div>
-      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-        <select disabled={locked} value={homeValue} onChange={(e) => setHome(e.target.value)} className="h-10 rounded-md border border-input bg-background px-2 text-sm">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="grid gap-1 text-xs text-muted-foreground">Project
+        <select disabled={locked} value={homeValue} onChange={(e) => setHome(e.target.value)} className="h-11 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground">
           <option value="">Project or area</option>
           {projects.map((p: Option) => <option key={p.id} value={`release:${p.id}`}>{p.title || "Untitled project"}</option>)}
           {legacy.map((p: Option) => <option key={p.id} value={`project:${p.id}`}>{p.title}</option>)}
           {INTERNAL_AREAS.map((a) => <option key={a.value} value={`area:${a.value}`}>{a.label}</option>)}
         </select>
-        <select disabled={locked} value={entry.huddle_objective_id || ""} onChange={(e) => onChange({ huddle_objective_id: e.target.value || null })} className="h-10 rounded-md border border-input bg-background px-2 text-sm">
-          <option value="">Huddle goal (optional)</option>
+        </label>
+        <label className="grid gap-1 text-xs text-muted-foreground">Huddle goal
+        <select disabled={locked} value={entry.huddle_objective_id || ""} onChange={(e) => onChange({ huddle_objective_id: e.target.value || null })} className="h-11 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground">
+          <option value="">Optional</option>
           {objectives.map((o: Option) => <option key={o.id} value={o.id}>{o.title}</option>)}
         </select>
-        <select disabled={locked} value={entry.task_id || ""} onChange={(e) => onChange({ task_id: e.target.value || null })} className="h-10 rounded-md border border-input bg-background px-2 text-sm">
-          <option value="">Task (optional)</option>
+        </label>
+        <label className="grid gap-1 text-xs text-muted-foreground">Task
+        <select disabled={locked} value={entry.task_id || ""} onChange={(e) => onChange({ task_id: e.target.value || null })} className="h-11 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground">
+          <option value="">Optional</option>
           {tasks.map((t: Option) => <option key={t.id} value={t.id}>{t.title}</option>)}
         </select>
-        <select disabled={locked} value={entry.entry_kind || "routine"} onChange={(e) => onChange({ entry_kind: e.target.value })} className="h-10 rounded-md border border-input bg-background px-2 text-sm">
+        </label>
+        <label className="grid gap-1 text-xs text-muted-foreground">Type
+        <select disabled={locked} value={entry.entry_kind || "routine"} onChange={(e) => onChange({ entry_kind: e.target.value })} className="h-11 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground">
           <option value="routine">Routine / admin</option>
           <option value="deliverable">Deliverable</option>
         </select>
+        </label>
       </div>
-      <div className="grid gap-2 grid-cols-2 lg:grid-cols-6">
+      <div className="grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+        <label className="grid gap-1 text-xs text-muted-foreground">Pay type
         <select disabled={locked} value={entry.work_type || "standard"} onChange={(e) => {
           const next = e.target.value;
           const patch: any = { work_type: next };
@@ -568,9 +577,10 @@ function EntryCard({
           if (next === "standard") patch.rate_amount_cents = myHourlyCents || 0;
           if (next === "reimbursement") patch.rate_amount_cents = 0;
           onChange(patch);
-        }} className="h-10 rounded-md border border-input bg-background px-2 text-sm">
+        }} className="h-11 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground">
           {WORK_TYPES.map((w) => <option key={w.value} value={w.value}>{w.label}</option>)}
         </select>
+        </label>
         <label className="grid gap-1 text-xs text-muted-foreground">Start
           <Input disabled={locked} type="datetime-local" className="min-w-0" value={start} onChange={(e) => recalc(e.target.value, end)} />
         </label>

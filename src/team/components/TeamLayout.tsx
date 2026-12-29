@@ -18,6 +18,7 @@ import { AccentPicker } from "@/components/AccentPicker";
 import { canAccessSection, loadSectionAccess } from "../lib/access";
 import NotificationBell from "./NotificationBell";
 import { PortalErrorBoundary } from "./PortalFallback";
+import WhatsNew from "./WhatsNew";
 
 const nav = [
   { to: "/", label: "Today", icon: LayoutDashboard, end: true },
@@ -78,6 +79,8 @@ export default function TeamLayout() {
   });
   // Mobile drawer is separate state — sidebar collapse only applies on md+.
   const [mobileOpen, setMobileOpen] = useState(false);
+  // Admin links stay folded until someone opens them, so Waitlist is not pushed off the screen.
+  const [adminOpen, setAdminOpen] = useState(false);
   const sidebarCollapsed = collapsed && !mobileOpen;
   // Close the drawer whenever the route changes.
   useEffect(() => { setMobileOpen(false); }, [location.pathname]);
@@ -193,6 +196,7 @@ export default function TeamLayout() {
           <div className="rounded-xl border border-border bg-card overflow-hidden">
             <div className="max-h-[72vh] overflow-y-auto p-3 sm:p-5">
               <PortalErrorBoundary key={location.pathname}><Outlet /></PortalErrorBoundary>
+              <WhatsNew preview={preview} />
             </div>
           </div>
         </div>
@@ -304,10 +308,13 @@ export default function TeamLayout() {
           {isAdmin && (
             <>
               {!sidebarCollapsed && (
-                <div className="px-3 pt-4 pb-1 text-[10px] uppercase tracking-wider text-muted-foreground">Admin</div>
+                <button type="button" className="mt-3 flex w-full items-center justify-between px-3 py-2 text-[10px] uppercase tracking-wider text-muted-foreground" onClick={() => setAdminOpen((open) => !open)} aria-expanded={adminOpen}>
+                  Admin
+                  <span>{adminOpen ? "Hide" : "Show"}</span>
+                </button>
               )}
               {sidebarCollapsed && <div className="my-2 mx-auto w-6 border-t border-border" />}
-              {adminNav.map((n) => (
+              {(sidebarCollapsed || adminOpen) && adminNav.map((n) => (
                 <NavLink key={n.to} to={navTo(n.to)} className={sidebarCollapsed ? collapsedNavClass : navClass} title={sidebarCollapsed ? n.label : undefined}>
                   <n.icon size={16} />
                   {!sidebarCollapsed && n.label}
@@ -316,30 +323,26 @@ export default function TeamLayout() {
             </>
           )}
         </nav>
-        <div className={cn("border-t border-border space-y-2", sidebarCollapsed ? "p-2" : "p-3")}>
+        <div className={cn("border-t border-border", sidebarCollapsed ? "space-y-2 p-2" : "space-y-2 p-2")}>
           {!sidebarCollapsed && (
-            <>
-              <div className="text-xs text-muted-foreground truncate px-1">{user?.email}</div>
-              <a
-                href="/"
-                className="flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground px-1"
-              >
-                <ExternalLink size={12} /> Back to website
-              </a>
-            </>
+            <a href="/" className="flex items-center gap-2 px-1 text-xs text-muted-foreground hover:text-foreground">
+              <ExternalLink size={12} /> Back to website
+            </a>
           )}
-          <ThemeToggle collapsed={sidebarCollapsed} />
-          <AccentPicker collapsed={sidebarCollapsed} />
-          <Button
-            onClick={handleSignOut}
-            variant="outline"
-            size={sidebarCollapsed ? "icon" : "sm"}
-            className={sidebarCollapsed ? "h-9 w-9 mx-auto" : "w-full"}
-            aria-label="Sign out"
-            title={sidebarCollapsed ? "Sign out" : undefined}
-          >
-            <LogOut size={14} /> {!sidebarCollapsed && "Sign out"}
-          </Button>
+          <div className={cn(sidebarCollapsed ? "space-y-2" : "flex items-center gap-1")}>
+            <ThemeToggle collapsed={sidebarCollapsed || true} />
+            <AccentPicker collapsed />
+            <Button
+              onClick={handleSignOut}
+              variant="outline"
+              size="icon"
+              className="h-9 w-9"
+              aria-label="Sign out"
+              title="Sign out"
+            >
+              <LogOut size={14} />
+            </Button>
+          </div>
         </div>
       </aside>
       <main className="team-content flex-1 overflow-auto min-w-0">
@@ -348,6 +351,7 @@ export default function TeamLayout() {
         </div>
         <div className="max-w-6xl mx-auto p-4 sm:p-6 md:p-8">
           <PortalErrorBoundary key={location.pathname}><Outlet /></PortalErrorBoundary>
+          <WhatsNew preview={preview} />
           <footer className="team-portal-foot">Rhozeland team portal. Questions go to the team inbox.</footer>
         </div>
       </main>

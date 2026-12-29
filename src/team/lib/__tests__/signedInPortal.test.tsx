@@ -175,6 +175,8 @@ async function openPortal(role: "admin" | "employee") {
   render(<Portal />);
   const heading = await screen.findByRole("heading", { name: /today/i }, { timeout: 4000 });
   expect(heading).toBeTruthy();
+  const dismiss = screen.queryByRole("button", { name: /got it/i });
+  if (dismiss) dismiss.click();
   expect(screen.queryByRole("heading", { name: /hit a problem/i })).toBeNull();
   // Phone header and desktop bar each mount a bell. Both have to stay up.
   expect(screen.getAllByRole("button", { name: "Notifications" }).length).toBeGreaterThan(1);

@@ -170,7 +170,33 @@
 @media (max-width: 640px) {
   .paystub-sheet th { font-size: 10px; }
 }
-.profile-page { max-width: 52rem; }
+.today-home { display: grid; gap: 1rem; }
+.today-home__kicker { margin: 0; font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.7; }
+.today-home h1 { margin: 0.2rem 0; font-size: 2rem; }
+.today-home__head p:last-child { margin: 0; color: rgba(35, 31, 32, 0.7); }
+.today-home__grid { display: grid; gap: 0.75rem; }
+.today-home section { padding: 1rem; border: 1px solid rgba(35, 31, 32, 0.1); border-radius: 16px; background: #fff; }
+.today-home__row { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; }
+.today-home h2 { margin: 0 0 0.4rem; font-size: 0.95rem; }
+.today-home a { font-size: 0.8rem; }
+.today-home ul { margin: 0; padding-left: 1.1rem; }
+.today-home li, .today-home p { margin: 0; font-size: 0.9rem; line-height: 1.45; overflow-wrap: anywhere; }
+@media (min-width: 768px) {
+  .today-home__grid { grid-template-columns: 1fr 1fr; }
+  .today-home__wide { grid-column: 1 / -1; }
+}
+.profile-page { max-width: 56rem; }
+.profile-page__intro { padding-bottom: 0.25rem; }
+.profile-tabs { padding: 0.25rem; border-radius: 999px; background: rgba(35, 31, 32, 0.04); }
+.profile-card .space-y-1\.5, .profile-card input, .profile-card textarea { width: 100%; }
+@media (max-width: 640px) {
+  .team-layout, .team-content, .today-home, .profile-page { max-width: 100%; overflow-x: hidden; }
+  .team-content button, .team-content a, .pm-btn { min-height: 44px; }
+  .timesheet-actions { position: sticky; bottom: 0; z-index: 5; padding: 0.75rem 0; background: #F4F6F7; }
+  .timesheet-actions button { flex: 1 1 100%; }
+  .paystub-sheet { max-width: 100%; }
+  .paystub-sheet table { width: 100%; }
+}
 .profile-hero {
   overflow: hidden;
   border: 1px solid rgba(35, 31, 32, 0.1);

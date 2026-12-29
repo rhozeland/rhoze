@@ -202,7 +202,7 @@ export default function TimeAndPay() {
 
       <div className="flex items-center gap-2 flex-wrap">
         <Select value={periodId} onValueChange={setActivePeriodId}>
-          <SelectTrigger className="w-72"><SelectValue placeholder="Pick a pay period" /></SelectTrigger>
+          <SelectTrigger className="w-full sm:w-72"><SelectValue placeholder="Pick a pay period" /></SelectTrigger>
           <SelectContent>
             {(periods ?? []).map((p: any) => (
               <SelectItem key={p.id} value={p.id}>
@@ -212,13 +212,13 @@ export default function TimeAndPay() {
           </SelectContent>
         </Select>
         {admin && (
+          <details className="w-full sm:w-auto">
+            <summary className="min-h-11 cursor-pointer text-sm">Period tools</summary>
+            <div className="mt-2 flex flex-wrap gap-2">
           <Button size="sm" variant="outline" onClick={() => setShowPeriodForm((s) => !s)}>
             <Plus size={14} /> Period
           </Button>
-        )}
-        {admin && (
           <Button size="sm" variant="outline" onClick={createNextPeriod}>Create next period</Button>
-        )}
         {admin && activePeriod && (
           <Button
             size="sm"
@@ -272,6 +272,9 @@ export default function TimeAndPay() {
         )}
         {admin && activePeriod?.is_open !== false && (
           <Button size="sm" variant="ghost" onClick={remindDue}>Remind drafts</Button>
+        )}
+            </div>
+          </details>
         )}
         {activePeriod && (
           <span className="text-xs text-muted-foreground ml-1">
@@ -405,7 +408,7 @@ function MyPayStubs({ userId, periods }: { userId: string; periods: any[] }) {
         <h2 className="text-lg font-semibold">My pay stubs</h2>
         <p className="text-xs text-muted-foreground">Look back through every statement, filter by period, and download any of them.</p>
         <Select value={periodFilter} onValueChange={setPeriodFilter}>
-          <SelectTrigger className="mt-2 w-64"><SelectValue placeholder="Filter by period" /></SelectTrigger>
+          <SelectTrigger className="mt-2 w-full sm:w-64"><SelectValue placeholder="Filter by period" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All periods</SelectItem>
             {periods.map((period: any) => <SelectItem key={period.id} value={period.id}>{period.label}</SelectItem>)}
@@ -432,7 +435,7 @@ function MyPayStubs({ userId, periods }: { userId: string; periods: any[] }) {
         }).map((stub: any) => {
           const stubPeriod = resolveStubPeriod(stub, periodMap);
           return (
-            <div key={stub.id} className="flex flex-wrap items-center gap-4 border-b border-border px-4 py-3 last:border-b-0">
+            <div key={stub.id} className="flex flex-col gap-3 border-b border-border px-4 py-3 last:border-b-0 sm:flex-row sm:flex-wrap sm:items-center">
               <div className="flex min-w-[180px] flex-1 items-center gap-3">
                 <div className="grid size-9 shrink-0 place-items-center rounded-md bg-muted text-muted-foreground"><FileText size={16} /></div>
                 <div>
@@ -440,7 +443,7 @@ function MyPayStubs({ userId, periods }: { userId: string; periods: any[] }) {
                   <div className="text-xs text-muted-foreground">Pay date {formatDate(stubPeriod.pay_date)}</div>
                 </div>
               </div>
-              <div className="grid min-w-[260px] flex-1 grid-cols-3 gap-3 text-right">
+              <div className="grid w-full grid-cols-3 gap-3 text-left sm:min-w-[260px] sm:flex-1 sm:text-right">
                 <StubAmount label="Gross" value={stub.gross_cents} />
                 <StubAmount label="Deductions" value={stub.deductions_cents} />
                 <StubAmount label="Net pay" value={stub.net_cents} strong />

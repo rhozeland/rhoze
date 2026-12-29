@@ -3,8 +3,7 @@ import { useRef, useState } from "react";
 import { ExternalLink, Paperclip, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import EmbedPreview, { toEmbedUrl } from "./EmbedPreview";
-import DocPreview from "./DocPreview";
+import { toEmbedUrl } from "./EmbedPreview";
 
 export type ProofFile = {
   id: string;
@@ -81,31 +80,27 @@ export default function TimesheetProof({
         )}
       </div>
       {files.length > 0 && (
-        <ul className="space-y-2">
+        <ul className="flex flex-wrap gap-2">
           {files.map((file) => (
-            <li key={file.id} className="rounded-md border border-border p-2">
-              <div className="flex items-center justify-between gap-2 text-xs">
-                <span className="truncate">{file.file_name}</span>
-                {!locked && onRemoveFile && (
-                  <button type="button" className="text-muted-foreground hover:text-destructive" onClick={() => onRemoveFile(file)} aria-label={`Remove ${file.file_name}`}>
-                    <Trash2 size={14} />
-                  </button>
-                )}
-              </div>
-              {file.preview_url && (file.mime || "").startsWith("image/") && (
-                <img src={file.preview_url} alt="" className="mt-2 max-h-40 w-full rounded object-cover" />
+            <li key={file.id} className="flex items-center gap-2 rounded-md border border-border p-1.5">
+              {file.preview_url && (file.mime || "").startsWith("image/") ? (
+                <img src={file.preview_url} alt="" className="h-12 w-12 rounded object-cover" />
+              ) : (
+                <span className="grid h-12 w-12 place-items-center rounded bg-muted text-[10px]">File</span>
               )}
-              {file.preview_url && file.mime === "application/pdf" && (
-                <div className="mt-2"><DocPreview url={file.preview_url} mime={file.mime} fileName={file.file_name} compact /></div>
+              <span className="max-w-[8rem] truncate text-xs">{file.file_name}</span>
+              {!locked && onRemoveFile && (
+                <button type="button" className="grid h-11 w-11 place-items-center text-muted-foreground hover:text-destructive" onClick={() => onRemoveFile(file)} aria-label={`Remove ${file.file_name}`}>
+                  <Trash2 size={14} />
+                </button>
               )}
             </li>
           ))}
         </ul>
       )}
-      {embed && (
-        <div className="overflow-hidden rounded-md border border-border">
-          <EmbedPreview url={previewTarget} />
-        </div>
+      {/* A link stays a small chip. The full embed is too large for a work block. */}
+      {embed && previewTarget && (
+        <a href={previewTarget} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center text-xs underline">Open proof link</a>
       )}
     </div>
   );

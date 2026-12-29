@@ -10,7 +10,6 @@ import HuddleRecap from "../components/HuddleRecap";
 import HuddleRosterEditor from "../components/HuddleRosterEditor";
 import HuddleInsights from "../components/HuddleInsights";
 import TimesheetHuddleNotes from "../components/TimesheetHuddleNotes";
-import TodayBoard from "../components/TodayBoard";
 import PersonAvatar from "../components/PersonAvatar";
 import "../components/priority-matrix.css";
 import {
@@ -46,7 +45,7 @@ type HuddleHead = {
   rqa_standard?: number | null;
 };
 
-export default function Dashboard({ home = false }: { home?: boolean }) {
+export default function Dashboard() {
   const { user, isAdmin } = useAuth();
   const qc = useQueryClient();
   const [personParam, setPersonParam] = useSearchParam("person", "");
@@ -330,17 +329,17 @@ export default function Dashboard({ home = false }: { home?: boolean }) {
       <header className="pm-head">
         <div>
           <p className="pm-kicker">Rhozeland team</p>
-          <h1 className="pm-title">{home ? "Today" : "Team Huddle"}</h1>
-          <p className="pm-lead pm-lead-pointer">{home ? "Your tasks, goals, and timesheet for today." : "One board per person. Grab a card to move it, or press 1 to 4."}</p>
-          <p className="pm-lead pm-lead-touch">{home ? "Your tasks, goals, and timesheet for today." : "One board per person. Grab a card to move it."}</p>
+          <h1 className="pm-title">Team Huddle</h1>
+          <p className="pm-lead pm-lead-pointer">One board per person. Grab a card to move it, or press 1 to 4.</p>
+          <p className="pm-lead pm-lead-touch">One board per person. Grab a card to move it.</p>
         </div>
         <div className="pm-actions">
           {isAdmin && !preview && (
             <button type="button" className="pm-btn pm-btn-ghost" onClick={() => setRosterOpen(true)}>Edit roster</button>
           )}
-          {!home && <button type="button" className="pm-btn" onClick={() => setRecapOpen((open) => !open)}>
+          <button type="button" className="pm-btn" onClick={() => setRecapOpen((open) => !open)}>
             {recapOpen ? "Hide recap" : "Huddle recap"}
-          </button>}
+          </button>
           {isAdmin && !preview && (
             <button type="button" className="pm-btn pm-btn-ghost" onClick={() => setHuddleOpen(true)}>Save huddle</button>
           )}
@@ -348,20 +347,6 @@ export default function Dashboard({ home = false }: { home?: boolean }) {
       </header>
 
       {preview && <p className="pm-preview-note">Preview board with sample tasks. Nothing here is saved.</p>}
-      <TodayBoard
-        name={preview ? "Alex" : firstName(roster.find((person) => person.id === me))}
-        tasks={allTasks.filter((task) => belongsTo(task, me))}
-        goals={objectives}
-        timesheetLabel={preview ? "Sample timesheet is still a draft." : "Open Time to see this period."}
-        updates={preview ? ["Timesheet feedback is ready for the next huddle."] : []}
-        preview={preview}
-      />
-      {home && (
-        <p className="text-sm text-muted-foreground">
-          The huddle board lives on its own page. <a className="underline" href={preview ? "#/huddle?preview=1" : "#/huddle"}>Open the huddle board</a>
-        </p>
-      )}
-      {!home && <>
       {/* Last timesheet review can ride into this huddle without copying the whole sheet. */}
       <TimesheetHuddleNotes preview={preview} userId={activeId === "shared" ? me : activeId} />
 
@@ -602,7 +587,6 @@ export default function Dashboard({ home = false }: { home?: boolean }) {
       {isAdmin && !preview && (
         <HuddleRosterEditor open={rosterOpen} onOpenChange={setRosterOpen} roster={roster} />
       )}
-      </>}
     </div>
   );
 }

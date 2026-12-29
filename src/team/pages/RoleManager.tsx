@@ -176,7 +176,7 @@ export default function RoleManager() {
       }));
       if (!hasFinance) return withPrivate;
       const pay = await (supabase as any).rpc("profile_pay_roster");
-      const byId = new Map((pay.data ?? []).map((row: any) => [row.user_id, row]));
+      const byId = new Map<string, any>((pay.data ?? []).map((row: any): [string, any] => [row.user_id, row]));
       return withPrivate.map((row: any) => ({ ...row, ...(byId.get(row.id) || {}) }));
     },
   });

@@ -421,6 +421,13 @@
       "when": 1798533000000,
       "tag": "0064_finance_dashboard",
       "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "7",
+      "when": 1798537200000,
+      "tag": "0065_timesheet_standard",
+      "breakpoints": true
     }
   ]
 }

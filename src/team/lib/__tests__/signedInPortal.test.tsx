@@ -78,6 +78,8 @@ function query(table: string) {
   chain.in = self;
   chain.order = self;
   chain.limit = self;
+  chain.neq = self;
+  chain.is = self;
   chain.maybeSingle = () => {
     single = true;
     return resultFor(table, true);
@@ -127,6 +129,8 @@ vi.mock("@/integrations/supabase/client", () => ({
       if (channel?.topic) channels.delete(channel.topic);
     },
     rpc: vi.fn(async () => ({ data: null, error: null })),
+    storage: { from: () => ({ createSignedUrl: async () => ({ data: null }), upload: async () => ({ error: null }), remove: async () => ({ error: null }) }) },
+    functions: { invoke: vi.fn(async () => ({ data: null, error: { message: "offline" } })) },
   },
 }));
 

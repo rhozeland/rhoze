@@ -146,7 +146,7 @@ export default function TeamLayout() {
         <div className="mx-auto max-w-6xl px-3 sm:px-4 py-3 space-y-3">
           <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide -mx-1 px-1 pb-0.5">
             <NavLink
-              to="/settings"
+              to={navTo("/settings")}
               className={({ isActive }) =>
                 cn(
                   "shrink-0 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs font-medium transition-colors",
@@ -212,7 +212,7 @@ export default function TeamLayout() {
           <NotificationBell />
         </div>
         <NavLink
-          to="/settings"
+          to={navTo("/settings")}
           className="h-11 w-11 inline-flex items-center justify-center rounded-md"
           aria-label="My account"
         >
@@ -249,7 +249,7 @@ export default function TeamLayout() {
         >
           {!sidebarCollapsed && (
             <NavLink
-              to="/settings"
+              to={navTo("/settings")}
               className="flex items-center gap-2 group"
               title="My Profile"
             >
@@ -282,7 +282,7 @@ export default function TeamLayout() {
           </div>
         </div>
         <nav onClick={() => setMobileOpen(false)} className={cn("flex-1 space-y-1 overflow-y-auto", sidebarCollapsed ? "p-2" : "p-3")}>
-          <NavLink to="/settings" className={sidebarCollapsed ? collapsedNavClass : navClass} title={sidebarCollapsed ? accountLabel : undefined}>
+          <NavLink to={navTo("/settings")} className={sidebarCollapsed ? collapsedNavClass : navClass} title={sidebarCollapsed ? accountLabel : undefined}>
             <Avatar className="h-5 w-5">
               {profile?.avatar_url ? <AvatarImage src={profile.avatar_url} alt="" /> : null}
               <AvatarFallback className="text-[10px]">{initials}</AvatarFallback>

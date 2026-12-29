@@ -458,7 +458,7 @@ function MyPayStubs({ userId, periods }: { userId: string; periods: any[] }) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("profiles")
-        .select("display_name, alias, email")
+        .select("display_name, alias, email, hourly_rate_cents, job_title, employment_status")
         .eq("id", userId)
         .maybeSingle();
       if (error) throw error;
@@ -541,7 +541,7 @@ function MyPayStubs({ userId, periods }: { userId: string; periods: any[] }) {
                 variant="outline"
                 onClick={() => downloadPayStub({
                   stub,
-                  person: { name: personName, email: profile?.email || user?.email },
+                  person: { name: personName, email: profile?.email || user?.email, job_title: (profile as any)?.job_title, hourly_rate_cents: (profile as any)?.hourly_rate_cents, employment_status: (profile as any)?.employment_status },
                   period: stubPeriod,
                   employer,
                 })}

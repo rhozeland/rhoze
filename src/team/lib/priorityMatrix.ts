@@ -21,6 +21,34 @@ export type MatrixTask = {
   huddle_origin?: string | null;
   carried_from?: string | null;
   completed_at?: string | null;
+  huddle_group?: string | null;
+  objective_id?: string | null;
+  quadrant_manual?: boolean | null;
+};
+
+export type TeamObjective = {
+  id: string;
+  key: string;
+  title: string;
+  detail?: string | null;
+  owner_id?: string | null;
+  sort_order: number;
+  is_leading: boolean;
+  active: boolean;
+};
+
+export type PersonProgress = {
+  open: number;
+  done: number;
+  carried: number;
+  overdue: number;
+  completedSinceHuddle: number;
+};
+
+export type HuddleAnalysis = {
+  themes: string[];
+  risks: string[];
+  next: string[];
 };
 
 export type MatrixPerson = {
@@ -124,4 +152,53 @@ export function recapPeople(roster: MatrixPerson[], tasks: MatrixTask[]) {
 
 export function boardPath(personId: string) {
   return `/team.html#/?person=${encodeURIComponent(personId)}`;
+}
+
+export function onCoreBoard(task: MatrixTask) {
+  return !task.huddle_group || task.huddle_group === "team";
+}
+
+// Recap cards group a person's open work by the same four priorities as the board.
+export function recapGroups(tasks: MatrixTask[], personId: string) {
+  const mine = tasks.filter((task) => belongsTo(task, personId) && !task.done && onCoreBoard(task)).sort(byDue);
+  return QUADRANTS.map((quad) => ({
+    key: quad.key,
+    label: quad.label,
+    items: mine.filter((task) => quadrantOf(task) === quad.key),
+  })).filter((group) => group.items.length > 0);
+}
+
+// Keep the Developers briefing off the page until that group actually has people or work.
+export function developersReady(memberCount: number, itemCount: number) {
+  return memberCount > 0 || itemCount > 0;
+}
+
+// Counts come only from the board. No invented scores.
+export function personProgress(tasks: MatrixTask[], personId: string, huddleAt: string | null, today = new Date().toISOString().slice(0, 10)): PersonProgress {
+  const mine = tasks.filter((task) => belongsTo(task, personId) && onCoreBoard(task));
+  const open = mine.filter((task) => !task.done);
+  return {
+    open: open.length,
+    done: mine.filter((task) => task.done).length,
+    carried: open.filter((task) => task.huddle_origin === "carried" || !!task.carried_from).length,
+    overdue: open.filter((task) => !!task.due_date && task.due_date < today).length,
+    completedSinceHuddle: mine.filter((task) => task.done && !!task.completed_at && !!huddleAt && task.completed_at >= huddleAt).length,
+  };
+}
+
+export function objectiveProgress(tasks: MatrixTask[], objectiveId: string) {
+  const linked = tasks.filter((task) => task.objective_id === objectiveId && onCoreBoard(task));
+  return {
+    total: linked.length,
+    done: linked.filter((task) => task.done).length,
+    open: linked.filter((task) => !task.done).length,
+  };
+}
+
+export function analysisOf(value: unknown): HuddleAnalysis {
+  const empty = { themes: [], risks: [], next: [] };
+  if (!value || typeof value !== "object") return empty;
+  const row = value as Record<string, unknown>;
+  const list = (key: string) => Array.isArray(row[key]) ? (row[key] as unknown[]).map((item) => String(item).trim()).filter(Boolean) : [];
+  return { themes: list("themes"), risks: list("risks"), next: list("next") };
 }

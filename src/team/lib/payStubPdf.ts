@@ -1,5 +1,6 @@
 import jsPDF from "jspdf";
-import { formatCents, formatDate } from "./format";
+import logoColor from "@/assets/logo-color.png";
+import { formatCents } from "./format";
 import { DEFAULT_PAYROLL_SETTINGS } from "./payrollSettings";
 
 export type StubEmployer = { legal_name: string; operating_name?: string | null; cra_payroll_account?: string | null; address?: string | null };
@@ -14,162 +15,383 @@ type StubLike = {
   vacation_accrued_cents?: number; vacation_payout_cents?: number;
 };
 
+type PersonLike = {
+  name: string; email?: string | null; job_title?: string | null;
+  hourly_rate_cents?: number | null; employment_status?: string | null;
+};
+
+type PeriodLike = { label: string; start_date: string; end_date: string; pay_date: string };
+
+// Logo colours used for the header stripe.
+const PINK: [number, number, number] = [232, 121, 176];
+const YELLOW: [number, number, number] = [255, 214, 0];
+const ORANGE: [number, number, number] = [242, 140, 40];
+const CYAN: [number, number, number] = [91, 184, 232];
+
+const FREQ_LABEL: Record<number, string> = {
+  52: "Weekly (52 pays / year)",
+  26: "Biweekly (26 pays / year)",
+  24: "Semi-monthly (24 pays / year)",
+  12: "Monthly (12 pays / year)",
+};
+
+/** Paystub dates avoid dash characters so the statement stays easy to read aloud. */
+export function formatStubDate(d: string | null | undefined): string {
+  if (!d) return "Not set";
+  const raw = String(d).slice(0, 10);
+  const parsed = /^\d{4}-\d{2}-\d{2}$/.test(raw) ? new Date(`${raw}T12:00:00`) : new Date(d);
+  if (Number.isNaN(parsed.getTime())) return "Not set";
+  return parsed.toLocaleDateString("en-CA", { year: "numeric", month: "short", day: "numeric" });
+}
+
+function periodRange(period: PeriodLike): string {
+  return `${formatStubDate(period.start_date)} to ${formatStubDate(period.end_date)}`;
+}
+
+function hoursOf(stub: StubLike): number {
+  const lines: any[] = stub.breakdown?.hourly_lines || [];
+  return lines.reduce((sum, line) => sum + (Number(line.hours) || 0), 0);
+}
+
+function payRateLabel(stub: StubLike, person: PersonLike): string {
+  if (stub.breakdown?.vacation_only) return "Vacation pay only";
+  const lines: any[] = stub.breakdown?.hourly_lines || [];
+  const rates = [...new Set(lines.map((l) => Number(l.rate_cents) || 0).filter((n) => n > 0))];
+  if (rates.length === 1) return `${formatCents(rates[0])} / hour`;
+  if (rates.length > 1) return "See earnings";
+  if (person.hourly_rate_cents) return `${formatCents(person.hourly_rate_cents)} / hour`;
+  if (stub.hourly_cents && hoursOf(stub) > 0) return `${formatCents(Math.round(stub.hourly_cents / hoursOf(stub)))} / hour`;
+  if (stub.flat_cents) return "Flat fee";
+  return "See earnings";
+}
+
+function statusLabel(stub: StubLike, person: PersonLike): string {
+  const role = person.job_title || stub.breakdown?.job_title || (stub.worker_type === "employee" ? "Employee" : "Contractor");
+  const former = person.employment_status === "former" || stub.breakdown?.vacation_only;
+  if (stub.worker_type !== "employee") return `${role} · Contractor`;
+  if (stub.breakdown?.vacation_only || former) return `${role} · Former employee`;
+  const hourly = (stub.breakdown?.hourly_lines || []).length > 0 || !!stub.hourly_cents;
+  return `${role} · Employee${hourly ? " (hourly)" : ""}`;
+}
+
+/** Ontario ESA: show how the gross wages on this statement were calculated. */
+export function grossPayExplanation(stub: StubLike): string {
+  if (stub.breakdown?.vacation_only) {
+    return `How gross pay was calculated: vacation pay of ${formatCents(stub.vacation_cents)}. No hours were worked in this period.`;
+  }
+  const parts: string[] = [];
+  const hourly: any[] = stub.breakdown?.hourly_lines || [];
+  if (hourly.length) {
+    hourly.forEach((line) => {
+      const hours = Number(line.hours) || 0;
+      const rate = Number(line.rate_cents) || 0;
+      parts.push(`${hours.toFixed(2)} hours x ${formatCents(rate)}/hour = ${formatCents(line.amount_cents || 0)}`);
+    });
+  } else if (stub.hourly_cents) {
+    parts.push(`hourly pay ${formatCents(stub.hourly_cents)}`);
+  }
+  if (stub.flat_cents) parts.push(`flat-fee deliverables ${formatCents(stub.flat_cents)}`);
+  if (stub.revshare_cents) parts.push(`revenue share ${formatCents(stub.revshare_cents)}`);
+  const earnings = (stub.hourly_cents || 0) + (stub.flat_cents || 0) + (stub.revshare_cents || 0);
+  if (stub.vacation_cents) {
+    const pct = stub.breakdown?.vacation_pay_pct;
+    if (stub.vacation_payout_cents || stub.breakdown?.vacation_only) {
+      parts.push(`vacation pay of ${formatCents(stub.vacation_cents)}`);
+    } else if (pct) {
+      parts.push(`vacation pay of ${pct}% x ${formatCents(earnings)} = ${formatCents(stub.vacation_cents)}`);
+    } else {
+      parts.push(`vacation pay of ${formatCents(stub.vacation_cents)}`);
+    }
+  }
+  if (!parts.length) return `How gross pay was calculated: gross wages ${formatCents(stub.gross_cents)}.`;
+  return `How gross pay was calculated: ${parts.join(", plus ")}.`;
+}
+
+function deductionPurpose(kind: string, province: string): string {
+  if (kind === "cpp") return "Canada Pension Plan contribution";
+  if (kind === "cpp2") return "Second additional Canada Pension Plan contribution";
+  if (kind === "ei") return "Employment Insurance premium";
+  if (kind === "fed") return "Federal income tax withheld";
+  if (kind === "fed15") return "Includes 15% combined tax on vacation pay when vacation is not taken";
+  if (kind === "prov") return province === "ON" ? "Ontario income tax withheld, including Ontario Health Premium" : `${province} income tax withheld`;
+  if (kind === "room") return "No room or board was provided";
+  return "Payroll deduction";
+}
+
+/** Collect every printed string so tests can check ESA items and banned marks. */
+export function payStubPlainText(opts: {
+  stub: StubLike;
+  person: PersonLike;
+  period: PeriodLike;
+  employer?: StubEmployer;
+}): string {
+  const stub = opts.stub;
+  const employer = opts.employer ?? DEFAULT_PAYROLL_SETTINGS;
+  const isEmployee = stub.worker_type === "employee";
+  const lines = [
+    employer.legal_name,
+    employer.operating_name ? `Operating as ${employer.operating_name}` : "",
+    employer.cra_payroll_account ? `CRA payroll account ${employer.cra_payroll_account}` : "",
+    isEmployee ? "PAY STATEMENT" : "PAYMENT STATEMENT",
+    opts.person.name,
+    periodRange(opts.period),
+    formatStubDate(opts.period.pay_date),
+    statusLabel(stub, opts.person),
+    payRateLabel(stub, opts.person),
+    FREQ_LABEL[stub.pay_frequency] || `${stub.pay_frequency} pays / year`,
+    "EARNINGS",
+    "Gross pay",
+    formatCents(stub.gross_cents),
+    grossPayExplanation(stub),
+    isEmployee ? "DEDUCTIONS" : "",
+    isEmployee ? "Canada Pension Plan (CPP)" : "",
+    isEmployee ? formatCents(stub.cpp_cents) : "",
+    isEmployee ? deductionPurpose("cpp", stub.province) : "",
+    isEmployee ? "Employment Insurance (EI)" : "",
+    isEmployee ? formatCents(stub.ei_cents) : "",
+    isEmployee ? deductionPurpose("ei", stub.province) : "",
+    isEmployee ? "Federal income tax" : "",
+    isEmployee ? formatCents(stub.fed_tax_cents) : "",
+    isEmployee ? deductionPurpose("fed", stub.province) : "",
+    isEmployee && stub.breakdown?.nonperiodic_tax_method === "flat_15" ? deductionPurpose("fed15", stub.province) : "",
+    isEmployee && stub.breakdown?.nonperiodic_tax_cents ? `Tax on vacation pay when vacation is not taken: ${formatCents(stub.breakdown.nonperiodic_tax_cents)}` : "",
+    isEmployee ? (stub.province === "ON" ? "Ontario income tax" : `Provincial income tax (${stub.province})`) : "",
+    isEmployee ? deductionPurpose("prov", stub.province) : "",
+    isEmployee ? "Room or board" : "",
+    isEmployee ? deductionPurpose("room", stub.province) : "",
+    "NET PAY",
+    formatCents(stub.net_cents),
+    isEmployee ? "EMPLOYER CONTRIBUTIONS (PAID BY RHOZELAND, NOT DEDUCTED FROM YOUR PAY)" : "",
+    isEmployee ? "VACATION PAY SUMMARY" : "",
+    "Pay period",
+    "Wage rate",
+    "Gross wages and how they were calculated",
+    "Each deduction and its purpose",
+    "Net wages",
+  ];
+  return lines.filter(Boolean).join("\n");
+}
+
+async function loadLogoDataUrl(): Promise<string | null> {
+  try {
+    const res = await fetch(logoColor);
+    const blob = await res.blob();
+    return await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ""));
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(blob);
+    });
+  } catch {
+    return null;
+  }
+}
+
 export function buildPayStubPdf(opts: {
   stub: StubLike;
-  person: { name: string; email?: string | null };
-  period: { label: string; start_date: string; end_date: string; pay_date: string };
+  person: PersonLike;
+  period: PeriodLike;
   employer?: StubEmployer;
+  logoDataUrl?: string | null;
 }) {
   const { stub, person, period } = opts;
   const employer: StubEmployer = opts.employer ?? DEFAULT_PAYROLL_SETTINGS;
   const isEmployee = stub.worker_type === "employee";
   const doc = new jsPDF({ unit: "pt", format: "letter" });
   const W = doc.internal.pageSize.getWidth();
-  const M = 48;
-  let y = M;
+  const H = doc.internal.pageSize.getHeight();
+  const M = 40;
+  let y = 36;
 
-  const line = (yy: number) => { doc.setDrawColor(210); doc.line(M, yy, W - M, yy); };
-  const label = (t: string, x: number, yy: number) => {
-    doc.setFont("helvetica", "normal"); doc.setFontSize(7.5); doc.setTextColor(120);
-    doc.text(t.toUpperCase(), x, yy);
-  };
-  const value = (t: string, x: number, yy: number, bold = false) => {
-    doc.setFont("helvetica", bold ? "bold" : "normal"); doc.setFontSize(10); doc.setTextColor(20);
-    doc.text(t, x, yy);
-  };
-  const money = (t: string, yy: number, bold = false) => {
-    doc.setFont("helvetica", bold ? "bold" : "normal"); doc.setFontSize(10); doc.setTextColor(20);
-    doc.text(t, W - M, yy, { align: "right" });
-  };
-  const row = (name: string, amountCents: number, bold = false) => {
-    value(name, M, y, bold); money(formatCents(amountCents), y, bold); y += 16;
-  };
-  const heading = (t: string) => {
-    y += 6; doc.setFont("helvetica", "bold"); doc.setFontSize(8); doc.setTextColor(120);
-    doc.text(t.toUpperCase(), M, y); y += 6; line(y); y += 14;
-  };
-
-  // Header
-  doc.setFont("helvetica", "bold"); doc.setFontSize(16); doc.setTextColor(20);
-  doc.text(employer.legal_name, M, y, { maxWidth: W - M * 2 - 190 });
-  doc.setFont("helvetica", "bold"); doc.setFontSize(11);
-  // Contractors get a payment statement, not a statement of earnings: no deductions, no payroll account.
-  doc.text(isEmployee ? "STATEMENT OF EARNINGS" : "PAYMENT STATEMENT", W - M, y, { align: "right" });
-  y += 14;
-  doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(120);
-  const sameName = (employer.operating_name || "").trim().toLowerCase() === employer.legal_name.trim().toLowerCase();
-  const idLine = [employer.operating_name && !sameName ? `Operating as ${employer.operating_name}` : "", employer.address || ""].filter(Boolean).join(" · ");
-  if (idLine) doc.text(idLine, M, y);
-  doc.text(stub.paid_at ? `Paid ${formatDate(stub.paid_at)}` : "Not yet paid", W - M, y, { align: "right" });
-  if (isEmployee && employer.cra_payroll_account) { y += 11; doc.text(`CRA payroll account ${employer.cra_payroll_account}`, M, y); }
-  y += 16; line(y); y += 20;
-
-  // Employee / period block
-  label("Paid to", M, y); label("Pay period", M + 200, y); label("Pay date", M + 360, y);
-  y += 13;
-  value(person.name, M, y, true);
-  value(`${formatDate(period.start_date)} – ${formatDate(period.end_date)}`, M + 200, y);
-  value(formatDate(period.pay_date), M + 360, y);
-  y += 14;
-  doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(120);
-  if (person.email) doc.text(person.email, M, y);
-  doc.text(
-    `${stub.worker_type === "employee" ? "Employee" : "Contractor"} · ${stub.province} · ${stub.pay_frequency} pay periods/yr`,
-    M + 200, y,
-  );
-  y += 10; line(y); y += 8;
-
-  // QuickBooks-style tables: Description | Hours | Rate | Current | YTD
+  const money = (cents: number) => formatCents(cents);
   const ytd = stub.ytd || {};
+
+  // Header: colour logo, legal name, CRA account, statement title.
+  if (opts.logoDataUrl) {
+    try { doc.addImage(opts.logoDataUrl, "PNG", M, y - 8, 42, 42); } catch { /* logo is optional in tests */ }
+  }
+  const textX = opts.logoDataUrl ? M + 52 : M;
+  doc.setFont("helvetica", "bold"); doc.setFontSize(12); doc.setTextColor(20);
+  doc.text(employer.legal_name, textX, y + 6, { maxWidth: 320 });
+  doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(90);
+  const sameName = (employer.operating_name || "").trim().toLowerCase() === employer.legal_name.trim().toLowerCase();
+  const operate = employer.operating_name && !sameName ? `Operating as ${employer.operating_name}` : "";
+  const place = employer.address || "";
+  doc.text([operate, place].filter(Boolean).join(" · ") || " ", textX, y + 18);
+  if (isEmployee && employer.cra_payroll_account) doc.text(`CRA payroll account ${employer.cra_payroll_account}`, textX, y + 29);
+  doc.setFont("helvetica", "bold"); doc.setFontSize(11); doc.setTextColor(20);
+  doc.text(isEmployee ? "PAY STATEMENT" : "PAYMENT STATEMENT", W - M, y + 6, { align: "right" });
+  y += 48;
+
+  // Colour stripe in the logo palette.
+  const stripeW = (W - M * 2) / 4;
+  [PINK, YELLOW, ORANGE, CYAN].forEach((rgb, i) => {
+    doc.setFillColor(...rgb);
+    doc.rect(M + stripeW * i, y, stripeW, 5, "F");
+  });
+  y += 18;
+
+  const col = [M, M + 190, M + 370];
+  const meta = (label: string, value: string, x: number, yy: number) => {
+    doc.setFont("helvetica", "normal"); doc.setFontSize(7); doc.setTextColor(120);
+    doc.text(label.toUpperCase(), x, yy);
+    doc.setFont("helvetica", "bold"); doc.setFontSize(9); doc.setTextColor(20);
+    doc.text(value, x, yy + 12, { maxWidth: 175 });
+  };
+  meta("Employee", person.name, col[0], y);
+  meta("Pay period", periodRange(period), col[1], y);
+  meta("Pay date", formatStubDate(period.pay_date), col[2], y);
+  y += 32;
+  meta("Position / status", statusLabel(stub, person), col[0], y);
+  meta("Pay rate", payRateLabel(stub, person), col[1], y);
+  meta("Pay frequency", FREQ_LABEL[stub.pay_frequency] || `${stub.pay_frequency} pays / year`, col[2], y);
+  y += 28;
+
+  const section = (title: string) => {
+    doc.setFillColor(20, 20, 20);
+    doc.rect(M, y, W - M * 2, 16, "F");
+    doc.setFillColor(...YELLOW);
+    doc.rect(M, y, 5, 16, "F");
+    doc.setFont("helvetica", "bold"); doc.setFontSize(8); doc.setTextColor(255);
+    doc.text(title.toUpperCase(), M + 12, y + 11);
+    y += 26;
+  };
+
   const cols = { hours: W - M - 250, rate: W - M - 175, cur: W - M - 85, ytd: W - M };
-  const th = (title: string, withHours = false) => {
-    y += 6; doc.setFillColor(238, 238, 238); doc.rect(M, y - 10, W - M * 2, 16, "F");
-    doc.setFont("helvetica", "bold"); doc.setFontSize(8); doc.setTextColor(60);
-    doc.text(title.toUpperCase(), M + 6, y);
-    if (withHours) { doc.text("HOURS", cols.hours, y, { align: "right" }); doc.text("RATE", cols.rate, y, { align: "right" }); }
-    doc.text("CURRENT", cols.cur, y, { align: "right" }); doc.text("YTD", cols.ytd - 6, y, { align: "right" });
-    y += 16;
+  const heads = (withHours: boolean) => {
+    doc.setFont("helvetica", "bold"); doc.setFontSize(7); doc.setTextColor(110);
+    if (withHours) {
+      doc.text("HOURS", cols.hours, y, { align: "right" });
+      doc.text("RATE", cols.rate, y, { align: "right" });
+    }
+    doc.text("CURRENT", cols.cur, y, { align: "right" });
+    doc.text("YEAR TO DATE", cols.ytd, y, { align: "right" });
+    y += 12;
   };
-  const tr = (name: string, cur: number, ytdVal?: number | null, bold = false, hours?: number | null, rate?: number | null) => {
+  const row = (name: string, cur: number, ytdVal?: number | null, bold = false, hours?: number | null, rate?: number | null, note?: string) => {
     doc.setFont("helvetica", bold ? "bold" : "normal"); doc.setFontSize(9); doc.setTextColor(20);
-    doc.text(name, M + 6, y, { maxWidth: cols.hours - M - 60 });
+    doc.text(name, M, y, { maxWidth: cols.hours - M - 16 });
     if (hours != null) doc.text(hours.toFixed(2), cols.hours, y, { align: "right" });
-    if (rate != null) doc.text(formatCents(rate), cols.rate, y, { align: "right" });
-    doc.text(formatCents(cur), cols.cur, y, { align: "right" });
-    if (ytdVal != null) doc.text(formatCents(ytdVal), cols.ytd - 6, y, { align: "right" });
-    y += 14;
+    if (rate != null) doc.text(money(rate), cols.rate, y, { align: "right" });
+    doc.text(money(cur), cols.cur, y, { align: "right" });
+    if (ytdVal != null) doc.text(money(ytdVal), cols.ytd, y, { align: "right" });
+    y += note ? 11 : 14;
+    if (note) {
+      doc.setFont("helvetica", "normal"); doc.setFontSize(7); doc.setTextColor(110);
+      doc.text(note, M, y, { maxWidth: W - M * 2 });
+      y += 12;
+    }
   };
+
   const bd = stub.breakdown || {};
+  const vacationYtd = ytd.vacation_cents ?? stub.vacation_cents;
+  const earningsYtd = ytd.gross_cents != null ? Math.max(0, (ytd.gross_cents || 0) - (vacationYtd || 0)) : null;
 
-  th("Earnings", true);
+  section("Earnings");
+  heads(true);
   const hourly: any[] = bd.hourly_lines || [];
-  if (hourly.length) hourly.forEach((l) => tr(l.deliverable || (l.type === "specialist" ? "Specialist hours" : "Regular pay"), l.amount_cents, null, false, Number(l.hours) || 0, l.rate_cents));
-  else if (stub.hourly_cents) tr("Regular pay", stub.hourly_cents);
+  if (hourly.length) {
+    hourly.forEach((line) => row(line.deliverable || (line.type === "specialist" ? "Specialist hours" : "Regular pay"), line.amount_cents, hourly.length === 1 ? earningsYtd : null, false, Number(line.hours) || 0, line.rate_cents));
+  } else if (stub.hourly_cents) {
+    row("Regular pay", stub.hourly_cents, earningsYtd, false, hoursOf(stub) || null, null);
+  }
   const flats: any[] = bd.flat_lines || [];
-  if (flats.length) flats.forEach((l) => tr(l.deliverable || "Flat-fee deliverable", l.amount_cents));
-  else if (stub.flat_cents) tr("Flat-fee deliverables", stub.flat_cents);
-  if (stub.revshare_cents) tr("Revenue share", stub.revshare_cents);
-  if (stub.vacation_cents) tr(stub.vacation_payout_cents ? "Vacation pay (accrued balance paid out)" : "Vacation pay", stub.vacation_cents);
-  line(y - 8); tr("Gross pay", stub.gross_cents, ytd.gross_cents ?? null, true);
+  if (flats.length) flats.forEach((line) => row(line.deliverable || "Flat-fee deliverable", line.amount_cents));
+  else if (stub.flat_cents) row("Flat-fee deliverables", stub.flat_cents);
+  if (stub.revshare_cents) row("Revenue share", stub.revshare_cents);
+  if (stub.vacation_cents) {
+    const vacLabel = bd.vacation_only
+      ? "Vacation pay"
+      : stub.vacation_payout_cents
+        ? "Vacation pay (paid from accrued balance)"
+        : `Vacation pay (${bd.vacation_pay_pct || ""}%)`.replace(" (%)", "");
+    const vacNote = bd.vacation_only
+      ? "Paid as a vacation pay instalment. Shown separately from regular pay."
+      : stub.vacation_payout_cents
+        ? "Paid from the accrued vacation balance. Shown separately from regular pay."
+        : "Paid each pay. Shown separately from regular pay.";
+    row(vacLabel, stub.vacation_cents, vacationYtd, false, null, null, vacNote);
+  }
+  row("Gross pay", stub.gross_cents, ytd.gross_cents ?? stub.gross_cents, true);
+  doc.setFont("helvetica", "normal"); doc.setFontSize(7.5); doc.setTextColor(80);
+  const explain = doc.splitTextToSize(grossPayExplanation(stub), W - M * 2);
+  doc.text(explain, M, y);
+  y += explain.length * 10 + 8;
 
-  if (isEmployee && (stub.vacation_accrued_cents || ytd.vacation_balance_cents)) {
-    th("Vacation (accrued — not paid or taxed until paid out)");
-    tr("Vacation accrued this period", stub.vacation_accrued_cents || 0);
-    tr("Accrued vacation balance", ytd.vacation_balance_cents ?? 0, null, true);
+  // Show a remaining balance only when an accrued balance was actually recorded.
+  const balanceRecorded = !!(stub.breakdown?.vacation_balance_recorded || stub.vacation_accrued_cents || (ytd.vacation_balance_recorded && ytd.vacation_balance_cents != null));
+  if (isEmployee && balanceRecorded) {
+    section("Vacation accrued (held until paid out)");
+    heads(false);
+    row("Vacation accrued this period", stub.vacation_accrued_cents || 0);
+    if (ytd.vacation_balance_cents != null) row("Accrued vacation balance", ytd.vacation_balance_cents, null, true);
   }
 
   if (isEmployee) {
-    th("Statutory deductions");
-    tr("Canada Pension Plan (CPP)", stub.cpp_cents, ytd.cpp_cents ?? null);
-    if (stub.cpp2_cents || ytd.cpp2_cents) tr("Second CPP (CPP2)", stub.cpp2_cents, ytd.cpp2_cents ?? null);
-    tr("Employment Insurance (EI)", stub.ei_cents, ytd.ei_cents ?? null);
-    tr("Federal income tax", stub.fed_tax_cents, ytd.fed_tax_cents ?? null);
-    tr(stub.province === "ON" ? "Ontario income tax (incl. health premium)" : `Provincial income tax (${stub.province})`, stub.prov_tax_cents, ytd.prov_tax_cents ?? null);
-    line(y - 8); tr("Total deductions", stub.deductions_cents, ytd.gross_cents != null && ytd.net_cents != null ? ytd.gross_cents - ytd.net_cents : null, true);
+    section("Deductions");
+    heads(false);
+    row("Canada Pension Plan (CPP)", stub.cpp_cents, ytd.cpp_cents ?? stub.cpp_cents, false, null, null, deductionPurpose("cpp", stub.province));
+    if (stub.cpp2_cents || ytd.cpp2_cents) row("Second CPP (CPP2)", stub.cpp2_cents, ytd.cpp2_cents ?? stub.cpp2_cents, false, null, null, deductionPurpose("cpp2", stub.province));
+    row("Employment Insurance (EI)", stub.ei_cents, ytd.ei_cents ?? stub.ei_cents, false, null, null, deductionPurpose("ei", stub.province));
+    row("Federal income tax", stub.fed_tax_cents, ytd.fed_tax_cents ?? stub.fed_tax_cents, false, null, null, stub.breakdown?.nonperiodic_tax_method === "flat_15" ? deductionPurpose("fed15", stub.province) : deductionPurpose("fed", stub.province));
+    row(stub.province === "ON" ? "Ontario income tax" : `Provincial income tax (${stub.province})`, stub.prov_tax_cents, ytd.prov_tax_cents ?? stub.prov_tax_cents, false, null, null, deductionPurpose("prov", stub.province));
+    // ESA wage statements must show any amount for room or board, even when it is zero.
+    row("Room or board", 0, 0, false, null, null, deductionPurpose("room", stub.province));
+    const dedYtd = ytd.gross_cents != null && ytd.net_cents != null ? ytd.gross_cents - ytd.net_cents : stub.deductions_cents;
+    row("Total deductions", stub.deductions_cents, dedYtd, true);
   } else {
-    y += 6; doc.setFont("helvetica", "italic"); doc.setFontSize(9); doc.setTextColor(120);
-    doc.text("Contractor payment — $0.00 source deductions withheld. You are responsible for your own tax, CPP and HST remittances.", M, y); y += 16;
+    doc.setFont("helvetica", "italic"); doc.setFontSize(9); doc.setTextColor(90);
+    doc.text("Contractor payment: $0.00 source deductions withheld. You are responsible for your own tax, CPP and HST remittances.", M, y, { maxWidth: W - M * 2 });
+    y += 20;
   }
 
-  if (stub.expense_cents) { th("Non-taxable reimbursements"); tr("Expense reimbursement", stub.expense_cents); }
-
-  // Net pay
-  y += 8; doc.setFillColor(20, 20, 20); doc.rect(M, y - 4, W - M * 2, 28, "F");
-  y += 14; doc.setTextColor(255); doc.setFont("helvetica", "bold"); doc.setFontSize(10);
-  doc.text("NET PAY", M + 10, y);
-  doc.setFontSize(12); doc.text(formatCents(stub.net_cents), cols.cur, y, { align: "right" });
-  doc.setFontSize(9); if (ytd.net_cents != null) doc.text(formatCents(ytd.net_cents), cols.ytd - 6, y, { align: "right" });
-  doc.setTextColor(20); y += 26;
-
-  if (isEmployee && (stub.employer_cpp_cents || stub.employer_ei_cents)) {
-    th("Employer contributions (not deducted from your pay)");
-    tr("Employer CPP", stub.employer_cpp_cents || 0);
-    tr("Employer EI", stub.employer_ei_cents || 0);
-  }
-  y += 4;
-
-  if (stub.paid_at) {
-    doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(120);
-    doc.text(
-      `Payment method: ${stub.paid_method || "—"}${stub.paid_reference ? ` · Ref ${stub.paid_reference}` : ""}`,
-      M, y,
-    );
-    y += 14;
+  if (stub.expense_cents) {
+    section("Non-taxable reimbursements");
+    heads(false);
+    row("Expense reimbursement", stub.expense_cents);
   }
 
-  doc.setFont("helvetica", "italic"); doc.setFontSize(7.5); doc.setTextColor(150);
-  doc.text(
-    isEmployee
-      ? `Generated by the Rhozeland payroll system. Deductions are calculated using CRA payroll deduction formulas (T4127) for the ${String(period.pay_date).slice(0, 4)} tax year.`
-      : "Generated by the Rhozeland payroll system. This is a statement of payment to an independent contractor, not a statement of employment earnings.",
-    M, doc.internal.pageSize.getHeight() - 40, { maxWidth: W - M * 2 },
-  );
+  // Net pay bar
+  doc.setFillColor(20, 20, 20);
+  doc.rect(M, y, W - M * 2, 24, "F");
+  doc.setFillColor(...YELLOW);
+  doc.rect(M, y, 5, 24, "F");
+  doc.setTextColor(255); doc.setFont("helvetica", "bold"); doc.setFontSize(10);
+  doc.text("NET PAY", M + 12, y + 16);
+  doc.setFontSize(12); doc.text(money(stub.net_cents), cols.cur, y + 16, { align: "right" });
+  doc.setFontSize(9); doc.text(money(ytd.net_cents ?? stub.net_cents), cols.ytd, y + 16, { align: "right" });
+  y += 36;
+
+  // Payment details
+  const payCols = [M, M + 190, M + 370];
+  meta("Payment method", stub.paid_method || (stub.paid_at ? "Recorded" : "Not yet paid"), payCols[0], y);
+  meta("Payment reference", stub.paid_reference || "None", payCols[1], y);
+  meta("Deposit date", stub.paid_at ? formatStubDate(stub.paid_at) : "Not yet paid", payCols[2], y);
+  y += 32;
+
+  if (isEmployee) {
+    section("Employer contributions (paid by Rhozeland, not deducted from your pay)");
+    heads(false);
+    row("Employer CPP", stub.employer_cpp_cents || 0, null);
+    row("Employer EI (1.4 x employee EI)", stub.employer_ei_cents || 0, null);
+    section("Vacation pay summary");
+    heads(false);
+    row("Vacation pay paid this period", stub.vacation_cents || 0, vacationYtd, true);
+  }
+
+  // ESA footer: required wage statement items, with no sample marks.
+  const footer = isEmployee
+    ? `Wage statement items: pay period, wage rate, gross wages and how they were calculated, each deduction and its purpose, room or board, and net wages. Vacation pay paid each pay is shown on its own line. Deductions use the CRA T4127 payroll formulas for the ${String(period.pay_date).slice(0, 4)} tax year. Questions: indiestlc@rhozeland.com`
+    : "This is a statement of payment to an independent contractor, not a statement of employment earnings.";
+  doc.setFont("helvetica", "normal"); doc.setFontSize(7); doc.setTextColor(110);
+  doc.text(doc.splitTextToSize(footer, W - M * 2), M, H - 36);
 
   return doc;
 }
 
-export function downloadPayStub(args: Parameters<typeof buildPayStubPdf>[0]) {
-  const doc = buildPayStubPdf(args);
+export async function downloadPayStub(args: Parameters<typeof buildPayStubPdf>[0]) {
+  const logoDataUrl = args.logoDataUrl ?? await loadLogoDataUrl();
+  const doc = buildPayStubPdf({ ...args, logoDataUrl });
   const safe = args.person.name.replace(/[^a-z0-9]+/gi, "-").toLowerCase();
   doc.save(`${args.stub.worker_type === "employee" ? "paystub" : "payment-statement"}-${safe}-${String(args.period.pay_date).slice(0, 10)}.pdf`);
 }

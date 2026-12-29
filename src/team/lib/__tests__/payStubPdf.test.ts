@@ -4,7 +4,7 @@ import { TAX_YEARS } from "../taxYears";
 import { buildPayStubPdf, grossPayExplanation, payStubPlainText, formatStubDate } from "../payStubPdf";
 import { DEFAULT_PAYROLL_SETTINGS } from "../payrollSettings";
 
-const person = { name: "Jordan Lee", email: "employee@example.com", job_title: "Example role", hourly_rate_cents: 2100, employment_status: "active" };
+const person = { name: "Example Employee", email: "employee@example.com", job_title: "Example role", hourly_rate_cents: 2100, employment_status: "active" };
 const period = { label: "Jan 4 to Jan 17, 2027", start_date: "2027-01-04", end_date: "2027-01-17", pay_date: "2027-01-22" };
 
 function sampleStub() {
@@ -83,8 +83,8 @@ describe("pay stub statement", () => {
       ...calc,
       hourly_cents: 0, flat_cents: 0, revshare_cents: 0,
       worker_type: "employee", province: "ON", pay_frequency: 12,
-      breakdown: { vacation_only: true, hourly_lines: [], vacation_pay_pct: 4 },
-      ytd: { gross_cents: calc.gross_cents, vacation_cents: calc.vacation_cents, net_cents: calc.net_cents },
+      breakdown: { vacation_only: true, hourly_lines: [], vacation_pay_pct: 4, nonperiodic_tax_cents: calc.nonperiodic_tax_cents, nonperiodic_tax_method: calc.nonperiodic_tax_method, vacation_balance_recorded: false },
+      ytd: { gross_cents: calc.gross_cents, vacation_cents: calc.vacation_cents, net_cents: calc.net_cents, vacation_balance_recorded: false },
     };
     const text = payStubPlainText({
       stub,
@@ -95,6 +95,16 @@ describe("pay stub statement", () => {
     expect(text).toContain("Vacation pay only");
     expect(text).toContain("Former employee");
     expect(text).toContain("No hours were worked in this period");
+    expect(text).toContain("15% combined tax on vacation pay when vacation is not taken");
+    expect(calc.cpp_cents).toBe(863);
+    expect(calc.ei_cents).toBe(246);
+    expect(calc.fed_tax_cents + calc.prov_tax_cents).toBe(2250);
+    expect(calc.net_cents).toBe(11641);
+    expect(text).toContain("$8.63");
+    expect(text).toContain("$2.46");
+    expect(text).toContain("$22.50");
+    expect(text).toContain("$116.41");
+    expect(text).not.toContain("Accrued vacation balance");
     expect(text).not.toContain("—");
     const doc = buildPayStubPdf({ stub, person: { ...person, employment_status: "former" }, period, employer: DEFAULT_PAYROLL_SETTINGS });
     expect(doc.output("arraybuffer").byteLength).toBeGreaterThan(500);

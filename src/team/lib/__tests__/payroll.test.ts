@@ -274,7 +274,7 @@ describe("Ontario employee, 2027", () => {
 });
 
 describe("vacation-pay-only payment", () => {
-  it("pays a $150 monthly instalment with no hours and no new accrual", () => {
+  it("taxes a $150 instalment as a T4127 non-periodic payment", () => {
     const r = calcPayroll({
       earnings_cents: 0,
       vacation_only_cents: 15_000,
@@ -286,8 +286,50 @@ describe("vacation-pay-only payment", () => {
     expect(r.vacation_cents).toBe(15_000);
     expect(r.vacation_accrued_cents).toBe(0);
     expect(r.gross_cents).toBe(15_000);
-    expect(r.cpp_cents).toBe(0);        // $150 is under the monthly CPP exemption
+    expect(r.cpp_cents).toBe(863);      // 150 × 5.75%, no pay-period exemption
     expect(r.ei_cents).toBe(246);       // 150 × 1.64%
-    expect(r.net_cents).toBe(14_754);
+    expect(r.nonperiodic_tax_method).toBe("flat_15");
+    expect(r.nonperiodic_tax_cents).toBe(2_250); // 15% of $150, stored in federal tax
+    expect(r.fed_tax_cents).toBe(2_250);
+    expect(r.prov_tax_cents).toBe(0);
+    expect(r.net_cents).toBe(11_641);
+  });
+  it("uses the difference-in-annual-tax method when factor A is over $5,000", () => {
+    const r = calcPayroll({
+      earnings_cents: 0,
+      vacation_only_cents: 1_000_000,
+      profile: { ...ON, vacation_pay_pct: 0 },
+      ytd: EMPTY_YTD,
+      config: config2027,
+    });
+    expect(r.cpp_cents).toBe(57_500);   // 10,000 × 5.75%
+    expect(r.nonperiodic_tax_method).toBe("difference");
+    expect(r.nonperiodic_tax_cents).not.toBe(150_000); // not the flat 15%
+  });
+  it("taxes an accrued vacation payout beside regular pay as non-periodic", () => {
+    const withPayout = calcPayroll({
+      earnings_cents: 200_000,
+      vacation_payout_cents: 50_000,
+      profile: { ...ON, vacation_pay_pct: 4, vacation_pay_mode: "accrued" },
+      ytd: EMPTY_YTD,
+      config: config2027,
+    });
+    const regular = run2027(2000, { ...ON, vacation_pay_pct: 4, vacation_pay_mode: "accrued" });
+    expect(withPayout.gross_cents).toBe(250_000);
+    expect(withPayout.ei_cents).toBe(4_100); // EI still uses total gross
+    expect(withPayout.cpp_cents).toBe(13_601); // exemption still applies because regular pay is included
+    expect(withPayout.nonperiodic_tax_method).toBe("difference");
+    expect(withPayout.fed_tax_cents + withPayout.prov_tax_cents).toBeGreaterThan(regular.fed_tax_cents + regular.prov_tax_cents);
+  });
+  it("keeps vacation paid each period on the regular periodic method", () => {
+    const r = calcPayroll({
+      earnings_cents: 63_000,
+      profile: { ...ON, vacation_pay_pct: 4, vacation_pay_mode: "paid_each_pay" },
+      ytd: EMPTY_YTD,
+      config: config2027,
+    });
+    expect(r.nonperiodic_tax_method).toBeNull();
+    expect(r.cpp_cents).toBe(2_993);
+    expect(r.net_cents).toBe(61_452);
   });
 });

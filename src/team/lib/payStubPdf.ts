@@ -112,6 +112,7 @@ function deductionPurpose(kind: string, province: string): string {
   if (kind === "cpp2") return "Second additional Canada Pension Plan contribution";
   if (kind === "ei") return "Employment Insurance premium";
   if (kind === "fed") return "Federal income tax withheld";
+  if (kind === "fed15") return "Includes 15% combined tax on vacation pay when vacation is not taken";
   if (kind === "prov") return province === "ON" ? "Ontario income tax withheld, including Ontario Health Premium" : `${province} income tax withheld`;
   if (kind === "room") return "No room or board was provided";
   return "Payroll deduction";
@@ -144,11 +145,16 @@ export function payStubPlainText(opts: {
     grossPayExplanation(stub),
     isEmployee ? "DEDUCTIONS" : "",
     isEmployee ? "Canada Pension Plan (CPP)" : "",
+    isEmployee ? formatCents(stub.cpp_cents) : "",
     isEmployee ? deductionPurpose("cpp", stub.province) : "",
     isEmployee ? "Employment Insurance (EI)" : "",
+    isEmployee ? formatCents(stub.ei_cents) : "",
     isEmployee ? deductionPurpose("ei", stub.province) : "",
     isEmployee ? "Federal income tax" : "",
+    isEmployee ? formatCents(stub.fed_tax_cents) : "",
     isEmployee ? deductionPurpose("fed", stub.province) : "",
+    isEmployee && stub.breakdown?.nonperiodic_tax_method === "flat_15" ? deductionPurpose("fed15", stub.province) : "",
+    isEmployee && stub.breakdown?.nonperiodic_tax_cents ? `Tax on vacation pay when vacation is not taken: ${formatCents(stub.breakdown.nonperiodic_tax_cents)}` : "",
     isEmployee ? (stub.province === "ON" ? "Ontario income tax" : `Provincial income tax (${stub.province})`) : "",
     isEmployee ? deductionPurpose("prov", stub.province) : "",
     isEmployee ? "Room or board" : "",
@@ -312,11 +318,13 @@ export function buildPayStubPdf(opts: {
   doc.text(explain, M, y);
   y += explain.length * 10 + 8;
 
-  if (isEmployee && (stub.vacation_accrued_cents || ytd.vacation_balance_cents)) {
+  // Show a remaining balance only when an accrued balance was actually recorded.
+  const balanceRecorded = !!(stub.breakdown?.vacation_balance_recorded || stub.vacation_accrued_cents || (ytd.vacation_balance_recorded && ytd.vacation_balance_cents != null));
+  if (isEmployee && balanceRecorded) {
     section("Vacation accrued (held until paid out)");
     heads(false);
     row("Vacation accrued this period", stub.vacation_accrued_cents || 0);
-    row("Accrued vacation balance", ytd.vacation_balance_cents ?? 0, null, true);
+    if (ytd.vacation_balance_cents != null) row("Accrued vacation balance", ytd.vacation_balance_cents, null, true);
   }
 
   if (isEmployee) {
@@ -325,7 +333,7 @@ export function buildPayStubPdf(opts: {
     row("Canada Pension Plan (CPP)", stub.cpp_cents, ytd.cpp_cents ?? stub.cpp_cents, false, null, null, deductionPurpose("cpp", stub.province));
     if (stub.cpp2_cents || ytd.cpp2_cents) row("Second CPP (CPP2)", stub.cpp2_cents, ytd.cpp2_cents ?? stub.cpp2_cents, false, null, null, deductionPurpose("cpp2", stub.province));
     row("Employment Insurance (EI)", stub.ei_cents, ytd.ei_cents ?? stub.ei_cents, false, null, null, deductionPurpose("ei", stub.province));
-    row("Federal income tax", stub.fed_tax_cents, ytd.fed_tax_cents ?? stub.fed_tax_cents, false, null, null, deductionPurpose("fed", stub.province));
+    row("Federal income tax", stub.fed_tax_cents, ytd.fed_tax_cents ?? stub.fed_tax_cents, false, null, null, stub.breakdown?.nonperiodic_tax_method === "flat_15" ? deductionPurpose("fed15", stub.province) : deductionPurpose("fed", stub.province));
     row(stub.province === "ON" ? "Ontario income tax" : `Provincial income tax (${stub.province})`, stub.prov_tax_cents, ytd.prov_tax_cents ?? stub.prov_tax_cents, false, null, null, deductionPurpose("prov", stub.province));
     // ESA wage statements must show any amount for room or board, even when it is zero.
     row("Room or board", 0, 0, false, null, null, deductionPurpose("room", stub.province));

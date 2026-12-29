@@ -112,7 +112,7 @@ export default function PayrollRun({ period }: { period: any }) {
     queryFn: async () => {
       const { data } = await supabase
         .from("pay_stubs")
-        .select("user_id, gross_cents, vacation_cents, cpp_cents, cpp2_cents, ei_cents, fed_tax_cents, prov_tax_cents, net_cents, timesheet_period_id, created_at")
+        .select("user_id, gross_cents, vacation_cents, vacation_payout_cents, cpp_cents, cpp2_cents, ei_cents, fed_tax_cents, prov_tax_cents, net_cents, timesheet_period_id, created_at, breakdown")
         .gte("created_at", `${taxYear}-01-01`)
         .lte("created_at", `${taxYear}-12-31T23:59:59`);
       return (data ?? []).filter((s: any) => s.timesheet_period_id !== periodId);
@@ -284,8 +284,11 @@ export default function PayrollRun({ period }: { period: any }) {
   const computed = useMemo(() => {
     if (!taxConfig) return [];
     const ytdByUser = new Map<string, YTD & { fed_tax_cents: number; prov_tax_cents: number; net_cents: number; vacation_cents: number }>();
-    (priorStubs ?? []).forEach((s: any) => {
+    const priorSorted = [...(priorStubs ?? [])].sort((a: any, b: any) => String(a.created_at).localeCompare(String(b.created_at)));
+    priorSorted.forEach((s: any) => {
       const cur = ytdByUser.get(s.user_id) ?? { ...EMPTY_YTD, fed_tax_cents: 0, prov_tax_cents: 0, net_cents: 0, vacation_cents: 0 };
+      const nonperiodic = s.breakdown?.vacation_only ? (s.vacation_cents ?? 0) : (s.vacation_payout_cents ?? 0);
+      const periodicPay = Math.max(0, (s.gross_cents ?? 0) - nonperiodic);
       cur.gross_cents += s.gross_cents ?? 0;
       cur.vacation_cents += s.vacation_cents ?? 0;
       cur.cpp_cents += s.cpp_cents ?? 0;
@@ -295,6 +298,14 @@ export default function PayrollRun({ period }: { period: any }) {
       cur.fed_tax_cents += s.fed_tax_cents ?? 0;
       cur.prov_tax_cents += s.prov_tax_cents ?? 0;
       cur.net_cents += s.net_cents ?? 0;
+      // Track T4127 B1 and the most recent regular pay for later non-periodic tax.
+      cur.b1_cents = (cur.b1_cents ?? 0) + nonperiodic;
+      if (periodicPay > 0) cur.last_periodic_cents = periodicPay;
+      if (nonperiodic > 0 && (s.gross_cents ?? 0) > 0) {
+        const baseShare = (taxConfig.cpp.base_rate ?? 0.0495) / (taxConfig.cpp.rate || 1);
+        const enhanced = (s.cpp_cents ?? 0) * (1 - Math.min(1, baseShare)) + (s.cpp2_cents ?? 0);
+        cur.f5b_ytd_cents = (cur.f5b_ytd_cents ?? 0) + enhanced * (nonperiodic / s.gross_cents);
+      }
       ytdByUser.set(s.user_id, cur);
     });
 
@@ -324,8 +335,12 @@ export default function PayrollRun({ period }: { period: any }) {
           vacation_only_cents: vacationOnlyPay ? payout : 0,
           profile, ytd, config: taxConfig,
         });
+        const balanceRecorded = priorVacation > 0 || accruedNow > 0;
         const ytdAfter = {
-          vacation_balance_cents: accruing || vacationOnlyPay ? Math.max(0, available - (vacationOnlyPay || accruing ? payout : 0)) : 0,
+          vacation_balance_cents: balanceRecorded ? Math.max(0, available - (vacationOnlyPay || accruing ? payout : 0)) : undefined,
+          vacation_balance_recorded: balanceRecorded,
+          b1_cents: (ytd.b1_cents ?? 0) + (vacationOnlyPay || accruing ? calc.vacation_cents : 0),
+          last_periodic_cents: calc.earnings_cents > 0 ? calc.earnings_cents : (ytd.last_periodic_cents ?? 0),
           vacation_cents: ((ytd as any).vacation_cents || 0) + calc.vacation_cents,
           gross_cents: ytd.gross_cents + calc.gross_cents,
           cpp_cents: ytd.cpp_cents + calc.cpp_cents,
@@ -349,6 +364,9 @@ export default function PayrollRun({ period }: { period: any }) {
             ...r.breakdown,
             vacation_only: vacationOnlyPay || undefined,
             vacation_pay_pct: Number(profile.vacation_pay_pct) || 0,
+            nonperiodic_tax_cents: calc.nonperiodic_tax_cents,
+            nonperiodic_tax_method: calc.nonperiodic_tax_method,
+            vacation_balance_recorded: balanceRecorded,
           },
         };
       })
@@ -399,6 +417,9 @@ export default function PayrollRun({ period }: { period: any }) {
             ...r.breakdown,
             vacation_only: r.vacation_only || undefined,
             vacation_pay_pct: Number(r.profile.vacation_pay_pct) || 0,
+            nonperiodic_tax_cents: r.nonperiodic_tax_cents,
+            nonperiodic_tax_method: r.nonperiodic_tax_method,
+            vacation_balance_recorded: r.breakdown?.vacation_balance_recorded,
             hourly_rate_cents: profiles?.get(r.user_id)?.hourly_rate_cents ?? null,
             job_title: profiles?.get(r.user_id)?.job_title ?? null,
           },

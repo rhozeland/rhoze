@@ -60,9 +60,15 @@ export type YTD = {
   cpp2_cents: number;
   ei_cents: number;
   pensionable_cents: number;
+  /** T4127 factor B1: year-to-date non-periodic pay before this period (vacation paid when vacation is not taken). */
+  b1_cents?: number;
+  /** Enhanced CPP already withheld on those earlier non-periodic payments (F5BYTD). */
+  f5b_ytd_cents?: number;
+  /** Most recent periodic pay (factor I). Used when the current period has no regular pay. */
+  last_periodic_cents?: number;
 };
 
-export const EMPTY_YTD: YTD = { gross_cents: 0, cpp_cents: 0, cpp2_cents: 0, ei_cents: 0, pensionable_cents: 0 };
+export const EMPTY_YTD: YTD = { gross_cents: 0, cpp_cents: 0, cpp2_cents: 0, ei_cents: 0, pensionable_cents: 0, b1_cents: 0, f5b_ytd_cents: 0, last_periodic_cents: 0 };
 
 export const DEFAULT_PROFILE: PayrollProfile = {
   worker_type: "employee",
@@ -93,6 +99,14 @@ export type PayrollResult = {
   net_cents: number;
   employer_cpp_cents: number;
   employer_ei_cents: number;
+  /**
+   * Tax withheld on a non-periodic payment this period (T4127 factor TB).
+   * Already included in fed_tax_cents + prov_tax_cents.
+   * When factor A is $5,000 or less, the whole 15% combined amount is stored in fed_tax_cents.
+   */
+  nonperiodic_tax_cents: number;
+  /** "flat_15" or "difference" when a non-periodic payment was taxed; otherwise null. */
+  nonperiodic_tax_method: "flat_15" | "difference" | null;
 };
 
 const c = (dollars: number) => Math.round(dollars * 100);
@@ -152,7 +166,7 @@ export function calcPayroll(opts: {
       earnings_cents: earnings, vacation_cents: 0, vacation_accrued_cents: 0, gross_cents: earnings,
       cpp_cents: 0, cpp2_cents: 0, ei_cents: 0, fed_tax_cents: 0, prov_tax_cents: 0, ohp_cents: 0,
       deductions_cents: 0, expense_cents: expense, net_cents: earnings + expense,
-      employer_cpp_cents: 0, employer_ei_cents: 0,
+      employer_cpp_cents: 0, employer_ei_cents: 0, nonperiodic_tax_cents: 0, nonperiodic_tax_method: null,
     };
   }
 
@@ -165,6 +179,10 @@ export function calcPayroll(opts: {
     : accruing ? Math.max(0, Math.round(opts.vacation_payout_cents ?? 0)) : vacationEarned;
   const vacationAccrued = vacationOnly > 0 ? 0 : accruing ? vacationEarned : 0;
   const gross = earnings + vacation;
+  // T4127 factor B: vacation pay when vacation is not taken (accrued payout or vacation-only).
+  // Vacation paid each period stays in factor I, because it is paid with regular remuneration.
+  const periodic = vacationOnly > 0 ? 0 : earnings;
+  const nonperiodic = vacationOnly > 0 ? vacationOnly : accruing ? vacation : 0;
 
   // ---- CPP + CPP2 (T4127 C and C2) ---------------------------------------
   const maxPens = c(config.cpp.max_pensionable);
@@ -178,7 +196,9 @@ export function calcPayroll(opts: {
   let cpp = 0, cpp2 = 0;
   if (!p.cpp_exempt) {
     // CRA drops (does not round) the third decimal of the per-period exemption: $3,500 / 26 = $134.61.
-    const exemptionPerPeriod = Math.floor(c(config.cpp.basic_exemption) / freq);
+    // A non-periodic payment with no regular pay this period does not get that exemption.
+    const skipExemption = nonperiodic > 0 && periodic === 0;
+    const exemptionPerPeriod = skipExemption ? 0 : Math.floor(c(config.cpp.basic_exemption) / freq);
     cpp = Math.min(clampPos((gross - exemptionPerPeriod) * config.cpp.rate), Math.max(0, maxCppYear - ytd.cpp_cents));
 
     const tier2Start = Math.max(ytd.pensionable_cents, maxPens);
@@ -202,51 +222,60 @@ export function calcPayroll(opts: {
   const baseRate = config.cpp.base_rate ?? 0.0495;
   const baseShare = config.cpp.rate > 0 ? Math.min(1, baseRate / config.cpp.rate) : 1;
   const enhancedCpp = cpp * (1 - baseShare) + cpp2;
-  const annual = Math.max(0, (gross - enhancedCpp) * freq);
+  const pensionable = periodic + nonperiodic;
+  const f5b = pensionable > 0 ? enhancedCpp * (nonperiodic / pensionable) : 0;
+  const f5a = enhancedCpp - f5b;
+  const b1 = Math.max(0, ytd.b1_cents ?? 0);
+  const f5bYtd = Math.max(0, ytd.f5b_ytd_cents ?? 0);
 
-  // K2 credits are capped at the annual maximums; once the employee has maxed
-  // out for the year the full annual maximum is credited.
   const maxBaseCpp = maxCppYear * baseShare;
   const cppMaxed = !p.cpp_exempt && ytd.cpp_cents + cpp >= maxCppYear;
   const eiMaxed = !p.ei_exempt && ytd.ei_cents + ei >= maxEiYear;
-  const annualBaseCpp = cppMaxed ? maxBaseCpp : Math.min(maxBaseCpp, cpp * baseShare * freq);
-  const annualEi = eiMaxed ? maxEiYear : Math.min(maxEiYear, ei * freq);
-
   const prov = config.provincial[p.province] ?? config.provincial.ON;
 
-  // Federal: T3 = bracket tax − K1 (TD1 claim) − K2 (CPP/EI) − K4 (Canada employment amount)
-  const fedClaim = p.td1_federal_cents > 0 ? p.td1_federal_cents : federalBasicPersonal(config.federal, annual);
-  const cea = Math.min(annual, c(config.federal.canada_employment ?? 0));
-  const fedCredits = (fedClaim + annualBaseCpp + annualEi + cea) * config.federal.lowest_rate;
-  const fedAnnual = Math.max(0, bracketTax(annual, config.federal.brackets) - fedCredits);
+  // Periodic tax uses factor I only. Vacation paid each period is part of I.
+  const periodicGross = nonperiodic > 0 ? periodic : gross;
+  const periodicEi = periodicGross > 0 && gross > 0 ? Math.round(ei * (periodicGross / gross)) : (nonperiodic > 0 ? 0 : ei);
+  const periodicCpp = periodicGross > 0 && gross > 0 ? Math.round(cpp * (periodicGross / gross)) : (nonperiodic > 0 ? 0 : cpp);
+  const annualPeriodic = Math.max(0, (periodicGross - (nonperiodic > 0 ? f5a : enhancedCpp)) * freq);
+  const annualBaseCppPeriodic = cppMaxed ? maxBaseCpp : Math.min(maxBaseCpp, periodicCpp * baseShare * freq);
+  const annualEiPeriodic = eiMaxed ? maxEiYear : Math.min(maxEiYear, periodicEi * freq);
+  const periodicTax = periodicGross > 0
+    ? annualTaxOn(annualPeriodic, annualBaseCppPeriodic, annualEiPeriodic, p, config, prov, freq)
+    : { fed: 0, prov: 0, ohp: 0 };
 
-  // Provincial: T4 = bracket tax − K1P − K2P
-  const provClaim = p.td1_provincial_cents > 0 ? p.td1_provincial_cents : c(prov.basic_personal);
-  const provCredits = (provClaim + annualBaseCpp + annualEi) * prov.lowest_rate;
-  let provAnnual = Math.max(0, bracketTax(annual, prov.brackets) - provCredits);
+  let fedTax = periodicTax.fed + Math.round(p.extra_tax_cents || 0);
+  let provTax = periodicTax.prov;
+  let ohp = periodicTax.ohp;
+  let nonperiodicTax = 0;
+  let nonperiodicMethod: "flat_15" | "difference" | null = null;
 
-  // Ontario surtax (V1) on basic provincial tax
-  if (prov.surtax?.length) {
-    let surtax = 0;
-    for (const s of prov.surtax) {
-      const over = c(s.over);
-      if (provAnnual > over) surtax += (provAnnual - over) * s.rate;
+  if (nonperiodic > 0) {
+    // If there is no regular pay this period, T4127 says use the most recent I.
+    const incomeForA = periodic > 0 ? periodic : Math.max(0, ytd.last_periodic_cents ?? 0);
+    const aWith = Math.max(0, (incomeForA - f5a) * freq) + Math.max(0, nonperiodic - f5b) + Math.max(0, b1 - f5bYtd);
+    if (aWith <= 500_000) {
+      // Factor A is $5,000 or less: withhold 15% of the non-periodic payment (outside Quebec).
+      // The 15% is a combined federal and provincial amount, stored in fed_tax_cents.
+      nonperiodicTax = Math.round(nonperiodic * 0.15);
+      nonperiodicMethod = "flat_15";
+      fedTax += nonperiodicTax;
+    } else {
+      const aWithout = Math.max(0, (incomeForA - f5a) * freq) + Math.max(0, b1 - f5bYtd);
+      // Step 1 credits include CPP/EI on the current non-periodic payment; step 2 does not.
+      const bonusCppBase = pensionable > 0 ? cpp * baseShare * (nonperiodic / pensionable) : 0;
+      const bonusEi = gross > 0 ? ei * (nonperiodic / gross) : 0;
+      const taxWith = annualTaxOn(aWith, Math.min(maxBaseCpp, annualBaseCppPeriodic + bonusCppBase), Math.min(maxEiYear, annualEiPeriodic + bonusEi), p, config, prov, 1);
+      const taxWithout = annualTaxOn(aWithout, annualBaseCppPeriodic, annualEiPeriodic, p, config, prov, 1);
+      const fedDiff = Math.max(0, taxWith.fed - taxWithout.fed);
+      const provDiff = Math.max(0, taxWith.prov - taxWithout.prov);
+      nonperiodicTax = fedDiff + provDiff;
+      nonperiodicMethod = "difference";
+      fedTax += fedDiff;
+      provTax += provDiff;
+      ohp += Math.max(0, taxWith.ohp - taxWithout.ohp);
     }
-    provAnnual += surtax;
   }
-  // Ontario tax reduction (S): lesser of (T4 + V1) and 2 × basic amount − (T4 + V1), never negative.
-  if (prov.reduction_basic) {
-    const reduction = Math.max(0, Math.min(provAnnual, 2 * c(prov.reduction_basic) - provAnnual));
-    provAnnual -= reduction;
-  }
-
-  // Ontario Health Premium (V2) is added after, and is not reduced by the tax reduction.
-  const ohpAnnual = p.province === "ON" && prov.health_premium !== false ? ontarioHealthPremium(annual) : 0;
-
-  // CRA rounding: each amount to the nearest cent.
-  const fedTax = Math.round(fedAnnual / freq) + Math.round((p.extra_tax_cents || 0));
-  const ohp = Math.round(ohpAnnual / freq);
-  const provTax = Math.round(provAnnual / freq) + ohp;
 
   const deductions = cpp + cpp2 + ei + fedTax + provTax;
   const net = gross - deductions + expense;
@@ -267,6 +296,47 @@ export function calcPayroll(opts: {
     net_cents: net,
     employer_cpp_cents: cpp + cpp2,
     employer_ei_cents: employerEi,
+    nonperiodic_tax_cents: nonperiodicTax,
+    nonperiodic_tax_method: nonperiodicMethod,
+  };
+}
+
+/** Annual federal + provincial tax for a given factor A, then optionally divided by pay periods. */
+function annualTaxOn(
+  annual: number,
+  annualBaseCpp: number,
+  annualEi: number,
+  p: PayrollProfile,
+  config: TaxConfig,
+  prov: TaxConfig["provincial"][string],
+  freq: number,
+): { fed: number; prov: number; ohp: number } {
+  const fedClaim = p.td1_federal_cents > 0 ? p.td1_federal_cents : federalBasicPersonal(config.federal, annual);
+  const cea = Math.min(annual, c(config.federal.canada_employment ?? 0));
+  const fedCredits = (fedClaim + annualBaseCpp + annualEi + cea) * config.federal.lowest_rate;
+  const fedAnnual = Math.max(0, bracketTax(annual, config.federal.brackets) - fedCredits);
+
+  const provClaim = p.td1_provincial_cents > 0 ? p.td1_provincial_cents : c(prov.basic_personal);
+  const provCredits = (provClaim + annualBaseCpp + annualEi) * prov.lowest_rate;
+  let provAnnual = Math.max(0, bracketTax(annual, prov.brackets) - provCredits);
+
+  if (prov.surtax?.length) {
+    let surtax = 0;
+    for (const s of prov.surtax) {
+      const over = c(s.over);
+      if (provAnnual > over) surtax += (provAnnual - over) * s.rate;
+    }
+    provAnnual += surtax;
+  }
+  if (prov.reduction_basic) {
+    const reduction = Math.max(0, Math.min(provAnnual, 2 * c(prov.reduction_basic) - provAnnual));
+    provAnnual -= reduction;
+  }
+  const ohpAnnual = p.province === "ON" && prov.health_premium !== false ? ontarioHealthPremium(annual) : 0;
+  return {
+    fed: Math.round(fedAnnual / freq),
+    prov: Math.round(provAnnual / freq) + Math.round(ohpAnnual / freq),
+    ohp: Math.round(ohpAnnual / freq),
   };
 }
 

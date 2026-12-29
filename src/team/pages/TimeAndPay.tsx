@@ -183,7 +183,7 @@ export default function TimeAndPay() {
           <h1 className="text-2xl font-semibold tracking-tight">Time &amp; Pay</h1>
           <p className="text-sm text-muted-foreground">Log the work, wrap the period, then submit. Admin still approves hours for payroll.</p>
         </div>
-        <div className="flex items-center gap-1 border border-border rounded-lg p-1 bg-muted/30 overflow-x-auto max-w-full">
+        <div className="flex max-w-full items-center gap-1 overflow-x-auto rounded-lg border border-border bg-muted/30 p-1">
           <Button size="sm" variant={safeView === "mine" ? "secondary" : "ghost"} onClick={() => setView("mine")} className="h-8 shrink-0 text-xs">My timesheet</Button>
           <Button size="sm" variant={safeView === "stubs" ? "secondary" : "ghost"} onClick={() => setView("stubs")} className="h-8 shrink-0 text-xs">My pay stubs</Button>
           {admin && <Button size="sm" variant={safeView === "admin" ? "secondary" : "ghost"} onClick={() => setView("admin")} className="h-8 shrink-0 text-xs">Approval queue</Button>}
@@ -381,6 +381,8 @@ function MyPayStubs({ userId, periods }: { userId: string; periods: any[] }) {
   });
   const periodMap = useMemo(() => new Map(periods.map((period: any) => [period.id, period])), [periods]);
   const personName = profile?.display_name || profile?.alias || profile?.email || user?.email || "Team member";
+  const [periodFilter, setPeriodFilter] = useState("all");
+  const [openStubId, setOpenStubId] = useState<string | null>(null);
 
   if (isLoading || loadingProfile) {
     return <div className="flex items-center gap-2 py-8 text-sm text-muted-foreground"><Loader2 size={15} className="animate-spin" /> Loading pay stubs…</div>;
@@ -400,7 +402,14 @@ function MyPayStubs({ userId, periods }: { userId: string; periods: any[] }) {
     <div className="space-y-3">
       <div>
         <h2 className="text-lg font-semibold">My pay stubs</h2>
-        <p className="text-xs text-muted-foreground">Download your statement of earnings for any processed pay period.</p>
+        <p className="text-xs text-muted-foreground">Look back through every statement, filter by period, and download any of them.</p>
+        <Select value={periodFilter} onValueChange={setPeriodFilter}>
+          <SelectTrigger className="mt-2 w-64"><SelectValue placeholder="Filter by period" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All periods</SelectItem>
+            {periods.map((period: any) => <SelectItem key={period.id} value={period.id}>{period.label}</SelectItem>)}
+          </SelectContent>
+        </Select>
       </div>
       {(() => { const yr = String(new Date().getFullYear()); const ys = stubs.filter((s: any) => String(s.paid_at || s.created_at).startsWith(yr)); if (!ys.length) return null; const t = (f: (s: any) => number) => ys.reduce((a: number, s: any) => a + (f(s) || 0), 0); return (
         <div className="grid grid-cols-2 gap-3 rounded-lg border border-border bg-card p-3 sm:grid-cols-5">
@@ -411,7 +420,7 @@ function MyPayStubs({ userId, periods }: { userId: string; periods: any[] }) {
           <StubAmount label="Net pay" value={t((s) => s.net_cents)} strong />
         </div>); })()}
       <div className="overflow-hidden rounded-lg border border-border bg-card">
-        {stubs.map((stub: any) => {
+        {stubs.filter((stub: any) => periodFilter === "all" || stub.timesheet_period_id === periodFilter).map((stub: any) => {
           const period = periodMap.get(stub.timesheet_period_id);
           const fallbackPeriod = {
             label: "Payroll statement",
@@ -437,6 +446,9 @@ function MyPayStubs({ userId, periods }: { userId: string; periods: any[] }) {
               <span className={cn("text-[10px] font-semibold uppercase tracking-wider", stub.paid_at ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground")}>
                 {stub.paid_at ? `Paid ${formatDate(stub.paid_at)}` : "Prepared"}
               </span>
+              <Button size="sm" variant="ghost" onClick={() => setOpenStubId(openStubId === stub.id ? null : stub.id)}>
+                {openStubId === stub.id ? "Hide" : "View"}
+              </Button>
               <Button
                 size="sm"
                 variant="outline"
@@ -453,6 +465,12 @@ function MyPayStubs({ userId, periods }: { userId: string; periods: any[] }) {
           );
         })}
       </div>
+      {(() => {
+        const stub = stubs.find((row: any) => row.id === openStubId);
+        if (!stub) return null;
+        const stubPeriod = periodMap.get(stub.timesheet_period_id) ?? { start_date: stub.created_at, end_date: stub.created_at, pay_date: stub.paid_at || stub.created_at };
+        return <PayStubPreview stub={stub} person={{ name: personName, job_title: (profile as any)?.job_title, hourly_rate_cents: (profile as any)?.hourly_rate_cents }} period={stubPeriod} employer={employer} />;
+      })()}
     </div>
   );
 }

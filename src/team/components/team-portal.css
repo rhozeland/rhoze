@@ -108,17 +108,109 @@
 .paystub-sheet__meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 18px 0; }
 .paystub-sheet__meta dt { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.7; }
 .paystub-sheet__meta dd { margin: 2px 0 0; font-weight: 600; }
-.paystub-sheet table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+.paystub-sheet table { width: 100%; border-collapse: collapse; margin-top: 8px; table-layout: fixed; }
 .paystub-sheet th, .paystub-sheet td { text-align: left; padding: 6px 0; border-bottom: 1px solid rgba(35, 31, 32, 0.08); }
-.paystub-sheet td:last-child, .paystub-sheet th:last-child { text-align: right; }
-.paystub-sheet__note { font-size: 12px; margin: 8px 0 0; }
-.paystub-sheet__net { display: flex; justify-content: space-between; margin-top: 16px; padding-top: 12px; border-top: 2px solid #231F20; font-size: 18px; }
+.paystub-sheet th:first-child, .paystub-sheet td:first-child { width: 46%; }
+.paystub-sheet th:nth-child(2), .paystub-sheet td:nth-child(2),
+.paystub-sheet th:nth-child(3), .paystub-sheet td:nth-child(3) { width: 27%; }
+.paystub-sheet td:nth-child(n+2) { white-space: nowrap; }
+.paystub-sheet__net-table { margin-top: 16px; }
+.paystub-sheet__net-table td {
+  background: #231F20;
+  color: #fff;
+  font-weight: 700;
+  border-bottom: 0;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+.paystub-sheet__net-table td:first-child { border-left: 5px solid #FAE704; padding-left: 14px; text-transform: uppercase; letter-spacing: 0.06em; }
+.paystub-sheet td:nth-child(n+2), .paystub-sheet th:nth-child(n+2) { text-align: right; padding-left: 12px; padding-right: 14px; }
+.paystub-sheet__bar { padding-right: 14px; }
+.paystub-sheet__bar--net span:first-child { flex: 1; }
+.paystub-sheet__note { font-size: 12px; margin: 8px 0 12px; }
+.paystub-sheet__bar {
+  display: flex;
+  align-items: center;
+  margin-top: 16px;
+  min-height: 32px;
+  padding: 8px 14px;
+  background: #231F20;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-left: 5px solid #FAE704;
+}
+.paystub-sheet__bar--net {
+  display: grid;
+  grid-template-columns: 52% 24% 24%;
+  gap: 0;
+  margin-top: 16px;
+  padding-left: 14px;
+  padding-right: 0;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+}
+.paystub-sheet__bar--net span:nth-child(2),
+.paystub-sheet__bar--net span:nth-child(3) { text-align: right; padding-right: 14px; }
+.paystub-sheet th { white-space: nowrap; }
+@media (max-width: 640px) {
+  .paystub-sheet th { font-size: 10px; }
+}
+.profile-page { max-width: 52rem; }
+.profile-hero {
+  overflow: hidden;
+  border: 1px solid rgba(35, 31, 32, 0.1);
+  border-radius: 24px;
+  background: #fff;
+}
+.profile-hero__top {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  padding: 28px;
+  background: #231F20;
+  color: #F4F6F7;
+}
+.profile-hero__top .person-avatar { box-shadow: 0 0 0 3px #FAE704; }
+.profile-hero__name { margin: 0; font-size: 1.75rem; font-weight: 600; letter-spacing: -0.03em; }
+.profile-hero__meta { margin: 4px 0 0; color: rgba(244, 246, 247, 0.78); font-size: 0.9rem; }
+.profile-hero__bio { margin: 10px 0 0; max-width: 36rem; font-size: 0.92rem; line-height: 1.45; }
+.profile-hero__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  padding: 22px 28px 26px;
+}
+.profile-hero__grid h2 { margin: 0 0 8px; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(35, 31, 32, 0.62); }
+.profile-hero__grid p { margin: 0 0 4px; font-size: 0.9rem; }
+.profile-card { border: 1px solid rgba(35, 31, 32, 0.1); border-radius: 20px; background: #fff; padding: 22px; }
+.dark .profile-hero, .dark .profile-card { background: #231F20; color: #F4F6F7; border-color: rgba(244, 246, 247, 0.14); }
+.dark .profile-hero__grid h2 { color: rgba(244, 246, 247, 0.7); }
+@media (max-width: 720px) {
+  .profile-hero__top { flex-direction: column; align-items: flex-start; padding: 22px; }
+  .profile-hero__grid { grid-template-columns: 1fr; padding: 18px 22px 22px; }
+}
+@media print {
+  .portal-shell .site-nav,
+  .team-sidebar,
+  .team-layout > header,
+  .person-avatar,
+  .paystub-sheet button { display: none !important; }
+  .paystub-sheet, .timesheet-print { box-shadow: none; border: 0; }
+}
 .team-layout .team-content { animation: portal-fade 180ms ease; }
 @keyframes portal-fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
   .team-layout .team-content, .team-layout * { animation: none !important; transition: none !important; }
 }
 @media (max-width: 640px) {
+  .paystub-sheet { padding: 16px; }
   .paystub-sheet__meta { grid-template-columns: 1fr 1fr; }
   .paystub-sheet__head { flex-wrap: wrap; }
+  .paystub-sheet th:first-child, .paystub-sheet td:first-child { width: 40%; }
+  .paystub-sheet th:nth-child(2), .paystub-sheet td:nth-child(2),
+  .paystub-sheet th:nth-child(3), .paystub-sheet td:nth-child(3) { width: 30%; }
+  .paystub-sheet td:nth-child(n+2), .paystub-sheet th:nth-child(n+2) { padding-left: 6px; padding-right: 8px; font-size: 12px; }
 }

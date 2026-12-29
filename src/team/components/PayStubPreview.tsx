@@ -1,4 +1,4 @@
-// On-screen pay statement. The PDF uses the same fields and the repo logo.
+// On-screen pay statement. Logo only. No profile photo on this document.
 import logoColor from "@/assets/logo-color.png";
 import { formatCents } from "../lib/format";
 import { formatStubDate, grossPayExplanation } from "../lib/payStubPdf";
@@ -16,6 +16,7 @@ export default function PayStubPreview({
 }) {
   const hours = (stub.breakdown?.hourly_lines || []).reduce((sum: number, line: any) => sum + (Number(line.hours) || 0), 0);
   const rate = person.hourly_rate_cents || stub.breakdown?.hourly_rate_cents || 0;
+  const ytd = stub.ytd || {};
   return (
     <article className="paystub-sheet">
       <header className="paystub-sheet__head">
@@ -35,26 +36,36 @@ export default function PayStubPreview({
         <div><dt>Pay rate</dt><dd>{rate ? `${formatCents(rate)} / hour` : "See earnings"}</dd></div>
         <div><dt>Hours</dt><dd>{hours.toFixed(2)}</dd></div>
       </dl>
+      <div className="paystub-sheet__bar">Earnings</div>
       <table>
-        <thead><tr><th>Earnings</th><th>Current</th></tr></thead>
+        <thead><tr><th>Item</th><th>Current</th><th>Year to date</th></tr></thead>
         <tbody>
-          <tr><td>Gross pay</td><td>{formatCents(stub.gross_cents)}</td></tr>
-          <tr><td>Vacation pay</td><td>{formatCents(stub.vacation_cents)}</td></tr>
+          <tr><td>Gross pay</td><td>{formatCents(stub.gross_cents)}</td><td>{formatCents(ytd.gross_cents ?? stub.gross_cents)}</td></tr>
+          <tr><td>Vacation pay</td><td>{formatCents(stub.vacation_cents)}</td><td>{formatCents(ytd.vacation_cents ?? stub.vacation_cents)}</td></tr>
         </tbody>
       </table>
       <p className="paystub-sheet__note">{grossPayExplanation(stub)}</p>
+      <div className="paystub-sheet__bar">Deductions</div>
       <table>
-        <thead><tr><th>Deductions</th><th>Current</th></tr></thead>
+        <thead><tr><th>Item</th><th>Current</th><th>Year to date</th></tr></thead>
         <tbody>
-          <tr><td>Canada Pension Plan (CPP)</td><td>{formatCents(stub.cpp_cents)}</td></tr>
-          <tr><td>Employment Insurance (EI)</td><td>{formatCents(stub.ei_cents)}</td></tr>
-          <tr><td>Federal income tax</td><td>{formatCents(stub.fed_tax_cents)}</td></tr>
-          <tr><td>Ontario income tax</td><td>{formatCents(stub.prov_tax_cents)}</td></tr>
-          <tr><td>Room or board</td><td>{formatCents(0)}</td></tr>
-          <tr><td>Total deductions</td><td>{formatCents(stub.deductions_cents)}</td></tr>
+          <tr><td>Canada Pension Plan (CPP)</td><td>{formatCents(stub.cpp_cents)}</td><td>{formatCents(ytd.cpp_cents ?? stub.cpp_cents)}</td></tr>
+          <tr><td>Employment Insurance (EI)</td><td>{formatCents(stub.ei_cents)}</td><td>{formatCents(ytd.ei_cents ?? stub.ei_cents)}</td></tr>
+          <tr><td>Federal income tax</td><td>{formatCents(stub.fed_tax_cents)}</td><td>{formatCents(ytd.fed_tax_cents ?? stub.fed_tax_cents)}</td></tr>
+          <tr><td>Ontario income tax</td><td>{formatCents(stub.prov_tax_cents)}</td><td>{formatCents(ytd.prov_tax_cents ?? stub.prov_tax_cents)}</td></tr>
+          <tr><td>Room or board</td><td>{formatCents(0)}</td><td>{formatCents(0)}</td></tr>
+          <tr><td>Total deductions</td><td>{formatCents(stub.deductions_cents)}</td><td>{formatCents(stub.deductions_cents)}</td></tr>
         </tbody>
       </table>
-      <p className="paystub-sheet__net"><span>Net pay</span><strong>{formatCents(stub.net_cents)}</strong></p>
+      <table className="paystub-sheet__net-table">
+        <tbody>
+          <tr>
+            <td>Net pay</td>
+            <td>{formatCents(stub.net_cents)}</td>
+            <td>{formatCents(ytd.net_cents ?? stub.net_cents)}</td>
+          </tr>
+        </tbody>
+      </table>
     </article>
   );
 }

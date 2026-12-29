@@ -11,6 +11,7 @@ import { Clock, DollarSign, Loader2, Plus, Sparkles, Trash2 } from "lucide-react
 import { formatCents, toCents } from "../lib/format";
 import { cn } from "@/lib/utils";
 import TimesheetProof, { type ProofFile } from "./TimesheetProof";
+import logoColor from "@/assets/logo-color.png";
 import { requestTimesheetAssist } from "../lib/timesheetAi";
 import {
   INTERNAL_AREAS,
@@ -347,7 +348,15 @@ export default function TimesheetEditor({
   if (!timesheet) return <div className="flex items-center gap-2 py-8 text-sm text-muted-foreground"><Loader2 size={15} className="animate-spin" /> Loading timesheet…</div>;
 
   return (
-    <div className="space-y-4">
+    <div className="timesheet-print space-y-4">
+      {/* Printed timesheets carry the Rhozeland logo. Profile photos stay in the portal UI. */}
+      <div className="hidden print:flex items-center gap-3 pb-3 border-b border-[#231F20]">
+        <img src={logoColor} alt="" className="h-10 w-10 object-contain" />
+        <div>
+          <div className="text-sm font-semibold">Rhozeland timesheet</div>
+          <div className="text-xs">{editorName || "Team member"}</div>
+        </div>
+      </div>
       {editorName && (
         <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3">
           <div>

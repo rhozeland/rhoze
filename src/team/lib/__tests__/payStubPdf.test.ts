@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { calcPayroll, DEFAULT_PROFILE, EMPTY_YTD } from "../payroll";
 import { TAX_YEARS } from "../taxYears";
+import { readFileSync } from "node:fs";
 import { buildPayStubPdf, grossPayExplanation, payStubPlainText, formatStubDate } from "../payStubPdf";
 import { DEFAULT_PAYROLL_SETTINGS } from "../payrollSettings";
 
@@ -108,5 +109,12 @@ describe("pay stub statement", () => {
     expect(text).not.toContain("—");
     const doc = buildPayStubPdf({ stub, person: { ...person, employment_status: "former" }, period, employer: DEFAULT_PAYROLL_SETTINGS });
     expect(doc.output("arraybuffer").byteLength).toBeGreaterThan(500);
+  });
+
+  it("keeps year-to-date figures inside the net pay bar", () => {
+    const source = readFileSync("src/team/lib/payStubPdf.ts", "utf8");
+    expect(source).toContain("const BAR_PAD = 12");
+    expect(source).toContain("ytd: W - M - BAR_PAD");
+    expect(source).not.toContain("avatar");
   });
 });

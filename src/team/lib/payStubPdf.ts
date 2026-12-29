@@ -261,17 +261,19 @@ export function buildPayStubPdf(opts: {
   meta("Pay frequency", FREQ_LABEL[stub.pay_frequency] || `${stub.pay_frequency} pays / year`, col[2], y);
   y += 28;
 
+  // Bars keep 12pt of air on the left and right so labels and year-to-date figures never kiss the edge.
+  const BAR_PAD = 12;
   const section = (title: string) => {
     doc.setFillColor(20, 20, 20);
-    doc.rect(M, y, W - M * 2, 16, "F");
+    doc.rect(M, y, W - M * 2, 20, "F");
     doc.setFillColor(...YELLOW);
-    doc.rect(M, y, 5, 16, "F");
+    doc.rect(M, y, 5, 20, "F");
     doc.setFont("helvetica", "bold"); doc.setFontSize(8); doc.setTextColor(255);
-    doc.text(title.toUpperCase(), M + 12, y + 11);
-    y += 26;
+    doc.text(title.toUpperCase(), M + BAR_PAD, y + 13);
+    y += 30;
   };
 
-  const cols = { hours: W - M - 250, rate: W - M - 175, cur: W - M - 85, ytd: W - M };
+  const cols = { hours: W - M - 250, rate: W - M - 175, cur: W - M - 92, ytd: W - M - BAR_PAD };
   const heads = (withHours: boolean) => {
     doc.setFont("helvetica", "bold"); doc.setFontSize(7); doc.setTextColor(110);
     if (withHours) {
@@ -365,16 +367,16 @@ export function buildPayStubPdf(opts: {
     row("Expense reimbursement", stub.expense_cents);
   }
 
-  // Net pay bar
+  // Net pay bar. Year-to-date sits inside the bar, not on its right edge.
   doc.setFillColor(20, 20, 20);
-  doc.rect(M, y, W - M * 2, 24, "F");
+  doc.rect(M, y, W - M * 2, 28, "F");
   doc.setFillColor(...YELLOW);
-  doc.rect(M, y, 5, 24, "F");
+  doc.rect(M, y, 5, 28, "F");
   doc.setTextColor(255); doc.setFont("helvetica", "bold"); doc.setFontSize(10);
-  doc.text("NET PAY", M + 12, y + 16);
-  doc.setFontSize(12); doc.text(money(stub.net_cents), cols.cur, y + 16, { align: "right" });
-  doc.setFontSize(9); doc.text(money(ytd.net_cents ?? stub.net_cents), cols.ytd, y + 16, { align: "right" });
-  y += 36;
+  doc.text("NET PAY", M + BAR_PAD, y + 18);
+  doc.setFontSize(12); doc.text(money(stub.net_cents), cols.cur, y + 18, { align: "right" });
+  doc.setFontSize(9); doc.text(money(ytd.net_cents ?? stub.net_cents), cols.ytd, y + 18, { align: "right" });
+  y += 40;
 
   // Payment details
   const payCols = [M, M + 190, M + 370];

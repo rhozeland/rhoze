@@ -11,6 +11,7 @@ import HuddleRosterEditor from "../components/HuddleRosterEditor";
 import HuddleInsights from "../components/HuddleInsights";
 import TimesheetHuddleNotes from "../components/TimesheetHuddleNotes";
 import TodayBoard from "../components/TodayBoard";
+import PersonAvatar from "../components/PersonAvatar";
 import "../components/priority-matrix.css";
 import {
   QUADRANTS,
@@ -94,7 +95,7 @@ export default function Dashboard() {
     queryKey: ["huddle-roster-people", rosterIds.join(",")],
     enabled: !preview && rosterIds.length > 0,
     queryFn: async () => {
-      const { data, error } = await supabase.from("profiles").select("id, display_name, email, department").in("id", rosterIds);
+      const { data, error } = await supabase.from("profiles").select("id, display_name, email, department, avatar_url").in("id", rosterIds);
       if (error) throw error;
       return (data ?? []) as MatrixPerson[];
     },
@@ -375,6 +376,7 @@ export default function Dashboard() {
       <div className="pm-tabs" role="tablist" aria-label="Huddle boards">
         {tabPeople.map((person) => (
           <button key={person.id} type="button" role="tab" aria-selected={activeId === person.id} className="pm-tab" onClick={() => setPersonParam(person.id)}>
+            <PersonAvatar name={person.display_name} src={person.avatar_url} size={18} />
             {firstName(person)} <span className="pm-count">{countFor(person.id)}</span>
           </button>
         ))}

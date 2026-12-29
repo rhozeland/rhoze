@@ -474,7 +474,7 @@ export default function Dashboard() {
                         {task.detail && <p className="pm-card-detail">{task.detail}</p>}
                         <div className="pm-meta">
                           {dueLabel(task.due_date) && <span className="pm-mark">Due {dueLabel(task.due_date)}</span>}
-                          {originLabel(task.huddle_origin, task.carried_from) && (
+                          {task.huddle_origin !== "new" && originLabel(task.huddle_origin, task.carried_from) && (
                             <span className="pm-mark">{originLabel(task.huddle_origin, task.carried_from)}</span>
                           )}
                           {objectives.find((objective) => objective.id === task.objective_id) && (

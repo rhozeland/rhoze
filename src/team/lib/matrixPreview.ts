@@ -1078,6 +1078,15 @@ export const previewObjectives: TeamObjective[] = [
     leading: false,
     active: true,
   },
+  {
+    id: "obj-confirm",
+    key: "confirm-sessions",
+    title: "Confirm every session in writing",
+    owner_id: "f977d22a-5f02-420d-8b78-669130029a4a",
+    sort_order: 4,
+    leading: false,
+    active: true,
+  },
 ];
 
 const objectiveFor = (title: string) => {

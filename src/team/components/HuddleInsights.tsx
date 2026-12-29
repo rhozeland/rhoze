@@ -49,7 +49,7 @@ function RecapPerson({ person, tasks }: { person: MatrixPerson; tasks: MatrixTas
       <h4>{firstName(person)}</h4>
       {groups.length === 0 ? <p className="pm-empty">No open items on this board.</p> : groups.map((group) => (
         <section key={group.key} className="pm-recap-group">
-          <p className="pm-recap-quad">{group.label}</p>
+          <p className="pm-recap-quad" data-quad={group.key}>{group.label}</p>
           <ul>
             {group.items.map((task) => (
               <li key={task.id}>
@@ -180,6 +180,7 @@ export default function HuddleInsights({
                 <div>
                   <p className="pm-kicker">{huddle ? huddleDateLabel(huddle.held_at) : "Latest huddle"}</p>
                   <h3>Huddle recap</h3>
+                  {standard && <p className="pm-recap-rqa">RQA {rqaNumberLabel(standard.number)}: {standard.title}</p>}
                 </div>
                 <button type="button" className="pm-btn pm-btn-ghost" onClick={() => onCloseRecap?.()}>Close</button>
               </header>

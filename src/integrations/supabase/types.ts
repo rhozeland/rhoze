@@ -6423,6 +6423,7 @@ export type Database = {
       }
       is_release_owner: { Args: { _release_id: string }; Returns: boolean }
       is_team_member: { Args: { _user_id: string }; Returns: boolean }
+      team_member_ids: { Args: Record<PropertyKey, never>; Returns: { user_id: string }[] }
       list_busy_slots: {
         Args: { _from?: string }
         Returns: {

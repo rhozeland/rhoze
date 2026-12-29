@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { parseCalendarDate } from "./format";
 
 // Format a phone string as you type. Keeps + and digits only, groups for NANP.
 export function formatPhone(input: string): string {
@@ -36,11 +37,11 @@ export const dobSchema = z
   .refine((v) => v === "" || /^\d{4}-\d{2}-\d{2}$/.test(v), { message: "Use YYYY-MM-DD" })
   .refine((v) => {
     if (v === "") return true;
-    const d = new Date(v);
-    if (isNaN(d.getTime())) return false;
+    const d = parseCalendarDate(v);
+    if (!d || isNaN(d.getTime())) return false;
     const now = new Date();
     if (d > now) return false;
-    if (d < new Date("1900-01-01")) return false;
+    if (d < new Date(1900, 0, 1)) return false;
     return true;
   }, { message: "Pick a real date between 1900 and today" });
 

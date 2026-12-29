@@ -10,6 +10,13 @@ export const previewPeople = [
   { id: PREVIEW_ADMIN_ID, display_name: "Sam Chen", alias: "Sam", email: "sam.chen@example.test", hourly_rate_cents: 3000 },
 ];
 
+// Community sample accounts have contractor payroll rows and no team role.
+// Payroll screens must hide them without deleting the leftover rows.
+export const previewCommunityContractors = [
+  { id: "preview-community-riley", display_name: "Riley Chen", alias: "Riley", email: "riley.chen@example.test", roles: ["client"], payroll: { worker_type: "contractor", province: "ON" } },
+  { id: "preview-community-morgan", display_name: "Morgan Ellis", alias: "Morgan", email: "morgan.ellis@example.test", roles: ["client"], payroll: { worker_type: "contractor", province: "ON" } },
+];
+
 export const previewPeriod = {
   id: "preview-period-1",
   label: "Dec 14 – Dec 27, 2026",

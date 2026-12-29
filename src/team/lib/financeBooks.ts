@@ -199,9 +199,10 @@ export function upcomingDueDates(opts: {
 }
 
 function addDays(iso: string, days: number) {
-  const date = new Date(`${iso}T00:00:00Z`);
-  date.setUTCDate(date.getUTCDate() + days);
-  return date.toISOString().slice(0, 10);
+  const [year, month, day] = iso.slice(0, 10).split("-").map(Number);
+  const date = new Date(year, month - 1, day + days);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
 export function dollarsToCents(value: string | number): number {

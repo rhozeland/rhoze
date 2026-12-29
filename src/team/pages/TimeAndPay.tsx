@@ -202,7 +202,8 @@ export default function TimeAndPay() {
 
       <div className="flex items-center gap-2 flex-wrap">
         <Select value={periodId} onValueChange={setActivePeriodId}>
-          <SelectTrigger className="w-full sm:w-72"><SelectValue placeholder="Pick a pay period" /></SelectTrigger>
+          {/* Wide enough for the full period label and pay date. */}
+          <SelectTrigger className="w-full sm:min-w-[22rem] sm:w-auto"><SelectValue placeholder="Pick a pay period" /></SelectTrigger>
           <SelectContent>
             {(periods ?? []).map((p: any) => (
               <SelectItem key={p.id} value={p.id}>

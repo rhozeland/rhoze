@@ -22,6 +22,7 @@ import { useAuth } from "../lib/auth";
 import { useFinanceAccess } from "../lib/financeAccess";
 import { TEAM_ROLES, type TeamRole } from "../lib/adminRules";
 import { formatPhone, validateAll, validateField, type MastersheetField } from "../lib/validation";
+import { parseCalendarDate } from "../lib/format";
 
 const WEEK_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const DAY_BLOCKS = ["Morning", "Afternoon", "Evening", "Overnight"];
@@ -79,8 +80,8 @@ function validateRoleForDept(_role: Role, _dept: Dept | null | undefined): strin
 
 function tenure(start?: string | null, end?: string | null): string {
   if (!start) return "—";
-  const s = new Date(start);
-  const e = end ? new Date(end) : new Date();
+  const s = parseCalendarDate(start) ?? new Date(start);
+  const e = end ? (parseCalendarDate(end) ?? new Date(end)) : new Date();
   const months = Math.max(0, (e.getFullYear() - s.getFullYear()) * 12 + (e.getMonth() - s.getMonth()));
   const y = Math.floor(months / 12);
   const m = months % 12;
@@ -91,8 +92,8 @@ function tenure(start?: string | null, end?: string | null): string {
 
 function tenureMonths(start?: string | null, end?: string | null): number | null {
   if (!start) return null;
-  const s = new Date(start);
-  const e = end ? new Date(end) : new Date();
+  const s = parseCalendarDate(start) ?? new Date(start);
+  const e = end ? (parseCalendarDate(end) ?? new Date(end)) : new Date();
   return Math.max(0, (e.getFullYear() - s.getFullYear()) * 12 + (e.getMonth() - s.getMonth()));
 }
 

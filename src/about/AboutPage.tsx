@@ -26,7 +26,9 @@ function carouselMedia(era: TlChapter): TlMedia[] {
     if (item.kind === "loop") blocked.add(item.poster);
   }
   if (era.layout === "layers") {
+    // The room is the stage. The album and cassette are the layered pair below it.
     blocked.add("/about/ch03-julz-1998-cassette.webp");
+    blocked.add("/about/ch03-julz-1998.webp");
     blocked.add("/about/ch03-first-home-college.webp");
   }
   return era.media.filter((item) => {
@@ -224,7 +226,8 @@ function ChapterCopy({ era }: { era: TlChapter }) {
 
 function ChapterBlock({ era, active }: { era: TlChapter; active: boolean }) {
   const extras = carouselMedia(era);
-  const room = stillBySrc(era, "/about/ch03-first-home-college.webp");
+  // Chapter 03 layers the release art. The College St. room stays only on the stage above.
+  const album = stillBySrc(era, "/about/ch03-julz-1998.webp");
   const cassette = stillBySrc(era, "/about/ch03-julz-1998-cassette.webp");
 
   return (
@@ -251,10 +254,10 @@ function ChapterBlock({ era, active }: { era: TlChapter; active: boolean }) {
               <StageMedia media={era.stage} />
             )}
           </Reveal>
-          {room && cassette && (
+          {album && cassette && (
             <div className="ab-layers">
-              <Drift className="ab-layer ab-layer-back" range={14}>
-                <img src={room.src} alt={room.alt} width={room.width} height={room.height} loading="lazy" decoding="async" />
+              <Drift className="ab-layer ab-layer-back is-art" range={14}>
+                <img src={album.src} alt={album.alt} width={album.width} height={album.height} loading="lazy" decoding="async" />
               </Drift>
               <Drift className="ab-layer ab-layer-front" range={26}>
                 <img src={cassette.src} alt={cassette.alt} width={cassette.width} height={cassette.height} loading="lazy" decoding="async" />

@@ -57,13 +57,16 @@ html.tl-history{scroll-padding-top:0}
 .ab-loop img,.ab-loop video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .ab-loop video{opacity:0;transition:opacity .45s cubic-bezier(.22,1,.36,1)}
 .ab-loop.is-live video{opacity:1}
-/* The community loop carries a film-strip border. Scale the hosted video to the inner picture. */
-.ab-loop.is-crop video{transform:scale(1.32);transform-origin:54.6% 49.2%}
+/* The community loop carries a film-strip border. Scale past the left sprocket edge into the inner picture. */
+.ab-loop.is-crop video{transform:scale(1.4);transform-origin:61.3% 50%}
 .ab-loop-play{position:absolute;z-index:2;left:50%;bottom:14px;transform:translateX(-50%);border:0;border-radius:999px;padding:10px 16px;background:#231F20;color:#F4F6F7;font:500 13px/1 Inter,sans-serif;cursor:pointer}
 
 .ab-layers{position:relative;min-height:420px;margin:28px 0 8px}
 .ab-layer img{display:block;width:100%;height:auto;object-fit:cover;border-radius:18px}
 .ab-layer-back{width:min(78%,760px)}
+/* Square release art stays fully visible. Cover-cropping would cut the title. */
+.ab-layer-back.is-art{width:min(62%,520px)}
+.ab-layer-back.is-art img{object-fit:contain;background:#F4F6F7;aspect-ratio:1/1}
 .ab-layer-front{position:absolute;right:0;bottom:-18px;width:min(38%,280px)}
 .ab-layer-front img{object-fit:contain;background:#F4F6F7;aspect-ratio:1/1;box-shadow:0 18px 40px rgba(35,31,32,.16)}
 
@@ -167,4 +170,4 @@ html.tl-history{scroll-padding-top:0}
 html.dark .ab-page{--ab-ink:#F4F6F7;--ab-paper:#161314;--ab-soft:#C8C2C3;--ab-line:#3A3436}
 html.dark.tl-history,html.dark.tl-history:not(.site-embedded)::before,html.dark .ab-progress{background:#161314}
 html.dark .ab-arrow{background:#231F20;color:#F4F6F7;border-color:#3A3436}
-html.dark .ab-card.is-art .ab-frame,html.dark .ab-layer-front img,html.dark .ab-chapter.is-albums .ab-card .ab-frame,html.dark .ab-chapter.is-albums .ab-card .ab-frame img{background:#1a1718}
+html.dark .ab-card.is-art .ab-frame,html.dark .ab-layer-front img,html.dark .ab-layer-back.is-art img,html.dark .ab-chapter.is-albums .ab-card .ab-frame,html.dark .ab-chapter.is-albums .ab-card .ab-frame img{background:#1a1718}

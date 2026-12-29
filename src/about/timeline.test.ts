@@ -94,6 +94,10 @@ describe("about timeline", () => {
     expect(about).toContain("<TimelineSpine");
     expect(about).toContain("<DepthFrame");
     expect(about).toContain("carouselMedia");
+    // The College St. still is the chapter stage. The layered pair is the album and the cassette.
+    expect(about).toContain('stillBySrc(era, "/about/ch03-julz-1998.webp")');
+    expect(about).not.toContain('stillBySrc(era, "/about/ch03-first-home-college.webp")');
+    expect(readFileSync("src/about/about.css", "utf8")).toContain("scale(1.4)");
     expect(story).toContain("data-tl-live");
     expect(css).toContain(".tl-spine");
     expect(css).toContain("overflow:visible");

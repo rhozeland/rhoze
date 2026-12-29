@@ -1388,6 +1388,7 @@ export type Database = {
         Row: {
           created_at: string
           created_by: string | null
+          decision_items: Json
           decisions: string | null
           held_at: string
           id: string
@@ -1402,6 +1403,7 @@ export type Database = {
         Insert: {
           created_at?: string
           created_by?: string | null
+          decision_items?: Json
           decisions?: string | null
           held_at?: string
           id?: string
@@ -1415,6 +1417,7 @@ export type Database = {
         Update: {
           created_at?: string
           created_by?: string | null
+          decision_items?: Json
           decisions?: string | null
           held_at?: string
           id?: string
@@ -4822,7 +4825,9 @@ export type Database = {
           assigned_to: string | null
           created_at: string
           department: Database["public"]["Enums"]["department"] | null
+          carried_from: string | null
           completed_at: string | null
+          detail: string | null
           done: boolean
           due_date: string | null
           huddle_id: string | null
@@ -4843,9 +4848,11 @@ export type Database = {
           acknowledged_at?: string | null
           assigned_by?: string | null
           assigned_to?: string | null
+          carried_from?: string | null
           completed_at?: string | null
           created_at?: string
           department?: Database["public"]["Enums"]["department"] | null
+          detail?: string | null
           done?: boolean
           due_date?: string | null
           huddle_id?: string | null
@@ -4865,9 +4872,11 @@ export type Database = {
           acknowledged_at?: string | null
           assigned_by?: string | null
           assigned_to?: string | null
+          carried_from?: string | null
           completed_at?: string | null
           created_at?: string
           department?: Database["public"]["Enums"]["department"] | null
+          detail?: string | null
           done?: boolean
           due_date?: string | null
           huddle_id?: string | null

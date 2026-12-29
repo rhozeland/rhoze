@@ -1,11 +1,11 @@
-// Each huddle teammate gets a calm priority board. The address bar still remembers ?person=.
+// Each huddle teammate gets a priority board. The address bar still remembers ?person=.
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "../lib/auth";
 import { useSearchParam } from "../lib/searchTab";
 import { toast } from "@/hooks/use-toast";
-import { Check, MoreHorizontal, Plus } from "lucide-react";
+import { MoreHorizontal, Plus } from "lucide-react";
 import HuddleRecap from "../components/HuddleRecap";
 import HuddleRosterEditor from "../components/HuddleRosterEditor";
 import "../components/priority-matrix.css";
@@ -13,7 +13,9 @@ import {
   QUADRANTS,
   belongsTo,
   byDue,
+  decisionList,
   dueLabel,
+  firstName,
   flagsFor,
   huddleDateLabel,
   originLabel,
@@ -26,7 +28,15 @@ import {
 import { PREVIEW_ME, previewHuddle, previewPeople, previewTasks } from "../lib/matrixPreview";
 
 type ReleaseOpt = { id: string; title: string | null };
-type HuddleHead = { id: string; title: string; held_at: string; decisions: string | null; notes: string | null; notes_url: string | null };
+type HuddleHead = {
+  id: string;
+  title: string;
+  held_at: string;
+  decisions: string | null;
+  decision_items?: unknown;
+  notes: string | null;
+  notes_url: string | null;
+};
 
 export default function Dashboard() {
   const { user, isAdmin } = useAuth();
@@ -38,7 +48,8 @@ export default function Dashboard() {
   const [previewBoard, setPreviewBoard] = useState(previewTasks);
   const [huddleOpen, setHuddleOpen] = useState(false);
   const [rosterOpen, setRosterOpen] = useState(false);
-  const [draft, setDraft] = useState({ title: "", quadrant: "do" as QuadKey, due: "", releaseId: "" });
+  const [addOpen, setAddOpen] = useState(false);
+  const [draft, setDraft] = useState({ title: "", detail: "", quadrant: "do" as QuadKey, due: "" });
   const [editing, setEditing] = useState<string | null>(null);
   const [overQuad, setOverQuad] = useState<QuadKey | null>(null);
   const [draggingId, setDraggingId] = useState<string | null>(null);
@@ -71,7 +82,6 @@ export default function Dashboard() {
     queryKey: ["priority-tasks"],
     enabled: !preview,
     queryFn: async () => {
-      // Load finished cards too, so completed work stays on the board.
       const { data, error } = await supabase.from("tasks").select("*").order("created_at", { ascending: false });
       if (error) throw error;
       return (data ?? []) as MatrixTask[];
@@ -94,7 +104,7 @@ export default function Dashboard() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("huddles")
-        .select("id, title, held_at, decisions, notes, notes_url")
+        .select("id, title, held_at, decisions, decision_items, notes, notes_url")
         .order("held_at", { ascending: false })
         .limit(1)
         .maybeSingle();
@@ -106,8 +116,8 @@ export default function Dashboard() {
   const roster = preview ? previewPeople : (people ?? []).slice().sort((a, b) => rosterIds.indexOf(a.id) - rosterIds.indexOf(b.id));
   const allTasks = preview ? previewBoard : (tasks ?? []);
   const huddle = preview ? previewHuddle : latestHuddle;
+  const decisions = decisionList(preview ? previewHuddle.decisions : (latestHuddle?.decision_items ?? latestHuddle?.decisions ?? latestHuddle?.notes));
   const me = preview ? PREVIEW_ME : (user?.id ?? "");
-  const others = roster.filter((person) => person.id !== me);
   const sharedCount = allTasks.filter((task) => task.scope === "team" && !task.done).length;
   const selected = personParam === "shared" ? "shared" : (personParam || me);
   const known = selected === "shared" || selected === me || roster.some((person) => person.id === selected);
@@ -120,9 +130,12 @@ export default function Dashboard() {
   }, [allTasks, activeId]);
   const openTasks = visible.filter((task) => !task.done);
   const doneTasks = visible.filter((task) => task.done);
+  const totalForBoard = visible.length;
+  const doneCount = doneTasks.length;
 
   const countFor = (id: string) => allTasks.filter((task) => belongsTo(task, id) && !task.done).length;
   const nameOf = (id: string) => personName(roster.find((person) => person.id === id));
+  const tabPeople = roster.some((person) => person.id === me) ? roster : [{ id: me, display_name: "You", email: null, department: null }, ...roster];
 
   const refresh = () => {
     qc.invalidateQueries({ queryKey: ["priority-tasks"] });
@@ -132,7 +145,6 @@ export default function Dashboard() {
 
   const save = async (id: string, patch: Partial<MatrixTask>, notify = false) => {
     if (preview) {
-      // Keep sample cards movable in the browser. Nothing is written to the database.
       setPreviewBoard((list) => list.map((task) => (task.id === id ? { ...task, ...patch } : task)));
       return;
     }
@@ -147,18 +159,16 @@ export default function Dashboard() {
     refresh();
   };
 
-  const moveTask = (id: string, key: QuadKey) => {
-    const next = flagsFor(key);
-    save(id, next);
-  };
+  const moveTask = (id: string, key: QuadKey) => save(id, flagsFor(key));
 
   const addTask = async () => {
     if (!draft.title.trim() || !me || activeId === "") return;
+    const quad = flagsFor(draft.quadrant);
     if (preview) {
-      const quad = flagsFor(draft.quadrant);
       setPreviewBoard((list) => [...list, {
         id: crypto.randomUUID(),
         title: draft.title.trim(),
+        detail: draft.detail.trim() || null,
         urgent: quad.urgent,
         important: quad.important,
         done: false,
@@ -167,34 +177,34 @@ export default function Dashboard() {
         assigned_by: null,
         scope: activeId === "shared" ? "team" : "personal",
         department: null,
-        release_id: draft.releaseId || null,
+        release_id: null,
         owner_id: activeId === "shared" ? me : activeId,
         created_at: new Date().toISOString(),
       }]);
-      setDraft({ title: "", quadrant: draft.quadrant, due: "", releaseId: "" });
+      setDraft({ title: "", detail: "", quadrant: draft.quadrant, due: "" });
+      setAddOpen(false);
       return;
     }
-    const quad = flagsFor(draft.quadrant);
     const shared = activeId === "shared";
     const owner = shared ? me : activeId;
-    const row = {
+    const { error } = await supabase.from("tasks").insert({
       title: draft.title.trim(),
+      detail: draft.detail.trim() || null,
       urgent: quad.urgent,
       important: quad.important,
       due_date: draft.due || null,
-      release_id: draft.releaseId || null,
       scope: shared ? "team" : "personal",
       owner_id: owner,
       department: shared ? (roster.find((person) => person.id === me)?.department ?? null) : null,
       assigned_to: shared ? null : owner,
       assigned_by: !shared && owner !== me ? me : null,
-    };
-    const { error } = await supabase.from("tasks").insert(row);
+    });
     if (error) {
       toast({ title: "Couldn't add that task", description: error.message, variant: "destructive" });
       return;
     }
-    setDraft({ title: "", quadrant: draft.quadrant, due: "", releaseId: "" });
+    setDraft({ title: "", detail: "", quadrant: draft.quadrant, due: "" });
+    setAddOpen(false);
     refresh();
   };
 
@@ -263,7 +273,7 @@ export default function Dashboard() {
         <div>
           <p className="pm-kicker">Rhozeland team</p>
           <h1 className="pm-title">Priority matrix</h1>
-          <p className="pm-lead">One board per person. Drag a card, or press 1 to 4 while it is focused.</p>
+          <p className="pm-lead">One board per person. Grab a card to move it, or press 1 to 4.</p>
         </div>
         <div className="pm-actions">
           {isAdmin && !preview && (
@@ -275,13 +285,19 @@ export default function Dashboard() {
         </div>
       </header>
 
-      {preview && <p className="pm-preview-note">Preview board with sample items. Nothing here is saved.</p>}
+      {preview && <p className="pm-preview-note">Preview board with the Dec 28 huddle. Nothing here is saved.</p>}
 
       {huddle && (
         <section className="pm-huddle" aria-label="Latest huddle">
           <p className="pm-kicker">Latest huddle</p>
           <h2>{huddleDateLabel(huddle.held_at)}</h2>
-          <p>{huddle.decisions || huddle.notes || "No decisions recorded yet."}</p>
+          {decisions.length > 0 ? (
+            <ul>
+              {decisions.map((item) => <li key={item}>{item}</li>)}
+            </ul>
+          ) : (
+            <p>No decisions recorded yet.</p>
+          )}
           {huddle.notes_url && (
             <p><a href={huddle.notes_url} target="_blank" rel="noreferrer">Open the huddle notes</a></p>
           )}
@@ -289,39 +305,57 @@ export default function Dashboard() {
       )}
 
       <div className="pm-tabs" role="tablist" aria-label="Huddle boards">
-        <button type="button" role="tab" aria-selected={activeId === me} className="pm-tab" onClick={() => setPersonParam(me)}>
-          Me {countFor(me) ? <span className="pm-count">{countFor(me)}</span> : null}
-        </button>
-        {others.map((person) => (
+        {tabPeople.map((person) => (
           <button key={person.id} type="button" role="tab" aria-selected={activeId === person.id} className="pm-tab" onClick={() => setPersonParam(person.id)}>
-            {personName(person)} {countFor(person.id) ? <span className="pm-count">{countFor(person.id)}</span> : null}
+            {firstName(person)} <span className="pm-count">{countFor(person.id)}</span>
           </button>
         ))}
         {(sharedCount > 0 || activeId === "shared") && (
           <button type="button" role="tab" aria-selected={activeId === "shared"} className="pm-tab" onClick={() => setPersonParam("shared")}>
-            Shared {sharedCount ? <span className="pm-count">{sharedCount}</span> : null}
+            Shared <span className="pm-count">{sharedCount}</span>
           </button>
         )}
       </div>
 
-      <p className="pm-board-label">{activeId === "shared" ? "Shared board" : activeId === me ? "Your board" : `${nameOf(activeId)}'s board`}</p>
+      <div className="pm-boardbar">
+        <p className="pm-board-label">{activeId === "shared" ? "Shared board" : `${nameOf(activeId)}`}</p>
+        <div className="pm-progress" aria-label={`${doneCount} of ${totalForBoard} done`}>
+          <span>{doneCount} of {totalForBoard} done</span>
+          <div className="pm-progress-track">
+            <div className="pm-progress-fill" style={{ width: `${totalForBoard ? Math.round((doneCount / totalForBoard) * 100) : 0}%` }} />
+          </div>
+        </div>
+        {canEdit && !addOpen && (
+          <button type="button" className="pm-btn pm-add-toggle" onClick={() => setAddOpen(true)}>
+            <Plus size={14} /> Add task
+          </button>
+        )}
+      </div>
 
-      {canEdit && (
-        <form
-          className="pm-add"
-          onSubmit={(e) => { e.preventDefault(); addTask(); }}
-        >
+      {canEdit && addOpen && (
+        <form className="pm-add" onSubmit={(e) => { e.preventDefault(); addTask(); }}>
           <input
+            className="pm-add-title"
             value={draft.title}
             onChange={(e) => setDraft({ ...draft, title: e.target.value })}
-            placeholder={activeId === me || activeId === "shared" ? "Add a task" : `Add a task for ${nameOf(activeId)}`}
+            placeholder={activeId === me || activeId === "shared" ? "What needs doing" : `Task for ${firstName(roster.find((person) => person.id === activeId))}`}
             aria-label="Task title"
+            autoFocus
+          />
+          <input
+            value={draft.detail}
+            onChange={(e) => setDraft({ ...draft, detail: e.target.value })}
+            placeholder="Optional detail"
+            aria-label="Task detail"
           />
           <select aria-label="Quadrant" value={draft.quadrant} onChange={(e) => setDraft({ ...draft, quadrant: e.target.value as QuadKey })}>
             {QUADRANTS.map((quad) => <option key={quad.key} value={quad.key}>{quad.label}</option>)}
           </select>
           <input aria-label="Due date" type="date" value={draft.due} onChange={(e) => setDraft({ ...draft, due: e.target.value })} />
-          <button type="submit" className="pm-btn"><Plus size={14} /> Add</button>
+          <div className="pm-actions">
+            <button type="submit" className="pm-btn">Save task</button>
+            <button type="button" className="pm-btn pm-btn-ghost" onClick={() => setAddOpen(false)}>Cancel</button>
+          </div>
         </form>
       )}
 
@@ -332,7 +366,7 @@ export default function Dashboard() {
             <section
               key={quad.key}
               data-quad={quad.key}
-              className={`pm-quad${overQuad === quad.key ? " is-over" : ""}`}
+              className={`pm-quad${overQuad === quad.key ? " is-over" : ""}${cards.length === 0 ? " is-empty" : ""}`}
             >
               <div className="pm-quad-head">
                 <div>
@@ -341,77 +375,85 @@ export default function Dashboard() {
                 </div>
                 <span>{cards.length}</span>
               </div>
-              <div className="pm-stack">
-                {cards.length === 0 && <p className="pm-empty">Nothing here yet.</p>}
-                {cards.map((task) => (
-                  <article
-                    key={task.id}
-                    className={`pm-card${draggingId === task.id ? " is-dragging" : ""}`}
-                    tabIndex={0}
-                    aria-label={`${task.title}. Press 1 for Do, 2 for Schedule, 3 for Delegate, 4 for Backlog.`}
-                    onPointerDown={(event) => onPointerDown(event, task)}
-                    onPointerMove={onPointerMove}
-                    onPointerUp={onPointerUp}
-                    onKeyDown={(event) => onCardKey(event, task)}
-                  >
-                    <button
-                      type="button"
-                      className="pm-check"
-                      aria-label={`Complete ${task.title}`}
-                      onClick={() => save(task.id, { done: true, completed_at: new Date().toISOString() }, !!task.assigned_by)}
+              {cards.length === 0 ? (
+                <p className="pm-empty">Drop a card here</p>
+              ) : (
+                <div className="pm-stack">
+                  {cards.map((task) => (
+                    <article
+                      key={task.id}
+                      className={`pm-card${draggingId === task.id ? " is-dragging" : ""}`}
+                      tabIndex={0}
+                      aria-label={`${task.title}. Press 1 for Do, 2 for Schedule, 3 for Delegate, 4 for Backlog.`}
+                      onPointerDown={(event) => onPointerDown(event, task)}
+                      onPointerMove={onPointerMove}
+                      onPointerUp={onPointerUp}
+                      onKeyDown={(event) => onCardKey(event, task)}
                     >
-                      <Check size={14} />
-                    </button>
-                    <div>
-                      <p className="pm-card-title">{task.title}</p>
-                      <div className="pm-meta">
-                        {dueLabel(task.due_date) && <span className="pm-pill">Due {dueLabel(task.due_date)}</span>}
-                        {originLabel(task.huddle_origin) && (
-                          <span className={`pm-pill${task.huddle_origin === "new" ? " pm-pill-new" : ""}`}>{originLabel(task.huddle_origin)}</span>
-                        )}
+                      <span className="pm-grip" aria-hidden="true"><i /><i /><i /></span>
+                      <button
+                        type="button"
+                        className="pm-check"
+                        aria-label={`Complete ${task.title}`}
+                        onClick={() => save(task.id, { done: true, completed_at: new Date().toISOString() }, !!task.assigned_by)}
+                      />
+                      <div>
+                        <p className="pm-card-title">{task.title}</p>
+                        {task.detail && <p className="pm-card-detail">{task.detail}</p>}
+                        <div className="pm-meta">
+                          {dueLabel(task.due_date) && <span className="pm-mark">Due {dueLabel(task.due_date)}</span>}
+                          {originLabel(task.huddle_origin, task.carried_from) && (
+                            <span className="pm-mark">{originLabel(task.huddle_origin, task.carried_from)}</span>
+                          )}
+                        </div>
                       </div>
-                    </div>
-                    {canEdit && (
-                      <button type="button" className="pm-icon" aria-label={`Edit ${task.title}`} onClick={() => setEditing((id) => (id === task.id ? null : task.id))}>
-                        <MoreHorizontal size={14} />
-                      </button>
-                    )}
-                    {editing === task.id && canEdit && (
-                      <div className="pm-edit">
-                        <input
-                          aria-label="Edit title"
-                          defaultValue={task.title}
-                          onBlur={(e) => {
-                            const title = e.target.value.trim();
-                            if (title && title !== task.title) save(task.id, { title });
-                          }}
-                        />
-                        <input
-                          aria-label="Edit due date"
-                          type="date"
-                          value={task.due_date ?? ""}
-                          onChange={(e) => save(task.id, { due_date: e.target.value || null })}
-                        />
-                        <select
-                          aria-label="Move to quadrant"
-                          value={quadrantOf(task)}
-                          onChange={(e) => moveTask(task.id, e.target.value as QuadKey)}
-                        >
-                          {QUADRANTS.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}
-                        </select>
-                        <select
-                          aria-label="Project"
-                          value={task.release_id ?? ""}
-                          onChange={(e) => save(task.id, { release_id: e.target.value || null })}
-                        >
-                          <option value="">No project</option>
-                          {(preview ? [] : (releases ?? [])).map((release) => <option key={release.id} value={release.id}>{release.title || "Untitled"}</option>)}
-                        </select>
-                      </div>
-                    )}
-                  </article>
-                ))}
-              </div>
+                      {canEdit && (
+                        <button type="button" className="pm-icon" aria-label={`Edit ${task.title}`} onClick={() => setEditing((id) => (id === task.id ? null : task.id))}>
+                          <MoreHorizontal size={14} />
+                        </button>
+                      )}
+                      {editing === task.id && canEdit && (
+                        <div className="pm-edit">
+                          <input
+                            aria-label="Edit title"
+                            defaultValue={task.title}
+                            onBlur={(e) => {
+                              const title = e.target.value.trim();
+                              if (title && title !== task.title) save(task.id, { title });
+                            }}
+                          />
+                          <input
+                            aria-label="Edit detail"
+                            defaultValue={task.detail ?? ""}
+                            onBlur={(e) => save(task.id, { detail: e.target.value.trim() || null })}
+                          />
+                          <input
+                            aria-label="Edit due date"
+                            type="date"
+                            value={task.due_date ?? ""}
+                            onChange={(e) => save(task.id, { due_date: e.target.value || null })}
+                          />
+                          <select
+                            aria-label="Move to quadrant"
+                            value={quadrantOf(task)}
+                            onChange={(e) => moveTask(task.id, e.target.value as QuadKey)}
+                          >
+                            {QUADRANTS.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}
+                          </select>
+                          <select
+                            aria-label="Project"
+                            value={task.release_id ?? ""}
+                            onChange={(e) => save(task.id, { release_id: e.target.value || null })}
+                          >
+                            <option value="">No project</option>
+                            {(preview ? [] : (releases ?? [])).map((release) => <option key={release.id} value={release.id}>{release.title || "Untitled"}</option>)}
+                          </select>
+                        </div>
+                      )}
+                    </article>
+                  ))}
+                </div>
+              )}
             </section>
           );
         })}

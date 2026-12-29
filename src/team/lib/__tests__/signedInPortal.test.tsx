@@ -25,6 +25,7 @@ const rows: Record<string, unknown> = {
     title: "Huddle recap",
     held_at: "2026-12-28T22:30:00Z",
     decisions: "Ship the portal board.",
+    decision_items: ["Ship the portal board."],
     notes: "Ship the portal board.",
     notes_url: null,
   },

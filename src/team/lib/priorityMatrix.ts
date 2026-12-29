@@ -6,6 +6,7 @@ export type MatrixTask = {
   id: string;
   owner_id: string;
   title: string;
+  detail?: string | null;
   urgent: boolean;
   important: boolean;
   done: boolean;
@@ -18,6 +19,7 @@ export type MatrixTask = {
   created_at: string;
   huddle_id?: string | null;
   huddle_origin?: string | null;
+  carried_from?: string | null;
   completed_at?: string | null;
 };
 
@@ -64,6 +66,11 @@ export function personName(person: MatrixPerson | undefined) {
   return person?.display_name || person?.email || "Teammate";
 }
 
+export function firstName(person: MatrixPerson | undefined) {
+  const name = personName(person);
+  return name.split(/\s+/)[0] || name;
+}
+
 // Quiet due labels so cards do not show a raw date field.
 export function dueLabel(due: string | null) {
   if (!due) return "";
@@ -85,10 +92,34 @@ export function huddleDateLabel(iso: string) {
   });
 }
 
-export function originLabel(origin: string | null | undefined) {
-  if (origin === "new") return "New this huddle";
+export function originLabel(origin: string | null | undefined, carriedFrom?: string | null) {
+  if (carriedFrom) return `Carried from ${carriedFrom}`;
+  if (origin === "new") return "New";
   if (origin === "carried") return "Carried over";
   return "";
+}
+
+// Decisions may arrive as a list, a JSON string, or plain lines.
+export function decisionList(value: unknown): string[] {
+  if (!value) return [];
+  if (Array.isArray(value)) return value.map((item) => String(item).trim()).filter(Boolean);
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (!trimmed) return [];
+    try {
+      const parsed = JSON.parse(trimmed);
+      if (Array.isArray(parsed)) return parsed.map((item) => String(item).trim()).filter(Boolean);
+    } catch {
+      /* plain text */
+    }
+    return trimmed.split(/\n+/).map((item) => item.trim()).filter(Boolean);
+  }
+  return [];
+}
+
+// A roster member with only carried-over open work still gets a personal recap.
+export function recapPeople(roster: MatrixPerson[], tasks: MatrixTask[]) {
+  return roster.filter((person) => tasks.some((task) => belongsTo(task, person.id) && !task.done));
 }
 
 export function boardPath(personId: string) {

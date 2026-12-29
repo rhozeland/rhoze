@@ -64,9 +64,10 @@ export default function HuddleRecap({
           due_date: item.due,
           release_id: item.releaseId,
         }));
+      const decisionItems = decisions.split(/\n+/).map((line) => line.trim()).filter(Boolean);
       const { data: huddleId, error } = await supabase.rpc("rz_save_huddle_portal", {
         p_title: "Huddle recap",
-        p_decisions: decisions.trim(),
+        p_decisions: JSON.stringify(decisionItems),
         p_notes_url: notesUrl.trim(),
         p_items: payload,
       });
@@ -116,7 +117,7 @@ export default function HuddleRecap({
           value={decisions}
           onChange={(e) => setDecisions(e.target.value)}
           rows={4}
-          placeholder="What the room decided"
+          placeholder="One decision per line"
           className="mt-1 w-full rounded-md border border-[#231F20]/20 bg-white px-3 py-2 text-sm text-[#231F20] dark:border-[#F4F6F7]/25 dark:bg-[#231F20] dark:text-[#F4F6F7]"
         />
         <label className="mt-3 block text-xs font-medium uppercase tracking-wide">Notes link</label>

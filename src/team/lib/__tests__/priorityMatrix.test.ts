@@ -1,8 +1,10 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { belongsTo, originLabel, quadrantOf } from "../priorityMatrix";
+import { belongsTo, decisionList, originLabel, quadrantOf, recapPeople } from "../priorityMatrix";
+import { previewPeople, previewTasks } from "../matrixPreview";
 
 const migration = readFileSync("supabase/migrations/20261229120000_priority_matrix_huddle.sql", "utf8");
+const detailMigration = readFileSync("supabase/migrations/20261229180000_huddle_detail_decisions.sql", "utf8");
 
 describe("priority matrix helpers", () => {
   it("places a card in the matching quadrant", () => {
@@ -21,8 +23,19 @@ describe("priority matrix helpers", () => {
   });
 
   it("labels new and carried huddle work", () => {
-    expect(originLabel("new")).toBe("New this huddle");
-    expect(originLabel("carried")).toBe("Carried over");
+    expect(originLabel("new")).toBe("New");
+    expect(originLabel("carried", "Dec 14")).toBe("Carried from Dec 14");
+  });
+
+  it("reads decisions as a list", () => {
+    expect(decisionList(["One", "Two"])).toEqual(["One", "Two"]);
+    expect(decisionList('["One","Two"]')).toEqual(["One", "Two"]);
+  });
+
+  it("includes roster members who only have carried-over open work", () => {
+    const people = recapPeople(previewPeople, previewTasks);
+    expect(people.map((person) => person.display_name)).toContain("Madiha");
+    expect(previewTasks.filter((task) => task.owner_id === "8aa9d955-acb7-4588-894b-124ace3fe6eb")).toHaveLength(16);
   });
 });
 
@@ -41,5 +54,8 @@ describe("huddle migration", () => {
     expect(migration).toContain("This never emails anyone");
     expect(migration).not.toContain("functions.invoke");
     expect(migration).not.toMatch(/rz_write_huddle[\s\S]{0,400}rz_send_huddle_recap/);
+    expect(detailMigration).toContain("carried_from");
+    expect(detailMigration).toContain("decision_items");
+    expect(detailMigration).toContain("detail text");
   });
 });

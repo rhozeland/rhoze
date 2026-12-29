@@ -26,13 +26,31 @@ function parseJwtRole(token: string | null): string | null {
   }
 }
 
-function groupsFor(tasks: Array<{ title: string; urgent: boolean | null; important: boolean | null; due_date: string | null; huddle_origin: string | null; done: boolean | null }>) {
+function groupsFor(tasks: Array<{ title: string; detail?: string | null; urgent: boolean | null; important: boolean | null; due_date: string | null; huddle_origin: string | null; carried_from?: string | null; done: boolean | null }>) {
   return QUADS.map((quad) => ({
     label: quad.label,
     items: tasks
       .filter((task) => !task.done && !!task.urgent === quad.urgent && !!task.important === quad.important)
-      .map((task) => ({ title: task.title, due: task.due_date || '', origin: task.huddle_origin || '' })),
-  }))
+      .map((task) => ({
+        title: task.title,
+        detail: task.detail || '',
+        due: task.due_date || '',
+        origin: task.huddle_origin || '',
+        carriedFrom: task.carried_from || '',
+      })),
+  })).filter((group) => group.items.length > 0)
+}
+
+function decisionList(huddle: { decision_items?: unknown; decisions?: string | null; notes?: string | null }) {
+  if (Array.isArray(huddle.decision_items) && huddle.decision_items.length) {
+    return huddle.decision_items.map((item) => String(item))
+  }
+  const raw = huddle.decisions || huddle.notes || ''
+  try {
+    const parsed = JSON.parse(raw)
+    if (Array.isArray(parsed)) return parsed.map((item) => String(item))
+  } catch { /* plain text */ }
+  return raw.split(/\n+/).map((item) => item.trim()).filter(Boolean)
 }
 
 Deno.serve(async (req) => {
@@ -70,7 +88,7 @@ Deno.serve(async (req) => {
       return new Response(JSON.stringify({ error: 'huddleId required' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
     }
 
-    const { data: huddle } = await supabase.from('huddles').select('id, title, notes, decisions, notes_url, held_at, recap_sent_at').eq('id', huddleId).maybeSingle()
+    const { data: huddle } = await supabase.from('huddles').select('id, title, notes, decisions, decision_items, notes_url, held_at, recap_sent_at').eq('id', huddleId).maybeSingle()
     if (!huddle) {
       return new Response(JSON.stringify({ error: 'huddle not found' }), { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
     }
@@ -81,22 +99,25 @@ Deno.serve(async (req) => {
       ? await supabase.from('profiles').select('id, display_name, email, payment_email').in('id', rosterIds)
       : { data: [] }
     const { data: tasks } = rosterIds.length
-      ? await supabase.from('tasks').select('id, title, owner_id, assigned_to, urgent, important, due_date, huddle_origin, done, scope').eq('scope', 'personal')
+      ? await supabase.from('tasks').select('id, title, detail, owner_id, assigned_to, urgent, important, due_date, huddle_origin, carried_from, done, scope').eq('scope', 'personal')
       : { data: [] }
 
     const people = (roster ?? []).map((row) => {
       const profile = (profiles ?? []).find((item) => item.id === row.user_id)
       const mine = (tasks ?? []).filter((task) => (task.assigned_to || task.owner_id) === row.user_id)
+      const open = mine.filter((task) => !task.done)
       return {
         id: row.user_id,
         name: profile?.display_name || profile?.email || 'Teammate',
         email: (profile?.email || profile?.payment_email || '').toLowerCase(),
         groups: groupsFor(mine),
+        openCount: open.length,
       }
-    })
+    // People with only carried-over open work still get their own recap.
+    }).filter((person) => person.openCount > 0)
 
     const heldAt = new Date(huddle.held_at as string).toLocaleString('en-CA', { timeZone: 'America/Toronto' })
-    const decisions = (huddle.decisions || huddle.notes || '') as string
+    const decisions = decisionList(huddle)
     const notesUrl = (huddle.notes_url || '') as string
     const site = 'https://www.rhozeland.com'
 

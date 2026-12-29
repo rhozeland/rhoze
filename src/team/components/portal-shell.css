@@ -4,6 +4,9 @@ html:has(.portal-shell)::before, html:has(.portal-shell)::after, body:has(.porta
 /* The public mesh canvas keeps the last page height and leaves a long empty scroll. */
 html:has(.portal-shell) canvas.spectrum-bg { display:none !important; height:0 !important; }
 .dark:has(.portal-shell), .dark body:has(.portal-shell) { background:#231F20 !important; }
+/* team.html keeps boot ink on the body. Dialogs portal there, so dark mode needs light type. */
+.dark:has(.portal-shell) [role="dialog"],
+.dark:has(.portal-shell) [role="alertdialog"] { color: #F4F6F7; }
 /* Lock the window. The site header stays put, and only the portal pane scrolls, so statements never slide under the logo. */
 html:has(.portal-shell), html:has(.portal-shell) body { height:100dvh; overflow:hidden; }
 .portal-shell { display:flex; flex-direction:column; height:100dvh; min-height:100dvh; overflow:hidden; background:#F4F6F7; color:hsl(var(--foreground)); }

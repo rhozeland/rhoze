@@ -32,6 +32,7 @@ export default function ClientProjects() {
     setNote("");
     const cents = Math.round(Number(price) * 100);
     const { error } = await supabase.rpc("rz_send_proposal" as never, { p_release: id, p_scope: scope, p_roadmap: [], p_price_cents: Number.isFinite(cents) ? cents : 0 } as never);
+    if (!error) await supabase.functions.invoke("square-create-invoice", { body: { release_id: id, amount_cents: Number.isFinite(cents) ? cents : 0, title: scope || "Project invoice" } });
     setNote(error ? "The proposal did not send." : "Proposal sent.");
     refetch();
   };
@@ -39,10 +40,10 @@ export default function ClientProjects() {
   return (
     <div className="p-6 max-w-5xl">
       <h1 className="text-2xl font-medium mb-2">Client projects</h1>
-      <p className="text-muted-foreground mb-4">Write the scope, the roadmap, and the price in Canadian dollars. The client accepts it, then pays the full deposit in Square.</p>
+      <p className="text-muted-foreground mb-4">Write the scope, the roadmap, and the full price in Canadian dollars. The client accepts it, then pays in full in Square.</p>
       <div className="flex flex-wrap gap-2 mb-4">
         <Input placeholder="Scope" value={scope} onChange={(e) => setScope(e.target.value)} />
-        <Input placeholder="Deposit in dollars" value={price} onChange={(e) => setPrice(e.target.value)} />
+        <Input placeholder="Full price in CAD" value={price} onChange={(e) => setPrice(e.target.value)} />
       </div>
       {note && <p>{note}</p>}
       <ul className="divide-y">

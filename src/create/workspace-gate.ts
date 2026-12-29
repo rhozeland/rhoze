@@ -13,7 +13,8 @@ export function workspaceDemoStatus(demo: string | null | undefined): string | n
 
 /** The brief is in, and Rhozeland has not unlocked the shared room yet. */
 export function isPendingApproval(status: string | null | undefined) {
-  return status === "pending_approval";
+  // brief is the older waiting status still stored on live /start rows.
+  return status === "pending_approval" || status === "brief";
 }
 
 /** Finished work can leave for rhozeland.app. Both spellings are stored today. */

@@ -92,6 +92,11 @@ if (teamJump) {
   if (PROJECTS_GONE.has(portfolioSlug)) location.replace("/discover.html");
   else if (PROJECT_SLUG_ALIASES[portfolioSlug]) location.replace(`/project/${PROJECT_SLUG_ALIASES[portfolioSlug]}${location.search}${location.hash}`);
   else createRoot(el).render(<PortfolioPage slug={portfolioSlug} />);
+} else if (/^\/workspace\/?$/.test(location.pathname)) {
+  // Bare /workspace is the client home, not the public homepage.
+  location.replace("/dashboard" + location.search);
+} else if (/^\/book\/?$/.test(location.pathname)) {
+  location.replace("/start" + location.search);
 } else if (workspaceMatch) {
   document.documentElement.classList.add("release-mode");
   const el = document.createElement("div");

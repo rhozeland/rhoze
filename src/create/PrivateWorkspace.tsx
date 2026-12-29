@@ -7,6 +7,7 @@ import ProjectWorkspace from "./ProjectWorkspace";
 import ClientWorkspace from "./client-workspace";
 import { workspaceDemoStatus } from "./workspace-gate";
 import "./project-content.css";
+import "./portal.css";
 
 const previewProject = (status: string) => ({
   id: "preview",
@@ -36,7 +37,10 @@ export default function PrivateWorkspace({ id }: { id: string }) {
       const mine = await supabase.rpc("my_releases");
       const row = mine.error ? null : mine.data?.find((r) => r.id === id) || null;
       setProject(row);
-      if (!row) setError(error ? "Sign in with the client account, or a Rhozeland team account, to open this workspace." : "");
+      if (!row) {
+        setError(error ? "Sign in with the client account, or a Rhozeland team account, to open this workspace." : "This workspace is not on your account. Open Dashboard, or start a project.");
+        setProject(null);
+      }
     });
   }, [id, preview, demoStatus, legacyStatus]);
   const makePrivate = async () => {
@@ -56,13 +60,27 @@ export default function PrivateWorkspace({ id }: { id: string }) {
     location.href = `/release/${data}`;
   };
   // Hold the shared-room decision until the record arrives, so a client project does not flash the creator editor.
-  if (!preview && project === undefined) return <Shell><p>Loading…</p></Shell>;
+  if (!preview && project === undefined) return <Shell><div className="rz-lab"><div className="rz-lab-page"><div className="rz-skel-card" aria-busy="true" aria-label="Loading workspace"><h2>Opening the workspace</h2><p>Your project, files, and payments load here.</p></div></div></div></Shell>;
   // Client briefs use the shared room. Preview and demo queries never touch the database.
   if (preview || project?.kind === "client" || project?.answers?.flow === "designlab" || project?.client_status === "pending_approval") {
     const model = preview ? (project || previewProject(demoStatus || legacyStatus || "in_production")) : project;
     return <Shell><ClientWorkspace project={model} preview={preview} /></Shell>;
   }
+  // A missing workspace gets a finished card and a next step, not a loose error line.
+  if (!project) {
+    return (
+      <Shell>
+        <div className="rz-lab"><div className="rz-lab-page">
+          <div className="rz-empty" role="alert">
+            <h2>Workspace unavailable</h2>
+            <p>{error || "This workspace is not on your account. Open Dashboard, or start a project."}</p>
+            <a className="rz-pill" href="/dashboard">Open dashboard</a>
+          </div>
+        </div></div>
+      </Shell>
+    );
+  }
   return <Shell><div className="rz-private-head">
     {project && <div className="rz-actions"><Button variant="outline" asChild><a href={`/create.html?draft=${id}`}>Edit project</a></Button>{project.status !== "published" && <Button variant="outline" disabled={busy} onClick={publish}>{busy ? "Publishing…" : "Publish to Discover"}</Button>}{project.status === "published" && <Button variant="outline" disabled={busy} onClick={makePrivate}>Make private</Button>}<Button variant="ghost" asChild><a href="/me">My profile</a></Button></div>}
-  </div>{project && <p className="rz-ws-publish">{project.status === "published" ? <><b>Live on Discover</b><a href={`/release/${project.slug}`}>View public page</a></> : <><b>Private — only you can see this.</b><span>To publish:</span><span className={project.title?.trim() ? "ok" : "todo"}>{project.title?.trim() ? <PwCheck size={14} aria-hidden /> : <PwCircle size={14} aria-hidden />} Project name</span><span className={(project.milestones || []).length ? "ok" : "todo"}>{(project.milestones || []).length ? <PwCheck size={14} aria-hidden /> : <PwCircle size={14} aria-hidden />} At least one roadmap phase</span></>}</p>}{project === undefined ? <p>Loading…</p> : project ? <ProjectWorkspace r={project} onSaved={setProject} /> : <p>Sign in to the project owner's account to open this workspace.</p>}{error && <p role="alert">{error}</p>}</Shell>;
+  </div>{project && <p className="rz-ws-publish">{project.status === "published" ? <><b>Live on Discover</b><a href={`/release/${project.slug}`}>View public page</a></> : <><b>Private. Only you can see this.</b><span>To publish:</span><span className={project.title?.trim() ? "ok" : "todo"}>{project.title?.trim() ? <PwCheck size={14} aria-hidden /> : <PwCircle size={14} aria-hidden />} Project name</span><span className={(project.milestones || []).length ? "ok" : "todo"}>{(project.milestones || []).length ? <PwCheck size={14} aria-hidden /> : <PwCircle size={14} aria-hidden />} At least one roadmap phase</span></>}</p>}{project === undefined ? <p>Loading…</p> : project ? <ProjectWorkspace r={project} onSaved={setProject} /> : <p>Sign in to the project owner's account to open this workspace.</p>}{error && <p role="alert">{error}</p>}</Shell>;
 }

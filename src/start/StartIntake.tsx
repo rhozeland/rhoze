@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Bookmark, CircleHelp, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Shell } from "@/create/shared";
-import { callDays, fmtTime, slotsForDay } from "@/create/call-slots";
+import { callDays, fmtDay, fmtTime, slotsForDay } from "@/create/call-slots";
 import {
   CALL_LINE, CATEGORIES, CURRENCIES, HELP, SKIP_LINE,
   briefMessage, demoDraft, publicAnswers, readSaved, stepErrors, stepsFor,
@@ -38,6 +38,7 @@ export default function StartIntake() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [help, setHelp] = useState(false);
   const [day, setDay] = useState(() => callDays()[0] || "");
+  const [busySlots, setBusySlots] = useState<string[]>([]);
   const [sessionEmail, setSessionEmail] = useState("");
   const [uid, setUid] = useState("");
   const [busy, setBusy] = useState(false);
@@ -68,6 +69,10 @@ export default function StartIntake() {
       setSessionEmail(s?.user.email || "");
     });
     return () => sub.subscription.unsubscribe();
+  }, []);
+  useEffect(() => {
+    // Hide times that are already booked. An empty list would offer taken slots.
+    supabase.rpc("list_busy_slots").then(({ data }) => setBusySlots((data || []).map((b: { slot_start: string }) => b.slot_start)));
   }, []);
   useEffect(() => {
     if (!submitAfterSignIn || !uid || done || demoBoot) return;
@@ -148,13 +153,23 @@ export default function StartIntake() {
     if (error || !data) { submitting.current = false; setErrors({ form: "We couldn't save this yet. Your draft is still on this device." }); return; }
     const id = String((data as { release_id?: string }).release_id || data);
     setReleaseId(id);
+    if (d.slot) {
+      // Tie the chosen time to this project. Calendar sync is optional.
+      await supabase.rpc("book_project_call", { _release_id: id, _slot_start: d.slot, _pay_with_credits: false });
+      await supabase.functions.invoke("google-calendar-book", { body: { release_id: id } }).catch(() => null);
+    }
     localStorage.removeItem(KEY);
     setDone("pending");
     if (!location.pathname.includes("brief-sent")) history.pushState({}, "", "/start/brief-sent");
   };
 
-  const slots = day ? slotsForDay(day, []).slice(0, 8) : [];
+  const slots = day ? slotsForDay(day, busySlots).slice(0, 8) : [];
   const canBack = !(index === 0 && ideaPart === "title");
+  useEffect(() => {
+    // Keep a time selected once the visitor asks to schedule, so Okay next is a real action.
+    if (d.call !== "schedule" || !slots.length) return;
+    if (!slots.some((s) => s.toISOString() === d.slot)) patch({ slot: slots[0].toISOString() });
+  }, [d.call, d.slot, day, slots.map((s) => s.toISOString()).join("|")]);
 
   return (
     <Shell className="rz-lab rz-start">
@@ -260,13 +275,27 @@ function StepBody(props: {
         <button type="button" className="rz-start-choice" aria-pressed={d.call === "skip"} onClick={() => patch({ call: "skip", slot: "" })}><b>Skip the call for now</b><span>{SKIP_LINE}</span></button>
       </div>
       {errors.call && <p className="rz-start-error" role="alert">{errors.call}</p>}
+      {/* Help chips sit in their own labeled group, so they do not look like leftover calendar controls. */}
+      <p className="rz-start-skip" style={{ cursor: "default" }}>What do you need help with?</p>
       <div className="rz-start-chips">{HELP.map((h) => <button type="button" key={h} aria-pressed={d.help.includes(h)} onClick={() => patch({ help: d.help.includes(h) ? d.help.filter((x) => x !== h) : [...d.help, h] })}>{h}</button>)}</div>
       {d.call === "schedule" && (
-        <div>
-          <div className="rz-start-chips">{callDays().slice(0, 10).map((k) => <button type="button" key={k} aria-pressed={day === k} onClick={() => setDay(k)}>{k.slice(5)}</button>)}</div>
-          <p className="rz-start-skip" style={{ cursor: "default" }}>Eastern Time</p>
-          <div className="rz-start-chips">{slots.map((s) => <button type="button" key={s.toISOString()} aria-pressed={d.slot === s.toISOString()} onClick={() => patch({ slot: s.toISOString() })}>{fmtTime(s)}</button>)}</div>
+        <div className="rz-start-book">
+          <p className="rz-start-skip" style={{ cursor: "default" }}>Day</p>
+          {/* Days stay on one scrolling row, so times stay on the first screen. */}
+          <div className="rz-start-chips rz-start-days">{callDays().slice(0, 10).map((k) => <button type="button" key={k} aria-pressed={day === k} onClick={() => { setDay(k); patch({ slot: "" }); }}>{fmtDay(k)}</button>)}</div>
+          <p className="rz-start-skip" style={{ cursor: "default" }}>Time, Eastern</p>
+          {/* Time chips start on the left, so a short last row does not float in the middle of the well. */}
+          <div className="rz-start-chips rz-start-times">{slots.map((s) => <button type="button" key={s.toISOString()} aria-pressed={d.slot === s.toISOString()} onClick={() => patch({ slot: s.toISOString() })}>{fmtTime(s)}</button>)}</div>
+          {slots.length === 0 && (
+            <div className="rz-start-empty">
+              <b>No open times this day</b>
+              <span>Pick another day, or come back after a booked slot frees up.</span>
+            </div>
+          )}
           {errors.slot && <p className="rz-start-error" role="alert">{errors.slot}</p>}
+          {typeof import.meta !== "undefined" && import.meta.env.VITE_CALL_SCHEDULE_URL && (
+            <iframe title="Rhozeland appointment schedule" src={String(import.meta.env.VITE_CALL_SCHEDULE_URL)} style={{ width: "100%", minHeight: 420, border: 0, borderRadius: 18 }} />
+          )}
         </div>
       )}
       {d.call && (d.call === "skip" || d.slot) && <button type="button" className="rz-start-next" onClick={onAdvance}>Okay, next</button>}

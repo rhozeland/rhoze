@@ -41,7 +41,9 @@ Deno.serve(async (req) => {
       const status = String(data.invoice?.status || "");
       if (status === "PAID") {
         await sb.from("rz_invoices").update({ status: "paid", paid_at: new Date().toISOString(), public_url: data.invoice.public_url || null }).eq("id", row.id);
-        if (row.kind === "deposit") await sb.from("releases").update({ client_status: "active" }).eq("id", row.release_id);
+        if (row.kind === "deposit" || row.kind === "full_upfront" || row.kind === "balance") {
+          await sb.rpc("rz_on_deposit_paid", { p_release: row.release_id });
+        }
         updated += 1;
       }
     }

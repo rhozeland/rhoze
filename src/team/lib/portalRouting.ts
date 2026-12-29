@@ -13,7 +13,7 @@ export type PortalIntent = "team" | "client";
 export function portalDestination(roles: readonly string[], intent: PortalIntent | null) {
   const team = hasTeamAccess(roles);
   if (intent === "team") return team ? "/" : null;
-  if (intent === "client") return "/client/home";
+  if (intent === "client") return "/dashboard";
   if (team && roles.includes("client")) return null;
-  return team ? "/" : "/client/home";
+  return team ? "/" : "/dashboard";
 }

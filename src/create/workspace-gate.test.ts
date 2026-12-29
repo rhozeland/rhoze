@@ -10,6 +10,7 @@ describe("workspace approval gate", () => {
   });
   it("keeps a new brief locked and a finished project distributable", () => {
     expect(isPendingApproval("pending_approval")).toBe(true);
+    expect(isPendingApproval("brief")).toBe(true);
     expect(isPendingApproval("active")).toBe(false);
     expect(canDistribute("complete")).toBe(true);
     expect(canDistribute("completed")).toBe(true);

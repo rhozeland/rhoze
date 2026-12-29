@@ -6,7 +6,7 @@ export const PIPELINE = [
   ["in_review", "In review"],
   ["proposal_sent", "Proposal sent"],
   ["accepted", "Accepted"],
-  ["deposit_paid", "Deposit paid"],
+  ["deposit_paid", "Paid"],
   ["in_production", "In production"],
   ["delivered", "Delivered"],
   ["complete", "Complete"],
@@ -18,6 +18,9 @@ const canonical = (status: string) => {
   if (status === "completed") return "complete";
   // Team approval stores "active". On the client path that is the open working room.
   if (status === "active") return "in_production";
+  // Older rows stored brief while the brief waited for approval.
+  if (status === "brief") return "pending_approval";
+  if (status === "paid") return "deposit_paid";
   return status;
 };
 
@@ -37,7 +40,7 @@ export function statusIndex(status: string) {
 export function nextAction(status: string, openDeliverable = false) {
   if (status === "pending_approval") return "Waiting for admin approval";
   if (status === "proposal_sent") return "Review proposal";
-  if (status === "accepted") return "Pay deposit";
+  if (status === "accepted") return "Pay in full";
   if (status === "in_production" && openDeliverable) return "Review deliverable";
   if (status === "active" || status === "in_production") return "Approve roadmap";
   if (status === "delivered") return "Review deliverable";
@@ -75,7 +78,7 @@ export type DashProject = {
 export const DEMO_POINTS = 180;
 
 export const DEMO_PROJECTS: DashProject[] = [
-  { id: "preview", title: "Night Drive", status: "in_production", cover: null, unread: 2, next: "Approve roadmap" },
+  { id: "preview", title: "Night Drive", status: "in_production", cover: "/images/holy-water-thumb.webp", unread: 2, next: "Approve roadmap" },
   { id: "live-run", title: "Live Run", status: "proposal_sent", cover: "/images/cozal-holy-water-thumb.webp", unread: 0, next: "Review proposal" },
   { id: "solstalgia", title: "Solstalgia Mall", status: "delivered", cover: "/images/waitlist-solstalgia-card.jpg", unread: 1, next: "Review deliverable" },
 ];
@@ -96,9 +99,8 @@ export const DEMO_DELIVERABLE = {
 };
 
 export const DEMO_PAY = [
-  { id: "dep", label: "Deposit", kind: "The full deposit, paid up front", amount: "CAD 2,500", status: "Due", receipt: "" },
-  { id: "mile", label: "Milestone", kind: "Edit and colour", amount: "CAD 1,200", status: "Paid", receipt: "Receipt" },
-  { id: "bal", label: "Final balance", kind: "Due at delivery", amount: "CAD 800", status: "Upcoming", receipt: "" },
+  { id: "dep", label: "Full payment", kind: "The full project price, paid up front in CAD", amount: "CAD 2,500", status: "Due", receipt: "" },
+  { id: "mile", label: "Change order", kind: "Edit and colour", amount: "CAD 1,200", status: "Paid", receipt: "Receipt" },
 ];
 
 export const DEMO_NOTES = [

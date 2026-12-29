@@ -5,6 +5,7 @@ import AuthModal from "./AuthModal";
 import { useSession } from "./ProfileExtras";
 import { FEATURED_CATEGORIES, CATEGORY_FIELDS, STATUS_LABELS, MAX_SUPPORTING, aboutError, contentError, type FeaturedCategory, type FeaturedStatus } from "./featured";
 import { statusLabel } from "./portal-model";
+import { isClientProject } from "./client-access";
 import "./get-featured.css";
 
 const db = supabase as any;
@@ -145,7 +146,7 @@ function ApplyForm({ uid, onCancel, onDone }: { uid: string; onCancel: () => voi
 
 /* ---------------- /submissions (account area) ---------------- */
 type Sub = { id: string; name: string; category: string; status: FeaturedStatus; created_at: string; info_request: string | null; applicant_reply: string | null; decision_message: string | null; scheduled_for: string | null; published_at: string | null; instagram_url: string | null; facebook_url: string | null };
-type ProjectSub = { id: string; title: string; status: string; client_status: string | null; slug: string | null; created_at: string; updated_at: string };
+type ProjectSub = { id: string; title: string; status: string; client_status: string | null; slug: string | null; created_at: string; updated_at: string; kind?: string | null; answers?: { flow?: string | null } | null };
 export function MySubmissionsPage() {
   const uid = useSession();
   const [rows, setRows] = useState<Sub[] | undefined>(undefined);
@@ -165,7 +166,7 @@ export function MySubmissionsPage() {
       return;
     }
     setRows(featured.data ?? []);
-    setProjects(((mine.data || []) as ProjectSub[]).filter((row) => row.status !== "archived"));
+    setProjects(((mine.data || []) as ProjectSub[]).filter((row) => row.status !== "archived" && isClientProject(row)));
   };
   useEffect(() => { document.title = "My submissions | Rhozeland"; if (uid) load(); }, [uid]);
   const empty = rows?.length === 0 && projects?.length === 0;

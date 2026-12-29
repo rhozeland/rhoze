@@ -14,7 +14,10 @@ const PIPE = [
   ["pending_approval", "Pending approval"],
   ["brief", "Brief"],
   ["estimate_sent", "Estimate sent"],
-  ["deposit_pending", "Deposit pending"],
+  ["deposit_pending", "Payment pending"],
+  ["proposal_sent", "Proposal sent"],
+  ["accepted", "Accepted"],
+  ["in_production", "In production"],
   ["active", "Active"],
   ["completed", "Completed"],
 ] as const;
@@ -150,9 +153,24 @@ export default function Projects() {
       p_roadmap: [],
       p_price_cents: Number.isFinite(cents) ? cents : 0,
     });
-    if (error) toast({ title: "Proposal didn't send", description: error.message, variant: "destructive" });
-    else toast({ title: "Proposal sent" });
+    if (error) {
+      toast({ title: "Proposal didn't send", description: error.message, variant: "destructive" });
+      return;
+    }
+    // Square publish is idempotent. A missing token leaves the local invoice unpaid.
+    const invoice = await supabase.functions.invoke("square-create-invoice", {
+      body: { release_id: id, amount_cents: Number.isFinite(cents) ? cents : 0, title: scope || "Project invoice", description: scope },
+    });
+    if (invoice.error || invoice.data?.error) {
+      toast({ title: "Proposal sent", description: invoice.data?.error || "Square invoice is not ready yet. Set the Square secrets, then sync." });
+    } else toast({ title: "Proposal and invoice sent" });
     qc.invalidateQueries({ queryKey: ["project-pipeline"] });
+  };
+
+  const syncSquare = async () => {
+    const { data, error } = await supabase.functions.invoke("square-sync", { body: {} });
+    if (error) toast({ title: "Square sync failed", description: error.message, variant: "destructive" });
+    else toast({ title: "Square sync finished", description: `${data?.updated ?? 0} invoices updated` });
   };
 
   return (
@@ -208,7 +226,8 @@ export default function Projects() {
         <div className="space-y-4">
           <div className="flex flex-wrap gap-2">
             <Input placeholder="Proposal scope" value={scope} onChange={(e) => setScope(e.target.value)} className="max-w-sm bg-white text-[#231F20]" />
-            <Input placeholder="Deposit in dollars" value={price} onChange={(e) => setPrice(e.target.value)} className="max-w-[12rem] bg-white text-[#231F20]" />
+            <Input placeholder="Full price in CAD" value={price} onChange={(e) => setPrice(e.target.value)} className="max-w-[12rem] bg-white text-[#231F20]" />
+            <Button variant="outline" onClick={syncSquare}>Sync Square</Button>
           </div>
           {PIPE.map(([status, label]) => {
             const rows = (pipeline.data ?? []).filter((row) => row.client_status === status);
@@ -296,10 +315,54 @@ function ReleaseCard({
             {label}
           </button>
         ))}
-        <button type="button" onClick={onPropose} className="rhoze-gradient-border rounded-full border border-[#231F20] px-2 py-1 text-xs">Send proposal</button>
+        <button type="button" onClick={onPropose} className="rhoze-gradient-border rounded-full border border-[#231F20] px-2 py-1 text-xs">Send proposal and invoice</button>
         {/* Same room the client opens after approval. */}
         <a href={`/workspace/${row.id}`} className="rhoze-gradient rounded-full px-2 py-1 text-xs font-medium text-[#231F20]">Open Project Workspace</a>
       </div>
+      <TeamProjectTools releaseId={row.id} />
     </article>
+  );
+}
+
+function TeamProjectTools({ releaseId }: { releaseId: string }) {
+  const [deliverable, setDeliverable] = useState("");
+  const [update, setUpdate] = useState("");
+  const [folder, setFolder] = useState("");
+  const [note, setNote] = useState("");
+  const postDeliverable = async () => {
+    const { error } = await supabase.rpc("rz_post_deliverable" as never, { p_release: releaseId, p_title: deliverable, p_kind: "file", p_path: "", p_note: "" } as never);
+    setNote(error ? "Deliverable did not post." : "Deliverable posted.");
+    if (!error) setDeliverable("");
+  };
+  const postUpdate = async () => {
+    const { error } = await supabase.rpc("rz_post_update" as never, { p_release: releaseId, p_body: update } as never);
+    setNote(error ? "Update did not post." : "Update posted.");
+    if (!error) setUpdate("");
+  };
+  const linkFolder = async () => {
+    const { data, error } = await supabase.functions.invoke("google-drive-project-folder", { body: { release_id: releaseId, action: "link", folder_id: folder } });
+    setNote(error || data?.error || "Drive folder linked.");
+  };
+  const makeFolder = async () => {
+    const { data, error } = await supabase.functions.invoke("google-drive-project-folder", { body: { release_id: releaseId, action: "create" } });
+    setNote(error || data?.error || "Drive folder ready.");
+  };
+  return (
+    <div className="mt-3 grid gap-2">
+      <div className="flex flex-wrap gap-2">
+        <input value={deliverable} onChange={(e) => setDeliverable(e.target.value)} placeholder="Deliverable title" className="rounded-md border px-2 py-1 text-sm" />
+        <button type="button" className="rounded-full border px-2 py-1 text-xs" onClick={postDeliverable}>Post deliverable</button>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <input value={update} onChange={(e) => setUpdate(e.target.value)} placeholder="Update for the client" className="rounded-md border px-2 py-1 text-sm" />
+        <button type="button" className="rounded-full border px-2 py-1 text-xs" onClick={postUpdate}>Post update</button>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <input value={folder} onChange={(e) => setFolder(e.target.value)} placeholder="Existing Drive folder id" className="rounded-md border px-2 py-1 text-sm" />
+        <button type="button" className="rounded-full border px-2 py-1 text-xs" onClick={linkFolder}>Link folder</button>
+        <button type="button" className="rounded-full border px-2 py-1 text-xs" onClick={makeFolder}>Create folder</button>
+      </div>
+      {note && <p className="text-xs opacity-70">{note}</p>}
+    </div>
   );
 }

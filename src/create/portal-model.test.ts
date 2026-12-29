@@ -3,7 +3,7 @@ import { levelFor, nextAction, progressOf, statusLabel } from "./portal-model";
 
 describe("client portal", () => {
   it("names the next step in plain words", () => {
-    expect(nextAction("accepted")).toBe("Pay deposit");
+    expect(nextAction("accepted")).toBe("Pay in full");
     expect(nextAction("proposal_sent")).toBe("Review proposal");
     expect(nextAction("in_production", true)).toBe("Review deliverable");
     expect(nextAction("submitted")).toBe("Waiting on Rhozeland");

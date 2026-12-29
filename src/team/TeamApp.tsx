@@ -91,6 +91,7 @@ export default function TeamApp() {
           </RequireClient>
         }
       >
+        {/* One client portal: the main-site dashboard and workspace. */}
         <Route path="/client/home" element={<ClientHome />} />
         <Route path="/client/requests" element={<ClientRequests />} />
         <Route path="/client/profile" element={<ClientProfile />} />

@@ -36,6 +36,8 @@
   width: 100%;
   height: 100%;
   display: block;
+  /* Opaque WebGL can composite as a black slab over the header. A hair of opacity keeps the mesh visible. */
+  opacity: 0.999;
 }
 .rz-card-layer, .rz-chrome-layer {
   position: absolute;
@@ -247,8 +249,9 @@
   color: rgba(255, 255, 255, 0.88);
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18);
 }
-.rz-toolbar button { color: rgba(255, 255, 255, 0.88); }
+.rz-toolbar button { color: rgba(255, 255, 255, 0.88); flex: none; }
 .rz-toolbar .split { width: 1px; height: 18px; background: rgba(255, 255, 255, 0.16); margin: 0 4px; flex: none; }
+.rz-toolbar .readout { white-space: nowrap; flex: none; }
 .rz-panel, .rz-modal {
   width: min(360px, calc(100vw - 32px));
   background: #141414;
@@ -316,7 +319,7 @@
   font: 400 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
   color: #e8e8e8;
 }
-.rz-road { overflow: hidden; background: transparent; }
+.rz-road { overflow: hidden; background: transparent; isolation: isolate; }
 .rz-road-head { position: absolute; left: 22px; top: 14px; z-index: 3; color: #231f20; pointer-events: none; }
 .rz-road-head b { display: block; font-size: 1.55rem; font-weight: 500; letter-spacing: -.03em; }
 .rz-road-head span { font-weight: 300; font-size: .95rem; }
@@ -356,9 +359,9 @@
 }
 .rz-pay-card { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 20px; }
 .rz-file { margin: 0; overflow: hidden; }
-.rz-file i { display: block; height: 132px; }
+.rz-file i { display: grid; place-items: center; height: 88px; }
 .rz-file figcaption { font-weight: 500; padding: 12px 14px 0; }
-.rz-file small { display: block; padding: 4px 14px 14px; color: #756f70; }
+.rz-file small { display: block; padding: 4px 14px 0; color: #756f70; }
 .rz-feed { width: min(720px, 100%); display: grid; gap: 12px; }
 .rz-status {
   position: absolute;

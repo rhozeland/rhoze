@@ -1,5 +1,6 @@
-// Team-only. Creates a Square order and a BALANCE invoice, then publishes it.
-// Deposit is the full amount due up front. Milestone invoices are for later changes.
+// Creates a Square CAD invoice for the full project price, paid up front.
+// Team can send it with a proposal. The client can trigger it only after accepting.
+// A second call reuses the existing invoice. Tests must not call this against live Square.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { SQUARE_VERSION, squareHost } from "../_shared/square.ts";
@@ -27,25 +28,53 @@ Deno.serve(async (req) => {
     if (!user) return json({ error: "Sign in required" }, 401);
     const sb = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const { data: team } = await sb.rpc("is_team_member", { _user_id: user.id });
-    if (!team) return json({ error: "Team only" }, 403);
 
     const body = await req.json();
     const releaseId = String(body.release_id || "");
-    const kind = body.kind === "milestone" || body.kind === "change_order" ? body.kind : "deposit";
-    const amount = Math.round(Number(body.amount_cents));
-    const title = String(body.title || "Project invoice").slice(0, 200);
-    if (!/^[0-9a-f-]{36}$/i.test(releaseId) || !Number.isFinite(amount) || amount < 100) return json({ error: "Check the project and the amount" }, 400);
+    if (!/^[0-9a-f-]{36}$/i.test(releaseId)) return json({ error: "Check the project and the amount" }, 400);
 
-    const { data: release } = await sb.from("releases").select("id,title,creator_email,square_customer_id").eq("id", releaseId).maybeSingle();
+    const { data: release } = await sb.from("releases").select("id,title,creator_email,square_customer_id,user_id,client_status").eq("id", releaseId).maybeSingle();
     if (!release) return json({ error: "Project not found" }, 404);
+
+    const owner = release.user_id === user.id;
+    const { data: proposal } = await sb.from("rz_proposals").select("id,status,price_cents,scope").eq("release_id", releaseId).order("created_at", { ascending: false }).limit(1).maybeSingle();
+    const accepted = proposal?.status === "accepted" || release.client_status === "accepted";
+    if (!team && !(owner && accepted)) return json({ error: "Only the team, or the client after accepting the proposal, can create this invoice" }, 403);
+
+    const kind = body.kind === "milestone" || body.kind === "change_order" ? body.kind : "full_upfront";
+    const amount = Math.round(Number(body.amount_cents || proposal?.price_cents || 0));
+    const title = String(body.title || release.title || "Project invoice").slice(0, 200);
+    if (!Number.isFinite(amount) || amount < 100) return json({ error: "Check the project and the amount" }, 400);
+
+    const { data: existing } = await sb.from("rz_invoices")
+      .select("id,square_invoice_id,public_url,status,amount_cents")
+      .eq("release_id", releaseId)
+      .in("kind", ["deposit", "full_upfront"])
+      .neq("status", "canceled")
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (existing?.status === "paid") return json({ invoice_id: existing.id, public_url: existing.public_url, status: "paid", reused: true });
+    if (existing?.square_invoice_id && existing.public_url) {
+      return json({ invoice_id: existing.id, public_url: existing.public_url, status: existing.status, reused: true });
+    }
+
+    if (!Deno.env.get("SQUARE_ACCESS_TOKEN")) {
+      return json({ error: "Square is not connected. Set SQUARE_ACCESS_TOKEN, SQUARE_LOCATION_ID, and SQUARE_ENVIRONMENT." }, 503);
+    }
+
+    let rowId = existing?.id as string | undefined;
+    if (!rowId) {
+      const { data: row } = await sb.from("rz_invoices").insert({
+        release_id: releaseId, kind, milestone_id: body.milestone_id || null, amount_cents: amount,
+        currency: "CAD", status: "draft", due_on: body.due_on || null,
+      }).select("id").single();
+      rowId = row.id;
+    }
+    const idem = String(rowId).replace(/-/g, "");
+
     const email = String(body.email || release.creator_email || "");
     if (!email.includes("@")) return json({ error: "The project needs an email before Square can send an invoice" }, 400);
-
-    const { data: row } = await sb.from("rz_invoices").insert({
-      release_id: releaseId, kind, milestone_id: body.milestone_id || null, amount_cents: amount,
-      currency: "CAD", status: "draft", due_on: body.due_on || null,
-    }).select("id").single();
-    const idem = String(row.id).replace(/-/g, "");
 
     let customerId = release.square_customer_id as string | null;
     if (!customerId) {
@@ -58,14 +87,13 @@ Deno.serve(async (req) => {
       if (customerId) await sb.from("releases").update({ square_customer_id: customerId }).eq("id", releaseId);
     }
 
-    // Toronto Square location. An env value still wins when one is set.
     const location = Deno.env.get("SQUARE_LOCATION_ID") || "DDWDTXBFW3T4R";
     if (!location || !customerId) return json({ error: "Square location or customer is missing" }, 500);
     const order = await square("/v2/orders", {
       idempotency_key: `${idem.slice(0, 40)}o`,
       order: {
         location_id: location,
-        reference_id: row.id,
+        reference_id: rowId,
         customer_id: customerId,
         line_items: [{ name: title, quantity: "1", base_price_money: { amount, currency: "CAD" } }],
       },
@@ -80,17 +108,16 @@ Deno.serve(async (req) => {
         delivery_method: "EMAIL",
         accepted_payment_methods: { card: true },
         title,
-        description: String(body.description || "").slice(0, 500),
+        description: String(body.description || proposal?.scope || "Full payment, due up front.").slice(0, 500),
       },
     }, idem);
     const published = await square(`/v2/invoices/${invoice.invoice.id}/publish`, { version: invoice.invoice.version, idempotency_key: `${idem.slice(0, 40)}p` }, idem);
     const inv = published.invoice || invoice.invoice;
     await sb.from("rz_invoices").update({
       square_order_id: order.order?.id, square_invoice_id: inv.id, square_invoice_version: inv.version,
-      public_url: inv.public_url || null, status: "unpaid",
-    }).eq("id", row.id);
-    if (kind === "deposit") await sb.from("releases").update({ client_status: "deposit_pending" }).eq("id", releaseId);
-    return json({ invoice_id: row.id, public_url: inv.public_url || null, status: "unpaid" });
+      public_url: inv.public_url || null, status: "unpaid", kind: "full_upfront", amount_cents: amount,
+    }).eq("id", rowId);
+    return json({ invoice_id: rowId, public_url: inv.public_url || null, status: "unpaid" });
   } catch (e) {
     console.error("square-create-invoice", e);
     return json({ error: "Couldn't create the Square invoice" }, 500);

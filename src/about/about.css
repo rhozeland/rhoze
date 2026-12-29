@@ -9,9 +9,10 @@ html.rz-spectrum.tl-history .tl-page{background:#F4F6F7!important}
 .ab-page .tl-code::before{background:#231F20}
 .ab-page .tl-node.is-on{background:#231F20;box-shadow:0 0 0 3px #F4F6F7,0 0 0 4px #231F20}
 
-/* Solid paper behind the floating pill, so scrolled pictures and type never show through. */
-html.tl-history:not(.site-embedded)::before{content:"";position:fixed;top:0;left:0;right:0;height:92px;z-index:36;pointer-events:none;background:#F4F6F7}
-html.tl-history{scroll-padding-top:108px}
+/* Paper veil covers the floating pill and the gap down to each chapter landing line. */
+html.tl-history:not(.site-embedded)::before{content:"";position:fixed;top:0;left:0;right:0;height:112px;z-index:36;pointer-events:none;background:#F4F6F7}
+/* Chapter scroll-margin already clears the navbar. Keep scroll-padding at 0 so the two offsets do not stack. */
+html.tl-history{scroll-padding-top:0}
 
 .ab-hero{max-width:1120px;margin:0 auto;padding:112px 28px 36px;box-sizing:border-box}
 .ab-hero h1{margin:0;max-width:14ch;font:500 clamp(2.8rem,6.4vw,5.4rem)/.94 Inter,sans-serif;letter-spacing:-.045em;color:var(--ab-ink)}
@@ -131,6 +132,8 @@ html.tl-history{scroll-padding-top:108px}
 }
 
 @media(max-width:1099px){
+  /* Phone veil stops at the sticky progress line, so the year label stays visible. */
+  html.tl-history:not(.site-embedded)::before{height:92px}
   .ab-progress{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;position:sticky;top:92px;z-index:28;height:36px;padding:0 20px;background:#F4F6F7;border-bottom:1px solid var(--ab-line)}
   .ab-progress::before{content:"";grid-column:1;height:2px;background:var(--ab-line);border-radius:99px}
   .ab-progress-fill{grid-column:1;grid-row:1;display:block;height:2px;background:#231F20;border-radius:99px}
@@ -138,8 +141,9 @@ html.tl-history{scroll-padding-top:108px}
   .ab-hero{padding:104px 20px 24px}
   .ab-page .tl-story,.ab-close{padding-left:20px;padding-right:20px}
   .ab-page .tl-column{padding-left:0;padding-right:0;max-width:none}
-  .ab-chapter{padding-top:56px;scroll-margin-top:140px}
-  .ab-podcast{scroll-margin-top:140px}
+  /* Land each chapter flush under the sticky progress line, which ends at 128px. */
+  .ab-chapter{padding-top:56px;scroll-margin-top:128px}
+  .ab-podcast{scroll-margin-top:128px}
   .ab-card{flex:0 0 84%;max-width:84%}
   .ab-pod-featured{grid-template-columns:1fr}
   .ab-layers{min-height:280px}

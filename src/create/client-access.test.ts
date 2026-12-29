@@ -22,6 +22,7 @@ describe("client project access", () => {
   it("never forwards a folder or file id from the browser", () => {
     const body = driveRequest("rel-1", "list", { folderId: "abc", file_id: "xyz", q: "cut" });
     expect(body).toEqual({ release_id: "rel-1", action: "list", q: "cut" });
+    expect(driveRequest("rel-1", "revoke", { row_id: "file-1", file_id: "drive-secret" })).toEqual({ release_id: "rel-1", action: "revoke", row_id: "file-1" });
     expect(JSON.stringify(body)).not.toContain("abc");
   });
 

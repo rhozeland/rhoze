@@ -92,5 +92,5 @@ export function fileTypeLabel(mime: string | null | undefined, isFolder?: boolea
   if (type.startsWith("image/")) return "Image";
   if (type.includes("pdf")) return "PDF";
   if (type.includes("document") || type.includes("word")) return "Doc";
-  return "File";
+  return "Document";
 }

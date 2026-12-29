@@ -3,10 +3,19 @@ import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { DEMO_DELIVERABLE, DEMO_MESSAGES, DEMO_NOTES, DEMO_PAY, PIPELINE, clientUpNext, nextAction, statusIndex, statusLabel } from "./portal-model";
 
-export function StatusPath({ status, children }: { status: string; children?: ReactNode }) {
+export function StatusPath({ status, children, compact = false }: { status: string; children?: ReactNode; compact?: boolean }) {
   const at = statusIndex(status);
+  const [open, setOpen] = useState(false);
+  const showRail = !compact || open;
   return (
-    <section className="rz-status-timeline" aria-label="Project timeline">
+    <section className={`rz-status-timeline${compact ? " is-compact" : ""}`} aria-label="Project timeline">
+      {compact && (
+        <div className="rz-stage-now">
+          <p>Step {at + 1} of {PIPELINE.length}</p>
+          <button type="button" className="rz-file-link" onClick={() => setOpen((v) => !v)}>{open ? "Hide stages" : "View all stages"}</button>
+        </div>
+      )}
+      {showRail && (
       <ol className="rz-status-rail" aria-label="Project status">
         {PIPELINE.map(([id, label], i) => (
           <li key={id} className={i === at ? "on" : i < at ? "done" : ""} aria-current={i === at ? "step" : undefined}>
@@ -16,7 +25,9 @@ export function StatusPath({ status, children }: { status: string; children?: Re
           </li>
         ))}
       </ol>
+      )}
       <div className="rz-status-content">
+      {!compact && (
       <div className="rz-status-summary">
         <p className="rz-status-code">Current stage · {String(at + 1).padStart(2, "0")} / {String(PIPELINE.length).padStart(2, "0")}</p>
         <h2>{statusLabel(status)}</h2>
@@ -26,6 +37,7 @@ export function StatusPath({ status, children }: { status: string; children?: Re
           <p>{clientUpNext(status)}</p>
         </div>
       </div>
+      )}
       {children}
       </div>
     </section>
@@ -144,7 +156,9 @@ type LiveDeliverable = { id: string; title: string; kind: string; status: string
 /** Live deliverables. The client approves or asks for a change. */
 export function LiveDeliverables({ releaseId }: { releaseId: string }) {
   const [rows, setRows] = useState<LiveDeliverable[]>([]);
-  const [note, setNote] = useState("");
+  // Notes stay on the selected deliverable, so switching rows cannot send the wrong comment.
+  const [notes, setNotes] = useState<Record<string, string>>({});
+  const [asking, setAsking] = useState<string | null>(null);
   const [err, setErr] = useState("");
   const [loading, setLoading] = useState(true);
   const load = () => {
@@ -155,9 +169,10 @@ export function LiveDeliverables({ releaseId }: { releaseId: string }) {
   };
   useEffect(() => { load(); }, [releaseId]);
   const decide = async (id: string, decision: "approved" | "changes_requested") => {
-    const { error } = await supabase.rpc("rz_decide" as never, { p_release: releaseId, p_subject: "deliverable", p_subject_id: id, p_decision: decision, p_note: note } as never);
+    const { error } = await supabase.rpc("rz_decide" as never, { p_release: releaseId, p_subject: "deliverable", p_subject_id: id, p_decision: decision, p_note: notes[id] || "" } as never);
     if (error) { setErr("That decision did not save."); return; }
-    setNote("");
+    setNotes((bag) => ({ ...bag, [id]: "" }));
+    setAsking(null);
     load();
   };
   return (
@@ -177,10 +192,16 @@ export function LiveDeliverables({ releaseId }: { releaseId: string }) {
           <p className="rz-deliver-meta"><span>{row.kind}</span><span className="rz-chip">{row.status.replace(/_/g, " ")}</span></p>
           {row.status !== "approved" && (
             <>
-              <label>Ask for a change<textarea value={note} onChange={(e) => setNote(e.target.value)} /></label>
+              {asking === row.id && (
+                <label>Comment<textarea value={notes[row.id] || ""} onChange={(e) => setNotes((bag) => ({ ...bag, [row.id]: e.target.value }))} /></label>
+              )}
               <div className="rz-note-actions">
-                <button type="button" className="rz-pill" onClick={() => decide(row.id, "approved")}>Approve</button>
-                <button type="button" className="rz-pill rz-pill--glass" onClick={() => decide(row.id, "changes_requested")}>Request changes</button>
+                <button type="button" className="rz-pill" onClick={() => decide(row.id, "approved")}>Approve {row.title}</button>
+                {asking === row.id ? (
+                  <button type="button" className="rz-pill rz-pill--glass" onClick={() => decide(row.id, "changes_requested")}>Send feedback</button>
+                ) : (
+                  <button type="button" className="rz-pill rz-pill--glass" onClick={() => setAsking(row.id)}>Request changes</button>
+                )}
               </div>
             </>
           )}
@@ -191,8 +212,13 @@ export function LiveDeliverables({ releaseId }: { releaseId: string }) {
 }
 
 export function DeliverablePanel({ empty = false }: { empty?: boolean }) {
-  const [note, setNote] = useState(DEMO_DELIVERABLE.comments[0].body);
+  const versions = DEMO_DELIVERABLE.versions;
+  const [selected, setSelected] = useState(versions[0]);
+  // Unsent feedback stays with the version it was typed on.
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [asking, setAsking] = useState(false);
   const [state, setState] = useState("In review");
+  const comment = DEMO_DELIVERABLE.comments.find((row) => row.version === selected) || DEMO_DELIVERABLE.comments[0];
   return (
     <section className="rz-deliver" aria-label="Deliverables">
       {/* Same heading rhythm as Files, Pay, and Updates. */}
@@ -212,12 +238,25 @@ export function DeliverablePanel({ empty = false }: { empty?: boolean }) {
           <img src={DEMO_DELIVERABLE.image} alt="" />
           <button type="button" className="rz-pill">Play</button>
         </div>
-        <div className="rz-versions">{DEMO_DELIVERABLE.versions.map((v) => <span key={v}>{v}</span>)}</div>
-        <p className="rz-comment"><b>{DEMO_DELIVERABLE.comments[0].at}</b> {note}</p>
-        <label>Ask for a change<textarea value={note} onChange={(e) => setNote(e.target.value)} /></label>
+        <div className="rz-versions">
+          {versions.map((v) => (
+            <button key={v} type="button" className={selected === v ? "is-on" : ""} aria-pressed={selected === v} onClick={() => { setSelected(v); setAsking(Boolean(drafts[v])); }}>{v}</button>
+          ))}
+        </div>
+        <p className="rz-comment">
+          <button type="button" className="rz-file-link" onClick={() => { const frame = document.querySelector(".rz-player img"); if (frame) frame.scrollIntoView({ block: "center" }); }}>{comment.at}</button>
+          {" "}{comment.body}
+        </p>
+        {(asking || drafts[selected]) && (
+          <label>Comment<textarea value={drafts[selected] || ""} onChange={(e) => setDrafts((bag) => ({ ...bag, [selected]: e.target.value }))} /></label>
+        )}
         <div className="rz-note-actions">
-          <button type="button" className="rz-pill" onClick={() => setState("Approved")}>Approve</button>
-          <button type="button" className="rz-pill rz-pill--glass" onClick={() => setState("Changes asked")}>Request changes</button>
+          <button type="button" className="rz-pill" onClick={() => setState("Approved")}>Approve {selected.split(" · ")[0].toLowerCase()}</button>
+          {asking || drafts[selected] ? (
+            <button type="button" className="rz-pill rz-pill--glass" onClick={() => { setState("Changes asked"); setAsking(false); setDrafts((bag) => ({ ...bag, [selected]: "" })); }}>Send feedback</button>
+          ) : (
+            <button type="button" className="rz-pill rz-pill--glass" onClick={() => setAsking(true)}>Request changes</button>
+          )}
         </div>
       </article>
       )}

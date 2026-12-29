@@ -1,6 +1,8 @@
 // In-page Square card form. The application id comes from the server, not a build-time variable.
+// Live card fields are the Square iframe. This page never draws its own card inputs.
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { checkoutCanPay, checkoutCopy, type CheckoutPhase } from "./checkout-state";
 
 declare global {
   interface Window {
@@ -28,77 +30,82 @@ function loadSquare() {
 }
 
 export default function SquarePayForm({
-  preview, hostedOnly, onToken, onHosted,
+  preview, hostedOnly, amountLabel, projectTitle, onToken, onHosted,
 }: {
   preview?: boolean;
   hostedOnly?: boolean;
-  onToken: (token: string) => Promise<void>;
+  amountLabel: string;
+  projectTitle?: string;
+  onToken: (token: string) => Promise<{ ok: boolean; uncertain?: boolean; error?: string }>;
   onHosted: () => void;
 }) {
   const [ready, setReady] = useState(false);
   const [err, setErr] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [inPage, setInPage] = useState(Boolean(preview));
+  const [phase, setPhase] = useState<CheckoutPhase>(preview ? "preview" : "unavailable");
+  const [inPage, setInPage] = useState(false);
   const cardRef = useRef<{ tokenize: () => Promise<{ status: string; token?: string; errors?: { message: string }[] }> } | null>(null);
 
   useEffect(() => {
-    if (hostedOnly) { setInPage(false); return; }
-    if (preview) { setInPage(true); setReady(true); return; }
+    if (preview) { setPhase("preview"); setInPage(false); return; }
+    if (hostedOnly) { setPhase("unavailable"); setInPage(false); return; }
     let gone = false;
     supabase.functions.invoke("square-pay-config", { body: {} }).then(async ({ data }) => {
       if (gone) return;
       const appId = String(data?.application_id || "");
       const locationId = String(data?.location_id || "DDWDTXBFW3T4R");
-      if (!appId) { setInPage(false); return; }
+      if (!appId) { setInPage(false); setPhase("unavailable"); return; }
       setInPage(true);
       await loadSquare();
       if (gone || !window.Square) return;
       const payments = await window.Square.payments(appId, locationId);
       const card = await payments.card();
+      // Square mounts its own PCI fields into this empty node.
       await card.attach("#rz-square-card");
       cardRef.current = card;
       setReady(true);
-    }).catch(() => { if (!gone) setInPage(false); });
+      setPhase("ready");
+    }).catch(() => { if (!gone) { setInPage(false); setPhase("unavailable"); } });
     return () => { gone = true; };
   }, [preview, hostedOnly]);
 
   const pay = async () => {
-    if (preview) { await onToken("preview-token"); return; }
+    if (!checkoutCanPay(phase) || preview) return;
     if (!cardRef.current) return;
-    setBusy(true); setErr("");
+    setPhase("pending"); setErr("");
     const result = await cardRef.current.tokenize();
     if (result.status !== "OK" || !result.token) {
-      setBusy(false);
+      setPhase("failed");
       setErr(result.errors?.[0]?.message || "Check the card details.");
       return;
     }
-    try { await onToken(result.token); } catch { setErr("The payment did not go through. You can try again."); }
-    setBusy(false);
+    try {
+      const paid = await onToken(result.token);
+      if (paid.uncertain) { setPhase("uncertain"); return; }
+      if (!paid.ok) { setPhase("failed"); setErr(paid.error || checkoutCopy("failed", amountLabel)); return; }
+      setPhase("paid");
+    } catch {
+      setPhase("uncertain");
+    }
   };
 
-  if (!inPage) {
-    return (
-      <div className="rz-phase1-card">
-        <h2>Pay with Square</h2>
-        <p className="rz-phase1-muted">Open the Square invoice to pay the approved CAD amount.</p>
-        <button type="button" className="rz-phase1-pill accent" onClick={onHosted}>Open Square invoice</button>
-      </div>
-    );
-  }
-
   return (
-    <div className="rz-phase1-card">
-      <h2>Pay in this workspace</h2>
-      <p className="rz-phase1-muted">Card details stay with Square. Rhozeland charges the approved CAD amount.</p>
-      {preview ? (
-        <div className="rz-card-preview" aria-hidden="true">
-          <span>Card number</span>
-          <span>Expiry</span>
-          <span>CVC</span>
-        </div>
-      ) : <div id="rz-square-card" />}
-      {err && <p className="rz-phase1-muted" role="alert">{err}</p>}
-      <button type="button" className="rz-phase1-pill accent" disabled={!ready || busy} onClick={() => void pay()}>{busy ? "Paying" : "Pay now"}</button>
+    <div className="rz-checkout">
+      <p className="rz-checkout-kicker">{projectTitle || "Project"} · Full payment</p>
+      <p className="rz-checkout-amount">{amountLabel} due</p>
+      <p className="rz-phase1-muted">{checkoutCopy(phase, amountLabel)}</p>
+      {preview ? null : !inPage ? (
+        <button type="button" className="rz-phase1-pill accent" onClick={onHosted}>Open Square invoice</button>
+      ) : (
+        <>
+          {/* Empty host for the Square Web Payments card. No local card number fields. */}
+          <div id="rz-square-card" />
+          <p className="rz-phase1-muted">Card payments are processed by Square</p>
+          {err && <p className="rz-phase1-muted" role="alert">{err}</p>}
+          <button type="button" className="rz-phase1-pill accent" disabled={!ready || !checkoutCanPay(phase)} onClick={() => void pay()}>
+            {phase === "pending" ? "Processing…" : phase === "uncertain" ? "Checking payment status" : `Pay ${amountLabel}`}
+          </button>
+        </>
+      )}
     </div>
   );
 }

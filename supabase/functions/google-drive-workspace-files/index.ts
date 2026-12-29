@@ -3,6 +3,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { folderFromProject, rejectClientFolder } from "../_shared/drive-scope.ts";
 import { clientCanSeeFile, drivePreviewUrl, isStoragePath, MAX_UPLOAD_BYTES, pathInProject, shouldProxyDriveBytes, uploadTooLarge, visibleBrowseFiles, visibleFiles } from "../_shared/file-access.ts";
+import { clientReaderPermissionId, drivePermissionDeletePath, drivePermissionsListPath, driveShareBody, driveShareGatewayPath, shouldRevokeDriveShare } from "../_shared/drive-share.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -21,6 +22,36 @@ function driveHeaders() {
   };
 }
 
+/** Quiet, read-only share of one Drive item with the project email. */
+async function shareDriveItem(fileId: string, email: string) {
+  const path = driveShareGatewayPath(fileId);
+  if (!path || !email.includes("@")) return false;
+  const shared = await fetch(`${GATEWAY}${path}`, {
+    method: "POST",
+    headers: { ...driveHeaders(), "Content-Type": "application/json" },
+    body: JSON.stringify(driveShareBody(email)),
+  });
+  return shared.ok;
+}
+
+/** Remove only this client's reader grant. Owner and team permissions stay. */
+async function revokeDriveItem(fileId: string, email: string) {
+  const listPath = drivePermissionsListPath(fileId);
+  if (!listPath || !email.includes("@")) return;
+  const listed = await fetch(`${GATEWAY}${listPath}`, { headers: driveHeaders() });
+  const data = await listed.json().catch(() => ({}));
+  const permissionId = clientReaderPermissionId(data.permissions, email);
+  const deletePath = drivePermissionDeletePath(fileId, permissionId);
+  if (!deletePath) return;
+  await fetch(`${GATEWAY}${deletePath}`, { method: "DELETE", headers: driveHeaders() }).catch(() => null);
+}
+
+async function revokeProjectShares(admin: ReturnType<typeof createClient>, releaseId: string, email: string, driveIds?: string[]) {
+  const { data: rows } = await admin.from("rz_files").select("drive_file_id").eq("release_id", releaseId);
+  const ids = driveIds || (rows || []).map((row: { drive_file_id?: string | null }) => row.drive_file_id).filter(Boolean);
+  for (const id of ids) await revokeDriveItem(String(id), email);
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   const auth = req.headers.get("Authorization") || "";
@@ -34,12 +65,20 @@ Deno.serve(async (req) => {
   const releaseId = String(body.release_id || "");
   if (!/^[0-9a-f-]{36}$/i.test(releaseId)) return json({ error: "project required" }, 400);
 
-  const { data: allowed } = await userClient.rpc("rz_release_reader", { _rid: releaseId });
-  if (!allowed) return json({ error: "not allowed" }, 403);
-
   const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  const { data: allowed } = await userClient.rpc("rz_release_reader", { _rid: releaseId });
+  if (!allowed) {
+    // A former client still has an email on the project. Drop their Drive grants, then refuse.
+    const { data: lost } = await admin.from("releases").select("creator_email").eq("id", releaseId).maybeSingle();
+    const email = String(lost?.creator_email || "");
+    if (user.email && email && user.email.toLowerCase() === email.toLowerCase()) {
+      await revokeProjectShares(admin, releaseId, email);
+    }
+    return json({ error: "not allowed" }, 403);
+  }
+
   const { data: team } = await admin.rpc("is_team_member", { _user_id: user.id });
-  const { data: release } = await admin.from("releases").select("id,drive_folder_id,drive_folder_url").eq("id", releaseId).maybeSingle();
+  const { data: release } = await admin.from("releases").select("id,drive_folder_id,drive_folder_url,creator_email").eq("id", releaseId).maybeSingle();
   const folderId = folderFromProject(release);
   const { data: storedRows } = await admin.from("rz_files").select("id,name,kind,storage_path,drive_file_id,drive_parent_id,relative_path,web_view_link,thumbnail_url,mime_type,audience,is_folder,size_bytes,modified_at,deleted_at").eq("release_id", releaseId);
   // Service role bypasses RLS, so the audience filter has to happen here.
@@ -52,8 +91,15 @@ Deno.serve(async (req) => {
   if (action === "open") {
     // Clients open a stored row. The server signs storage or copies Drive bytes into storage.
     const rowId = String(body.row_id || "");
-    const row = stored.find((f: { id: string }) => f.id === rowId);
+    // Look in every stored row so a now-hidden file can still lose its Drive grant.
+    const row = (storedRows || []).find((f: { id: string }) => f.id === rowId);
     if (!row) return json({ error: "file not found" }, 404);
+    if (!team && shouldRevokeDriveShare({ audience: row.audience, clientHasAccess: true })) {
+      const email = String(release?.creator_email || "");
+      if (row.drive_file_id) await revokeDriveItem(row.drive_file_id, email);
+      return json({ error: "file not found" }, 404);
+    }
+    if (!team && !clientCanSeeFile(row.audience, false)) return json({ error: "file not found" }, 404);
     if (isStoragePath(row.storage_path)) {
       // Admin signing skips storage RLS, so the path still has to live in this project.
       if (!pathInProject(row.storage_path, releaseId)) return json({ error: "file not in this project" }, 403);
@@ -68,15 +114,10 @@ Deno.serve(async (req) => {
     if (!meta.ok || !inTree) return json({ error: "file not in this project" }, 403);
     // Large videos stay on Drive. Copying them through this function would time out.
     if (!shouldProxyDriveBytes(file.mimeType || row.mime_type, Number(file.size || row.size_bytes || 0))) {
-      const { data: project } = await admin.from("releases").select("creator_email").eq("id", releaseId).maybeSingle();
-      const email = String(project?.creator_email || "");
+      const email = String(release?.creator_email || "");
       // Share this one file with the client email. The project folder itself stays unshared.
       if (email.includes("@") && clientCanSeeFile(row.audience, false)) {
-        await fetch(`${GATEWAY}/files/${row.drive_file_id}/permissions?sendNotificationEmail=false`, {
-          method: "POST",
-          headers: { ...driveHeaders(), "Content-Type": "application/json" },
-          body: JSON.stringify({ type: "user", role: "reader", emailAddress: email }),
-        }).catch(() => null);
+        await shareDriveItem(row.drive_file_id, email);
       }
       return json({ url: drivePreviewUrl(row.drive_file_id), preview: true, shared_with: email || null });
     }
@@ -180,13 +221,27 @@ Deno.serve(async (req) => {
     if (row.drive_file_id === project?.drive_folder_id) return json({ error: "Share a folder the team marked, not the whole project root." }, 400);
     const email = String(project?.creator_email || "");
     if (!email.includes("@")) return json({ error: "The project needs a client email before Drive can share." }, 400);
-    const shared = await fetch(`${GATEWAY}/files/${row.drive_file_id}/permissions?sendNotificationEmail=false`, {
-      method: "POST",
-      headers: { ...driveHeaders(), "Content-Type": "application/json" },
-      body: JSON.stringify({ type: "user", role: "reader", emailAddress: email }),
-    });
-    if (!shared.ok) return json({ error: "Drive could not share that item." }, 502);
+    const shared = await shareDriveItem(row.drive_file_id, email);
+    if (!shared) return json({ error: "Drive could not share that item." }, 502);
     return json({ shared: true });
+  }
+
+  if (action === "revoke" && team) {
+    // Team hid the file, or the folder went back to team-only. Drop the client reader grant.
+    const rowId = String(body.row_id || "");
+    const row = (storedRows || []).find((f: { id: string }) => f.id === rowId);
+    if (!row?.drive_file_id) return json({ error: "file not found" }, 404);
+    const email = String(release?.creator_email || "");
+    const ids = [row.drive_file_id];
+    if (row.is_folder) {
+      for (const child of storedRows || []) {
+        if (child.drive_file_id && (child.drive_parent_id === row.drive_file_id || String(child.relative_path || "").startsWith(`${row.relative_path || row.name || ""}/`))) {
+          ids.push(child.drive_file_id);
+        }
+      }
+    }
+    await revokeProjectShares(admin, releaseId, email, ids);
+    return json({ revoked: true });
   }
 
   return json({ error: "unknown action" }, 400);

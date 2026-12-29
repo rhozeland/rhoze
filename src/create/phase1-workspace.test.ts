@@ -3,7 +3,10 @@ import { describe, expect, it } from "vitest";
 import { approvalCreatesHostedInvoice, canApproveEstimate, canCreateUpfrontInvoice, estimateTotalCents, invoiceCreatedOnSend, paymentAmountCents } from "../../supabase/functions/_shared/estimate-flow";
 import { canStartInPagePay, declineLeavesPayable, paymentIdempotencyKey, visibleInvoice, webhookMayWriteStatus } from "../../supabase/functions/_shared/payment-guard";
 import { defaultAttachAudience, drivePreviewUrl, shouldProxyDriveBytes, visibleBrowseFiles } from "../../supabase/functions/_shared/file-access";
+import { clientReaderPermissionId, driveShareBody, driveShareGatewayPath, driveShareIsSafe, shouldRevokeDriveShare } from "../../supabase/functions/_shared/drive-share";
 import { maySendWorkspaceEmail, workspaceEmailMode } from "../../supabase/functions/_shared/workspace-email";
+import { checkoutCanInvoice, checkoutCanPay, checkoutCopy } from "./checkout-state";
+import { fileShowsThumb, fileTypeLabel } from "./client-access";
 
 describe("estimate approval", () => {
   it("lets the owner approve only a sent estimate that is still valid", () => {
@@ -62,6 +65,50 @@ describe("file visibility", () => {
     expect(shouldProxyDriveBytes("image/jpeg", 1200)).toBe(true);
     expect(drivePreviewUrl("abc123")).toContain("/file/d/abc123/preview");
   });
+
+  it("shares large videos quietly, read-only, and revokes when the client loses the file", () => {
+    const path = driveShareGatewayPath("vid123");
+    const body = driveShareBody("ada@example.com");
+    expect(path).toContain("sendNotificationEmail=false");
+    expect(body).toEqual({ type: "user", role: "reader", emailAddress: "ada@example.com" });
+    expect(driveShareIsSafe(path, body)).toBe(true);
+    expect(shouldRevokeDriveShare({ audience: "team", clientHasAccess: true })).toBe(true);
+    expect(shouldRevokeDriveShare({ audience: "team_and_client", clientHasAccess: false })).toBe(true);
+    expect(shouldRevokeDriveShare({ audience: "team_and_client", clientHasAccess: true })).toBe(false);
+    expect(clientReaderPermissionId([
+      { id: "owner", type: "user", role: "owner", emailAddress: "team@rhozeland.com" },
+      { id: "ada-read", type: "user", role: "reader", emailAddress: "ada@example.com" },
+    ], "ada@example.com")).toBe("ada-read");
+    expect(readFileSync("supabase/functions/google-drive-workspace-files/index.ts", "utf8")).toContain("action === \"revoke\"");
+    expect(readFileSync("src/team/admin-project/AdminProject.tsx", "utf8")).toContain("action: \"revoke\"");
+  });
+
+  it("uses real stills for images and video, and type names for the rest", () => {
+    expect(fileShowsThumb("image/jpeg", "/images/cozal-holy-water-thumb.webp")).toBe(true);
+    expect(fileShowsThumb("video/mp4", "/images/holy-water-thumb.jpg")).toBe(true);
+    expect(fileShowsThumb("application/pdf", "/images/holy-water-thumb.jpg")).toBe(false);
+    expect(fileTypeLabel("application/pdf")).toBe("PDF");
+    expect(fileTypeLabel(null)).toBe("Document");
+    expect(readFileSync("src/create/WorkspaceFiles.tsx", "utf8")).toContain("rz-file-glyph");
+    expect(readFileSync("src/create/WorkspaceFiles.tsx", "utf8")).not.toContain("rz-file-tile");
+  });
+});
+
+describe("checkout states", () => {
+  it("keeps preview unpaid and blocks a second tap while a charge is pending", () => {
+    expect(checkoutCopy("preview", "CAD 2,500")).toBe("Preview only. Payments are unavailable here.");
+    expect(checkoutCanPay("preview")).toBe(false);
+    expect(checkoutCanInvoice("preview")).toBe(false);
+    expect(checkoutCanPay("pending")).toBe(false);
+    expect(checkoutCanPay("uncertain")).toBe(false);
+    expect(checkoutCanPay("failed")).toBe(true);
+    expect(checkoutCopy("paid", "CAD 2,500")).toBe("Paid · CAD 2,500");
+    const form = readFileSync("src/create/SquarePayForm.tsx", "utf8");
+    expect(form).toContain("web.squarecdn.com/v1/square.js");
+    expect(form).toContain("card.attach(\"#rz-square-card\")");
+    expect(form).not.toContain("rz-card-preview");
+    expect(form).not.toContain("Card number");
+  });
 });
 
 describe("email kill switch", () => {
@@ -87,5 +134,9 @@ describe("phase 1 source guards", () => {
     expect(readFileSync("docs/apply_client_workspace_phase1.sql", "utf8")).toContain("rz_approve_estimate");
     expect(readFileSync("src/team/admin-project/preview-model.ts", "utf8")).toContain("ada@example.com");
     expect(readFileSync("src/team/admin-project/preview-model.ts", "utf8")).not.toMatch(/sohan|vibrant|capital conquest/i);
+    expect(readFileSync("src/create/client-workspace.tsx", "utf8")).toContain("Review your estimate");
+    expect(readFileSync("src/create/client-workspace.tsx", "utf8")).toContain("Request changes");
+    expect(readFileSync("src/team/admin-project/AdminProject.tsx", "utf8")).toContain("Send revised estimate");
+    expect(readFileSync("src/create/portal-panels.tsx", "utf8")).toContain("Send feedback");
   });
 });

@@ -8,9 +8,9 @@ describe("live workspace tabs", () => {
     expect(page).toContain("<UpdateFeed");
     expect(page).toContain('["files", "Files"]');
     expect(page).not.toContain('["updates", "Updates"]');
-    expect(page).toContain("Not started. The plan opens after payment.");
+    expect(page).toContain("Roadmap available after payment");
     expect(page).toContain("proposalIncludes");
-    expect(page).toContain("rz-road-grid");
+    expect(page).toContain("rz-road-rows");
     expect(page).not.toContain("Scroll sideways");
     expect(page).toContain("Upload a file");
     expect(page).toContain("Need a Square invoice?");

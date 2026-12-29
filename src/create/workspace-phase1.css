@@ -31,27 +31,56 @@
 .rz-phase1-pill.accent { background: #FAE704; color: #231F20; }
 .rz-phase1-pill.quiet { background: transparent; color: #231F20; box-shadow: inset 0 0 0 1px #231F20; }
 .rz-phase1-amount { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 1.6rem; }
-.rz-file-visual { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
-.rz-file-tile {
-  border: 1px solid #E5E7EB;
-  border-radius: 16px;
-  background: #fff;
-  padding: 12px;
-  display: grid;
-  gap: 8px;
-  text-align: left;
-  cursor: pointer;
-  color: inherit;
+.rz-file-list { display: grid; }
+.rz-file-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; align-items: center;
+  min-height: 64px; padding: 8px 0; border-top: 1px solid #E5E7EB;
 }
-.rz-file-tile img { width: 100%; height: 96px; object-fit: cover; border-radius: 12px; background: #F4F6F7; }
-.rz-file-icon {
-  display: grid; place-items: center; height: 96px; border-radius: 12px;
-  background: #F4F6F7; color: #231F20; font: 600 13px Inter, sans-serif;
+.rz-file-open {
+  display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 12px; align-items: center;
+  border: 0; background: transparent; text-align: left; cursor: pointer; color: inherit; padding: 0;
 }
-.rz-card-preview { display: grid; gap: 8px; }
-.rz-card-preview span {
-  display: block; border: 1px solid #E5E7EB; border-radius: 12px; padding: 12px; color: #7A7677; background: #F4F6F7;
+.rz-file-thumb, .rz-file-thumb img, .rz-file-glyph {
+  width: 48px; height: 48px; border-radius: 12px; background: #F4F6F7; object-fit: cover;
 }
+.rz-file-glyph { fill: none; stroke: #231F20; stroke-width: 1.6; padding: 8px; box-sizing: border-box; }
+.rz-file-copy { display: grid; gap: 2px; min-width: 0; }
+.rz-file-copy b { font: 500 16px/1.3 Inter, sans-serif; }
+.rz-file-copy small { font: 400 14px/1.3 Inter, sans-serif; color: #5A5758; }
+.rz-file-link {
+  border: 0; background: transparent; color: #231F20; min-height: 44px; padding: 0 8px;
+  font: 500 14px Inter, sans-serif; cursor: pointer; text-decoration: underline; text-underline-offset: 3px;
+}
+.rz-estimate { display: grid; gap: 12px; padding: 24px; border: 1px solid #E5E7EB; border-radius: 16px; background: #fff; }
+.rz-estimate-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
+.rz-estimate-step { margin: 0; font: 500 14px/1.3 Inter, sans-serif; color: #5A5758; }
+.rz-estimate h2 { margin: 4px 0 0; font: 500 36px/40px Inter, sans-serif; }
+.rz-estimate-amount { margin: 0; font: 600 28px/32px Inter, sans-serif; }
+.rz-estimate-label { margin: 0; font: 500 14px Inter, sans-serif; }
+.rz-estimate-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.rz-checkout-panel { width: min(680px, 100%); padding: 24px; border: 1px solid #E5E7EB; border-radius: 16px; background: #fff; display: grid; gap: 12px; }
+.rz-checkout { display: grid; gap: 12px; }
+.rz-checkout-kicker { margin: 0; font: 500 14px Inter, sans-serif; }
+.rz-checkout-amount { margin: 0; font: 600 32px/36px Inter, sans-serif; }
+.rz-road-rows { display: grid; }
+.rz-road-row { display: grid; grid-template-columns: 88px minmax(0, 1fr) auto auto; gap: 8px; align-items: center; min-height: 44px; border-top: 1px solid #E5E7EB; padding: 8px 0; }
+.rz-status-timeline.is-compact { grid-template-columns: 1fr; }
+.rz-stage-now { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.rz-stage-now p { margin: 0; font: 500 14px Inter, sans-serif; }
+.rz-files-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.rz-files-head h2 { margin: 0; font: 500 22px/1.2 Inter, sans-serif; }
+.rz-versions button { border: 0; border-radius: 999px; min-height: 44px; padding: 0 14px; background: transparent; color: #231F20; font: 500 14px Inter, sans-serif; cursor: pointer; }
+.rz-versions button.is-on { background: #231F20; color: #F4F6F7; }
+/* Tighten the gap under the public pill. The pill itself stays as it is. */
+.rz-flow:has(.rz-lab .rz-toolbar[role="tablist"]) header.site-nav.rz-hd,
+.rz-flow:has(.rz-lab .rz-toolbar[role="tablist"]) header.site-nav.rz-hd.is-stuck { margin-top: 8px !important; top: 8px; }
+.rz-flow:has(.rz-lab .rz-toolbar[role="tablist"]) .rz-lab-page { padding-top: 8px; gap: 10px; }
+.rz-project-bar { width: min(1100px, 100%); }
+.rz-project-meta { display: none; }
+.rz-project-inline { display: contents; }
+.rz-project-bar .readout { color: #fff; padding: 0 12px; font-weight: 500; }
+.rz-pill-accent { background: #FAE704 !important; color: #231F20 !important; }
+.rz-versions { display: flex; flex-wrap: wrap; gap: 8px; }
 .rz-team-only {
   display: inline-flex;
   align-items: center;
@@ -70,3 +99,28 @@
 /* The workspace tab bar is dark, so Notes uses light type there. */
 .rz-notes-on-dark { color: #F4F6F7 !important; box-shadow: inset 0 0 0 1px rgba(244,246,247,.45) !important; background: transparent !important; min-height: 32px; padding: 0 12px; }
 .rz-bell-inline .dot { position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 50%; background: #FAE704; }
+@media (max-width: 800px) {
+  .rz-estimate { padding: 16px; }
+  .rz-estimate h2 { font-size: 24px; line-height: 28px; }
+  .rz-estimate-head { flex-direction: column; }
+  .rz-estimate-actions { display: grid; }
+  .rz-estimate-actions .rz-pill { width: 100%; min-height: 48px; }
+  .rz-checkout-panel { padding: 16px; }
+  .rz-checkout .rz-phase1-pill { width: 100%; min-height: 48px; }
+  .rz-file-row { grid-template-columns: minmax(0, 1fr); }
+  .rz-road-row { grid-template-columns: 1fr; }
+  /* Phone tabs stay one scrolling pill row, with the next tab partly visible. */
+  .rz-project-bar { width: 100%; max-width: 100%; }
+  .rz-project-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; width: 100%; }
+  .rz-project-meta .readout { color: #231F20; padding: 0; font: 500 16px Inter, sans-serif; }
+  .rz-project-meta .rz-bell-inline { flex: none; }
+  /* Notes sits on the light page on phone, so the dark-bar colours would vanish. */
+  .rz-project-meta .rz-notes-on-dark { color: #231F20 !important; box-shadow: inset 0 0 0 1px #231F20 !important; }
+  .rz-project-inline { display: none; }
+  .rz-lab .rz-toolbar[role="tablist"] {
+    display: flex; flex-wrap: nowrap; overflow-x: auto; height: auto; border-radius: 999px;
+    padding: 6px; gap: 4px; mask-image: linear-gradient(90deg, #000 88%, transparent);
+  }
+  .rz-lab .rz-toolbar[role="tablist"] button { width: auto; min-height: 44px; padding: 0 14px; font: 500 14px Inter, sans-serif; }
+  .rz-file-row { grid-template-columns: minmax(0, 1fr) auto; }
+}

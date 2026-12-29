@@ -44,13 +44,14 @@ export const ADMIN_PREVIEW_INVOICE = {
 };
 
 export const ADMIN_PREVIEW_PHASES = [
-  { id: "p1", title: "Concept", due_on: "2026-11-21", status: "done", position: 1 },
-  { id: "p2", title: "Production", due_on: "2026-12-09", status: "in_progress", position: 2 },
-  { id: "p3", title: "Delivery", due_on: "2026-12-19", status: "upcoming", position: 3 },
+  { id: "p1", title: "Concept", due_on: "2027-01-22", status: "done", position: 1 },
+  { id: "p2", title: "Production", due_on: "2027-02-12", status: "in_progress", position: 2 },
+  { id: "p3", title: "Delivery", due_on: "2027-03-01", status: "upcoming", position: 3 },
 ];
 
 export const ADMIN_PREVIEW_FILES = [
   { id: "fold1", name: "Drafts", kind: "folder", audience: "team", is_folder: true, drive_file_id: "fold1" },
-  { id: "f1", name: "Cut 2", kind: "drive", audience: "team", drive_parent_id: "fold1" },
+  { id: "f1", name: "Cut 2", kind: "drive", audience: "team", drive_parent_id: "fold1", mime_type: "video/mp4", thumbnail_url: "/images/holy-water-thumb.jpg" },
   { id: "f2", name: "Finals", kind: "folder", audience: "team_and_client", is_folder: true, drive_file_id: "f2" },
+  { id: "f3", name: "Location still", kind: "deliverable", audience: "team_and_client", mime_type: "image/jpeg", thumbnail_url: "/images/cozal-holy-water-thumb.webp" },
 ];

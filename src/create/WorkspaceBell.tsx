@@ -21,7 +21,6 @@ export default function WorkspaceBell({ preview }: { preview?: boolean }) {
       <button type="button" className="rz-phase1-pill quiet rz-notes-on-dark" onClick={() => setOpen((v) => !v)} aria-label="Notifications">
         Notes{unread ? ` (${unread})` : ""}
       </button>
-      {unread > 0 && <i className="dot" aria-hidden="true" />}
       {open && (
         <div className="rz-phase1-card" style={{ position: "absolute", right: 0, top: 52, zIndex: 5, width: 280 }}>
           {notes.length === 0 && <p className="rz-phase1-muted">No notes yet.</p>}

@@ -44,7 +44,14 @@ export function fileTypeLabel(mime: string | null | undefined, isFolder?: boolea
   if (type.startsWith("image/")) return "Image";
   if (type.includes("pdf")) return "PDF";
   if (type.includes("document") || type.includes("word")) return "Doc";
-  return "File";
+  // A generic document mark, never a tile that only says File.
+  return "Document";
+}
+
+/** Images and video can show a real still. Other types use a drawn icon. */
+export function fileShowsThumb(mime: string | null | undefined, thumb?: string | null) {
+  const type = String(mime || "");
+  return Boolean(thumb) && (type.startsWith("image/") || type.startsWith("video/"));
 }
 
 /** Compact type mark for a file row. Three letters read faster than a single initial. */
@@ -63,7 +70,7 @@ export function formatCad(cents: number) {
 }
 
 /** Drive calls from the browser may name a project. They may never name a folder or file. */
-export function driveRequest(releaseId: string, action: "list" | "open" | "upload" | "share", extra: Record<string, unknown> = {}) {
+export function driveRequest(releaseId: string, action: "list" | "open" | "upload" | "share" | "revoke", extra: Record<string, unknown> = {}) {
   // parent_id is a stored folder row on this project, never a raw Drive folder the client typed.
   const { folderId: _folder, folder_id: _folder2, fileId: _file, file_id: _file2, ...safe } = extra;
   return { release_id: releaseId, action, ...safe };

@@ -7,6 +7,7 @@ import { estimateStatusLabel, estimateTotalCents, type LineItem } from "../../..
 import ClientWorkspace from "@/create/client-workspace";
 import WorkspaceFiles, { type BrowseRow } from "@/create/WorkspaceFiles";
 import { ADMIN_PREVIEW, ADMIN_PREVIEW_CALLS, ADMIN_PREVIEW_DELIVERABLES, ADMIN_PREVIEW_ESTIMATE, ADMIN_PREVIEW_FILES, ADMIN_PREVIEW_PHASES, ADMIN_PREVIEW_UPDATES } from "./preview-model";
+import "@/create/workspace-phase1.css";
 import "./admin-project.css";
 
 type Phase = { id: string; title: string; due_on: string | null; status: string; position: number };
@@ -42,7 +43,11 @@ export default function AdminProject() {
   const [note, setNote] = useState("");
   const [asClient, setAsClient] = useState(false);
   const [confirmSend, setConfirmSend] = useState(false);
+  // Sent estimates stay read-only until the team chooses Edit estimate.
+  const [editing, setEditing] = useState(!preview);
+  const [datesOpen, setDatesOpen] = useState(false);
   const total = estimateTotalCents(lines, 0);
+  const sent = estimate?.status === "sent" || estimate?.status === "accepted" || estimate?.status === "revision_requested";
 
   const load = async () => {
     if (preview || !id) return;
@@ -63,6 +68,7 @@ export default function AdminProject() {
       setScope(row.scope);
       setValidUntil(row.valid_until || "");
       setLines(Array.isArray(row.line_items) && row.line_items.length ? row.line_items : [{ label: row.scope || "Project", qty: 1, unit_cents: row.price_cents }]);
+      setEditing(row.status === "draft" || !row.status);
     }
     setInvoice(((invoices as Invoice[] | null) || [])[0] || null);
     setPhases((phaseRows as Phase[]) || []);
@@ -75,12 +81,13 @@ export default function AdminProject() {
   useEffect(() => { void load(); }, [id, preview]);
 
   const saveAndSend = async () => {
-    if (preview) { setEstimate({ id: "est1", scope, price_cents: total, status: "sent", valid_until: validUntil, line_items: lines }); setConfirmSend(false); setNote("Estimate sent in preview."); return; }
+    if (preview) { setEstimate({ id: "est1", scope, price_cents: total, status: "sent", valid_until: validUntil, line_items: lines }); setConfirmSend(false); setEditing(false); setNote("Estimate sent in preview."); return; }
     const saved = await supabase.rpc("rz_save_estimate" as never, { p_release: id, p_scope: scope, p_price_cents: total, p_line_items: lines, p_valid_until: validUntil || null, p_roadmap: [] } as never);
     if (saved.error || !saved.data) { setNote("The estimate did not save."); return; }
     const sent = await supabase.rpc("rz_send_estimate" as never, { p_release: id, p_estimate: saved.data } as never);
     setNote(sent.error ? "The estimate did not send." : "Estimate sent. No invoice yet.");
     setConfirmSend(false);
+    setEditing(false);
     void load();
   };
 
@@ -120,51 +127,74 @@ export default function AdminProject() {
 
   return (
     <div className="rz-admin-project">
+      <p className="rz-admin-back"><a href="#/projects?tab=pipeline">Projects</a></p>
       <div className="rz-admin-strip">
-        <a href="#/projects?tab=pipeline">Projects</a>
         <h1>{project.title || "Project"}</h1>
-        <span className="rz-status-pill">{STATUS_LABEL[project.client_status] || project.client_status}</span>
-        <button type="button" className="rz-admin-pill accent" onClick={() => setAsClient(true)}>Preview as client</button>
+        <span className="rz-status-pill">{estimate?.status === "sent" ? "Estimate sent · Awaiting client approval" : (STATUS_LABEL[project.client_status] || project.client_status)}</span>
+        <button type="button" className="rz-admin-pill quiet" onClick={() => setAsClient(true)}>Preview as client</button>
         <a className="rz-admin-pill quiet" href={`/workspace/${project.id}`}>Open client workspace</a>
       </div>
       <div className="rz-status-strip">
         <div><small>Estimate</small><b>{estimateStatusLabel(estimate?.status)}</b></div>
-        <div><small>Approval</small><b>{estimate?.status === "accepted" ? "Approved" : estimate?.status === "revision_requested" ? "Changes requested" : "Waiting"}</b></div>
-        <div><small>Payment</small><b>{invoice ? `${invoice.status} · ${formatCad(invoice.amount_cents)}` : "No charge until approval"}</b></div>
+        <div><small>Approval</small><b>{estimate?.status === "accepted" ? "Approved" : estimate?.status === "revision_requested" ? "Changes requested" : "Awaiting client approval"}</b></div>
+        <div><small>Payment</small><b>{invoice ? `${invoice.status} · ${formatCad(invoice.amount_cents)}` : "Invoice created after approval"}</b></div>
       </div>
       {note && <p>{note}</p>}
       <div className="rz-admin-grid">
         <section className="rz-admin-card">
           <h2>Estimate</h2>
-          <label>Scope<textarea value={scope} onChange={(e) => setScope(e.target.value)} rows={4} /></label>
-          <div className="rz-line-head"><span>Item</span><span>Qty</span><span>Amount CAD</span></div>
-          {lines.map((line, i) => (
-            <div key={i} className="rz-line-row">
-              <input value={line.label} aria-label={`Line ${i + 1} name`} onChange={(e) => setLines((rows) => rows.map((row, n) => n === i ? { ...row, label: e.target.value } : row))} />
-              <input value={line.qty} aria-label={`Line ${i + 1} quantity`} onChange={(e) => setLines((rows) => rows.map((row, n) => n === i ? { ...row, qty: Number(e.target.value) || 0 } : row))} />
-              <input value={(line.unit_cents / 100).toString()} aria-label={`Line ${i + 1} amount`} onChange={(e) => setLines((rows) => rows.map((row, n) => n === i ? { ...row, unit_cents: Math.round(Number(e.target.value) * 100) || 0 } : row))} />
-            </div>
-          ))}
-          <button type="button" className="rz-admin-pill quiet" onClick={() => setLines((rows) => [...rows, { label: "", qty: 1, unit_cents: 0 }])}>Add line</button>
-          <label>Valid until<input type="date" value={validUntil} onChange={(e) => setValidUntil(e.target.value)} /></label>
-          <p className="rz-admin-amount">Total {formatCad(total)}</p>
-          {!confirmSend ? (
-            <button type="button" className="rz-admin-pill" onClick={() => setConfirmSend(true)}>Send estimate</button>
+          {sent && !editing ? (
+            <>
+              <p>{scope}</p>
+              <ul className="rz-admin-lines">
+                {lines.map((line) => <li key={line.label}>{line.label} · {formatCad(line.qty * line.unit_cents)}</li>)}
+              </ul>
+              <p>Valid through {validUntil ? new Date(validUntil + "T12:00:00").toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric" }) : "Date open"}</p>
+              <p className="rz-admin-amount">Total {formatCad(total)}</p>
+              <p>Invoice created after approval</p>
+              <button type="button" className="rz-admin-pill quiet" onClick={() => setEditing(true)}>Edit estimate</button>
+            </>
           ) : (
-            <div>
-              <p>Send this estimate to {project.creator_email || "the client email on the project"}? No Square invoice is created yet.</p>
-              <button type="button" className="rz-admin-pill accent" onClick={() => void saveAndSend()}>Confirm send</button>
-              <button type="button" className="rz-admin-pill quiet" onClick={() => setConfirmSend(false)}>Cancel</button>
-            </div>
+            <>
+              <label>Scope and deliverables<textarea value={scope} onChange={(e) => setScope(e.target.value)} rows={4} /></label>
+              <div className="rz-line-head"><span>Item</span><span>Qty</span><span>Amount (CAD)</span></div>
+              {lines.map((line, i) => (
+                <div key={i} className="rz-line-row">
+                  <input value={line.label} aria-label={`Line ${i + 1} name`} onChange={(e) => setLines((rows) => rows.map((row, n) => n === i ? { ...row, label: e.target.value } : row))} />
+                  <input value={line.qty} aria-label={`Line ${i + 1} quantity`} onChange={(e) => setLines((rows) => rows.map((row, n) => n === i ? { ...row, qty: Number(e.target.value) || 0 } : row))} />
+                  <input value={(line.unit_cents / 100).toString()} aria-label={`Line ${i + 1} amount`} onChange={(e) => setLines((rows) => rows.map((row, n) => n === i ? { ...row, unit_cents: Math.round(Number(e.target.value) * 100) || 0 } : row))} />
+                </div>
+              ))}
+              <button type="button" className="rz-admin-pill quiet" onClick={() => setLines((rows) => [...rows, { label: "", qty: 1, unit_cents: 0 }])}>Add line</button>
+              <label>Valid through<input type="date" value={validUntil} onChange={(e) => setValidUntil(e.target.value)} /></label>
+              <p className="rz-admin-amount">Total {formatCad(total)}</p>
+              {!confirmSend ? (
+                <button type="button" className="rz-admin-pill" onClick={() => setConfirmSend(true)}>{sent ? "Send revised estimate" : "Send estimate"}</button>
+              ) : (
+                <div>
+                  <p>Send this estimate to {project.creator_email || "the client email on the project"}? This emails the estimate. No Square invoice is created yet.</p>
+                  <button type="button" className="rz-admin-pill accent" onClick={() => void saveAndSend()}>Confirm send</button>
+                  <button type="button" className="rz-admin-pill quiet" onClick={() => setConfirmSend(false)}>Cancel</button>
+                </div>
+              )}
+            </>
           )}
         </section>
         <section className="rz-admin-card">
           <h2>Drive folder</h2>
           <p>{project.drive_folder_id ? "A folder is attached." : "No folder attached yet."}</p>
-          <label>Search Drive folders<input value={folderQuery} onChange={(e) => setFolderQuery(e.target.value)} /></label>
-          <button type="button" className="rz-admin-pill quiet" onClick={() => void searchFolders()}>Search folders</button>
+          <p>Client access: Access unverified</p>
+          <label>Search Drive folders
+            <span className="rz-admin-search">
+              <input value={folderQuery} onChange={(e) => setFolderQuery(e.target.value)} />
+              <button type="button" className="rz-admin-pill quiet" onClick={() => void searchFolders()}>Search</button>
+            </span>
+          </label>
           {folders.map((folder) => (
-            <button key={folder.id} type="button" className="rz-admin-pill quiet" onClick={() => void attach(folder.id)}>{folder.name}</button>
+            <div key={folder.id} className="rz-admin-folder">
+              <span>{folder.name}</span>
+              <button type="button" className="rz-admin-pill quiet" onClick={() => void attach(folder.id)}>Attach folder</button>
+            </div>
           ))}
           <button type="button" className="rz-admin-pill quiet" onClick={() => preview ? setNote("Drive refreshed in preview.") : supabase.functions.invoke("google-drive-sync", { body: { release_id: id } }).then(() => load())}>Refresh Drive</button>
           <label className="rz-email-toggle">
@@ -178,6 +208,8 @@ export default function AdminProject() {
       </div>
       <section className="rz-admin-card">
         <h2>Roadmap and deadlines</h2>
+        <button type="button" className="rz-admin-pill quiet" onClick={() => setDatesOpen((v) => !v)}>{datesOpen ? "Hide dates" : "Edit dates"}</button>
+        {datesOpen && (
         <div className="rz-phase-list">
           {phases.map((phase) => (
             <article key={phase.id} className="rz-phase-item">
@@ -192,6 +224,8 @@ export default function AdminProject() {
             </article>
           ))}
         </div>
+        )}
+        {!datesOpen && phases.map((phase) => <p key={phase.id}>{phase.title} · {phase.due_on || "Date open"}</p>)}
       </section>
       <WorkspaceFiles
         files={files}
@@ -203,6 +237,8 @@ export default function AdminProject() {
           if (!preview) {
             void supabase.rpc("rz_set_file_audience" as never, { p_release: id, p_file: file.id, p_audience: audience } as never);
             if (audience === "team_and_client") void supabase.functions.invoke("google-drive-workspace-files", { body: { release_id: id, action: "share", row_id: file.id } });
+            // Hiding a file or folder also drops the client's Drive reader grant.
+            else void supabase.functions.invoke("google-drive-workspace-files", { body: { release_id: id, action: "revoke", row_id: file.id } });
           }
         }}
       />

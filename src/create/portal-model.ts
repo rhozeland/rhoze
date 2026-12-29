@@ -128,8 +128,11 @@ export const DEMO_DELIVERABLE = {
   title: "Opening shot",
   version: 2,
   image: "/images/cozal-holy-water-thumb.webp",
-  versions: ["Version 2 · today", "Version 1 · Monday"],
-  comments: [{ at: "0:12", body: "Hold the opening one beat longer." }],
+  versions: ["Version 2 · Today", "Version 1 · Monday"],
+  comments: [
+    { at: "0:12", body: "Hold the opening one beat longer.", version: "Version 2 · Today" },
+    { at: "0:04", body: "The first frame sits a little dark.", version: "Version 1 · Monday" },
+  ],
 };
 
 export const DEMO_PAY = [

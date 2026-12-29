@@ -47,7 +47,7 @@ export function CreatorPass({ userId }: { userId: string }) {
 const PASS_BENEFITS = [
   { icon: ShoppingBag, label: "Rhozeland merch", copy: "Objects and apparel in the Shop.", href: "/shop" },
   { icon: CalendarClock, label: "Book sessions", copy: "Credits cover a 20-minute call with the team.", href: "/start" },
-  { icon: Rocket, label: "Fund your project", copy: "Put rewards toward your own project’s budget.", href: "/start" },
+  { icon: Rocket, label: "Keep a record", copy: "Points mark work you finished. They have no cash value.", href: "/rewards" },
 ];
 export function PassBenefits() {
   const [perCredit, setPerCredit] = useState<number | null>(null);
@@ -67,6 +67,6 @@ export function PassBenefits() {
     <h3>What it’s for</h3>
     <p className="rz-standings-note">Everything you earn comes from work you actually did. Here’s what it turns into.</p>
     <ul>{PASS_BENEFITS.map(b => <li key={b.label}><a href={b.href}><span className="rz-pass-benefit-icon"><b.icon size={18} strokeWidth={1.75}/></span><span><b>{b.label}</b><small>{b.copy}</small></span><ArrowUpRight size={13}/></a></li>)}</ul>
-    <p className="rz-standings-note">{perCredit ? `${perCredit.toLocaleString()} $RHOZE = 1 credit. ` : ""}Shop checkout is card payment for now — reward redemption is coming.</p>
+    <p className="rz-standings-note">{perCredit ? `${perCredit.toLocaleString()} Rhoze points = 1 credit. ` : ""}Shop checkout is card payment for now. Points cannot be withdrawn.</p>
   </section>;
 }

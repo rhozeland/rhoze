@@ -40,8 +40,10 @@ export default function ClientDashboard({ demo = false }: { demo?: boolean }) {
         id: row.id, title: row.title || "Untitled", status: row.client_status, cover: row.cover_url, unread: 0, next: nextAction(row.client_status),
       })));
       setLoading(false);
-      db.from("rz_points_ledger").select("points").eq("user_id", user.id).then(({ data: ledger }: { data: { points: number }[] | null }) => {
-        setPoints((ledger || []).reduce((sum, row) => sum + Number(row.points || 0), 0));
+      // Workspace points come from the same ledger as the Rewards page.
+      db.rpc("my_rewards").then(({ data }: { data: { balance?: number }[] | { balance?: number } | null }) => {
+        const row = Array.isArray(data) ? data[0] : data;
+        setPoints(Number(row?.balance ?? 0));
       });
       db.from("rz_notifications").select("id,body,link,read_at").eq("user_id", user.id).order("created_at", { ascending: false }).limit(20).then(({ data: alerts }: { data: Note[] | null }) => {
         setNotes(alerts || []);
@@ -82,7 +84,7 @@ export default function ClientDashboard({ demo = false }: { demo?: boolean }) {
                 <span className="lvl">{track.level}</span>
                 <b>{points}</b>
                 <p>{track.remain ? `${track.remain} points to ${track.next}.` : "Gold, the top of the house."}</p>
-                <p>Spend them as credit on the next project.</p>
+                <p>Rhoze points have no cash value and cannot be withdrawn.</p>
                 <div className="rz-level-bar" style={{ ["--p" as string]: `${track.pct}%` }}><i /></div>
               </aside>}
             </div>

@@ -1,4 +1,4 @@
-// $RHOZE rewards card: balance, recent activity, and how-to-earn for public accounts.
+// Rhoze points card: balance, recent activity, and how-to-earn for public accounts.
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import "./rewards.css";
@@ -10,7 +10,6 @@ export const REWARD_AMOUNTS = {
   release_published: 500,
   project_like: 25,
   role_application: 100,
-  project_payment_per_dollar: 1,
 } as const;
 
 export type RewardEntry = {
@@ -24,13 +23,18 @@ export type RewardEntry = {
 
 export function formatRhoze(amount: number | null | undefined): string {
   const n = Number(amount ?? 0);
-  return `${n.toLocaleString("en-US")} $RHOZE`;
+  // Rewards are Rhoze points. $RHOZE is only the on-chain token.
+  return `${n.toLocaleString("en-US")} points`;
 }
 
 const KIND_LABEL: Record<string, string> = {
   release_published: "Release published",
   project_like: "Liked a project",
   role_application: "Role application",
+  project_payment: "Paid toward a project",
+  complete_project: "Completed a project",
+  send_request: "Send request recorded",
+  send_refund: "Send request closed. Points returned",
 };
 
 export function rewardEntryLabel(entry: Pick<RewardEntry, "kind" | "reason">): string {
@@ -56,11 +60,11 @@ export function RewardsCard({ userId, hideEmpty = false }: { userId: string; hid
 
   if (hideEmpty && (balance === null || (balance === 0 && !entries.length))) return null;
   return (
-    <section className="rz-pf-sec rz-rewards-card" aria-label="$RHOZE rewards">
-      <h2>Rewards balance</h2>
+    <section className="rz-pf-sec rz-rewards-card" aria-label="Rhoze points">
+      <h2>Rhoze points</h2>
       <div className="rz-rewards-balance">
         <span className="rz-rewards-balance-label">Your balance</span>
-        <strong>{err ? "—" : formatRhoze(balance)}</strong>
+        <strong>{err ? "..." : formatRhoze(balance)}</strong>
       </div>
 
       {(!hideEmpty || entries.length > 0) && <div className="rz-sup-block">
@@ -70,7 +74,7 @@ export function RewardsCard({ userId, hideEmpty = false }: { userId: string; hid
         ) : balance === null ? (
           <p className="rz-pf-empty">Loading…</p>
         ) : !entries.length ? (
-          <p className="rz-pf-empty">No activity yet. Start earning $RHOZE below.</p>
+          <p className="rz-pf-empty">No activity yet. Start earning Rhoze points below.</p>
         ) : (
           <ul className="rz-rewards-list">
             {entries.map((e) => (
@@ -89,12 +93,10 @@ export function RewardsCard({ userId, hideEmpty = false }: { userId: string; hid
           <li><span>Publish a project</span><b>+{formatRhoze(REWARD_AMOUNTS.release_published)}</b></li>
           <li><span>Like a project</span><b>+{formatRhoze(REWARD_AMOUNTS.project_like)}</b></li>
           <li><span>Apply to collaborate on a project</span><b>+{formatRhoze(REWARD_AMOUNTS.role_application)}</b></li>
-          <li><span>Pay toward your project (per dollar)</span><b>+{formatRhoze(REWARD_AMOUNTS.project_payment_per_dollar)}</b></li>
           <li><span>Refer people</span><b>Coming soon</b></li>
         </ul>
+        <p className="rz-pf-empty">Rhoze points have no cash value and cannot be withdrawn.</p>
       </div>
-
-      {/* Payout requests stay off the public site. The balance and how-to-earn list remain. */}
     </section>
   );
 }

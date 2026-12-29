@@ -40,7 +40,7 @@ Deno.serve(async (req) => {
       sb.from("rz_invoices").select("kind,status,paid_at,amount_cents").eq("release_id", releaseId),
       sb.from("profiles").select("display_name,avatar_url,bio,website,portfolio_url,social_handle").eq("id", user.id).maybeSingle(),
       sb.from("creator_directory").select("display_name,photo_url,bio,instagram_url,website_url,portfolio_url").eq("user_id", user.id).maybeSingle(),
-      sb.from("rz_points_ledger").select("kind,points,reference,created_at").eq("user_id", user.id).order("created_at", { ascending: false }),
+      sb.from("user_rewards_ledger").select("kind,amount,ref_id,created_at").eq("user_id", user.id).order("created_at", { ascending: false }),
     ]);
     const fileRows = files || [];
     // `files: true` means every file. An id list still means only those files.
@@ -55,7 +55,8 @@ Deno.serve(async (req) => {
       portfolio: profile?.portfolio_url || creator?.portfolio_url,
       handle: profile?.social_handle,
       instagram: creator?.instagram_url,
-      ledger: ledger || [],
+      // Map the member ledger onto the handoff packet. amount is the points value.
+      ledger: (ledger || []).map((row) => ({ kind: row.kind, points: row.amount, reference: row.ref_id, created_at: row.created_at })),
     });
     const snapshot = buildSnapshot({
       release_id: releaseId,

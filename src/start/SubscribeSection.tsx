@@ -145,7 +145,7 @@ export default function SubscribeSection({
                 <ul className="text-xs text-muted-foreground mt-4 space-y-1.5 flex-1">
                   <li className="flex items-start gap-2"><Check className="w-3 h-3 mt-0.5 text-primary shrink-0" /> Priority queue</li>
                   <li className="flex items-start gap-2"><Check className="w-3 h-3 mt-0.5 text-primary shrink-0" /> Rollover unused credits (30d)</li>
-                  <li className="flex items-start gap-2"><Coins className="w-3 h-3 mt-0.5 text-primary shrink-0" /> $RHOZE yield per dollar spent</li>
+                  <li className="flex items-start gap-2"><Coins className="w-3 h-3 mt-0.5 text-primary shrink-0" /> Rhoze points for taking part, with no cash value</li>
                   {t.description && <li className="text-muted-foreground/80 pt-1">{t.description}</li>}
                 </ul>
 

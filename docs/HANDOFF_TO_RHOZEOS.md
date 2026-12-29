@@ -26,7 +26,7 @@ The row flips to `used`. A second call returns `409` and `token_reused`. A bad o
 
 Snapshot fields: `schema_version`, `source` (`rhozeland`), `source_ref` (release id), `project` (title, summary, creator_name, cover_url, categories), `pitch` (goal_cad, deadline_at, backers_get), `roadmap` (title, deliverable, due_on, status), `team` (name, role), `files`, `payments`, `account`.
 
-`account` is the link between the two sites. It carries `user_id`, `email`, `email_verified`, `name`, `avatar_url`, `bio`, `socials` (`website`, `portfolio`, `handle`, `instagram`), `points_balance`, and `rewards` (`total` plus up to 8 recent `rz_points_ledger` rows: `kind`, `points`, `reference`, `created_at`). Payroll, phone, and address are not included. `points_balance` is also a claim on the token. The same handoff writes `rhozeos_links` as `sent` until RhozeOS stores `rhozeos_user_id`, which this site shows as connected.
+`account` is the link between the two sites. It carries `user_id`, `email`, `email_verified`, `name`, `avatar_url`, `bio`, `socials` (`website`, `portfolio`, `handle`, `instagram`), `points_balance`, and `rewards` (`total` plus up to 8 recent `user_rewards_ledger` rows mapped as `kind`, `points`, `reference`, `created_at`). Payroll, phone, and address are not included. Rhoze points have no cash value. The same handoff writes `rhozeos_links` as `sent` until RhozeOS stores `rhozeos_user_id`, which this site shows as connected.
 
 Payments are included only when the owner ticks them, and each row has `visibility: "owner"` and `source: "square"`. Roadmap rows do not include amounts. Team rows do not include email.
 

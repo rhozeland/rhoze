@@ -1,7 +1,7 @@
 // Rewards explainer in the v2 system: Aurora header with the member's balance, then Earn, Level up and Redeem.
 // Rhoze points are loyalty rewards only. No prices, no investing, nothing that is not live without a Coming soon chip.
 import { useEffect, useState } from "react";
-import { ArrowUpRight, CheckCircle2, CreditCard, Handshake, Heart, Award, type LucideIcon } from "lucide-react";
+import { ArrowUpRight, CheckCircle2, Handshake, Heart, Award, type LucideIcon } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { REWARD_AMOUNTS } from "./Rewards";
 import { passLevel } from "./pass-logic";
@@ -11,7 +11,7 @@ import "./rewards-v2.css";
 
 const db = supabase as any;
 const n = (v: number) => v.toLocaleString("en-US");
-const ICONS: Record<string, LucideIcon> = { release_published: CheckCircle2, role_application: Handshake, project_like: Heart, project_payment: CreditCard };
+const ICONS: Record<string, LucideIcon> = { release_published: CheckCircle2, role_application: Handshake, project_like: Heart };
 
 export default function RewardsIntro({ userId, onSignIn }: { userId?: string | null; onSignIn?: () => void }) {
   const [balance, setBalance] = useState<number | null>(null);
@@ -50,7 +50,7 @@ export default function RewardsIntro({ userId, onSignIn }: { userId?: string | n
 
     <section className="rz-rw2-sec" aria-labelledby="rw-earn">
       <p className="rz-mono">01 / Earn</p><h2 id="rw-earn">Earn</h2>
-      <ul className="rz-rw2-grid">{EARN_ACTIONS.map((a) => { const Icon = ICONS[a.kind]; const amount = a.kind === "project_payment" ? `+${n(REWARD_AMOUNTS.project_payment_per_dollar)} per dollar` : `+${n(amounts[a.kind])}`; return <li key={a.kind} className="rz-rw2-card"><Icon size={22} strokeWidth={1.75} aria-hidden /><b>{a.title}</b><p>{a.note}</p><span className="rz-rw2-amount">{amount}<small className="rz-mono"> points</small></span></li>; })}</ul>
+      <ul className="rz-rw2-grid">{EARN_ACTIONS.map((a) => { const Icon = ICONS[a.kind]; const amount = `+${n(amounts[a.kind])}`; return <li key={a.kind} className="rz-rw2-card"><Icon size={22} strokeWidth={1.75} aria-hidden /><b>{a.title}</b><p>{a.note}</p><span className="rz-rw2-amount">{amount}<small className="rz-mono"> points</small></span></li>; })}</ul>
       <p className="rz-rw2-note">Each action counts once per project or role, so repeating it adds nothing. The Rhozeland team can also add points for contributions.</p>
     </section>
 

@@ -52,10 +52,10 @@ describe("rhozeos handoff contract", () => {
       instagram: "ada.film",
       ledger: [
         { kind: "complete_project", points: 80, reference: "rel-1", created_at: "2026-12-01" },
-        { kind: "pay_on_time", points: 40, reference: "rel-1:deposit", created_at: "2026-11-01" },
+        { kind: "release_published", points: 500, reference: "rel-1", created_at: "2026-11-01" },
       ],
     });
-    expect(account.points_balance).toBe(120);
+    expect(account.points_balance).toBe(580);
     expect(account.rewards.recent).toHaveLength(2);
     expect(account.socials.website).toBe("");
     expect(account.socials.portfolio).toBe("https://rhozeland.com/ada");

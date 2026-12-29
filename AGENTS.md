@@ -19,7 +19,7 @@
 - Render ExclusiveFeed inside ReleasePage using its wallet provider and public release record; redirect legacy Exclusive URLs to the release tab, preserving signature-gated reads without duplicate shells.
 - Store per-project workspace choices (makers, timeline, public section switches) inside the release `answers` JSON saved via `release_save`, because the owner-checked save path already protects them and no schema change is needed.
 - Read scoped rules in `src/create/AGENTS.md` and `src/shop/AGENTS.md` before editing those directories.
-- Award public-account $RHOZE rewards only through database triggers into `user_rewards_ledger` (unique per user/kind/reference, amounts in `rz_reward_amount`), because clients must never mint rewards and repeated actions must not farm them.
+- Award public-account Rhoze points only through database triggers or server/admin functions into `user_rewards_ledger` (unique per user/kind/reference, amounts in `rz_reward_amount`), because clients must never mint rewards and repeated actions must not farm them. Rhoze points have no cash value. `$RHOZE` is only the on-chain token.
 - Keep the slide deck in its own Vite entry so it never alters the website.
 - Deck screenshots use the published host on localhost (no asset CDN in Vite).
 

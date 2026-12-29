@@ -1,6 +1,6 @@
-// Start page — signed-in shows the embedded client dashboard + inline subscribe.
+// Start page: signed-in shows the embedded client dashboard + inline subscribe.
 // Signed-out shows a form-first concierge (unlocks 5 AI turns after email) +
-// inline branded subscribe. Custodial Rhoze Wallet auto-provisions on sign-in.
+// inline branded subscribe. Custodial wallets are retired and are not created here.
 import { useEffect, useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -100,11 +100,10 @@ export default function StartPage({ embedded = false }: { embedded?: boolean }) 
   useEffect(() => {
     if (!session) { setRhozeBalance(null); return; }
     (async () => {
-      const { data: pcs } = await supabase.from("project_clients").select("project_id").eq("user_id", session.user.id);
-      const ids = (pcs ?? []).map((r) => r.project_id);
-      if (!ids.length) { setRhozeBalance(0); return; }
-      const { data: bals } = await supabase.from("rhoze_balances").select("balance").in("project_id", ids);
-      setRhozeBalance((bals ?? []).reduce((a, r) => a + Number(r.balance ?? 0), 0));
+      // Nav balance is Rhoze points from the member ledger, not project rhoze_balances.
+      const { data } = await (supabase as any).rpc("my_rewards");
+      const row = Array.isArray(data) ? data[0] : data;
+      setRhozeBalance(Number(row?.balance ?? 0));
     })();
   }, [session?.user?.id]);
 
@@ -142,7 +141,7 @@ export default function StartPage({ embedded = false }: { embedded?: boolean }) 
 
   return (
     <div className={embedded ? "bg-background text-foreground" : "min-h-screen bg-background text-foreground"}>
-      {!embedded && <SiteNav signIn={() => setAuthOpen(true)} signedIn={!!session} extra={session ? <><span className="hidden sm:flex items-center gap-1 text-xs"><Coins className="w-3 h-3" />{rhozeBalance?.toLocaleString() ?? "…"} $RHOZE</span><a className="sn-signin" href="/portal">Portal</a></> : undefined} />}
+      {!embedded && <SiteNav signIn={() => setAuthOpen(true)} signedIn={!!session} extra={session ? <><span className="hidden sm:flex items-center gap-1 text-xs"><Coins className="w-3 h-3" />{rhozeBalance?.toLocaleString() ?? "…"} points</span><a className="sn-signin" href="/portal">Portal</a></> : undefined} />}
 
       <main className={embedded ? "max-w-6xl mx-auto px-3 md:px-5 py-4 md:py-6 space-y-8" : "max-w-6xl mx-auto px-4 md:px-6 py-6 md:py-10 space-y-10"}>
         {!authReady ? (

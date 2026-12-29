@@ -1,13 +1,13 @@
 // Public Square webhook. Signature is checked before any write. Repeated event ids are ignored.
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { squareSignature, timingSafeEqual } from "../_shared/square.ts";
+import { squareSignature, squareWebhookUrl, timingSafeEqual } from "../_shared/square.ts";
 import { paidAmountMatches, paidCentsFromEvent } from "../_shared/invoice-fields.ts";
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("ok", { status: 200 });
   const raw = await req.text();
   const key = Deno.env.get("SQUARE_WEBHOOK_SIGNATURE_KEY") || "";
-  const notify = Deno.env.get("SQUARE_WEBHOOK_URL") || "";
+  const notify = squareWebhookUrl(Deno.env.get("SQUARE_WEBHOOK_URL"), Deno.env.get("SUPABASE_URL"));
   const header = req.headers.get("x-square-hmacsha256-signature") || "";
   if (!key || !notify) return new Response("missing signature config", { status: 500 });
   const expect = await squareSignature(key, notify, raw);

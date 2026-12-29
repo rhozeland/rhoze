@@ -1,7 +1,7 @@
 // Team only. Creates or links one Drive folder for a project.
 // The parent folder comes from GOOGLE_DRIVE_PARENT_FOLDER_ID, never from the client.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
-import { cleanDriveId } from "../_shared/drive-scope.ts";
+import { CLIENT_WORKSPACES_FOLDER, cleanDriveId, clientWorkspacesQuery } from "../_shared/drive-scope.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -61,8 +61,23 @@ Deno.serve(async (req) => {
 
   if (release.drive_folder_id) return json({ connected: true, folder_id: release.drive_folder_id, folder_url: release.drive_folder_url, reused: true });
 
-  const parent = cleanDriveId(Deno.env.get("GOOGLE_DRIVE_PARENT_FOLDER_ID"));
-  if (!parent) return json({ connected: true, error: "Set GOOGLE_DRIVE_PARENT_FOLDER_ID to the parent Drive folder." }, 400);
+  let parent = cleanDriveId(Deno.env.get("GOOGLE_DRIVE_PARENT_FOLDER_ID"));
+  if (!parent) {
+    // No parent id was set, so keep project folders in one private My Drive folder.
+    const found = await fetch(`${GATEWAY}/files?${new URLSearchParams({ q: clientWorkspacesQuery(), fields: "files(id,name)", pageSize: "1" })}`, { headers: driveHeaders() });
+    const listed = await found.json().catch(() => ({ files: [] }));
+    parent = cleanDriveId(listed.files?.[0]?.id);
+    if (!parent) {
+      const madeParent = await fetch(`${GATEWAY}/files`, {
+        method: "POST",
+        headers: driveHeaders(),
+        body: JSON.stringify({ name: CLIENT_WORKSPACES_FOLDER, mimeType: "application/vnd.google-apps.folder", parents: ["root"] }),
+      });
+      const created = await madeParent.json().catch(() => ({}));
+      parent = cleanDriveId(created.id);
+    }
+  }
+  if (!parent) return json({ connected: true, error: "Could not open the client workspaces folder." }, 502);
 
   const name = `${(release.title || "Project").slice(0, 80)}`;
   const made = await fetch(`${GATEWAY}/files`, {

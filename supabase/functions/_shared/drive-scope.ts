@@ -12,3 +12,10 @@ export function folderFromProject(row: { drive_folder_id?: string | null } | nul
 export function rejectClientFolder(body: Record<string, unknown>) {
   return body.folderId != null || body.folder_id != null || body.fileId != null || body.file_id != null;
 }
+
+export const CLIENT_WORKSPACES_FOLDER = "Rhozeland Client Workspaces";
+
+/** Find the private parent folder in the connected account's My Drive. */
+export function clientWorkspacesQuery() {
+  return `name = '${CLIENT_WORKSPACES_FOLDER}' and mimeType = 'application/vnd.google-apps.folder' and 'root' in parents and trashed = false`;
+}

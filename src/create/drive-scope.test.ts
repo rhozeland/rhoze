@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanDriveId, folderFromProject, rejectClientFolder } from "../../supabase/functions/_shared/drive-scope";
+import { CLIENT_WORKSPACES_FOLDER, cleanDriveId, clientWorkspacesQuery, folderFromProject, rejectClientFolder } from "../../supabase/functions/_shared/drive-scope";
 
 describe("drive folder scope", () => {
   it("reads the folder from the project record only", () => {
@@ -11,5 +11,10 @@ describe("drive folder scope", () => {
     expect(rejectClientFolder({ release_id: "r1" })).toBe(false);
     expect(rejectClientFolder({ folderId: "abc" })).toBe(true);
     expect(rejectClientFolder({ file_id: "xyz" })).toBe(true);
+  });
+  it("looks up the private client workspaces folder in My Drive", () => {
+    expect(CLIENT_WORKSPACES_FOLDER).toBe("Rhozeland Client Workspaces");
+    expect(clientWorkspacesQuery()).toContain("'root' in parents");
+    expect(clientWorkspacesQuery()).toContain("Rhozeland Client Workspaces");
   });
 });

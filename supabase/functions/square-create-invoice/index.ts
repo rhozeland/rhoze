@@ -3,15 +3,16 @@
 // A second call reuses the existing invoice. Tests must not call this against live Square.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
-import { SQUARE_VERSION, squareHost } from "../_shared/square.ts";
+import { squareLocationId } from "../_shared/square.ts";
+import { squareFetch, squareReady } from "../_shared/square-client.ts";
 import { deriveInvoiceFields } from "../_shared/invoice-fields.ts";
 
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
 async function square(path: string, body: unknown, key: string) {
-  const res = await fetch(`${squareHost(Deno.env.get("SQUARE_ENVIRONMENT"))}${path}`, {
+  const res = await squareFetch(path, {
     method: "POST",
-    headers: { Authorization: `Bearer ${Deno.env.get("SQUARE_ACCESS_TOKEN")}`, "Square-Version": SQUARE_VERSION, "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
   const data = await res.json().catch(() => ({}));
@@ -77,7 +78,7 @@ Deno.serve(async (req) => {
       return json({ invoice_id: existing.id, public_url: existing.public_url, status: existing.status, reused: true });
     }
 
-    if (!Deno.env.get("SQUARE_ACCESS_TOKEN")) {
+    if (!squareReady()) {
       return json({ error: "The invoice is not ready to pay yet." }, 503);
     }
 
@@ -105,7 +106,7 @@ Deno.serve(async (req) => {
       if (customerId) await sb.from("releases").update({ square_customer_id: customerId }).eq("id", releaseId);
     }
 
-    const location = Deno.env.get("SQUARE_LOCATION_ID") || "DDWDTXBFW3T4R";
+    const location = squareLocationId(Deno.env.get("SQUARE_LOCATION_ID"));
     if (!location || !customerId) return json({ error: "Square location or customer is missing" }, 500);
     const order = await square("/v2/orders", {
       idempotency_key: `${idem.slice(0, 40)}o`,

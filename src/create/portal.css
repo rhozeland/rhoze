@@ -93,8 +93,8 @@
 .rz-flow:has(.rz-toolbar[role="tablist"]) .rz-lab-page,
 .rz-flow:has(.rz-pending) .rz-lab-page { padding-bottom: 48px; }
 .rz-overview { width: min(1100px, 100%); min-width: 0; display: grid; gap: 14px; }
-/* Overview and the tab pill share one centered column, so the stage rail lines up with the cards. */
-.rz-lab-page:has(.rz-overview) .rz-toolbar[role="tablist"] { width: min(1100px, 100%); justify-content: center; }
+/* Every workspace tab uses the same centered pill, so Files is not narrower than Overview. */
+.rz-lab-page .rz-toolbar[role="tablist"] { width: min(1100px, 100%); justify-content: center; }
 .rz-status-timeline {
   display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 28px;
   align-items: start; width: 100%; color: hsl(var(--ink));
@@ -120,7 +120,7 @@
 .rz-status-summary { position: relative; align-self: stretch; padding: 24px 28px; border: 1px solid hsl(var(--line)); border-radius: 22px; background: hsl(var(--card)); }
 .rz-status-summary::before { content: ""; position: absolute; left: 12px; top: 27px; width: 11px; height: 11px; border: 1px solid hsl(var(--ink)); border-radius: 50%; background: hsl(var(--card)); }
 .rz-status-code { margin: 0 0 24px; font-size: 11px; line-height: 1.5; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: hsl(var(--mut)); }
-.rz-status-summary h2 { margin: 0; max-width: 12ch; font-size: clamp(2rem, 4vw, 3.5rem); line-height: 1.05; letter-spacing: -.04em; font-weight: 500; color: hsl(var(--ink)); overflow-wrap: anywhere; }
+.rz-status-summary h2 { margin: 0; max-width: 16ch; font-size: clamp(2rem, 4vw, 3.5rem); line-height: 1.05; letter-spacing: -.04em; font-weight: 500; color: hsl(var(--ink)); overflow-wrap: anywhere; }
 .rz-status-up-next { margin-top: 28px; padding-top: 16px; border-top: 1px solid hsl(var(--line)); }
 .rz-status-up-next > span { font-size: 11px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: hsl(var(--mut)); }
 .rz-status-up-next p { margin: 6px 0 0; font-size: 16px; color: hsl(var(--ink)); }
@@ -154,6 +154,14 @@
 .rz-next h2 { margin: 2px 0 0; font-size: 1.35rem; font-weight: 500; letter-spacing: -.03em; }
 /* Proposal scope is body copy, not a second uppercase kicker. */
 .rz-next .rz-next-copy { margin-top: 6px; font-size: .95rem; letter-spacing: 0; text-transform: none; font-weight: 300; }
+/* The proposal card lists what is included and when each phase lands. */
+.rz-proposal { align-items: flex-start; }
+/* Timeline is a small label, so the dates do not look like more included items. */
+.rz-proposal-kicker { margin: 14px 0 0; font-size: 11px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: hsl(var(--mut)); }
+.rz-proposal-list, .rz-proposal-time { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.rz-proposal-list li, .rz-proposal-time li { font-weight: 300; }
+.rz-proposal-time li { display: flex; justify-content: space-between; gap: 12px; }
+.rz-proposal-time b { font-weight: 500; }
 .rz-backers {
   display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; text-align: left;
   padding: 16px 18px; border: 0; border-radius: 22px; cursor: pointer; color: #231f20;
@@ -221,7 +229,9 @@
 .rz-chip.paid { background: #e7f6ef; color: #146c43; }
 .rz-chip.due { background: #231f20; color: #fff; }
 .rz-invoice .rz-pill { grid-column: 1 / -1; justify-self: stretch; width: 100%; }
-.rz-paylist, .rz-thread, .rz-deliver, .rz-files, .rz-book-card { width: min(720px, 100%); display: grid; gap: 12px; }
+.rz-paylist, .rz-thread, .rz-deliver, .rz-files, .rz-book-card, .rz-files-stack { width: min(720px, 100%); display: grid; gap: 12px; }
+.rz-files-stack { width: min(860px, 100%); }
+.rz-overview .rz-thread { width: 100%; }
 .rz-thread h2 { margin: 0; font-size: 1.35rem; font-weight: 500; letter-spacing: -.03em; }
 .rz-note { display: grid; gap: 8px; padding: 16px 18px; border-radius: 22px; background: rgba(255,255,255,.88); box-shadow: inset 0 0 0 1px rgba(35,31,32,.06); text-align: left; }
 .rz-empty, .rz-book-card, .rz-invoice, .rz-files, .rz-deliver, .rz-paylist, .rz-thread { text-align: left; }
@@ -271,11 +281,11 @@
 
 .rz-files-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .rz-files-head h2 { margin: 0; font-size: 1.35rem; font-weight: 500; letter-spacing: -.03em; }
-/* File rows stay compact: mark, name, Open. No empty gray well. */
-.rz-file-grid { display: grid; gap: 10px; }
+/* File rows keep the mark, name, and Open on one line, with room around each. */
+.rz-file-grid { display: grid; gap: 12px; }
 .rz-file {
-  display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 12px;
-  margin: 0; padding: 12px 14px; background: #fff; border-radius: 22px;
+  display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 16px;
+  margin: 0; padding: 16px 18px; background: #fff; border-radius: 22px;
   box-shadow: 0 18px 50px -24px rgba(35,31,32,.28);
 }
 .rz-file i {
@@ -283,13 +293,13 @@
   font-style: normal; font-size: 11px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: #231f20;
 }
 .rz-file b { display: block; font-weight: 500; }
-.rz-file small { display: block; margin-top: 2px; color: #756f70; text-transform: capitalize; }
-.rz-file .rz-pill { margin: 0; height: 36px; }
+.rz-file small { display: block; margin-top: 4px; color: #756f70; text-transform: capitalize; }
+.rz-file .rz-pill { margin: 0; height: 40px; align-self: center; }
 .rz-board-wrap { width: min(1100px, 100%); }
-/* Quiet cue that the roadmap continues past the right edge. */
+/* The hint sits under the cards, so a cut-off phase is not the only clue. */
 .rz-road-hint {
-  position: absolute; left: 22px; bottom: 12px; z-index: 3; margin: 0;
-  font-size: 12px; font-weight: 300; color: rgba(35, 31, 32, 0.72); pointer-events: none;
+  position: static; margin: 0; padding: 0 22px 16px;
+  font-size: 13px; font-weight: 300; color: rgba(35, 31, 32, 0.72);
 }
 
 .rz-book-card { padding: 22px; border-radius: 28px; background: rgba(255,255,255,.86); box-shadow: inset 0 0 0 1px rgba(35,31,32,.06), 0 16px 40px rgba(35,31,32,.06); }
@@ -332,6 +342,7 @@
 .rz-grab { width: 40px; height: 5px; border-radius: 99px; background: rgba(35,31,32,.16); margin: 4px auto 8px; }
 .rz-deposit h2 { margin: 0; font-weight: 500; letter-spacing: -.03em; font-size: 1.15rem; }
 .rz-deposit p { margin: 0; font-weight: 300; }
+.rz-deposit-project { font-weight: 500; }
 .rz-deposit strong { font-size: 2.6rem; font-weight: 500; letter-spacing: -.04em; }
 .rz-deposit .rz-pill { height: 52px; width: 100%; }
 @media (min-width: 800px) {
@@ -365,10 +376,10 @@
   .rz-file { grid-template-columns: 44px minmax(0, 1fr) auto; }
   .rz-file .rz-pill { grid-column: auto; justify-self: end; }
   .rz-toolbar .readout { white-space: nowrap; }
-  /* Eight tabs sit in two even rows, so Calls is never left alone. */
+  /* Six tabs sit in two even rows of three. */
   .rz-lab .rz-toolbar[role="tablist"] .split, .rz-lab .rz-toolbar[role="tablist"] .readout { display: none; }
   .rz-lab .rz-toolbar[role="tablist"] {
-    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
     width: 100%; height: auto; border-radius: 24px; padding: 8px; gap: 4px;
   }
   .rz-lab .rz-toolbar[role="tablist"] button { width: 100%; padding: 0 4px; font-size: 12px; }

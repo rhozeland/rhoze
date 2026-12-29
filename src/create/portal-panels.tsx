@@ -1,7 +1,7 @@
 // Extra workspace panels: the status path, messages, deliverables, pay history, and the deposit gate.
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { DEMO_DELIVERABLE, DEMO_MESSAGES, DEMO_NOTES, DEMO_PAY, PIPELINE, nextAction, statusIndex, statusLabel } from "./portal-model";
+import { DEMO_DELIVERABLE, DEMO_MESSAGES, DEMO_NOTES, DEMO_PAY, PIPELINE, clientUpNext, nextAction, statusIndex, statusLabel } from "./portal-model";
 
 export function StatusPath({ status, children }: { status: string; children?: ReactNode }) {
   const at = statusIndex(status);
@@ -21,8 +21,9 @@ export function StatusPath({ status, children }: { status: string; children?: Re
         <p className="rz-status-code">Current stage · {String(at + 1).padStart(2, "0")} / {String(PIPELINE.length).padStart(2, "0")}</p>
         <h2>{statusLabel(status)}</h2>
         <div className="rz-status-up-next">
-          <span>{at < PIPELINE.length - 1 ? "Up next" : "Final stage"}</span>
-          <p>{PIPELINE[at + 1]?.[1] || "Complete"}</p>
+          {/* The next line is the client's action, not the next internal status name. */}
+          <span>{at < PIPELINE.length - 1 ? "Next" : "Final stage"}</span>
+          <p>{clientUpNext(status)}</p>
         </div>
       </div>
       {children}
@@ -34,7 +35,7 @@ export function StatusPath({ status, children }: { status: string; children?: Re
 export function NextCard({ status, onAct }: { status: string; onAct?: () => void }) {
   const label = nextAction(status, status === "delivered");
   // Paid and in-production rooms do not ask the client to approve the plan again.
-  if (label === "Open workspace" || label === "Waiting on Rhozeland" || label === "Waiting for admin approval" || label === "Project starts") return null;
+  if (label === "Open workspace" || label === "Waiting on Rhozeland" || label === "Waiting for approval" || label === "Project starts") return null;
   return (
     <article className="rz-next">
       <div>
@@ -276,7 +277,7 @@ export function UpdateFeed({ rows }: { rows?: { id: string; body: string | null;
   );
 }
 
-export function DepositGate({ open, onClose, amount, onPay }: { open: boolean; onClose: () => void; amount?: string; onPay?: () => void }) {
+export function DepositGate({ open, onClose, amount, project, onPay }: { open: boolean; onClose: () => void; amount?: string; project?: string; onPay?: () => void }) {
   const [busy, setBusy] = useState(false);
   if (!open) return null;
   return (
@@ -285,8 +286,11 @@ export function DepositGate({ open, onClose, amount, onPay }: { open: boolean; o
         <div className="rz-grab" />
         <p>Rhozeland</p>
         <h2 id="rz-deposit-title">Pay in full to start</h2>
+        {/* The project name tells the client which invoice this sheet belongs to. */}
+        {project && <p className="rz-deposit-project">{project}</p>}
         <strong>{amount || "CAD"}</strong>
         <p>Pay the full project price in CAD. Rhozeland starts the work after this payment.</p>
+        <p>Payment is handled securely by Square.</p>
         <button className="rz-pill" type="submit" disabled={busy}>{busy ? "Opening Square" : "Pay with card"}</button>
         <button type="button" className="rz-pill rz-pill--glass" onClick={onClose}>Close</button>
       </form>

@@ -6,6 +6,10 @@ describe("live workspace tabs", () => {
     const page = readFileSync("src/create/client-workspace.tsx", "utf8");
     expect(page).toContain("LiveDeliverables");
     expect(page).toContain("<UpdateFeed");
+    expect(page).toContain('["files", "Files"]');
+    expect(page).not.toContain('["updates", "Updates"]');
+    expect(page).toContain("Not started. The plan opens after payment.");
+    expect(page).toContain("proposalIncludes");
     expect(page).toContain("Upload a file");
     expect(page).toContain("Pay in full");
     expect(page).toContain("ProjectBooking");

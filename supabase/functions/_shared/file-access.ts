@@ -24,3 +24,13 @@ export function isStoragePath(path: string | null | undefined) {
   const value = String(path || "");
   return Boolean(value) && value !== "external" && !value.startsWith("drive:");
 }
+
+/** A stored object belongs to this project only when it sits in that project's folder. */
+export function pathInProject(path: string | null | undefined, releaseId: string) {
+  const value = String(path || "");
+  const id = String(releaseId || "");
+  if (!id || !value.startsWith(`${id}/`)) return false;
+  // `..` or a second slash trick would walk out of the project folder.
+  if (value.includes("..") || value.includes("\\") || value.includes("//")) return false;
+  return value.length > id.length + 1;
+}

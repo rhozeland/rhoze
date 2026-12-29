@@ -2,7 +2,7 @@
 // A client cannot pass a folder id or a file id.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { folderFromProject, rejectClientFolder } from "../_shared/drive-scope.ts";
-import { isStoragePath, MAX_UPLOAD_BYTES, uploadTooLarge, visibleFiles } from "../_shared/file-access.ts";
+import { isStoragePath, MAX_UPLOAD_BYTES, pathInProject, uploadTooLarge, visibleFiles } from "../_shared/file-access.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -55,6 +55,8 @@ Deno.serve(async (req) => {
     const row = stored.find((f: { id: string }) => f.id === rowId);
     if (!row) return json({ error: "file not found" }, 404);
     if (isStoragePath(row.storage_path)) {
+      // Admin signing skips storage RLS, so the path still has to live in this project.
+      if (!pathInProject(row.storage_path, releaseId)) return json({ error: "file not in this project" }, 403);
       const signed = await admin.storage.from("rz-files").createSignedUrl(row.storage_path, 120);
       if (signed.data?.signedUrl) return json({ url: signed.data.signedUrl });
     }

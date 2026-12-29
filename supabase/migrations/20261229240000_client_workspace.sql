@@ -22,6 +22,18 @@ alter table public.rz_files add column if not exists drive_file_id text;
 alter table public.rz_files add column if not exists web_view_link text;
 alter table public.rz_files add column if not exists mime_type text;
 
+-- Clients may only add a shared file whose bytes sit in this project's folder.
+drop policy if exists rz_files_write on public.rz_files;
+create policy rz_files_write on public.rz_files for insert to authenticated
+with check (
+  (select public.rz_release_reader(release_id))
+  and uploaded_by = (select auth.uid())
+  and audience = 'team_and_client'
+  and storage_path like (release_id::text || '/%')
+  and position('..' in storage_path) = 0
+  and position(chr(92) in storage_path) = 0
+);
+
 -- Clients see shared files only. Team members still see team-only rows.
 drop policy if exists rz_files_read on public.rz_files;
 create policy rz_files_read on public.rz_files for select to authenticated

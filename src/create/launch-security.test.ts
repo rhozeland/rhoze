@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { deriveInvoiceFields, paidAmountMatches, paidCentsFromEvent } from "../../supabase/functions/_shared/invoice-fields";
-import { clientCanSeeFile, uploadTooLarge, visibleFiles } from "../../supabase/functions/_shared/file-access";
+import { clientCanSeeFile, pathInProject, uploadTooLarge, visibleFiles } from "../../supabase/functions/_shared/file-access";
 import { stripHeader, utf8Base64Url } from "../../supabase/functions/_shared/mail-encode";
 
 describe("invoice fields", () => {
@@ -53,6 +53,15 @@ describe("file audience", () => {
     expect(uploadTooLarge(big)).toBe(true);
     expect(uploadTooLarge("AAAA")).toBe(false);
   });
+
+  it("signs only a path inside that project's folder", () => {
+    const project = "11111111-1111-1111-1111-111111111111";
+    const other = "22222222-2222-2222-2222-222222222222";
+    expect(pathInProject(`${project}/shot-list.pdf`, project)).toBe(true);
+    expect(pathInProject(`${other}/secret.pdf`, project)).toBe(false);
+    expect(pathInProject(`${project}/../${other}/secret.pdf`, project)).toBe(false);
+    expect(pathInProject("external", project)).toBe(false);
+  });
 });
 
 describe("mail encoding", () => {
@@ -67,15 +76,21 @@ describe("launch source guards", () => {
   it("keeps the invoice, files, webhook, and SQL fixes in source", () => {
     expect(readFileSync("supabase/functions/square-create-invoice/index.ts", "utf8")).toContain("deriveInvoiceFields");
     expect(readFileSync("supabase/functions/google-drive-workspace-files/index.ts", "utf8")).toContain("visibleFiles");
+    expect(readFileSync("supabase/functions/google-drive-workspace-files/index.ts", "utf8")).toContain("pathInProject");
     expect(readFileSync("supabase/functions/google-drive-workspace-files/index.ts", "utf8")).toContain("media.ok");
     expect(readFileSync("supabase/functions/square-webhook/index.ts", "utf8")).toContain('dup?.code === "23505"');
     expect(readFileSync("supabase/functions/square-webhook/index.ts", "utf8")).toContain("next === \"paid\" && !amountOk");
     expect(readFileSync("docs/apply_client_workspace.sql", "utf8")).toContain("/open-' || f.id::text");
-    expect(readFileSync("supabase/functions/square-sync/index.ts", "utf8")).toContain("if (!token)");
+    expect(readFileSync("supabase/functions/square-sync/index.ts", "utf8")).toContain("if (!squareReady())");
+    expect(readFileSync("supabase/functions/_shared/square-client.ts", "utf8")).toContain("SQUARE_GATEWAY");
+    expect(readFileSync("supabase/functions/google-drive-project-folder/index.ts", "utf8")).toContain("CLIENT_WORKSPACES_FOLDER");
     expect(readFileSync("supabase/functions/notify-workspace-message/index.ts", "utf8")).toContain("message.author_id !== user.id");
     expect(readFileSync("supabase/functions/google-calendar-book/index.ts", "utf8")).toContain("booking_id");
     expect(readFileSync("docs/apply_client_workspace.sql", "utf8")).not.toContain("Existing /start briefs waiting");
     expect(readFileSync("docs/apply_client_workspace.sql", "utf8")).toContain("audience in ('team_and_client', 'public')");
+    expect(readFileSync("docs/apply_client_workspace.sql", "utf8")).toContain("audience = 'team_and_client'");
+    expect(readFileSync("docs/apply_client_workspace.sql", "utf8")).toContain("storage_path like (release_id::text || '/%')");
+    expect(readFileSync("supabase/migrations/20261229240000_client_workspace.sql", "utf8")).toContain("storage_path like (release_id::text || '/%')");
     expect(readFileSync("src/create/client-workspace.tsx", "utf8")).not.toContain("Enable the Lovable Google Drive connector");
     expect(readFileSync("src/create/client-workspace.tsx", "utf8")).toContain("row_id: rowId");
   });

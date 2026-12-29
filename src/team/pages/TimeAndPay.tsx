@@ -184,7 +184,7 @@ export default function TimeAndPay() {
           <h1 className="text-2xl font-semibold tracking-tight">Time &amp; Pay</h1>
           <p className="text-sm text-muted-foreground">Log the work, wrap the period, then submit. Admin still approves hours for payroll.</p>
         </div>
-        <div className="flex max-w-full flex-wrap items-center gap-1 rounded-lg border border-border bg-muted/30 p-1">
+        <div className="flex max-w-full flex-wrap items-center gap-1 overflow-x-auto rounded-lg border border-border bg-muted/30 p-1">
           <Button size="sm" variant={safeView === "mine" ? "secondary" : "ghost"} onClick={() => setView("mine")} className="h-8 shrink-0 text-xs">My timesheet</Button>
           <Button size="sm" variant={safeView === "stubs" ? "secondary" : "ghost"} onClick={() => setView("stubs")} className="h-8 shrink-0 text-xs">My pay stubs</Button>
           {admin && <Button size="sm" variant={safeView === "admin" ? "secondary" : "ghost"} onClick={() => setView("admin")} className="h-8 shrink-0 text-xs">Approval queue</Button>}
@@ -485,6 +485,7 @@ function PreviewPayHistory() {
   const [periodFilter, setPeriodFilter] = useState("all");
   const calc = calcPayroll({
     earnings_cents: 21_875,
+    expense_cents: 4_200,
     profile: { ...DEFAULT_PROFILE, province: "ON", vacation_pay_pct: 4, vacation_pay_mode: "paid_each_pay" },
     ytd: EMPTY_YTD,
     config: TAX_YEARS[2027],
@@ -500,7 +501,7 @@ function PreviewPayHistory() {
     paid_at: "2026-12-30",
     paid_method: "e-transfer",
     paid_reference: "PAY-2027-01",
-    ytd: { gross_cents: calc.gross_cents, vacation_cents: calc.vacation_cents, cpp_cents: calc.cpp_cents, ei_cents: calc.ei_cents, fed_tax_cents: 0, prov_tax_cents: 0, net_cents: calc.net_cents },
+    ytd: { gross_cents: calc.gross_cents, vacation_cents: calc.vacation_cents, cpp_cents: calc.cpp_cents, ei_cents: calc.ei_cents, fed_tax_cents: 0, prov_tax_cents: 0, deductions_cents: calc.deductions_cents, expense_cents: calc.expense_cents, net_cents: calc.net_cents },
     breakdown: { hourly_lines: [{ deliverable: "Regular pay", type: "hourly", hours: 8.75, rate_cents: 2500, amount_cents: 21875 }], vacation_pay_pct: 4, hourly_rate_cents: 2500, job_title: "Sample role" },
   };
   const period = { label: "Dec 14 to Dec 27, 2026", start_date: "2026-12-14", end_date: "2026-12-27", pay_date: "2026-12-30" };

@@ -268,7 +268,7 @@ export default function RoleManager() {
 
   const setEmp = useMutation({
     mutationFn: async ({ userId, patch }: { userId: string; patch: Record<string, any> }) => {
-      const hrKeys = ["phone", "address", "date_of_birth", "emergency_contact_name", "emergency_contact_relation", "emergency_contact_phone", "employment_notes", "internal_notes"];
+      const hrKeys = ["phone", "address", "date_of_birth", "emergency_contact_name", "emergency_contact_relation", "emergency_contact_phone", "employment_notes"];
       const hrPatch: Record<string, any> = {};
       const profilePatch: Record<string, any> = {};
       Object.entries(patch).forEach(([key, value]) => {
@@ -281,6 +281,10 @@ export default function RoleManager() {
       }
       if (Object.keys(hrPatch).length) {
         const { error } = await (supabase as any).from("profile_hr").upsert({ user_id: userId, ...hrPatch }, { onConflict: "user_id" });
+        if (error) throw error;
+      }
+      if ("internal_notes" in patch) {
+        const { error } = await (supabase as any).from("profile_admin_notes").upsert({ user_id: userId, internal_notes: patch.internal_notes }, { onConflict: "user_id" });
         if (error) throw error;
       }
     },
@@ -1613,19 +1617,24 @@ function MastersheetPanel({ userId }: { userId: string }) {
         if (payError) throw payError;
       }
       if (Object.keys(patch).length === 0) return;
-      const hrKeys = ["phone", "address", "date_of_birth", "emergency_contact_name", "emergency_contact_relation", "emergency_contact_phone", "employment_notes", "internal_notes"];
+      const hrKeys = ["phone", "address", "date_of_birth", "emergency_contact_name", "emergency_contact_relation", "emergency_contact_phone", "employment_notes"];
       const hrPatch: Record<string, any> = {};
       const profilePatch: Record<string, any> = {};
       Object.entries(patch).forEach(([key, value]) => {
         if (hrKeys.includes(key)) hrPatch[key] = value;
         else profilePatch[key] = value;
       });
+      delete profilePatch.internal_notes;
       if (Object.keys(profilePatch).length) {
         const { error } = await supabase.from("profiles").update(profilePatch as any).eq("id", userId);
         if (error) throw error;
       }
       if (Object.keys(hrPatch).length) {
         const { error } = await (supabase as any).from("profile_hr").upsert({ user_id: userId, ...hrPatch }, { onConflict: "user_id" });
+        if (error) throw error;
+      }
+      if ("internal_notes" in patch) {
+        const { error } = await (supabase as any).from("profile_admin_notes").upsert({ user_id: userId, internal_notes: patch.internal_notes }, { onConflict: "user_id" });
         if (error) throw error;
       }
     },

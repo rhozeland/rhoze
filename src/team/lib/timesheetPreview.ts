@@ -134,6 +134,27 @@ export const previewEntries = [
     entry_kind: "deliverable",
     notes: null,
   },
+  {
+    id: "preview-entry-4",
+    timesheet_id: previewTimesheet.id,
+    deliverable: "Paid the caption vendor and kept the receipt with the project.",
+    work_type: "reimbursement",
+    rate_amount_cents: 0,
+    hours: 0,
+    expense_cents: 4200,
+    day: "2026-12-18",
+    start_time: null,
+    end_time: null,
+    project_id: null,
+    release_id: "preview-project-harbor",
+    internal_area: null,
+    huddle_objective_id: "preview-obj-1",
+    task_id: null,
+    proof_url: "",
+    drive_url: "",
+    entry_kind: "routine",
+    notes: null,
+  },
 ];
 
 export const previewFiles = [

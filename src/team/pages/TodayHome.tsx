@@ -1,10 +1,11 @@
-// Today is the team home. It shows this person's work and links out to the pages that own it.
+// Today is the team home. It shows a short list of what needs this person, then links out.
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
+import { Bell, CheckSquare, Clock, Receipt, Target } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "../lib/auth";
 import { belongsTo, firstName, onCoreBoard, type MatrixTask, type TeamObjective } from "../lib/priorityMatrix";
-import { PREVIEW_ME, previewObjectives, previewPeople, previewTasks } from "../lib/matrixPreview";
+import { PREVIEW_ME, previewObjectives, previewTasks } from "../lib/matrixPreview";
 import { previewPeriod } from "../lib/timesheetPreview";
 import { formatCents } from "../lib/format";
 
@@ -85,74 +86,82 @@ export default function TodayHome() {
   });
 
   const name = preview ? "Alex" : firstName({ id: me, display_name: profile?.display_name || "", email: user?.email || "", department: null });
-  const openTasks = (preview ? previewTasks : (tasks ?? [])).filter(onCoreBoard).filter((task) => belongsTo(task, me) && !task.done).slice(0, 5);
-  const goals = (preview ? previewObjectives : (objectives ?? [])).filter((goal) => !goal.owner_id || goal.owner_id === me).slice(0, 4);
+  const mine = (preview ? previewTasks : (tasks ?? [])).filter(onCoreBoard).filter((task) => belongsTo(task, me));
+  const openTasks = mine.filter((task) => !task.done).slice(0, 3);
+  const doneCount = mine.filter((task) => task.done).length;
+  const taskTotal = mine.length;
+  const goals = (preview ? previewObjectives : (objectives ?? [])).filter((goal) => !goal.owner_id || goal.owner_id === me).slice(0, 2);
+  const sheetStatus = preview ? "draft" : (sheet?.status || (period ? "not started" : "none"));
   const timesheetLabel = preview
-    ? `${previewPeriod.label}: draft`
-    : sheet?.status
-      ? `${period?.label || "This period"}: ${sheet.status}`
-      : period?.label
-        ? `${period.label}: not started`
-        : "No pay period is open yet.";
+    ? previewPeriod.label
+    : period?.label || "No pay period is open yet.";
   const stubLabel = preview
-    ? "Sample stub is ready in Time and Pay."
+    ? "Sample stub is ready."
     : stub
-      ? `Latest stub, net ${formatCents(stub.net_cents)}`
-      : "No paystub yet. They show up in Time and Pay.";
+      ? `Net ${formatCents(stub.net_cents)}`
+      : "No paystub yet.";
   const updates = preview
     ? ["Timesheet feedback is ready for the next huddle."]
-    : (notes ?? []).filter((note: any) => !note.read_at).slice(0, 3).map((note: any) => note.body);
+    : (notes ?? []).filter((note: any) => !note.read_at).slice(0, 2).map((note: any) => note.body);
+  const todayLabel = new Date().toLocaleDateString("en-CA", { weekday: "long", month: "long", day: "numeric" });
+  const taskProgress = taskTotal ? Math.round((doneCount / taskTotal) * 100) : 0;
 
   return (
     <div className="today-home">
       <header className="today-home__head">
-        <p className="today-home__kicker">Rhozeland team</p>
+        <p className="today-home__kicker">{todayLabel}</p>
         <h1>Today</h1>
-        <p>{name ? `${name}, here is what needs you.` : "Here is what needs you."}</p>
+        <p>{name ? `Good to see you, ${name}. A few things are enough for today.` : "A few things are enough for today."}</p>
       </header>
-      {preview && <p className="text-sm text-muted-foreground">Sample home. Nothing here is saved.</p>}
+      {preview && <p className="today-home__note">Sample home. Nothing here is saved.</p>}
 
       <div className="today-home__grid">
         <section>
           <div className="today-home__row">
-            <h2>Your tasks</h2>
-            <Link to={to("/huddle")}>Open huddle</Link>
+            <h2><CheckSquare size={16} aria-hidden /> Your tasks</h2>
+            <span className="today-pill">{openTasks.length} open</span>
           </div>
+          <div className="today-meter" aria-hidden><span style={{ width: `${taskProgress}%` }} /></div>
           {openTasks.length === 0 ? <p>No open tasks on your board.</p> : (
             <ul>{openTasks.map((task) => <li key={task.id}>{task.title}</li>)}</ul>
           )}
+          <Link to={to("/huddle")}>Open huddle</Link>
         </section>
         <section>
           <div className="today-home__row">
-            <h2>Huddle goals</h2>
-            <Link to={to("/huddle")}>See goals</Link>
+            <h2><Target size={16} aria-hidden /> Huddle goals</h2>
+            <span className="today-pill">{goals.length} goals</span>
           </div>
           {goals.length === 0 ? <p>No huddle goals posted yet.</p> : (
             <ul>{goals.map((goal) => <li key={goal.id}>{goal.title}</li>)}</ul>
           )}
+          <Link to={to("/huddle")}>See goals</Link>
         </section>
         <section>
           <div className="today-home__row">
-            <h2>Timesheet</h2>
-            <Link to={to("/time")}>Open Time and Pay</Link>
+            <h2><Clock size={16} aria-hidden /> Timesheet</h2>
+            <span className="today-pill">{sheetStatus}</span>
           </div>
           <p>{timesheetLabel}</p>
+          <Link to={to("/time")}>Open Time and Pay</Link>
         </section>
         <section>
           <div className="today-home__row">
-            <h2>Latest paystub</h2>
-            <Link to={to("/time?view=stubs")}>View paystubs</Link>
+            <h2><Receipt size={16} aria-hidden /> Latest paystub</h2>
+            <span className="today-pill">{preview || stub ? "Ready" : "None"}</span>
           </div>
           <p>{stubLabel}</p>
+          <Link to={to("/time?view=stubs")}>View paystubs</Link>
         </section>
         <section className="today-home__wide">
           <div className="today-home__row">
-            <h2>Updates</h2>
-            <Link to={to("/docs")}>Docs guide</Link>
+            <h2><Bell size={16} aria-hidden /> Updates</h2>
+            <span className="today-pill">{updates.length} new</span>
           </div>
           {updates.length === 0 ? <p>No new updates.</p> : (
             <ul>{updates.map((note) => <li key={note}>{note}</li>)}</ul>
           )}
+          <Link to={to("/docs")}>Docs guide</Link>
         </section>
       </div>
     </div>

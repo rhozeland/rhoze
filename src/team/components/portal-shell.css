@@ -5,6 +5,14 @@ html:has(.portal-shell)::before, html:has(.portal-shell)::after, body:has(.porta
 html:has(.portal-shell) canvas.spectrum-bg { display:none !important; height:0 !important; }
 .dark:has(.portal-shell), .dark body:has(.portal-shell) { background:#231F20 !important; }
 .portal-shell { display:flex; flex-direction:column; min-height:100dvh; background:#F4F6F7; color:hsl(var(--foreground)); }
+/* Soft light behind the portal. No animation, so phones stay smooth. */
+.portal-shell .team-layout {
+  background:
+    radial-gradient(28rem 16rem at 8% -8%, rgba(250, 231, 4, 0.16), transparent 62%),
+    radial-gradient(24rem 14rem at 100% 0%, rgba(176, 214, 234, 0.2), transparent 58%),
+    #F4F6F7;
+}
+.dark .portal-shell .team-layout { background: #231F20; }
 .portal-shell__content { flex:1; min-width:0; display:flex; flex-direction:column; }
 .portal-shell .team-layout,.portal-shell .client-layout,.portal-shell__content > .min-h-screen:not(.team-layout):not(.client-layout) { flex:1; min-height:calc(100dvh - 76px); }
 .portal-shell .team-content { flex:1; min-height:calc(100dvh - 76px); background:#F4F6F7; }
@@ -14,7 +22,8 @@ html:has(.portal-shell) canvas.spectrum-bg { display:none !important; height:0 !
 @media(max-width:900px) { .portal-shell .team-layout,.portal-shell .client-layout,.portal-shell__content > .min-h-screen:not(.team-layout):not(.client-layout) { min-height:calc(100dvh - 65px - 2 * var(--site-page-gutter)); } .portal-shell .site-nav .nav-auth-name { max-width:5rem; } .portal-shell .sn-mobile .nav-auth-wrap { display:none; } }
 /* Keep the Team portal bar under the site navbar when this portal page scrolls. */
 @media (max-width: 767px) {
-  .portal-shell .team-layout > header { top: 68px; background: #f4f6f7 !important; }
+  .portal-shell .team-layout > header { top: 56px; margin-top: 0; background: #f4f6f7 !important; }
+  .portal-shell .site-nav { margin-bottom: 0; }
   .dark .portal-shell .team-layout > header { background: #231f20 !important; }
   .portal-shell header.site-nav.rz-hd,
   .portal-shell header.site-nav.rz-hd.is-stuck,

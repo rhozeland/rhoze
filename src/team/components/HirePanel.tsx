@@ -93,9 +93,13 @@ export default function HirePanel() {
       const { error: hrErr } = await (supabase as any).from("profile_hr").upsert({
         user_id: userId,
         phone: form.phone.trim() || null,
-        internal_notes: form.notes.trim() || null,
       }, { onConflict: "user_id" });
       if (hrErr) throw hrErr;
+      const { error: noteErr } = await (supabase as any).from("profile_admin_notes").upsert({
+        user_id: userId,
+        internal_notes: form.notes.trim() || null,
+      }, { onConflict: "user_id" });
+      if (noteErr) throw noteErr;
 
       const { error: payErr } = await supabase.from("payroll_profiles").upsert(
         {

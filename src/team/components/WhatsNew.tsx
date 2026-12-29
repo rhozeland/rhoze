@@ -43,7 +43,7 @@ export default function WhatsNew({ preview }: { preview?: boolean }) {
         <DialogHeader>
           <DialogTitle>What&apos;s new</DialogTitle>
           <DialogDescription>
-            A short note about the team portal update. It shows once on this device.
+            A short note about the team portal update. Close it when you are done.
           </DialogDescription>
         </DialogHeader>
         <ul className="space-y-2 text-sm leading-relaxed">

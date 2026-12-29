@@ -136,7 +136,7 @@ export default function TimesheetReview({
               <div>
               <h2 className="text-lg font-semibold">{open.profile?.display_name || open.profile?.alias || "Team member"}</h2>
               <p className="text-xs text-muted-foreground">
-                {Number(open.total_hours).toFixed(2)} hrs{showPay ? ` · ${formatCents(open.total_payroll)}` : ""}
+                {Number(open.total_hours).toFixed(2)} hrs{showPay ? ` · wages ${formatCents((open.total_payroll || 0) - (open.total_expenses || 0))} · reimbursements ${formatCents(open.total_expenses || 0)}` : ""}
                 {open.submitted_at && ` · submitted ${formatDate(open.submitted_at)}`}
               </p>
               </div>
@@ -181,6 +181,9 @@ export default function TimesheetReview({
                     {objective && ` · ${objective.title}`}
                     {task && ` · ${task.title}`}
                     {entry.entry_kind === "deliverable" ? " · deliverable" : " · routine"}
+                    {entry.work_type === "reimbursement" ? " · reimbursement" : ""}
+                    {showPay && Number(entry.expense_cents) > 0 ? ` · expense ${formatCents(entry.expense_cents)}` : ""}
+                    {showPay && entry.work_type !== "reimbursement" ? ` · wage ${formatCents(Math.round((Number(entry.hours) || 0) * (entry.rate_amount_cents || 0)))}` : ""}
                   </div>
                   <TimesheetProof
                     proofUrl={entry.proof_url || ""}

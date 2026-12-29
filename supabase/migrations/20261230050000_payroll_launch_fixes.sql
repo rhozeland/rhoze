@@ -98,7 +98,7 @@ begin
       select h.date_of_birth, h.phone, h.address,
              h.emergency_contact_name, h.emergency_contact_relation, h.emergency_contact_phone,
              h.employment_notes,
-             case when v_admin then h.internal_notes else null end
+             case when v_admin and to_regclass('public.profile_admin_notes') is not null then (select n.internal_notes from public.profile_admin_notes n where n.user_id = h.user_id) else null end
       from public.profile_hr h
       where h.user_id = p_user;
     return;

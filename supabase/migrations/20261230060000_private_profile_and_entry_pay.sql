@@ -167,10 +167,79 @@ begin
     select h.date_of_birth, h.phone, h.address,
            h.emergency_contact_name, h.emergency_contact_relation, h.emergency_contact_phone,
            h.employment_notes,
-           case when v_admin then h.internal_notes else null end
+           case when v_admin then n.internal_notes else null end
     from public.profile_hr h
+    left join public.profile_admin_notes n on n.user_id = h.user_id
     where h.user_id = p_user;
 end $$;
+
+-- Internal notes are admin-only. A person must not read or rewrite their own row.
+create table if not exists public.profile_admin_notes (
+  user_id uuid primary key references public.profiles(id) on delete cascade,
+  internal_notes text,
+  updated_at timestamptz not null default now()
+);
+alter table public.profile_admin_notes enable row level security;
+drop policy if exists profile_admin_notes_admin on public.profile_admin_notes;
+create policy profile_admin_notes_admin on public.profile_admin_notes
+  for all to authenticated
+  using (public.has_role((select auth.uid()), 'admin'))
+  with check (public.has_role((select auth.uid()), 'admin'));
+revoke all on public.profile_admin_notes from anon;
+grant select, insert, update, delete on public.profile_admin_notes to authenticated;
+
+do $$
+begin
+  if exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'profile_hr' and column_name = 'internal_notes'
+  ) then
+    insert into public.profile_admin_notes (user_id, internal_notes)
+    select user_id, internal_notes from public.profile_hr
+    where internal_notes is not null
+    on conflict (user_id) do update
+      set internal_notes = coalesce(public.profile_admin_notes.internal_notes, excluded.internal_notes);
+  end if;
+end $$;
+
+alter table public.profile_hr drop column if exists internal_notes;
+
+-- Live signup still calls this. Keep the signature and return type. The old rate column is gone.
+create or replace function public.my_profile(p_kind text default null, p_name text default null)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare _uid uuid := auth.uid(); _slug text; _name text; _photo text; _rate int; _bio text; _web text; _sup boolean;
+begin
+  if _uid is null then raise exception 'sign in required'; end if;
+  select slug into _slug from brand_profiles where user_id = _uid order by created_at limit 1;
+  if _slug is not null then return jsonb_build_object('kind','brand','slug',_slug); end if;
+  select slug into _slug from creator_directory where user_id = _uid order by created_at limit 1;
+  if _slug is not null then return jsonb_build_object('kind','creator','slug',_slug); end if;
+  if p_kind is null then return null; end if;
+  select coalesce(nullif(trim(alias),''), nullif(trim(display_name),''), split_part(email,'@',1)), avatar_url, bio, coalesce(website, portfolio_url)
+    into _name, _photo, _bio, _web from profiles where id = _uid;
+  _rate := null;
+  _name := left(coalesce(nullif(trim(p_name),''), _name, 'New member'), 100);
+  if p_kind = 'brand' then
+    _slug := rz_slugify(_name);
+    if _slug = '' or exists (select 1 from brand_profiles where slug = _slug and user_id is distinct from _uid) then
+      _slug := _slug || '-' || left(replace(_uid::text,'-',''),6);
+    end if;
+    insert into brand_profiles (slug, name, logo_url, bio, user_id) values (_slug, _name, _photo, _bio, _uid);
+    return jsonb_build_object('kind','brand','slug',_slug);
+  elsif p_kind in ('creator','artist','supporter','fan') then
+    _sup := p_kind in ('supporter','fan');
+    insert into creator_directory (display_name, photo_url, hourly_rate_cents, bio, website_url, user_id, approved, disciplines, membership_tier, account_kind)
+    values (_name, _photo, case when _sup then null else _rate end, _bio, _web, _uid, true, '{}', 'Spark', case when _sup then 'supporter' else 'artist' end) returning slug into _slug;
+    return jsonb_build_object('kind','creator','slug',_slug);
+  end if;
+  raise exception 'bad kind';
+end $$;
+
+drop function if exists public.timesheet_entry_pay(uuid);
 
 create or replace function public.timesheet_entries_pay(p_sheet_ids uuid[])
 returns table (id uuid, rate_amount_cents integer, expense_cents integer)

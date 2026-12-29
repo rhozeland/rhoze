@@ -495,7 +495,7 @@ export default function TimesheetEditor({
 function Summary({ label, value, icon, highlight }: { label: string; value: string; icon?: React.ReactNode; highlight?: boolean }) {
   return (
     <div className={cn("px-4 py-3", highlight && "bg-[#FAE704] text-[#231F20]")}>
-      <div className={cn("text-[10px] uppercase tracking-wider flex items-center gap-1", highlight ? "text-white/80" : "text-muted-foreground")}>{icon}{label}</div>
+      <div className={cn("text-[10px] uppercase tracking-wider flex items-center gap-1", highlight ? "text-[#231F20]/70" : "text-muted-foreground")}>{icon}{label}</div>
       <div className="text-base md:text-lg font-bold tabular-nums mt-0.5">{value}</div>
     </div>
   );

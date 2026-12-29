@@ -1,0 +1,61 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { belongsTo, decisionList, originLabel, quadrantOf, recapPeople } from "../priorityMatrix";
+import { previewPeople, previewTasks } from "../matrixPreview";
+
+const migration = readFileSync("supabase/migrations/20261229120000_priority_matrix_huddle.sql", "utf8");
+const detailMigration = readFileSync("supabase/migrations/20261229180000_huddle_detail_decisions.sql", "utf8");
+
+describe("priority matrix helpers", () => {
+  it("places a card in the matching quadrant", () => {
+    expect(quadrantOf({ urgent: true, important: true })).toBe("do");
+    expect(quadrantOf({ urgent: false, important: true })).toBe("schedule");
+    expect(quadrantOf({ urgent: true, important: false })).toBe("delegate");
+    expect(quadrantOf({ urgent: false, important: false })).toBe("backlog");
+  });
+
+  it("keeps a personal card on the assignee board", () => {
+    expect(belongsTo({
+      id: "1", owner_id: "a", title: "Call", urgent: true, important: true, done: false,
+      due_date: null, assigned_to: "b", assigned_by: "a", scope: "personal", department: null,
+      release_id: null, created_at: "2026-12-28",
+    }, "b")).toBe(true);
+  });
+
+  it("labels new and carried huddle work", () => {
+    expect(originLabel("new")).toBe("New");
+    expect(originLabel("carried", "Dec 14")).toBe("Carried from Dec 14");
+  });
+
+  it("reads decisions as a list", () => {
+    expect(decisionList(["One", "Two"])).toEqual(["One", "Two"]);
+    expect(decisionList('["One","Two"]')).toEqual(["One", "Two"]);
+  });
+
+  it("includes roster members who only have carried-over open work", () => {
+    const people = recapPeople(previewPeople, previewTasks);
+    expect(people.map((person) => person.display_name)).toContain("Madiha");
+    expect(previewTasks.filter((task) => task.owner_id === "8aa9d955-acb7-4588-894b-124ace3fe6eb")).toHaveLength(16);
+  });
+});
+
+describe("huddle migration", () => {
+  it("seeds the huddle roster and keeps save separate from send", () => {
+    expect(migration).toContain("create table if not exists public.huddle_roster");
+    expect(migration).toContain("f977d22a-5f02-420d-8b78-669130029a4a");
+    expect(migration).toContain("8aa9d955-acb7-4588-894b-124ace3fe6eb");
+    expect(migration).toContain("381a1685-94fb-4168-b30a-d0b12bc59437");
+    expect(migration).toContain("0031edd3-b357-430a-9304-bd1c74b74a48");
+    expect(migration).toContain("rz_save_huddle_from_notes");
+    expect(migration).toContain("source_doc_id");
+    expect(migration).toContain("rz_send_huddle_recap");
+    expect(migration).toContain("email_queue_service_role_key");
+    expect(migration).toContain("service role only");
+    expect(migration).toContain("This never emails anyone");
+    expect(migration).not.toContain("functions.invoke");
+    expect(migration).not.toMatch(/rz_write_huddle[\s\S]{0,400}rz_send_huddle_recap/);
+    expect(detailMigration).toContain("carried_from");
+    expect(detailMigration).toContain("decision_items");
+    expect(detailMigration).toContain("detail text");
+  });
+});

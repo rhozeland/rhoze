@@ -47,6 +47,9 @@ function RequireSection({ path, children }: { path: string; children: React.Reac
 
 function RequireTeam({ children }: { children: React.ReactNode }) {
   const { loading, session, isTeam } = useAuth();
+  // Local preview of the sample board. Production builds never take this path.
+  const preview = import.meta.env.DEV && typeof window !== "undefined" && window.location.hash.includes("preview=1");
+  if (preview) return <>{children}</>;
   // A token refresh keeps the session, so the open page stays mounted.
   if (loading && !session) return <PortalFallback quiet title="Opening the team portal" detail="Checking your sign-in. This usually takes a moment." />;
   if (!session) return <Navigate to="/login?as=team" replace />;

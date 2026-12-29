@@ -1,83 +1,96 @@
-// Each person gets their own priority matrix. The address bar remembers who you're looking at.
-import { useMemo, useState } from "react";
+// Each huddle teammate gets a priority board. The address bar still remembers ?person=.
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "../lib/auth";
 import { useSearchParam } from "../lib/searchTab";
 import { toast } from "@/hooks/use-toast";
-import { Check, Plus } from "lucide-react";
+import { MoreHorizontal, Plus } from "lucide-react";
 import HuddleRecap from "../components/HuddleRecap";
+import HuddleRosterEditor from "../components/HuddleRosterEditor";
+import "../components/priority-matrix.css";
+import {
+  QUADRANTS,
+  belongsTo,
+  byDue,
+  decisionList,
+  dueLabel,
+  firstName,
+  flagsFor,
+  huddleDateLabel,
+  originLabel,
+  personName,
+  quadrantOf,
+  type MatrixPerson,
+  type MatrixTask,
+  type QuadKey,
+} from "../lib/priorityMatrix";
+import { PREVIEW_ME, previewHuddle, previewPeople, previewTasks } from "../lib/matrixPreview";
 
-type Task = {
-  id: string;
-  owner_id: string;
-  title: string;
-  urgent: boolean;
-  important: boolean;
-  done: boolean;
-  due_date: string | null;
-  assigned_to: string | null;
-  assigned_by: string | null;
-  scope: string;
-  department: "marketing" | "hr" | "development" | "sales" | "operations" | null;
-  release_id: string | null;
-  created_at: string;
-};
-
-type Person = { id: string; display_name: string | null; email: string | null; department: "marketing" | "hr" | "development" | "sales" | "operations" | null };
 type ReleaseOpt = { id: string; title: string | null };
-
-const QUADRANTS = [
-  { key: "do", label: "Do", subtitle: "Urgent and important", urgent: true, important: true },
-  { key: "schedule", label: "Schedule", subtitle: "Important, not urgent", urgent: false, important: true },
-  { key: "delegate", label: "Delegate", subtitle: "Urgent, not important", urgent: true, important: false },
-  { key: "backlog", label: "Backlog", subtitle: "Neither — park it", urgent: false, important: false },
-] as const;
-
-function byDue(a: Task, b: Task) {
-  if (a.due_date && b.due_date && a.due_date !== b.due_date) return a.due_date < b.due_date ? -1 : 1;
-  if (a.due_date && !b.due_date) return -1;
-  if (!a.due_date && b.due_date) return 1;
-  return a.created_at < b.created_at ? -1 : 1;
-}
-
-function belongsTo(task: Task, personId: string) {
-  if (task.scope === "team") return false;
-  if (task.assigned_to) return task.assigned_to === personId;
-  return task.owner_id === personId;
-}
+type HuddleHead = {
+  id: string;
+  title: string;
+  held_at: string;
+  decisions: string | null;
+  decision_items?: unknown;
+  notes: string | null;
+  notes_url: string | null;
+};
 
 export default function Dashboard() {
   const { user, isAdmin } = useAuth();
   const qc = useQueryClient();
   const [personParam, setPersonParam] = useSearchParam("person", "");
+  const [previewParam] = useSearchParam("preview", "");
+  // Preview fixtures stay in the browser. They never write to the database.
+  const preview = import.meta.env.DEV && previewParam === "1";
+  const [previewBoard, setPreviewBoard] = useState(previewTasks);
   const [huddleOpen, setHuddleOpen] = useState(false);
-  const [draft, setDraft] = useState({ title: "", quadrant: "do", due: "", releaseId: "" });
+  const [rosterOpen, setRosterOpen] = useState(false);
+  const [addOpen, setAddOpen] = useState(false);
+  const [draft, setDraft] = useState({ title: "", detail: "", quadrant: "do" as QuadKey, due: "" });
+  const [editing, setEditing] = useState<string | null>(null);
+  const [overQuad, setOverQuad] = useState<QuadKey | null>(null);
+  const [draggingId, setDraggingId] = useState<string | null>(null);
+  const [ghost, setGhost] = useState<{ x: number; y: number; title: string } | null>(null);
+  const drag = useRef<{ id: string; title: string; startX: number; startY: number; active: boolean } | null>(null);
+
+  const { data: rosterRows } = useQuery({
+    queryKey: ["huddle-roster"],
+    enabled: !preview,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("huddle_roster").select("user_id, sort_order, active").eq("active", true).order("sort_order");
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+  const rosterIds = (rosterRows ?? []).map((row) => row.user_id);
 
   const { data: people } = useQuery({
-    queryKey: ["priority-roster"],
+    queryKey: ["huddle-roster-people", rosterIds.join(",")],
+    enabled: !preview && rosterIds.length > 0,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("profiles")
-        .select("id, display_name, email, department")
-        .eq("employment_status", "active")
-        .order("display_name");
+      const { data, error } = await supabase.from("profiles").select("id, display_name, email, department").in("id", rosterIds);
       if (error) throw error;
-      return (data ?? []) as Person[];
+      return (data ?? []) as MatrixPerson[];
     },
   });
 
   const { data: tasks } = useQuery({
     queryKey: ["priority-tasks"],
+    enabled: !preview,
     queryFn: async () => {
-      const { data, error } = await supabase.from("tasks").select("*").eq("done", false);
+      const { data, error } = await supabase.from("tasks").select("*").order("created_at", { ascending: false });
       if (error) throw error;
-      return (data ?? []) as Task[];
+      return (data ?? []) as MatrixTask[];
     },
   });
 
   const { data: releases } = useQuery({
     queryKey: ["priority-releases"],
+    enabled: !preview,
     queryFn: async () => {
       const { data, error } = await supabase.from("releases").select("id, title").eq("kind", "client").order("updated_at", { ascending: false }).limit(80);
       if (error) throw error;
@@ -85,25 +98,56 @@ export default function Dashboard() {
     },
   });
 
-  const roster = people ?? [];
-  const me = user?.id ?? "";
-  const others = roster.filter((person) => person.id !== me);
-  const sharedCount = (tasks ?? []).filter((task) => task.scope === "team").length;
+  const { data: latestHuddle } = useQuery({
+    queryKey: ["latest-huddle"],
+    enabled: !preview,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("huddles")
+        .select("id, title, held_at, decisions, decision_items, notes, notes_url")
+        .order("held_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (error) throw error;
+      return (data ?? null) as HuddleHead | null;
+    },
+  });
+
+  const roster = preview ? previewPeople : (people ?? []).slice().sort((a, b) => rosterIds.indexOf(a.id) - rosterIds.indexOf(b.id));
+  const allTasks = preview ? previewBoard : (tasks ?? []);
+  const huddle = preview ? previewHuddle : latestHuddle;
+  const decisions = decisionList(preview ? previewHuddle.decisions : (latestHuddle?.decision_items ?? latestHuddle?.decisions ?? latestHuddle?.notes));
+  const me = preview ? PREVIEW_ME : (user?.id ?? "");
+  const sharedCount = allTasks.filter((task) => task.scope === "team" && !task.done).length;
   const selected = personParam === "shared" ? "shared" : (personParam || me);
   const known = selected === "shared" || selected === me || roster.some((person) => person.id === selected);
   const activeId = known ? selected : me;
-  const canEdit = isAdmin || activeId === me || activeId === "shared";
+  const canEdit = preview || isAdmin || activeId === me || activeId === "shared";
 
   const visible = useMemo(() => {
-    const list = tasks ?? [];
-    const mine = activeId === "shared" ? list.filter((task) => task.scope === "team") : list.filter((task) => belongsTo(task, activeId));
+    const mine = activeId === "shared" ? allTasks.filter((task) => task.scope === "team") : allTasks.filter((task) => belongsTo(task, activeId));
     return mine.sort(byDue);
-  }, [tasks, activeId]);
+  }, [allTasks, activeId]);
+  const openTasks = visible.filter((task) => !task.done);
+  const doneTasks = visible.filter((task) => task.done);
+  const totalForBoard = visible.length;
+  const doneCount = doneTasks.length;
 
-  const countFor = (id: string) => (tasks ?? []).filter((task) => belongsTo(task, id)).length;
-  const nameOf = (id: string) => roster.find((person) => person.id === id)?.display_name || roster.find((person) => person.id === id)?.email || "Teammate";
+  const countFor = (id: string) => allTasks.filter((task) => belongsTo(task, id) && !task.done).length;
+  const nameOf = (id: string) => personName(roster.find((person) => person.id === id));
+  const tabPeople = roster.some((person) => person.id === me) ? roster : [{ id: me, display_name: "You", email: null, department: null }, ...roster];
 
-  const save = async (id: string, patch: Partial<Task>, notify = false) => {
+  const refresh = () => {
+    qc.invalidateQueries({ queryKey: ["priority-tasks"] });
+    qc.invalidateQueries({ queryKey: ["latest-huddle"] });
+    qc.invalidateQueries({ queryKey: ["huddle-roster"] });
+  };
+
+  const save = async (id: string, patch: Partial<MatrixTask>, notify = false) => {
+    if (preview) {
+      setPreviewBoard((list) => list.map((task) => (task.id === id ? { ...task, ...patch } : task)));
+      return;
+    }
     const { error } = await supabase.from("tasks").update(patch).eq("id", id);
     if (error) {
       toast({ title: "Couldn't save", description: error.message, variant: "destructive" });
@@ -112,176 +156,337 @@ export default function Dashboard() {
     if (notify) {
       try { await supabase.functions.invoke("notify-task-completed", { body: { taskId: id } }); } catch { /* the task is still done */ }
     }
-    qc.invalidateQueries({ queryKey: ["priority-tasks"] });
+    refresh();
   };
 
+  const moveTask = (id: string, key: QuadKey) => save(id, flagsFor(key));
+
   const addTask = async () => {
-    if (!draft.title.trim() || !user?.id || activeId === "") return;
-    const quad = QUADRANTS.find((item) => item.key === draft.quadrant) ?? QUADRANTS[0];
+    if (!draft.title.trim() || !me || activeId === "") return;
+    const quad = flagsFor(draft.quadrant);
+    if (preview) {
+      setPreviewBoard((list) => [...list, {
+        id: crypto.randomUUID(),
+        title: draft.title.trim(),
+        detail: draft.detail.trim() || null,
+        urgent: quad.urgent,
+        important: quad.important,
+        done: false,
+        due_date: draft.due || null,
+        assigned_to: activeId === "shared" ? null : activeId,
+        assigned_by: null,
+        scope: activeId === "shared" ? "team" : "personal",
+        department: null,
+        release_id: null,
+        owner_id: activeId === "shared" ? me : activeId,
+        created_at: new Date().toISOString(),
+      }]);
+      setDraft({ title: "", detail: "", quadrant: draft.quadrant, due: "" });
+      setAddOpen(false);
+      return;
+    }
     const shared = activeId === "shared";
-    const owner = shared ? user.id : activeId;
-    const row = {
+    const owner = shared ? me : activeId;
+    const { error } = await supabase.from("tasks").insert({
       title: draft.title.trim(),
+      detail: draft.detail.trim() || null,
       urgent: quad.urgent,
       important: quad.important,
       due_date: draft.due || null,
-      release_id: draft.releaseId || null,
       scope: shared ? "team" : "personal",
       owner_id: owner,
-      department: shared ? (roster.find((person) => person.id === user.id)?.department ?? null) : null,
+      department: shared ? (roster.find((person) => person.id === me)?.department ?? null) : null,
       assigned_to: shared ? null : owner,
-      assigned_by: !shared && owner !== user.id ? user.id : null,
-    };
-    const { error } = await supabase.from("tasks").insert(row);
+      assigned_by: !shared && owner !== me ? me : null,
+    });
     if (error) {
       toast({ title: "Couldn't add that task", description: error.message, variant: "destructive" });
       return;
     }
-    setDraft({ title: "", quadrant: draft.quadrant, due: "", releaseId: "" });
-    qc.invalidateQueries({ queryKey: ["priority-tasks"] });
+    setDraft({ title: "", detail: "", quadrant: draft.quadrant, due: "" });
+    setAddOpen(false);
+    refresh();
   };
 
-  const tabClass = (on: boolean) =>
-    `inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm ${on ? "border-[#231F20] rhoze-gradient text-[#231F20]" : "border-[#231F20]/20 text-[#231F20] dark:border-[#F4F6F7]/25 dark:text-[#F4F6F7]"}`;
+  const quadFromPoint = (x: number, y: number): QuadKey | null => {
+    const node = document.elementFromPoint(x, y)?.closest("[data-quad]") as HTMLElement | null;
+    const key = node?.dataset.quad;
+    return key === "do" || key === "schedule" || key === "delegate" || key === "backlog" ? key : null;
+  };
+
+  const onPointerDown = (event: PointerEvent<HTMLElement>, task: MatrixTask) => {
+    if (!canEdit || task.done) return;
+    if ((event.target as HTMLElement).closest("button, input, select, a")) return;
+    drag.current = { id: task.id, title: task.title, startX: event.clientX, startY: event.clientY, active: false };
+    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+  };
+
+  const onPointerMove = (event: PointerEvent<HTMLElement>) => {
+    const state = drag.current;
+    if (!state) return;
+    const dist = Math.hypot(event.clientX - state.startX, event.clientY - state.startY);
+    if (!state.active && dist < 8) return;
+    state.active = true;
+    event.preventDefault();
+    setDraggingId(state.id);
+    setGhost({ x: event.clientX, y: event.clientY, title: state.title });
+    setOverQuad(quadFromPoint(event.clientX, event.clientY));
+  };
+
+  const onPointerUp = (event: PointerEvent<HTMLElement>) => {
+    const state = drag.current;
+    drag.current = null;
+    setGhost(null);
+    setDraggingId(null);
+    const target = quadFromPoint(event.clientX, event.clientY);
+    setOverQuad(null);
+    if (state?.active && target) moveTask(state.id, target);
+  };
+
+  const onCardKey = (event: KeyboardEvent<HTMLElement>, task: MatrixTask) => {
+    if (!canEdit) return;
+    const map: Record<string, QuadKey> = { "1": "do", "2": "schedule", "3": "delegate", "4": "backlog" };
+    if (map[event.key]) {
+      event.preventDefault();
+      moveTask(task.id, map[event.key]);
+    }
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      setEditing((id) => (id === task.id ? null : task.id));
+    }
+  };
+
+  useEffect(() => {
+    const stop = () => {
+      drag.current = null;
+      setGhost(null);
+      setDraggingId(null);
+      setOverQuad(null);
+    };
+    window.addEventListener("pointercancel", stop);
+    return () => window.removeEventListener("pointercancel", stop);
+  }, []);
 
   return (
-    <div className="space-y-5 text-[#231F20] dark:text-[#F4F6F7]">
-      <header className="flex flex-wrap items-end justify-between gap-3">
+    <div className="pm">
+      <header className="pm-head">
         <div>
-          <h1 className="text-3xl font-semibold">Priority matrix</h1>
-          <p className="mt-1 text-sm opacity-70">One board per person. The soonest due date sits at the top.</p>
+          <p className="pm-kicker">Rhozeland team</p>
+          <h1 className="pm-title">Priority matrix</h1>
+          <p className="pm-lead">One board per person. Grab a card to move it, or press 1 to 4.</p>
         </div>
-        {isAdmin && (
-          <button type="button" className="rhoze-gradient rounded-full px-4 py-2 text-sm font-semibold text-[#231F20]" onClick={() => setHuddleOpen(true)}>
-            Huddle recap
-          </button>
-        )}
+        <div className="pm-actions">
+          {isAdmin && !preview && (
+            <button type="button" className="pm-btn pm-btn-ghost" onClick={() => setRosterOpen(true)}>Edit roster</button>
+          )}
+          {(isAdmin || preview) && (
+            <button type="button" className="pm-btn" onClick={() => setHuddleOpen(true)}>Huddle recap</button>
+          )}
+        </div>
       </header>
 
-      <div className="flex gap-2 overflow-x-auto pb-1">
-        <button type="button" className={tabClass(activeId === me)} onClick={() => setPersonParam(me)}>
-          Me <Count n={countFor(me)} />
-        </button>
-        {others.map((person) => (
-          <button key={person.id} type="button" className={tabClass(activeId === person.id)} onClick={() => setPersonParam(person.id)}>
-            {person.display_name || person.email || "Teammate"} <Count n={countFor(person.id)} />
+      {preview && <p className="pm-preview-note">Preview board with the Dec 28 huddle. Nothing here is saved.</p>}
+
+      {huddle && (
+        <section className="pm-huddle" aria-label="Latest huddle">
+          <p className="pm-kicker">Latest huddle</p>
+          <h2>{huddleDateLabel(huddle.held_at)}</h2>
+          {decisions.length > 0 ? (
+            <ul>
+              {decisions.map((item) => <li key={item}>{item}</li>)}
+            </ul>
+          ) : (
+            <p>No decisions recorded yet.</p>
+          )}
+          {huddle.notes_url && (
+            <p><a href={huddle.notes_url} target="_blank" rel="noreferrer">Open the huddle notes</a></p>
+          )}
+        </section>
+      )}
+
+      <div className="pm-tabs" role="tablist" aria-label="Huddle boards">
+        {tabPeople.map((person) => (
+          <button key={person.id} type="button" role="tab" aria-selected={activeId === person.id} className="pm-tab" onClick={() => setPersonParam(person.id)}>
+            {firstName(person)} <span className="pm-count">{countFor(person.id)}</span>
           </button>
         ))}
         {(sharedCount > 0 || activeId === "shared") && (
-          <button type="button" className={tabClass(activeId === "shared")} onClick={() => setPersonParam("shared")}>
-            Shared <Count n={sharedCount} />
+          <button type="button" role="tab" aria-selected={activeId === "shared"} className="pm-tab" onClick={() => setPersonParam("shared")}>
+            Shared <span className="pm-count">{sharedCount}</span>
           </button>
         )}
       </div>
 
-      <p className="text-sm font-medium">{activeId === "shared" ? "Shared board" : activeId === me ? "Your board" : `${nameOf(activeId)}'s board`}</p>
+      <div className="pm-boardbar">
+        <p className="pm-board-label">{activeId === "shared" ? "Shared board" : `${nameOf(activeId)}`}</p>
+        <div className="pm-progress" aria-label={`${doneCount} of ${totalForBoard} done`}>
+          <span>{doneCount} of {totalForBoard} done</span>
+          <div className="pm-progress-track">
+            <div className="pm-progress-fill" style={{ width: `${totalForBoard ? Math.round((doneCount / totalForBoard) * 100) : 0}%` }} />
+          </div>
+        </div>
+        {canEdit && !addOpen && (
+          <button type="button" className="pm-btn pm-add-toggle" onClick={() => setAddOpen(true)}>
+            <Plus size={14} /> Add task
+          </button>
+        )}
+      </div>
 
-      {canEdit && (
-        <form
-          className="grid gap-2 rounded-lg border border-[#231F20]/15 bg-[#F4F6F7] p-3 sm:grid-cols-[1fr_auto_auto_auto_auto] dark:border-[#F4F6F7]/20 dark:bg-[#231F20]"
-          onSubmit={(e) => { e.preventDefault(); addTask(); }}
-        >
+      {canEdit && addOpen && (
+        <form className="pm-add" onSubmit={(e) => { e.preventDefault(); addTask(); }}>
           <input
+            className="pm-add-title"
             value={draft.title}
             onChange={(e) => setDraft({ ...draft, title: e.target.value })}
-            placeholder={activeId === me || activeId === "shared" ? "Add a task" : `Add a task for ${nameOf(activeId)}`}
-            className="rounded-md border border-[#231F20]/20 bg-white px-3 py-2 text-sm text-[#231F20] dark:border-[#F4F6F7]/25 dark:bg-transparent dark:text-[#F4F6F7]"
+            placeholder={activeId === me || activeId === "shared" ? "What needs doing" : `Task for ${firstName(roster.find((person) => person.id === activeId))}`}
+            aria-label="Task title"
+            autoFocus
           />
-          <select value={draft.quadrant} onChange={(e) => setDraft({ ...draft, quadrant: e.target.value })} className="rounded-md border border-[#231F20]/20 bg-white px-2 py-2 text-sm dark:border-[#F4F6F7]/25 dark:bg-[#231F20]">
+          <input
+            value={draft.detail}
+            onChange={(e) => setDraft({ ...draft, detail: e.target.value })}
+            placeholder="Optional detail"
+            aria-label="Task detail"
+          />
+          <select aria-label="Quadrant" value={draft.quadrant} onChange={(e) => setDraft({ ...draft, quadrant: e.target.value as QuadKey })}>
             {QUADRANTS.map((quad) => <option key={quad.key} value={quad.key}>{quad.label}</option>)}
           </select>
-          <input type="date" value={draft.due} onChange={(e) => setDraft({ ...draft, due: e.target.value })} className="rounded-md border border-[#231F20]/20 bg-white px-2 py-2 text-sm dark:border-[#F4F6F7]/25 dark:bg-[#231F20]" />
-          <select value={draft.releaseId} onChange={(e) => setDraft({ ...draft, releaseId: e.target.value })} className="rounded-md border border-[#231F20]/20 bg-white px-2 py-2 text-sm dark:border-[#F4F6F7]/25 dark:bg-[#231F20]">
-            <option value="">No project</option>
-            {(releases ?? []).map((release) => <option key={release.id} value={release.id}>{release.title || "Untitled"}</option>)}
-          </select>
-          <button type="submit" className="rhoze-gradient inline-flex items-center justify-center gap-1 rounded-md px-3 py-2 text-sm font-semibold text-[#231F20]">
-            <Plus size={14} /> Add
-          </button>
+          <input aria-label="Due date" type="date" value={draft.due} onChange={(e) => setDraft({ ...draft, due: e.target.value })} />
+          <div className="pm-actions">
+            <button type="submit" className="pm-btn">Save task</button>
+            <button type="button" className="pm-btn pm-btn-ghost" onClick={() => setAddOpen(false)}>Cancel</button>
+          </div>
         </form>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        {QUADRANTS.map((quad) => (
-          <section
-            key={quad.key}
-            onDragOver={(e) => { if (canEdit) e.preventDefault(); }}
-            onDrop={(e) => {
-              const id = e.dataTransfer.getData("text/plain");
-              if (id && canEdit) save(id, { urgent: quad.urgent, important: quad.important });
-            }}
-            className={`min-h-[220px] rounded-lg border border-[#231F20]/15 bg-[#F4F6F7] p-4 dark:border-[#F4F6F7]/20 dark:bg-[#231F20] ${quad.key === "do" ? "rhoze-accent-edge" : ""}`}
-          >
-            <div className="mb-3 flex items-baseline justify-between">
-              <div>
-                <h2 className="text-sm font-semibold uppercase tracking-wide">{quad.label}</h2>
-                <p className="text-xs opacity-70">{quad.subtitle}</p>
+      <div className="pm-grid">
+        {QUADRANTS.map((quad) => {
+          const cards = openTasks.filter((task) => quadrantOf(task) === quad.key);
+          return (
+            <section
+              key={quad.key}
+              data-quad={quad.key}
+              className={`pm-quad${overQuad === quad.key ? " is-over" : ""}${cards.length === 0 ? " is-empty" : ""}`}
+            >
+              <div className="pm-quad-head">
+                <div>
+                  <h2>{quad.label}</h2>
+                  <p>{quad.subtitle}</p>
+                </div>
+                <span>{cards.length}</span>
               </div>
-              <span className="text-xs tabular-nums opacity-70">{visible.filter((task) => task.urgent === quad.urgent && task.important === quad.important).length}</span>
-            </div>
-            <div className="space-y-2">
-              {visible.filter((task) => task.urgent === quad.urgent && task.important === quad.important).map((task) => (
-                <article
-                  key={task.id}
-                  draggable={canEdit}
-                  onDragStart={(e) => e.dataTransfer.setData("text/plain", task.id)}
-                  className="rounded-md border border-[#231F20]/15 bg-white p-2.5 text-sm text-[#231F20] dark:border-[#F4F6F7]/20 dark:bg-[#1a1818] dark:text-[#F4F6F7]"
-                >
-                  <div className="flex items-start gap-2">
-                    <button
-                      type="button"
-                      aria-label={`Complete ${task.title}`}
-                      className="mt-0.5 text-[#231F20] dark:text-white"
-                      onClick={() => save(task.id, { done: true }, !!task.assigned_by)}
+              {cards.length === 0 ? (
+                <p className="pm-empty">Drop a card here</p>
+              ) : (
+                <div className="pm-stack">
+                  {cards.map((task) => (
+                    <article
+                      key={task.id}
+                      className={`pm-card${draggingId === task.id ? " is-dragging" : ""}`}
+                      tabIndex={0}
+                      aria-label={`${task.title}. Press 1 for Do, 2 for Schedule, 3 for Delegate, 4 for Backlog.`}
+                      onPointerDown={(event) => onPointerDown(event, task)}
+                      onPointerMove={onPointerMove}
+                      onPointerUp={onPointerUp}
+                      onKeyDown={(event) => onCardKey(event, task)}
                     >
-                      <Check size={16} />
-                    </button>
-                    <div className="min-w-0 flex-1">
-                      <div className="font-medium">{task.title}</div>
-                      <div className="mt-2 flex flex-wrap gap-2">
-                        <input
-                          type="date"
-                          value={task.due_date ?? ""}
-                          disabled={!canEdit}
-                          onChange={(e) => save(task.id, { due_date: e.target.value || null })}
-                          className="rounded border border-[#231F20]/20 bg-transparent px-1 py-0.5 text-xs dark:border-[#F4F6F7]/25"
-                        />
-                        <select
-                          value={QUADRANTS.find((item) => item.urgent === task.urgent && item.important === task.important)?.key}
-                          disabled={!canEdit}
-                          onChange={(e) => {
-                            const next = QUADRANTS.find((item) => item.key === e.target.value);
-                            if (next) save(task.id, { urgent: next.urgent, important: next.important });
-                          }}
-                          className="rounded border border-[#231F20]/20 bg-transparent px-1 py-0.5 text-xs dark:border-[#F4F6F7]/25"
-                        >
-                          {QUADRANTS.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}
-                        </select>
-                        <select
-                          value={task.release_id ?? ""}
-                          disabled={!canEdit}
-                          onChange={(e) => save(task.id, { release_id: e.target.value || null })}
-                          className="max-w-[10rem] rounded border border-[#231F20]/20 bg-transparent px-1 py-0.5 text-xs dark:border-[#F4F6F7]/25"
-                        >
-                          <option value="">No project</option>
-                          {(releases ?? []).map((release) => <option key={release.id} value={release.id}>{release.title || "Untitled"}</option>)}
-                        </select>
+                      <span className="pm-grip" aria-hidden="true"><i /><i /><i /></span>
+                      <button
+                        type="button"
+                        className="pm-check"
+                        aria-label={`Complete ${task.title}`}
+                        onClick={() => save(task.id, { done: true, completed_at: new Date().toISOString() }, !!task.assigned_by)}
+                      />
+                      <div>
+                        <p className="pm-card-title">{task.title}</p>
+                        {task.detail && <p className="pm-card-detail">{task.detail}</p>}
+                        <div className="pm-meta">
+                          {dueLabel(task.due_date) && <span className="pm-mark">Due {dueLabel(task.due_date)}</span>}
+                          {originLabel(task.huddle_origin, task.carried_from) && (
+                            <span className="pm-mark">{originLabel(task.huddle_origin, task.carried_from)}</span>
+                          )}
+                        </div>
                       </div>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </section>
-        ))}
+                      {canEdit && (
+                        <button type="button" className="pm-icon" aria-label={`Edit ${task.title}`} onClick={() => setEditing((id) => (id === task.id ? null : task.id))}>
+                          <MoreHorizontal size={14} />
+                        </button>
+                      )}
+                      {editing === task.id && canEdit && (
+                        <div className="pm-edit">
+                          <input
+                            aria-label="Edit title"
+                            defaultValue={task.title}
+                            onBlur={(e) => {
+                              const title = e.target.value.trim();
+                              if (title && title !== task.title) save(task.id, { title });
+                            }}
+                          />
+                          <input
+                            aria-label="Edit detail"
+                            defaultValue={task.detail ?? ""}
+                            onBlur={(e) => save(task.id, { detail: e.target.value.trim() || null })}
+                          />
+                          <input
+                            aria-label="Edit due date"
+                            type="date"
+                            value={task.due_date ?? ""}
+                            onChange={(e) => save(task.id, { due_date: e.target.value || null })}
+                          />
+                          <select
+                            aria-label="Move to quadrant"
+                            value={quadrantOf(task)}
+                            onChange={(e) => moveTask(task.id, e.target.value as QuadKey)}
+                          >
+                            {QUADRANTS.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}
+                          </select>
+                          <select
+                            aria-label="Project"
+                            value={task.release_id ?? ""}
+                            onChange={(e) => save(task.id, { release_id: e.target.value || null })}
+                          >
+                            <option value="">No project</option>
+                            {(preview ? [] : (releases ?? [])).map((release) => <option key={release.id} value={release.id}>{release.title || "Untitled"}</option>)}
+                          </select>
+                        </div>
+                      )}
+                    </article>
+                  ))}
+                </div>
+              )}
+            </section>
+          );
+        })}
       </div>
 
-      <HuddleRecap open={huddleOpen} onOpenChange={setHuddleOpen} people={roster} releases={releases ?? []} />
+      <section className="pm-done" aria-label="Completed">
+        <h2>Completed</h2>
+        {doneTasks.length === 0 && <p className="pm-empty">Finished work will stay here, with undo.</p>}
+        {doneTasks.map((task) => (
+          <div key={task.id} className="pm-done-row">
+            <p>{task.title}</p>
+            {canEdit && (
+              <button type="button" className="pm-btn pm-btn-ghost" onClick={() => save(task.id, { done: false, completed_at: null })}>
+                Undo
+              </button>
+            )}
+          </div>
+        ))}
+      </section>
+
+      {ghost && <div className="pm-ghost" style={{ left: ghost.x + 12, top: ghost.y + 12 }}>{ghost.title}</div>}
+
+      <HuddleRecap
+        open={huddleOpen}
+        onOpenChange={setHuddleOpen}
+        people={roster}
+        releases={preview ? [] : (releases ?? [])}
+        preview={preview}
+        latestHuddleId={huddle?.id ?? null}
+      />
+      {isAdmin && !preview && (
+        <HuddleRosterEditor open={rosterOpen} onOpenChange={setRosterOpen} roster={roster} />
+      )}
     </div>
   );
-}
-
-function Count({ n }: { n: number }) {
-  if (!n) return null;
-  return <span className="inline-flex min-w-[1.1rem] items-center justify-center rounded-full bg-[#231F20] px-1 text-[10px] font-bold"><span className="rhoze-gradient-text">{n}</span></span>;
 }

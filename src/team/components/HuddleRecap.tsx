@@ -1,12 +1,12 @@
-// After a huddle, an admin writes the notes and one action per person, then emails the recap.
+// Save a huddle onto each person's board. Sending the recap is a separate step, so a save never emails anyone.
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "@/hooks/use-toast";
+import { personName, type MatrixPerson, type QuadKey } from "../lib/priorityMatrix";
 
-type Person = { id: string; display_name: string | null; email: string | null };
 type Release = { id: string; title: string | null };
 
 const QUADS = [
@@ -16,26 +16,29 @@ const QUADS = [
   { id: "backlog", label: "Backlog" },
 ] as const;
 
-type Quad = (typeof QUADS)[number]["id"];
-type Draft = { key: string; personId: string; title: string; quadrant: Quad; due: string; releaseId: string };
+type Draft = { key: string; personId: string; title: string; quadrant: QuadKey; due: string; releaseId: string };
 
-const flags = (quadrant: Quad) => ({
+const flags = (quadrant: QuadKey) => ({
   urgent: quadrant === "do" || quadrant === "delegate",
   important: quadrant === "do" || quadrant === "schedule",
 });
 
 export default function HuddleRecap({
-  open, onOpenChange, people, releases,
+  open, onOpenChange, people, releases, preview, latestHuddleId,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  people: Person[];
+  people: MatrixPerson[];
   releases: Release[];
+  preview?: boolean;
+  latestHuddleId: string | null;
 }) {
   const qc = useQueryClient();
-  const [notes, setNotes] = useState("");
+  const [decisions, setDecisions] = useState("");
+  const [notesUrl, setNotesUrl] = useState("");
   const [items, setItems] = useState<Draft[]>([]);
   const [busy, setBusy] = useState(false);
+  const [savedId, setSavedId] = useState<string | null>(latestHuddleId);
 
   const add = (personId: string) => {
     setItems((list) => [...list, { key: crypto.randomUUID(), personId, title: "", quadrant: "do", due: "", releaseId: "" }]);
@@ -44,7 +47,11 @@ export default function HuddleRecap({
     setItems((list) => list.map((item) => (item.key === key ? { ...item, ...next } : item)));
   };
 
-  const send = async () => {
+  const save = async () => {
+    if (preview) {
+      toast({ title: "Preview only", description: "This sample board does not save a huddle." });
+      return;
+    }
     setBusy(true);
     try {
       const payload = items
@@ -52,23 +59,46 @@ export default function HuddleRecap({
         .map((item) => ({
           person_id: item.personId,
           title: item.title.trim(),
+          quadrant: item.quadrant,
           ...flags(item.quadrant),
           due_date: item.due,
           release_id: item.releaseId,
         }));
-      const { data: huddleId, error } = await supabase.rpc("rz_save_huddle", {
+      const decisionItems = decisions.split(/\n+/).map((line) => line.trim()).filter(Boolean);
+      const { data: huddleId, error } = await supabase.rpc("rz_save_huddle_portal", {
         p_title: "Huddle recap",
-        p_notes: notes.trim(),
+        p_decisions: JSON.stringify(decisionItems),
+        p_notes_url: notesUrl.trim(),
         p_items: payload,
       });
       if (error) throw error;
-      const { error: mailError } = await supabase.functions.invoke("send-huddle-recap", { body: { huddleId } });
-      if (mailError) throw mailError;
-      toast({ title: "Recap sent", description: "Each action is on that person's matrix, and the email is on its way." });
-      setNotes("");
-      setItems([]);
-      onOpenChange(false);
+      setSavedId(huddleId);
+      toast({ title: "Huddle saved", description: "Each action is on that person's board. No email went out." });
       qc.invalidateQueries({ queryKey: ["priority-tasks"] });
+      qc.invalidateQueries({ queryKey: ["latest-huddle"] });
+    } catch (e) {
+      toast({ title: "Couldn't save the huddle", description: (e as Error).message, variant: "destructive" });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const send = async () => {
+    if (preview) {
+      toast({ title: "Preview only", description: "This sample board does not send email." });
+      return;
+    }
+    const huddleId = savedId || latestHuddleId;
+    if (!huddleId) {
+      toast({ title: "Save the huddle first", description: "The recap send is a separate step." });
+      return;
+    }
+    setBusy(true);
+    try {
+      const { error } = await supabase.functions.invoke("send-huddle-recap", { body: { huddleId } });
+      if (error) throw error;
+      toast({ title: "Recap sent", description: "Each person got their own note. A retry will not send it twice." });
+      onOpenChange(false);
     } catch (e) {
       toast({ title: "Couldn't send the recap", description: (e as Error).message, variant: "destructive" });
     } finally {
@@ -82,12 +112,19 @@ export default function HuddleRecap({
         <DialogHeader>
           <DialogTitle>Huddle recap</DialogTitle>
         </DialogHeader>
-        <label className="block text-xs font-medium uppercase tracking-wide">Notes</label>
+        <label className="block text-xs font-medium uppercase tracking-wide">Key decisions</label>
         <textarea
-          value={notes}
-          onChange={(e) => setNotes(e.target.value)}
+          value={decisions}
+          onChange={(e) => setDecisions(e.target.value)}
           rows={4}
-          placeholder="What the room decided"
+          placeholder="One decision per line"
+          className="mt-1 w-full rounded-md border border-[#231F20]/20 bg-white px-3 py-2 text-sm text-[#231F20] dark:border-[#F4F6F7]/25 dark:bg-[#231F20] dark:text-[#F4F6F7]"
+        />
+        <label className="mt-3 block text-xs font-medium uppercase tracking-wide">Notes link</label>
+        <input
+          value={notesUrl}
+          onChange={(e) => setNotesUrl(e.target.value)}
+          placeholder="https://"
           className="mt-1 w-full rounded-md border border-[#231F20]/20 bg-white px-3 py-2 text-sm text-[#231F20] dark:border-[#F4F6F7]/25 dark:bg-[#231F20] dark:text-[#F4F6F7]"
         />
         <div className="mt-4 space-y-4">
@@ -96,7 +133,7 @@ export default function HuddleRecap({
             return (
               <section key={person.id} className="rounded-md border border-[#231F20]/15 p-3 dark:border-[#F4F6F7]/20">
                 <div className="mb-2 flex items-center justify-between gap-2">
-                  <h3 className="text-sm font-semibold">{person.display_name || person.email || "Teammate"}</h3>
+                  <h3 className="text-sm font-semibold">{personName(person)}</h3>
                   <button type="button" className="text-xs underline" onClick={() => add(person.id)}>Add action</button>
                 </div>
                 {mine.length === 0 && <p className="text-xs opacity-70">No actions yet.</p>}
@@ -110,7 +147,7 @@ export default function HuddleRecap({
                     />
                     <select
                       value={item.quadrant}
-                      onChange={(e) => patch(item.key, { quadrant: e.target.value as Quad })}
+                      onChange={(e) => patch(item.key, { quadrant: e.target.value as QuadKey })}
                       className="rounded-md border border-[#231F20]/20 bg-white px-2 py-1.5 text-sm dark:border-[#F4F6F7]/25 dark:bg-[#231F20]"
                     >
                       {QUADS.map((quad) => <option key={quad.id} value={quad.id}>{quad.label}</option>)}
@@ -135,13 +172,14 @@ export default function HuddleRecap({
             );
           })}
         </div>
-        <Button
-          className="rhoze-gradient mt-4 text-[#231F20] hover:brightness-[1.03]"
-          disabled={busy}
-          onClick={send}
-        >
-          {busy ? "Sending…" : "Send branded recap"}
-        </Button>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Button className="bg-[#FAE704] text-[#231F20] hover:brightness-[1.03]" disabled={busy} onClick={save}>
+            {busy ? "Saving…" : "Save huddle"}
+          </Button>
+          <Button variant="outline" disabled={busy} onClick={send}>
+            Send recap
+          </Button>
+        </div>
       </DialogContent>
     </Dialog>
   );

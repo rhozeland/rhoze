@@ -19,6 +19,16 @@ const admin = {
 
 const rows: Record<string, unknown> = {
   user_roles: [{ role: "admin" }],
+  huddle_roster: [{ user_id: admin.id, sort_order: 1, active: true }],
+  huddles: {
+    id: "huddle-1",
+    title: "Huddle recap",
+    held_at: "2026-12-28T22:30:00Z",
+    decisions: "Ship the portal board.",
+    decision_items: ["Ship the portal board."],
+    notes: "Ship the portal board.",
+    notes_url: null,
+  },
   profiles: {
     id: admin.id,
     display_name: "Ada Lovelace",
@@ -61,6 +71,7 @@ function query(table: string) {
   const self = () => chain;
   chain.select = self;
   chain.eq = self;
+  chain.in = self;
   chain.order = self;
   chain.limit = self;
   chain.maybeSingle = () => {

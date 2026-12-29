@@ -1276,17 +1276,20 @@ export type Database = {
         Row: {
           huddle_id: string
           id: string
+          source_key: string | null
           task_id: string
         }
         ComputedFields: never
         Insert: {
           huddle_id: string
           id?: string
+          source_key?: string | null
           task_id: string
         }
         Update: {
           huddle_id?: string
           id?: string
+          source_key?: string | null
           task_id?: string
         }
         Relationships: [
@@ -1306,30 +1309,123 @@ export type Database = {
           },
         ]
       }
+      huddle_recap_sends: {
+        Row: {
+          error: string | null
+          huddle_id: string
+          id: string
+          person_id: string | null
+          recipient_email: string
+          recipient_kind: string
+          sent_at: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          error?: string | null
+          huddle_id: string
+          id?: string
+          person_id?: string | null
+          recipient_email: string
+          recipient_kind?: string
+          sent_at?: string
+          status?: string
+        }
+        Update: {
+          error?: string | null
+          huddle_id?: string
+          id?: string
+          person_id?: string | null
+          recipient_email?: string
+          recipient_kind?: string
+          sent_at?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "huddle_recap_sends_huddle_id_fkey"
+            columns: ["huddle_id"]
+            isOneToOne: false
+            referencedRelation: "huddles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      huddle_roster: {
+        Row: {
+          active: boolean
+          added_by: string | null
+          created_at: string
+          sort_order: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          added_by?: string | null
+          created_at?: string
+          sort_order?: number
+          user_id: string
+        }
+        Update: {
+          active?: boolean
+          added_by?: string | null
+          created_at?: string
+          sort_order?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "huddle_roster_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       huddles: {
         Row: {
           created_at: string
           created_by: string | null
+          decision_items: Json
+          decisions: string | null
           held_at: string
           id: string
           notes: string | null
+          notes_url: string | null
+          recap_requested_at: string | null
+          recap_sent_at: string | null
+          source_doc_id: string | null
           title: string
         }
         ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
+          decision_items?: Json
+          decisions?: string | null
           held_at?: string
           id?: string
           notes?: string | null
+          notes_url?: string | null
+          recap_requested_at?: string | null
+          recap_sent_at?: string | null
+          source_doc_id?: string | null
           title: string
         }
         Update: {
           created_at?: string
           created_by?: string | null
+          decision_items?: Json
+          decisions?: string | null
           held_at?: string
           id?: string
           notes?: string | null
+          notes_url?: string | null
+          recap_requested_at?: string | null
+          recap_sent_at?: string | null
+          source_doc_id?: string | null
           title?: string
         }
         Relationships: []
@@ -4729,14 +4825,20 @@ export type Database = {
           assigned_to: string | null
           created_at: string
           department: Database["public"]["Enums"]["department"] | null
+          carried_from: string | null
+          completed_at: string | null
+          detail: string | null
           done: boolean
           due_date: string | null
+          huddle_id: string | null
+          huddle_origin: string | null
           id: string
           important: boolean
           notes: string | null
           owner_id: string
           release_id: string | null
           scope: string
+          source_key: string | null
           title: string
           updated_at: string
           urgent: boolean
@@ -4746,16 +4848,22 @@ export type Database = {
           acknowledged_at?: string | null
           assigned_by?: string | null
           assigned_to?: string | null
+          carried_from?: string | null
+          completed_at?: string | null
           created_at?: string
           department?: Database["public"]["Enums"]["department"] | null
+          detail?: string | null
           done?: boolean
           due_date?: string | null
+          huddle_id?: string | null
+          huddle_origin?: string | null
           id?: string
           important?: boolean
           notes?: string | null
           owner_id: string
           release_id?: string | null
           scope?: string
+          source_key?: string | null
           title: string
           updated_at?: string
           urgent?: boolean
@@ -4764,16 +4872,22 @@ export type Database = {
           acknowledged_at?: string | null
           assigned_by?: string | null
           assigned_to?: string | null
+          carried_from?: string | null
+          completed_at?: string | null
           created_at?: string
           department?: Database["public"]["Enums"]["department"] | null
+          detail?: string | null
           done?: boolean
           due_date?: string | null
+          huddle_id?: string | null
+          huddle_origin?: string | null
           id?: string
           important?: boolean
           notes?: string | null
           owner_id?: string
           release_id?: string | null
           scope?: string
+          source_key?: string | null
           title?: string
           updated_at?: string
           urgent?: boolean
@@ -6036,6 +6150,25 @@ export type Database = {
       rz_save_huddle: {
         Args: { p_items: Json; p_notes: string; p_title: string }
         Returns: string
+      }
+      rz_save_huddle_from_notes: {
+        Args: {
+          p_decisions: string
+          p_held_at: string
+          p_items: Json
+          p_notes_url: string
+          p_source_doc_id: string
+          p_title: string
+        }
+        Returns: string
+      }
+      rz_save_huddle_portal: {
+        Args: { p_decisions: string; p_items: Json; p_notes_url: string; p_title: string }
+        Returns: string
+      }
+      rz_send_huddle_recap: {
+        Args: { p_huddle: string }
+        Returns: Json
       }
       rz_send_proposal: {
         Args: {

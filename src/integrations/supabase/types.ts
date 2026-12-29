@@ -2260,9 +2260,12 @@ export type Database = {
           paid_reference: string | null
           pay_frequency: number
           pay_period_id: string | null
+          period_end: string | null
+          period_start: string | null
           prov_tax_cents: number
           province: string
           revshare_cents: number
+          statement_pay_date: string | null
           timesheet_period_id: string | null
           user_id: string
           vacation_accrued_cents: number
@@ -2297,9 +2300,12 @@ export type Database = {
           paid_reference?: string | null
           pay_frequency?: number
           pay_period_id?: string | null
+          period_end?: string | null
+          period_start?: string | null
           prov_tax_cents?: number
           province?: string
           revshare_cents?: number
+          statement_pay_date?: string | null
           timesheet_period_id?: string | null
           user_id: string
           vacation_accrued_cents?: number
@@ -2333,9 +2339,12 @@ export type Database = {
           paid_reference?: string | null
           pay_frequency?: number
           pay_period_id?: string | null
+          period_end?: string | null
+          period_start?: string | null
           prov_tax_cents?: number
           province?: string
           revshare_cents?: number
+          statement_pay_date?: string | null
           timesheet_period_id?: string | null
           user_id?: string
           vacation_accrued_cents?: number
@@ -2360,8 +2369,12 @@ export type Database = {
           created_at: string
           ei_exempt: boolean
           extra_tax_cents: number
+          hourly_rate_cents: number
           notes: string | null
+          opening_vacation_balance_cents: number
           pay_frequency: number
+          payment_email: string | null
+          payment_method: string | null
           province: string
           sin_last4: string | null
           td1_federal_cents: number
@@ -2370,6 +2383,7 @@ export type Database = {
           user_id: string
           vacation_pay_mode: string
           vacation_pay_pct: number
+          wage: string | null
           worker_type: string
         }
         ComputedFields: never
@@ -2378,8 +2392,12 @@ export type Database = {
           created_at?: string
           ei_exempt?: boolean
           extra_tax_cents?: number
+          hourly_rate_cents?: number
           notes?: string | null
+          opening_vacation_balance_cents?: number
           pay_frequency?: number
+          payment_email?: string | null
+          payment_method?: string | null
           province?: string
           sin_last4?: string | null
           td1_federal_cents?: number
@@ -2388,6 +2406,7 @@ export type Database = {
           user_id: string
           vacation_pay_mode?: string
           vacation_pay_pct?: number
+          wage?: string | null
           worker_type?: string
         }
         Update: {
@@ -2395,8 +2414,12 @@ export type Database = {
           created_at?: string
           ei_exempt?: boolean
           extra_tax_cents?: number
+          hourly_rate_cents?: number
           notes?: string | null
+          opening_vacation_balance_cents?: number
           pay_frequency?: number
+          payment_email?: string | null
+          payment_method?: string | null
           province?: string
           sin_last4?: string | null
           td1_federal_cents?: number
@@ -2405,6 +2428,7 @@ export type Database = {
           user_id?: string
           vacation_pay_mode?: string
           vacation_pay_pct?: number
+          wage?: string | null
           worker_type?: string
         }
         Relationships: []
@@ -2566,6 +2590,33 @@ export type Database = {
           },
         ]
       }
+      profile_admin_notes: {
+        Row: {
+          internal_notes: string | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          internal_notes?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          internal_notes?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profile_admin_notes_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profile_employment_history: {
         Row: {
           created_at: string
@@ -2609,31 +2660,65 @@ export type Database = {
         }
         Relationships: []
       }
-      profiles: {
+      profile_hr: {
         Row: {
           address: string | null
+          date_of_birth: string | null
+          emergency_contact_name: string | null
+          emergency_contact_phone: string | null
+          emergency_contact_relation: string | null
+          employment_notes: string | null
+          phone: string | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          address?: string | null
+          date_of_birth?: string | null
+          emergency_contact_name?: string | null
+          emergency_contact_phone?: string | null
+          emergency_contact_relation?: string | null
+          employment_notes?: string | null
+          phone?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          address?: string | null
+          date_of_birth?: string | null
+          emergency_contact_name?: string | null
+          emergency_contact_phone?: string | null
+          emergency_contact_relation?: string | null
+          employment_notes?: string | null
+          phone?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profile_hr_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
           alias: string | null
           avatar_url: string | null
           bio: string | null
           community_username: string | null
           created_at: string
-          date_of_birth: string | null
           department: Database["public"]["Enums"]["department"] | null
           display_name: string | null
           email: string | null
-          emergency_contact_name: string | null
-          emergency_contact_phone: string | null
-          emergency_contact_relation: string | null
-          employment_notes: string | null
           employment_status: string
           ended_at: string | null
-          hourly_rate_cents: number
           id: string
-          internal_notes: string | null
           job_title: string | null
-          payment_email: string | null
-          payment_method: string | null
-          phone: string | null
           portfolio_url: string | null
           program: string | null
           pronouns: string | null
@@ -2642,35 +2727,23 @@ export type Database = {
           specialty: string | null
           started_at: string | null
           updated_at: string
-          wage: string | null
           website: string | null
           work_type: string | null
         }
         ComputedFields: never
         Insert: {
-          address?: string | null
           alias?: string | null
           avatar_url?: string | null
           bio?: string | null
           community_username?: string | null
           created_at?: string
-          date_of_birth?: string | null
           department?: Database["public"]["Enums"]["department"] | null
           display_name?: string | null
           email?: string | null
-          emergency_contact_name?: string | null
-          emergency_contact_phone?: string | null
-          emergency_contact_relation?: string | null
-          employment_notes?: string | null
           employment_status?: string
           ended_at?: string | null
-          hourly_rate_cents?: number
           id: string
-          internal_notes?: string | null
           job_title?: string | null
-          payment_email?: string | null
-          payment_method?: string | null
-          phone?: string | null
           portfolio_url?: string | null
           program?: string | null
           pronouns?: string | null
@@ -2679,34 +2752,22 @@ export type Database = {
           specialty?: string | null
           started_at?: string | null
           updated_at?: string
-          wage?: string | null
           website?: string | null
           work_type?: string | null
         }
         Update: {
-          address?: string | null
           alias?: string | null
           avatar_url?: string | null
           bio?: string | null
           community_username?: string | null
           created_at?: string
-          date_of_birth?: string | null
           department?: Database["public"]["Enums"]["department"] | null
           display_name?: string | null
           email?: string | null
-          emergency_contact_name?: string | null
-          emergency_contact_phone?: string | null
-          emergency_contact_relation?: string | null
-          employment_notes?: string | null
           employment_status?: string
           ended_at?: string | null
-          hourly_rate_cents?: number
           id?: string
-          internal_notes?: string | null
           job_title?: string | null
-          payment_email?: string | null
-          payment_method?: string | null
-          phone?: string | null
           portfolio_url?: string | null
           program?: string | null
           pronouns?: string | null
@@ -2715,7 +2776,6 @@ export type Database = {
           specialty?: string | null
           started_at?: string | null
           updated_at?: string
-          wage?: string | null
           website?: string | null
           work_type?: string | null
         }
@@ -5376,14 +5436,19 @@ export type Database = {
           created_at: string
           day: string | null
           deliverable: string
+          drive_url: string | null
           end_time: string | null
-          expense_cents: number
+          entry_kind: string
           hours: number
+          huddle_objective_id: string | null
           id: string
+          internal_area: string | null
           notes: string | null
           project_id: string | null
-          rate_amount_cents: number
+          proof_url: string | null
+          release_id: string | null
           start_time: string | null
+          task_id: string | null
           timesheet_id: string
           work_type: string
         }
@@ -5392,14 +5457,19 @@ export type Database = {
           created_at?: string
           day?: string | null
           deliverable: string
+          drive_url?: string | null
           end_time?: string | null
-          expense_cents?: number
+          entry_kind?: string
           hours?: number
+          huddle_objective_id?: string | null
           id?: string
+          internal_area?: string | null
           notes?: string | null
           project_id?: string | null
-          rate_amount_cents?: number
+          proof_url?: string | null
+          release_id?: string | null
           start_time?: string | null
+          task_id?: string | null
           timesheet_id: string
           work_type?: string
         }
@@ -5407,23 +5477,49 @@ export type Database = {
           created_at?: string
           day?: string | null
           deliverable?: string
+          drive_url?: string | null
           end_time?: string | null
-          expense_cents?: number
+          entry_kind?: string
           hours?: number
+          huddle_objective_id?: string | null
           id?: string
+          internal_area?: string | null
           notes?: string | null
           project_id?: string | null
-          rate_amount_cents?: number
+          proof_url?: string | null
+          release_id?: string | null
           start_time?: string | null
+          task_id?: string | null
           timesheet_id?: string
           work_type?: string
         }
         Relationships: [
           {
+            foreignKeyName: "timesheet_entries_huddle_objective_id_fkey"
+            columns: ["huddle_objective_id"]
+            isOneToOne: false
+            referencedRelation: "huddle_objectives"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "timesheet_entries_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
             referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "timesheet_entries_release_id_fkey"
+            columns: ["release_id"]
+            isOneToOne: false
+            referencedRelation: "releases"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "timesheet_entries_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
             referencedColumns: ["id"]
           },
           {
@@ -5435,8 +5531,124 @@ export type Database = {
           },
         ]
       }
+      timesheet_entry_files: {
+        Row: {
+          created_at: string
+          entry_id: string
+          file_name: string
+          id: string
+          mime: string | null
+          size_bytes: number | null
+          storage_path: string
+          timesheet_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          entry_id: string
+          file_name: string
+          id?: string
+          mime?: string | null
+          size_bytes?: number | null
+          storage_path: string
+          timesheet_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          entry_id?: string
+          file_name?: string
+          id?: string
+          mime?: string | null
+          size_bytes?: number | null
+          storage_path?: string
+          timesheet_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "timesheet_entry_files_entry_id_fkey"
+            columns: ["entry_id"]
+            isOneToOne: false
+            referencedRelation: "timesheet_entries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "timesheet_entry_files_timesheet_id_fkey"
+            columns: ["timesheet_id"]
+            isOneToOne: false
+            referencedRelation: "timesheets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      timesheet_entry_pay: {
+        Row: {
+          entry_id: string
+          expense_cents: number
+          rate_amount_cents: number
+        }
+        ComputedFields: never
+        Insert: {
+          entry_id: string
+          expense_cents?: number
+          rate_amount_cents?: number
+        }
+        Update: {
+          entry_id?: string
+          expense_cents?: number
+          rate_amount_cents?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "timesheet_entry_pay_entry_id_fkey"
+            columns: ["entry_id"]
+            isOneToOne: true
+            referencedRelation: "timesheet_entries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      timesheet_feedback: {
+        Row: {
+          author_id: string
+          body: string
+          carry_to_huddle: boolean
+          created_at: string
+          id: string
+          timesheet_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id: string
+          body: string
+          carry_to_huddle?: boolean
+          created_at?: string
+          id?: string
+          timesheet_id: string
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          carry_to_huddle?: boolean
+          created_at?: string
+          id?: string
+          timesheet_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "timesheet_feedback_timesheet_id_fkey"
+            columns: ["timesheet_id"]
+            isOneToOne: false
+            referencedRelation: "timesheets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       timesheet_periods: {
         Row: {
+          closed_at: string | null
           created_at: string
           end_date: string
           id: string
@@ -5447,6 +5659,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          closed_at?: string | null
           created_at?: string
           end_date: string
           id?: string
@@ -5456,6 +5669,7 @@ export type Database = {
           start_date: string
         }
         Update: {
+          closed_at?: string | null
           created_at?: string
           end_date?: string
           id?: string
@@ -5466,14 +5680,48 @@ export type Database = {
         }
         Relationships: []
       }
+      timesheet_reminder_log: {
+        Row: {
+          kind: string
+          period_id: string
+          sent_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          kind: string
+          period_id: string
+          sent_at?: string
+          user_id: string
+        }
+        Update: {
+          kind?: string
+          period_id?: string
+          sent_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "timesheet_reminder_log_period_id_fkey"
+            columns: ["period_id"]
+            isOneToOne: false
+            referencedRelation: "timesheet_periods"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       timesheets: {
         Row: {
           approved_at: string | null
+          blockers: string | null
           created_at: string
+          huddle_progress: string | null
           id: string
+          kpi_progress: string | null
           next_period_goals: string | null
           notes: string | null
           period_id: string
+          standard_version: number
           status: string
           submitted_at: string | null
           updated_at: string
@@ -5483,11 +5731,15 @@ export type Database = {
         ComputedFields: never
         Insert: {
           approved_at?: string | null
+          blockers?: string | null
           created_at?: string
+          huddle_progress?: string | null
           id?: string
+          kpi_progress?: string | null
           next_period_goals?: string | null
           notes?: string | null
           period_id: string
+          standard_version?: number
           status?: string
           submitted_at?: string | null
           updated_at?: string
@@ -5496,11 +5748,15 @@ export type Database = {
         }
         Update: {
           approved_at?: string | null
+          blockers?: string | null
           created_at?: string
+          huddle_progress?: string | null
           id?: string
+          kpi_progress?: string | null
           next_period_goals?: string | null
           notes?: string | null
           period_id?: string
+          standard_version?: number
           status?: string
           submitted_at?: string | null
           updated_at?: string
@@ -6291,6 +6547,41 @@ export type Database = {
         }[]
       }
       portfolio_reward_stats: { Args: { p_slug: string }; Returns: Json }
+      profile_member_update_ok: { Args: { p_id: string }; Returns: boolean }
+      profile_pay: {
+        Args: { p_user: string }
+        Returns: {
+          hourly_rate_cents: number
+          opening_vacation_balance_cents: number
+          payment_email: string
+          payment_method: string
+          wage: string
+        }[]
+      }
+      profile_pay_roster: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          hourly_rate_cents: number
+          opening_vacation_balance_cents: number
+          payment_email: string
+          payment_method: string
+          user_id: string
+          wage: string
+        }[]
+      }
+      profile_private: {
+        Args: { p_user: string }
+        Returns: {
+          address: string
+          date_of_birth: string
+          emergency_contact_name: string
+          emergency_contact_phone: string
+          emergency_contact_relation: string
+          employment_notes: string
+          internal_notes: string
+          phone: string
+        }[]
+      }
       project_discussion: {
         Args: { p_release_id: string }
         Returns: {
@@ -6740,6 +7031,28 @@ export type Database = {
         }
         Returns: string
       }
+      timesheet_can_read: { Args: { p_timesheet: string }; Returns: boolean }
+      timesheet_close_periods: { Args: { p_ids: string[] }; Returns: number }
+      timesheet_entries_pay: {
+        Args: { p_sheet_ids: string[] }
+        Returns: {
+          expense_cents: number
+          id: string
+          rate_amount_cents: number
+        }[]
+      }
+      timesheet_notify: {
+        Args: {
+          p_body: string
+          p_kind: string
+          p_once?: boolean
+          p_period: string
+          p_user: string
+        }
+        Returns: boolean
+      }
+      timesheet_proof_uuid: { Args: { p_text: string }; Returns: string }
+      timesheet_remind_due: { Args: { p_period: string }; Returns: number }
       validate_referral_code: {
         Args: { _code: string }
         Returns: Database["public"]["Enums"]["app_role"]

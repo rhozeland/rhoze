@@ -184,7 +184,7 @@ export default function TimeAndPay() {
           <h1 className="text-2xl font-semibold tracking-tight">Time &amp; Pay</h1>
           <p className="text-sm text-muted-foreground">Log the work, wrap the period, then submit. Admin still approves hours for payroll.</p>
         </div>
-        <div className="flex max-w-full items-center gap-1 overflow-x-auto rounded-lg border border-border bg-muted/30 p-1">
+        <div className="flex max-w-full flex-wrap items-center gap-1 rounded-lg border border-border bg-muted/30 p-1">
           <Button size="sm" variant={safeView === "mine" ? "secondary" : "ghost"} onClick={() => setView("mine")} className="h-8 shrink-0 text-xs">My timesheet</Button>
           <Button size="sm" variant={safeView === "stubs" ? "secondary" : "ghost"} onClick={() => setView("stubs")} className="h-8 shrink-0 text-xs">My pay stubs</Button>
           {admin && <Button size="sm" variant={safeView === "admin" ? "secondary" : "ghost"} onClick={() => setView("admin")} className="h-8 shrink-0 text-xs">Approval queue</Button>}

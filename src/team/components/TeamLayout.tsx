@@ -243,7 +243,7 @@ export default function TeamLayout() {
       <aside
         id="team-sidebar" aria-label="Team navigation"
         className={cn(
-          "team-sidebar border-r border-border bg-card flex flex-col min-h-0 overflow-y-auto transition-transform duration-200",
+          "team-sidebar border-r border-border bg-[#F4F6F7] dark:bg-[#231F20] flex flex-col min-h-0 overflow-y-auto transition-transform duration-200",
           // Mobile: off-canvas drawer
           "fixed inset-y-0 left-0 z-50 w-64 md:static md:translate-x-0",
           mobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0",
@@ -308,7 +308,7 @@ export default function TeamLayout() {
           {isAdmin && (
             <>
               {!sidebarCollapsed && (
-                <button type="button" className="mt-3 flex w-full items-center justify-between px-3 py-2 text-[10px] uppercase tracking-wider text-muted-foreground" onClick={() => setAdminOpen((open) => !open)} aria-expanded={adminOpen}>
+                <button type="button" className="mt-3 flex min-h-11 w-full items-center justify-between px-3 py-2 text-[10px] uppercase tracking-wider text-muted-foreground" onClick={(event) => { event.stopPropagation(); setAdminOpen((open) => !open); }} aria-expanded={adminOpen}>
                   Admin
                   <span>{adminOpen ? "Hide" : "Show"}</span>
                 </button>

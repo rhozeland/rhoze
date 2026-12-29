@@ -526,7 +526,7 @@ function EntryCard({
 
   return (
     <article className="rounded-lg border border-border bg-card p-3 space-y-3">
-      <div className="flex items-start justify-between gap-2">
+      <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-start">
         <Textarea
           disabled={locked}
           value={entry.deliverable || ""}

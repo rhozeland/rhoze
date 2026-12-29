@@ -95,7 +95,7 @@ export default function TodayHome() {
         ? `${period.label}: not started`
         : "No pay period is open yet.";
   const stubLabel = preview
-    ? "Sample stub, net $1,842.10"
+    ? "Sample stub is ready in Time and Pay."
     : stub
       ? `Latest stub, net ${formatCents(stub.net_cents)}`
       : "No paystub yet. They show up in Time and Pay.";

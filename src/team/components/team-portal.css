@@ -192,7 +192,20 @@
 @media (max-width: 640px) {
   .team-layout, .team-content, .today-home, .profile-page { max-width: 100%; overflow-x: hidden; }
   .team-content button, .team-content a, .pm-btn { min-height: 44px; }
-  .timesheet-actions { position: sticky; bottom: 0; z-index: 5; padding: 0.75rem 0; background: #F4F6F7; }
+  .team-content { padding-top: 7.5rem; }
+  .timesheet-actions { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding: 0.75rem 1rem; background: #F4F6F7; border-top: 1px solid rgba(35, 31, 32, 0.1); }
+  .timesheet-print, .space-y-6 { padding-bottom: 8rem; }
+  .whats-new { width: calc(100% - 1.5rem); border-radius: 16px; }
+  .pm-table-wrap { overflow: visible; }
+  .pm-table, .pm-table tbody, .pm-table tr, .pm-table td { display: block; width: 100%; }
+  .pm-table thead { display: none; }
+  .pm-table tr { padding: 0.6rem 0; border-bottom: 1px solid rgba(35, 31, 32, 0.1); }
+  .pm-table td:nth-child(2)::before { content: "Open "; }
+  .pm-table td:nth-child(3)::before { content: "Done "; }
+  .pm-table td:nth-child(4)::before { content: "Carried "; }
+  .pm-table td:nth-child(5)::before { content: "Overdue "; }
+  .pm-table td:nth-child(6)::before { content: "Since huddle "; }
+  .pm-scroll-hint { display: none; }
   .timesheet-actions button { flex: 1 1 100%; }
   .paystub-sheet { max-width: 100%; }
   .paystub-sheet table { width: 100%; }

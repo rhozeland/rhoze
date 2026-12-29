@@ -4,6 +4,8 @@ html:has(.portal-shell) body:has(.site-nav), html:has(.portal-shell), body:has(.
 .portal-shell { display:flex; flex-direction:column; min-height:100dvh; background:#F4F6F7; color:hsl(var(--foreground)); }
 .portal-shell__content { flex:1; min-width:0; display:flex; flex-direction:column; }
 .portal-shell .team-layout,.portal-shell .client-layout,.portal-shell__content > .min-h-screen:not(.team-layout):not(.client-layout) { flex:1; min-height:calc(100dvh - 76px); }
+.portal-shell .team-content { flex:1; min-height:calc(100dvh - 76px); background:#F4F6F7; }
+.dark .portal-shell .team-content { background:#231F20; }
 .portal-shell .team-content { overflow-x:auto; }
 @media(min-width:768px) { .portal-shell .team-sidebar { position:sticky; top:0; align-self:flex-start; height:calc(100dvh - 76px - 2 * var(--site-page-gutter)); max-height:calc(100dvh - 76px - 2 * var(--site-page-gutter)); flex-shrink:0; overflow:hidden; } .portal-shell .team-sidebar nav { min-height:0; } }
 @media(max-width:900px) { .portal-shell .team-layout,.portal-shell .client-layout,.portal-shell__content > .min-h-screen:not(.team-layout):not(.client-layout) { min-height:calc(100dvh - 65px - 2 * var(--site-page-gutter)); } .portal-shell .site-nav .nav-auth-name { max-width:5rem; } .portal-shell .sn-mobile .nav-auth-wrap { display:none; } }

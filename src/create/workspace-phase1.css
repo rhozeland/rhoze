@@ -86,7 +86,12 @@
   padding: 6px 8px 6px 6px;
   overflow: visible;
 }
-.rz-notes-pop { width: 280px !important; max-width: min(280px, calc(100vw - 32px)); }
+.rz-notes-pop {
+  position: absolute !important; right: 0; top: 48px; z-index: 30;
+  width: 260px !important; min-width: 220px; max-width: min(260px, calc(100vw - 32px));
+  white-space: normal;
+}
+.rz-notes-pop a { display: block; white-space: normal; }
 .rz-project-tabs { display: flex; justify-content: space-evenly; align-items: center; min-width: 0; }
 .rz-project-tabs button { flex: 1; }
 .rz-project-side { display: flex; align-items: center; gap: 8px; }
@@ -293,3 +298,12 @@
 .rz-file-row { min-width: 0; }
 .rz-file-link { flex: none; white-space: nowrap; }
 .rz-phase1-card { max-width: 100%; overflow: hidden; }
+.rz-project-bar, .rz-project-nav, .rz-bell-inline { overflow: visible; }
+@media (max-width: 800px) {
+  .rz-overview-split, .rz-hero-progress { grid-template-columns: 1fr; display: grid; }
+  .rz-hero-due { margin-left: 0; }
+  .rz-stage-track { display: flex; overflow-x: auto; gap: 12px; padding-bottom: 4px; }
+  .rz-stage-track li { min-width: 132px; }
+  .rz-mood-canvas { overflow: auto; }
+  .rz-notes-pop { right: 0; }
+}

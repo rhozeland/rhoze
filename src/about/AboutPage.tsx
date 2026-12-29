@@ -1,21 +1,25 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { useReducedMotion, useScroll, useSpring } from "framer-motion";
 import { Shell } from "@/create/shared";
-import { PodcastBoard } from "@/podcast/PodcastPages";
-import { ERAS, TIMELINE_INTRO, type TlMedia } from "./timeline";
-import { DepthFrame, Drift, RailFill, Reveal, TimelineSpine } from "./motion";
+import { PODCAST } from "@/podcast/catalog";
+import { ChapterCarousel } from "./carousel";
+import { DepthFrame, RailFill, Reveal, TimelineSpine } from "./motion";
+import { StageMedia } from "./players";
+import { ERAS, PODCAST_FEATURED, TIMELINE_INTRO, type TlChapter, type TlMedia } from "./timeline";
+import "./about.css";
 
-function Strip({ media, label }: { media: TlMedia[]; label: string }) {
-  if (!media.length) return null;
-  return (
-    <div className="tl-strip" role="list" aria-label={label}>
-      {media.map((item) => (
-        <DepthFrame className="tl-frame" fill role="listitem" key={item.src + item.alt}>
-          <img src={item.src} alt={item.alt} loading="lazy" decoding="async" />
-        </DepthFrame>
-      ))}
-    </div>
-  );
+/** Keep the chapter stage, and any still that repeats a loop, out of the carousel. */
+function carouselMedia(era: TlChapter): TlMedia[] {
+  const blocked = new Set<string>();
+  blocked.add(era.stage.kind === "still" ? era.stage.src : era.stage.poster);
+  for (const item of era.media) {
+    if (item.kind === "loop") blocked.add(item.poster);
+  }
+  return era.media.filter((item) => {
+    if (item.kind === "still") return !blocked.has(item.src);
+    if (era.stage.kind !== "still" && era.stage.poster === item.poster) return false;
+    return true;
+  });
 }
 
 /** Scroll progress down the history. Reduced motion stays locked to scroll, without spring lag. */
@@ -34,7 +38,7 @@ function useActiveEra(ids: readonly string[]) {
   useEffect(() => {
     const nodes = ids.map((id) => document.getElementById(id)).filter((node): node is HTMLElement => Boolean(node));
     if (!nodes.length) return;
-    // The year under the reading line is the one whose section has crossed it. Tall eras stay current until the next one arrives.
+    // The chapter under the reading line stays current until the next one arrives.
     const pick = () => {
       const line = window.innerHeight * 0.32;
       let current = nodes[0];
@@ -67,7 +71,15 @@ function useActiveEra(ids: readonly string[]) {
 export default function AboutPage() {
   const storyRef = useRef<HTMLDivElement>(null);
   const progress = useStoryProgress(storyRef);
-  const eraIds = useMemo(() => [...ERAS.map((era) => era.id), "podcast"], []);
+  // Podcast sits under the community chapter, so the rail follows that same order.
+  const eraIds = useMemo(() => {
+    const ids: string[] = [];
+    for (const era of ERAS) {
+      ids.push(era.id);
+      if (era.id === "chapter-04") ids.push("podcast");
+    }
+    return ids;
+  }, []);
   const [active, setActive] = useActiveEra(eraIds);
 
   useEffect(() => {
@@ -90,24 +102,13 @@ export default function AboutPage() {
 
   return (
     <Shell className="tl-shell">
-      <article className="tl-page" data-tl-live="">
+      <article className="tl-page ab-page" data-tl-live="">
         <header className="tl-open">
           <Reveal>
-            <p className="tl-kicker">Toronto content house</p>
+            <p className="tl-kicker">Toronto, 2016 to now</p>
           </Reveal>
           <Reveal delay={0.05}>
-            <Drift range={12}>
-              <h1 id="story-title">About</h1>
-            </Drift>
-          </Reveal>
-          {/* Four lanes, so a first visit can see how the house actually works. */}
-          <Reveal delay={0.08}>
-            <ul className="tl-lanes">
-              <li><b>Artists</b><span>Films, performances and the pictures that carry a release. Sefra, Lucky Charm, Ooak.</span></li>
-              <li><b>Live events</b><span>Concerts, conferences and nights, covered while they happen. Rising Phoenix, After The Night Ends, Toronto Blockchain Week.</span></li>
-              <li><b>Worlds and IP</b><span>Stories the house owns, from Solstalgia Mall to the merch around it.</span></li>
-              <li><b>Brand production</b><span>Campaigns, stills and social for Toronto brands. Runner's Club is the long repeat client.</span></li>
-            </ul>
+            <h1 id="story-title">About</h1>
           </Reveal>
           <Reveal delay={0.1}>
             <p className="tl-lede">{TIMELINE_INTRO}</p>
@@ -119,94 +120,87 @@ export default function AboutPage() {
           <span className="tl-rail-line" aria-hidden="true">
             <RailFill progress={progress} />
           </span>
-          {ERAS.map((era) => (
-            <a
-              key={era.id}
-              href={`#${era.id}`}
-              aria-current={active === era.id ? "true" : undefined}
-              onClick={() => setActive(era.id)}
-            >
-              <span className="tl-tick" aria-hidden="true" />
-              <span>{era.years}</span>
-            </a>
-          ))}
-          <a href="#podcast" aria-current={active === "podcast" ? "true" : undefined} onClick={() => setActive("podcast")}>
-            <span className="tl-tick" aria-hidden="true" />
-            <span>Podcast</span>
-          </a>
+          {ERAS.flatMap((era) => {
+            const links = [
+              <a
+                key={era.id}
+                href={`#${era.id}`}
+                aria-current={active === era.id ? "true" : undefined}
+                onClick={() => setActive(era.id)}
+              >
+                <span className="tl-tick" aria-hidden="true" />
+                <span>
+                  {era.code} {era.rail}
+                </span>
+              </a>,
+            ];
+            if (era.id === "chapter-04") {
+              links.push(
+                <a key="podcast" href="#podcast" aria-current={active === "podcast" ? "true" : undefined} onClick={() => setActive("podcast")}>
+                  <span className="tl-tick" aria-hidden="true" />
+                  <span>Podcast</span>
+                </a>,
+              );
+            }
+            return links;
+          })}
         </nav>
 
         <div className="tl-story" ref={storyRef}>
           <TimelineSpine progress={progress} />
           <div className="tl-column">
             {ERAS.map((era) => (
-              <section className={`tl-era${active === era.id ? " is-on" : ""}`} id={era.id} key={era.id} data-tl-era={era.id} aria-labelledby={`${era.id}-title`}>
-                <span className={`tl-node${active === era.id ? " is-on" : ""}`} aria-hidden="true" />
-                <Reveal>
-                  <p className="tl-code">{era.code}</p>
-                </Reveal>
-                <Drift className="tl-era-head" range={16}>
-                  <Reveal>
-                    <p className="tl-years">{era.years}</p>
-                  </Reveal>
-                  <Reveal delay={0.06}>
-                    <h2 id={`${era.id}-title`}>{era.title}</h2>
-                  </Reveal>
-                </Drift>
-                <Reveal delay={0.1}>
-                  <p className="tl-copy">{era.copy}</p>
-                </Reveal>
-                <Drift range={28}>
-                  <Strip media={era.media} label={`${era.code} pictures`} />
-                </Drift>
-                <div className="tl-entries">
-                  {era.entries.map((entry) => (
-                    <article className="tl-entry" id={entry.id} key={entry.id}>
+              <div key={era.id}>
+                <section
+                  className={`tl-era ab-chapter${active === era.id ? " is-on" : ""}`}
+                  id={era.id}
+                  data-tl-era={era.id}
+                  aria-labelledby={`${era.id}-title`}
+                >
+                  <span className={`tl-node${active === era.id ? " is-on" : ""}`} aria-hidden="true" />
+                  <div className="ab-chapter-grid">
+                    <div className="ab-chapter-copy">
                       <Reveal>
-                        <p className="tl-year">{entry.year}</p>
+                        <p className="tl-code">{era.code}</p>
                       </Reveal>
-                      <Reveal delay={0.05}>
-                        <h3>{entry.title}</h3>
+                      <Reveal delay={0.04}>
+                        <p className="tl-years">{era.years}</p>
                       </Reveal>
-                      <Reveal delay={0.1}>
-                        <p className="tl-copy">{entry.copy}</p>
+                      <Reveal delay={0.08}>
+                        <h2 id={`${era.id}-title`}>{era.title}</h2>
                       </Reveal>
-                      {entry.meta && (
-                        <Reveal delay={0.12}>
-                          <p className="tl-meta">{entry.meta}</p>
-                        </Reveal>
-                      )}
-                      {!!entry.links?.length && (
-                        <Reveal delay={0.14}>
-                          <p className="tl-links">
-                            {entry.links.map((link) => (
-                              <a
-                                key={link.href}
-                                href={link.href}
-                                {...(link.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                              >
-                                {link.label}
-                              </a>
-                            ))}
-                          </p>
-                        </Reveal>
-                      )}
-                      {!!entry.media.length && (
-                        <Drift range={26}>
-                          <Strip media={entry.media} label={entry.title} />
-                        </Drift>
-                      )}
-                    </article>
-                  ))}
-                </div>
-              </section>
+                      <Reveal delay={0.12}>
+                        <p className="tl-copy">{era.copy}</p>
+                      </Reveal>
+                    </div>
+                    <div className="ab-chapter-media">
+                      <Reveal delay={0.08}>
+                        {era.stage.kind === "still" ? (
+                          <figure className={`ab-stage${era.stage.fit === "contain" ? " is-art" : ""}`}>
+                            <DepthFrame className="ab-stage-frame">
+                              <img
+                                src={era.stage.src}
+                                alt={era.stage.alt}
+                                width={era.stage.width}
+                                height={era.stage.height}
+                                loading="lazy"
+                                decoding="async"
+                              />
+                            </DepthFrame>
+                            <figcaption>{era.stage.caption}</figcaption>
+                          </figure>
+                        ) : (
+                          <StageMedia media={era.stage} />
+                        )}
+                      </Reveal>
+                      <ChapterCarousel media={carouselMedia(era)} label={`${era.title} pictures`} />
+                    </div>
+                  </div>
+                </section>
+                {era.id === "chapter-04" && <PodcastSection active={active === "podcast"} />}
+              </div>
             ))}
           </div>
-
-          <section className={`tl-podcast${active === "podcast" ? " is-on" : ""}`} id="podcast" data-tl-era="podcast" aria-label="The Rhoze Podcast">
-            <span className={`tl-node${active === "podcast" ? " is-on" : ""}`} aria-hidden="true" />
-            <PodcastBoard embedded />
-          </section>
         </div>
 
         <footer className="tl-close">
@@ -222,5 +216,54 @@ export default function AboutPage() {
         </footer>
       </article>
     </Shell>
+  );
+}
+
+/** Compact show section. /podcast lands here, and every episode stays one click away. */
+function PodcastSection({ active }: { active: boolean }) {
+  return (
+    <section className={`tl-podcast ab-podcast${active ? " is-on" : ""}`} id="podcast" data-tl-era="podcast" aria-labelledby="podcast-title">
+      <span className={`tl-node${active ? " is-on" : ""}`} aria-hidden="true" />
+      <Reveal>
+        <p className="tl-kicker">The community, on mic</p>
+      </Reveal>
+      <Reveal delay={0.04}>
+        <h2 id="podcast-title">The Rhoze Podcast</h2>
+      </Reveal>
+      <Reveal delay={0.08}>
+        <p className="tl-copy">
+          Launched May 17, 2026 by Michael Lé and Vanshika Khanna. Nineteen episodes give Toronto artists, founders, and community builders an open table to talk about the work.
+        </p>
+      </Reveal>
+      <div className="ab-pod-featured">
+        {PODCAST_FEATURED.map((episode) => (
+          <a className="ab-pod-card" key={episode.slug} href={`/podcast/${episode.slug}`}>
+            <img
+              src={episode.src}
+              alt={episode.alt}
+              width={episode.width}
+              height={episode.height}
+              loading="lazy"
+              decoding="async"
+            />
+            <span>{episode.caption}</span>
+          </a>
+        ))}
+      </div>
+      <div className="ab-pod-all">
+        <h3>Every episode</h3>
+        <ol>
+          {PODCAST.episodes.map((episode) => (
+            <li key={episode.slug}>
+              <a href={`/podcast/${episode.slug}`}>
+                <span>Ep. {String(episode.number).padStart(2, "0")}</span>
+                <b>{episode.title}</b>
+                <small>{episode.guest}</small>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
   );
 }

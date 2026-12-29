@@ -8,6 +8,7 @@
   "sefra-cozal": {
     "poster": "/covers/sefra-cozal.webp",
     "hero": "/covers/sefra-cozal-16x9.webp",
+    "focal": "42% 46%",
     "loop": "/covers/sefra-cozal-16x9.mp4",
     "loop16x9": "/covers/sefra-cozal-16x9.mp4"
   },
@@ -61,6 +62,7 @@
   "holy-water-cozal": {
     "poster": "/covers/holy-water-cozal.webp",
     "hero": "/covers/holy-water-cozal-16x9.webp",
+    "focal": "52% 38%",
     "loop": "/covers/holy-water-cozal-16x9.mp4",
     "loop16x9": "/covers/holy-water-cozal-16x9.mp4"
   },
@@ -325,6 +327,7 @@
   },
   "ooak": {
     "poster": "/covers/ooak-cover.webp",
-    "hero": "/covers/ooak-cover.webp"
+    "hero": "/covers/ooak-cover.webp",
+    "focal": "48% 32%"
   }
 }

@@ -15,8 +15,10 @@ export const COVERS: Record<string, CoverEntry> = {
     "loop16x9": "/covers/runners-club-16x9.mp4"
   },
   "sefra-cozal": {
+    // Cover is Cozal at the window in the Sefra film, face fully in frame. The bus-stop passer-by is off the card.
     "poster": "/covers/sefra-cozal.webp",
     "hero": "/covers/sefra-cozal-16x9.webp",
+    "focal": "42% 46%",
     // Local loop is the Sefra film: close-up, night walk, snow, then the tower. The header plays this file instead of a YouTube frame.
     "loop": "/covers/sefra-cozal-16x9.mp4",
     "loop16x9": "/covers/sefra-cozal-16x9.mp4"
@@ -77,7 +79,8 @@ export const COVERS: Record<string, CoverEntry> = {
   "holy-water-cozal": {
     "poster": "/covers/holy-water-cozal.webp",
     "hero": "/covers/holy-water-cozal-16x9.webp",
-    // Orchard still and loop from the Holy Water film. The card shows Cozal, not the title card.
+    // Orchard still of Cozal with the full face in frame, including the chin. The card shows Cozal, not the title card.
+    "focal": "52% 38%",
     "loop": "/covers/holy-water-cozal-16x9.mp4",
     "loop16x9": "/covers/holy-water-cozal-16x9.mp4"
   },
@@ -336,7 +339,9 @@ export const COVERS: Record<string, CoverEntry> = {
     "hero": "/covers/toronto-blockchain-week-16x9.webp"
   },
   "ooak": {
+    // Cover is Ooak himself, face fully in frame. The wide bagel-shop still is off the card.
     "poster": "/covers/ooak-cover.webp",
-    "hero": "/covers/ooak-cover.webp"
+    "hero": "/covers/ooak-cover.webp",
+    "focal": "48% 32%"
   }
 };

@@ -324,10 +324,13 @@ html.rz-home-page header.is-on-light .rz-logo-l{display:block}
 .rz-cols p{margin:0;font:400 1rem/1.5 Inter,Helvetica,sans-serif;color:#3c3834}
 /* Selected work is a still grid. No liquid slide, so the title cannot lag the picture. */
 .rz-picks{width:min(1400px,calc(100% - 2 * var(--pad)));margin:96px auto;box-sizing:border-box}
-.rz-picks h2{margin:0 0 28px;font:500 clamp(2rem,4vw,3.2rem)/1.05 "Neue Haas Grotesk Display Pro","Helvetica Neue",Inter,sans-serif;letter-spacing:-.035em;color:#231F20}
+/* Extra space under the heading so the first row of stills is not tight against the title. */
+.rz-picks h2{margin:0 0 40px;font:500 clamp(2rem,4vw,3.2rem)/1.05 "Neue Haas Grotesk Display Pro","Helvetica Neue",Inter,sans-serif;letter-spacing:-.035em;color:#231F20}
 .rz-picks-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .rz-picks-grid a{display:grid;gap:10px;color:#231F20;text-decoration:none}
-.rz-picks-grid img,.rz-picks-grid .rz-still{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:20px;display:block;background:#e7e9eb}
+/* The still is the 16:9 window. The picture fills it with cover, and height:auto stops the HTML height="450" from stretching the card. */
+.rz-picks-grid .rz-still{position:relative;width:100%;height:auto;aspect-ratio:16/9;overflow:hidden;border-radius:20px;display:block;background:#e7e9eb}
+.rz-picks-grid img,.rz-picks-grid .rz-still img{width:100%;height:100%;aspect-ratio:auto;object-fit:cover;object-position:center 30%;border-radius:20px;display:block;background:#e7e9eb}
 .rz-picks-grid b{display:block;font:500 .95rem/1.2 Inter,Helvetica,sans-serif;letter-spacing:-.02em}
 .rz-picks-grid em{display:block;margin-top:2px;font:400 .8rem/1.3 Inter,Helvetica,sans-serif;font-style:normal;opacity:.6}
 .rz-house{background:transparent;padding:96px 0;margin:96px 0 0}
@@ -352,7 +355,8 @@ html.rz-home-page header.is-on-light .rz-logo-l{display:block}
   .rz-plain-row{grid-template-columns:1fr 1fr;gap:12px;margin-top:40px}
   .rz-picks,.rz-house{margin-top:48px}
   .rz-house{padding:64px 0}
-  .rz-picks-grid{grid-template-columns:1fr 1fr}
+  /* One column on phones. Two columns made every Featured card too small and cropped the faces. */
+  .rz-picks-grid{grid-template-columns:1fr}
   .rz-house-grid{grid-template-columns:1fr}
   .rz-cols{grid-template-columns:1fr}
   .rz-workgrid{grid-template-columns:1fr}

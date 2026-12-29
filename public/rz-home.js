@@ -22,7 +22,7 @@
   var STILLS = {
     'just-call-me-ess-b': '/hero/ess-b.jpg',
     'we-the-ones-monee-fingaz-1cuzzmn': '/images/fingaz-we-the-ones-poster.jpg',
-    'sefra-cozal': '/covers/sefra-cozal.webp',
+    'sefra-cozal': '/covers/sefra-cozal-16x9.webp', // Cozal from the Sefra film, face fully in frame.
     'jsal-rising-phoenix': '/hero/jsal.jpg',
     'runners-club': '/covers/runners-club-16x9.webp',
     'cafe-drambuie': '/media/cases/cafe-drambuie/poster.jpg',

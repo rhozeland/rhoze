@@ -35,7 +35,7 @@ export function StatusPath({ status, children }: { status: string; children?: Re
 export function NextCard({ status, onAct }: { status: string; onAct?: () => void }) {
   const label = nextAction(status, status === "delivered");
   // Paid and in-production rooms do not ask the client to approve the plan again.
-  if (label === "Open workspace" || label === "Waiting on Rhozeland" || label === "Waiting for approval" || label === "Project starts") return null;
+  if (label === "Open workspace" || label === "Waiting on Rhozeland" || label === "Waiting for approval") return null;
   return (
     <article className="rz-next">
       <div>

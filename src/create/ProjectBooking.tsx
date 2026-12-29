@@ -23,7 +23,7 @@ export default function ProjectBooking({ releaseId, preview = false, empty = fal
     if (preview) return;
     Promise.all([
       supabase.rpc("list_busy_slots"),
-      (supabase.rpc as (fn: string, args: object) => Promise<{ data: CallRow[] | null }>)("rz_project_calls", { p_release: releaseId }),
+      supabase.rpc("rz_project_calls", { p_release: releaseId }),
     ]).then(([busyRows, calls]) => {
       setBusy((busyRows.data || []).map((b: { slot_start: string }) => b.slot_start));
       setBooked((calls.data || [])[0] || null);
@@ -49,7 +49,7 @@ export default function ProjectBooking({ releaseId, preview = false, empty = fal
     if (bookedCall.error) { setErr(bookedCall.error.message || "That time did not book."); return; }
     // Calendar sync is optional. The booking stays even when the invite cannot be sent.
     await supabase.functions.invoke("google-calendar-book", { body: { release_id: releaseId, booking_id: bookedCall.data } }).catch(() => null);
-    const { data } = await (supabase.rpc as (fn: string, args: object) => Promise<{ data: CallRow[] | null }>)("rz_project_calls", { p_release: releaseId });
+    const { data } = await supabase.rpc("rz_project_calls", { p_release: releaseId });
     setBooked((data || [])[0] || { booking_id: "local", slot_start: slot, meet_url: null, status: "confirmed" });
     setNote("Call booked. Rhozeland can see the same time.");
   };

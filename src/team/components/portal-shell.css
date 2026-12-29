@@ -2,7 +2,7 @@
 html:has(.portal-shell) body:has(.site-nav), html:has(.portal-shell), body:has(.portal-shell) { min-height:100dvh; padding:0 !important; background:#F4F6F7 !important; background-image:none !important; }
 html:has(.portal-shell)::before, html:has(.portal-shell)::after, body:has(.portal-shell)::before, body:has(.portal-shell)::after { display:none !important; }
 /* The public mesh canvas keeps the last page height and leaves a long empty scroll. */
-body:has(.portal-shell) canvas.spectrum-bg { display:none !important; }
+html:has(.portal-shell) canvas.spectrum-bg { display:none !important; height:0 !important; }
 .dark:has(.portal-shell), .dark body:has(.portal-shell) { background:#231F20 !important; }
 .portal-shell { display:flex; flex-direction:column; min-height:100dvh; background:#F4F6F7; color:hsl(var(--foreground)); }
 .portal-shell__content { flex:1; min-width:0; display:flex; flex-direction:column; }

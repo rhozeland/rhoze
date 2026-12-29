@@ -1272,6 +1272,267 @@ export type Database = {
         }
         Relationships: []
       }
+      finance_access: {
+        Row: {
+          access_role: string
+          created_at: string
+          granted_by: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          access_role: string
+          created_at?: string
+          granted_by?: string | null
+          user_id: string
+        }
+        Update: {
+          access_role?: string
+          created_at?: string
+          granted_by?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      finance_bills: {
+        Row: {
+          active: boolean
+          amount_cents: number
+          cadence: string
+          category: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          import_id: string | null
+          name: string
+          next_due_date: string | null
+          source: string
+          source_key: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          amount_cents: number
+          cadence?: string
+          category?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          import_id?: string | null
+          name: string
+          next_due_date?: string | null
+          source?: string
+          source_key?: string | null
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          amount_cents?: number
+          cadence?: string
+          category?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          import_id?: string | null
+          name?: string
+          next_due_date?: string | null
+          source?: string
+          source_key?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      finance_books: {
+        Row: {
+          books_as_of: string | null
+          cash_on_hand_as_of: string | null
+          cash_on_hand_cents: number
+          cra_corporate_as_of: string | null
+          cra_corporate_balance_cents: number
+          cra_hst_as_of: string | null
+          cra_hst_balance_cents: number
+          cra_payroll_as_of: string | null
+          cra_payroll_balance_cents: number
+          hst_set_aside_as_of: string | null
+          hst_set_aside_cents: number
+          id: boolean
+          last_source: string
+          last_updated_at: string
+          last_updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          books_as_of?: string | null
+          cash_on_hand_as_of?: string | null
+          cash_on_hand_cents?: number
+          cra_corporate_as_of?: string | null
+          cra_corporate_balance_cents?: number
+          cra_hst_as_of?: string | null
+          cra_hst_balance_cents?: number
+          cra_payroll_as_of?: string | null
+          cra_payroll_balance_cents?: number
+          hst_set_aside_as_of?: string | null
+          hst_set_aside_cents?: number
+          id?: boolean
+          last_source?: string
+          last_updated_at?: string
+          last_updated_by?: string | null
+        }
+        Update: {
+          books_as_of?: string | null
+          cash_on_hand_as_of?: string | null
+          cash_on_hand_cents?: number
+          cra_corporate_as_of?: string | null
+          cra_corporate_balance_cents?: number
+          cra_hst_as_of?: string | null
+          cra_hst_balance_cents?: number
+          cra_payroll_as_of?: string | null
+          cra_payroll_balance_cents?: number
+          hst_set_aside_as_of?: string | null
+          hst_set_aside_cents?: number
+          id?: boolean
+          last_source?: string
+          last_updated_at?: string
+          last_updated_by?: string | null
+        }
+        Relationships: []
+      }
+      finance_entries: {
+        Row: {
+          amount_cents: number
+          category: string
+          counterparty: string | null
+          created_at: string
+          created_by: string | null
+          direction: string
+          entry_date: string | null
+          entry_kind: string
+          id: string
+          import_id: string | null
+          memo: string | null
+          period_month: string | null
+          source: string
+          source_key: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_cents: number
+          category: string
+          counterparty?: string | null
+          created_at?: string
+          created_by?: string | null
+          direction: string
+          entry_date?: string | null
+          entry_kind: string
+          id?: string
+          import_id?: string | null
+          memo?: string | null
+          period_month?: string | null
+          source?: string
+          source_key?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount_cents?: number
+          category?: string
+          counterparty?: string | null
+          created_at?: string
+          created_by?: string | null
+          direction?: string
+          entry_date?: string | null
+          entry_kind?: string
+          id?: string
+          import_id?: string | null
+          memo?: string | null
+          period_month?: string | null
+          source?: string
+          source_key?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      finance_imports: {
+        Row: {
+          as_of: string | null
+          filename: string
+          format: string
+          id: string
+          imported_at: string
+          imported_by: string | null
+          row_count: number
+          source_label: string
+        }
+        ComputedFields: never
+        Insert: {
+          as_of?: string | null
+          filename: string
+          format: string
+          id?: string
+          imported_at?: string
+          imported_by?: string | null
+          row_count?: number
+          source_label?: string
+        }
+        Update: {
+          as_of?: string | null
+          filename?: string
+          format?: string
+          id?: string
+          imported_at?: string
+          imported_by?: string | null
+          row_count?: number
+          source_label?: string
+        }
+        Relationships: []
+      }
+      finance_receivables: {
+        Row: {
+          amount_cents: number
+          counterparty: string
+          created_at: string
+          created_by: string | null
+          due_date: string | null
+          id: string
+          import_id: string | null
+          label: string
+          source: string
+          source_key: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_cents: number
+          counterparty: string
+          created_at?: string
+          created_by?: string | null
+          due_date?: string | null
+          id?: string
+          import_id?: string | null
+          label: string
+          source?: string
+          source_key?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          amount_cents?: number
+          counterparty?: string
+          created_at?: string
+          created_by?: string | null
+          due_date?: string | null
+          id?: string
+          import_id?: string | null
+          label?: string
+          source?: string
+          source_key?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       huddle_items: {
         Row: {
           huddle_id: string
@@ -5804,6 +6065,22 @@ export type Database = {
           project_id: string
         }[]
       }
+      finance_assign_first_owner: { Args: { p_user_id: string }; Returns: undefined }
+      finance_grant_access: { Args: { p_role?: string; p_user_id: string }; Returns: undefined }
+      finance_my_access: { Args: Record<PropertyKey, never>; Returns: Json }
+      finance_open_project_payments: {
+        Args: Record<PropertyKey, never>
+        Returns: { amount_cents: number; due_date: string | null; id: string; label: string; project_title: string | null }[]
+      }
+      finance_payroll_months: {
+        Args: Record<PropertyKey, never>
+        Returns: { employer_cost_cents: number; gross_cents: number; month: string; net_cents: number; stub_count: number }[]
+      }
+      finance_payroll_remittances: {
+        Args: Record<PropertyKey, never>
+        Returns: { amount_cents: number; month: string; remitted_on: string }[]
+      }
+      finance_revoke_access: { Args: { p_user_id: string }; Returns: undefined }
       get_package_stripe_lookup: { Args: { _slug: string }; Returns: string }
       has_active_subscription: {
         Args: { check_env?: string; user_uuid: string }

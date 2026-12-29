@@ -29,7 +29,8 @@ export function PendingApproval({ brief, href }: { brief: BriefView; href?: stri
         {lines.map((line) => <p key={line}>{line}</p>)}
       </div>
       <p>Messages, files, the roadmap, and the Creator Board open for you and Rhozeland together after approval.</p>
-      {href && <a className="rz-pill" href={href}>Review your brief</a>}
+      {/* One next step while the brief waits: go back to the project list. */}
+      <a className="rz-pill" href={href || "/dashboard"}>Open dashboard</a>
     </section>
   );
 }

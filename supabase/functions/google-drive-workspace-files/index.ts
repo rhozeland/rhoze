@@ -1,0 +1,157 @@
+// Lists, opens, or uploads files for one project. The folder comes from the release row.
+// A client cannot pass a folder id or a file id.
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { folderFromProject, rejectClientFolder } from "../_shared/drive-scope.ts";
+import { isStoragePath, MAX_UPLOAD_BYTES, pathInProject, uploadTooLarge, visibleFiles } from "../_shared/file-access.ts";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+const GATEWAY = "https://connector-gateway.lovable.dev/google_drive/drive/v3";
+const UPLOAD = "https://connector-gateway.lovable.dev/google_drive/upload/drive/v3";
+
+const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+
+function driveHeaders() {
+  return {
+    Authorization: `Bearer ${Deno.env.get("LOVABLE_API_KEY")}`,
+    "X-Connection-Api-Key": Deno.env.get("GOOGLE_DRIVE_API_KEY") || "",
+  };
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  const auth = req.headers.get("Authorization") || "";
+  if (!auth.startsWith("Bearer ")) return json({ error: "unauthorized" }, 401);
+  const userClient = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: auth } } });
+  const { data: { user } } = await userClient.auth.getUser();
+  if (!user) return json({ error: "unauthorized" }, 401);
+
+  const body = await req.json().catch(() => ({} as Record<string, unknown>));
+  if (rejectClientFolder(body)) return json({ error: "Name the project, not a Drive folder or file." }, 400);
+  const releaseId = String(body.release_id || "");
+  if (!/^[0-9a-f-]{36}$/i.test(releaseId)) return json({ error: "project required" }, 400);
+
+  const { data: allowed } = await userClient.rpc("rz_release_reader", { _rid: releaseId });
+  if (!allowed) return json({ error: "not allowed" }, 403);
+
+  const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  const { data: team } = await admin.rpc("is_team_member", { _user_id: user.id });
+  const { data: release } = await admin.from("releases").select("id,drive_folder_id,drive_folder_url").eq("id", releaseId).maybeSingle();
+  const folderId = folderFromProject(release);
+  const { data: storedRows } = await admin.from("rz_files").select("id,name,kind,storage_path,drive_file_id,web_view_link,mime_type,audience").eq("release_id", releaseId);
+  // Service role bypasses RLS, so the audience filter has to happen here.
+  const stored = visibleFiles(storedRows, Boolean(team));
+
+  const lovable = Deno.env.get("LOVABLE_API_KEY");
+  const driveKey = Deno.env.get("GOOGLE_DRIVE_API_KEY");
+  const action = String(body.action || "list");
+
+  if (action === "open") {
+    // Clients open a stored row. The server signs storage or copies Drive bytes into storage.
+    const rowId = String(body.row_id || "");
+    const row = stored.find((f: { id: string }) => f.id === rowId);
+    if (!row) return json({ error: "file not found" }, 404);
+    if (isStoragePath(row.storage_path)) {
+      // Admin signing skips storage RLS, so the path still has to live in this project.
+      if (!pathInProject(row.storage_path, releaseId)) return json({ error: "file not in this project" }, 403);
+      const signed = await admin.storage.from("rz-files").createSignedUrl(row.storage_path, 120);
+      if (signed.data?.signedUrl) return json({ url: signed.data.signedUrl });
+    }
+    if (!row.drive_file_id || !lovable || !driveKey || !folderId) return json({ error: "This file is not ready to open." }, 404);
+    const meta = await fetch(`${GATEWAY}/files/${row.drive_file_id}?fields=id,parents,name,mimeType`, { headers: driveHeaders() });
+    const file = await meta.json().catch(() => ({}));
+    if (!meta.ok || !(file.parents || []).includes(folderId)) return json({ error: "file not in this project" }, 403);
+    const media = await fetch(`${GATEWAY}/files/${row.drive_file_id}?alt=media`, { headers: driveHeaders() });
+    if (!media.ok) return json({ error: "This file is not ready to open." }, 502);
+    const bytes = new Uint8Array(await media.arrayBuffer());
+    if (bytes.byteLength > MAX_UPLOAD_BYTES) return json({ error: "This file is too large to open here." }, 413);
+    const path = `${releaseId}/open-${row.id}`;
+    await admin.storage.from("rz-files").upload(path, bytes, { contentType: file.mimeType || row.mime_type || "application/octet-stream", upsert: true });
+    const signed = await admin.storage.from("rz-files").createSignedUrl(path, 120);
+    if (!signed.data?.signedUrl) return json({ error: "This file is not ready to open." }, 502);
+    return json({ url: signed.data.signedUrl });
+  }
+
+  if (!lovable || !driveKey || !folderId) {
+    return json({
+      connected: Boolean(lovable && driveKey),
+      folder_url: team ? (release?.drive_folder_url || null) : null,
+      files: stored,
+      stored,
+      // Clients never see connector setup text. Storage still lists the project files.
+      notice: team && (!lovable || !driveKey)
+        ? "Google Drive is not connected. Project storage still works."
+        : null,
+    });
+  }
+
+  if (action === "list") {
+    // Clients read stored rows only. Raw Drive folder files can include team-only work.
+    if (!team) return json({ connected: true, folder_url: null, files: stored, stored });
+    const params = new URLSearchParams({
+      q: `'${folderId}' in parents and trashed = false`,
+      fields: "files(id,name,mimeType,webViewLink,modifiedTime,size)",
+      pageSize: "100",
+      orderBy: "folder,name",
+    });
+    const res = await fetch(`${GATEWAY}/files?${params}`, { headers: driveHeaders() });
+    const data = await res.json().catch(() => ({ files: [] }));
+    if (!res.ok) return json({ connected: true, files: stored, stored, notice: "Drive list failed. Project storage still works." });
+    return json({ connected: true, folder_url: release?.drive_folder_url || null, files: data.files || [], stored });
+  }
+
+  if (action === "upload") {
+    const name = String(body.name || "upload").slice(0, 180);
+    const mime = String(body.mime || "application/octet-stream").slice(0, 120);
+    const bytes = String(body.content_base64 || "");
+    if (!bytes) return json({ error: "file required" }, 400);
+    if (uploadTooLarge(bytes)) return json({ error: "Files must be under 15 MB." }, 413);
+    const bin = Uint8Array.from(atob(bytes), (c) => c.charCodeAt(0));
+    if (bin.byteLength > MAX_UPLOAD_BYTES) return json({ error: "Files must be under 15 MB." }, 413);
+    const meta = await fetch(`${GATEWAY}/files`, {
+      method: "POST",
+      headers: { ...driveHeaders(), "Content-Type": "application/json" },
+      body: JSON.stringify({ name, parents: [folderId] }),
+    });
+    const created = await meta.json().catch(() => ({}));
+    if (!meta.ok || !created.id) return json({ error: "Drive upload failed" }, 502);
+    const media = await fetch(`${UPLOAD}/files/${created.id}?uploadType=media`, {
+      method: "PATCH",
+      headers: { ...driveHeaders(), "Content-Type": mime },
+      body: bin,
+    });
+    // A failed media write must not leave a files row that points at an empty Drive object.
+    if (!media.ok) return json({ error: "Drive upload failed" }, 502);
+    const view = await fetch(`${GATEWAY}/files/${created.id}?fields=id,webViewLink,mimeType,name`, { headers: driveHeaders() });
+    const file = await view.json().catch(() => created);
+    const rowId = String(body.row_id || "");
+    if (rowId) {
+      // Only attach Drive ids to a row this caller is allowed to see on this project.
+      const own = stored.find((f: { id: string }) => f.id === rowId);
+      if (!own) return json({ error: "file not found" }, 404);
+      await admin.from("rz_files").update({
+        drive_file_id: file.id,
+        web_view_link: file.webViewLink || null,
+        mime_type: file.mimeType || mime,
+      }).eq("id", rowId).eq("release_id", releaseId);
+      return json({ id: rowId, url: null });
+    }
+    const { data: row } = await admin.from("rz_files").insert({
+      release_id: releaseId,
+      kind: "reference",
+      storage_path: `drive:${file.id}`,
+      name: file.name || name,
+      audience: "team_and_client",
+      uploaded_by: user.id,
+      drive_file_id: file.id,
+      web_view_link: file.webViewLink || null,
+      mime_type: file.mimeType || mime,
+    }).select("id").single();
+    return json({ id: row?.id, url: null });
+  }
+
+  return json({ error: "unknown action" }, 400);
+});

@@ -5,7 +5,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Bookmark, CircleHelp, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Shell } from "@/create/shared";
-import { callDays, fmtTime, slotsForDay } from "@/create/call-slots";
+import { callDays, fmtDay, fmtTime, slotsForDay } from "@/create/call-slots";
+import { calendarReady } from "@/create/calendar-ready";
 import {
   CALL_LINE, CATEGORIES, CURRENCIES, HELP, SKIP_LINE,
   briefMessage, demoDraft, publicAnswers, readSaved, stepErrors, stepsFor,
@@ -19,6 +20,8 @@ const ease = [0.2, 0.8, 0.2, 1] as const;
 
 export default function StartIntake() {
   const demoBoot = useMemo(() => {
+    // Demo briefs stay on the local server. Production visitors always start a real brief.
+    if (!import.meta.env.DEV) return null;
     const q = new URLSearchParams(location.search);
     const kind = q.get("demo");
     if (kind === "pending" || kind === "approved" || kind === "complete") return { draft: demoDraft("create"), index: 0, done: kind as "pending" | "approved" | "complete" };
@@ -38,6 +41,8 @@ export default function StartIntake() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [help, setHelp] = useState(false);
   const [day, setDay] = useState(() => callDays()[0] || "");
+  const [busySlots, setBusySlots] = useState<string[]>([]);
+  const [calReady, setCalReady] = useState<boolean | null>(null);
   const [sessionEmail, setSessionEmail] = useState("");
   const [uid, setUid] = useState("");
   const [busy, setBusy] = useState(false);
@@ -68,6 +73,11 @@ export default function StartIntake() {
       setSessionEmail(s?.user.email || "");
     });
     return () => sub.subscription.unsubscribe();
+  }, []);
+  useEffect(() => {
+    // Hide times that are already booked. An empty list would offer taken slots.
+    supabase.rpc("list_busy_slots").then(({ data }) => setBusySlots((data || []).map((b: { slot_start: string }) => b.slot_start)));
+    calendarReady().then(setCalReady);
   }, []);
   useEffect(() => {
     if (!submitAfterSignIn || !uid || done || demoBoot) return;
@@ -148,13 +158,24 @@ export default function StartIntake() {
     if (error || !data) { submitting.current = false; setErrors({ form: "We couldn't save this yet. Your draft is still on this device." }); return; }
     const id = String((data as { release_id?: string }).release_id || data);
     setReleaseId(id);
+    if (d.slot && d.slot !== "request") {
+      // Tie the chosen time to this project. Calendar sync is optional.
+      const booked = await supabase.rpc("book_project_call", { _release_id: id, _slot_start: d.slot, _pay_with_credits: false });
+      await supabase.functions.invoke("google-calendar-book", { body: { release_id: id, booking_id: booked.data } }).catch(() => null);
+    }
     localStorage.removeItem(KEY);
     setDone("pending");
     if (!location.pathname.includes("brief-sent")) history.pushState({}, "", "/start/brief-sent");
   };
 
-  const slots = day ? slotsForDay(day, []).slice(0, 8) : [];
+  // Show every open business-hour slot. A phone must not hide later times.
+  const slots = day ? slotsForDay(day, busySlots) : [];
   const canBack = !(index === 0 && ideaPart === "title");
+  useEffect(() => {
+    // Native times do not wait on Google Calendar. A Meet link is added later if Calendar is connected.
+    if (d.call !== "schedule" || !slots.length) return;
+    if (!slots.some((s) => s.toISOString() === d.slot)) patch({ slot: slots[0].toISOString() });
+  }, [d.call, d.slot, day, slots.map((s) => s.toISOString()).join("|")]);
 
   return (
     <Shell className="rz-lab rz-start">
@@ -178,7 +199,8 @@ export default function StartIntake() {
                 exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.84, filter: "blur(18px)" }}
                 transition={{ duration: reduce ? 0.01 : 0.55, ease }}
               >
-                <StepBody step={step} ideaPart={ideaPart} d={d} hire={hire} errors={errors} patch={patch} day={day} setDay={setDay} slots={slots} suggest={suggest} ai={ai} setAi={setAi} onAdvance={advance} />
+                {/* The call step needs the calendar probe, or the page crashes before any times show. */}
+                <StepBody step={step} ideaPart={ideaPart} d={d} hire={hire} errors={errors} patch={patch} day={day} setDay={setDay} slots={slots} suggest={suggest} ai={ai} setAi={setAi} onAdvance={advance} calReady={calReady} />
                 {errors.form && <p className="rz-start-error" role="alert">{errors.form}</p>}
                 {step === "confirm" && (
                   <button type="button" className="rz-start-next" disabled={busy} onClick={finish}>
@@ -208,8 +230,9 @@ function StepBody(props: {
   step: StepId; ideaPart: "title" | "making"; d: Draft; hire: boolean; errors: Record<string, string>; patch: (p: Partial<Draft>) => void;
   day: string; setDay: (s: string) => void; slots: Date[];
   suggest: () => void; ai: string; setAi: (s: string) => void; onAdvance: () => void;
+  calReady: boolean | null;
 }) {
-  const { step, ideaPart, d, hire, errors, patch, day, setDay, slots, suggest, ai, setAi, onAdvance } = props;
+  const { step, ideaPart, d, hire, errors, patch, day, setDay, slots, suggest, ai, setAi, onAdvance, calReady } = props;
   if (step === "idea" && ideaPart === "title") return (
     <>
       <h1 className="rz-start-title">Start a project.<em>Tell us the name.</em></h1>
@@ -260,12 +283,27 @@ function StepBody(props: {
         <button type="button" className="rz-start-choice" aria-pressed={d.call === "skip"} onClick={() => patch({ call: "skip", slot: "" })}><b>Skip the call for now</b><span>{SKIP_LINE}</span></button>
       </div>
       {errors.call && <p className="rz-start-error" role="alert">{errors.call}</p>}
+      {/* Help chips sit in their own labeled group, so they do not look like leftover calendar controls. */}
+      <p className="rz-start-skip" style={{ cursor: "default" }}>What do you need help with?</p>
       <div className="rz-start-chips">{HELP.map((h) => <button type="button" key={h} aria-pressed={d.help.includes(h)} onClick={() => patch({ help: d.help.includes(h) ? d.help.filter((x) => x !== h) : [...d.help, h] })}>{h}</button>)}</div>
       {d.call === "schedule" && (
-        <div>
-          <div className="rz-start-chips">{callDays().slice(0, 10).map((k) => <button type="button" key={k} aria-pressed={day === k} onClick={() => setDay(k)}>{k.slice(5)}</button>)}</div>
-          <p className="rz-start-skip" style={{ cursor: "default" }}>Eastern Time</p>
-          <div className="rz-start-chips">{slots.map((s) => <button type="button" key={s.toISOString()} aria-pressed={d.slot === s.toISOString()} onClick={() => patch({ slot: s.toISOString() })}>{fmtTime(s)}</button>)}</div>
+        <div className="rz-start-book">
+          <p className="rz-start-skip" style={{ cursor: "default" }}>Day</p>
+          {/* Days wrap on a phone, so no date is clipped. */}
+          <div className="rz-start-chips rz-start-days">{callDays().slice(0, 10).map((k) => <button type="button" key={k} aria-pressed={day === k} onClick={() => { setDay(k); patch({ slot: "" }); }}>{fmtDay(k)}</button>)}</div>
+          <p className="rz-start-skip" style={{ cursor: "default" }}>Time, Toronto</p>
+          {/* Every open time stays visible. Later chips wrap instead of hiding. */}
+          <div className="rz-start-chips rz-start-times">{slots.map((s) => <button type="button" key={s.toISOString()} aria-pressed={d.slot === s.toISOString()} onClick={() => patch({ slot: s.toISOString() })}>{fmtTime(s)}</button>)}</div>
+          {slots.length === 0 && (
+            <div className="rz-start-empty">
+              <b>No open times this day</b>
+              <span>Pick another day, or request a call and Rhozeland will reply with a time.</span>
+            </div>
+          )}
+          {slots.length === 0 && (
+            <button type="button" className="rz-start-choice" aria-pressed={d.slot === "request"} onClick={() => patch({ slot: "request" })}><b>Request a call</b><span>Rhozeland will reply with a time.</span></button>
+          )}
+          {calReady === false && <p className="rz-start-skip" style={{ cursor: "default" }}>The booking is saved. Rhozeland will send the join details.</p>}
           {errors.slot && <p className="rz-start-error" role="alert">{errors.slot}</p>}
         </div>
       )}
@@ -292,7 +330,7 @@ function StepBody(props: {
       <ul className="rz-start-recap">
         <li><b>Project</b><span>{d.title || "Not added yet"}</span><span>{d.making || "Not added yet"}</span></li>
         <li><b>Budget</b><span>{d.budgetUnsure || !d.budget ? "Not decided yet" : `${d.currency} ${d.budget}`}</span></li>
-        <li><b>Call</b><span>{d.slot ? `${new Date(d.slot).toLocaleString("en-US", { timeZone: "America/New_York" })} ET` : "No call requested"}</span></li>
+        <li><b>Call</b><span>{d.slot === "request" ? "Call requested" : d.slot ? `${new Date(d.slot).toLocaleString("en-US", { timeZone: "America/Toronto" })} Toronto` : "No call requested"}</span></li>
       </ul>
       <p className="rz-start-skip" style={{ cursor: "default" }}>This stays private until Rhozeland approves it.</p>
     </>
@@ -300,20 +338,20 @@ function StepBody(props: {
 }
 
 function Done({ kind, draft, releaseId }: { kind: "pending" | "approved" | "complete"; draft: Draft; releaseId: string }) {
-  const workspace = releaseId ? `/workspace/${releaseId}` : "/workspace/preview?demo=pending";
+  const workspace = releaseId ? `/workspace/${releaseId}` : (import.meta.env.DEV ? "/workspace/preview?demo=pending" : "/dashboard");
   if (kind === "approved") return (
     <section className="rz-start-done">
       <div className="rz-start-check" aria-hidden="true">✓</div>
       <h1>Approved.<em>The workspace is open.</em></h1>
       <p>You and Rhozeland now share one project workspace.</p>
-      <a className="rz-start-next" href={releaseId ? workspace : "/workspace/preview?demo=approved"}>Open Project Workspace</a>
+      <a className="rz-start-next" href={releaseId ? workspace : (import.meta.env.DEV ? "/workspace/preview?demo=approved" : "/dashboard")}>Open Project Workspace</a>
     </section>
   );
   if (kind === "complete") return (
     <section className="rz-start-done">
       <div className="rz-start-check" aria-hidden="true">✓</div>
       <h1>This project is complete.</h1>
-      <a className="rz-start-next" href="/workspace/preview?demo=complete">Open the finished workspace</a>
+      <a className="rz-start-next" href={import.meta.env.DEV ? "/workspace/preview?demo=complete" : "/dashboard"}>Open the finished workspace</a>
     </section>
   );
   return (
@@ -325,7 +363,8 @@ function Done({ kind, draft, releaseId }: { kind: "pending" | "approved" | "comp
         <li><b>project</b><span>{draft.title || "Your project"}</span></li>
         <li><b>budget</b><span>{draft.budgetUnsure || !draft.budget ? "Not decided yet" : `${draft.currency} ${draft.budget}`}</span></li>
       </ul>
-      <a className="rz-start-next" href={workspace}>Review your brief</a>
+      {/* After the brief is in, the next step is the waiting project, not a blank dashboard. */}
+      <a className="rz-start-next" href={workspace}>{releaseId || import.meta.env.DEV ? "Open your brief" : "Open dashboard"}</a>
     </section>
   );
 }

@@ -11,6 +11,7 @@ const PortalUpdateEmail = ({ title, line }: { title?: string; line?: string }) =
         <Heading style={{ fontSize: '22px', fontWeight: 500, color: '#231f20' }}>{title || 'Your project'}</Heading>
         <Text style={{ fontSize: '15px', color: '#231f20', lineHeight: '1.5' }}>{line || 'There is an update waiting in your project.'}</Text>
         <Text style={{ fontSize: '13px', color: '#756f70' }}>Open rhozeland.com/dashboard to read it.</Text>
+        <Text style={{ fontSize: '13px', color: '#756f70' }}>The Rhozeland team</Text>
       </Container>
     </Body>
   </Html>
@@ -20,5 +21,5 @@ export const template = {
   component: PortalUpdateEmail,
   subject: (data: Record<string, any>) => data?.title ? `${data.title}: an update` : 'An update on your project',
   displayName: 'Client portal update',
-  previewData: { title: 'Night Drive', line: 'Your deposit is in. The project is in production.' },
+  previewData: { title: 'Night Drive', line: 'Your payment is in. The project is in production.' },
 } satisfies TemplateEntry

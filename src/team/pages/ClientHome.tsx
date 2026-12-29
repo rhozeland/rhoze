@@ -30,6 +30,9 @@ export default function ClientHome() {
 
   if (loading) return <div className="p-8 text-sm text-muted-foreground">Loading…</div>;
   if (!session) return <Navigate to="/client" replace />;
+  // One client portal. The old hash home now opens the main-site dashboard.
+  location.replace("/dashboard");
+  return null;
 
   return (
     <div className="max-w-3xl mx-auto p-6 md:p-10 space-y-6">

@@ -87,7 +87,7 @@ export function stepErrors(step: StepId, d: Draft): Record<string, string> {
   if (step === "details") return {};
   if (step === "conversation") {
     if (!d.call) return { call: "Choose a call, or skip it." };
-    if (d.call === "schedule" && !d.slot) return { slot: "Pick a time." };
+    if (d.call === "schedule" && !d.slot) return { slot: "Pick a time, or request a call." };
     return {};
   }
   if (step === "review") {

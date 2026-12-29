@@ -87,6 +87,8 @@ export default function Portal() {
       // then fall back to roles.
       localStorage.removeItem("portal_intent");
       const destination = portalDestination(roles, intent);
+      // Client home lives on the main site, not inside the old team hash portal.
+      if (destination === "/dashboard") { location.replace("/dashboard"); return; }
       if (destination) navigate(destination, { replace: true });
     })();
     return () => {
@@ -254,7 +256,7 @@ export default function Portal() {
               <Button
                 variant="outline"
                 className="w-full"
-                onClick={() => navigate("/client/home", { replace: true })}
+                onClick={() => location.replace("/dashboard")}
               >
                 Client portal
               </Button>

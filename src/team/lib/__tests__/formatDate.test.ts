@@ -1,0 +1,36 @@
+import { describe, expect, it } from "vitest";
+import { formatDate, formatMonth, parseCalendarDate, stubNetCents } from "../format";
+
+describe("calendar dates in a negative UTC offset", () => {
+  it("keeps a stored pay period on the same calendar day", () => {
+    // America/Toronto is behind UTC, so Date.parse('2026-12-16') used to show Dec 15.
+    expect(formatDate("2026-12-16")).toBe("Dec 16, 2026");
+    expect(formatDate("2026-12-29")).toBe("Dec 29, 2026");
+    expect(formatDate("2027-01-01")).toBe("Jan 1, 2027");
+  });
+
+  it("keeps finance as-of dates on the stored day", () => {
+    expect(formatDate("2026-12-15")).toBe("Dec 15, 2026");
+    expect(formatDate("2026-12-15T00:00:00.000Z")).toBe("Dec 15, 2026");
+  });
+
+  it("reads the local year from a January pay date", () => {
+    expect(parseCalendarDate("2027-01-01")?.getFullYear()).toBe(2027);
+    expect(parseCalendarDate("2027-01-01")?.getDate()).toBe(1);
+  });
+});
+
+describe("finance month labels", () => {
+  it("shows Dec 2026 instead of 2026-12", () => {
+    expect(formatMonth("2026-12")).toBe("Dec 2026");
+  });
+});
+
+describe("paystub net fallback", () => {
+  it("uses net_amount dollars when net_cents is still 0", () => {
+    expect(stubNetCents({ net_cents: 0, net_amount: 1250.5 })).toBe(125050);
+  });
+  it("keeps net_cents when the stub already stored cents", () => {
+    expect(stubNetCents({ net_cents: 8800, net_amount: 1 })).toBe(8800);
+  });
+});

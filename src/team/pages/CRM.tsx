@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
+import { parseCalendarDate } from "../lib/format";
 import { toast } from "@/hooks/use-toast";
 import {
   Search, Plus, X,
@@ -71,7 +72,7 @@ function fmtMoney(c: number) {
 function fmtDate(d: string | null) {
   if (!d) return "—";
   try {
-    return new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "2-digit" });
+    return (parseCalendarDate(d) ?? new Date(d)).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "2-digit" });
   } catch {
     return "—";
   }

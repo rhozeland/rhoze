@@ -125,6 +125,36 @@ function fileIconFor(mime: string | null | undefined) {
   return FileIcon;
 }
 
+/** Drive and Docs embeds often fail in the portal iframe, so those links get an Open in Drive card. */
+function isDriveLink(url: string | null | undefined) {
+  if (!url) return false;
+  try {
+    const host = new URL(url).hostname.replace(/^www\./, "");
+    return host === "drive.google.com" || host === "docs.google.com";
+  } catch {
+    return false;
+  }
+}
+
+function DriveOpenCard({ url, title }: { url: string; title?: string }) {
+  return (
+    <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-card p-6 text-center">
+      <FileText size={28} className="text-muted-foreground" />
+      <div className="text-sm font-medium">{title || "Google Drive file"}</div>
+      <p className="text-xs text-muted-foreground">This file opens in Google Drive. The portal does not embed it.</p>
+      <a
+        href={url}
+        target="_blank"
+        rel="noreferrer"
+        className="inline-flex min-h-11 items-center rounded-md border border-border px-3 text-sm font-medium hover:bg-muted"
+        onClick={(event) => event.stopPropagation()}
+      >
+        Open in Drive
+      </a>
+    </div>
+  );
+}
+
 function isDocPreviewable(d: any): boolean {
   // Any uploaded file OR embeddable URL can open the lightbox — DocPreview /
   // EmbedPreview render an inline preview when possible and a clear
@@ -1110,7 +1140,12 @@ export default function Docs() {
                   <p className="text-[11px] text-muted-foreground">
                     Auto-embeds Google Docs · Sheets · Slides · Forms · Drive files & folders · YouTube · Loom.
                   </p>
-                  {form.file_url && toEmbedUrl(form.file_url) && (
+                  {form.file_url && isDriveLink(form.file_url) && (
+                    <div className="mt-2 h-40 overflow-hidden rounded-lg border border-border">
+                      <DriveOpenCard url={form.file_url} title="Google Drive file" />
+                    </div>
+                  )}
+                  {form.file_url && toEmbedUrl(form.file_url) && !isDriveLink(form.file_url) && (
                     <div className="mt-2">
                       <EmbedPreview url={form.file_url} title="Live preview" height={220} />
                     </div>
@@ -1533,6 +1568,8 @@ export default function Docs() {
                         <img src={signed} alt={d.title} className="w-full h-full object-cover" />
                       ) : d.file_mime?.startsWith("video/") && signed ? (
                         <video src={signed} className="w-full h-full object-cover" muted />
+                      ) : embedUrl && isDriveLink(d.file_url) ? (
+                        <DriveOpenCard url={d.file_url} title={d.title} />
                       ) : embedUrl ? (
                         <IframePreview
                           src={embedUrl}
@@ -1713,10 +1750,10 @@ export default function Docs() {
                     <img src={signed} alt={previewDoc.title} className="max-w-full max-h-[70vh] object-contain rounded" />
                   ) : isVid && signed ? (
                     <video src={signed} controls className="max-w-full max-h-[70vh] rounded" />
+                  ) : embedUrl && isDriveLink(previewDoc.file_url) ? (
+                    <DriveOpenCard url={previewDoc.file_url} title={previewDoc.title} />
                   ) : embedUrl ? (
-                    // Embeddable URL docs render the iframe embed URL directly
-                    // in the lightbox — even if a signed file_path also exists,
-                    // the user explicitly chose to preview the linked source.
+                    // Non-Drive embeds can still render in the lightbox.
                     <IframePreview
                       src={embedUrl}
                       title={previewDoc.title || "Embedded preview"}

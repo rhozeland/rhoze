@@ -23,7 +23,7 @@ const DEPT_LABEL: Record<string, string> = {
   operations: "Operations",
 };
 
-const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const TIME_BLOCKS = ["Morning", "Afternoon", "Evening", "Overnight"];
 
 export default function Settings() {
@@ -120,9 +120,10 @@ export default function Settings() {
 
   // Availability
   const { data: availability } = useQuery({
-    queryKey: ["my-availability", user?.id],
-    enabled: !!user?.id,
+    queryKey: ["my-availability", user?.id, preview],
+    enabled: !!user?.id || preview,
     queryFn: async () => {
+      if (preview) return { days: ["Sunday", "Monday", "Wednesday"], time_blocks: ["Morning", "Afternoon", "Evening"], notes: "Sample availability" };
       const { data, error } = await supabase
         .from("team_availability")
         .select("*")
@@ -272,7 +273,7 @@ export default function Settings() {
           <div className="min-w-0">
             <h2 className="profile-hero__name">{form.display_name || "Not set"}</h2>
             {personal.alias && <p className="profile-hero__meta">aka {personal.alias}</p>}
-            <p className="profile-hero__meta">{[profile?.job_title, form.pronouns, dept].filter(Boolean).join(" · ") || "Not set"}</p>
+            <p className="profile-hero__meta">{[profile?.job_title || roles[0], form.pronouns, dept].filter(Boolean).join(" · ") || "Not set"}</p>
             {(profile?.email || user?.email) && <p className="profile-hero__meta">{profile?.email || user?.email}</p>}
             {form.bio && <p className="profile-hero__bio">{form.bio}</p>}
           </div>
@@ -280,12 +281,12 @@ export default function Settings() {
         <div className="profile-hero__grid">
           <section>
             <h2>Role</h2>
-            <p>{profile?.job_title || "Role not set"}</p>
+            <p>{profile?.job_title || roles[0] || "Role not set"}</p>
             <p>{dept}</p>
           </section>
           <section>
             <h2>Availability</h2>
-            <p>{(avail.days ?? []).join(", ") || "Days not set"}</p>
+            <p>{DAYS.filter((day) => (avail.days ?? []).includes(day)).join(", ") || "Days not set"}</p>
             <p>{(avail.time_blocks ?? []).join(", ") || "Time of day not set"}</p>
             {avail.notes && <p>{avail.notes}</p>}
           </section>
@@ -343,7 +344,7 @@ export default function Settings() {
           <div className="space-y-1.5">
             <Label>Email</Label>
             <Input className="w-full" value={user?.email ?? profile?.email ?? ""} disabled readOnly />
-            <div className="text-[11px] text-muted-foreground">Change in the Account tab.</div>
+            <div className="text-[11px] text-muted-foreground">Change in Account Settings.</div>
           </div>
           <div className="space-y-1.5 sm:col-span-2">
             <Label>Bio</Label>
@@ -414,7 +415,7 @@ export default function Settings() {
             <div className="text-sm"><span className="text-muted-foreground">Email:</span> {user?.email}</div>
             <div className="text-sm"><span className="text-muted-foreground">Roles:</span> {roles.join(", ") || "Not set"}</div>
             <div className="text-sm"><span className="text-muted-foreground">Department:</span> {dept}</div>
-            <div className="text-sm"><span className="text-muted-foreground">Job title:</span> {profile?.job_title || "Not set"}</div>
+            <div className="text-sm"><span className="text-muted-foreground">Job title:</span> {profile?.job_title || roles[0] || "Not set"}</div>
             <div className="text-sm"><span className="text-muted-foreground">Work type:</span> {(profile as any)?.work_type || "Not set"}</div>
             <p className="text-xs text-muted-foreground pt-1">Department, job title and work type are assigned by an admin.</p>
           </div>

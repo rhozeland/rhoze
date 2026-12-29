@@ -256,7 +256,7 @@ export function nextBiweeklyAfter(endDate: string) {
   end.setDate(start.getDate() + 13);
   const pay = new Date(end);
   pay.setDate(end.getDate() + 3);
-  const iso = (d: Date) => d.toISOString().slice(0, 10);
+  const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   const fmt = (d: Date) => d.toLocaleDateString("en-CA", { month: "short", day: "numeric" });
   return {
     label: `${fmt(start)} – ${fmt(end)}, ${end.getFullYear()}`,

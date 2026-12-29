@@ -61,7 +61,7 @@ const PERMISSION_CATALOG: Record<Role, { key: string; label: string }[]> = {
     { key: "manage_projects", label: "Create, edit, archive any project" },
     { key: "upload_admin_docs", label: "Upload admin-only docs" },
     { key: "approve_credits", label: "Approve credit requests" },
-    { key: "run_airdrops", label: "Run airdrops & adjust $RHOZE settings" },
+    { key: "run_airdrops", label: "Adjust Rhoze points settings" },
     { key: "manage_payments", label: "Manage payments & invoices" },
     { key: "edit_referrals", label: "Issue and revoke referral codes" },
     { key: "view_audit_log", label: "View audit & activity logs" },

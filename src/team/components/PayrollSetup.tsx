@@ -11,7 +11,8 @@ import { DEFAULT_PROFILE, PROVINCES, PAY_FREQUENCIES, VACATION_PAY_MODES } from 
 import { QC_WARNING, isProvinceSupported } from "../lib/taxYears";
 import { usePayrollSettings, PAYROLL_SETTINGS_KEY, REMITTER_TYPES, type PayrollSettings } from "../lib/payrollSettings";
 import { toCents, formatCents } from "../lib/format";
-import { previewPeople } from "../lib/timesheetPreview";
+import { previewCommunityContractors, previewPeople } from "../lib/timesheetPreview";
+import { filterCurrentTeamMembers, loadCurrentTeamMemberIds } from "../lib/teamPayroll";
 
 /**
  * Admin screen: set each team member's employee/contractor status, province,
@@ -24,14 +25,18 @@ export default function PayrollSetup() {
     queryKey: ["payroll_setup_people"],
     queryFn: async () => {
       if (import.meta.env.DEV && typeof window !== "undefined" && window.location.hash.includes("preview=1")) {
-        return previewPeople.map((person) => ({
-          ...person,
-          employment_status: "active",
-          payroll: { worker_type: "employee", province: "ON", pay_frequency: 26, hourly_rate_cents: person.hourly_rate_cents, wage: null, opening_vacation_balance_cents: 15000, vacation_pay_pct: 4, vacation_pay_mode: "accrued" },
-        }));
+        // Mix in community contractor rows, then keep only current team members.
+        const mixed = [
+          ...previewPeople.map((person) => ({
+            ...person,
+            employment_status: "active",
+            payroll: { worker_type: "employee", province: "ON", pay_frequency: 26, hourly_rate_cents: person.hourly_rate_cents, wage: null, opening_vacation_balance_cents: 15000, vacation_pay_pct: 4, vacation_pay_mode: "accrued" },
+          })),
+          ...previewCommunityContractors.map((person) => ({ ...person, employment_status: "active" })),
+        ];
+        return filterCurrentTeamMembers(mixed, previewPeople.map((person) => person.id));
       }
-      const { data: roles } = await supabase.from("user_roles").select("user_id, role").in("role", ["admin", "employee"]);
-      const ids = Array.from(new Set((roles ?? []).map((r: any) => r.user_id)));
+      const ids = await loadCurrentTeamMemberIds();
       if (!ids.length) return [];
       const { data: profs } = await supabase.from("profiles").select("id, display_name, alias, email, employment_status").in("id", ids);
       const { data: payroll } = await supabase.from("payroll_profiles").select("*").in("user_id", ids);

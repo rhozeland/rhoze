@@ -307,8 +307,9 @@ export default function Dashboard() {
       <header className="pm-head">
         <div>
           <p className="pm-kicker">Rhozeland team</p>
-          <h1 className="pm-title">Priority matrix</h1>
-          <p className="pm-lead">One board per person. Grab a card to move it, or press 1 to 4.</p>
+          <h1 className="pm-title">Team Huddle</h1>
+          <p className="pm-lead pm-lead-pointer">One board per person. Grab a card to move it, or press 1 to 4.</p>
+          <p className="pm-lead pm-lead-touch">One board per person. Grab a card to move it.</p>
         </div>
         <div className="pm-actions">
           {isAdmin && !preview && (
@@ -326,6 +327,7 @@ export default function Dashboard() {
       {preview && <p className="pm-preview-note">Preview board with the Dec 28 huddle. Nothing here is saved.</p>}
 
       <HuddleInsights
+        part="top"
         huddle={huddle ?? null}
         history={history}
         roster={roster}
@@ -349,6 +351,19 @@ export default function Dashboard() {
           </button>
         )}
       </div>
+
+      <HuddleInsights
+        part="board"
+        huddle={huddle ?? null}
+        history={history}
+        roster={roster}
+        tasks={allTasks}
+        activeId={activeId === "shared" ? me : activeId}
+        isAdmin={preview || isAdmin}
+        recapOpen={recapOpen}
+        onOpenHistory={setHistoryId}
+        objectives={objectives}
+      />
 
       <div className="pm-boardbar">
         <p className="pm-board-label">{activeId === "shared" ? "Shared board" : `${nameOf(activeId)}`}</p>
@@ -511,6 +526,19 @@ export default function Dashboard() {
       </section>
 
       {ghost && <div className="pm-ghost" style={{ left: ghost.x + 12, top: ghost.y + 12 }}>{ghost.title}</div>}
+
+      <HuddleInsights
+        part="after"
+        huddle={huddle ?? null}
+        history={history}
+        roster={roster}
+        tasks={allTasks}
+        activeId={activeId === "shared" ? me : activeId}
+        isAdmin={preview || isAdmin}
+        recapOpen={recapOpen}
+        onOpenHistory={setHistoryId}
+        objectives={objectives}
+      />
 
       <HuddleRecap
         open={huddleOpen}

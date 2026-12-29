@@ -169,7 +169,7 @@ async function openPortal(role: "admin" | "employee") {
   authMocks.onAuthStateChange.mockReturnValue({ data: { subscription: { unsubscribe: vi.fn() } } });
   window.location.hash = "#/";
   render(<Portal />);
-  const heading = await screen.findByRole("heading", { name: /priority matrix/i }, { timeout: 4000 });
+  const heading = await screen.findByRole("heading", { name: /team huddle/i }, { timeout: 4000 });
   expect(heading).toBeTruthy();
   expect(screen.queryByRole("heading", { name: /hit a problem/i })).toBeNull();
   // Phone header and desktop bar each mount a bell. Both have to stay up.

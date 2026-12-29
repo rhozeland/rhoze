@@ -1,4 +1,5 @@
-// Huddle summary, analysis, progress, history, and the on-page recap. Counts come from the board only.
+// Huddle summary, objectives, progress, history, and the on-page recap. Counts come from the board only.
+import { useState } from "react";
 import { analysisOf, decisionList, firstName, huddleDateLabel, objectiveProgress, personProgress, type MatrixPerson, type MatrixTask, type TeamObjective } from "../lib/priorityMatrix";
 
 type HuddleRecord = {
@@ -12,17 +13,7 @@ type HuddleRecord = {
   notes_url?: string | null;
 };
 
-export default function HuddleInsights({
-  huddle,
-  history,
-  roster,
-  tasks,
-  activeId,
-  isAdmin,
-  recapOpen,
-  objectives,
-  onOpenHistory,
-}: {
+type Props = {
   huddle: HuddleRecord | null;
   history: HuddleRecord[];
   roster: MatrixPerson[];
@@ -32,83 +23,130 @@ export default function HuddleInsights({
   recapOpen: boolean;
   objectives: TeamObjective[];
   onOpenHistory: (id: string) => void;
-}) {
+  part: "top" | "board" | "after";
+};
+
+function List({ items }: { items: string[] }) {
+  if (items.length === 0) return <p className="pm-empty">Nothing recorded yet.</p>;
+  return (
+    <ul className="pm-list">
+      {items.map((item) => <li key={item}>{item}</li>)}
+    </ul>
+  );
+}
+
+export default function HuddleInsights({
+  huddle, history, roster, tasks, activeId, isAdmin, recapOpen, objectives, onOpenHistory, part,
+}: Props) {
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const decisions = decisionList(huddle?.decision_items ?? huddle?.decisions);
   const analysis = analysisOf(huddle?.analysis);
   const person = roster.find((row) => row.id === activeId);
   const progress = person ? personProgress(tasks, person.id, huddle?.held_at ?? null) : null;
   const hasAnalysis = analysis.themes.length + analysis.risks.length + analysis.next.length > 0;
 
-  return (
-    <div className="pm-insights">
-      <section className="pm-panel" aria-label="Team objectives">
-        <h3>Major objectives</h3>
-        {objectives.length === 0 ? (
-          <p className="pm-empty">No objectives have been saved yet.</p>
-        ) : (
-          <div className="pm-objectives">
-            {objectives.slice().sort((a, b) => Number(b.leading) - Number(a.leading) || a.sort_order - b.sort_order).map((objective) => {
+  if (part === "top") {
+    return (
+      <div className="pm-insights">
+        <section className="pm-objective-row" aria-label="Team objectives">
+          {objectives.length === 0 ? (
+            <p className="pm-empty">No objectives have been saved yet.</p>
+          ) : (
+            objectives.slice().sort((a, b) => Number(b.leading) - Number(a.leading) || a.sort_order - b.sort_order).map((objective) => {
               const stats = objectiveProgress(tasks, objective.id);
               const owner = roster.find((row) => row.id === objective.owner_id);
+              const pct = stats.total ? Math.round((stats.done / stats.total) * 100) : 0;
               return (
                 <article key={objective.id} className={`pm-objective${objective.leading ? " is-leading" : ""}`}>
-                  <p className="pm-kicker">{objective.leading ? "Leading objective" : "Objective"}</p>
-                  <h4>{objective.title}</h4>
-                  {objective.detail && <p>{objective.detail}</p>}
-                  <p className="pm-mark">{owner ? firstName(owner) : "Unassigned"} · {stats.done} of {stats.total} done</p>
+                  {objective.leading && <p className="pm-kicker">Leading</p>}
+                  <h2>{objective.title}</h2>
+                  <p className="pm-objective-meta">{owner ? firstName(owner) : "Unassigned"} · {stats.done} of {stats.total} done</p>
+                  <div className="pm-progress-track" aria-hidden="true">
+                    <div className="pm-progress-fill" style={{ width: `${pct}%` }} />
+                  </div>
                 </article>
               );
-            })}
-          </div>
-        )}
-      </section>
-
-      <section className="pm-huddle" aria-label="Latest huddle">
-        <p className="pm-kicker">Latest huddle</p>
-        <h2>{huddle ? huddleDateLabel(huddle.held_at) : "No huddle saved yet"}</h2>
-        {huddle?.summary ? <p className="pm-summary">{huddle.summary}</p> : <p className="pm-summary">No summary has been saved for this huddle yet.</p>}
-        <div className="pm-huddle-grid">
-          <div>
-            <h3>Decisions</h3>
-            {decisions.length > 0 ? (
-              <ul>{decisions.map((item) => <li key={item}>{item}</li>)}</ul>
-            ) : (
-              <p className="pm-empty-light">No decisions recorded yet.</p>
-            )}
-          </div>
-          <div>
-            <h3>Analysis</h3>
-            {hasAnalysis ? (
-              <>
-                {analysis.themes.length > 0 && <><p className="pm-mini">Themes</p><ul>{analysis.themes.map((item) => <li key={item}>{item}</li>)}</ul></>}
-                {analysis.risks.length > 0 && <><p className="pm-mini">Risks and blockers</p><ul>{analysis.risks.map((item) => <li key={item}>{item}</li>)}</ul></>}
-                {analysis.next.length > 0 && <><p className="pm-mini">What matters next</p><ul>{analysis.next.map((item) => <li key={item}>{item}</li>)}</ul></>}
-              </>
-            ) : (
-              <p className="pm-empty-light">No analysis has been saved yet.</p>
-            )}
-          </div>
-        </div>
-        {huddle?.notes_url && <p><a href={huddle.notes_url} target="_blank" rel="noreferrer">Open the huddle notes</a></p>}
-      </section>
-
-      {progress && person && (
-        <section className="pm-panel" aria-label="Your progress">
-          <h3>{firstName(person)} progress</h3>
-          {progress.open + progress.done === 0 ? (
-            <p className="pm-empty">No board items yet. New huddle actions will show up here.</p>
-          ) : (
-            <dl className="pm-stats">
-              <div><dt>Open</dt><dd>{progress.open}</dd></div>
-              <div><dt>Done</dt><dd>{progress.done}</dd></div>
-              <div><dt>Carried over</dt><dd>{progress.carried}</dd></div>
-              <div><dt>Overdue</dt><dd>{progress.overdue}</dd></div>
-              <div><dt>Done since huddle</dt><dd>{progress.completedSinceHuddle}</dd></div>
-            </dl>
+            })
           )}
         </section>
-      )}
 
+        <section className="pm-summary-bar" aria-label="Latest huddle">
+          <div>
+            <p className="pm-kicker">{huddle ? huddleDateLabel(huddle.held_at) : "No huddle saved yet"}</p>
+            <p className="pm-summary">{huddle?.summary || "No summary has been saved for this huddle yet."}</p>
+          </div>
+          <button type="button" className="pm-btn pm-btn-ghost" aria-expanded={detailsOpen} onClick={() => setDetailsOpen((open) => !open)}>
+            {detailsOpen ? "Hide details" : "Decisions and analysis"}
+          </button>
+        </section>
+
+        {detailsOpen && (
+          <section className="pm-details" aria-label="Decisions and analysis">
+            <div>
+              <h3>Decisions</h3>
+              <List items={decisions} />
+            </div>
+            <div>
+              <h3>Analysis</h3>
+              {hasAnalysis ? (
+                <>
+                  <h4>Themes</h4>
+                  <List items={analysis.themes} />
+                  <h4>Risks and blockers</h4>
+                  <List items={analysis.risks} />
+                  <h4>What matters next</h4>
+                  <List items={analysis.next} />
+                </>
+              ) : (
+                <p className="pm-empty">No analysis has been saved yet.</p>
+              )}
+            </div>
+            {huddle?.notes_url && <p><a href={huddle.notes_url} target="_blank" rel="noreferrer">Open the huddle notes</a></p>}
+          </section>
+        )}
+
+        {recapOpen && (
+          <section className="pm-panel" aria-label="Huddle recap">
+            <h3>Huddle recap</h3>
+            <p className="pm-empty">This recap stays on the page. Website email is off, and recaps are shared in Google Chat.</p>
+            {huddle?.summary && <p>{huddle.summary}</p>}
+            {roster.map((row) => {
+              const mine = tasks.filter((task) => (task.assigned_to || task.owner_id) === row.id && !task.done);
+              return (
+                <div key={row.id} className="pm-recap-person">
+                  <h4>{firstName(row)}</h4>
+                  {mine.length === 0 ? <p className="pm-empty">No open items on this board.</p> : (
+                    <ul className="pm-list">{mine.map((task) => <li key={task.id}>{task.title}{task.detail ? `. ${task.detail}` : ""}</li>)}</ul>
+                  )}
+                </div>
+              );
+            })}
+          </section>
+        )}
+      </div>
+    );
+  }
+
+  if (part === "board") {
+    if (!progress || !person) return null;
+    return (
+      <section className="pm-progress-strip" aria-label={`${firstName(person)} progress`}>
+        {progress.open + progress.done === 0 ? (
+          <p className="pm-empty">No board items yet. New huddle actions will show up here.</p>
+        ) : (
+          <>
+            <span>{firstName(person)} · {progress.done} done · {progress.open} open</span>
+            <span>{progress.carried} carried over</span>
+            <span>{progress.overdue} overdue</span>
+            <span>{progress.completedSinceHuddle} done since huddle</span>
+          </>
+        )}
+      </section>
+    );
+  }
+
+  return (
+    <div className="pm-insights">
       {isAdmin && (
         <section className="pm-panel" aria-label="Team overview">
           <h3>Team overview</h3>
@@ -145,25 +183,6 @@ export default function HuddleInsights({
               </table>
             </div>
           )}
-        </section>
-      )}
-
-      {recapOpen && (
-        <section className="pm-panel" aria-label="Huddle recap">
-          <h3>Huddle recap</h3>
-          <p className="pm-empty">This recap stays on the page. Website email is off, and recaps are shared in Google Chat.</p>
-          {huddle?.summary && <p>{huddle.summary}</p>}
-          {roster.map((row) => {
-            const mine = tasks.filter((task) => (task.assigned_to || task.owner_id) === row.id && !task.done);
-            return (
-              <div key={row.id} className="pm-recap-person">
-                <h4>{firstName(row)}</h4>
-                {mine.length === 0 ? <p className="pm-empty">No open items on this board.</p> : (
-                  <ul>{mine.map((task) => <li key={task.id}>{task.title}{task.detail ? `. ${task.detail}` : ""}</li>)}</ul>
-                )}
-              </div>
-            );
-          })}
         </section>
       )}
 

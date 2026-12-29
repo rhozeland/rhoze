@@ -1388,7 +1388,7 @@ export type Database = {
         Row: {
           created_at: string
           created_by: string | null
-          decision_items: Json
+          decision_items: NonNullable<Json>
           decisions: string | null
           held_at: string
           id: string
@@ -1403,7 +1403,7 @@ export type Database = {
         Insert: {
           created_at?: string
           created_by?: string | null
-          decision_items?: Json
+          decision_items?: NonNullable<Json>
           decisions?: string | null
           held_at?: string
           id?: string
@@ -1417,7 +1417,7 @@ export type Database = {
         Update: {
           created_at?: string
           created_by?: string | null
-          decision_items?: Json
+          decision_items?: NonNullable<Json>
           decisions?: string | null
           held_at?: string
           id?: string
@@ -4823,10 +4823,10 @@ export type Database = {
           acknowledged_at: string | null
           assigned_by: string | null
           assigned_to: string | null
-          created_at: string
-          department: Database["public"]["Enums"]["department"] | null
           carried_from: string | null
           completed_at: string | null
+          created_at: string
+          department: Database["public"]["Enums"]["department"] | null
           detail: string | null
           done: boolean
           due_date: string | null
@@ -4893,6 +4893,13 @@ export type Database = {
           urgent?: boolean
         }
         Relationships: [
+          {
+            foreignKeyName: "tasks_huddle_id_fkey"
+            columns: ["huddle_id"]
+            isOneToOne: false
+            referencedRelation: "huddles"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "tasks_release_id_fkey"
             columns: ["release_id"]
@@ -6107,11 +6114,23 @@ export type Database = {
         }
         Returns: undefined
       }
+      rz_decision_items: { Args: { p_decisions: string }; Returns: Json }
       rz_dismiss_intake: { Args: { p_intake: string }; Returns: undefined }
       rz_email_new_request: { Args: { p_id: string }; Returns: undefined }
       rz_finalize_project: {
         Args: { p_data: Json; p_token: string }
         Returns: Json
+      }
+      rz_mark_huddle_recap_send: {
+        Args: {
+          p_email: string
+          p_error: string
+          p_huddle: string
+          p_kind: string
+          p_person: string
+          p_status: string
+        }
+        Returns: undefined
       }
       rz_mark_notifications_read: {
         Args: { ids: string[] }
@@ -6163,13 +6182,15 @@ export type Database = {
         Returns: string
       }
       rz_save_huddle_portal: {
-        Args: { p_decisions: string; p_items: Json; p_notes_url: string; p_title: string }
+        Args: {
+          p_decisions: string
+          p_items: Json
+          p_notes_url: string
+          p_title: string
+        }
         Returns: string
       }
-      rz_send_huddle_recap: {
-        Args: { p_huddle: string }
-        Returns: Json
-      }
+      rz_send_huddle_recap: { Args: { p_huddle: string }; Returns: Json }
       rz_send_proposal: {
         Args: {
           p_price_cents: number
@@ -6188,6 +6209,19 @@ export type Database = {
         Returns: undefined
       }
       rz_slugify: { Args: { _t: string }; Returns: string }
+      rz_write_huddle: {
+        Args: {
+          p_actor: string
+          p_decisions: string
+          p_held_at: string
+          p_items: Json
+          p_notes: string
+          p_notes_url: string
+          p_source_doc_id: string
+          p_title: string
+        }
+        Returns: string
+      }
       validate_referral_code: {
         Args: { _code: string }
         Returns: Database["public"]["Enums"]["app_role"]

@@ -1027,6 +1027,8 @@ export const previewHuddle = {
   ],
   "notes_url": "https://docs.google.com/document/d/1UrkSLvl5MVXs_Xyh_5nOYgvALqQsWnFBobkxtTB5Ipg/edit",
   "summary": "The team aligned on moving older YouTube videos and podcasts to the website, keeping Rhozeland separate from Cozal's Angels in the Snow video, and shifting The Exchange to short artist vs artist episodes. Open mics, the Q1 mixer, and outreach were the main next actions.",
+  "group_key": "team",
+  "rqa_standard": 1,
   "analysis": {
     "themes": [
       "Brand separation and content moving onto the website",

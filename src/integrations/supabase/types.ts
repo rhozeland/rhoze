@@ -1461,6 +1461,7 @@ export type Database = {
           notes_url: string | null
           recap_requested_at: string | null
           recap_sent_at: string | null
+          rqa_standard: number | null
           source_doc_id: string | null
           title: string
         }
@@ -1478,6 +1479,7 @@ export type Database = {
           notes_url?: string | null
           recap_requested_at?: string | null
           recap_sent_at?: string | null
+          rqa_standard?: number | null
           source_doc_id?: string | null
           summary?: string | null
           title: string
@@ -1496,6 +1498,7 @@ export type Database = {
           notes_url?: string | null
           recap_requested_at?: string | null
           recap_sent_at?: string | null
+          rqa_standard?: number | null
           source_doc_id?: string | null
           title?: string
         }
@@ -6266,6 +6269,7 @@ export type Database = {
           p_held_at: string
           p_items: Json
           p_notes_url: string
+          p_rqa_standard?: number
           p_source_doc_id: string
           p_summary?: string
           p_title: string
@@ -6279,6 +6283,7 @@ export type Database = {
           p_group_key?: string
           p_items: Json
           p_notes_url: string
+          p_rqa_standard?: number
           p_summary?: string
           p_title: string
         }

@@ -3,11 +3,13 @@ import { describe, expect, it } from "vitest";
 import { analysisOf, belongsTo, decisionList, developersReady, objectiveProgress, originLabel, personProgress, quadrantOf, recapGroups, recapPeople } from "../priorityMatrix";
 import { previewObjectives } from "../matrixPreview";
 import { previewPeople, previewTasks } from "../matrixPreview";
+import { nextRqaStandard, rqaNumberLabel, rqaStandard, RQA_STANDARDS } from "../rqaStandards";
 
 const migration = readFileSync("supabase/migrations/20261229120000_priority_matrix_huddle.sql", "utf8");
 const detailMigration = readFileSync("supabase/migrations/20261229180000_huddle_detail_decisions.sql", "utf8");
 const summaryMigration = readFileSync("supabase/migrations/20261229190000_huddle_summary_groups.sql", "utf8");
 const objectiveMigration = readFileSync("supabase/migrations/20261229200000_huddle_objectives_meetings.sql", "utf8");
+const rqaMigration = readFileSync("supabase/migrations/20261229210000_huddle_rqa_standard.sql", "utf8");
 
 describe("priority matrix helpers", () => {
   it("places a card in the matching quadrant", () => {
@@ -61,6 +63,15 @@ describe("priority matrix helpers", () => {
     expect(developersReady(1, 0)).toBe(true);
   });
 
+  it("rotates the 12 RQA standards and wraps after the last one", () => {
+    expect(RQA_STANDARDS).toHaveLength(12);
+    expect(rqaStandard(1)?.title).toBe("The 1-Hour Hello");
+    expect(rqaNumberLabel(1)).toBe("01 of 12");
+    expect(nextRqaStandard(1)).toBe(2);
+    expect(nextRqaStandard(12)).toBe(1);
+    expect(rqaStandard(null)).toBeNull();
+  });
+
   it("counts objective progress from linked tasks", () => {
     const leading = previewObjectives.find((row) => row.leading);
     expect(leading?.owner_id).toBe("8aa9d955-acb7-4588-894b-124ace3fe6eb");
@@ -95,5 +106,10 @@ describe("huddle migration", () => {
     expect(objectiveMigration).toContain("rz_save_meeting_tasks");
     expect(objectiveMigration).toContain("quadrant_manual");
     expect(objectiveMigration).not.toContain("q1-2027-event-waitlist");
+    expect(rqaMigration).toContain("rqa_standard");
+    expect(rqaMigration).toContain("p_rqa_standard integer default null");
+    expect(rqaMigration).toContain("2b081afa-26ab-4039-9871-d08510fc7e41");
+    expect(rqaMigration).toContain("v_group = 'team'");
+    expect(rqaMigration).not.toContain("functions.invoke");
   });
 });

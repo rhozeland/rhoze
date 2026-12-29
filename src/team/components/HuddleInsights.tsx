@@ -1,6 +1,7 @@
 // Huddle summary, objectives, progress, history, and the on-page recap. Counts come from the board only.
 import { useEffect, useState } from "react";
 import { analysisOf, decisionList, developersReady, firstName, huddleDateLabel, objectiveProgress, personProgress, recapGroups, type MatrixPerson, type MatrixTask, type TeamObjective } from "../lib/priorityMatrix";
+import { RQA_TAGLINE, rqaNumberLabel, rqaStandard } from "../lib/rqaStandards";
 
 type HuddleRecord = {
   id: string;
@@ -11,6 +12,8 @@ type HuddleRecord = {
   decision_items?: unknown;
   analysis?: unknown;
   notes_url?: string | null;
+  group_key?: string | null;
+  rqa_standard?: number | null;
 };
 
 type Props = {
@@ -74,6 +77,8 @@ export default function HuddleInsights({
   const progress = person ? personProgress(tasks, person.id, huddle?.held_at ?? null) : null;
   const hasAnalysis = analysis.themes.length + analysis.risks.length + analysis.next.length > 0;
   const recapPerson = person ?? roster[0];
+  // Team huddles only. A developer huddle, or a huddle with no stored number, shows no card.
+  const standard = huddle?.group_key === "developers" ? null : rqaStandard(huddle?.rqa_standard);
 
   useEffect(() => {
     if (recapOpen) setTeamRecap(!person);
@@ -113,15 +118,29 @@ export default function HuddleInsights({
           )}
         </section>
 
-        <section className="pm-summary-bar" aria-label="Latest huddle">
-          <div>
-            <p className="pm-kicker">{huddle ? huddleDateLabel(huddle.held_at) : "No huddle saved yet"}</p>
-            <p className="pm-summary">{huddle?.summary || "No summary has been saved for this huddle yet."}</p>
-          </div>
-          <button type="button" className="pm-btn pm-btn-ghost" aria-expanded={detailsOpen} onClick={() => setDetailsOpen((open) => !open)}>
-            {detailsOpen ? "Hide details" : "Decisions and analysis"}
-          </button>
-        </section>
+        <div className="pm-latest">
+          <section className="pm-summary-bar" aria-label="Latest huddle">
+            <div>
+              <p className="pm-kicker">{huddle ? huddleDateLabel(huddle.held_at) : "No huddle saved yet"}</p>
+              <p className="pm-summary">{huddle?.summary || "No summary has been saved for this huddle yet."}</p>
+            </div>
+            <button type="button" className="pm-btn pm-btn-ghost" aria-expanded={detailsOpen} onClick={() => setDetailsOpen((open) => !open)}>
+              {detailsOpen ? "Hide details" : "Decisions and analysis"}
+            </button>
+          </section>
+          {standard && (
+            <section className="pm-rqa" aria-label="RQA Standard of the Week">
+              <div className="pm-rqa-top">
+                <p className="pm-kicker">RQA Standard of the Week</p>
+                <p className="pm-rqa-num">{rqaNumberLabel(standard.number)}</p>
+              </div>
+              <h2>{standard.title}</h2>
+              <p className="pm-rqa-line">{standard.standard}</p>
+              <p className="pm-rqa-try"><strong>Try this week:</strong> {standard.tryThis}</p>
+              <p className="pm-rqa-tag">{RQA_TAGLINE}</p>
+            </section>
+          )}
+        </div>
 
         {detailsOpen && (
           <section className="pm-details" aria-label="Decisions and analysis">

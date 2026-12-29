@@ -40,6 +40,7 @@ type HuddleHead = {
   summary?: string | null;
   analysis?: unknown;
   group_key?: string | null;
+  rqa_standard?: number | null;
 };
 
 export default function Dashboard() {
@@ -123,7 +124,7 @@ export default function Dashboard() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("huddles")
-        .select("id, title, held_at, decisions, decision_items, notes, notes_url, summary, analysis, group_key")
+        .select("id, title, held_at, decisions, decision_items, notes, notes_url, summary, analysis, group_key, rqa_standard")
         .eq("group_key", "team")
         .order("held_at", { ascending: false })
         .limit(1)
@@ -139,7 +140,7 @@ export default function Dashboard() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("huddles")
-        .select("id, title, held_at, decisions, decision_items, notes, notes_url, summary, analysis, group_key")
+        .select("id, title, held_at, decisions, decision_items, notes, notes_url, summary, analysis, group_key, rqa_standard")
         .eq("group_key", "team")
         .order("held_at", { ascending: false })
         .limit(12);
@@ -428,13 +429,8 @@ export default function Dashboard() {
       )}
 
       <div className="pm-grid">
-        {/* Desktop columns flow on their own: Do with Delegate, Schedule with Backlog. */}
-        {[
-          [QUADRANTS[0], QUADRANTS[2]],
-          [QUADRANTS[1], QUADRANTS[3]],
-        ].map((column) => (
-          <div key={column[0].key} className="pm-col">
-            {column.map((quad) => {
+        {/* Desktop reads as a 2x2: Do with Schedule on the first row, Delegate with Backlog below. */}
+        {QUADRANTS.map((quad) => {
           const cards = openTasks.filter((task) => quadrantOf(task) === quad.key);
           const expanded = !!openQuads[quad.key];
           const shown = expanded ? cards : cards.slice(0, 6);
@@ -540,9 +536,7 @@ export default function Dashboard() {
               )}
             </section>
           );
-            })}
-          </div>
-        ))}
+        })}
       </div>
 
       <section className="pm-done" aria-label="Completed">

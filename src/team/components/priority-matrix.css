@@ -25,7 +25,8 @@
 .pm-boardbar,
 .pm-tabs,
 .pm-grid,
-.pm-col,
+.pm-latest,
+.pm-rqa,
 .pm-quad,
 .pm-card,
 .pm-card > div,
@@ -225,18 +226,11 @@
   padding: 0 0.7rem;
   font: 400 0.9rem/1.2 inherit;
 }
-.pm-grid { display: grid; gap: 0.85rem; align-items: start; grid-template-columns: minmax(0, 1fr); }
-/* On a phone the two desktop columns dissolve, so Do, Schedule, Delegate, Backlog stay in that order. */
-.pm-col { display: contents; }
-.pm-quad[data-quad="do"] { order: 1; }
-.pm-quad[data-quad="schedule"] { order: 2; }
-.pm-quad[data-quad="delegate"] { order: 3; }
-.pm-quad[data-quad="backlog"] { order: 4; }
+.pm-grid { display: grid; gap: 0.85rem; align-items: stretch; grid-template-columns: minmax(0, 1fr); }
 .pm-more { justify-self: start; margin-top: 0.15rem; }
 @media (min-width: 900px) {
-  .pm-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); }
-  .pm-col { display: flex; flex-direction: column; gap: 0.85rem; }
-  .pm-quad { order: 0; }
+  /* Do and Schedule share one row height, so a long Schedule column does not leave a hole under Do. */
+  .pm-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
 .pm-quad {
   background: var(--pm-well);
@@ -439,6 +433,24 @@
   padding: 0.75rem 0.9rem;
 }
 .pm-summary-bar .pm-summary { margin: 0.25rem 0 0; max-width: 52rem; }
+.pm-latest { display: grid; gap: 0.7rem; min-width: 0; }
+@media (min-width: 900px) {
+  .pm-latest { grid-template-columns: minmax(0, 1.35fr) minmax(16rem, 0.85fr); align-items: stretch; }
+}
+.pm-rqa {
+  background: #231f20;
+  color: #f4f6f7;
+  border-radius: 16px;
+  padding: 0.75rem 0.9rem;
+  min-width: 0;
+}
+.pm-rqa .pm-kicker { color: var(--pm-yellow); }
+.pm-rqa-top { display: flex; justify-content: space-between; gap: 0.6rem; align-items: baseline; }
+.pm-rqa-num { margin: 0; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.08em; }
+.pm-rqa h2 { margin: 0.25rem 0 0; font-size: 1rem; line-height: 1.25; }
+.pm-rqa-line, .pm-rqa-try { margin: 0.35rem 0 0; font-size: 0.82rem; line-height: 1.4; }
+.pm-rqa-try { color: rgba(244, 246, 247, 0.86); }
+.pm-rqa-tag { margin: 0.45rem 0 0; font-size: 0.75rem; font-weight: 700; color: var(--pm-yellow); }
 .pm-details {
   display: grid;
   gap: 1rem;

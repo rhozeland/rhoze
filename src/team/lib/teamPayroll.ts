@@ -35,9 +35,10 @@ export function filterPayrollRunPeople<T extends { id?: string; user_id?: string
   return people.filter((person) => allowed.has(person.id || person.user_id || ""));
 }
 
-/** Load current team member ids from user_roles. Does not delete leftover payroll rows. */
+/** Load current team member ids. Non-admins cannot read other people's roles, so this uses a team-only function. */
 export async function loadCurrentTeamMemberIds(): Promise<string[]> {
-  const { data: roles } = await supabase.from("user_roles").select("user_id, role").in("role", [...PAYROLL_TEAM_ROLES]);
-  // Filter again in the browser so a client-only account never slips onto payroll.
-  return Array.from(new Set((roles ?? []).filter((row: { role?: string; user_id?: string }) => isPayrollTeamRole(row.role)).map((row: { user_id: string }) => row.user_id)));
+  const { data, error } = await (supabase as any).rpc("team_member_ids");
+  if (error) throw error;
+  // The function returns ids only. Community and client accounts are never included.
+  return Array.from(new Set((data ?? []).map((row: { user_id?: string } | string) => typeof row === "string" ? row : row.user_id).filter(Boolean)));
 }

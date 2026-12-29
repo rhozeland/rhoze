@@ -18,6 +18,7 @@ import Catalog from "./pages/Catalog";
 import SiteContent from "./pages/SiteContent";
 import Requests from "./pages/Requests";
 import TimeAndPay from "./pages/TimeAndPay";
+import Finance from "./pages/Finance";
 import ClientPortal from "./pages/ClientPortal";
 import Portal from "./pages/Portal";
 import ResetPassword from "./pages/ResetPassword";
@@ -116,6 +117,8 @@ export default function TeamApp() {
         <Route path="client-projects" element={<Navigate to="/projects?tab=pipeline" replace />} />
         <Route path="requests" element={<Requests />} />
         <Route path="time" element={<RequireSection path="/time"><TimeAndPay /></RequireSection>} />
+        {/* Finance is allowlist-gated in the page and in RLS, not by the generic admin role. */}
+        <Route path="finance" element={<Finance />} />
         {/* Legacy URLs */}
         <Route path="timesheets" element={<Navigate to="/time" replace />} />
         <Route path="payroll" element={<Navigate to="/time" replace />} />

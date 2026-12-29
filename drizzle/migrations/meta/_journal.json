@@ -414,6 +414,13 @@
       "when": 1797914442552,
       "tag": "0058_validate_rhozeos_waitlist_signups",
       "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1798533000000,
+      "tag": "0064_finance_dashboard",
+      "breakpoints": true
     }
   ]
 }

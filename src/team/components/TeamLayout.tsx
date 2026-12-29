@@ -5,7 +5,7 @@ import {
   LayoutDashboard, Users, BookOpen,
   Shield, LogOut, Calendar,
   FolderKanban, Package, Clock,
-  ExternalLink, PanelLeftClose, PanelLeftOpen, Menu, X, Newspaper, Rocket } from "lucide-react";
+  ExternalLink, PanelLeftClose, PanelLeftOpen, Menu, X, Newspaper } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useQuery } from "@tanstack/react-query";
@@ -30,7 +30,6 @@ const nav = [
 const adminNav = [
   { to: "/team-admin", label: "Team admin", icon: Shield },
   { to: "/site-content", label: "Site content", icon: Newspaper },
-  { to: "/invest", label: "Investor pledges", icon: Rocket },
   { to: "/payouts", label: "Payouts", icon: Package },
   { to: "/waitlist", label: "Waitlist", icon: Users },
 ];

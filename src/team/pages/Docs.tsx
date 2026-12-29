@@ -97,6 +97,14 @@ type DocForm = {
   tag_department: string;
 };
 
+const DRIVE_LINKS = [
+  { label: "RHOZELAND HUB", href: "https://drive.google.com/drive/folders/1SzpzkUEmGZxcBKxVTg9bkCLv42JFZr5f" },
+  { label: "Clients (Rolodex > Visual/Design)", href: "https://drive.google.com/drive/folders/1LIOkkEsSU91qMtmb2ufszyPaIlT2tCGh" },
+  { label: "Team", href: "https://drive.google.com/drive/folders/1oLbwzgdmXEko-XgjwVEjsDBDZftqS2-3" },
+  { label: "Marketing", href: "https://drive.google.com/drive/folders/1LOvM6ql_8iJ58dhBoPFmSCt74v2dZ-aU" },
+  { label: "SOPs (Rhozeland Standard Operating Procedures, Draft v1)", href: "https://docs.google.com/document/d/16gn9ZgdmoM42N-H4zSRZRdXhT8vB5qVUSkbJHwW57B0" },
+];
+
 const EMPTY_FORM: DocForm = {
   title: "",
   audience: "all",
@@ -1150,6 +1158,26 @@ export default function Docs() {
           </Dialog>
         )}
       </div>
+
+      <section aria-labelledby="drive-links-heading" className="rounded-xl border border-border bg-card p-4">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <h2 id="drive-links-heading" className="text-sm font-semibold shrink-0">Drive links</h2>
+          <div className="flex flex-wrap gap-2">
+            {DRIVE_LINKS.map(({ label, href }) => (
+              <a
+                key={href}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-3 py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              >
+                {label}
+                <ExternalLink size={12} className="shrink-0" />
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
 
       <div className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center gap-2">

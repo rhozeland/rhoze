@@ -269,7 +269,8 @@ export function UpdateFeed({ rows }: { rows?: { id: string; body: string | null;
       )}
       {list.map((n) => (
         <article key={n.id} className="rz-note">
-          <p style={{ margin: 0 }}>{n.body}</p>
+          {/* Body size matches the rest of Overview. The time stays visible under the note. */}
+          <p>{n.body}</p>
           <small>{n.created_at}</small>
         </article>
       ))}

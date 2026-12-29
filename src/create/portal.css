@@ -238,6 +238,10 @@
 .rz-chat { width: min(1100px, 100%); }
 .rz-thread h2 { margin: 0; font-size: 1.35rem; font-weight: 500; letter-spacing: -.03em; }
 .rz-note { display: grid; gap: 8px; padding: 16px 18px; border-radius: 22px; background: rgba(255,255,255,.88); box-shadow: inset 0 0 0 1px rgba(35,31,32,.06); text-align: left; }
+/* create.css paints .rz-note as tiny muted caption type. Workspace notes are body copy. */
+.rz-lab .rz-note { font-size: 1rem; line-height: 1.45; color: #231f20; text-align: left; margin-top: 0; }
+.rz-thread .rz-note p { margin: 0; font-size: 1rem; line-height: 1.45; font-weight: 400; color: #231f20; }
+.rz-thread .rz-note small { display: block; margin-top: 6px; font-size: .9rem; font-weight: 500; color: #5c5657; }
 .rz-empty, .rz-book-card, .rz-invoice, .rz-files, .rz-deliver, .rz-paylist, .rz-thread { text-align: left; }
 .rz-note small { color: #756f70; }
 .rz-note h2 { margin: 0; font-size: 1.2rem; font-weight: 500; letter-spacing: -.03em; }
@@ -300,12 +304,15 @@
 .rz-file small { display: block; margin-top: 4px; color: #756f70; text-transform: capitalize; }
 .rz-file .rz-pill { margin: 0; height: 40px; align-self: center; }
 .rz-board-wrap { width: min(1100px, 100%); }
-/* Five phases share the column. No sideways track. */
-.rz-road-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; padding: 8px 22px 22px; }
+/* Three cards on the first row, two on the second, so titles keep their whole words. */
+.rz-road-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; padding: 8px 22px 22px; }
 .rz-road-plain .rz-road-card {
-  position: relative; left: auto; top: auto; width: auto; height: auto; min-height: 168px;
-  padding: 16px; display: flex; flex-direction: column; gap: 4px;
+  position: relative; left: auto; top: auto; width: auto; height: auto; min-height: 148px;
+  padding: 18px; display: flex; flex-direction: column; gap: 6px;
 }
+.rz-road-grid .rz-road-card:nth-child(-n+3) { grid-column: span 2; }
+.rz-road-grid .rz-road-card:nth-child(n+4) { grid-column: span 3; }
+.rz-road-plain .rz-road-card h3 { font-size: 1.15rem; line-height: 1.2; overflow-wrap: normal; word-break: normal; hyphens: none; }
 
 .rz-book-card { padding: 22px; border-radius: 28px; background: rgba(255,255,255,.86); box-shadow: inset 0 0 0 1px rgba(35,31,32,.06), 0 16px 40px rgba(35,31,32,.06); }
 .rz-book-card h2 { margin: 0; font-size: 1.45rem; font-weight: 500; letter-spacing: -.03em; }
@@ -361,6 +368,8 @@
   .rz-dash-list.is-many { grid-template-columns: 1fr 1fr; }
   /* Two columns keep five phases readable before the phone stacks them. */
   .rz-road-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rz-road-grid .rz-road-card:nth-child(-n+3),
+  .rz-road-grid .rz-road-card:nth-child(n+4) { grid-column: auto; }
 }
 @media (max-width: 800px) {
   .rz-portal-top, .rz-dash-list, .rz-dash-list.is-many { grid-template-columns: 1fr; }
@@ -374,6 +383,8 @@
   /* Stacked phone actions keep a full-width pill, so Continue matches Approve. */
   .rz-next .rz-pill, .rz-backers .rz-pill, .rz-proposal .rz-pill { width: 100%; }
   .rz-road-grid { grid-template-columns: 1fr; }
+  .rz-road-grid .rz-road-card:nth-child(-n+3),
+  .rz-road-grid .rz-road-card:nth-child(n+4) { grid-column: auto; }
   .rz-chat { height: calc(100dvh - 268px); min-height: 320px; }
   /* Phone bubbles keep more of the row, so a short line does not wrap into a stack. */
   .rz-bubble { max-width: 88%; }
@@ -406,6 +417,8 @@
 html.dark .rz-dash-card, html.dark .rz-points, html.dark .rz-next, html.dark .rz-proposal, html.dark .rz-chat, html.dark .rz-invoice, html.dark .rz-note, html.dark .rz-deposit form, html.dark .rz-steps, html.dark .rz-backers, html.dark .rz-file {
   background: rgba(28,26,24,.92); color: #f3f1ec;
 }
+html.dark .rz-lab .rz-note, html.dark .rz-thread .rz-note p { color: #f3f1ec; }
+html.dark .rz-thread .rz-note small { color: #c8c2bc; }
 html.dark .rz-bubble .txt { background: #2a2624; color: #f3f1ec; }
 html.dark .rz-bubble.mine .txt { background: #f3f1ec; color: #231f20; }
 html.dark .rz-steps li.on { background: #3a342f; color: #fff; }

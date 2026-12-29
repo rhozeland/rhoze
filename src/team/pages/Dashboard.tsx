@@ -10,6 +10,7 @@ import HuddleRecap from "../components/HuddleRecap";
 import HuddleRosterEditor from "../components/HuddleRosterEditor";
 import HuddleInsights from "../components/HuddleInsights";
 import TimesheetHuddleNotes from "../components/TimesheetHuddleNotes";
+import TodayBoard from "../components/TodayBoard";
 import "../components/priority-matrix.css";
 import {
   QUADRANTS,
@@ -345,7 +346,15 @@ export default function Dashboard() {
         </div>
       </header>
 
-      {preview && <p className="pm-preview-note">Preview board with the Dec 28 huddle. Nothing here is saved.</p>}
+      {preview && <p className="pm-preview-note">Preview board with sample tasks. Nothing here is saved.</p>}
+      <TodayBoard
+        name={preview ? "Alex" : firstName(roster.find((person) => person.id === me))}
+        tasks={allTasks.filter((task) => belongsTo(task, me))}
+        goals={objectives}
+        timesheetLabel={preview ? "Sample timesheet is still a draft." : "Open Time to see this period."}
+        updates={preview ? ["Timesheet feedback is ready for the next huddle."] : []}
+        preview={preview}
+      />
       {/* Last timesheet review can ride into this huddle without copying the whole sheet. */}
       <TimesheetHuddleNotes preview={preview} userId={activeId === "shared" ? me : activeId} />
 

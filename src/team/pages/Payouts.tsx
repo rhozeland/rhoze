@@ -39,7 +39,6 @@ function RhozeSends() {
           </div>
         ))}
       </div>
-      <RhozeSends />
     </div>
   );
 }
@@ -67,7 +66,7 @@ export default function Payouts() {
           <div key={r.id} className="flex flex-wrap items-center gap-3 p-3 text-sm">
             <div className="min-w-[14rem] flex-1">
               <div className="font-medium">{r.recipient_name} · {fmt(r.amount_cents)}</div>
-              <div className="text-muted-foreground">{r.releases?.title} — {r.release_milestones?.title} {r.recipient_email ? `· ${r.recipient_email}` : ""}</div>
+              <div className="text-muted-foreground">{r.releases?.title} · {r.release_milestones?.title} {r.recipient_email ? `· ${r.recipient_email}` : ""}</div>
             </div>
             {r.status === "pending" ? (
               <>

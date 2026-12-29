@@ -384,7 +384,7 @@ export default function TimesheetEditor({
           <Summary label="Hours" value={totals.hours.toFixed(2)} icon={<Clock size={13} />} />
           <Summary label="Hourly hrs" value={totals.standard.toFixed(2)} icon={<Clock size={13} />} />
           <Summary label="Expenses" value={formatCents(totals.expenses)} />
-          <Summary label="Payroll total" value={formatCents(totals.payroll)} icon={<DollarSign size={13} />} highlight />
+          {(!adminEdit || preview) && <Summary label="Payroll total" value={formatCents(totals.payroll)} icon={<DollarSign size={13} />} highlight />}
         </div>
       </div>
 

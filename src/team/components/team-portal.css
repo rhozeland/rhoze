@@ -1,0 +1,83 @@
+/* Team portal look: ink, paper, one yellow accent. Scoped so the public site and client workspace stay untouched. */
+.team-layout {
+  --portal-ink: #231F20;
+  --portal-paper: #F4F6F7;
+  --portal-accent: #FAE704;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  background: var(--portal-paper);
+  color: var(--portal-ink);
+}
+.dark .team-layout {
+  background: #231F20;
+  color: #F4F6F7;
+}
+.team-layout .team-sidebar nav a[aria-current="page"],
+.team-layout .team-sidebar nav a.bg-primary {
+  background: #FAE704 !important;
+  color: #231F20 !important;
+}
+.team-layout .rhoze-gradient,
+.team-layout .rhoze-gradient-border,
+.team-layout .rhoze-gradient-ring {
+  background: #FAE704 !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  color: #231F20 !important;
+}
+.today-board {
+  margin: 0 0 1.25rem;
+  padding: 1rem 1.1rem 1.15rem;
+  border: 1px solid rgba(35, 31, 32, 0.12);
+  background: #fff;
+  border-radius: 16px;
+}
+.dark .today-board { background: #2c2829; border-color: rgba(244, 246, 247, 0.16); }
+.today-board__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+}
+.today-board__kicker {
+  margin: 0;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+.today-board h2 { margin: 0.15rem 0 0; font-size: 1.25rem; font-weight: 600; }
+.today-board__action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: #FAE704;
+  color: #231F20;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.today-board__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.today-board article {
+  min-width: 0;
+  padding: 0.75rem;
+  border-radius: 12px;
+  background: #F4F6F7;
+}
+.dark .today-board article { background: #231F20; }
+.today-board h3 { margin: 0 0 0.4rem; font-size: 0.8rem; font-weight: 600; }
+.today-board p, .today-board li { margin: 0; font-size: 0.85rem; line-height: 1.4; }
+.today-board ul { margin: 0; padding-left: 1rem; }
+@media (max-width: 900px) {
+  .today-board__grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 520px) {
+  .today-board__grid { grid-template-columns: 1fr; }
+}

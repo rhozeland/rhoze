@@ -1,5 +1,6 @@
 import { NavLink, Outlet, useNavigate, useLocation } from "react-router-dom";
 import "./portal-shell.css";
+import "./team-portal.css";
 import { useAuth } from "../lib/auth";
 import {
   LayoutDashboard, Users, BookOpen,
@@ -19,9 +20,9 @@ import NotificationBell from "./NotificationBell";
 import { PortalErrorBoundary } from "./PortalFallback";
 
 const nav = [
-  { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
+  { to: "/", label: "Today", icon: LayoutDashboard, end: true },
   { to: "/projects", label: "Projects", icon: FolderKanban },
-  { to: "/time", label: "Time & Pay", icon: Clock },
+  { to: "/time", label: "Time", icon: Clock },
   { to: "/finance", label: "Finance", icon: Wallet },
   { to: "/crm", label: "CRM", icon: Users },
   { to: "/directory", label: "Directory", icon: Calendar },

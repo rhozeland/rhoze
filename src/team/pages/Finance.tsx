@@ -271,20 +271,13 @@ export default function Finance() {
     return (
       <div className="finance-locked mx-auto max-w-lg space-y-3 rounded-3xl border p-6">
         <h1 className="text-2xl font-semibold">Finance</h1>
-        <p className="text-sm text-muted-foreground">
-          Company books are limited to people on the finance allowlist. An admin role on its own does not open this page.
-        </p>
-        <p className="text-sm">
-          {accessQuery.data?.has_owner
-            ? "Ask the finance owner to grant you access."
-            : "The database owner assigns the first finance owner. An admin cannot claim this page."}
-        </p>
+        <p className="text-sm text-muted-foreground">You do not have access to Finance.</p>
       </div>
     );
   }
 
   if (!preview && booksQuery.isError) {
-    return <p className="text-sm text-destructive">Finance tables are not available yet. Apply the finance dashboard migration, then reload.</p>;
+    return <p className="text-sm text-destructive">Finance could not load. Try again in a moment.</p>;
   }
 
   if (!snapshot) return <p className="text-sm text-muted-foreground">Loading the books…</p>;
@@ -296,7 +289,7 @@ export default function Finance() {
           <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Company books</p>
           <h1 className="text-3xl font-semibold">Finance</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Last updated {snapshot.books.last_updated_at ? formatDate(snapshot.books.last_updated_at) : "—"}
+            Last updated {snapshot.books.last_updated_at ? formatDate(snapshot.books.last_updated_at) : "Not yet"}
             {" · "}
             Books as of {formatDate(snapshot.lastImport?.as_of || snapshot.books.books_as_of)}
             {" · "}
@@ -470,7 +463,7 @@ export default function Finance() {
           <h2 className="text-lg font-semibold">Finance access</h2>
           <p className="text-sm text-muted-foreground">Only people on this list can read the books. Admin role is not enough.</p>
           {preview ? (
-            <p className="text-sm">Sample owner · editor access can be granted after the migration is applied.</p>
+            <p className="text-sm">Sample owner. Access can be granted from this list.</p>
           ) : (
             <>
               <ul className="space-y-2 text-sm">

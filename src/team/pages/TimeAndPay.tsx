@@ -22,6 +22,7 @@ import { downloadPayStub } from "../lib/payStubPdf";
 import { usePayrollSettings } from "../lib/payrollSettings";
 import { nextBiweeklyAfter, periodLooksPast } from "../lib/timesheetStandard";
 import { PREVIEW_MEMBER_ID, previewPastPeriod, previewPeriod } from "../lib/timesheetPreview";
+import { useFinanceAccess } from "../lib/financeAccess";
 import {
   Dialog,
   DialogContent,
@@ -42,6 +43,9 @@ export default function TimeAndPay() {
   const [params, setParams] = useSearchParams();
   const preview = import.meta.env.DEV && params.get("preview") === "1";
   const admin = preview || isAdmin;
+  const { hasFinance } = useFinanceAccess();
+  // Hour approval stays with admins. Pay setup, stubs for others, and remittances need finance access.
+  const finance = preview || hasFinance;
   const patchParams = (patch: Record<string, string | null>) => {
     const copy = new URLSearchParams(params);
     for (const [key, value] of Object.entries(patch)) {
@@ -52,7 +56,7 @@ export default function TimeAndPay() {
   };
   const requested = params.get("view");
   const view: PayView = (PAY_VIEWS as readonly string[]).includes(requested || "") ? requested as PayView : "mine";
-  const safeView: PayView = !admin && view !== "mine" && view !== "stubs" ? "mine" : view;
+  const safeView: PayView = (!admin && view !== "mine" && view !== "stubs") || (!finance && (view === "setup" || view === "payroll" || view === "taxes")) ? "mine" : view;
   const setView = (next: PayView) => patchParams({ view: next === "mine" ? null : next });
   const activePeriodId = params.get("period") ?? "";
   const setActivePeriodId = (id: string) => patchParams({ period: id || null });
@@ -180,9 +184,9 @@ export default function TimeAndPay() {
           <Button size="sm" variant={safeView === "mine" ? "secondary" : "ghost"} onClick={() => setView("mine")} className="h-8 shrink-0 text-xs">My timesheet</Button>
           <Button size="sm" variant={safeView === "stubs" ? "secondary" : "ghost"} onClick={() => setView("stubs")} className="h-8 shrink-0 text-xs">My pay stubs</Button>
           {admin && <Button size="sm" variant={safeView === "admin" ? "secondary" : "ghost"} onClick={() => setView("admin")} className="h-8 shrink-0 text-xs">Approval queue</Button>}
-          {admin && <Button size="sm" variant={safeView === "setup" ? "secondary" : "ghost"} onClick={() => setView("setup")} className="h-8 shrink-0 text-xs">Payroll setup</Button>}
-          {admin && <Button size="sm" variant={safeView === "payroll" ? "secondary" : "ghost"} onClick={() => setView("payroll")} className="h-8 shrink-0 text-xs">Run payroll</Button>}
-          {admin && <Button size="sm" variant={safeView === "taxes" ? "secondary" : "ghost"} onClick={() => setView("taxes")} className="h-8 shrink-0 text-xs">Taxes &amp; remittances</Button>}
+          {finance && <Button size="sm" variant={safeView === "setup" ? "secondary" : "ghost"} onClick={() => setView("setup")} className="h-8 shrink-0 text-xs">Payroll setup</Button>}
+          {finance && <Button size="sm" variant={safeView === "payroll" ? "secondary" : "ghost"} onClick={() => setView("payroll")} className="h-8 shrink-0 text-xs">Run payroll</Button>}
+          {finance && <Button size="sm" variant={safeView === "taxes" ? "secondary" : "ghost"} onClick={() => setView("taxes")} className="h-8 shrink-0 text-xs">Taxes and remittances</Button>}
         </div>
       </div>
 
@@ -317,11 +321,11 @@ export default function TimeAndPay() {
             patchParams({ view: null, user: sheet.user_id });
           }}
         />
-      ) : safeView === "taxes" && admin ? (
+      ) : safeView === "taxes" && finance ? (
         <RemittanceReport />
-      ) : safeView === "setup" && admin ? (
+      ) : safeView === "setup" && finance ? (
         <PayrollSetup />
-      ) : safeView === "payroll" && admin && activePeriod ? (
+      ) : safeView === "payroll" && finance && activePeriod ? (
         <PayrollRun period={activePeriod} />
       ) : (
         <TimesheetEditor

@@ -9,6 +9,7 @@ import { Check, X } from "lucide-react";
 import { formatCents, formatDate } from "../lib/format";
 import { cn } from "@/lib/utils";
 import { flagTimesheet, payrollTotals } from "../lib/timesheetStandard";
+import { useFinanceAccess } from "../lib/financeAccess";
 import {
   previewAdminSheets,
   previewEntries,
@@ -29,6 +30,8 @@ export default function TimesheetReview({
   onEditDraft: (sheet: any) => void;
 }) {
   const qc = useQueryClient();
+  const { hasFinance } = useFinanceAccess();
+  const showPay = !!preview || hasFinance;
   const [openId, setOpenId] = useState<string | null>(preview ? "preview-sheet-alex" : null);
   const [note, setNote] = useState("");
   const [carry, setCarry] = useState(true);
@@ -128,7 +131,7 @@ export default function TimesheetReview({
             <div>
               <h2 className="text-lg font-semibold">{open.profile?.display_name || open.profile?.alias || "Team member"}</h2>
               <p className="text-xs text-muted-foreground">
-                {Number(open.total_hours).toFixed(2)} hrs · {formatCents(open.total_payroll)}
+                {Number(open.total_hours).toFixed(2)} hrs{showPay ? ` · ${formatCents(open.total_payroll)}` : ""}
                 {open.submitted_at && ` · submitted ${formatDate(open.submitted_at)}`}
               </p>
             </div>
@@ -145,11 +148,11 @@ export default function TimesheetReview({
 
           <section className="space-y-1">
             <h3 className="text-sm font-semibold">Wrap-up</h3>
-            <p className="text-sm"><span className="text-muted-foreground">Highlights: </span>{open.work_summary || "—"}</p>
-            <p className="text-sm"><span className="text-muted-foreground">Huddle: </span>{open.huddle_progress || "—"}</p>
-            <p className="text-sm"><span className="text-muted-foreground">KPIs: </span>{open.kpi_progress || "—"}</p>
-            <p className="text-sm"><span className="text-muted-foreground">Blockers: </span>{open.blockers || "—"}</p>
-            <p className="text-sm"><span className="text-muted-foreground">Next: </span>{open.next_period_goals || "—"}</p>
+            <p className="text-sm"><span className="text-muted-foreground">Highlights: </span>{open.work_summary || "None"}</p>
+            <p className="text-sm"><span className="text-muted-foreground">Huddle: </span>{open.huddle_progress || "None"}</p>
+            <p className="text-sm"><span className="text-muted-foreground">KPIs: </span>{open.kpi_progress || "None"}</p>
+            <p className="text-sm"><span className="text-muted-foreground">Blockers: </span>{open.blockers || "None"}</p>
+            <p className="text-sm"><span className="text-muted-foreground">Next: </span>{open.next_period_goals || "None"}</p>
           </section>
 
           {flags.length > 0 && (
@@ -221,7 +224,7 @@ function Queue({ title, rows, openId, onOpen, muted }: { title: string; rows: an
             className={cn("w-full text-left border rounded-lg bg-card p-3", openId === sheet.id ? "border-orange-500" : "border-border")}
           >
             <div className="font-medium text-sm">{sheet.profile?.display_name || sheet.profile?.alias || "Team member"}</div>
-            <div className="text-xs text-muted-foreground">{sheet.entry_count} {sheet.entry_count === 1 ? "block" : "blocks"} · {Number(sheet.total_hours).toFixed(2)} hrs · {formatCents(sheet.total_payroll)}</div>
+            <div className="text-xs text-muted-foreground">{sheet.entry_count} {sheet.entry_count === 1 ? "block" : "blocks"} · {Number(sheet.total_hours).toFixed(2)} hrs</div>
           </button>
         ))}
       </div>

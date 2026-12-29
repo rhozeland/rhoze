@@ -1,5 +1,5 @@
 // Member timesheet: fast work blocks, optional proof, wrap-up, and AI suggestions.
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -18,14 +18,19 @@ import { downloadTimesheet } from "../lib/timesheetPdf";
 import {
   INTERNAL_AREAS,
   SPECIALIST_RATE_CENTS,
-  flagTimesheet,
   hoursBetweenDT,
   localAssistDraft,
   payrollTotals,
-  submitBlockers,
   toLocalDT,
   type TimesheetEntryLike,
 } from "../lib/timesheetStandard";
+import {
+  blockingIssues,
+  improveEntryLocal,
+  qualityIssues,
+  qualitySubmitProblems,
+  readinessLabel,
+} from "../lib/timesheetQuality";
 import { TIMESHEET_ENTRY_SAFE_SELECT, withEntryPay } from "../lib/timesheetPay";
 import {
   previewDeliverables,
@@ -34,6 +39,9 @@ import {
   previewFiles,
   previewObjectives,
   previewProjects,
+  previewQualityEntries,
+  previewQualityFeedback,
+  previewQualityTimesheet,
   previewTasks,
   previewTimesheet,
 } from "../lib/timesheetPreview";
@@ -66,11 +74,20 @@ export default function TimesheetEditor({
 }) {
   const qc = useQueryClient();
   const { hasFinance } = useFinanceAccess();
+  const qualityPreview = preview && typeof window !== "undefined" && /(?:\?|&)quality=1(?:&|$)/.test(window.location.hash);
   const [wrapOpen, setWrapOpen] = useState(!!preview);
   const [assistNote, setAssistNote] = useState("");
-  const [localEntries, setLocalEntries] = useState(previewEntries);
-  const [localSheet, setLocalSheet] = useState(previewTimesheet);
+  const [saveState, setSaveState] = useState<"saved" | "saving">("saved");
+  const [localEntries, setLocalEntries] = useState(qualityPreview ? previewQualityEntries : previewEntries);
+  const [localSheet, setLocalSheet] = useState(qualityPreview ? previewQualityTimesheet : previewTimesheet);
   const [localFiles, setLocalFiles] = useState(previewFiles);
+  useEffect(() => {
+    if (!preview) return;
+    // Preview hash switches should reload the matching sample sheet.
+    setLocalEntries(qualityPreview ? previewQualityEntries : previewEntries);
+    setLocalSheet(qualityPreview ? previewQualityTimesheet : previewTimesheet);
+    setAssistNote("");
+  }, [preview, qualityPreview]);
 
   const { data: profile } = useQuery({
     queryKey: ["my_rate", userId],
@@ -131,7 +148,7 @@ export default function TimesheetEditor({
       return data ?? [];
     },
   });
-  const feedback = preview ? previewFeedback : (liveFeedback ?? []);
+  const feedback = preview ? (qualityPreview ? previewQualityFeedback : previewFeedback) : (liveFeedback ?? []);
 
   const { data: releases } = useQuery({
     queryKey: ["timesheet_releases"],
@@ -187,7 +204,6 @@ export default function TimesheetEditor({
   }, [files]);
 
   const totals = useMemo(() => payrollTotals(entries), [entries]);
-  const flags = useMemo(() => flagTimesheet(entries, filesByEntry), [entries, filesByEntry]);
   const wrap = {
     work_summary: timesheet?.work_summary,
     huddle_progress: (timesheet as any)?.huddle_progress,
@@ -202,15 +218,19 @@ export default function TimesheetEditor({
 
   const saveSheet = async (patch: Record<string, unknown>) => {
     if (!timesheet?.id) return;
-    if (preview) { setLocalSheet((s) => ({ ...s, ...patch })); return; }
+    setSaveState("saving");
+    if (preview) { setLocalSheet((s) => ({ ...s, ...patch })); setSaveState("saved"); return; }
     const { error } = await supabase.from("timesheets").update(patch as any).eq("id", timesheet.id);
     if (error) throw error;
     qc.invalidateQueries({ queryKey: ["timesheet", periodId, userId] });
+    setSaveState("saved");
   };
 
   const saveEntry = async (id: string, patch: Record<string, unknown>) => {
+    setSaveState("saving");
     if (preview) {
       setLocalEntries((rows) => rows.map((row) => row.id === id ? { ...row, ...patch } as any : row));
+      setSaveState("saved");
       return;
     }
     const payPatch: Record<string, unknown> = {};
@@ -227,8 +247,13 @@ export default function TimesheetEditor({
         return;
       }
     }
-    if (error) toast({ title: "Couldn't save", description: error.message, variant: "destructive" });
-    else qc.invalidateQueries({ queryKey: ["timesheet_entries", timesheet?.id] });
+    if (error) {
+      toast({ title: "Couldn't save", description: error.message, variant: "destructive" });
+      setSaveState("saved");
+    } else {
+      qc.invalidateQueries({ queryKey: ["timesheet_entries", timesheet?.id] });
+      setSaveState("saved");
+    }
   };
 
   const addEntry = useMutation({
@@ -245,8 +270,9 @@ export default function TimesheetEditor({
         return;
       }
       if (!timesheet?.id) throw new Error("No timesheet");
+      const today = new Date().toISOString().slice(0, 10);
       const { error } = await supabase.from("timesheet_entries").insert({
-        timesheet_id: timesheet.id, deliverable: "", work_type: "standard", hours: 0,
+        timesheet_id: timesheet.id, deliverable: "", work_type: "standard", hours: 0, day: today,
       } as any);
       if (error) throw error;
     },
@@ -295,10 +321,25 @@ export default function TimesheetEditor({
     qc.invalidateQueries({ queryKey: ["timesheet_files", timesheet?.id] });
   };
 
+  const issues = useMemo(() => qualityIssues(entries, wrap, filesByEntry), [entries, wrap, filesByEntry]);
+  const ready = readinessLabel(issues);
+
+  const jumpTo = (target: string) => {
+    if (target === "timesheet-wrap") setWrapOpen(true);
+    window.setTimeout(() => {
+      const node = document.getElementById(target);
+      node?.scrollIntoView({ behavior: "smooth", block: "center" });
+      const field = node?.querySelector("textarea, input, select") as HTMLElement | null;
+      field?.focus();
+    }, 50);
+  };
+
   const submit = async () => {
-    const problems = approved ? [] : submitBlockers(entries, wrap, false);
+    const problems = approved ? [] : qualitySubmitProblems(entries, wrap, filesByEntry, false);
     if (problems.length) {
       setWrapOpen(true);
+      const first = blockingIssues(issues)[0];
+      if (first) jumpTo(first.target);
       toast({ title: "A few things before you submit", description: problems[0], variant: "destructive" });
       return;
     }
@@ -354,11 +395,27 @@ export default function TimesheetEditor({
     setAssistNote(result.source === "ai" ? "AI suggestion ready. Edit anything before you submit." : "AI is unavailable, so this draft used your huddle tasks and projects.");
   };
 
-  useEffect(() => {
-    if ((flags.length > 0 || !wrap.work_summary) && timesheet?.status === "draft") {
-      /* keep wrap-up reachable without forcing it open on every keystroke */
-    }
-  }, [flags.length, wrap.work_summary, timesheet?.status]);
+  const improveEntry = async (entry: TimesheetEntryLike) => {
+    if (!entry.id || isLocked) return;
+    const result = preview
+      ? { source: "local" as const, wording: improveEntryLocal(entry.deliverable) }
+      : await requestTimesheetAssist({
+          mode: "improve_entry",
+          text: entry.deliverable || "",
+          entries: [entry],
+          wrap,
+          tasks: taskOpts.map((t: any) => ({ title: t.title, done: t.done })),
+          objectives: objectiveOpts.map((o: any) => ({ title: o.title })),
+          deliverables: deliverableOpts.map((d: any) => ({ title: d.title })),
+        });
+    const next = improveEntryLocal(result.wording || entry.deliverable);
+    // Keep the person's facts. If assist drifted, fall back to a tidy of their own words.
+    const safe = next && (entry.deliverable || "").trim() && next.toLowerCase().includes((entry.deliverable || "").trim().slice(0, 8).toLowerCase())
+      ? next
+      : improveEntryLocal(entry.deliverable);
+    await saveEntry(entry.id, { deliverable: safe });
+    setAssistNote(result.source === "ai" ? "Rewrote that line from your words. Check it before you submit." : "Tidied that line from your words. AI was unavailable.");
+  };
 
   if (!timesheet) return <div className="flex items-center gap-2 py-8 text-sm text-muted-foreground"><Loader2 size={15} className="animate-spin" /> Loading timesheet…</div>;
 
@@ -428,12 +485,23 @@ export default function TimesheetEditor({
         </Button>
       </div>
       {assistNote && <p className="text-xs text-muted-foreground">{assistNote}</p>}
+      <p className="text-xs text-muted-foreground">{saveState === "saving" ? "Saving draft…" : "Draft saved"}</p>
 
-      {flags.length > 0 && (
-        <ul className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 space-y-1 text-xs">
-          {flags.slice(0, 6).map((flag, i) => <li key={i}>{flag.message}</li>)}
-        </ul>
-      )}
+      <div id="timesheet-ready" className={cn("rounded-lg border p-3 space-y-2", ready.state === "ready" ? "border-emerald-500/30 bg-emerald-500/10" : ready.state === "notes" ? "border-amber-500/30 bg-amber-500/10" : "border-destructive/30 bg-destructive/10")}>
+        <div className="text-sm font-semibold">{ready.title}</div>
+        <div className="text-xs text-muted-foreground">{ready.detail.replace(/\.$/, "")}. Checks run on this device, even if AI is slow.</div>
+        {issues.length > 0 && (
+          <ul className="space-y-1">
+            {issues.map((issue) => (
+              <li key={issue.id}>
+                <button type="button" className="text-left text-xs underline-offset-2 hover:underline" onClick={() => jumpTo(issue.target)}>
+                  {issue.blocks ? "Fix: " : "Note: "}{issue.message}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
 
       <div className="space-y-3">
         {entries.length === 0 && (
@@ -453,6 +521,8 @@ export default function TimesheetEditor({
             objectives={objectiveOpts}
             tasks={taskOpts}
             files={(files as any[]).filter((f) => f.entry_id === entry.id)}
+            issues={issues.filter((issue) => issue.entryId === entry.id)}
+            onImprove={() => improveEntry(entry)}
             onChange={(patch) => entry.id && saveEntry(entry.id, patch)}
             onDelete={() => entry.id && removeEntry(entry.id)}
             onUpload={(file) => entry.id ? uploadProof(entry.id, file) : Promise.resolve()}
@@ -467,7 +537,7 @@ export default function TimesheetEditor({
       </div>
 
       {wrapOpen && (
-        <div className="rounded-lg border border-border bg-card p-4 space-y-3">
+        <div id="timesheet-wrap" className="rounded-lg border border-border bg-card p-4 space-y-3">
           <h2 className="text-sm font-semibold">Period wrap-up</h2>
           <p className="text-xs text-muted-foreground">A short recap of the whole period. Proof on every short admin block is not required.</p>
           <Field label="Highlights / accomplishments" value={wrap.work_summary || ""} locked={!!isLocked} onChange={(v) => saveSheet({ work_summary: v })} />
@@ -478,7 +548,7 @@ export default function TimesheetEditor({
         </div>
       )}
 
-      <div className="timesheet-actions flex items-center justify-end flex-wrap gap-2">
+      <div className="timesheet-actions sticky bottom-2 z-10 flex items-center justify-end flex-wrap gap-2 rounded-lg border border-border bg-card/95 p-2 backdrop-blur">
         {isLocked && timesheet.status === "submitted" && !periodClosed && (
           <Button size="sm" variant="ghost" onClick={recall}>Recall</Button>
         )}
@@ -502,33 +572,62 @@ function Summary({ label, value, icon, highlight }: { label: string; value: stri
 }
 
 function Field({ label, value, locked, onChange }: { label: string; value: string; locked: boolean; onChange: (v: string) => void }) {
+  const [draft, setDraft] = useState(value);
+  const timer = useRef<number | null>(null);
+  useEffect(() => { setDraft(value); }, [value]);
+  const commit = (next: string) => {
+    setDraft(next);
+    if (timer.current) window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => onChange(next), 400);
+  };
   return (
     <div className="space-y-1.5">
       <Label>{label}</Label>
-      <Textarea disabled={locked} value={value} onChange={(e) => onChange(e.target.value)} rows={3} />
+      <Textarea disabled={locked} value={draft} onChange={(e) => commit(e.target.value)} onBlur={() => onChange(draft)} rows={3} />
     </div>
   );
 }
 
 function EntryCard({
-  entry, locked, myHourlyCents, showRate, projects, legacy, objectives, tasks, files, onChange, onDelete, onUpload, onRemoveFile,
+  entry, locked, myHourlyCents, showRate, projects, legacy, objectives, tasks, files, issues, onImprove, onChange, onDelete, onUpload, onRemoveFile,
 }: any) {
-  const start = entry.start_time ? toLocalDT(entry.start_time) : "";
-  const end = entry.end_time ? toLocalDT(entry.end_time) : "";
-  const hours = Number(entry.hours) || 0;
-  const rate = ((entry.rate_amount_cents ?? 0) / 100).toString();
-  const homeValue = entry.release_id ? `release:${entry.release_id}` : entry.project_id ? `project:${entry.project_id}` : entry.internal_area ? `area:${entry.internal_area}` : "";
+  // Keep typing local so a slow save on a phone cannot wipe the line.
+  const [draft, setDraft] = useState(entry);
+  const timer = useRef<number | null>(null);
+  const pending = useRef<Record<string, unknown>>({});
+  const dirty = useRef(false);
+  useEffect(() => { if (!dirty.current) setDraft(entry); }, [entry]);
+  useEffect(() => () => { if (timer.current) window.clearTimeout(timer.current); }, []);
+  const flush = () => {
+    if (timer.current) window.clearTimeout(timer.current);
+    const patch = pending.current;
+    pending.current = {};
+    dirty.current = false;
+    if (Object.keys(patch).length) onChange(patch);
+  };
+  const patchDraft = (patch: Record<string, unknown>) => {
+    dirty.current = true;
+    setDraft((current: any) => ({ ...current, ...patch }));
+    pending.current = { ...pending.current, ...patch };
+    if (timer.current) window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(flush, 400);
+  };
+  const start = draft.start_time ? toLocalDT(draft.start_time) : "";
+  const end = draft.end_time ? toLocalDT(draft.end_time) : "";
+  const hours = Number(draft.hours) || 0;
+  const rate = ((draft.rate_amount_cents ?? 0) / 100).toString();
+  const homeValue = draft.release_id ? `release:${draft.release_id}` : draft.project_id ? `project:${draft.project_id}` : draft.internal_area ? `area:${draft.internal_area}` : "";
 
   const setHome = (value: string) => {
-    if (value.startsWith("release:")) onChange({ release_id: value.slice(8), project_id: null, internal_area: null });
-    else if (value.startsWith("project:")) onChange({ project_id: value.slice(8), release_id: null, internal_area: null });
-    else if (value.startsWith("area:")) onChange({ internal_area: value.slice(5), release_id: null, project_id: null });
-    else onChange({ release_id: null, project_id: null, internal_area: null });
+    if (value.startsWith("release:")) patchDraft({ release_id: value.slice(8), project_id: null, internal_area: null });
+    else if (value.startsWith("project:")) patchDraft({ project_id: value.slice(8), release_id: null, internal_area: null });
+    else if (value.startsWith("area:")) patchDraft({ internal_area: value.slice(5), release_id: null, project_id: null });
+    else patchDraft({ release_id: null, project_id: null, internal_area: null });
   };
 
   const recalc = (nextStart: string, nextEnd: string) => {
     const h = hoursBetweenDT(nextStart, nextEnd);
-    onChange({
+    patchDraft({
       start_time: nextStart ? new Date(nextStart).toISOString() : null,
       end_time: nextEnd ? new Date(nextEnd).toISOString() : null,
       day: nextStart ? nextStart.slice(0, 10) : null,
@@ -537,21 +636,30 @@ function EntryCard({
   };
 
   return (
-    <article className="rounded-lg border border-border bg-card p-3 space-y-3">
+    <article id={`entry-${entry.id}`} className="rounded-lg border border-border bg-card p-3 space-y-3">
       <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-start">
         <Textarea
           disabled={locked}
-          value={entry.deliverable || ""}
+          value={draft.deliverable || ""}
           placeholder="What did you finish? One sentence is enough."
-          onChange={(e) => onChange({ deliverable: e.target.value })}
+          onChange={(e) => patchDraft({ deliverable: e.target.value })}
+          onBlur={flush}
           rows={2}
         />
         {!locked && (
-          <button type="button" onClick={onDelete} className="text-muted-foreground hover:text-destructive p-1" aria-label="Delete block">
-            <Trash2 size={14} />
-          </button>
+          <div className="flex gap-1">
+            <button type="button" onClick={onImprove} className="text-xs text-muted-foreground hover:text-foreground px-2 py-1">Improve</button>
+            <button type="button" onClick={onDelete} className="text-muted-foreground hover:text-destructive p-1" aria-label="Delete block">
+              <Trash2 size={14} />
+            </button>
+          </div>
         )}
       </div>
+      {issues?.length > 0 && (
+        <ul className="space-y-1 text-xs text-muted-foreground">
+          {issues.map((issue: any) => <li key={issue.id}>{issue.message}</li>)}
+        </ul>
+      )}
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="grid gap-1 text-xs text-muted-foreground">Project
         <select disabled={locked} value={homeValue} onChange={(e) => setHome(e.target.value)} className="h-11 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground">
@@ -562,19 +670,19 @@ function EntryCard({
         </select>
         </label>
         <label className="grid gap-1 text-xs text-muted-foreground">Huddle goal
-        <select disabled={locked} value={entry.huddle_objective_id || ""} onChange={(e) => onChange({ huddle_objective_id: e.target.value || null })} className="h-11 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground">
+        <select disabled={locked} value={draft.huddle_objective_id || ""} onChange={(e) => patchDraft({ huddle_objective_id: e.target.value || null })} className="h-11 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground">
           <option value="">Optional</option>
           {objectives.map((o: Option) => <option key={o.id} value={o.id}>{o.title}</option>)}
         </select>
         </label>
         <label className="grid gap-1 text-xs text-muted-foreground">Task
-        <select disabled={locked} value={entry.task_id || ""} onChange={(e) => onChange({ task_id: e.target.value || null })} className="h-11 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground">
+        <select disabled={locked} value={draft.task_id || ""} onChange={(e) => patchDraft({ task_id: e.target.value || null })} className="h-11 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground">
           <option value="">Optional</option>
           {tasks.map((t: Option) => <option key={t.id} value={t.id}>{t.title}</option>)}
         </select>
         </label>
         <label className="grid gap-1 text-xs text-muted-foreground">Type
-        <select disabled={locked} value={entry.entry_kind || "routine"} onChange={(e) => onChange({ entry_kind: e.target.value })} className="h-11 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground">
+        <select disabled={locked} value={draft.entry_kind || "routine"} onChange={(e) => patchDraft({ entry_kind: e.target.value })} className="h-11 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground">
           <option value="routine">Routine / admin</option>
           <option value="deliverable">Deliverable</option>
         </select>
@@ -582,13 +690,13 @@ function EntryCard({
       </div>
       <div className="grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
         <label className="grid gap-1 text-xs text-muted-foreground">Pay type
-        <select disabled={locked} value={entry.work_type || "standard"} onChange={(e) => {
+        <select disabled={locked} value={draft.work_type || "standard"} onChange={(e) => {
           const next = e.target.value;
           const patch: any = { work_type: next };
           if (next === "specialist") patch.rate_amount_cents = SPECIALIST_RATE_CENTS;
           if (next === "standard") patch.rate_amount_cents = myHourlyCents || 0;
           if (next === "reimbursement") patch.rate_amount_cents = 0;
-          onChange(patch);
+          patchDraft(patch);
         }} className="h-11 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground">
           {WORK_TYPES.map((w) => <option key={w.value} value={w.value}>{w.label}</option>)}
         </select>
@@ -600,24 +708,24 @@ function EntryCard({
           <Input disabled={locked} type="datetime-local" className="min-w-0" value={end} onChange={(e) => recalc(start, e.target.value)} />
         </label>
         <label className="grid gap-1 text-xs text-muted-foreground">Hours
-          <Input disabled={locked} type="number" step="0.25" min="0" value={hours} onChange={(e) => onChange({ hours: parseFloat(e.target.value) || 0 })} />
+          <Input disabled={locked} type="number" step="0.25" min="0" value={hours} onChange={(e) => patchDraft({ hours: parseFloat(e.target.value) || 0 })} onBlur={flush} />
         </label>
         {showRate && (
           <label className="grid gap-1 text-xs text-muted-foreground">Rate
-            <Input disabled={locked || !showRate || entry.work_type === "standard" || entry.work_type === "specialist" || entry.work_type === "reimbursement"} type="number" step="0.01" min="0" value={entry.work_type === "specialist" ? "30.00" : rate} onChange={(e) => onChange({ rate_amount_cents: toCents(e.target.value || "0") })} />
+            <Input disabled={locked || !showRate || draft.work_type === "standard" || draft.work_type === "specialist" || draft.work_type === "reimbursement"} type="number" step="0.01" min="0" value={draft.work_type === "specialist" ? "30.00" : rate} onChange={(e) => patchDraft({ rate_amount_cents: toCents(e.target.value || "0") })} onBlur={flush} />
           </label>
         )}
         <label className="grid gap-1 text-xs text-muted-foreground">Expense
-          <Input disabled={locked} type="number" step="0.01" min="0" value={((entry.expense_cents ?? 0) / 100).toString()} onChange={(e) => onChange({ expense_cents: toCents(e.target.value || "0") })} />
+          <Input disabled={locked} type="number" step="0.01" min="0" value={((draft.expense_cents ?? 0) / 100).toString()} onChange={(e) => patchDraft({ expense_cents: toCents(e.target.value || "0") })} onBlur={flush} />
         </label>
       </div>
       <TimesheetProof
-        proofUrl={entry.proof_url || ""}
-        driveUrl={entry.drive_url || ""}
+        proofUrl={draft.proof_url || ""}
+        driveUrl={draft.drive_url || ""}
         files={files}
         locked={locked}
-        onProofUrl={(v) => onChange({ proof_url: v })}
-        onDriveUrl={(v) => onChange({ drive_url: v })}
+        onProofUrl={(v) => patchDraft({ proof_url: v })}
+        onDriveUrl={(v) => patchDraft({ drive_url: v })}
         onUpload={onUpload}
         onRemoveFile={onRemoveFile}
       />

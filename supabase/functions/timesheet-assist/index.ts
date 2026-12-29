@@ -4,7 +4,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
 
 const Body = z.object({
-  mode: z.enum(["draft_entries", "wrap_up", "clearer", "flags"]).default("flags"),
+  mode: z.enum(["draft_entries", "wrap_up", "clearer", "flags", "improve_entry"]).default("flags"),
   text: z.string().max(800).default(""),
   entries: z.array(z.record(z.unknown())).max(40).default([]),
   wrap: z.record(z.unknown()).default({}),
@@ -40,7 +40,7 @@ Deno.serve(async (req) => {
     if (!parsed.success) return json({ error: "Invalid input" }, 400);
     const body = parsed.data;
 
-    const prompt = `You help a Rhozeland teammate write a timesheet. You only suggest. Do not invent client names, pay, or hours.
+    const prompt = `You help a Rhozeland teammate write a timesheet. You only suggest. Do not invent client names, pay, hours, or results.
 Mode: ${body.mode}
 Current text: ${body.text}
 Tasks: ${JSON.stringify(body.tasks)}
@@ -52,8 +52,9 @@ Wrap-up: ${JSON.stringify(body.wrap)}
 Return JSON only with keys:
 - entries: string[] of suggested sentences for work blocks
 - wrap: { work_summary, huddle_progress, kpi_progress, blockers, next_period_goals }
-- wording: clearer version of Current text
+- wording: clearer version of Current text, using only facts already in Current text
 - flags: { code, message }[] using codes vague, missing_proof, overlap, odd_hours, unlinked, short
+If Mode is improve_entry, rewrite Current text only. Do not add work, hours, or outcomes the person did not write.
 Keep wording plain and specific. Proof is optional for routine admin.`;
 
     const upstream = await fetch("https://ai.gateway.lovable.dev/v1/responses", {

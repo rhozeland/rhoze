@@ -1351,6 +1351,46 @@ export type Database = {
           },
         ]
       }
+      huddle_objectives: {
+        Row: {
+          active: boolean
+          detail: string | null
+          group_key: string
+          id: string
+          key: string
+          leading: boolean
+          owner_id: string | null
+          sort_order: number
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          detail?: string | null
+          group_key?: string
+          id?: string
+          key: string
+          leading?: boolean
+          owner_id?: string | null
+          sort_order?: number
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          detail?: string | null
+          group_key?: string
+          id?: string
+          key?: string
+          leading?: boolean
+          owner_id?: string | null
+          sort_order?: number
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       huddle_groups: {
         Row: {
           created_at: string
@@ -4862,6 +4902,8 @@ export type Database = {
           done: boolean
           due_date: string | null
           huddle_group: string
+          objective_id: string | null
+          quadrant_manual: boolean
           huddle_id: string | null
           huddle_origin: string | null
           id: string
@@ -4888,6 +4930,8 @@ export type Database = {
           done?: boolean
           due_date?: string | null
           huddle_group?: string
+          objective_id?: string | null
+          quadrant_manual?: boolean
           huddle_id?: string | null
           huddle_origin?: string | null
           id?: string
@@ -4913,6 +4957,8 @@ export type Database = {
           done?: boolean
           due_date?: string | null
           huddle_group?: string
+          objective_id?: string | null
+          quadrant_manual?: boolean
           huddle_id?: string | null
           huddle_origin?: string | null
           id?: string
@@ -6200,6 +6246,14 @@ export type Database = {
       }
       rz_release_reader: { Args: { _rid: string }; Returns: boolean }
       rz_reward_amount: { Args: { p_kind: string }; Returns: number }
+      rz_save_meeting_tasks: {
+        Args: { p_group_key?: string; p_items: Json; p_kind: string; p_source_doc_id: string }
+        Returns: number
+      }
+      rz_save_objectives: {
+        Args: { p_group_key?: string; p_objectives: Json }
+        Returns: number
+      }
       rz_save_huddle: {
         Args: { p_items: Json; p_notes: string; p_title: string }
         Returns: string

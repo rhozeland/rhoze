@@ -19,6 +19,7 @@ const admin = {
 
 const rows: Record<string, unknown> = {
   user_roles: [{ role: "admin" }],
+  huddle_objectives: [],
   huddle_roster: [{ user_id: admin.id, sort_order: 1, active: true, group_key: "team" }],
   huddles: [{
     id: "huddle-1",

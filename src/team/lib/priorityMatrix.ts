@@ -22,6 +22,19 @@ export type MatrixTask = {
   carried_from?: string | null;
   completed_at?: string | null;
   huddle_group?: string | null;
+  objective_id?: string | null;
+  quadrant_manual?: boolean | null;
+};
+
+export type TeamObjective = {
+  id: string;
+  key: string;
+  title: string;
+  detail?: string | null;
+  owner_id?: string | null;
+  sort_order: number;
+  leading: boolean;
+  active: boolean;
 };
 
 export type PersonProgress = {
@@ -155,6 +168,15 @@ export function personProgress(tasks: MatrixTask[], personId: string, huddleAt: 
     carried: open.filter((task) => task.huddle_origin === "carried" || !!task.carried_from).length,
     overdue: open.filter((task) => !!task.due_date && task.due_date < today).length,
     completedSinceHuddle: mine.filter((task) => task.done && !!task.completed_at && !!huddleAt && task.completed_at >= huddleAt).length,
+  };
+}
+
+export function objectiveProgress(tasks: MatrixTask[], objectiveId: string) {
+  const linked = tasks.filter((task) => task.objective_id === objectiveId && onCoreBoard(task));
+  return {
+    total: linked.length,
+    done: linked.filter((task) => task.done).length,
+    open: linked.filter((task) => !task.done).length,
   };
 }
 

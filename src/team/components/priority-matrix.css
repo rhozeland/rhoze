@@ -407,6 +407,29 @@
 .pm-recap-person h4 { margin: 0 0 0.3rem; }
 .pm-recap-person ul { margin: 0; padding-left: 1.1rem; }
 .pm-recap-person li { margin: 0.2rem 0; font-size: 0.9rem; line-height: 1.4; }
+.pm-objectives { display: grid; gap: 0.65rem; }
+@media (min-width: 800px) { .pm-objectives { grid-template-columns: 1.3fr 1fr 1fr; } }
+.pm-objective {
+  border: 1px solid var(--pm-line);
+  border-radius: 14px;
+  padding: 0.75rem 0.8rem;
+  background: var(--pm-paper);
+}
+.pm-objective.is-leading {
+  background: #231f20;
+  color: #f4f6f7;
+  border-color: #231f20;
+}
+.pm-objective.is-leading .pm-kicker,
+.pm-objective.is-leading .pm-mark { color: var(--pm-yellow); }
+.pm-objective h4 { margin: 0.2rem 0; font-size: 1rem; }
+.pm-objective p { margin: 0.2rem 0 0; font-size: 0.84rem; line-height: 1.4; }
+.pm-objective-link {
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 @media (max-width: 640px) {
   .pm-quad { min-height: 0; }
   .pm-card { grid-template-columns: auto auto 1fr auto; }

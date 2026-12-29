@@ -1,5 +1,5 @@
 // Local preview fixtures from the cleaned Dec 28 huddle. These stay in the browser and are never written to the database.
-import type { MatrixPerson, MatrixTask } from "./priorityMatrix";
+import type { MatrixPerson, MatrixTask, TeamObjective } from "./priorityMatrix";
 
 export const PREVIEW_ME = "f977d22a-5f02-420d-8b78-669130029a4a";
 export const PREVIEW_VANSHIKA = "8aa9d955-acb7-4588-894b-124ace3fe6eb";
@@ -1045,6 +1045,50 @@ export const previewHuddle = {
     ]
   }
 };
+
+export const previewObjectives: TeamObjective[] = [
+  {
+    id: "obj-q1",
+    key: "q1-2027-event-waitlist",
+    title: "Q1 2027 event and building the waitlist",
+    detail: "Leading objective. Owned by Vanshika.",
+    owner_id: "8aa9d955-acb7-4588-894b-124ace3fe6eb",
+    sort_order: 1,
+    leading: true,
+    active: true,
+  },
+  {
+    id: "obj-site",
+    key: "website-and-channel",
+    title: "Move videos and podcasts onto the website",
+    detail: "Archive older YouTube videos once they are live on the site.",
+    owner_id: "381a1685-94fb-4168-b30a-d0b12bc59437",
+    sort_order: 2,
+    leading: false,
+    active: true,
+  },
+  {
+    id: "obj-clothing",
+    key: "clothing-line",
+    title: "Clothing line and store updates",
+    owner_id: "0031edd3-b357-430a-9304-bd1c74b74a48",
+    sort_order: 3,
+    leading: false,
+    active: true,
+  },
+];
+
+const objectiveFor = (title: string) => {
+  const text = title.toLowerCase();
+  if (/(q1|waitlist|open mic|modelo|richard dolan|venue|exchange|outreach)/.test(text)) return "obj-q1";
+  if (/(youtube|podcast|website|rhozeos)/.test(text)) return "obj-site";
+  if (/(clothing|shopify|hang tag|merch|jeans|bottoms)/.test(text)) return "obj-clothing";
+  return null;
+};
+
+for (const task of previewTasks) {
+  task.objective_id = objectiveFor(task.title);
+}
 
 export const previewHistory = [
   previewHuddle,

@@ -1,5 +1,5 @@
 // Huddle summary, analysis, progress, history, and the on-page recap. Counts come from the board only.
-import { analysisOf, decisionList, firstName, huddleDateLabel, personProgress, type MatrixPerson, type MatrixTask } from "../lib/priorityMatrix";
+import { analysisOf, decisionList, firstName, huddleDateLabel, objectiveProgress, personProgress, type MatrixPerson, type MatrixTask, type TeamObjective } from "../lib/priorityMatrix";
 
 type HuddleRecord = {
   id: string;
@@ -20,6 +20,7 @@ export default function HuddleInsights({
   activeId,
   isAdmin,
   recapOpen,
+  objectives,
   onOpenHistory,
 }: {
   huddle: HuddleRecord | null;
@@ -29,6 +30,7 @@ export default function HuddleInsights({
   activeId: string;
   isAdmin: boolean;
   recapOpen: boolean;
+  objectives: TeamObjective[];
   onOpenHistory: (id: string) => void;
 }) {
   const decisions = decisionList(huddle?.decision_items ?? huddle?.decisions);
@@ -39,6 +41,28 @@ export default function HuddleInsights({
 
   return (
     <div className="pm-insights">
+      <section className="pm-panel" aria-label="Team objectives">
+        <h3>Major objectives</h3>
+        {objectives.length === 0 ? (
+          <p className="pm-empty">No objectives have been saved yet.</p>
+        ) : (
+          <div className="pm-objectives">
+            {objectives.slice().sort((a, b) => Number(b.leading) - Number(a.leading) || a.sort_order - b.sort_order).map((objective) => {
+              const stats = objectiveProgress(tasks, objective.id);
+              const owner = roster.find((row) => row.id === objective.owner_id);
+              return (
+                <article key={objective.id} className={`pm-objective${objective.leading ? " is-leading" : ""}`}>
+                  <p className="pm-kicker">{objective.leading ? "Leading objective" : "Objective"}</p>
+                  <h4>{objective.title}</h4>
+                  {objective.detail && <p>{objective.detail}</p>}
+                  <p className="pm-mark">{owner ? firstName(owner) : "Unassigned"} · {stats.done} of {stats.total} done</p>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
       <section className="pm-huddle" aria-label="Latest huddle">
         <p className="pm-kicker">Latest huddle</p>
         <h2>{huddle ? huddleDateLabel(huddle.held_at) : "No huddle saved yet"}</h2>

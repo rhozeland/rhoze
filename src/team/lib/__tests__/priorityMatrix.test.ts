@@ -1,11 +1,13 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { analysisOf, belongsTo, decisionList, originLabel, personProgress, quadrantOf, recapPeople } from "../priorityMatrix";
+import { analysisOf, belongsTo, decisionList, objectiveProgress, originLabel, personProgress, quadrantOf, recapPeople } from "../priorityMatrix";
+import { previewObjectives } from "../matrixPreview";
 import { previewPeople, previewTasks } from "../matrixPreview";
 
 const migration = readFileSync("supabase/migrations/20261229120000_priority_matrix_huddle.sql", "utf8");
 const detailMigration = readFileSync("supabase/migrations/20261229180000_huddle_detail_decisions.sql", "utf8");
 const summaryMigration = readFileSync("supabase/migrations/20261229190000_huddle_summary_groups.sql", "utf8");
+const objectiveMigration = readFileSync("supabase/migrations/20261229200000_huddle_objectives_meetings.sql", "utf8");
 
 describe("priority matrix helpers", () => {
   it("places a card in the matching quadrant", () => {
@@ -50,6 +52,14 @@ describe("priority matrix helpers", () => {
     expect(analysisOf({ themes: ["Brand"], risks: [], next: ["Open mics"] }).themes).toEqual(["Brand"]);
     expect(analysisOf(null).next).toEqual([]);
   });
+
+  it("counts objective progress from linked tasks", () => {
+    const leading = previewObjectives.find((row) => row.leading);
+    expect(leading?.owner_id).toBe("8aa9d955-acb7-4588-894b-124ace3fe6eb");
+    const stats = objectiveProgress(previewTasks, leading!.id);
+    expect(stats.total).toBeGreaterThan(0);
+    expect(stats.done + stats.open).toBe(stats.total);
+  });
 });
 
 describe("huddle migration", () => {
@@ -73,5 +83,9 @@ describe("huddle migration", () => {
     expect(summaryMigration).toContain("p_summary text default null");
     expect(summaryMigration).toContain("developers");
     expect(summaryMigration).toContain("drop function if exists public.rz_save_huddle_from_notes(text, text, timestamptz, text, text, jsonb)");
+    expect(objectiveMigration).toContain("rz_save_objectives");
+    expect(objectiveMigration).toContain("rz_save_meeting_tasks");
+    expect(objectiveMigration).toContain("quadrant_manual");
+    expect(objectiveMigration).not.toContain("q1-2027-event-waitlist");
   });
 });

@@ -25,7 +25,8 @@ import {
   type MatrixTask,
   type QuadKey,
 } from "../lib/priorityMatrix";
-import { PREVIEW_ME, previewHistory, previewHuddle, previewPeople, previewTasks } from "../lib/matrixPreview";
+import { PREVIEW_ME, previewHistory, previewHuddle, previewObjectives, previewPeople, previewTasks } from "../lib/matrixPreview";
+import type { TeamObjective } from "../lib/priorityMatrix";
 
 type ReleaseOpt = { id: string; title: string | null };
 type HuddleHead = {
@@ -134,7 +135,18 @@ export default function Dashboard() {
     },
   });
 
+  const { data: objectiveRows } = useQuery({
+    queryKey: ["huddle-objectives"],
+    enabled: !preview,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("huddle_objectives").select("id, key, title, detail, owner_id, sort_order, leading, active").eq("active", true).eq("group_key", "team").order("sort_order");
+      if (error) throw error;
+      return (data ?? []) as TeamObjective[];
+    },
+  });
+
   const roster = preview ? previewPeople : (people ?? []).slice().sort((a, b) => rosterIds.indexOf(a.id) - rosterIds.indexOf(b.id));
+  const objectives = preview ? previewObjectives : (objectiveRows ?? []);
   const allTasks = (preview ? previewBoard : (tasks ?? [])).filter(onCoreBoard);
   const history = preview ? previewHistory : (historyRows ?? []);
   const huddle = preview
@@ -182,7 +194,7 @@ export default function Dashboard() {
     refresh();
   };
 
-  const moveTask = (id: string, key: QuadKey) => save(id, flagsFor(key));
+  const moveTask = (id: string, key: QuadKey) => save(id, { ...flagsFor(key), quadrant_manual: true });
 
   const addTask = async () => {
     if (!draft.title.trim() || !me || activeId === "") return;
@@ -322,6 +334,7 @@ export default function Dashboard() {
         isAdmin={preview || isAdmin}
         recapOpen={recapOpen}
         onOpenHistory={setHistoryId}
+        objectives={objectives}
       />
 
       <div className="pm-tabs" role="tablist" aria-label="Huddle boards">
@@ -424,6 +437,9 @@ export default function Dashboard() {
                           {dueLabel(task.due_date) && <span className="pm-mark">Due {dueLabel(task.due_date)}</span>}
                           {originLabel(task.huddle_origin, task.carried_from) && (
                             <span className="pm-mark">{originLabel(task.huddle_origin, task.carried_from)}</span>
+                          )}
+                          {objectives.find((objective) => objective.id === task.objective_id) && (
+                            <span className="pm-mark pm-objective-link">{objectives.find((objective) => objective.id === task.objective_id)?.title}</span>
                           )}
                         </div>
                       </div>

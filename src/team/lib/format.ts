@@ -57,3 +57,29 @@ export function stubNetCents(stub: { net_cents?: number | null; net_amount?: num
   if (stub.net_amount) return Math.round(Number(stub.net_amount) * 100);
   return stub.net_cents ?? 0;
 }
+
+function stubGrossCents(stub: { gross_cents?: number | null; gross_amount?: number | null }) {
+  if (stub.gross_cents) return stub.gross_cents;
+  if (stub.gross_amount) return Math.round(Number(stub.gross_amount) * 100);
+  return stub.gross_cents ?? 0;
+}
+
+/** An empty stub has no pay and no period. Today should skip it. */
+export function isEmptyPayStub(stub: {
+  net_cents?: number | null;
+  net_amount?: number | null;
+  gross_cents?: number | null;
+  gross_amount?: number | null;
+  timesheet_period_id?: string | null;
+  period_start?: string | null;
+  statement_pay_date?: string | null;
+} | null | undefined) {
+  if (!stub) return true;
+  const hasPeriod = !!(stub.timesheet_period_id || stub.period_start || stub.statement_pay_date);
+  return stubNetCents(stub) === 0 && stubGrossCents(stub) === 0 && !hasPeriod;
+}
+
+/** Newest stub that actually records pay. Empty leftovers do not count. */
+export function latestRealPayStub<T extends Parameters<typeof isEmptyPayStub>[0]>(stubs: T[] | null | undefined): T | null {
+  return (stubs ?? []).find((stub) => !isEmptyPayStub(stub)) ?? null;
+}

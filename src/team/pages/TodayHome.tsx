@@ -7,7 +7,7 @@ import { useAuth } from "../lib/auth";
 import { belongsTo, firstName, onCoreBoard, type MatrixTask, type TeamObjective } from "../lib/priorityMatrix";
 import { PREVIEW_ME, previewObjectives, previewTasks } from "../lib/matrixPreview";
 import { previewPeriod } from "../lib/timesheetPreview";
-import { formatCents, stubNetCents } from "../lib/format";
+import { formatCents, latestRealPayStub, stubNetCents } from "../lib/format";
 
 export default function TodayHome() {
   const { user } = useAuth();
@@ -69,10 +69,10 @@ export default function TodayHome() {
     queryKey: ["today-stub", user?.id],
     enabled: !!user?.id && !preview,
     queryFn: async () => {
-      // Read both cents and dollar amount so imported stubs do not show as $0.00.
-      const { data, error } = await supabase.from("pay_stubs").select("id, net_cents, net_amount, created_at, paid_at").eq("user_id", user!.id).order("created_at", { ascending: false }).limit(1).maybeSingle();
+      // Read recent stubs and skip empty leftovers that have no pay and no period.
+      const { data, error } = await supabase.from("pay_stubs").select("id, net_cents, net_amount, gross_cents, gross_amount, timesheet_period_id, period_start, statement_pay_date, created_at, paid_at").eq("user_id", user!.id).order("created_at", { ascending: false }).limit(20);
       if (error) throw error;
-      return data;
+      return latestRealPayStub(data ?? []);
     },
   });
 
@@ -91,8 +91,8 @@ export default function TodayHome() {
   const openTasks = mine.filter((task) => !task.done).slice(0, 3);
   const doneCount = mine.filter((task) => task.done).length;
   const taskTotal = mine.length;
-  // Same huddle_objectives rows the board uses. Count this person's goals, then show two titles.
-  const boardGoals = (preview ? previewObjectives : (objectives ?? [])).filter((goal) => !goal.owner_id || String(goal.owner_id) === String(me));
+  // Same active team goals the huddle board lists, including goals owned by other members.
+  const boardGoals = preview ? previewObjectives : (objectives ?? []);
   const goals = boardGoals.slice(0, 2);
   const sheetStatus = preview ? "draft" : (sheet?.status || (period ? "not started" : "none"));
   const timesheetLabel = preview

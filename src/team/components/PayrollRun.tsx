@@ -16,7 +16,7 @@ import { toCents } from "../lib/format";
 import { isVacationOnlyStub, vacationOnlyAmountCents } from "../lib/vacationOnlyPay";
 import { TIMESHEET_ENTRY_SAFE_SELECT, withEntryPay } from "../lib/timesheetPay";
 import { parseCalendarDate } from "../lib/format";
-import { filterCurrentTeamMembers, loadCurrentTeamMemberIds } from "../lib/teamPayroll";
+import { filterPayrollRunPeople, isPayableFormerEmployee, loadCurrentTeamMemberIds } from "../lib/teamPayroll";
 import { previewPeople } from "../lib/timesheetPreview";
 
 const SPECIALIST_RATE_CENTS = 3000;
@@ -176,11 +176,11 @@ export default function PayrollRun({ period }: { period: any }) {
         .eq("employment_status", "former");
       const ids = (profs ?? []).map((p: any) => p.id);
       if (!ids.length) return [];
-      const teamIds = new Set(await loadCurrentTeamMemberIds());
       const { data: payroll } = await supabase.from("payroll_profiles").select("*").in("user_id", ids);
       const pay = new Map((payroll ?? []).map((p: any) => [p.user_id, p]));
+      // Former employees can lose the team role and still be owed vacation as employees.
       return (profs ?? [])
-        .filter((p: any) => pay.get(p.id)?.worker_type === "employee" && teamIds.has(p.id))
+        .filter((p: any) => isPayableFormerEmployee(p, pay.get(p.id)))
         .map((p: any) => ({ ...p, payroll: pay.get(p.id) }));
     },
   });
@@ -275,9 +275,10 @@ export default function PayrollRun({ period }: { period: any }) {
       };
     });
     const teamIds = preview ? previewPeople.map((person) => person.id) : (teamMemberIds ?? []);
-    // Hide anyone who is not a current team member, including leftover community contractor rows.
-    return filterCurrentTeamMembers(Object.values(rows), teamIds);
-  }, [timesheets, allocations, collectedByProject, projectMap, vacationOnly, teamMemberIds, preview]);
+    const formerIds = (formerEmployees ?? []).map((person: any) => person.id);
+    // Community contractors stay hidden. Former employees on vacation instalments stay payable.
+    return filterPayrollRunPeople(Object.values(rows), teamIds, formerIds);
+  }, [timesheets, allocations, collectedByProject, projectMap, vacationOnly, teamMemberIds, formerEmployees, preview]);
 
   const userIds = rawRows.map((r) => r.user_id);
 
@@ -485,7 +486,7 @@ export default function PayrollRun({ period }: { period: any }) {
   const quebec = employees.filter((r) => !isProvinceSupported(r.profile.province));
   const approximate = employees.filter((r) => taxConfig?.provincial[r.profile.province]?.approximate);
 
-  if (!preview && teamMemberIds === undefined) {
+  if (!preview && (teamMemberIds === undefined || formerEmployees === undefined)) {
     return <p className="text-sm text-muted-foreground">Loading current team members.</p>;
   }
 

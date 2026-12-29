@@ -4,7 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useMemo, useState, useEffect } from "react";
 import PersonAvatar from "../components/PersonAvatar";
-import { previewPeople } from "../lib/timesheetPreview";
+import { previewCommunityContractors, previewPeople } from "../lib/timesheetPreview";
+import { filterCurrentTeamMembers, loadCurrentTeamMemberIds } from "../lib/teamPayroll";
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const TIME_BLOCKS = ["Morning", "Afternoon", "Evening", "Overnight"];
@@ -99,12 +100,18 @@ export default function Directory() {
     queryKey: ["team-directory", preview],
     queryFn: async () => {
       if (preview) {
-        return previewPeople.map((person) => ({ ...person, department: "operations", job_title: "Sample role", employment_status: "active", avatar_url: null, bio: "Sample teammate for the directory preview." }));
+        const mixed = [
+          ...previewPeople.map((person) => ({ ...person, department: "operations", job_title: "Sample role", employment_status: "active", avatar_url: null, bio: "Sample teammate for the directory preview." })),
+          ...previewCommunityContractors.map((person) => ({ ...person, department: null, job_title: null, employment_status: "active", avatar_url: null, bio: "Sample community account." })),
+        ];
+        return filterCurrentTeamMembers(mixed, previewPeople.map((person) => person.id));
       }
-      // Keep the public card fields. A failed read used to leave only the availability grid.
-      const { data, error } = await supabase.from("profiles").select("id, display_name, alias, email, avatar_url, department, job_title, employment_status, bio, pronouns").order("display_name");
+      // Directory is a team roster. Community and client profiles stay off the cards and the grid.
+      const teamIds = await loadCurrentTeamMemberIds();
+      if (!teamIds.length) return [];
+      const { data, error } = await supabase.from("profiles").select("id, display_name, alias, email, avatar_url, department, job_title, employment_status, bio, pronouns").in("id", teamIds).order("display_name");
       if (error) throw error;
-      return data;
+      return filterCurrentTeamMembers(data ?? [], teamIds);
     },
   });
 
@@ -132,6 +139,7 @@ export default function Directory() {
   const userSlots = useMemo(() => {
     const map: Record<string, Set<string>> = {};
     Object.values(availability ?? {}).forEach((av: any) => {
+      if (!profileMap[av.user_id]) return;
       const fromTz = av.timezone || "UTC";
       const set = new Set<string>();
       const raw: string[] = Array.isArray(av.slots) && av.slots.length
@@ -147,7 +155,7 @@ export default function Directory() {
       map[av.user_id] = set;
     });
     return map;
-  }, [availability]);
+  }, [availability, profileMap]);
 
   // grid[day][block] = array of user ids available in that cell
   const grid = useMemo(() => {

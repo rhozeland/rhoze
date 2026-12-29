@@ -17,6 +17,24 @@ export function filterCurrentTeamMembers<T extends { id?: string; user_id?: stri
   return people.filter((person) => allowed.has(person.id || person.user_id || ""));
 }
 
+/** Former staff can keep a client login and still be owed vacation as an employee. */
+export function isPayableFormerEmployee(
+  person: { employment_status?: string | null } | null | undefined,
+  payroll: { worker_type?: string | null } | null | undefined,
+) {
+  return person?.employment_status === "former" && payroll?.worker_type === "employee";
+}
+
+/** Payroll run rows: current team members, plus former employees still owed vacation. */
+export function filterPayrollRunPeople<T extends { id?: string; user_id?: string }>(
+  people: T[],
+  teamIds: Iterable<string>,
+  formerEmployeeIds: Iterable<string>,
+) {
+  const allowed = new Set([...teamIds, ...formerEmployeeIds]);
+  return people.filter((person) => allowed.has(person.id || person.user_id || ""));
+}
+
 /** Load current team member ids from user_roles. Does not delete leftover payroll rows. */
 export async function loadCurrentTeamMemberIds(): Promise<string[]> {
   const { data: roles } = await supabase.from("user_roles").select("user_id, role").in("role", [...PAYROLL_TEAM_ROLES]);

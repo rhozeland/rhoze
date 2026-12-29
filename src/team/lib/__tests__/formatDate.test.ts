@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDate, formatMonth, parseCalendarDate, stubNetCents } from "../format";
+import { formatDate, formatMonth, isEmptyPayStub, latestRealPayStub, parseCalendarDate, stubNetCents } from "../format";
 
 describe("calendar dates in a negative UTC offset", () => {
   it("keeps a stored pay period on the same calendar day", () => {
@@ -32,5 +32,23 @@ describe("paystub net fallback", () => {
   });
   it("keeps net_cents when the stub already stored cents", () => {
     expect(stubNetCents({ net_cents: 8800, net_amount: 1 })).toBe(8800);
+  });
+});
+
+describe("empty paystubs", () => {
+  it("treats a zero stub with no pay period as empty", () => {
+    expect(isEmptyPayStub({ net_cents: 0, net_amount: 0, gross_cents: 0, timesheet_period_id: null })).toBe(true);
+  });
+
+  it("skips an empty latest stub and returns the older real one", () => {
+    const stubs = [
+      { id: "empty", net_cents: 0, net_amount: 0, gross_cents: 0, timesheet_period_id: null },
+      { id: "real", net_cents: 125000, net_amount: 1250, gross_cents: 150000, timesheet_period_id: "period-1" },
+    ];
+    expect(latestRealPayStub(stubs)?.id).toBe("real");
+  });
+
+  it("returns null when every stub is empty", () => {
+    expect(latestRealPayStub([{ net_cents: 0, gross_cents: 0 }])).toBeNull();
   });
 });

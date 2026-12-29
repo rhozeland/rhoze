@@ -55,6 +55,8 @@ export default function Dashboard() {
   const [historyId, setHistoryId] = useState<string | null>(null);
   const [rosterOpen, setRosterOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
+  // Long quadrants stay short until someone asks for the rest.
+  const [openQuads, setOpenQuads] = useState<Partial<Record<QuadKey, boolean>>>({});
   const [draft, setDraft] = useState({ title: "", detail: "", quadrant: "do" as QuadKey, due: "" });
   const [editing, setEditing] = useState<string | null>(null);
   const [overQuad, setOverQuad] = useState<QuadKey | null>(null);
@@ -73,6 +75,17 @@ export default function Dashboard() {
   });
 
   const rosterIds = (rosterRows ?? []).map((row) => row.user_id);
+
+  const { data: developerRoster } = useQuery({
+    queryKey: ["huddle-roster-developers"],
+    enabled: !preview && isAdmin,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("huddle_roster").select("user_id, group_key").eq("active", true).eq("group_key", "developers");
+      if (error) throw error;
+      // Filter again in case a mock or older query ignores group_key.
+      return (data ?? []).filter((row) => row.group_key === "developers");
+    },
+  });
 
   const { data: people } = useQuery({
     queryKey: ["huddle-roster-people", rosterIds.join(",")],
@@ -152,6 +165,8 @@ export default function Dashboard() {
   const huddle = preview
     ? (previewHistory.find((row) => row.id === historyId) ?? previewHuddle)
     : (history.find((row) => row.id === historyId) ?? latestHuddle);
+  const developerItems = (preview ? previewBoard : (tasks ?? [])).filter((task) => task.huddle_group === "developers").length;
+  const developerMembers = preview ? 0 : (developerRoster ?? []).length;
   const me = preview ? PREVIEW_ME : (user?.id ?? "");
   const sharedCount = allTasks.filter((task) => task.scope === "team" && !task.done).length;
   const selected = personParam === "shared" ? "shared" : (personParam || me);
@@ -302,6 +317,10 @@ export default function Dashboard() {
     return () => window.removeEventListener("pointercancel", stop);
   }, []);
 
+  useEffect(() => {
+    setOpenQuads({});
+  }, [activeId]);
+
   return (
     <div className="pm">
       <header className="pm-head">
@@ -336,6 +355,7 @@ export default function Dashboard() {
         isAdmin={preview || isAdmin}
         recapOpen={recapOpen}
         onOpenHistory={setHistoryId}
+        onCloseRecap={() => setRecapOpen(false)}
         objectives={objectives}
       />
 
@@ -408,8 +428,16 @@ export default function Dashboard() {
       )}
 
       <div className="pm-grid">
-        {QUADRANTS.map((quad) => {
+        {/* Desktop columns flow on their own: Do with Delegate, Schedule with Backlog. */}
+        {[
+          [QUADRANTS[0], QUADRANTS[2]],
+          [QUADRANTS[1], QUADRANTS[3]],
+        ].map((column) => (
+          <div key={column[0].key} className="pm-col">
+            {column.map((quad) => {
           const cards = openTasks.filter((task) => quadrantOf(task) === quad.key);
+          const expanded = !!openQuads[quad.key];
+          const shown = expanded ? cards : cards.slice(0, 6);
           return (
             <section
               key={quad.key}
@@ -427,7 +455,7 @@ export default function Dashboard() {
                 <p className="pm-empty">Drop a card here</p>
               ) : (
                 <div className="pm-stack">
-                  {cards.map((task) => (
+                  {shown.map((task) => (
                     <article
                       key={task.id}
                       className={`pm-card${draggingId === task.id ? " is-dragging" : ""}`}
@@ -503,11 +531,18 @@ export default function Dashboard() {
                       )}
                     </article>
                   ))}
+                  {cards.length > 6 && (
+                    <button type="button" className="pm-btn pm-btn-ghost pm-more" onClick={() => setOpenQuads((open) => ({ ...open, [quad.key]: !expanded }))}>
+                      {expanded ? "Show fewer" : `Show ${cards.length - 6} more`}
+                    </button>
+                  )}
                 </div>
               )}
             </section>
           );
-        })}
+            })}
+          </div>
+        ))}
       </div>
 
       <section className="pm-done" aria-label="Completed">
@@ -538,6 +573,8 @@ export default function Dashboard() {
         recapOpen={recapOpen}
         onOpenHistory={setHistoryId}
         objectives={objectives}
+        developerMembers={developerMembers}
+        developerItems={developerItems}
       />
 
       <HuddleRecap

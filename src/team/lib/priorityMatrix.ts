@@ -158,6 +158,21 @@ export function onCoreBoard(task: MatrixTask) {
   return !task.huddle_group || task.huddle_group === "team";
 }
 
+// Recap cards group a person's open work by the same four priorities as the board.
+export function recapGroups(tasks: MatrixTask[], personId: string) {
+  const mine = tasks.filter((task) => belongsTo(task, personId) && !task.done && onCoreBoard(task)).sort(byDue);
+  return QUADRANTS.map((quad) => ({
+    key: quad.key,
+    label: quad.label,
+    items: mine.filter((task) => quadrantOf(task) === quad.key),
+  })).filter((group) => group.items.length > 0);
+}
+
+// Keep the Developers briefing off the page until that group actually has people or work.
+export function developersReady(memberCount: number, itemCount: number) {
+  return memberCount > 0 || itemCount > 0;
+}
+
 // Counts come only from the board. No invented scores.
 export function personProgress(tasks: MatrixTask[], personId: string, huddleAt: string | null, today = new Date().toISOString().slice(0, 10)): PersonProgress {
   const mine = tasks.filter((task) => belongsTo(task, personId) && onCoreBoard(task));

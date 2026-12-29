@@ -1,6 +1,6 @@
 // Huddle summary, objectives, progress, history, and the on-page recap. Counts come from the board only.
-import { useState } from "react";
-import { analysisOf, decisionList, firstName, huddleDateLabel, objectiveProgress, personProgress, type MatrixPerson, type MatrixTask, type TeamObjective } from "../lib/priorityMatrix";
+import { useEffect, useState } from "react";
+import { analysisOf, decisionList, developersReady, firstName, huddleDateLabel, objectiveProgress, personProgress, recapGroups, type MatrixPerson, type MatrixTask, type TeamObjective } from "../lib/priorityMatrix";
 
 type HuddleRecord = {
   id: string;
@@ -22,7 +22,10 @@ type Props = {
   isAdmin: boolean;
   recapOpen: boolean;
   objectives: TeamObjective[];
+  developerMembers?: number;
+  developerItems?: number;
   onOpenHistory: (id: string) => void;
+  onCloseRecap?: () => void;
   part: "top" | "board" | "after";
 };
 
@@ -35,15 +38,55 @@ function List({ items }: { items: string[] }) {
   );
 }
 
+// One person's recap: name on top, then open work grouped by priority.
+function RecapPerson({ person, tasks }: { person: MatrixPerson; tasks: MatrixTask[] }) {
+  const groups = recapGroups(tasks, person.id);
+  return (
+    <article className="pm-recap-card">
+      <h4>{firstName(person)}</h4>
+      {groups.length === 0 ? <p className="pm-empty">No open items on this board.</p> : groups.map((group) => (
+        <section key={group.key} className="pm-recap-group">
+          <p className="pm-recap-quad">{group.label}</p>
+          <ul>
+            {group.items.map((task) => (
+              <li key={task.id}>
+                <p className="pm-recap-title">{task.title}</p>
+                {task.detail && <p className="pm-recap-detail">{task.detail}</p>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </article>
+  );
+}
+
 export default function HuddleInsights({
-  huddle, history, roster, tasks, activeId, isAdmin, recapOpen, objectives, onOpenHistory, part,
+  huddle, history, roster, tasks, activeId, isAdmin, recapOpen, objectives, onOpenHistory, onCloseRecap, part,
+  developerMembers = 0, developerItems = 0,
 }: Props) {
   const [detailsOpen, setDetailsOpen] = useState(false);
+  // Recap opens on the person whose board is selected. Team view is a toggle.
+  const [teamRecap, setTeamRecap] = useState(false);
   const decisions = decisionList(huddle?.decision_items ?? huddle?.decisions);
   const analysis = analysisOf(huddle?.analysis);
   const person = roster.find((row) => row.id === activeId);
   const progress = person ? personProgress(tasks, person.id, huddle?.held_at ?? null) : null;
   const hasAnalysis = analysis.themes.length + analysis.risks.length + analysis.next.length > 0;
+  const recapPerson = person ?? roster[0];
+
+  useEffect(() => {
+    if (recapOpen) setTeamRecap(!person);
+  }, [recapOpen, activeId, person]);
+
+  useEffect(() => {
+    if (!recapOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onCloseRecap?.();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [recapOpen, onCloseRecap]);
 
   if (part === "top") {
     return (
@@ -106,22 +149,37 @@ export default function HuddleInsights({
         )}
 
         {recapOpen && (
-          <section className="pm-panel" aria-label="Huddle recap">
-            <h3>Huddle recap</h3>
-            <p className="pm-empty">This recap stays on the page. Website email is off, and recaps are shared in Google Chat.</p>
-            {huddle?.summary && <p>{huddle.summary}</p>}
-            {roster.map((row) => {
-              const mine = tasks.filter((task) => (task.assigned_to || task.owner_id) === row.id && !task.done);
-              return (
-                <div key={row.id} className="pm-recap-person">
-                  <h4>{firstName(row)}</h4>
-                  {mine.length === 0 ? <p className="pm-empty">No open items on this board.</p> : (
-                    <ul className="pm-list">{mine.map((task) => <li key={task.id}>{task.title}{task.detail ? `. ${task.detail}` : ""}</li>)}</ul>
-                  )}
+          <div className="pm-recap-layer" onClick={() => onCloseRecap?.()}>
+            <section
+              className="pm-recap-panel"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Huddle recap"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <header className="pm-recap-head">
+                <div>
+                  <p className="pm-kicker">{huddle ? huddleDateLabel(huddle.held_at) : "Latest huddle"}</p>
+                  <h3>Huddle recap</h3>
                 </div>
-              );
-            })}
-          </section>
+                <button type="button" className="pm-btn pm-btn-ghost" onClick={() => onCloseRecap?.()}>Close</button>
+              </header>
+              <div className="pm-recap-toggle" role="tablist" aria-label="Recap view">
+                <button type="button" role="tab" aria-selected={!teamRecap} className="pm-tab" onClick={() => setTeamRecap(false)}>
+                  {recapPerson ? firstName(recapPerson) : "This board"}
+                </button>
+                <button type="button" role="tab" aria-selected={teamRecap} className="pm-tab" onClick={() => setTeamRecap(true)}>
+                  Whole team
+                </button>
+              </div>
+              <div className="pm-recap-scroll">
+                {huddle?.summary && <p className="pm-summary">{huddle.summary}</p>}
+                {(teamRecap ? roster : recapPerson ? [recapPerson] : []).map((row) => (
+                  <RecapPerson key={row.id} person={row} tasks={tasks} />
+                ))}
+              </div>
+            </section>
+          </div>
         )}
       </div>
     );
@@ -204,10 +262,10 @@ export default function HuddleInsights({
         )}
       </section>
 
-      {isAdmin && (
+      {isAdmin && developersReady(developerMembers, developerItems) && (
         <section className="pm-panel" aria-label="Developers briefing">
           <h3>Developers</h3>
-          <p className="pm-empty">This briefing group is ready for later. No developer members are on it, and it stays off the core team tabs.</p>
+          <p className="pm-empty">{developerMembers} members · {developerItems} items</p>
         </section>
       )}
     </div>

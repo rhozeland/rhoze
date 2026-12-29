@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { analysisOf, belongsTo, decisionList, objectiveProgress, originLabel, personProgress, quadrantOf, recapPeople } from "../priorityMatrix";
+import { analysisOf, belongsTo, decisionList, developersReady, objectiveProgress, originLabel, personProgress, quadrantOf, recapGroups, recapPeople } from "../priorityMatrix";
 import { previewObjectives } from "../matrixPreview";
 import { previewPeople, previewTasks } from "../matrixPreview";
 
@@ -51,6 +51,14 @@ describe("priority matrix helpers", () => {
   it("reads analysis lists without inventing scores", () => {
     expect(analysisOf({ themes: ["Brand"], risks: [], next: ["Open mics"] }).themes).toEqual(["Brand"]);
     expect(analysisOf(null).next).toEqual([]);
+  });
+
+  it("groups a recap by priority and hides an empty developers group", () => {
+    const groups = recapGroups(previewTasks, "8aa9d955-acb7-4588-894b-124ace3fe6eb");
+    expect(groups.map((group) => group.label)).toEqual(["Do", "Schedule", "Backlog"]);
+    expect(groups.every((group) => group.items.every((task) => !task.done))).toBe(true);
+    expect(developersReady(0, 0)).toBe(false);
+    expect(developersReady(1, 0)).toBe(true);
   });
 
   it("counts objective progress from linked tasks", () => {

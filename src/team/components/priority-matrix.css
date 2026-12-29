@@ -9,7 +9,39 @@
   --pm-yellow: #fae704;
   color: var(--pm-ink);
   display: grid;
+  /* One shrinkable column, so a nowrap tab row cannot stretch the board past the phone. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
+  min-width: 0;
+  max-width: 100%;
+}
+.pm > *,
+.pm-insights,
+.pm-insights > *,
+.pm-objective-row,
+.pm-objective,
+.pm-summary-bar,
+.pm-summary-bar > div,
+.pm-boardbar,
+.pm-tabs,
+.pm-grid,
+.pm-col,
+.pm-quad,
+.pm-card,
+.pm-card > div,
+.pm-panel,
+.pm-done {
+  min-width: 0;
+  max-width: 100%;
+}
+.pm-summary,
+.pm-lead,
+.pm-card-title,
+.pm-card-detail,
+.pm-objective h2,
+.pm-recap-title,
+.pm-recap-detail {
+  overflow-wrap: anywhere;
 }
 .dark .pm {
   --pm-ink: #f4f6f7;
@@ -193,10 +225,18 @@
   padding: 0 0.7rem;
   font: 400 0.9rem/1.2 inherit;
 }
-.pm-grid { display: grid; gap: 0.85rem; align-items: start; }
+.pm-grid { display: grid; gap: 0.85rem; align-items: start; grid-template-columns: minmax(0, 1fr); }
+/* On a phone the two desktop columns dissolve, so Do, Schedule, Delegate, Backlog stay in that order. */
+.pm-col { display: contents; }
+.pm-quad[data-quad="do"] { order: 1; }
+.pm-quad[data-quad="schedule"] { order: 2; }
+.pm-quad[data-quad="delegate"] { order: 3; }
+.pm-quad[data-quad="backlog"] { order: 4; }
+.pm-more { justify-self: start; margin-top: 0.15rem; }
 @media (min-width: 900px) {
-  .pm-grid { grid-template-columns: 1.15fr 0.85fr; }
-  .pm-quad[data-quad="do"] { grid-row: span 1; }
+  .pm-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); }
+  .pm-col { display: flex; flex-direction: column; gap: 0.85rem; }
+  .pm-quad { order: 0; }
 }
 .pm-quad {
   background: var(--pm-well);
@@ -473,10 +513,69 @@
   gap: 0.15rem;
 }
 .pm-history span { font-size: 0.82rem; color: var(--pm-mute); }
-.pm-recap-person { margin-top: 0.75rem; }
-.pm-recap-person h4 { margin: 0 0 0.3rem; }
-.pm-recap-person ul { margin: 0; padding-left: 1.1rem; }
-.pm-recap-person li { margin: 0.2rem 0; font-size: 0.9rem; line-height: 1.4; }
+/* Recap sits in a modal so the long list scrolls inside the panel, not the page. */
+.pm-recap-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  padding: 0.85rem;
+  background: rgba(35, 31, 32, 0.46);
+}
+.pm-recap-panel {
+  width: min(40rem, 100%);
+  max-height: min(86dvh, 42rem);
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  background: var(--pm-card);
+  color: var(--pm-ink);
+  border: 1px solid var(--pm-line);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 18px 40px rgba(35, 31, 32, 0.18);
+}
+.pm-recap-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.7rem;
+  padding: 1rem 1rem 0.7rem;
+}
+.pm-recap-head h3 { margin: 0.15rem 0 0; font-size: 1.15rem; }
+.pm-recap-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  padding: 0 1rem 0.75rem;
+}
+.pm-recap-scroll {
+  overflow: auto;
+  padding: 0 1rem 1rem;
+  display: grid;
+  gap: 0.7rem;
+  align-content: start;
+}
+.pm-recap-scroll .pm-summary { margin: 0; }
+.pm-recap-card {
+  background: var(--pm-paper);
+  border: 1px solid var(--pm-line);
+  border-radius: 16px;
+  padding: 0.8rem 0.85rem;
+}
+.pm-recap-card h4 { margin: 0 0 0.55rem; font-size: 1rem; }
+.pm-recap-group + .pm-recap-group { margin-top: 0.7rem; }
+.pm-recap-quad {
+  margin: 0 0 0.3rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 800;
+  color: var(--pm-mute);
+}
+.pm-recap-card ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.45rem; }
+.pm-recap-title { margin: 0; font-size: 0.92rem; line-height: 1.35; font-weight: 650; }
+.pm-recap-detail { margin: 0.15rem 0 0; font-size: 0.8rem; line-height: 1.4; color: var(--pm-mute); }
 .pm-objective {
   border: 1px solid var(--pm-line);
   border-radius: 14px;
@@ -495,7 +594,9 @@
 }
 @media (max-width: 640px) {
   .pm-quad { min-height: 0; }
-  .pm-card { grid-template-columns: auto auto 1fr auto; }
+  .pm-card { grid-template-columns: auto auto minmax(0, 1fr) auto; }
+  .pm-head, .pm-actions, .pm-boardbar { max-width: 100%; }
+  .pm-btn { max-width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .pm-card, .pm-card:hover { transform: none; transition: none; }

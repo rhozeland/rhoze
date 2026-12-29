@@ -9,6 +9,7 @@ import { MoreHorizontal, Plus } from "lucide-react";
 import HuddleRecap from "../components/HuddleRecap";
 import HuddleRosterEditor from "../components/HuddleRosterEditor";
 import HuddleInsights from "../components/HuddleInsights";
+import TimesheetHuddleNotes from "../components/TimesheetHuddleNotes";
 import "../components/priority-matrix.css";
 import {
   QUADRANTS,
@@ -345,6 +346,8 @@ export default function Dashboard() {
       </header>
 
       {preview && <p className="pm-preview-note">Preview board with the Dec 28 huddle. Nothing here is saved.</p>}
+      {/* Last timesheet review can ride into this huddle without copying the whole sheet. */}
+      <TimesheetHuddleNotes preview={preview} userId={activeId === "shared" ? me : activeId} />
 
       <HuddleInsights
         part="top"

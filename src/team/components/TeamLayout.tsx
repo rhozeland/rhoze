@@ -113,6 +113,10 @@ export default function TeamLayout() {
   // Embedded mode: the portal is rendered inside the main site's inline section
   // viewer. Drop the sidebar shell entirely and present every section as a
   // compact tab strip + bounded panel so it reads as one unified dashboard.
+  // Local preview links keep ?preview=1 so the sample board does not fall back to a live 401.
+  const previewQs = import.meta.env.DEV && typeof window !== "undefined" && window.location.hash.includes("preview=1") ? "?preview=1" : "";
+  const navTo = (to: string) => `${to}${previewQs}`;
+
   const embedded = (() => {
     if (typeof window === "undefined") return false;
     try {
@@ -130,7 +134,7 @@ export default function TeamLayout() {
         <div className="mx-auto max-w-6xl px-3 sm:px-4 py-3 space-y-3">
           <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide -mx-1 px-1 pb-0.5">
             <NavLink
-              to="/settings"
+              to={navTo("/settings")}
               className={({ isActive }) =>
                 cn(
                   "shrink-0 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs font-medium transition-colors",
@@ -151,7 +155,7 @@ export default function TeamLayout() {
             {tabs.map((n) => (
               <NavLink
                 key={n.to}
-                to={n.to}
+                to={navTo(n.to)}
                 end={(n as { end?: boolean }).end}
                 className={({ isActive }) =>
                   cn(
@@ -196,7 +200,7 @@ export default function TeamLayout() {
           <NotificationBell />
         </div>
         <NavLink
-          to="/settings"
+          to={navTo("/settings")}
           className="h-11 w-11 inline-flex items-center justify-center rounded-md"
           aria-label="My account"
         >
@@ -233,7 +237,7 @@ export default function TeamLayout() {
         >
           {!sidebarCollapsed && (
             <NavLink
-              to="/settings"
+              to={navTo("/settings")}
               className="flex items-center gap-2 group"
               title="My Profile"
             >
@@ -266,7 +270,7 @@ export default function TeamLayout() {
           </div>
         </div>
         <nav onClick={() => setMobileOpen(false)} className={cn("flex-1 space-y-1 overflow-y-auto", sidebarCollapsed ? "p-2" : "p-3")}>
-          <NavLink to="/settings" className={sidebarCollapsed ? collapsedNavClass : navClass} title={sidebarCollapsed ? accountLabel : undefined}>
+          <NavLink to={navTo("/settings")} className={sidebarCollapsed ? collapsedNavClass : navClass} title={sidebarCollapsed ? accountLabel : undefined}>
             <Avatar className="h-5 w-5">
               {profile?.avatar_url ? <AvatarImage src={profile.avatar_url} alt="" /> : null}
               <AvatarFallback className="text-[10px]">{initials}</AvatarFallback>
@@ -274,7 +278,7 @@ export default function TeamLayout() {
             {!sidebarCollapsed && accountLabel}
           </NavLink>
           {visibleNav.map((n) => (
-            <NavLink key={n.to} to={n.to} end={n.end} className={sidebarCollapsed ? collapsedNavClass : navClass} title={sidebarCollapsed ? n.label : undefined}>
+            <NavLink key={n.to} to={navTo(n.to)} end={n.end} className={sidebarCollapsed ? collapsedNavClass : navClass} title={sidebarCollapsed ? n.label : undefined}>
               <n.icon size={16} />
               {!sidebarCollapsed && n.label}
             </NavLink>
@@ -286,7 +290,7 @@ export default function TeamLayout() {
               )}
               {sidebarCollapsed && <div className="my-2 mx-auto w-6 border-t border-border" />}
               {adminNav.map((n) => (
-                <NavLink key={n.to} to={n.to} className={sidebarCollapsed ? collapsedNavClass : navClass} title={sidebarCollapsed ? n.label : undefined}>
+                <NavLink key={n.to} to={navTo(n.to)} className={sidebarCollapsed ? collapsedNavClass : navClass} title={sidebarCollapsed ? n.label : undefined}>
                   <n.icon size={16} />
                   {!sidebarCollapsed && n.label}
                 </NavLink>

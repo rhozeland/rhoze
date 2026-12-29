@@ -22,7 +22,7 @@ export default function WorkspaceBell({ preview }: { preview?: boolean }) {
         Notes{unread ? ` (${unread})` : ""}
       </button>
       {open && (
-        <div className="rz-phase1-card" style={{ position: "absolute", right: 0, top: 52, zIndex: 5, width: 280 }}>
+        <div className="rz-phase1-card rz-notes-pop" style={{ position: "absolute", right: 0, top: 52, zIndex: 8, width: 280 }}>
           {notes.length === 0 && <p className="rz-phase1-muted">No notes yet.</p>}
           {notes.map((note) => (
             <a key={note.id} href={note.link || "#"} className="rz-phase1-muted">{note.body}</a>

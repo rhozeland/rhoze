@@ -30,6 +30,9 @@ describe("live workspace tabs", () => {
     expect(page).not.toContain("#7CD5F0");
     expect(page).not.toContain("web_view_link) { window.open");
     expect(page).toContain("google-drive-workspace-files");
+    expect(page).toContain("ProjectDashboard");
+    expect(page).toContain("WorkspaceChat");
+    expect(page).toContain("rz-project-nav");
   });
 
   it("lets the team post deliverables and updates from the projects desk", () => {

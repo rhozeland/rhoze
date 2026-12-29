@@ -8,13 +8,16 @@ import DistributeButton from "./DistributeButton";
 import RhozeosLink from "./RhozeosLink";
 import { PendingApproval } from "./PendingApproval";
 import { canDistribute, isPendingApproval } from "./workspace-gate";
-import { DeliverablePanel, DepositGate, LiveDeliverables, LiveMessages, MessageThread, NextCard, StatusPath, UpdateFeed } from "./portal-panels";
+import { DeliverablePanel, DepositGate, LiveDeliverables, NextCard, StatusPath, UpdateFeed } from "./portal-panels";
 import ProjectBooking from "./ProjectBooking";
 import { driveRequest, formatCad } from "./client-access";
 import { proposalIncludes } from "./portal-model";
 import SquarePayForm from "./SquarePayForm";
 import WorkspaceBell from "./WorkspaceBell";
 import WorkspaceFiles, { type BrowseRow } from "./WorkspaceFiles";
+import WorkspaceChat from "./WorkspaceChat";
+import ProjectDashboard from "./ProjectDashboard";
+import { nextDeadlineLabel } from "./workspace-metrics";
 import "./liquid-board.css";
 import "./portal.css";
 import "./workspace-phase1.css";
@@ -144,6 +147,8 @@ export default function ClientWorkspace({ project, preview = false }: { project:
   const [roadOpen, setRoadOpen] = useState(false);
   const [receipt, setReceipt] = useState("");
   const [accessFile, setAccessFile] = useState("");
+  const [deliverables, setDeliverables] = useState<{ status: string; title: string }[]>(preview ? [{ status: "in_review", title: "Opening shot" }] : []);
+  const [calls, setCalls] = useState<{ slot_start: string }[]>(preview ? [{ slot_start: "2026-12-30T15:00:00.000Z" }] : []);
   const status = liveStatus || project.client_status || "in_production";
   const pending = isPendingApproval(status);
   const distribute = canDistribute(status);
@@ -151,8 +156,10 @@ export default function ClientWorkspace({ project, preview = false }: { project:
   // Accept stays on Proposal sent. After payment the client is not asked again.
   const canAccept = proposal?.status === "sent" && !paid && (status === "proposal_sent" || status === "accepted" || status === "in_review" || status === "estimate_sent");
   useEffect(() => {
-    const on = document.querySelector('.rz-toolbar [aria-selected="true"]');
-    if (on && "scrollIntoView" in on) (on as HTMLElement).scrollIntoView({ inline: "center", block: "nearest" });
+    const on = document.querySelector('.rz-project-tabs [aria-selected="true"]') as HTMLElement | null;
+    const bar = on?.parentElement;
+    // Scroll only the tab strip. scrollIntoView was shifting the whole phone page sideways.
+    if (on && bar) bar.scrollLeft = Math.max(0, on.offsetLeft - 24);
   }, [tab]);
 
   useEffect(() => {
@@ -165,7 +172,9 @@ export default function ClientWorkspace({ project, preview = false }: { project:
       supabase.from("rz_files" as never).select("id,name,kind,audience,storage_path,web_view_link,drive_file_id,drive_parent_id,is_folder,thumbnail_url,mime_type").eq("release_id", id).in("audience", ["team_and_client", "public"]),
       supabase.from("rz_updates" as never).select("id,body,audience,created_at").eq("release_id", id).order("created_at", { ascending: false }),
       supabase.from("rz_proposals" as never).select("scope,price_cents,status,roadmap,valid_until,line_items").eq("release_id", id).order("created_at", { ascending: false }).limit(1),
-    ]).then(([a, b, c, d, e, f]) => {
+      supabase.from("rz_deliverables" as never).select("title,status").eq("release_id", id),
+      supabase.rpc("rz_project_calls" as never, { p_release: id } as never),
+    ]).then(([a, b, c, d, e, f, g, h]) => {
       if (a.data) setPhases(a.data as Phase[]);
       if (b.data) setMiles(b.data as Mile[]);
       if (c.data) setInvoices(c.data as Invoice[]);
@@ -173,6 +182,8 @@ export default function ClientWorkspace({ project, preview = false }: { project:
       if (e.data) setUpdates(e.data as UpdateRow[]);
       const row = (f.data as { scope: string; price_cents: number; status: string; roadmap?: unknown; valid_until?: string | null; line_items?: { label: string; qty: number; unit_cents: number }[] }[] | null)?.[0];
       if (row) setProposal(row);
+      if (g.data) setDeliverables(g.data as { status: string; title: string }[]);
+      if (h.data) setCalls(h.data as { slot_start: string }[]);
       setReady(true);
     }).catch(() => {
       setErr("This workspace could not load. Refresh and try again.");
@@ -331,21 +342,25 @@ export default function ClientWorkspace({ project, preview = false }: { project:
 
   return (
     <div className="rz-lab">
-      <div className={`rz-lab-page${tab === "messages" ? " is-chat" : ""}`}>
+      <div className={`rz-lab-page rz-tab-panel${tab === "messages" ? " is-chat" : ""}`} key={tab}>
         <div className="rz-project-bar">
           {/* Phone keeps the project name and notes above the scrolling tab row. */}
           <div className="rz-project-meta">
             <span className="readout">{project.title || "Project"}</span>
             <WorkspaceBell preview={preview} />
           </div>
-          <div className="rz-toolbar" role="tablist" aria-label="Workspace">
-            {/* Desktop keeps the name inside the same black pill as the tabs. */}
+          <div className="rz-toolbar rz-project-nav" role="tablist" aria-label="Workspace">
             <span className="readout rz-project-inline">{project.title || "Project"}</span>
-            <span className="rz-project-inline"><WorkspaceBell preview={preview} /></span>
-            <i className="split" />
-            {TABS.map(([id, label]) => (
-              <button key={id} type="button" role="tab" aria-selected={tab === id} aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>
-            ))}
+            <div className="rz-project-tabs">
+              {TABS.map(([id, label]) => (
+                <button key={id} type="button" role="tab" aria-selected={tab === id} aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>
+              ))}
+            </div>
+            <div className="rz-project-side rz-project-inline">
+              <span className="rz-avatars" aria-hidden="true"><i>R</i><i>{(project.creator_name || "You").slice(0, 1)}</i></span>
+              {nextDeadlineLabel(phases) && <span className="rz-deadline-chip">{nextDeadlineLabel(phases)}</span>}
+              <WorkspaceBell preview={preview} />
+            </div>
           </div>
         </div>
         {err && <p className="rz-banner" role="alert">{err}</p>}
@@ -363,6 +378,14 @@ export default function ClientWorkspace({ project, preview = false }: { project:
         {tab === "overview" && (
           <div className="rz-overview">
             <StatusPath status={status} compact>
+            <ProjectDashboard input={{
+              phases,
+              deliverables,
+              files: files.filter((file) => file.audience !== "team" && file.audience !== "team_only"),
+              invoices,
+              calls,
+              updates,
+            }} />
             {/* Approve estimate is already on this screen. A second review button is the same step twice. */}
             {!distribute && !canAccept && proposal?.status !== "accepted" && <NextCard status={status} onAct={() => { if (status === "accepted") setTab("payments"); if (status === "proposal_sent") setTab("payments"); if (status === "delivered") setTab("files"); }} />}
             {proposal && canAccept && (
@@ -438,7 +461,7 @@ export default function ClientWorkspace({ project, preview = false }: { project:
             </StatusPath>
           </div>
         )}
-        {tab === "messages" && (preview ? <MessageThread /> : <LiveMessages releaseId={project.id} title={project.title} />)}
+        {tab === "messages" && <WorkspaceChat releaseId={project.id} title={project.title} preview={preview} deliverableTitle={deliverables[0]?.title || (preview ? "Opening shot" : undefined)} />}
         {tab === "payments" && (
           <section className="rz-paylist" aria-label="Payments">
             <h2>Pay</h2>

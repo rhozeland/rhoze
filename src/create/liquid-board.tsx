@@ -4,6 +4,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import GlassStage, { type StageMode } from "./glass-stage";
 import { boardHtml, clamp, shapeRadius, sizeReadout, springStep, GLASS_DEFAULTS, type GlassCard, type GlassShape } from "./glass-math";
+import { boardItemType, isStoredMedia, removedBoardIds } from "./board-store";
 import "./liquid-board.css";
 
 const FILM = "/media/rz-vocal-session.mp4";
@@ -65,6 +66,9 @@ export default function LiquidBoard({ releaseId, seed, shapeOpen = false }: { re
   const [settingsOn, setSettingsOn] = useState(false);
   const [zoom, setZoom] = useState(1);
   const [notice, setNotice] = useState("");
+  const savedIds = useRef<string[]>([]);
+  const boardId = useRef<string>("");
+  const mediaPath = useRef<Record<string, string>>({});
   const [linkDraft, setLinkDraft] = useState("https://");
   const cardsRef = useRef(cards);
   cardsRef.current = cards;
@@ -90,21 +94,57 @@ export default function LiquidBoard({ releaseId, seed, shapeOpen = false }: { re
   useEffect(() => {
     if (!releaseId || releaseId === "preview") return;
     let stop = false;
-    void supabase.from("rz_board_items" as never).select("id,type,payload,x,y").eq("board_id", releaseId).then(({ data, error }) => {
-      if (stop || error || !data?.length) return;
-      const next = (data as { id: string; type: string; payload: GlassCard; x: number; y: number }[]).map((row) => ({ ...row.payload, id: row.id, x: row.x ?? row.payload.x, y: row.y ?? row.payload.y }));
+    void (async () => {
+      // The board row is keyed by the project. Create it if the first open finds none.
+      const found = await supabase.from("rz_boards" as never).select("id").eq("release_id", releaseId).maybeSingle();
+      let id = (found.data as { id?: string } | null)?.id || "";
+      if (!id) {
+        const made = await supabase.from("rz_boards" as never).insert({ id: releaseId, release_id: releaseId } as never).select("id").maybeSingle();
+        id = (made.data as { id?: string } | null)?.id || "";
+      }
+      if (stop || !id) { if (!stop) setNotice("This board is not open for your account."); return; }
+      boardId.current = id;
+      const listed = await supabase.from("rz_board_items" as never).select("id,type,payload,x,y").eq("board_id", id);
+      if (stop || listed.error) return;
+      const rows = (listed.data || []) as { id: string; type: string; payload: GlassCard; x: number; y: number }[];
+      const next: GlassCard[] = [];
+      for (const row of rows) {
+        let url = row.payload?.url || "";
+        if (isStoredMedia(url)) {
+          const signed = await supabase.storage.from("rz-files").createSignedUrl(url, 300);
+          if (signed.data?.signedUrl) {
+            mediaPath.current[signed.data.signedUrl] = url;
+            url = signed.data.signedUrl;
+          }
+        }
+        next.push({ ...row.payload, id: row.id, url, x: row.x ?? row.payload.x, y: row.y ?? row.payload.y });
+      }
+      savedIds.current = next.map((card) => card.id);
       if (next.length) setCards(next);
-    });
+    })();
     return () => { stop = true; };
   }, [releaseId]);
 
   useEffect(() => {
     if (!releaseId || releaseId === "preview") return;
     const handle = window.setTimeout(() => {
-      const rows = cards.map((c) => ({ id: c.id, board_id: releaseId, type: c.kind === "shape" || c.kind === "text" ? "note" : c.kind, payload: c, x: Math.round(c.x), y: Math.round(c.y) }));
-      supabase.from("rz_board_items" as never).upsert(rows as never, { onConflict: "id" }).then(({ error }) => {
-        setNotice(error ? "Saved on this device" : "Saved");
-      });
+      const id = boardId.current;
+      if (!id) return;
+      const rows = cards.map((c) => ({
+        id: c.id,
+        board_id: id,
+        type: boardItemType(c.kind),
+        payload: { ...c, url: mediaPath.current[c.url] || (c.url?.startsWith("blob:") ? "" : c.url) },
+        x: Math.round(c.x),
+        y: Math.round(c.y),
+      }));
+      const gone = removedBoardIds(savedIds.current, cards.map((c) => c.id));
+      void (async () => {
+        if (gone.length) await supabase.from("rz_board_items" as never).delete().in("id", gone);
+        const saved = rows.length ? await supabase.from("rz_board_items" as never).upsert(rows as never, { onConflict: "id" }) : { error: null };
+        if (!saved.error) savedIds.current = cards.map((c) => c.id);
+        setNotice(saved.error ? "The board did not save." : "Saved");
+      })();
     }, 700);
     return () => window.clearTimeout(handle);
   }, [cards, releaseId]);
@@ -225,9 +265,18 @@ export default function LiquidBoard({ releaseId, seed, shapeOpen = false }: { re
     return card;
   };
 
-  const onFile = (file: File) => {
-    const url = URL.createObjectURL(file);
+  const onFile = async (file: File) => {
     const kind = fileKind.current;
+    let url = URL.createObjectURL(file);
+    // Live boards store the file. A blob address would vanish on the next visit.
+    if (releaseId && releaseId !== "preview") {
+      const path = `${releaseId}/board-${uid()}-${file.name}`;
+      const stored = await supabase.storage.from("rz-files").upload(path, file);
+      if (stored.error) { setNotice("The file did not save."); return; }
+      const signed = await supabase.storage.from("rz-files").createSignedUrl(path, 300);
+      url = signed.data?.signedUrl || path;
+      mediaPath.current[url] = path;
+    }
     addCard({ kind, url, w: 360, h: 280, shape: "card", radius: 28, showText: false, title: file.name.replace(/\.[^.]+$/, "") });
   };
 
@@ -356,6 +405,7 @@ export default function LiquidBoard({ releaseId, seed, shapeOpen = false }: { re
         <i className="split" />
         <button type="button" aria-pressed={shapeOn} onClick={() => { setShapeOn((v) => !v); if (!selected.length && cards[0]) setSelected([cards[0].id]); }}>{shapeOn ? "Done" : "Shape"}</button>
         <button type="button" aria-pressed={textOn} onClick={() => { setTextOn((v) => !v); if (!active) addCard({ kind: "text", showText: true, title: "Title", caption: "", w: 340, h: 420 }); }}>Text</button>
+        <button type="button" disabled={!selected.length} onClick={() => { setCards((list) => list.filter((c) => !selected.includes(c.id))); setSelected([]); }}>Delete</button>
         <button type="button" className="is-on" onClick={() => setCodeOn(true)}>Export</button>
       </div>
       <input ref={fileRef} type="file" hidden accept="image/*,video/*" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) onFile(f); }} />

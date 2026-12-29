@@ -153,5 +153,7 @@ describe("phase 1 source guards", () => {
     expect(liveFn).not.toContain("DEMO_DELIVERABLE");
     expect(liveFn).not.toContain("cozal-holy-water");
     expect(readFileSync("src/team/admin-project/AdminProject.tsx", "utf8")).toContain("preview ? ADMIN_PREVIEW_FILES");
+    expect(readFileSync("docs/apply_client_workspace_phase1.sql", "utf8")).toContain("rz_mark_messages_read");
+    expect(readFileSync("src/create/liquid-board.tsx", "utf8")).toContain("removedBoardIds");
   });
 });

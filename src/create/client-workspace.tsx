@@ -2,22 +2,22 @@
 // a rounded artboard, glass cards, and a black pill. Not an admin table.
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import LiquidBoard, { demoBoard } from "./liquid-board";
+import ClientMoodBoard from "./ClientMoodBoard";
 import TakeToRhozeOS from "./TakeToRhozeOS";
 import DistributeButton from "./DistributeButton";
 import RhozeosLink from "./RhozeosLink";
 import { PendingApproval } from "./PendingApproval";
 import { canDistribute, isPendingApproval } from "./workspace-gate";
-import { DeliverablePanel, DepositGate, LiveDeliverables, NextCard, StatusPath, UpdateFeed } from "./portal-panels";
+import { DeliverablePanel, DepositGate, LiveDeliverables, NextCard, UpdateFeed } from "./portal-panels";
+import { proposalIncludes, statusLabel } from "./portal-model";
 import ProjectBooking from "./ProjectBooking";
 import { driveRequest, formatCad } from "./client-access";
-import { proposalIncludes } from "./portal-model";
 import SquarePayForm from "./SquarePayForm";
 import WorkspaceBell from "./WorkspaceBell";
 import WorkspaceFiles, { type BrowseRow } from "./WorkspaceFiles";
 import WorkspaceChat from "./WorkspaceChat";
 import ProjectDashboard from "./ProjectDashboard";
-import { nextDeadlineLabel } from "./workspace-metrics";
+import { formatDay } from "./workspace-metrics";
 import "./liquid-board.css";
 import "./portal.css";
 import "./workspace-phase1.css";
@@ -55,7 +55,7 @@ function fmt(d: string | null) {
   const day = new Date(d + (d.length === 10 ? "T12:00:00" : ""));
   if (Number.isNaN(day.getTime())) return d;
   // Years stay visible so a November date cannot be read as next year by accident.
-  return day.toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric" });
+  return formatDay(d);
 }
 
 function phaseIsStale(due: string | null, status: string) {
@@ -144,10 +144,10 @@ export default function ClientWorkspace({ project, preview = false }: { project:
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState("");
   const [ready, setReady] = useState(preview);
-  const [roadOpen, setRoadOpen] = useState(false);
   const [receipt, setReceipt] = useState("");
   const [accessFile, setAccessFile] = useState("");
-  const [deliverables, setDeliverables] = useState<{ status: string; title: string }[]>(preview ? [{ status: "in_review", title: "Opening shot" }] : []);
+  const [deliverables, setDeliverables] = useState<{ id?: string; status: string; title: string }[]>(preview ? [{ id: "d1", status: "in_review", title: "Opening shot" }] : []);
+  const [versions, setVersions] = useState<{ version: number }[]>(preview ? [{ version: 2 }] : []);
   const [calls, setCalls] = useState<{ slot_start: string }[]>(preview ? [{ slot_start: "2026-12-30T15:00:00.000Z" }] : []);
   const status = liveStatus || project.client_status || "in_production";
   const pending = isPendingApproval(status);
@@ -172,9 +172,9 @@ export default function ClientWorkspace({ project, preview = false }: { project:
       supabase.from("rz_files" as never).select("id,name,kind,audience,storage_path,web_view_link,drive_file_id,drive_parent_id,is_folder,thumbnail_url,mime_type").eq("release_id", id).in("audience", ["team_and_client", "public"]),
       supabase.from("rz_updates" as never).select("id,body,audience,created_at").eq("release_id", id).order("created_at", { ascending: false }),
       supabase.from("rz_proposals" as never).select("scope,price_cents,status,roadmap,valid_until,line_items").eq("release_id", id).order("created_at", { ascending: false }).limit(1),
-      supabase.from("rz_deliverables" as never).select("title,status").eq("release_id", id),
+      supabase.from("rz_deliverables" as never).select("id,title,status").eq("release_id", id),
       supabase.rpc("rz_project_calls" as never, { p_release: id } as never),
-    ]).then(([a, b, c, d, e, f, g, h]) => {
+    ]).then(async ([a, b, c, d, e, f, g, h]) => {
       if (a.data) setPhases(a.data as Phase[]);
       if (b.data) setMiles(b.data as Mile[]);
       if (c.data) setInvoices(c.data as Invoice[]);
@@ -182,7 +182,15 @@ export default function ClientWorkspace({ project, preview = false }: { project:
       if (e.data) setUpdates(e.data as UpdateRow[]);
       const row = (f.data as { scope: string; price_cents: number; status: string; roadmap?: unknown; valid_until?: string | null; line_items?: { label: string; qty: number; unit_cents: number }[] }[] | null)?.[0];
       if (row) setProposal(row);
-      if (g.data) setDeliverables(g.data as { status: string; title: string }[]);
+      if (g.data) {
+        const rows = g.data as { id: string; status: string; title: string }[];
+        setDeliverables(rows);
+        // Revisions used come from stored version numbers, not from a guessed count.
+        if (rows.length) {
+          const listed = await supabase.from("rz_deliverable_versions" as never).select("version").in("deliverable_id", rows.map((row) => row.id));
+          if (listed.data) setVersions(listed.data as { version: number }[]);
+        }
+      }
       if (h.data) setCalls(h.data as { slot_start: string }[]);
       setReady(true);
     }).catch(() => {
@@ -358,7 +366,6 @@ export default function ClientWorkspace({ project, preview = false }: { project:
             </div>
             <div className="rz-project-side rz-project-inline">
               <span className="rz-avatars" aria-hidden="true"><i>R</i><i>{(project.creator_name || "You").slice(0, 1)}</i></span>
-              {nextDeadlineLabel(phases) && <span className="rz-deadline-chip">{nextDeadlineLabel(phases)}</span>}
               <WorkspaceBell preview={preview} />
             </div>
           </div>
@@ -376,26 +383,34 @@ export default function ClientWorkspace({ project, preview = false }: { project:
           </article>
         )}
         {tab === "overview" && (
-          <div className="rz-overview">
-            <StatusPath status={status} compact>
-            <ProjectDashboard input={{
-              phases,
+          <ProjectDashboard
+            title={project.title || "Project"}
+            cover={project.cover_url || files.find((file) => file.thumbnail_url)?.thumbnail_url || null}
+            statusLabel={statusLabel(status)}
+            phases={roadCards.map((card) => ({ id: card.id, title: card.title, due_on: card.due, status: paid ? card.status : "planned" }))}
+            paid={paid}
+            metrics={{
               deliverables,
+              versions,
               files: files.filter((file) => file.audience !== "team" && file.audience !== "team_only"),
               invoices,
               calls,
               updates,
-            }} />
-            {/* Approve estimate is already on this screen. A second review button is the same step twice. */}
-            {!distribute && !canAccept && proposal?.status !== "accepted" && <NextCard status={status} onAct={() => { if (status === "accepted") setTab("payments"); if (status === "proposal_sent") setTab("payments"); if (status === "delivered") setTab("files"); }} />}
+            }}
+            action={(
+              <div className="rz-hero-action">
+                {canAccept && <button type="button" className="rz-pill rz-pill-accent" onClick={acceptProposal}>Approve estimate</button>}
+                {proposal?.status === "accepted" && !paid && <button type="button" className="rz-pill rz-pill-accent" onClick={() => setTab("payments")}>Go to payment</button>}
+                {!distribute && !canAccept && proposal?.status !== "accepted" && <NextCard status={status} onAct={() => { if (status === "accepted") setTab("payments"); if (status === "proposal_sent") setTab("payments"); if (status === "delivered") setTab("files"); }} />}
+              </div>
+            )}
+            updates={!ready
+              ? <div className="rz-skel-card" aria-label="Loading updates"><p>Loading updates.</p></div>
+              : <UpdateFeed rows={updates.map((u) => ({ id: u.id, body: u.body, created_at: new Date(u.created_at).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) }))} />}
+          >
             {proposal && canAccept && (
               <article className="rz-estimate">
-                <div className="rz-estimate-head">
-                  <div>
-                    <h2>Review your estimate</h2>
-                  </div>
-                  <p className="rz-estimate-amount">{formatCad(proposal.price_cents)}</p>
-                </div>
+                <h2>Review your estimate</h2>
                 <p className="rz-next-copy">{included[0] || "Full payment, due up front in CAD."}</p>
                 <p className="rz-estimate-label">Included</p>
                 <div className="rz-line-table">
@@ -404,62 +419,48 @@ export default function ClientWorkspace({ project, preview = false }: { project:
                   )) : included.slice(1).map((item) => (
                     <div key={item} className="rz-line-item"><span>{item}</span><span /></div>
                   ))}
+                  {/* The total appears once, on this row. */}
                   <div className="rz-line-item is-total"><span>Total</span><span>{formatCad(proposal.price_cents)}</span></div>
                 </div>
                 {proposal.valid_until && <p className="rz-next-copy">Valid through {fmt(proposal.valid_until)}</p>}
                 <p className="rz-next-copy">You'll pay on the next step.</p>
                 <div className="rz-estimate-actions">
-                  <button type="button" className="rz-pill rz-pill-accent" onClick={acceptProposal}>Approve estimate</button>
                   <button type="button" className="rz-pill rz-pill--glass" onClick={() => void askChanges()}>Request changes</button>
                 </div>
               </article>
             )}
-            {proposal?.status === "accepted" && !paid && (
-              <article className="rz-estimate">
-                <h2>Estimate approved</h2>
-                <button type="button" className="rz-pill" onClick={() => setTab("payments")}>Go to payment</button>
-              </article>
-            )}
-          {/* Ink, white, and one dark accent. The old dune painting is gone. */}
-          <div className="rz-road rz-road-plain">
-            <div className="rz-road-head">
-              <b>Roadmap</b>
-              <span>{!paid && cards.length ? "Roadmap available after payment" : cards.length ? `Phase ${phaseIndex} of ${cards.length}` : "No phases yet"}{current ? ` · ${current.title}` : ""}</span>
+            {/* Planned dates stay visible before payment, so the client can see the shape of the work. */}
+            <div className="rz-road rz-road-plain">
+              <div className="rz-road-head">
+                <b>Roadmap</b>
+                <span>{!paid && cards.length ? "Planned dates" : cards.length ? `Phase ${phaseIndex} of ${cards.length}` : "No phases yet"}{current ? ` · ${current.title}` : ""}</span>
+              </div>
+              {cards.length > 0 && (
+              <div className="rz-road-rows">
+                {roadCards.map((c, i) => {
+                  const approved = paid && (c.status === "approved" || c.status === "done");
+                  const stale = phaseIsStale(c.due, c.status);
+                  return (
+                  <article key={c.id} className={`rz-road-row${paid && c.status === "in_progress" ? " is-now" : ""}`}>
+                    <p className="rz-road-kicker">Phase {i + 1}</p>
+                    <h3>{c.title}</h3>
+                    <p className="rz-road-date">{fmt(c.due)}</p>
+                    <p className="rz-road-state">{stale ? "Needs team review" : paid ? (statusWord[c.status] || "Upcoming") : "Planned"}</p>
+                    {approved ? <span className="rz-road-chip">Approved</span> : paid ? (
+                      <div className="rz-road-actions">
+                        <button type="button" disabled={!c.mile} onClick={() => c.mile && decide(c.mile, "approved")}>Approve</button>
+                        <button type="button" className="quiet" disabled={!c.mile} onClick={() => c.mile && decide(c.mile, "changes_requested")}>Request changes</button>
+                      </div>
+                    ) : null}
+                  </article>
+                  );
+                })}
+              </div>
+              )}
+              {cards.length === 0 && <p className="rz-status">The roadmap appears here when Rhozeland publishes the plan.</p>}
             </div>
-            {!paid && cards.length > 0 && (
-              <button type="button" className="rz-file-link rz-road-toggle" onClick={() => setRoadOpen((v) => !v)}>{roadOpen ? "Hide planned dates" : "View planned dates"}</button>
-            )}
-            {(paid || roadOpen) && (
-            <div className="rz-road-rows">
-              {roadCards.map((c, i) => {
-                const approved = paid && (c.status === "approved" || c.status === "done");
-                const stale = phaseIsStale(c.due, c.status);
-                return (
-                <article key={c.id} className={`rz-road-row${paid && c.status === "in_progress" ? " is-now" : ""}`}>
-                  <p className="rz-road-kicker">Phase {i + 1}</p>
-                  <h3>{c.title}</h3>
-                  <p className="rz-road-date">{fmt(c.due)}</p>
-                  <p className="rz-road-state">{stale ? "Needs team review" : paid ? (statusWord[c.status] || "Upcoming") : "Planned"}</p>
-                  {approved ? <span className="rz-road-chip">Approved</span> : paid ? (
-                    <div className="rz-road-actions">
-                      <button type="button" disabled={!c.mile} onClick={() => c.mile && decide(c.mile, "approved")}>Approve</button>
-                      <button type="button" className="quiet" disabled={!c.mile} onClick={() => c.mile && decide(c.mile, "changes_requested")}>Request changes</button>
-                    </div>
-                  ) : null}
-                </article>
-                );
-              })}
-            </div>
-            )}
-            {cards.length === 0 && <p className="rz-status">The roadmap appears here when Rhozeland publishes the plan.</p>}
-          </div>
-          {paid && !distribute && <TakeToRhozeOS project={project} startOpen={sheetOpen} asCard />}
-            {/* Updates stay in the same column as the cards above. */}
-            {!ready
-              ? <div className="rz-skel-card" aria-label="Loading updates"><p>Loading updates.</p></div>
-              : <UpdateFeed rows={updates.map((u) => ({ id: u.id, body: u.body, created_at: new Date(u.created_at).toLocaleString("en-CA", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) }))} />}
-            </StatusPath>
-          </div>
+            {paid && !distribute && <TakeToRhozeOS project={project} startOpen={sheetOpen} asCard />}
+          </ProjectDashboard>
         )}
         {tab === "messages" && <WorkspaceChat releaseId={project.id} title={project.title} preview={preview} deliverableTitle={deliverables[0]?.title || (preview ? "Opening shot" : undefined)} />}
         {tab === "payments" && (
@@ -518,7 +519,7 @@ export default function ClientWorkspace({ project, preview = false }: { project:
           </section>
         )}
         {tab === "calls" && <ProjectBooking releaseId={project.id} preview={preview} empty={blank} onRequest={() => setTab("messages")} />}
-        {tab === "board" && <div className="rz-board-wrap"><LiquidBoard releaseId={preview ? undefined : project.id} seed={preview ? demoBoard() : undefined} shapeOpen={preview} /></div>}
+        {tab === "board" && <div className="rz-board-wrap"><ClientMoodBoard releaseId={preview ? undefined : project.id} preview={preview} /></div>}
         {tab === "files" && (
           <div className="rz-files-stack">
           {preview ? <DeliverablePanel empty={blank} /> : <LiveDeliverables releaseId={project.id} />}

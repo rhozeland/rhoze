@@ -11,6 +11,10 @@ export type ChatRow = {
   name?: string;
 };
 
+export type ChatGroup =
+  | { kind: "day"; id: string; label: string }
+  | { kind: "cluster"; id: string; mine: boolean; name: string; rows: ChatRow[] };
+
 export function dayLabel(iso: string, now = new Date()) {
   const day = new Date(iso);
   if (Number.isNaN(day.getTime())) return "";
@@ -28,17 +32,30 @@ export function timeLabel(iso: string) {
   return day.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
 }
 
-/** Insert a day chip whenever the calendar day changes. */
-export function groupMessages(rows: ChatRow[], now = new Date()) {
-  const out: ({ kind: "day"; id: string; label: string } | { kind: "msg"; row: ChatRow })[] = [];
-  let last = "";
+/** Day chips, then runs of messages from the same person. */
+export function groupMessages(rows: ChatRow[], now = new Date()): ChatGroup[] {
+  const out: ChatGroup[] = [];
+  let lastDay = "";
+  let cluster: Extract<ChatGroup, { kind: "cluster" }> | null = null;
   for (const row of rows) {
     const label = dayLabel(row.created_at, now);
-    if (label && label !== last) {
+    if (label && label !== lastDay) {
       out.push({ kind: "day", id: `day-${label}-${row.id}`, label });
-      last = label;
+      lastDay = label;
+      cluster = null;
     }
-    out.push({ kind: "msg", row });
+    if (cluster && cluster.mine === row.mine) {
+      cluster.rows.push(row);
+      continue;
+    }
+    cluster = {
+      kind: "cluster",
+      id: `cluster-${row.id}`,
+      mine: row.mine,
+      name: row.name || (row.mine ? "You" : "Rhozeland"),
+      rows: [row],
+    };
+    out.push(cluster);
   }
   return out;
 }
@@ -56,7 +73,17 @@ export function canPostMessage(opts: { signedIn: boolean; reader: boolean; body:
   return Boolean(opts.body.trim() || opts.hasFile);
 }
 
-export function shareLinkBody(kind: "board" | "deliverable", title: string) {
+export function shareLinkBody(kind: "board" | "deliverable", title: string, href: string) {
   const label = title.trim() || (kind === "board" ? "Board" : "Deliverable");
-  return kind === "board" ? `Board: ${label}` : `Deliverable: ${label}`;
+  const head = kind === "board" ? `Board: ${label}` : `Deliverable: ${label}`;
+  return `${head}\n${href}`;
+}
+
+/** A shared board or deliverable message carries a workspace path on the second line. */
+export function parseShare(body: string) {
+  const [head, href] = String(body || "").split("\n");
+  if (!href || !href.startsWith("/workspace/")) return null;
+  if (head.startsWith("Board: ")) return { kind: "board" as const, label: head.slice(7), href };
+  if (head.startsWith("Deliverable: ")) return { kind: "deliverable" as const, label: head.slice(13), href };
+  return null;
 }

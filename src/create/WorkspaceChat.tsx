@@ -1,21 +1,17 @@
-// Project chat. Bubbles, day groups, attachments, and share links.
+// Project chat. Grouped bubbles, large attachment previews, and an attach menu.
 // Live threads read and write rz_messages. Preview stays on sample rows.
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { DEMO_MESSAGES } from "./portal-model";
-import { attachmentKind, canPostMessage, groupMessages, shareLinkBody, timeLabel, type ChatRow } from "./message-model";
+import { attachmentKind, canPostMessage, groupMessages, parseShare, shareLinkBody, timeLabel, type ChatRow } from "./message-model";
 
 function previewRows(): ChatRow[] {
-  return DEMO_MESSAGES.filter((row) => !("day" in row && row.day)).map((row, i) => ({
-    id: row.id,
-    body: "body" in row ? String(row.body || "") : "",
-    mine: "mine" in row ? Boolean(row.mine) : false,
-    created_at: i === 2 ? "2026-12-29T16:02:00" : i === 1 ? "2026-12-28T14:40:00" : "2026-12-28T14:14:00",
-    read_at: "read" in row && row.read ? "2026-12-29T12:00:00.000Z" : null,
-    attachment_path: "file" in row ? String(row.file || "") : null,
-    attachment_url: "thumb" in row ? String(row.thumb || "") : null,
-    name: "name" in row ? String(row.name || "") : "Rhozeland",
-  }));
+  // The viewer is the client. Their lines sit on the right.
+  return [
+    { id: "a", body: "The opening shot is in. Have a look when you can.", mine: false, created_at: "2026-12-28T14:14:00", name: "Rhozeland" },
+    { id: "b", body: "Love the colour. Can the sky sit a little lower?", mine: true, created_at: "2026-12-28T14:40:00", read_at: "2026-12-29T12:00:00.000Z", name: "You" },
+    { id: "b2", body: "The first frame can stay as it is.", mine: true, created_at: "2026-12-28T14:41:00", read_at: "2026-12-29T12:00:00.000Z", name: "You" },
+    { id: "c", body: "Done. The new version is in Deliverables.", mine: false, created_at: "2026-12-29T16:02:00", attachment_path: "Opening-v2.jpg", attachment_url: "/images/cozal-holy-water-thumb.webp", name: "Rhozeland" },
+  ];
 }
 
 export default function WorkspaceChat({
@@ -32,8 +28,10 @@ export default function WorkspaceChat({
   const [loading, setLoading] = useState(!preview);
   const [sending, setSending] = useState(false);
   const [note, setNote] = useState("");
+  const [menu, setMenu] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const logRef = useRef<HTMLDivElement>(null);
+  const room = preview ? "/workspace/preview" : `/workspace/${releaseId}`;
 
   const sign = async (path: string | null | undefined) => {
     if (!path || path.startsWith("/") || path.startsWith("http")) return path || null;
@@ -87,6 +85,7 @@ export default function WorkspaceChat({
   const post = async (body: string, file?: File | null) => {
     if (!canPostMessage({ signedIn: Boolean(me), reader: true, body, hasFile: Boolean(file) })) return;
     setSending(true);
+    setMenu(false);
     if (preview) {
       const url = file ? URL.createObjectURL(file) : null;
       setRows((list) => [...list, {
@@ -118,45 +117,68 @@ export default function WorkspaceChat({
   };
 
   const grouped = groupMessages(rows);
+  const lastMine = [...rows].reverse().find((row) => row.mine);
 
   return (
     <section className="rz-chat" aria-label="Messages">
       <header className="rz-chat-head">
-        <span className="rz-avatars" aria-hidden="true"><i>R</i><i>You</i></span>
+        <span className="rz-avatars" aria-hidden="true"><i>R</i><i>Y</i></span>
         <div><b>{title || "Project"}</b><small>Rhozeland</small></div>
       </header>
       <div className="rz-chat-log" ref={logRef}>
         {loading && <div className="rz-skel-card" aria-label="Loading messages"><p>Loading messages.</p></div>}
         {!loading && rows.length === 0 && <p className="rz-chat-empty">No messages yet. Write to Rhozeland below.</p>}
         {grouped.map((item) => item.kind === "day" ? <p key={item.id} className="rz-day">{item.label}</p> : (
-          <article key={item.row.id} className={`rz-bubble${item.row.mine ? " mine" : ""}${sending && item.row.id === rows[rows.length - 1]?.id ? " is-new" : ""}`}>
-            <i aria-hidden="true">{item.row.mine ? "A" : "R"}</i>
-            <div className="txt">
-              <strong>{item.row.name || (item.row.mine ? "You" : "Rhozeland")}</strong>
-              {item.row.body && <p>{item.row.body}</p>}
-              {item.row.attachment_path && (
-                <a className="rz-filechip" href={item.row.attachment_url || undefined} target="_blank" rel="noreferrer">
-                  {attachmentKind(item.row.attachment_path) === "image" && item.row.attachment_url && <img src={item.row.attachment_url} alt="" />}
-                  {attachmentKind(item.row.attachment_path) === "video" && item.row.attachment_url && <video src={item.row.attachment_url} muted />}
-                  <span>{item.row.attachment_path.split("/").pop()}</span>
-                </a>
-              )}
-              <small>{timeLabel(item.row.created_at)}{item.row.mine ? (item.row.read_at ? " · Read" : " · Sent") : ""}</small>
-            </div>
-          </article>
+          <div key={item.id} className={`rz-cluster${item.mine ? " mine" : ""}`}>
+            {!item.mine && <p className="rz-cluster-name">{item.name}</p>}
+            {item.rows.map((row, index) => {
+              const share = parseShare(row.body);
+              const last = index === item.rows.length - 1;
+              const kind = attachmentKind(row.attachment_path);
+              return (
+                <article key={row.id} className={`rz-bubble${row.mine ? " mine" : ""}${sending && row.id === rows[rows.length - 1]?.id ? " is-new" : ""}`}>
+                  {last && <i aria-hidden="true">{row.mine ? "Y" : "R"}</i>}
+                  {!last && <i className="rz-bubble-gap" aria-hidden="true" />}
+                  <div className="txt">
+                    {share ? (
+                      <a className="rz-share-card" href={share.href}>{share.kind === "board" ? "Board" : "Deliverable"} · {share.label}</a>
+                    ) : row.body ? <p>{row.body}</p> : null}
+                    {row.attachment_path && (
+                      <a className={`rz-filechip${kind === "image" || kind === "video" ? " is-media" : ""}`} href={row.attachment_url || undefined} target="_blank" rel="noreferrer">
+                        {kind === "image" && row.attachment_url && <img src={row.attachment_url} alt="" />}
+                        {kind === "video" && row.attachment_url && <video src={row.attachment_url} muted controls />}
+                        {kind === "file" && <span>{row.attachment_path.split("/").pop()}</span>}
+                      </a>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+            <small className="rz-cluster-meta">
+              {timeLabel(item.rows[item.rows.length - 1].created_at)}
+              {item.mine && item.rows[item.rows.length - 1].id === lastMine?.id ? (item.rows[item.rows.length - 1].read_at ? " · Read" : " · Sent") : ""}
+            </small>
+          </div>
         ))}
       </div>
       {note && <p className="rz-banner" role="alert">{note}</p>}
-      <div className="rz-chat-share">
-        <button type="button" onClick={() => void post(shareLinkBody("board", title || "Project"))}>Share board</button>
-        {deliverableTitle && <button type="button" onClick={() => void post(shareLinkBody("deliverable", deliverableTitle))}>Share deliverable</button>}
-      </div>
       <form className="rz-composer" onSubmit={send}>
-        <button type="button" className="quiet" aria-label="Attach" onClick={() => fileRef.current?.click()}><svg viewBox="0 0 24 24"><path d="m21 12-8.5 8.5a5 5 0 0 1-7-7L13 6a3.5 3.5 0 0 1 5 5l-7.5 7.5a2 2 0 0 1-3-3L15 8"/></svg></button>
+        <div className="rz-attach">
+          <button type="button" className="quiet" aria-label="Attach" aria-expanded={menu} onClick={() => setMenu((v) => !v)}>
+            <svg viewBox="0 0 24 24"><path d="m21 12-8.5 8.5a5 5 0 0 1-7-7L13 6a3.5 3.5 0 0 1 5 5l-7.5 7.5a2 2 0 0 1-3-3L15 8"/></svg>
+          </button>
+          {menu && (
+            <div className="rz-attach-menu" role="menu">
+              <button type="button" role="menuitem" onClick={() => fileRef.current?.click()}>Photo or file</button>
+              <button type="button" role="menuitem" onClick={() => void post(shareLinkBody("board", title || "Project", `${room}?tab=board`))}>Share board</button>
+              {deliverableTitle && <button type="button" role="menuitem" onClick={() => void post(shareLinkBody("deliverable", deliverableTitle, `${room}?tab=files`))}>Share deliverable</button>}
+            </div>
+          )}
+        </div>
         <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Message Rhozeland" aria-label="Message" />
         <button type="submit" aria-label="Send" disabled={sending}><svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></button>
       </form>
-      <input ref={fileRef} type="file" hidden accept="image/*,video/*,.pdf,.txt" onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; if (file) void post(text.trim(), file); }} />
+      <input ref={fileRef} type="file" hidden accept="image/*,video/*,.pdf,.txt" onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; setMenu(false); if (file) void post(text.trim(), file); }} />
     </section>
   );
 }

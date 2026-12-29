@@ -18,25 +18,33 @@ alter table public.pay_stubs add column if not exists period_end date;
 alter table public.pay_stubs add column if not exists statement_pay_date date;
 
 -- Copy any rate still sitting on profiles into the private payroll row.
-insert into public.payroll_profiles (user_id, hourly_rate_cents, wage)
-select p.id, coalesce(p.hourly_rate_cents, 0), p.wage
-from public.profiles p
-where coalesce(p.hourly_rate_cents, 0) > 0 or nullif(trim(p.wage), '') is not null
-on conflict (user_id) do update
-set hourly_rate_cents = case
-      when public.payroll_profiles.hourly_rate_cents = 0 then excluded.hourly_rate_cents
-      else public.payroll_profiles.hourly_rate_cents
-    end,
-    wage = coalesce(public.payroll_profiles.wage, excluded.wage);
+-- A later migration drops these columns. Skip the copy when they are already gone.
+do $$
+begin
+  if exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'profiles' and column_name = 'hourly_rate_cents'
+  ) then
+    insert into public.payroll_profiles (user_id, hourly_rate_cents, wage)
+    select p.id, coalesce(p.hourly_rate_cents, 0), p.wage
+    from public.profiles p
+    where coalesce(p.hourly_rate_cents, 0) > 0 or nullif(trim(p.wage), '') is not null
+    on conflict (user_id) do update
+    set hourly_rate_cents = case
+          when public.payroll_profiles.hourly_rate_cents = 0 then excluded.hourly_rate_cents
+          else public.payroll_profiles.hourly_rate_cents
+        end,
+        wage = coalesce(public.payroll_profiles.wage, excluded.wage);
 
--- Public profile columns no longer hold staff pay.
-update public.profiles
-set hourly_rate_cents = 0,
-    wage = null
-where hourly_rate_cents <> 0 or wage is not null;
+    update public.profiles
+    set hourly_rate_cents = 0,
+        wage = null
+    where hourly_rate_cents <> 0 or wage is not null;
 
-revoke select (hourly_rate_cents, wage) on public.profiles from authenticated, anon;
-revoke update (hourly_rate_cents, wage) on public.profiles from authenticated, anon;
+    revoke select (hourly_rate_cents, wage) on public.profiles from authenticated, anon;
+    revoke update (hourly_rate_cents, wage) on public.profiles from authenticated, anon;
+  end if;
+end $$;
 
 -- A person may read their own rate. Only finance access may change it.
 drop function if exists public.profile_pay(uuid);
@@ -106,6 +114,12 @@ language plpgsql
 set search_path = public
 as $$
 begin
+  if not exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'profiles' and column_name = 'hourly_rate_cents'
+  ) then
+    return new;
+  end if;
   if new.hourly_rate_cents is distinct from old.hourly_rate_cents
      or new.wage is distinct from old.wage
      or new.payment_method is distinct from old.payment_method

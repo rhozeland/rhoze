@@ -123,9 +123,11 @@ export default function Leaderboard() {
       const { error } = await supabase.from("profiles").update({
         community_username: editDraft.username.trim() || null,
         email: editDraft.email.trim() || null,
-        payment_email: editDraft.pay.trim() || null,
         social_handle: stringifySocials(editDraft.socials),
       }).eq("id", editingProfile.id);
+      if (!error && editDraft.pay.trim()) {
+        await (supabase as any).from("payroll_profiles").upsert({ user_id: editingProfile.id, payment_email: editDraft.pay.trim() }, { onConflict: "user_id" });
+      }
       if (error) throw error;
       toast({ title: "Profile updated" });
       setEditingProfile(null);

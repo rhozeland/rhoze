@@ -6,8 +6,20 @@
 
 -- Staff pay lives on profiles today, and every signed-in teammate can read the row.
 -- Hide the pay columns. A person still reads their own rate through profile_pay().
-revoke select (hourly_rate_cents, wage, payment_method, payment_email) on public.profiles from authenticated, anon;
-revoke update (hourly_rate_cents, wage, payment_method, payment_email) on public.profiles from authenticated, anon;
+do $$
+begin
+  if exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'profiles' and column_name = 'hourly_rate_cents'
+  ) then
+    revoke select (hourly_rate_cents, wage, payment_method, payment_email) on public.profiles from authenticated, anon;
+    revoke update (hourly_rate_cents, wage, payment_method, payment_email) on public.profiles from authenticated, anon;
+  end if;
+end $$;
+
+-- A later migration widens this return type. Drop first so a re-run does not fail.
+drop function if exists public.profile_pay(uuid);
+drop function if exists public.profile_pay_roster();
 
 create or replace function public.profile_pay(p_user uuid)
 returns table (
@@ -71,6 +83,12 @@ set search_path = public
 as $$
 begin
   -- SQL editor migrations run as postgres with no auth.uid(). Let that path through.
+  if not exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'profiles' and column_name = 'hourly_rate_cents'
+  ) then
+    return new;
+  end if;
   if (select auth.uid()) is not null
      and (new.hourly_rate_cents is distinct from old.hourly_rate_cents
       or new.wage is distinct from old.wage
@@ -119,7 +137,15 @@ revoke all on function public.timesheet_entry_pay(uuid) from public, anon;
 grant execute on function public.timesheet_entry_pay(uuid) to authenticated;
 
 -- Hide the rate columns themselves. Hour approval still reads the rest of the row.
-revoke select (rate_amount_cents, expense_cents) on public.timesheet_entries from authenticated, anon;
+do $$
+begin
+  if exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'timesheet_entries' and column_name = 'rate_amount_cents'
+  ) then
+    revoke select (rate_amount_cents, expense_cents) on public.timesheet_entries from authenticated, anon;
+  end if;
+end $$;
 
 create or replace function public.timesheet_entries_pay(p_sheet_ids uuid[])
 returns table (id uuid, rate_amount_cents integer, expense_cents integer)

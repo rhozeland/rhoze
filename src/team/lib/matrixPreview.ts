@@ -2,7 +2,7 @@
 import type { MatrixPerson, MatrixTask, TeamObjective } from "./priorityMatrix";
 
 export const PREVIEW_ME = "preview-alex";
-export const PREVIEW_VANSHIKA = "preview-jordan";
+export const PREVIEW_JORDAN = "preview-jordan";
 
 export const previewPeople: MatrixPerson[] = [
   { id: "preview-alex", display_name: "Alex Rivera", email: "alex.rivera@example.test", department: "operations" },

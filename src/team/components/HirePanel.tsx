@@ -86,12 +86,16 @@ export default function HirePanel() {
           department: form.department,
           employment_status: "active",
           started_at: form.started_at || null,
-          phone: form.phone.trim() || null,
-          internal_notes: form.notes.trim() || null,
           email,
         })
         .eq("id", userId);
       if (pErr) throw pErr;
+      const { error: hrErr } = await (supabase as any).from("profile_hr").upsert({
+        user_id: userId,
+        phone: form.phone.trim() || null,
+        internal_notes: form.notes.trim() || null,
+      }, { onConflict: "user_id" });
+      if (hrErr) throw hrErr;
 
       const { error: payErr } = await supabase.from("payroll_profiles").upsert(
         {

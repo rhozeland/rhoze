@@ -268,8 +268,21 @@ export default function RoleManager() {
 
   const setEmp = useMutation({
     mutationFn: async ({ userId, patch }: { userId: string; patch: Record<string, any> }) => {
-      const { error } = await supabase.from("profiles").update(patch as any).eq("id", userId);
-      if (error) throw error;
+      const hrKeys = ["phone", "address", "date_of_birth", "emergency_contact_name", "emergency_contact_relation", "emergency_contact_phone", "employment_notes", "internal_notes"];
+      const hrPatch: Record<string, any> = {};
+      const profilePatch: Record<string, any> = {};
+      Object.entries(patch).forEach(([key, value]) => {
+        if (hrKeys.includes(key)) hrPatch[key] = value;
+        else profilePatch[key] = value;
+      });
+      if (Object.keys(profilePatch).length) {
+        const { error } = await supabase.from("profiles").update(profilePatch as any).eq("id", userId);
+        if (error) throw error;
+      }
+      if (Object.keys(hrPatch).length) {
+        const { error } = await (supabase as any).from("profile_hr").upsert({ user_id: userId, ...hrPatch }, { onConflict: "user_id" });
+        if (error) throw error;
+      }
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["all-profiles"] });
@@ -1546,7 +1559,7 @@ function MastersheetPanel({ userId }: { userId: string }) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("profiles")
-        .select("work_type, stage_name, program")
+        .select("work_type, alias, program")
         .eq("id", userId)
         .maybeSingle();
       if (error) throw error;
@@ -1600,8 +1613,21 @@ function MastersheetPanel({ userId }: { userId: string }) {
         if (payError) throw payError;
       }
       if (Object.keys(patch).length === 0) return;
-      const { error } = await supabase.from("profiles").update(patch as any).eq("id", userId);
-      if (error) throw error;
+      const hrKeys = ["phone", "address", "date_of_birth", "emergency_contact_name", "emergency_contact_relation", "emergency_contact_phone", "employment_notes", "internal_notes"];
+      const hrPatch: Record<string, any> = {};
+      const profilePatch: Record<string, any> = {};
+      Object.entries(patch).forEach(([key, value]) => {
+        if (hrKeys.includes(key)) hrPatch[key] = value;
+        else profilePatch[key] = value;
+      });
+      if (Object.keys(profilePatch).length) {
+        const { error } = await supabase.from("profiles").update(profilePatch as any).eq("id", userId);
+        if (error) throw error;
+      }
+      if (Object.keys(hrPatch).length) {
+        const { error } = await (supabase as any).from("profile_hr").upsert({ user_id: userId, ...hrPatch }, { onConflict: "user_id" });
+        if (error) throw error;
+      }
     },
     onSuccess: () => {
       toast({ title: "Mastersheet saved" });

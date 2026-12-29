@@ -36,13 +36,7 @@ begin
      or new.employment_status is distinct from old.employment_status
      or new.started_at is distinct from old.started_at
      or new.ended_at is distinct from old.ended_at
-     or new.program is distinct from old.program
-     or new.internal_notes is distinct from old.internal_notes
-     or new.employment_notes is distinct from old.employment_notes
-     or new.hourly_rate_cents is distinct from old.hourly_rate_cents
-     or new.wage is distinct from old.wage
-     or new.payment_method is distinct from old.payment_method
-     or new.payment_email is distinct from old.payment_email then
+     or new.program is distinct from old.program then
     raise exception 'those profile fields are locked';
   end if;
   return new;
@@ -60,11 +54,19 @@ create policy "Users update own profile (member fields)"
   with check (id = (select auth.uid()));
 
 -- Personal fields stay with the person and admins. Internal notes stay with admins.
-revoke select (
-  date_of_birth, phone, address,
-  emergency_contact_name, emergency_contact_relation, emergency_contact_phone,
-  employment_notes, internal_notes
-) on public.profiles from authenticated, anon;
+do $$
+begin
+  if exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'profiles' and column_name = 'date_of_birth'
+  ) then
+    revoke select (
+      date_of_birth, phone, address,
+      emergency_contact_name, emergency_contact_relation, emergency_contact_phone,
+      employment_notes, internal_notes
+    ) on public.profiles from authenticated, anon;
+  end if;
+end $$;
 
 create or replace function public.profile_private(p_user uuid)
 returns table (
@@ -91,6 +93,16 @@ begin
   if p_user is distinct from (select auth.uid()) and not v_admin then
     raise exception 'profile is private';
   end if;
+  if to_regclass('public.profile_hr') is not null then
+    return query
+      select h.date_of_birth, h.phone, h.address,
+             h.emergency_contact_name, h.emergency_contact_relation, h.emergency_contact_phone,
+             h.employment_notes,
+             case when v_admin then h.internal_notes else null end
+      from public.profile_hr h
+      where h.user_id = p_user;
+    return;
+  end if;
   return query
     select p.date_of_birth, p.phone, p.address,
            p.emergency_contact_name, p.emergency_contact_relation, p.emergency_contact_phone,
@@ -107,20 +119,25 @@ grant execute on function public.profile_private(uuid) to authenticated;
 alter table public.payroll_profiles add column if not exists payment_method text;
 alter table public.payroll_profiles add column if not exists payment_email text;
 
-insert into public.payroll_profiles (user_id, payment_method, payment_email)
-select p.id, p.payment_method, p.payment_email
-from public.profiles p
-where p.payment_method is not null or p.payment_email is not null
-on conflict (user_id) do update
-set payment_method = coalesce(public.payroll_profiles.payment_method, excluded.payment_method),
-    payment_email = coalesce(public.payroll_profiles.payment_email, excluded.payment_email);
+do $$
+begin
+  if exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'profiles' and column_name = 'payment_email'
+  ) then
+    insert into public.payroll_profiles (user_id, payment_method, payment_email)
+    select p.id, p.payment_method, p.payment_email
+    from public.profiles p
+    where p.payment_method is not null or p.payment_email is not null
+    on conflict (user_id) do update
+    set payment_method = coalesce(public.payroll_profiles.payment_method, excluded.payment_method),
+        payment_email = coalesce(public.payroll_profiles.payment_email, excluded.payment_email);
 
-update public.profiles
-set payment_method = null, payment_email = null
-where payment_method is not null or payment_email is not null;
-
-revoke select (payment_method, payment_email) on public.profiles from authenticated, anon;
-revoke update (payment_method, payment_email) on public.profiles from authenticated, anon;
+    update public.profiles
+    set payment_method = null, payment_email = null
+    where payment_method is not null or payment_email is not null;
+  end if;
+end $$;
 
 drop function if exists public.profile_pay(uuid);
 drop function if exists public.profile_pay_roster();
@@ -209,7 +226,7 @@ begin
       select count(*) into v_bad
       from public.timesheet_entries e
       where e.timesheet_id = new.id
-        and (coalesce(e.hours, 0) > 0 or coalesce(e.expense_cents, 0) > 0)
+        and coalesce(e.hours, 0) > 0
         and (
           length(btrim(coalesce(e.deliverable, ''))) < 12
           or (e.project_id is null and e.release_id is null and coalesce(e.internal_area, '') = '')

@@ -213,7 +213,20 @@ export default function TimesheetEditor({
       setLocalEntries((rows) => rows.map((row) => row.id === id ? { ...row, ...patch } as any : row));
       return;
     }
-    const { error } = await supabase.from("timesheet_entries").update(patch as any).eq("id", id);
+    const payPatch: Record<string, unknown> = {};
+    const entryPatch: Record<string, unknown> = { ...patch };
+    if ("rate_amount_cents" in entryPatch) { payPatch.rate_amount_cents = entryPatch.rate_amount_cents; delete entryPatch.rate_amount_cents; }
+    if ("expense_cents" in entryPatch) { payPatch.expense_cents = entryPatch.expense_cents; delete entryPatch.expense_cents; }
+    const { error } = Object.keys(entryPatch).length
+      ? await supabase.from("timesheet_entries").update(entryPatch as any).eq("id", id)
+      : { error: null };
+    if (!error && Object.keys(payPatch).length) {
+      const paySave = await (supabase as any).from("timesheet_entry_pay").upsert({ entry_id: id, ...payPatch }, { onConflict: "entry_id" });
+      if (paySave.error) {
+        toast({ title: "Couldn't save", description: paySave.error.message, variant: "destructive" });
+        return;
+      }
+    }
     if (error) toast({ title: "Couldn't save", description: error.message, variant: "destructive" });
     else qc.invalidateQueries({ queryKey: ["timesheet_entries", timesheet?.id] });
   };
@@ -233,8 +246,7 @@ export default function TimesheetEditor({
       }
       if (!timesheet?.id) throw new Error("No timesheet");
       const { error } = await supabase.from("timesheet_entries").insert({
-        timesheet_id: timesheet.id, deliverable: "", work_type: "standard",
-        rate_amount_cents: myHourlyCents, hours: 0, expense_cents: 0,
+        timesheet_id: timesheet.id, deliverable: "", work_type: "standard", hours: 0,
       } as any);
       if (error) throw error;
     },
@@ -592,7 +604,7 @@ function EntryCard({
         </label>
         {showRate && (
           <label className="grid gap-1 text-xs text-muted-foreground">Rate
-            <Input disabled={locked || entry.work_type === "specialist" || entry.work_type === "reimbursement"} type="number" step="0.01" min="0" value={entry.work_type === "specialist" ? "30.00" : rate} onChange={(e) => onChange({ rate_amount_cents: toCents(e.target.value || "0") })} />
+            <Input disabled={locked || !showRate || entry.work_type === "standard" || entry.work_type === "specialist" || entry.work_type === "reimbursement"} type="number" step="0.01" min="0" value={entry.work_type === "specialist" ? "30.00" : rate} onChange={(e) => onChange({ rate_amount_cents: toCents(e.target.value || "0") })} />
           </label>
         )}
         <label className="grid gap-1 text-xs text-muted-foreground">Expense

@@ -95,15 +95,20 @@ export default function Settings() {
         display_name: form.display_name.trim() || null,
         pronouns: form.pronouns.trim() || null,
         bio: form.bio.trim() || null,
+        alias: personal.alias.trim() || null,
+      }).eq("id", user!.id);
+      if (error) throw error;
+      // Personal details live in the private HR row, not on the shared profile.
+      const { error: hrError } = await (supabase as any).from("profile_hr").upsert({
+        user_id: user!.id,
         phone: personal.phone.trim() || null,
         address: personal.address.trim() || null,
         date_of_birth: personal.date_of_birth || null,
         emergency_contact_name: personal.emergency_contact_name.trim() || null,
         emergency_contact_relation: personal.emergency_contact_relation.trim() || null,
         emergency_contact_phone: personal.emergency_contact_phone.trim() || null,
-        alias: personal.alias.trim() || null,
-      }).eq("id", user!.id);
-      if (error) throw error;
+      }, { onConflict: "user_id" });
+      if (hrError) throw hrError;
     },
     onSuccess: () => {
       toast({ title: "Profile saved" });

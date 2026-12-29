@@ -96,7 +96,7 @@ Deno.serve(async (req) => {
     const { data: roster } = await supabase.from('huddle_roster').select('user_id, sort_order').eq('active', true).order('sort_order')
     const rosterIds = (roster ?? []).map((row) => row.user_id)
     const { data: profiles } = rosterIds.length
-      ? await supabase.from('profiles').select('id, display_name, email, payment_email').in('id', rosterIds)
+      ? await supabase.from('profiles').select('id, display_name, email').in('id', rosterIds)
       : { data: [] }
     const { data: tasks } = rosterIds.length
       ? await supabase.from('tasks').select('id, title, detail, owner_id, assigned_to, urgent, important, due_date, huddle_origin, carried_from, done, scope').eq('scope', 'personal')

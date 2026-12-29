@@ -1351,11 +1351,71 @@ export type Database = {
           },
         ]
       }
+      huddle_objectives: {
+        Row: {
+          active: boolean
+          detail: string | null
+          group_key: string
+          id: string
+          key: string
+          is_leading: boolean
+          owner_id: string | null
+          sort_order: number
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          detail?: string | null
+          group_key?: string
+          id?: string
+          key: string
+          is_leading?: boolean
+          owner_id?: string | null
+          sort_order?: number
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          detail?: string | null
+          group_key?: string
+          id?: string
+          key?: string
+          is_leading?: boolean
+          owner_id?: string | null
+          sort_order?: number
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      huddle_groups: {
+        Row: {
+          created_at: string
+          key: string
+          label: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          key: string
+          label: string
+        }
+        Update: {
+          created_at?: string
+          key?: string
+          label?: string
+        }
+        Relationships: []
+      }
       huddle_roster: {
         Row: {
           active: boolean
           added_by: string | null
           created_at: string
+          group_key: string
           sort_order: number
           user_id: string
         }
@@ -1364,6 +1424,7 @@ export type Database = {
           active?: boolean
           added_by?: string | null
           created_at?: string
+          group_key?: string
           sort_order?: number
           user_id: string
         }
@@ -1371,6 +1432,7 @@ export type Database = {
           active?: boolean
           added_by?: string | null
           created_at?: string
+          group_key?: string
           sort_order?: number
           user_id?: string
         }
@@ -1388,14 +1450,18 @@ export type Database = {
         Row: {
           created_at: string
           created_by: string | null
+          analysis: Json
           decision_items: NonNullable<Json>
           decisions: string | null
+          group_key: string
           held_at: string
           id: string
           notes: string | null
+          summary: string | null
           notes_url: string | null
           recap_requested_at: string | null
           recap_sent_at: string | null
+          rqa_standard: number | null
           source_doc_id: string | null
           title: string
         }
@@ -1403,28 +1469,36 @@ export type Database = {
         Insert: {
           created_at?: string
           created_by?: string | null
+          analysis?: Json
           decision_items?: NonNullable<Json>
           decisions?: string | null
+          group_key?: string
           held_at?: string
           id?: string
           notes?: string | null
           notes_url?: string | null
           recap_requested_at?: string | null
           recap_sent_at?: string | null
+          rqa_standard?: number | null
           source_doc_id?: string | null
+          summary?: string | null
           title: string
         }
         Update: {
+          analysis?: Json
           created_at?: string
           created_by?: string | null
           decision_items?: NonNullable<Json>
           decisions?: string | null
+          group_key?: string
+          summary?: string | null
           held_at?: string
           id?: string
           notes?: string | null
           notes_url?: string | null
           recap_requested_at?: string | null
           recap_sent_at?: string | null
+          rqa_standard?: number | null
           source_doc_id?: string | null
           title?: string
         }
@@ -4830,6 +4904,9 @@ export type Database = {
           detail: string | null
           done: boolean
           due_date: string | null
+          huddle_group: string
+          objective_id: string | null
+          quadrant_manual: boolean
           huddle_id: string | null
           huddle_origin: string | null
           id: string
@@ -4855,6 +4932,9 @@ export type Database = {
           detail?: string | null
           done?: boolean
           due_date?: string | null
+          huddle_group?: string
+          objective_id?: string | null
+          quadrant_manual?: boolean
           huddle_id?: string | null
           huddle_origin?: string | null
           id?: string
@@ -4879,6 +4959,9 @@ export type Database = {
           detail?: string | null
           done?: boolean
           due_date?: string | null
+          huddle_group?: string
+          objective_id?: string | null
+          quadrant_manual?: boolean
           huddle_id?: string | null
           huddle_origin?: string | null
           id?: string
@@ -6166,26 +6249,42 @@ export type Database = {
       }
       rz_release_reader: { Args: { _rid: string }; Returns: boolean }
       rz_reward_amount: { Args: { p_kind: string }; Returns: number }
+      rz_save_meeting_tasks: {
+        Args: { p_group_key?: string; p_items: Json; p_kind: string; p_source_doc_id: string }
+        Returns: number
+      }
+      rz_save_objectives: {
+        Args: { p_group_key?: string; p_objectives: Json }
+        Returns: number
+      }
       rz_save_huddle: {
         Args: { p_items: Json; p_notes: string; p_title: string }
         Returns: string
       }
       rz_save_huddle_from_notes: {
         Args: {
+          p_analysis?: Json
           p_decisions: string
+          p_group_key?: string
           p_held_at: string
           p_items: Json
           p_notes_url: string
+          p_rqa_standard?: number
           p_source_doc_id: string
+          p_summary?: string
           p_title: string
         }
         Returns: string
       }
       rz_save_huddle_portal: {
         Args: {
+          p_analysis?: Json
           p_decisions: string
+          p_group_key?: string
           p_items: Json
           p_notes_url: string
+          p_rqa_standard?: number
+          p_summary?: string
           p_title: string
         }
         Returns: string

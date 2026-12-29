@@ -1,5 +1,5 @@
 // Local preview fixtures from the cleaned Dec 28 huddle. These stay in the browser and are never written to the database.
-import type { MatrixPerson, MatrixTask } from "./priorityMatrix";
+import type { MatrixPerson, MatrixTask, TeamObjective } from "./priorityMatrix";
 
 export const PREVIEW_ME = "f977d22a-5f02-420d-8b78-669130029a4a";
 export const PREVIEW_VANSHIKA = "8aa9d955-acb7-4588-894b-124ace3fe6eb";
@@ -1025,5 +1025,89 @@ export const previewHuddle = {
     "Plan a Q1 Rhozeland mixer at a larger venue, with activity stations and waitlist sign-ups as the goal.",
     "The Exchange podcast: artist vs artist episodes, 10 minutes max, with a 1 or 2 minute timer."
   ],
-  "notes_url": "https://docs.google.com/document/d/1UrkSLvl5MVXs_Xyh_5nOYgvALqQsWnFBobkxtTB5Ipg/edit"
+  "notes_url": "https://docs.google.com/document/d/1UrkSLvl5MVXs_Xyh_5nOYgvALqQsWnFBobkxtTB5Ipg/edit",
+  "summary": "The team aligned on moving older YouTube videos and podcasts to the website, keeping Rhozeland separate from Cozal's Angels in the Snow video, and shifting The Exchange to short artist vs artist episodes. Open mics, the Q1 mixer, and outreach were the main next actions.",
+  "group_key": "team",
+  "rqa_standard": 1,
+  "analysis": {
+    "themes": [
+      "Brand separation and content moving onto the website",
+      "Short podcast episodes with a timer",
+      "Q1 event planning, open mics, and sponsor outreach"
+    ],
+    "risks": [
+      "Podcast frequency is still undecided",
+      "The live AI building content idea is still open",
+      "Several clothing and website tasks have already carried over"
+    ],
+    "next": [
+      "Finish the open Do items before the next review",
+      "Vanshika sends the January open mic list",
+      "Melissa and Madiha close the carried clothing tasks"
+    ]
+  }
 };
+
+export const previewObjectives: TeamObjective[] = [
+  {
+    id: "obj-q1",
+    key: "q1-2027-event-waitlist",
+    title: "Q1 2027 event and building the waitlist",
+    detail: "Leading objective. Owned by Vanshika.",
+    owner_id: "8aa9d955-acb7-4588-894b-124ace3fe6eb",
+    sort_order: 1,
+    is_leading: true,
+    active: true,
+  },
+  {
+    id: "obj-site",
+    key: "website-and-channel",
+    title: "Move videos and podcasts onto the website",
+    detail: "Archive older YouTube videos once they are live on the site.",
+    owner_id: "381a1685-94fb-4168-b30a-d0b12bc59437",
+    sort_order: 2,
+    is_leading: false,
+    active: true,
+  },
+  {
+    id: "obj-clothing",
+    key: "clothing-line",
+    title: "Clothing line and store updates",
+    owner_id: "0031edd3-b357-430a-9304-bd1c74b74a48",
+    sort_order: 3,
+    is_leading: false,
+    active: true,
+  },
+  {
+    id: "obj-confirm",
+    key: "confirm-sessions",
+    title: "Confirm every session in writing",
+    owner_id: "f977d22a-5f02-420d-8b78-669130029a4a",
+    sort_order: 4,
+    is_leading: false,
+    active: true,
+  },
+];
+
+const objectiveFor = (title: string) => {
+  const text = title.toLowerCase();
+  if (/(q1|waitlist|open mic|modelo|richard dolan|venue|exchange|outreach)/.test(text)) return "obj-q1";
+  if (/(youtube|podcast|website|rhozeos)/.test(text)) return "obj-site";
+  if (/(clothing|shopify|hang tag|merch|jeans|bottoms)/.test(text)) return "obj-clothing";
+  return null;
+};
+
+for (const task of previewTasks) {
+  task.objective_id = objectiveFor(task.title);
+}
+
+export const previewHistory = [
+  previewHuddle,
+  {
+    id: "preview-huddle-older",
+    title: "Team Huddle",
+    held_at: "2026-12-14T22:30:00Z",
+    summary: "The previous huddle left clothing, website, and outreach work open.",
+    decisions: ["Keep clothing updates moving with Madiha and Melissa."],
+  },
+];

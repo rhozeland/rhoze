@@ -6,7 +6,7 @@ import { Bookmark, CircleHelp, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Shell } from "@/create/shared";
 import { callDays, fmtDay, fmtTime, slotsForDay } from "@/create/call-slots";
-import { calendarReady, scheduleUrl } from "@/create/calendar-ready";
+import { calendarReady } from "@/create/calendar-ready";
 import {
   CALL_LINE, CATEGORIES, CURRENCIES, HELP, SKIP_LINE,
   briefMessage, demoDraft, publicAnswers, readSaved, stepErrors, stepsFor,
@@ -43,7 +43,6 @@ export default function StartIntake() {
   const [day, setDay] = useState(() => callDays()[0] || "");
   const [busySlots, setBusySlots] = useState<string[]>([]);
   const [calReady, setCalReady] = useState<boolean | null>(null);
-  const schedule = scheduleUrl();
   const [sessionEmail, setSessionEmail] = useState("");
   const [uid, setUid] = useState("");
   const [busy, setBusy] = useState(false);
@@ -161,8 +160,8 @@ export default function StartIntake() {
     setReleaseId(id);
     if (d.slot && d.slot !== "request") {
       // Tie the chosen time to this project. Calendar sync is optional.
-      await supabase.rpc("book_project_call", { _release_id: id, _slot_start: d.slot, _pay_with_credits: false });
-      await supabase.functions.invoke("google-calendar-book", { body: { release_id: id } }).catch(() => null);
+      const booked = await supabase.rpc("book_project_call", { _release_id: id, _slot_start: d.slot, _pay_with_credits: false });
+      await supabase.functions.invoke("google-calendar-book", { body: { release_id: id, booking_id: booked.data } }).catch(() => null);
     }
     localStorage.removeItem(KEY);
     setDone("pending");
@@ -173,11 +172,10 @@ export default function StartIntake() {
   const slots = day ? slotsForDay(day, busySlots) : [];
   const canBack = !(index === 0 && ideaPart === "title");
   useEffect(() => {
-    // Keep a time selected once the visitor asks to schedule, so Okay next is a real action.
-    if (d.call === "schedule" && calReady === false && schedule && d.slot !== "request") { patch({ slot: "request" }); return; }
-    if (d.call !== "schedule" || calReady !== true || !slots.length) return;
+    // Native times do not wait on Google Calendar. A Meet link is added later if Calendar is connected.
+    if (d.call !== "schedule" || !slots.length) return;
     if (!slots.some((s) => s.toISOString() === d.slot)) patch({ slot: slots[0].toISOString() });
-  }, [d.call, d.slot, day, calReady, schedule, slots.map((s) => s.toISOString()).join("|")]);
+  }, [d.call, d.slot, day, slots.map((s) => s.toISOString()).join("|")]);
 
   return (
     <Shell className="rz-lab rz-start">
@@ -202,7 +200,7 @@ export default function StartIntake() {
                 transition={{ duration: reduce ? 0.01 : 0.55, ease }}
               >
                 {/* The call step needs the calendar probe, or the page crashes before any times show. */}
-                <StepBody step={step} ideaPart={ideaPart} d={d} hire={hire} errors={errors} patch={patch} day={day} setDay={setDay} slots={slots} suggest={suggest} ai={ai} setAi={setAi} onAdvance={advance} calReady={calReady} schedule={schedule} />
+                <StepBody step={step} ideaPart={ideaPart} d={d} hire={hire} errors={errors} patch={patch} day={day} setDay={setDay} slots={slots} suggest={suggest} ai={ai} setAi={setAi} onAdvance={advance} calReady={calReady} />
                 {errors.form && <p className="rz-start-error" role="alert">{errors.form}</p>}
                 {step === "confirm" && (
                   <button type="button" className="rz-start-next" disabled={busy} onClick={finish}>
@@ -232,9 +230,9 @@ function StepBody(props: {
   step: StepId; ideaPart: "title" | "making"; d: Draft; hire: boolean; errors: Record<string, string>; patch: (p: Partial<Draft>) => void;
   day: string; setDay: (s: string) => void; slots: Date[];
   suggest: () => void; ai: string; setAi: (s: string) => void; onAdvance: () => void;
-  calReady: boolean | null; schedule: string;
+  calReady: boolean | null;
 }) {
-  const { step, ideaPart, d, hire, errors, patch, day, setDay, slots, suggest, ai, setAi, onAdvance, calReady, schedule } = props;
+  const { step, ideaPart, d, hire, errors, patch, day, setDay, slots, suggest, ai, setAi, onAdvance, calReady } = props;
   if (step === "idea" && ideaPart === "title") return (
     <>
       <h1 className="rz-start-title">Start a project.<em>Tell us the name.</em></h1>
@@ -288,7 +286,7 @@ function StepBody(props: {
       {/* Help chips sit in their own labeled group, so they do not look like leftover calendar controls. */}
       <p className="rz-start-skip" style={{ cursor: "default" }}>What do you need help with?</p>
       <div className="rz-start-chips">{HELP.map((h) => <button type="button" key={h} aria-pressed={d.help.includes(h)} onClick={() => patch({ help: d.help.includes(h) ? d.help.filter((x) => x !== h) : [...d.help, h] })}>{h}</button>)}</div>
-      {d.call === "schedule" && calReady === true && (
+      {d.call === "schedule" && (
         <div className="rz-start-book">
           <p className="rz-start-skip" style={{ cursor: "default" }}>Day</p>
           {/* Days wrap on a phone, so no date is clipped. */}
@@ -299,19 +297,14 @@ function StepBody(props: {
           {slots.length === 0 && (
             <div className="rz-start-empty">
               <b>No open times this day</b>
-              <span>Pick another day, or come back after a booked slot frees up.</span>
+              <span>Pick another day, or request a call and Rhozeland will reply with a time.</span>
             </div>
           )}
-          {errors.slot && <p className="rz-start-error" role="alert">{errors.slot}</p>}
-        </div>
-      )}
-      {d.call === "schedule" && calReady === false && (
-        <div className="rz-start-book">
-          {schedule ? (
-            <iframe title="Rhozeland appointment schedule" src={schedule} style={{ width: "100%", minHeight: 420, border: 0, borderRadius: 18 }} />
-          ) : (
+          {slots.length === 0 && (
             <button type="button" className="rz-start-choice" aria-pressed={d.slot === "request"} onClick={() => patch({ slot: "request" })}><b>Request a call</b><span>Rhozeland will reply with a time.</span></button>
           )}
+          {calReady === false && <p className="rz-start-skip" style={{ cursor: "default" }}>The booking is saved. Rhozeland will send the join details.</p>}
+          {errors.slot && <p className="rz-start-error" role="alert">{errors.slot}</p>}
         </div>
       )}
       {d.call && (d.call === "skip" || d.slot) && <button type="button" className="rz-start-next" onClick={onAdvance}>Okay, next</button>}
@@ -370,7 +363,8 @@ function Done({ kind, draft, releaseId }: { kind: "pending" | "approved" | "comp
         <li><b>project</b><span>{draft.title || "Your project"}</span></li>
         <li><b>budget</b><span>{draft.budgetUnsure || !draft.budget ? "Not decided yet" : `${draft.currency} ${draft.budget}`}</span></li>
       </ul>
-      <a className="rz-start-next" href={workspace}>Review your brief</a>
+      {/* After the brief is in, the next step is the waiting project, not a blank dashboard. */}
+      <a className="rz-start-next" href={workspace}>{releaseId || import.meta.env.DEV ? "Open your brief" : "Open dashboard"}</a>
     </section>
   );
 }

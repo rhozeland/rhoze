@@ -31,11 +31,16 @@ Deno.serve(async (req) => {
   const lovable = Deno.env.get("LOVABLE_API_KEY") || "";
   const calKey = Deno.env.get("GOOGLE_CALENDAR_API_KEY") || "";
   if (!lovable || !calKey) {
-    return json({ connected: false, notice: "Google Calendar is not connected. Enable the Lovable Google Calendar connector and set GOOGLE_CALENDAR_API_KEY. The booking is still saved." });
+    return json({ connected: false, notice: "The booking is saved. Rhozeland will send the join details." });
   }
 
   const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-  const { data: booking } = await admin.from("bookings").select("id,slot_start,slot_end,email,name,google_event_id,meet_url,release_id").eq("release_id", releaseId).neq("status", "cancelled").order("slot_start", { ascending: false }).limit(1).maybeSingle();
+  const bookingId = String(body.booking_id || "");
+  // Prefer the booking the browser just saved. The latest slot is only a fallback.
+  let bookingQuery = admin.from("bookings").select("id,slot_start,slot_end,email,name,google_event_id,meet_url,release_id").eq("release_id", releaseId).neq("status", "cancelled");
+  if (/^[0-9a-f-]{36}$/i.test(bookingId)) bookingQuery = bookingQuery.eq("id", bookingId);
+  else bookingQuery = bookingQuery.order("slot_start", { ascending: false }).limit(1);
+  const { data: booking } = await bookingQuery.maybeSingle();
   if (!booking) return json({ error: "no booking" }, 404);
   if (booking.google_event_id) return json({ connected: true, meet_url: booking.meet_url, reused: true });
 

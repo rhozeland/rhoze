@@ -1,4 +1,4 @@
-// Ask the calendar function whether booking can offer a Meet link. A failed probe means Request a call.
+// Ask the calendar function whether booking can offer a Meet link. Native times still show if this is false.
 import { supabase } from "@/integrations/supabase/client";
 
 export async function calendarReady() {

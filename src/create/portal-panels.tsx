@@ -88,7 +88,7 @@ export function LiveMessages({ releaseId, title }: { releaseId: string; title?: 
       </header>
       <div className="rz-chat-log">
         {loading && <p className="rz-chat-empty">Loading messages.</p>}
-        {!loading && rows.length === 0 && <p className="rz-chat-empty">Messages with Rhozeland appear here.</p>}
+        {!loading && rows.length === 0 && <p className="rz-chat-empty">No messages yet. Write to Rhozeland below.</p>}
         {rows.map((m) => (
           <article key={m.id} className={`rz-bubble${m.mine ? " mine" : ""}`}>
             <i aria-hidden="true">{m.mine ? "A" : "R"}</i>
@@ -166,7 +166,7 @@ export function LiveDeliverables({ releaseId }: { releaseId: string }) {
       {!loading && rows.length === 0 && (
         <div className="rz-empty">
           <h2>No deliverables yet</h2>
-          <p>When Rhozeland posts a cut or a file, you can approve it or ask for a change here.</p>
+          <p>When Rhozeland posts a cut, you can approve it or ask for a change here.</p>
         </div>
       )}
       {err && <p className="rz-banner" role="alert">{err}</p>}
@@ -199,7 +199,7 @@ export function DeliverablePanel({ empty = false }: { empty?: boolean }) {
       {empty ? (
         <div className="rz-empty">
           <h2>No deliverables yet</h2>
-          <p>When Rhozeland posts a cut or a file, you can approve it or ask for a change here.</p>
+          <p>When Rhozeland posts a cut, you can approve it or ask for a change here.</p>
         </div>
       ) : (
       <article className="rz-note">

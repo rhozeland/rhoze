@@ -23,6 +23,8 @@ describe("live workspace tabs", () => {
     expect(page).toContain('month: "short"');
     expect(page).toContain("No invoices yet");
     expect(page).not.toContain("#7CD5F0");
+    expect(page).not.toContain("web_view_link) { window.open");
+    expect(page).toContain("google-drive-workspace-files");
   });
 
   it("lets the team post deliverables and updates from the projects desk", () => {

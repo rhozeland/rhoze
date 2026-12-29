@@ -90,12 +90,14 @@ export default function ClientWorkspace({ project, preview = false }: { project:
   const [proposal, setProposal] = useState<{ scope: string; price_cents: number; status: string } | null>(preview && !blank ? { scope: "A night film, told in one drive.", price_cents: 250000, status: "sent" } : null);
   const [fileNote, setFileNote] = useState("");
   const [driveNotice, setDriveNotice] = useState("");
+  // Status can move after Accept, so the next action updates without a reload.
+  const [liveStatus, setLiveStatus] = useState(project.client_status || "in_production");
   const sheetOpen = typeof location !== "undefined" && new URLSearchParams(location.search).get("sheet") === "backing";
   const [note, setNote] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState("");
   const [ready, setReady] = useState(preview);
-  const status = project.client_status || "in_production";
+  const status = liveStatus || project.client_status || "in_production";
   const pending = isPendingApproval(status);
   const distribute = canDistribute(status);
   const paid = ["deposit_paid", "paid", "in_production", "delivered", "complete", "active", "paused", "completed"].includes(status);
@@ -113,7 +115,7 @@ export default function ClientWorkspace({ project, preview = false }: { project:
       supabase.from("rz_phases" as never).select("id,position,title,starts_on,due_on,status").eq("release_id", id).order("position"),
       supabase.from("rz_milestones" as never).select("id,phase_id,position,title,deliverable,due_on,status,approval_required").eq("release_id", id).order("position"),
       supabase.from("rz_invoices" as never).select("id,kind,amount_cents,currency,status,due_on,public_url,milestone_id").eq("release_id", id),
-      supabase.from("rz_files" as never).select("id,name,kind,audience,storage_path,web_view_link").eq("release_id", id),
+      supabase.from("rz_files" as never).select("id,name,kind,audience,storage_path,web_view_link").eq("release_id", id).in("audience", ["team_and_client", "public"]),
       supabase.from("rz_updates" as never).select("id,body,audience,created_at").eq("release_id", id).order("created_at", { ascending: false }),
       supabase.from("rz_proposals" as never).select("scope,price_cents,status").eq("release_id", id).order("created_at", { ascending: false }).limit(1),
     ]).then(([a, b, c, d, e, f]) => {
@@ -130,16 +132,11 @@ export default function ClientWorkspace({ project, preview = false }: { project:
       setReady(true);
     });
     supabase.functions.invoke("google-drive-workspace-files", { body: driveRequest(id, "list") }).then(({ data }) => {
-      if (data?.notice) setDriveNotice(String(data.notice));
-      const driveFiles = (data?.files || []) as { id: string; name: string; webViewLink?: string }[];
-      if (driveFiles.length) {
-        setFiles((cur) => {
-          const extra = driveFiles.map((f) => ({ id: f.id, name: f.name, kind: "drive", audience: "team_and_client", web_view_link: f.webViewLink || null }));
-          const seen = new Set(cur.map((x) => x.name));
-          return [...cur, ...extra.filter((x) => !seen.has(x.name))];
-        });
-      }
-    }).catch(() => setDriveNotice("Google Drive is not connected. Project storage still works."));
+      // Clients only see stored project files. Drive folder extras stay on the team side.
+      const stored = (data?.stored || data?.files || []) as FileRow[];
+      if (stored.length) setFiles(stored.filter((f) => f.audience !== "team"));
+      if (data?.notice && !/Drive|connector|API_KEY|secret/i.test(String(data.notice))) setDriveNotice(String(data.notice));
+    }).catch(() => setDriveNotice(""));
   }, [project.id, preview]);
 
   // One card per phase. The matching milestone, when there is one, carries Approve and Change.
@@ -167,42 +164,55 @@ export default function ClientWorkspace({ project, preview = false }: { project:
   };
 
   const acceptProposal = async () => {
-    if (preview) { setProposal((p) => p ? { ...p, status: "accepted" } : p); return; }
+    if (preview) {
+      setProposal((p) => p ? { ...p, status: "accepted" } : p);
+      setLiveStatus("accepted");
+      setDepositOpen(true);
+      return;
+    }
     const { error } = await supabase.rpc("rz_accept_proposal" as never, { p_release: project.id } as never);
     if (error) { setErr("The proposal did not accept."); return; }
     setProposal((p) => p ? { ...p, status: "accepted" } : p);
-    // Accepting is allowed to create the Square invoice. A second click reuses it.
-    await supabase.functions.invoke("square-create-invoice", { body: { release_id: project.id, amount_cents: proposal?.price_cents, title: project.title } });
+    setLiveStatus("accepted");
+    // The server reads the accepted price. The browser does not send an amount.
+    await supabase.functions.invoke("square-create-invoice", { body: { release_id: project.id } });
     const refreshed = await supabase.from("rz_invoices" as never).select("id,kind,amount_cents,currency,status,due_on,public_url,milestone_id").eq("release_id", project.id);
     if (refreshed.data) setInvoices(refreshed.data as Invoice[]);
+    setDepositOpen(true);
   };
 
   const openFile = async (file: FileRow) => {
-    if (file.web_view_link) { window.open(file.web_view_link, "_blank", "noopener,noreferrer"); return; }
-    if (!file.storage_path || file.storage_path === "external") {
-      if (file.name?.startsWith("http")) window.open(file.name, "_blank", "noopener,noreferrer");
-      return;
+    if (preview) { setFileNote("This preview file opens after the project is live."); return; }
+    // Open through the project function, so a Drive link never asks the client to share a folder.
+    const opened = await supabase.functions.invoke("google-drive-workspace-files", { body: driveRequest(project.id, "open", { row_id: file.id }) });
+    if (opened.data?.url) { window.open(opened.data.url, "_blank", "noopener,noreferrer"); return; }
+    if (file.storage_path && file.storage_path !== "external" && !file.storage_path.startsWith("drive:")) {
+      const { data } = await supabase.storage.from("rz-files").createSignedUrl(file.storage_path, 120);
+      if (data?.signedUrl) { window.open(data.signedUrl, "_blank", "noopener,noreferrer"); return; }
     }
-    const { data } = await supabase.storage.from("rz-files").createSignedUrl(file.storage_path, 120);
-    if (data?.signedUrl) window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+    setFileNote("This file is not ready to open yet.");
   };
 
   const uploadFile = async (file: File) => {
     if (preview) { setFileNote("Preview only."); return; }
+    if (file.size > 15 * 1024 * 1024) { setFileNote("Files must be under 15 MB."); return; }
     setFileNote("");
     const path = `${project.id}/${Date.now()}-${file.name}`;
     const stored = await supabase.storage.from("rz-files").upload(path, file);
+    let rowId = "";
     if (!stored.error) {
-      await supabase.from("rz_files" as never).insert({ release_id: project.id, kind: "reference", storage_path: path, name: file.name, audience: "team_and_client", uploaded_by: (await supabase.auth.getUser()).data.user?.id } as never);
+      const inserted = await supabase.from("rz_files" as never).insert({ release_id: project.id, kind: "reference", storage_path: path, name: file.name, audience: "team_and_client", uploaded_by: (await supabase.auth.getUser()).data.user?.id } as never).select("id").maybeSingle();
+      rowId = String((inserted.data as { id?: string } | null)?.id || "");
     }
     const buf = new Uint8Array(await file.arrayBuffer());
     let bin = "";
     for (let i = 0; i < buf.length; i++) bin += String.fromCharCode(buf[i]);
     const bytes = btoa(bin);
-    await supabase.functions.invoke("google-drive-workspace-files", { body: driveRequest(project.id, "upload", { name: file.name, mime: file.type, content_base64: bytes }) }).catch(() => null);
-    setFileNote("File saved.");
+    // Drive is a copy. Passing the storage row id stops a second files row.
+    await supabase.functions.invoke("google-drive-workspace-files", { body: driveRequest(project.id, "upload", { name: file.name, mime: file.type, content_base64: bytes, row_id: rowId }) }).catch(() => null);
+    setFileNote(stored.error ? "The file did not save. Try again." : "File saved.");
     const listed = await supabase.from("rz_files" as never).select("id,name,kind,audience,storage_path,web_view_link").eq("release_id", project.id);
-    if (listed.data) setFiles(listed.data as FileRow[]);
+    if (listed.data) setFiles((listed.data as FileRow[]).filter((f) => f.audience !== "team"));
   };
 
   const decide = async (mile: Mile, decision: "approved" | "changes_requested") => {
@@ -271,7 +281,8 @@ export default function ClientWorkspace({ project, preview = false }: { project:
         {tab === "overview" && (
           <div className="rz-overview">
             <StatusPath status={status}>
-            {!distribute && <NextCard status={status} onAct={() => { if (status === "accepted" || status === "proposal_sent") setDepositOpen(true); if (status === "proposal_sent") setTab("payments"); }} />}
+            {/* Accept proposal is already on this screen. A second Review proposal button is the same step twice. */}
+            {!distribute && !canAccept && <NextCard status={status} onAct={() => { if (status === "accepted") setDepositOpen(true); if (status === "proposal_sent") setTab("payments"); if (status === "delivered") setTab("deliverables"); }} />}
             {proposal && canAccept && (
               <article className="rz-next">
                 <div>
@@ -371,7 +382,7 @@ export default function ClientWorkspace({ project, preview = false }: { project:
             {ready && files.length === 0 && (
               <div className="rz-empty">
                 <h2>No files yet</h2>
-                <p>References and finals land here. You can upload a file for this project.</p>
+                <p>Upload a file for this project. Rhozeland files show here too.</p>
               </div>
             )}
             <div className="rz-file-grid">

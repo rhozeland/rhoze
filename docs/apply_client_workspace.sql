@@ -28,6 +28,44 @@ alter table public.rz_files add column if not exists drive_file_id text;
 alter table public.rz_files add column if not exists web_view_link text;
 alter table public.rz_files add column if not exists mime_type text;
 
+-- Clients see shared files only. Team members still see team-only rows.
+drop policy if exists rz_files_read on public.rz_files;
+create policy rz_files_read on public.rz_files for select to authenticated
+using (
+  (select public.rz_release_reader(release_id))
+  and (
+    audience in ('team_and_client', 'public')
+    or (select public.is_team_member((select auth.uid())))
+  )
+);
+
+-- Storage follows the same audience rule, so a guessed path cannot open a team file.
+-- Drive copies land at {release}/open-{file id} and stay tied to that row.
+drop policy if exists rz_files_storage_read on storage.objects;
+create policy rz_files_storage_read on storage.objects for select to authenticated
+using (
+  bucket_id = 'rz-files'
+  and (select public.rz_release_reader((storage.foldername(name))[1]::uuid))
+  and (
+    (select public.is_team_member((select auth.uid())))
+    or exists (
+      select 1 from public.rz_files f
+      where f.release_id = (storage.foldername(name))[1]::uuid
+        and (f.storage_path = name or name = (storage.foldername(name))[1] || '/open-' || f.id::text)
+        and f.audience in ('team_and_client', 'public')
+    )
+  )
+);
+
+-- One email key, so a repeated payment event cannot send the same note twice.
+create table if not exists public.rz_mail_keys (
+  idempotency_key text primary key,
+  created_at timestamptz not null default now()
+);
+alter table public.rz_mail_keys enable row level security;
+revoke all on public.rz_mail_keys from public, anon, authenticated;
+grant select, insert, delete on public.rz_mail_keys to service_role;
+
 -- Calendar event ids live on the booking, not in the browser.
 alter table public.bookings add column if not exists google_event_id text;
 alter table public.bookings add column if not exists meet_url text;
@@ -543,13 +581,3 @@ $$;
 
 revoke all on function public.rz_project_calls(uuid) from public;
 grant execute on function public.rz_project_calls(uuid) to authenticated;
-
--- Existing /start briefs waiting in the inbox become pending approval.
-update public.releases r
-set kind = 'client', client_status = 'pending_approval'
-where r.client_status = 'brief'
-  and (r.kind = 'client' or r.answers->>'flow' = 'designlab')
-  and exists (
-    select 1 from public.intake_requests i
-    where i.release_id = r.id and i.status in ('pending', 'new', 'concierge')
-  );

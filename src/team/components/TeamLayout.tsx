@@ -83,7 +83,7 @@ export default function TeamLayout() {
   const [adminOpen, setAdminOpen] = useState(false);
   const sidebarCollapsed = collapsed && !mobileOpen;
   // Close the drawer whenever the route changes.
-  useEffect(() => { setMobileOpen(false); }, [location.pathname]);
+  useEffect(() => { setMobileOpen(false); window.scrollTo(0, 0); }, [location.pathname]);
   useEffect(() => {
     if (!mobileOpen) return;
     const previous = document.body.style.overflow;

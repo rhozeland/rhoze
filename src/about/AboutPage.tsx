@@ -163,7 +163,7 @@ export default function AboutPage() {
             if (era.id === "chapter-04") {
               links.push(
                 <a key="podcast" href="#podcast" aria-current={active === "podcast" ? "true" : undefined} onClick={() => setActive("podcast")}>
-                  <span className="ab-rail-year">Mic</span>
+                  <span className="ab-rail-year">Show</span>
                   <span className="ab-rail-name">Podcast</span>
                 </a>,
               );

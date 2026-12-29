@@ -2,12 +2,22 @@ import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 import type { TlFilm, TlLoop, TlMedia, TlStill } from "./timeline";
 
+/** Bunny blocks unknown page origins, so the hosted file is requested with no referrer. */
+function useHostedSrc(mp4: string, hls: string) {
+  const [src, setSrc] = useState(mp4);
+  const onError = () => {
+    setSrc((current) => (current === hls ? current : hls));
+  };
+  return { src, onError };
+}
+
 /** Play a muted loop only while it is on screen, and keep the poster up until frames actually move. */
 export function AmbientLoop({ item, className = "" }: { item: TlLoop; className?: string }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const reduce = useReducedMotion();
   const [live, setLive] = useState(false);
   const [manual, setManual] = useState(false);
+  const hosted = useHostedSrc(item.src, item.hls);
   const showVideo = !reduce || manual;
 
   useEffect(() => {
@@ -58,18 +68,17 @@ export function AmbientLoop({ item, className = "" }: { item: TlLoop; className?
       {showVideo && (
         <video
           ref={videoRef}
+          src={hosted.src}
           muted
           loop
           playsInline
           preload="none"
           poster={item.poster}
+          referrerPolicy="no-referrer"
           aria-hidden="true"
           tabIndex={-1}
-        >
-          {/* MP4 first so Chrome and Safari both get the hosted file without an extra player. */}
-          <source src={item.src} type="video/mp4" />
-          <source src={item.hls} type="application/vnd.apple.mpegurl" />
-        </video>
+          onError={hosted.onError}
+        />
       )}
       {reduce && !manual && (
         <button type="button" className="ab-loop-play" onClick={() => setManual(true)}>
@@ -84,6 +93,7 @@ export function AmbientLoop({ item, className = "" }: { item: TlLoop; className?
 export function OriginFilm({ film, featured = false }: { film: TlFilm; featured?: boolean }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [started, setStarted] = useState(false);
+  const hosted = useHostedSrc(film.src, film.hls);
 
   const play = () => {
     const video = videoRef.current;
@@ -97,22 +107,22 @@ export function OriginFilm({ film, featured = false }: { film: TlFilm; featured?
       <div className="ab-film-frame">
         <video
           ref={videoRef}
+          src={hosted.src}
           controls={started}
           playsInline
           preload="metadata"
           poster={film.poster}
           width={film.width}
           height={film.height}
+          referrerPolicy="no-referrer"
           aria-label={film.caption}
           onPlay={() => setStarted(true)}
-        >
-          <source src={film.src} type="video/mp4" />
-          <source src={film.hls} type="application/vnd.apple.mpegurl" />
-        </video>
+          onError={hosted.onError}
+        />
         {!started && (
           <button type="button" className="ab-film-play" onClick={play}>
             <span className="ab-film-play-mark" aria-hidden="true" />
-            Play the film
+            <span className="ab-film-play-label">Play the film</span>
           </button>
         )}
       </div>

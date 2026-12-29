@@ -1,6 +1,11 @@
 /* About story: cinematic opening, year rail, varied chapters. Ink on off-white. */
 html.tl-history{background:#F4F6F7}
-.ab-page{overflow-x:clip;--ab-ink:#231F20;--ab-paper:#F4F6F7;--ab-soft:#4A4546;--ab-line:#D5D7D8;--tl-yellow:#231F20}
+/* The shared mesh canvas stretches down a long page and goes black. Keep this story on solid paper. */
+html.rz-spectrum.tl-history .tl-shell,
+html.rz-spectrum.tl-history .tl-shell .rz-stage,
+html.rz-spectrum.tl-history .ab-page,
+html.rz-spectrum.tl-history .tl-page{background:#F4F6F7!important}
+.ab-page{overflow-x:clip;--ab-ink:#231F20;--ab-paper:#F4F6F7;--ab-soft:#4A4546;--ab-line:#D5D7D8;--tl-yellow:#231F20;background:#F4F6F7}
 .ab-page .tl-code::before{background:#231F20}
 .ab-page .tl-node.is-on{background:#231F20;box-shadow:0 0 0 3px #F4F6F7,0 0 0 4px #231F20}
 
@@ -10,18 +15,19 @@ html.tl-history{scroll-padding-top:108px}
 
 .ab-hero{max-width:1120px;margin:0 auto;padding:112px 28px 36px;box-sizing:border-box}
 .ab-hero h1{margin:0;max-width:14ch;font:500 clamp(2.8rem,6.4vw,5.4rem)/.94 Inter,sans-serif;letter-spacing:-.045em;color:var(--ab-ink)}
-.ab-hero-copy{display:grid;gap:6px;margin:22px 0 28px;max-width:38ch}
+.ab-hero-copy{display:grid;gap:6px;margin:22px 0 28px;max-width:46ch}
 .ab-hero-copy p{margin:0;font:400 clamp(1.02rem,1.4vw,1.18rem)/1.45 Inter,sans-serif;color:var(--ab-ink)}
 
 .ab-film,.ab-stage,.ab-stage-loop,.ab-still{margin:0}
 .ab-film-frame{position:relative;overflow:hidden;border-radius:22px;background:#231F20}
 .ab-film video{display:block;width:100%;aspect-ratio:16/9;height:auto;background:#231F20}
 .ab-film.is-hero .ab-film-frame{border-radius:24px}
-.ab-film-play{position:absolute;inset:0;display:grid;place-content:center;gap:12px;border:0;background:rgba(35,31,32,.18);color:#F4F6F7;font:500 15px/1 Inter,sans-serif;letter-spacing:.04em;cursor:pointer}
+.ab-film-play{position:absolute;inset:0;display:grid;place-content:center;gap:12px;border:0;background:rgba(35,31,32,.28);color:#F4F6F7;font:500 15px/1 Inter,sans-serif;letter-spacing:.04em;cursor:pointer}
 .ab-film-play-mark{display:block;width:74px;height:74px;margin:0 auto;border-radius:999px;background:#F4F6F7;box-shadow:0 10px 30px rgba(35,31,32,.28)}
 .ab-film-play-mark::after{content:"";display:block;width:0;height:0;margin:26px 0 0 30px;border-style:solid;border-width:11px 0 11px 18px;border-color:transparent transparent transparent #231F20}
+.ab-film-play-label{display:inline-block;padding:8px 14px;border-radius:999px;background:#231F20;color:#F4F6F7}
 .ab-film-play:focus-visible{outline:2px solid #F4F6F7;outline-offset:-8px}
-.ab-film figcaption,.ab-stage figcaption,.ab-stage-loop figcaption,.ab-still figcaption,.ab-caption{margin:10px 0 0;font:400 .92rem/1.45 Inter,sans-serif;color:var(--ab-soft)}
+.ab-film figcaption,.ab-stage figcaption,.ab-stage-loop figcaption,.ab-still figcaption,.ab-caption{margin:10px 0 0;font:400 .92rem/1.45 Inter,sans-serif;color:var(--ab-soft);overflow-wrap:anywhere}
 
 /* Desktop year rail: slim, fixed, and clear of the story column. */
 .ab-page .tl-rail.ab-rail{display:none}

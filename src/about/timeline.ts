@@ -407,7 +407,7 @@ export const ERAS: TlChapter[] = [
     years: "Today",
     yearMark: "Now",
     title: "Where Rhozeland is now",
-    rail: "Now",
+    rail: "Today",
     layout: "close",
     copy: "Ten years in, Rhozeland is a mobile Toronto content house. The team shoots, cuts, and delivers across the city, and still builds its own community and original worlds.",
     stage: {

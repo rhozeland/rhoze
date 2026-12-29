@@ -4,7 +4,7 @@ import { useAuth } from "../lib/auth";
 import {
   LayoutDashboard, Users, BookOpen,
   Shield, LogOut, Calendar,
-  FolderKanban, Package, Clock,
+  FolderKanban, Package, Clock, Wallet,
   ExternalLink, PanelLeftClose, PanelLeftOpen, Menu, X, Newspaper } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -22,6 +22,7 @@ const nav = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
   { to: "/projects", label: "Projects", icon: FolderKanban },
   { to: "/time", label: "Time & Pay", icon: Clock },
+  { to: "/finance", label: "Finance", icon: Wallet },
   { to: "/crm", label: "CRM", icon: Users },
   { to: "/directory", label: "Directory", icon: Calendar },
   { to: "/docs", label: "Docs", icon: BookOpen },
@@ -50,8 +51,22 @@ function collapsedNavClass({ isActive }: { isActive: boolean }) {
 
 export default function TeamLayout() {
   const { user, isAdmin, department, signOut } = useAuth();
+  const preview = import.meta.env.DEV && typeof window !== "undefined" && window.location.hash.includes("preview=1");
+  // Finance stays off the sidebar until the allowlist says this person may open the books.
+  const { data: financeAccess } = useQuery({
+    queryKey: ["finance-access", user?.id],
+    enabled: !!user?.id && !preview,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).rpc("finance_my_access");
+      if (error) return { role: null, has_owner: true };
+      return data as { role: string | null; has_owner: boolean };
+    },
+  });
+  const showFinance = preview || !!financeAccess?.role || (isAdmin && financeAccess && !financeAccess.has_owner);
+  // Keep the local sample preview on the address when moving between portal pages.
+  const navTo = (to: string) => (preview ? `${to}${to.includes("?") ? "&" : "?"}preview=1` : to);
   const accessMap = loadSectionAccess();
-  const visibleNav = nav.filter((n) => canAccessSection(n.to, { isAdmin, department }, accessMap));
+  const visibleNav = nav.filter((n) => n.to === "/finance" ? showFinance : canAccessSection(n.to, { isAdmin, department }, accessMap));
   const navigate = useNavigate();
   const location = useLocation();
   const [collapsed, setCollapsed] = useState<boolean>(() => {
@@ -151,7 +166,7 @@ export default function TeamLayout() {
             {tabs.map((n) => (
               <NavLink
                 key={n.to}
-                to={n.to}
+                to={navTo(n.to)}
                 end={(n as { end?: boolean }).end}
                 className={({ isActive }) =>
                   cn(
@@ -274,7 +289,7 @@ export default function TeamLayout() {
             {!sidebarCollapsed && accountLabel}
           </NavLink>
           {visibleNav.map((n) => (
-            <NavLink key={n.to} to={n.to} end={n.end} className={sidebarCollapsed ? collapsedNavClass : navClass} title={sidebarCollapsed ? n.label : undefined}>
+            <NavLink key={n.to} to={navTo(n.to)} end={n.end} className={sidebarCollapsed ? collapsedNavClass : navClass} title={sidebarCollapsed ? n.label : undefined}>
               <n.icon size={16} />
               {!sidebarCollapsed && n.label}
             </NavLink>
@@ -286,7 +301,7 @@ export default function TeamLayout() {
               )}
               {sidebarCollapsed && <div className="my-2 mx-auto w-6 border-t border-border" />}
               {adminNav.map((n) => (
-                <NavLink key={n.to} to={n.to} className={sidebarCollapsed ? collapsedNavClass : navClass} title={sidebarCollapsed ? n.label : undefined}>
+                <NavLink key={n.to} to={navTo(n.to)} className={sidebarCollapsed ? collapsedNavClass : navClass} title={sidebarCollapsed ? n.label : undefined}>
                   <n.icon size={16} />
                   {!sidebarCollapsed && n.label}
                 </NavLink>

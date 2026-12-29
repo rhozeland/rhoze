@@ -477,6 +477,13 @@
       "when": 1798713600000,
       "tag": "0073_client_workspace_phase1",
       "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "7",
+      "when": 1798632000000,
+      "tag": "0074_staff_completion_paystubs",
+      "breakpoints": true
     }
   ]
 }

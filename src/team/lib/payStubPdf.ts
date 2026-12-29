@@ -2,6 +2,7 @@ import jsPDF from "jspdf";
 import logoColor from "@/assets/logo-color.png";
 import { formatCents } from "./format";
 import { DEFAULT_PAYROLL_SETTINGS } from "./payrollSettings";
+import { isImportedStub } from "./importedStub";
 
 export type StubEmployer = { legal_name: string; operating_name?: string | null; cra_payroll_account?: string | null; address?: string | null };
 
@@ -13,6 +14,7 @@ type StubLike = {
   paid_at?: string | null; paid_method?: string | null; paid_reference?: string | null;
   ytd?: any; breakdown?: any;
   vacation_accrued_cents?: number; vacation_payout_cents?: number;
+  source?: string | null; timesheet_period_id?: string | null;
 };
 
 type PersonLike = {
@@ -105,7 +107,7 @@ export function grossPayExplanation(stub: StubLike): string {
   } else if (stub.hourly_cents) {
     parts.push(`hourly pay ${formatCents(stub.hourly_cents)}`);
   }
-  if (stub.flat_cents) parts.push(`flat-fee deliverables ${formatCents(stub.flat_cents)}`);
+  if (stub.flat_cents) parts.push(`${isImportedStub(stub) ? "commission" : "flat-fee deliverables"} ${formatCents(stub.flat_cents)}`);
   if (stub.revshare_cents) parts.push(`revenue share ${formatCents(stub.revshare_cents)}`);
   const earnings = (stub.hourly_cents || 0) + (stub.flat_cents || 0) + (stub.revshare_cents || 0);
   if (stub.vacation_cents) {
@@ -252,6 +254,11 @@ export function buildPayStubPdf(opts: {
   doc.setFont("helvetica", "bold"); doc.setFontSize(11); doc.setTextColor(20);
   doc.text(isEmployee ? "PAY STATEMENT" : "PAYMENT STATEMENT", W - M, y + 6, { align: "right" });
   y += 48;
+  if (isImportedStub(stub)) {
+    doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(90);
+    doc.text("Carried over from QuickBooks", M, y);
+    y += 12;
+  }
 
   // Brand bar: ink with one yellow accent. No rainbow stripe.
   doc.setFillColor(35, 31, 32);
@@ -330,7 +337,7 @@ export function buildPayStubPdf(opts: {
   }
   const flats: any[] = bd.flat_lines || [];
   if (flats.length) flats.forEach((line) => row(line.deliverable || "Flat-fee deliverable", line.amount_cents));
-  else if (stub.flat_cents) row("Flat-fee deliverables", stub.flat_cents);
+  else if (stub.flat_cents) row(isImportedStub(stub) ? "Commission" : "Flat-fee deliverables", stub.flat_cents);
   if (stub.revshare_cents) row("Revenue share", stub.revshare_cents);
   if (stub.vacation_cents) {
     const vacLabel = bd.vacation_only
@@ -366,8 +373,13 @@ export function buildPayStubPdf(opts: {
     row("Canada Pension Plan (CPP)", stub.cpp_cents, ytd.cpp_cents ?? null, false, null, null, deductionPurpose("cpp", stub.province));
     if (stub.cpp2_cents || ytd.cpp2_cents) row("Second CPP (CPP2)", stub.cpp2_cents, ytd.cpp2_cents ?? null, false, null, null, deductionPurpose("cpp2", stub.province));
     row("Employment Insurance (EI)", stub.ei_cents, ytd.ei_cents ?? null, false, null, null, deductionPurpose("ei", stub.province));
-    row("Federal income tax", stub.fed_tax_cents, ytd.fed_tax_cents ?? null, false, null, null, stub.breakdown?.nonperiodic_tax_method === "flat_15" ? deductionPurpose("fed15", stub.province) : deductionPurpose("fed", stub.province));
-    row(stub.province === "ON" ? "Ontario income tax" : `Provincial income tax (${stub.province})`, stub.prov_tax_cents, ytd.prov_tax_cents ?? null, false, null, null, deductionPurpose("prov", stub.province));
+    // QuickBooks imports stored all income tax in fed_tax_cents. Print one income-tax line instead of a zero provincial row.
+    if (isImportedStub(stub) && !(Number(stub.prov_tax_cents) > 0)) {
+      row("Income tax", (stub.fed_tax_cents || 0) + (stub.prov_tax_cents || 0), ytd.fed_tax_cents ?? null, false, null, null, "Income tax withheld");
+    } else {
+      row("Federal income tax", stub.fed_tax_cents, ytd.fed_tax_cents ?? null, false, null, null, stub.breakdown?.nonperiodic_tax_method === "flat_15" ? deductionPurpose("fed15", stub.province) : deductionPurpose("fed", stub.province));
+      row(stub.province === "ON" ? "Ontario income tax" : `Provincial income tax (${stub.province})`, stub.prov_tax_cents, ytd.prov_tax_cents ?? null, false, null, null, deductionPurpose("prov", stub.province));
+    }
     // ESA wage statements must show any amount for room or board, even when it is zero.
     row("Room or board", 0, 0, false, null, null, deductionPurpose("room", stub.province));
     // Year-to-date deductions are the sum of the stored YTD deduction parts.
@@ -412,7 +424,11 @@ export function buildPayStubPdf(opts: {
     row("Vacation pay paid this period", stub.vacation_cents || 0, vacationYtd, true);
     const opening = Number(stub.breakdown?.opening_vacation_balance_cents ?? stub.ytd?.opening_vacation_balance_cents ?? 0);
     if (opening > 0) row("Opening vacation balance carried in", opening, opening, false);
-    if (stub.ytd?.vacation_balance_cents != null) row("Vacation balance after this pay", stub.ytd.vacation_balance_cents, stub.ytd.vacation_balance_cents, true);
+    row("Vacation accrued this period", stub.vacation_accrued_cents || 0);
+    const balance = stub.ytd?.vacation_balance_cents ?? Math.max(0, opening + (stub.vacation_accrued_cents || 0) - (stub.vacation_payout_cents || 0));
+    if (opening > 0 || stub.vacation_accrued_cents || stub.ytd?.vacation_balance_cents != null) {
+      row("Vacation balance after this pay", balance, balance, true);
+    }
   }
 
   // ESA footer: required wage statement items, with no sample marks.

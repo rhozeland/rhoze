@@ -22,11 +22,11 @@ export default function MyPayrollSetup({ userId }: { userId: string }) {
   });
   const done = !!prof;
   const [open, setOpen] = useState(false);
-  const [f, setF] = useState({ worker: "", province: "ON", fed: "", prov: "", extra: "", sin: "" });
+  const [f, setF] = useState({ worker: "", province: "ON", fed: "", prov: "", extra: "", sin: "", payEmail: "", payMethod: "" });
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    if (prof) setF({ worker: prof.worker_type, province: prof.province, fed: dollars(prof.td1_federal_cents), prov: dollars(prof.td1_provincial_cents), extra: dollars(prof.extra_tax_cents), sin: prof.sin_last4 ?? "" });
+    if (prof) setF({ worker: prof.worker_type, province: prof.province, fed: dollars(prof.td1_federal_cents), prov: dollars(prof.td1_provincial_cents), extra: dollars(prof.extra_tax_cents), sin: "", payEmail: prof.payment_email ?? "", payMethod: prof.payment_method ?? "" });
   }, [prof]);
 
   if (isLoading) return null;
@@ -38,6 +38,17 @@ export default function MyPayrollSetup({ userId }: { userId: string }) {
       p_td1_federal_cents: toCents(f.fed || "0"), p_td1_provincial_cents: toCents(f.prov || "0"),
       p_extra_tax_cents: toCents(f.extra || "0"), p_sin_last4: f.sin.trim() || null,
     });
+    if (!error) {
+      // Payment email is saved on its own so a blank SIN field never wipes last 4.
+      const pay = await (supabase as any).rpc("payroll_save_my_pay_details", {
+        p_payment_email: f.payEmail.trim() || null,
+        p_payment_method: f.payMethod.trim() || null,
+      });
+      if (pay.error) {
+        setSaving(false);
+        return toast({ title: "Couldn't save payment details", description: pay.error.message, variant: "destructive" });
+      }
+    }
     setSaving(false);
     if (error) return toast({ title: "Couldn't save", description: error.message, variant: "destructive" });
     toast({ title: "Payroll setup saved" });
@@ -47,7 +58,7 @@ export default function MyPayrollSetup({ userId }: { userId: string }) {
 
   if (done && !open) return (
     <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card p-3 text-sm">
-      <span className="flex items-center gap-2"><CheckCircle2 size={16} className="text-primary" /> Payroll setup done · {prof.worker_type === "employee" ? "Employee" : "Contractor"}, {prof.province}</span>
+      <span className="flex items-center gap-2"><CheckCircle2 size={16} className="text-primary" /> Payroll setup done · {prof.worker_type === "employee" ? "Employee" : "Contractor"}, {prof.province}{prof.sin_on_file || prof.sin_last4 ? " · SIN on file" : ""}</span>
       <Button size="sm" variant="outline" className="h-8 text-xs" onClick={() => setOpen(true)}>Edit</Button>
     </div>
   );
@@ -102,10 +113,27 @@ export default function MyPayrollSetup({ userId }: { userId: string }) {
         </div>
       )}
 
-      <div className="space-y-1.5">
-        <Label className="text-xs">{f.worker === "employee" ? "4" : "3"}. Last 4 digits of your SIN (optional)</Label>
-        <Input className="sm:w-32" inputMode="numeric" maxLength={4} placeholder="1234" value={f.sin} onChange={(e) => setF({ ...f, sin: e.target.value.replace(/\D/g, "") })} />
-        <p className="text-[11px] text-muted-foreground">Shown on your T4 matching. Never enter your full SIN here.</p>
+      <div className="space-y-1.5" id="field-payment-method">
+        <Label className="text-xs">{f.worker === "employee" ? "4" : "3"}. Payment method</Label>
+        <select value={f.payMethod} onChange={(e) => setF({ ...f, payMethod: e.target.value })} className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground sm:w-60">
+          <option value="">Pick a method</option>
+          {["QuickBooks", "Interac e-Transfer", "Cash", "Cheque", "Equity", "Other"].map((method) => (
+            <option key={method} value={method}>{method}</option>
+          ))}
+        </select>
+      </div>
+
+      <div className="space-y-1.5" id="field-payment-email">
+        <Label className="text-xs">{f.worker === "employee" ? "5" : "4"}. Payment email</Label>
+        <Input type="email" placeholder="you@example.com" value={f.payEmail} onChange={(e) => setF({ ...f, payEmail: e.target.value })} />
+        <p className="text-[11px] text-muted-foreground">Where payroll sends your pay. Only you and finance can see it.</p>
+      </div>
+
+      <div className="space-y-1.5" id="field-sin">
+        <Label className="text-xs">{f.worker === "employee" ? "6" : "5"}. Last 4 digits of your SIN</Label>
+        <Input className="sm:w-32" inputMode="numeric" maxLength={4} placeholder={prof?.sin_on_file || prof?.sin_last4 ? "On file" : "1234"} value={f.sin} onChange={(e) => setF({ ...f, sin: e.target.value.replace(/\D/g, "") })} />
+        {/* Full SIN is never collected. Last 4 marks SIN as provided and is never shown back in full. */}
+        <p className="text-[11px] text-muted-foreground">We store only that a SIN is on file, plus the last 4 digits for T4 matching. Never enter your full SIN. The last 4 are not shown again after save.</p>
       </div>
 
       <div className="flex gap-2">

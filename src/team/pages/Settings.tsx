@@ -14,6 +14,7 @@ import { formatPhone, validateAll, type MastersheetField } from "../lib/validati
 import AvatarEditor from "../components/AvatarEditor";
 import PersonAvatar from "../components/PersonAvatar";
 import AvailabilityEditor from "../components/AvailabilityEditor";
+import StaffCompletionBanner from "../components/StaffCompletionBanner";
 
 const DEPT_LABEL: Record<string, string> = {
   marketing: "Marketing",
@@ -43,7 +44,7 @@ export default function Settings() {
     refetchOnMount: "always",
     queryFn: async () => {
       if (preview) {
-        return { id: "preview-member-alex", display_name: "Alex Rivera", alias: "Alex", pronouns: "they/them", bio: "Sample profile for the portal preview.", email: "alex.rivera@example.test", avatar_url: null, department: "operations", job_title: "Sample role", phone: "416-555-0100", address: "Toronto", date_of_birth: "1994-04-12", emergency_contact_name: "Jordan Hale", emergency_contact_relation: "Friend", emergency_contact_phone: "416-555-0199" };
+        return { id: "preview-member-alex", display_name: "Alex Rivera", alias: "Alex", pronouns: "they/them", bio: "Sample profile for the portal preview.", email: "alex.rivera@example.test", avatar_url: null, department: "operations", job_title: "Sample role", phone: "", address: "", legal_name: "", date_of_birth: "", emergency_contact_name: "Jordan Hale", emergency_contact_relation: "Friend", emergency_contact_phone: "416-555-0199" };
       }
       const { data, error } = await supabase.from("profiles").select("id, display_name, alias, pronouns, bio, email, avatar_url, department, job_title").eq("id", user!.id).maybeSingle();
       if (error) throw error;
@@ -55,7 +56,7 @@ export default function Settings() {
   });
 
   const [form, setForm] = useState({ display_name: "", pronouns: "", bio: "" });
-  const [personal, setPersonal] = useState({ phone: "", address: "", date_of_birth: "", emergency_contact_name: "", emergency_contact_relation: "", emergency_contact_phone: "", alias: "" });
+  const [personal, setPersonal] = useState({ phone: "", address: "", date_of_birth: "", emergency_contact_name: "", emergency_contact_relation: "", emergency_contact_phone: "", alias: "", legal_name: "" });
 
   const personalErrors = validateAll({
     phone: personal.phone,
@@ -81,6 +82,7 @@ export default function Settings() {
         emergency_contact_relation: (profile as any).emergency_contact_relation ?? "",
         emergency_contact_phone: (profile as any).emergency_contact_phone ?? "",
         alias: (profile as any).alias ?? "",
+        legal_name: (profile as any).legal_name ?? "",
       });
     }
   }, [profile]);
@@ -101,6 +103,7 @@ export default function Settings() {
       // Personal details live in the private HR row, not on the shared profile.
       const { error: hrError } = await (supabase as any).from("profile_hr").upsert({
         user_id: user!.id,
+        legal_name: personal.legal_name.trim() || null,
         phone: personal.phone.trim() || null,
         address: personal.address.trim() || null,
         date_of_birth: personal.date_of_birth || null,
@@ -258,6 +261,8 @@ export default function Settings() {
 
   return (
     <div className="profile-page space-y-6">
+      <StaffCompletionBanner preview={preview} />
+
       <div className="profile-page__intro">
         <p className="text-xs uppercase tracking-[0.16em] text-muted-foreground">Team profile</p>
         <h1 className="mt-1 text-2xl font-semibold">
@@ -362,21 +367,26 @@ export default function Settings() {
         <div className="profile-card space-y-4">
         <div className="text-xs uppercase tracking-wider text-muted-foreground">Edit personal &amp; emergency</div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="space-y-1.5">
+          <div className="space-y-1.5 sm:col-span-2" id="field-legal-name">
+            <Label>Legal name</Label>
+            <Input value={personal.legal_name} onChange={(e) => setPersonal({ ...personal, legal_name: e.target.value })} placeholder="Name as it should appear on payroll" />
+            <div className="text-[11px] text-muted-foreground">Used on paystubs and tax slips. Teammates still see your display name.</div>
+          </div>
+          <div className="space-y-1.5" id="field-phone">
             <Label>Phone</Label>
             <Input inputMode="tel" placeholder="(416) 555-0123" value={personal.phone}
               onChange={(e) => setPersonal({ ...personal, phone: formatPhone(e.target.value) })} />
             {personalErrors.phone && <div className="text-[11px] text-destructive">{personalErrors.phone}</div>}
           </div>
-          <div className="space-y-1.5">
+          <div className="space-y-1.5" id="field-dob">
             <Label>Date of birth</Label>
             <Input type="date" max={new Date().toISOString().slice(0, 10)} min="1900-01-01"
               value={personal.date_of_birth}
               onChange={(e) => setPersonal({ ...personal, date_of_birth: e.target.value })} />
             {personalErrors.date_of_birth && <div className="text-[11px] text-destructive">{personalErrors.date_of_birth}</div>}
           </div>
-          <div className="space-y-1.5 sm:col-span-2"><Label>Address</Label><Textarea rows={2} value={personal.address} onChange={(e) => setPersonal({ ...personal, address: e.target.value })} /></div>
-          <div className="space-y-1.5">
+          <div className="space-y-1.5 sm:col-span-2" id="field-address"><Label>Address</Label><Textarea rows={2} value={personal.address} onChange={(e) => setPersonal({ ...personal, address: e.target.value })} /></div>
+          <div className="space-y-1.5" id="field-emergency-contact">
             <Label>Emergency contact name</Label>
             <Input maxLength={80} value={personal.emergency_contact_name}
               onChange={(e) => setPersonal({ ...personal, emergency_contact_name: e.target.value })} />

@@ -96,5 +96,6 @@ describe("launch source guards", () => {
     expect(apply.slice(apply.indexOf("-- Client workspace:"))).toBe(migration);
     expect(readFileSync("src/create/client-workspace.tsx", "utf8")).not.toContain("Enable the Lovable Google Drive connector");
     expect(readFileSync("src/create/client-workspace.tsx", "utf8")).toContain("row_id: rowId");
+    expect(readFileSync("supabase/functions/square-create-invoice/index.ts", "utf8")).toContain("canCreateUpfrontInvoice");
   });
 });

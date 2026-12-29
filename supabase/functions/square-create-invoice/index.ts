@@ -6,6 +6,7 @@ import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { squareLocationId } from "../_shared/square.ts";
 import { squareFetch, squareReady } from "../_shared/square-client.ts";
 import { deriveInvoiceFields } from "../_shared/invoice-fields.ts";
+import { canCreateUpfrontInvoice } from "../_shared/estimate-flow.ts";
 
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
@@ -41,7 +42,12 @@ Deno.serve(async (req) => {
     const owner = release.user_id === user.id;
     const { data: proposal } = await sb.from("rz_proposals").select("id,status,price_cents,scope").eq("release_id", releaseId).order("created_at", { ascending: false }).limit(1).maybeSingle();
     const accepted = proposal?.status === "accepted" || release.client_status === "accepted";
-    if (!team && !(owner && accepted)) return json({ error: "Only the team, or the client after accepting the proposal, can create this invoice" }, 403);
+    // Full payment waits for approval. Team change orders can still bill later.
+    const wantsUpfront = !body.kind || body.kind === "full_upfront" || body.kind === "deposit";
+    if (wantsUpfront && !canCreateUpfrontInvoice({ team: Boolean(team), owner, estimateStatus: proposal?.status, releaseStatus: release.client_status })) {
+      return json({ error: "The invoice is created only after the client approves the estimate" }, 403);
+    }
+    if (!team && !(owner && accepted)) return json({ error: "Only the team, or the client after approving the estimate, can create this invoice" }, 403);
 
     // Clients cannot name the price, the email, or the invoice kind. Those come from the project.
     const fields = deriveInvoiceFields({
@@ -124,7 +130,7 @@ Deno.serve(async (req) => {
         order_id: order.order?.id,
         primary_recipient: { customer_id: customerId },
         payment_requests: [{ request_type: "BALANCE", due_date: fields.dueOn || new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10) }],
-        delivery_method: "EMAIL",
+        delivery_method: "SHARE_MANUALLY",
         accepted_payment_methods: { card: true },
         title: fields.title,
         description: fields.description,

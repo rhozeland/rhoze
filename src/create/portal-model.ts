@@ -4,7 +4,7 @@ export const PIPELINE = [
   ["pending_approval", "Waiting for approval"],
   ["submitted", "Brief received"],
   ["in_review", "Rhozeland is reviewing"],
-  ["proposal_sent", "Your proposal is ready"],
+  ["proposal_sent", "Your estimate is ready"],
   ["accepted", "Ready to pay"],
   ["deposit_paid", "Payment received"],
   ["in_production", "Work is underway"],
@@ -39,7 +39,7 @@ export function statusIndex(status: string) {
 /** The one thing the client should do next. Team-owned steps stay quiet. */
 export function nextAction(status: string, openDeliverable = false) {
   if (status === "pending_approval") return "Waiting for approval";
-  if (status === "proposal_sent") return "Accept the proposal";
+  if (status === "proposal_sent") return "Approve the estimate";
   if (status === "accepted") return "Pay in full";
   if (status === "in_production" && openDeliverable) return "Review the cut";
   // Paid work is already underway. The client is not asked to accept or approve the plan again.
@@ -53,8 +53,8 @@ export function nextAction(status: string, openDeliverable = false) {
 export function clientUpNext(status: string) {
   const key = canonical(status);
   if (key === "pending_approval") return "Rhozeland reviews the brief";
-  if (key === "submitted" || key === "in_review") return "Your proposal arrives here";
-  if (key === "proposal_sent") return "Accept the proposal";
+  if (key === "submitted" || key === "in_review") return "Your estimate arrives here";
+  if (key === "proposal_sent") return "Approve the estimate";
   if (key === "accepted") return "Pay in full to start";
   if (key === "deposit_paid" || key === "in_production") return "Review the next cut when it arrives";
   if (key === "delivered") return "Approve the cut or ask for a change";
@@ -113,7 +113,7 @@ export const DEMO_POINTS = 180;
 export const DEMO_PROJECTS: DashProject[] = [
   // Clean still, not the noisy neon cover.
   { id: "preview", title: "Night Drive", status: "in_production", cover: "/images/documentary-frame.jpg", unread: 2, next: "Open workspace" },
-  { id: "live-run", title: "Live Run", status: "proposal_sent", cover: "/images/cozal-holy-water-thumb.webp", unread: 0, next: "Accept the proposal" },
+  { id: "live-run", title: "Live Run", status: "proposal_sent", cover: "/images/cozal-holy-water-thumb.webp", unread: 0, next: "Approve the estimate" },
   { id: "solstalgia", title: "Solstalgia Mall", status: "delivered", cover: "/images/waitlist-solstalgia-card.jpg", unread: 1, next: "Review the cut" },
 ];
 

@@ -2,7 +2,7 @@
 // A client cannot pass a folder id or a file id.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { folderFromProject, rejectClientFolder } from "../_shared/drive-scope.ts";
-import { isStoragePath, MAX_UPLOAD_BYTES, pathInProject, uploadTooLarge, visibleFiles } from "../_shared/file-access.ts";
+import { drivePreviewUrl, isStoragePath, MAX_UPLOAD_BYTES, pathInProject, shouldProxyDriveBytes, uploadTooLarge, visibleBrowseFiles, visibleFiles } from "../_shared/file-access.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -41,7 +41,7 @@ Deno.serve(async (req) => {
   const { data: team } = await admin.rpc("is_team_member", { _user_id: user.id });
   const { data: release } = await admin.from("releases").select("id,drive_folder_id,drive_folder_url").eq("id", releaseId).maybeSingle();
   const folderId = folderFromProject(release);
-  const { data: storedRows } = await admin.from("rz_files").select("id,name,kind,storage_path,drive_file_id,web_view_link,mime_type,audience").eq("release_id", releaseId);
+  const { data: storedRows } = await admin.from("rz_files").select("id,name,kind,storage_path,drive_file_id,drive_parent_id,relative_path,web_view_link,thumbnail_url,mime_type,audience,is_folder,size_bytes,modified_at,deleted_at").eq("release_id", releaseId);
   // Service role bypasses RLS, so the audience filter has to happen here.
   const stored = visibleFiles(storedRows, Boolean(team));
 
@@ -61,9 +61,15 @@ Deno.serve(async (req) => {
       if (signed.data?.signedUrl) return json({ url: signed.data.signedUrl });
     }
     if (!row.drive_file_id || !lovable || !driveKey || !folderId) return json({ error: "This file is not ready to open." }, 404);
-    const meta = await fetch(`${GATEWAY}/files/${row.drive_file_id}?fields=id,parents,name,mimeType`, { headers: driveHeaders() });
+    const meta = await fetch(`${GATEWAY}/files/${row.drive_file_id}?fields=id,parents,name,mimeType,size,webViewLink`, { headers: driveHeaders() });
     const file = await meta.json().catch(() => ({}));
-    if (!meta.ok || !(file.parents || []).includes(folderId)) return json({ error: "file not in this project" }, 403);
+    const parents: string[] = file.parents || [];
+    const inTree = parents.includes(folderId) || stored.some((item: { drive_file_id?: string | null }) => item.drive_file_id && parents.includes(item.drive_file_id));
+    if (!meta.ok || !inTree) return json({ error: "file not in this project" }, 403);
+    // Large videos stay on Drive. Copying them through this function would time out.
+    if (!shouldProxyDriveBytes(file.mimeType || row.mime_type, Number(file.size || row.size_bytes || 0))) {
+      return json({ url: drivePreviewUrl(row.drive_file_id), preview: true });
+    }
     const media = await fetch(`${GATEWAY}/files/${row.drive_file_id}?alt=media`, { headers: driveHeaders() });
     if (!media.ok) return json({ error: "This file is not ready to open." }, 502);
     const bytes = new Uint8Array(await media.arrayBuffer());
@@ -89,8 +95,10 @@ Deno.serve(async (req) => {
   }
 
   if (action === "list") {
+    const parent = body.parent_id ? String(body.parent_id) : null;
+    const browsed = visibleBrowseFiles(stored, Boolean(team), parent);
     // Clients read stored rows only. Raw Drive folder files can include team-only work.
-    if (!team) return json({ connected: true, folder_url: null, files: stored, stored });
+    if (!team) return json({ connected: true, folder_url: null, files: browsed, stored: browsed });
     const params = new URLSearchParams({
       q: `'${folderId}' in parents and trashed = false`,
       fields: "files(id,name,mimeType,webViewLink,modifiedTime,size)",
@@ -99,8 +107,8 @@ Deno.serve(async (req) => {
     });
     const res = await fetch(`${GATEWAY}/files?${params}`, { headers: driveHeaders() });
     const data = await res.json().catch(() => ({ files: [] }));
-    if (!res.ok) return json({ connected: true, files: stored, stored, notice: "Drive list failed. Project storage still works." });
-    return json({ connected: true, folder_url: release?.drive_folder_url || null, files: data.files || [], stored });
+    if (!res.ok) return json({ connected: true, files: browsed, stored: browsed, notice: "Drive list failed. Project storage still works." });
+    return json({ connected: true, folder_url: release?.drive_folder_url || null, files: browsed, stored: browsed, drive: data.files || [] });
   }
 
   if (action === "upload") {

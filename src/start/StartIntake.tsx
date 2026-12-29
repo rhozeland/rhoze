@@ -60,6 +60,9 @@ export default function StartIntake() {
 
   useEffect(() => {
     document.documentElement.classList.add("rz-start");
+    // Start is one screen. A restored or footer scroll must not hide the question.
+    if (typeof history !== "undefined" && "scrollRestoration" in history) history.scrollRestoration = "manual";
+    window.scrollTo(0, 0);
     return () => document.documentElement.classList.remove("rz-start");
   }, []);
   useEffect(() => { if (!demoBoot) localStorage.setItem(KEY, JSON.stringify({ draft: d, index, flow: 2 })); }, [d, index, demoBoot]);

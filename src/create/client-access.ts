@@ -54,6 +54,7 @@ export function formatCad(cents: number) {
 
 /** Drive calls from the browser may name a project. They may never name a folder or file. */
 export function driveRequest(releaseId: string, action: "list" | "open" | "upload", extra: Record<string, unknown> = {}) {
+  // parent_id is a stored folder row on this project, never a raw Drive folder the client typed.
   const { folderId: _folder, folder_id: _folder2, fileId: _file, file_id: _file2, ...safe } = extra;
   return { release_id: releaseId, action, ...safe };
 }

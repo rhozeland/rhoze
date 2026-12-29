@@ -157,13 +157,8 @@ export default function Projects() {
       toast({ title: "Proposal didn't send", description: error.message, variant: "destructive" });
       return;
     }
-    // Square publish is idempotent. A missing token leaves the local invoice unpaid.
-    const invoice = await supabase.functions.invoke("square-create-invoice", {
-      body: { release_id: id, amount_cents: Number.isFinite(cents) ? cents : 0, title: scope || "Project invoice", description: scope },
-    });
-    if (invoice.error || invoice.data?.error) {
-      toast({ title: "Proposal sent", description: invoice.data?.error || "Square invoice is not ready yet. Set the Square secrets, then sync." });
-    } else toast({ title: "Proposal and invoice sent" });
+    // Sending an estimate does not create a Square invoice. Approval does that later.
+    toast({ title: "Estimate sent" });
     qc.invalidateQueries({ queryKey: ["project-pipeline"] });
   };
 
@@ -315,7 +310,8 @@ function ReleaseCard({
             {label}
           </button>
         ))}
-        <button type="button" onClick={onPropose} className="rounded-full border border-[#231F20] px-2 py-1 text-xs">Send proposal and invoice</button>
+        {/* Estimate lives on the admin project view. Sending it does not create an invoice. */}
+        <a href={`#/projects/client/${row.id}`} className="rounded-full border border-[#231F20] px-2 py-1 text-xs">Manage project</a>
         {/* Same room the client opens after approval. */}
         <a href={`/workspace/${row.id}`} className="rounded-full bg-[#FAE704] px-2 py-1 text-xs font-medium text-[#231F20]">Open workspace</a>
       </div>

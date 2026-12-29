@@ -362,6 +362,51 @@
   align-items: center;
 }
 .pm-preview-note { margin: 0; font-size: 0.8rem; color: var(--pm-mute); }
+.pm-insights { display: grid; gap: 0.85rem; }
+.pm-summary { margin: 0.7rem 0 0; font-size: 0.95rem; line-height: 1.5; }
+.pm-huddle-grid { display: grid; gap: 1rem; margin-top: 0.9rem; }
+@media (min-width: 800px) { .pm-huddle-grid { grid-template-columns: 1fr 1fr; } }
+.pm-huddle h3, .pm-panel h3 { margin: 0 0 0.45rem; font-size: 0.95rem; }
+.pm-mini { margin: 0.55rem 0 0.2rem; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--pm-yellow); font-weight: 700; }
+.pm-empty-light { margin: 0; color: rgba(244, 246, 247, 0.78); font-size: 0.88rem; }
+.pm-panel {
+  background: var(--pm-card);
+  border: 1px solid var(--pm-line);
+  border-radius: 18px;
+  padding: 0.95rem 1rem;
+}
+.pm-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+  margin: 0;
+}
+@media (min-width: 720px) { .pm-stats { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.pm-stats div { background: var(--pm-paper); border-radius: 12px; padding: 0.55rem 0.65rem; }
+.pm-stats dt { font-size: 0.72rem; color: var(--pm-mute); }
+.pm-stats dd { margin: 0.15rem 0 0; font-size: 1.15rem; font-weight: 700; }
+.pm-table-wrap { overflow-x: auto; }
+.pm-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+.pm-table th, .pm-table td { text-align: left; padding: 0.45rem 0.4rem; border-bottom: 1px solid var(--pm-line); }
+.pm-table th { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--pm-mute); }
+.pm-history { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
+.pm-history button {
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--pm-line);
+  background: var(--pm-paper);
+  color: var(--pm-ink);
+  border-radius: 12px;
+  padding: 0.65rem 0.75rem;
+  cursor: pointer;
+  display: grid;
+  gap: 0.15rem;
+}
+.pm-history span { font-size: 0.82rem; color: var(--pm-mute); }
+.pm-recap-person { margin-top: 0.75rem; }
+.pm-recap-person h4 { margin: 0 0 0.3rem; }
+.pm-recap-person ul { margin: 0; padding-left: 1.1rem; }
+.pm-recap-person li { margin: 0.2rem 0; font-size: 0.9rem; line-height: 1.4; }
 @media (max-width: 640px) {
   .pm-quad { min-height: 0; }
   .pm-card { grid-template-columns: auto auto 1fr auto; }

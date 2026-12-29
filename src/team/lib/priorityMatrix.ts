@@ -21,6 +21,21 @@ export type MatrixTask = {
   huddle_origin?: string | null;
   carried_from?: string | null;
   completed_at?: string | null;
+  huddle_group?: string | null;
+};
+
+export type PersonProgress = {
+  open: number;
+  done: number;
+  carried: number;
+  overdue: number;
+  completedSinceHuddle: number;
+};
+
+export type HuddleAnalysis = {
+  themes: string[];
+  risks: string[];
+  next: string[];
 };
 
 export type MatrixPerson = {
@@ -124,4 +139,29 @@ export function recapPeople(roster: MatrixPerson[], tasks: MatrixTask[]) {
 
 export function boardPath(personId: string) {
   return `/team.html#/?person=${encodeURIComponent(personId)}`;
+}
+
+export function onCoreBoard(task: MatrixTask) {
+  return !task.huddle_group || task.huddle_group === "team";
+}
+
+// Counts come only from the board. No invented scores.
+export function personProgress(tasks: MatrixTask[], personId: string, huddleAt: string | null, today = new Date().toISOString().slice(0, 10)): PersonProgress {
+  const mine = tasks.filter((task) => belongsTo(task, personId) && onCoreBoard(task));
+  const open = mine.filter((task) => !task.done);
+  return {
+    open: open.length,
+    done: mine.filter((task) => task.done).length,
+    carried: open.filter((task) => task.huddle_origin === "carried" || !!task.carried_from).length,
+    overdue: open.filter((task) => !!task.due_date && task.due_date < today).length,
+    completedSinceHuddle: mine.filter((task) => task.done && !!task.completed_at && !!huddleAt && task.completed_at >= huddleAt).length,
+  };
+}
+
+export function analysisOf(value: unknown): HuddleAnalysis {
+  const empty = { themes: [], risks: [], next: [] };
+  if (!value || typeof value !== "object") return empty;
+  const row = value as Record<string, unknown>;
+  const list = (key: string) => Array.isArray(row[key]) ? (row[key] as unknown[]).map((item) => String(item).trim()).filter(Boolean) : [];
+  return { themes: list("themes"), risks: list("risks"), next: list("next") };
 }

@@ -8,16 +8,16 @@ import { toast } from "@/hooks/use-toast";
 import { MoreHorizontal, Plus } from "lucide-react";
 import HuddleRecap from "../components/HuddleRecap";
 import HuddleRosterEditor from "../components/HuddleRosterEditor";
+import HuddleInsights from "../components/HuddleInsights";
 import "../components/priority-matrix.css";
 import {
   QUADRANTS,
   belongsTo,
   byDue,
-  decisionList,
   dueLabel,
   firstName,
   flagsFor,
-  huddleDateLabel,
+  onCoreBoard,
   originLabel,
   personName,
   quadrantOf,
@@ -25,7 +25,7 @@ import {
   type MatrixTask,
   type QuadKey,
 } from "../lib/priorityMatrix";
-import { PREVIEW_ME, previewHuddle, previewPeople, previewTasks } from "../lib/matrixPreview";
+import { PREVIEW_ME, previewHistory, previewHuddle, previewPeople, previewTasks } from "../lib/matrixPreview";
 
 type ReleaseOpt = { id: string; title: string | null };
 type HuddleHead = {
@@ -36,6 +36,9 @@ type HuddleHead = {
   decision_items?: unknown;
   notes: string | null;
   notes_url: string | null;
+  summary?: string | null;
+  analysis?: unknown;
+  group_key?: string | null;
 };
 
 export default function Dashboard() {
@@ -47,6 +50,8 @@ export default function Dashboard() {
   const preview = import.meta.env.DEV && previewParam === "1";
   const [previewBoard, setPreviewBoard] = useState(previewTasks);
   const [huddleOpen, setHuddleOpen] = useState(false);
+  const [recapOpen, setRecapOpen] = useState(false);
+  const [historyId, setHistoryId] = useState<string | null>(null);
   const [rosterOpen, setRosterOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
   const [draft, setDraft] = useState({ title: "", detail: "", quadrant: "do" as QuadKey, due: "" });
@@ -60,7 +65,7 @@ export default function Dashboard() {
     queryKey: ["huddle-roster"],
     enabled: !preview,
     queryFn: async () => {
-      const { data, error } = await supabase.from("huddle_roster").select("user_id, sort_order, active").eq("active", true).order("sort_order");
+      const { data, error } = await supabase.from("huddle_roster").select("user_id, sort_order, active, group_key").eq("active", true).eq("group_key", "team").order("sort_order");
       if (error) throw error;
       return data ?? [];
     },
@@ -104,7 +109,8 @@ export default function Dashboard() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("huddles")
-        .select("id, title, held_at, decisions, decision_items, notes, notes_url")
+        .select("id, title, held_at, decisions, decision_items, notes, notes_url, summary, analysis, group_key")
+        .eq("group_key", "team")
         .order("held_at", { ascending: false })
         .limit(1)
         .maybeSingle();
@@ -113,10 +119,27 @@ export default function Dashboard() {
     },
   });
 
+  const { data: historyRows } = useQuery({
+    queryKey: ["huddle-history"],
+    enabled: !preview,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("huddles")
+        .select("id, title, held_at, decisions, decision_items, notes, notes_url, summary, analysis, group_key")
+        .eq("group_key", "team")
+        .order("held_at", { ascending: false })
+        .limit(12);
+      if (error) throw error;
+      return (data ?? []) as HuddleHead[];
+    },
+  });
+
   const roster = preview ? previewPeople : (people ?? []).slice().sort((a, b) => rosterIds.indexOf(a.id) - rosterIds.indexOf(b.id));
-  const allTasks = preview ? previewBoard : (tasks ?? []);
-  const huddle = preview ? previewHuddle : latestHuddle;
-  const decisions = decisionList(preview ? previewHuddle.decisions : (latestHuddle?.decision_items ?? latestHuddle?.decisions ?? latestHuddle?.notes));
+  const allTasks = (preview ? previewBoard : (tasks ?? [])).filter(onCoreBoard);
+  const history = preview ? previewHistory : (historyRows ?? []);
+  const huddle = preview
+    ? (previewHistory.find((row) => row.id === historyId) ?? previewHuddle)
+    : (history.find((row) => row.id === historyId) ?? latestHuddle);
   const me = preview ? PREVIEW_ME : (user?.id ?? "");
   const sharedCount = allTasks.filter((task) => task.scope === "team" && !task.done).length;
   const selected = personParam === "shared" ? "shared" : (personParam || me);
@@ -279,30 +302,27 @@ export default function Dashboard() {
           {isAdmin && !preview && (
             <button type="button" className="pm-btn pm-btn-ghost" onClick={() => setRosterOpen(true)}>Edit roster</button>
           )}
-          {(isAdmin || preview) && (
-            <button type="button" className="pm-btn" onClick={() => setHuddleOpen(true)}>Huddle recap</button>
+          <button type="button" className="pm-btn" onClick={() => setRecapOpen((open) => !open)}>
+            {recapOpen ? "Hide recap" : "Huddle recap"}
+          </button>
+          {isAdmin && !preview && (
+            <button type="button" className="pm-btn pm-btn-ghost" onClick={() => setHuddleOpen(true)}>Save huddle</button>
           )}
         </div>
       </header>
 
       {preview && <p className="pm-preview-note">Preview board with the Dec 28 huddle. Nothing here is saved.</p>}
 
-      {huddle && (
-        <section className="pm-huddle" aria-label="Latest huddle">
-          <p className="pm-kicker">Latest huddle</p>
-          <h2>{huddleDateLabel(huddle.held_at)}</h2>
-          {decisions.length > 0 ? (
-            <ul>
-              {decisions.map((item) => <li key={item}>{item}</li>)}
-            </ul>
-          ) : (
-            <p>No decisions recorded yet.</p>
-          )}
-          {huddle.notes_url && (
-            <p><a href={huddle.notes_url} target="_blank" rel="noreferrer">Open the huddle notes</a></p>
-          )}
-        </section>
-      )}
+      <HuddleInsights
+        huddle={huddle ?? null}
+        history={history}
+        roster={roster}
+        tasks={allTasks}
+        activeId={activeId === "shared" ? me : activeId}
+        isAdmin={preview || isAdmin}
+        recapOpen={recapOpen}
+        onOpenHistory={setHistoryId}
+      />
 
       <div className="pm-tabs" role="tablist" aria-label="Huddle boards">
         {tabPeople.map((person) => (

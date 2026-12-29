@@ -1351,11 +1351,31 @@ export type Database = {
           },
         ]
       }
+      huddle_groups: {
+        Row: {
+          created_at: string
+          key: string
+          label: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          key: string
+          label: string
+        }
+        Update: {
+          created_at?: string
+          key?: string
+          label?: string
+        }
+        Relationships: []
+      }
       huddle_roster: {
         Row: {
           active: boolean
           added_by: string | null
           created_at: string
+          group_key: string
           sort_order: number
           user_id: string
         }
@@ -1364,6 +1384,7 @@ export type Database = {
           active?: boolean
           added_by?: string | null
           created_at?: string
+          group_key?: string
           sort_order?: number
           user_id: string
         }
@@ -1371,6 +1392,7 @@ export type Database = {
           active?: boolean
           added_by?: string | null
           created_at?: string
+          group_key?: string
           sort_order?: number
           user_id?: string
         }
@@ -1388,11 +1410,14 @@ export type Database = {
         Row: {
           created_at: string
           created_by: string | null
+          analysis: Json
           decision_items: NonNullable<Json>
           decisions: string | null
+          group_key: string
           held_at: string
           id: string
           notes: string | null
+          summary: string | null
           notes_url: string | null
           recap_requested_at: string | null
           recap_sent_at: string | null
@@ -1403,8 +1428,10 @@ export type Database = {
         Insert: {
           created_at?: string
           created_by?: string | null
+          analysis?: Json
           decision_items?: NonNullable<Json>
           decisions?: string | null
+          group_key?: string
           held_at?: string
           id?: string
           notes?: string | null
@@ -1412,13 +1439,17 @@ export type Database = {
           recap_requested_at?: string | null
           recap_sent_at?: string | null
           source_doc_id?: string | null
+          summary?: string | null
           title: string
         }
         Update: {
+          analysis?: Json
           created_at?: string
           created_by?: string | null
           decision_items?: NonNullable<Json>
           decisions?: string | null
+          group_key?: string
+          summary?: string | null
           held_at?: string
           id?: string
           notes?: string | null
@@ -4830,6 +4861,7 @@ export type Database = {
           detail: string | null
           done: boolean
           due_date: string | null
+          huddle_group: string
           huddle_id: string | null
           huddle_origin: string | null
           id: string
@@ -4855,6 +4887,7 @@ export type Database = {
           detail?: string | null
           done?: boolean
           due_date?: string | null
+          huddle_group?: string
           huddle_id?: string | null
           huddle_origin?: string | null
           id?: string
@@ -4879,6 +4912,7 @@ export type Database = {
           detail?: string | null
           done?: boolean
           due_date?: string | null
+          huddle_group?: string
           huddle_id?: string | null
           huddle_origin?: string | null
           id?: string
@@ -6172,20 +6206,26 @@ export type Database = {
       }
       rz_save_huddle_from_notes: {
         Args: {
+          p_analysis?: Json
           p_decisions: string
+          p_group_key?: string
           p_held_at: string
           p_items: Json
           p_notes_url: string
           p_source_doc_id: string
+          p_summary?: string
           p_title: string
         }
         Returns: string
       }
       rz_save_huddle_portal: {
         Args: {
+          p_analysis?: Json
           p_decisions: string
+          p_group_key?: string
           p_items: Json
           p_notes_url: string
+          p_summary?: string
           p_title: string
         }
         Returns: string

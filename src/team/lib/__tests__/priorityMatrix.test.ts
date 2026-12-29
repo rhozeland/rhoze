@@ -1,10 +1,11 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { belongsTo, decisionList, originLabel, quadrantOf, recapPeople } from "../priorityMatrix";
+import { analysisOf, belongsTo, decisionList, originLabel, personProgress, quadrantOf, recapPeople } from "../priorityMatrix";
 import { previewPeople, previewTasks } from "../matrixPreview";
 
 const migration = readFileSync("supabase/migrations/20261229120000_priority_matrix_huddle.sql", "utf8");
 const detailMigration = readFileSync("supabase/migrations/20261229180000_huddle_detail_decisions.sql", "utf8");
+const summaryMigration = readFileSync("supabase/migrations/20261229190000_huddle_summary_groups.sql", "utf8");
 
 describe("priority matrix helpers", () => {
   it("places a card in the matching quadrant", () => {
@@ -37,6 +38,18 @@ describe("priority matrix helpers", () => {
     expect(people.map((person) => person.display_name)).toContain("Madiha");
     expect(previewTasks.filter((task) => task.owner_id === "8aa9d955-acb7-4588-894b-124ace3fe6eb")).toHaveLength(16);
   });
+
+  it("counts progress from board rows only", () => {
+    const stats = personProgress(previewTasks, "0031edd3-b357-430a-9304-bd1c74b74a48", "2026-12-28T22:30:00Z", "2026-12-29");
+    expect(stats.open).toBe(5);
+    expect(stats.carried).toBe(5);
+    expect(stats.done).toBe(0);
+  });
+
+  it("reads analysis lists without inventing scores", () => {
+    expect(analysisOf({ themes: ["Brand"], risks: [], next: ["Open mics"] }).themes).toEqual(["Brand"]);
+    expect(analysisOf(null).next).toEqual([]);
+  });
 });
 
 describe("huddle migration", () => {
@@ -57,5 +70,8 @@ describe("huddle migration", () => {
     expect(detailMigration).toContain("carried_from");
     expect(detailMigration).toContain("decision_items");
     expect(detailMigration).toContain("detail text");
+    expect(summaryMigration).toContain("p_summary text default null");
+    expect(summaryMigration).toContain("developers");
+    expect(summaryMigration).toContain("drop function if exists public.rz_save_huddle_from_notes(text, text, timestamptz, text, text, jsonb)");
   });
 });

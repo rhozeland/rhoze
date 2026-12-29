@@ -1025,5 +1025,34 @@ export const previewHuddle = {
     "Plan a Q1 Rhozeland mixer at a larger venue, with activity stations and waitlist sign-ups as the goal.",
     "The Exchange podcast: artist vs artist episodes, 10 minutes max, with a 1 or 2 minute timer."
   ],
-  "notes_url": "https://docs.google.com/document/d/1UrkSLvl5MVXs_Xyh_5nOYgvALqQsWnFBobkxtTB5Ipg/edit"
+  "notes_url": "https://docs.google.com/document/d/1UrkSLvl5MVXs_Xyh_5nOYgvALqQsWnFBobkxtTB5Ipg/edit",
+  "summary": "The team aligned on moving older YouTube videos and podcasts to the website, keeping Rhozeland separate from Cozal's Angels in the Snow video, and shifting The Exchange to short artist vs artist episodes. Open mics, the Q1 mixer, and outreach were the main next actions.",
+  "analysis": {
+    "themes": [
+      "Brand separation and content moving onto the website",
+      "Short podcast episodes with a timer",
+      "Q1 event planning, open mics, and sponsor outreach"
+    ],
+    "risks": [
+      "Podcast frequency is still undecided",
+      "The live AI building content idea is still open",
+      "Several clothing and website tasks have already carried over"
+    ],
+    "next": [
+      "Finish the open Do items before the next review",
+      "Vanshika sends the January open mic list",
+      "Melissa and Madiha close the carried clothing tasks"
+    ]
+  }
 };
+
+export const previewHistory = [
+  previewHuddle,
+  {
+    id: "preview-huddle-older",
+    title: "Team Huddle",
+    held_at: "2026-12-14T22:30:00Z",
+    summary: "The previous huddle left clothing, website, and outreach work open.",
+    decisions: ["Keep clothing updates moving with Madiha and Melissa."],
+  },
+];

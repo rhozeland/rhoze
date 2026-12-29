@@ -129,10 +129,6 @@ export default function TeamLayout() {
   // Embedded mode: the portal is rendered inside the main site's inline section
   // viewer. Drop the sidebar shell entirely and present every section as a
   // compact tab strip + bounded panel so it reads as one unified dashboard.
-  // Local preview links keep ?preview=1 so the sample board does not fall back to a live 401.
-  const previewQs = import.meta.env.DEV && typeof window !== "undefined" && window.location.hash.includes("preview=1") ? "?preview=1" : "";
-  const navTo = (to: string) => `${to}${previewQs}`;
-
   const embedded = (() => {
     if (typeof window === "undefined") return false;
     try {

@@ -13,6 +13,7 @@ import { downloadPayStub } from "../lib/payStubPdf";
 import { resolveTaxConfig, isProvinceSupported, QC_WARNING } from "../lib/taxYears";
 import { usePayrollSettings } from "../lib/payrollSettings";
 import { toCents } from "../lib/format";
+import { isVacationOnlyStub, vacationOnlyAmountCents } from "../lib/vacationOnlyPay";
 
 const SPECIALIST_RATE_CENTS = 3000;
 
@@ -44,6 +45,9 @@ export default function PayrollRun({ period }: { period: any }) {
 
   // Accrued vacation paid out in this run, typed by the admin per person (dollars).
   const [payouts, setPayouts] = useState<Record<string, string>>({});
+  // Vacation-pay-only instalments for former employees, typed in dollars. No hours are added.
+  const [vacationOnly, setVacationOnly] = useState<Record<string, string>>({});
+  const [vacationOnlyPick, setVacationOnlyPick] = useState("");
 
   // Approved timesheets in this period
   const { data: timesheets } = useQuery({
@@ -108,7 +112,7 @@ export default function PayrollRun({ period }: { period: any }) {
     queryFn: async () => {
       const { data } = await supabase
         .from("pay_stubs")
-        .select("user_id, gross_cents, cpp_cents, cpp2_cents, ei_cents, fed_tax_cents, prov_tax_cents, net_cents, timesheet_period_id, created_at")
+        .select("user_id, gross_cents, vacation_cents, cpp_cents, cpp2_cents, ei_cents, fed_tax_cents, prov_tax_cents, net_cents, timesheet_period_id, created_at")
         .gte("created_at", `${taxYear}-01-01`)
         .lte("created_at", `${taxYear}-12-31T23:59:59`);
       return (data ?? []).filter((s: any) => s.timesheet_period_id !== periodId);
@@ -139,7 +143,33 @@ export default function PayrollRun({ period }: { period: any }) {
       stubs.forEach((s: any) => { if (next[s.user_id] == null && s.vacation_payout_cents > 0) next[s.user_id] = String(s.vacation_payout_cents / 100); });
       return next;
     });
+    // Restore vacation-only instalments already saved on this period's stubs.
+    setVacationOnly((cur) => {
+      const next = { ...cur };
+      stubs.forEach((s: any) => {
+        if (isVacationOnlyStub(s) && next[s.user_id] == null) next[s.user_id] = String(vacationOnlyAmountCents(s) / 100);
+      });
+      return next;
+    });
   }, [stubs]);
+
+  // Former employees can still be paid leftover vacation after employment ended.
+  const { data: formerEmployees } = useQuery({
+    queryKey: ["payroll_former_employees"],
+    queryFn: async () => {
+      const { data: profs } = await supabase
+        .from("profiles")
+        .select("id, display_name, alias, email, employment_status, ended_at, hourly_rate_cents, job_title, payment_method")
+        .eq("employment_status", "former");
+      const ids = (profs ?? []).map((p: any) => p.id);
+      if (!ids.length) return [];
+      const { data: payroll } = await supabase.from("payroll_profiles").select("*").in("user_id", ids);
+      const pay = new Map((payroll ?? []).map((p: any) => [p.user_id, p]));
+      return (profs ?? [])
+        .filter((p: any) => pay.get(p.id)?.worker_type === "employee")
+        .map((p: any) => ({ ...p, payroll: pay.get(p.id) }));
+    },
+  });
 
   const { data: projectMap } = useQuery({
     queryKey: ["payroll_project_names", projectIdsWithRevenue.join(",")],
@@ -213,8 +243,18 @@ export default function PayrollRun({ period }: { period: any }) {
     });
 
     Object.values(rows).forEach((r) => { r.earnings_cents = r.hourly_cents + r.flat_cents + r.revshare_cents; });
+
+    // Add vacation-only rows for former employees who have no hours in this period.
+    Object.keys(vacationOnly).forEach((uid) => {
+      if (rows[uid]) return;
+      rows[uid] = {
+        user_id: uid, hourly_cents: 0, flat_cents: 0, expense_cents: 0, revshare_cents: 0,
+        earnings_cents: 0, specialist_hours: 0, hourly_hours: 0, flat_hours: 0,
+        breakdown: { hourly_lines: [], flat_lines: [], expense_lines: [], revshare_lines: [], vacation_only: true },
+      };
+    });
     return Object.values(rows);
-  }, [timesheets, allocations, collectedByProject, projectMap]);
+  }, [timesheets, allocations, collectedByProject, projectMap, vacationOnly]);
 
   const userIds = rawRows.map((r) => r.user_id);
 
@@ -233,7 +273,7 @@ export default function PayrollRun({ period }: { period: any }) {
     queryKey: ["payroll_display_profiles", userIds.join(",")],
     enabled: userIds.length > 0,
     queryFn: async () => {
-      const { data } = await supabase.from("profiles").select("id, display_name, alias, email, payment_method").in("id", userIds);
+      const { data } = await supabase.from("profiles").select("id, display_name, alias, email, payment_method, hourly_rate_cents, job_title, employment_status, ended_at").in("id", userIds);
       const m = new Map<string, any>();
       (data ?? []).forEach((p: any) => m.set(p.id, p));
       return m;
@@ -243,10 +283,11 @@ export default function PayrollRun({ period }: { period: any }) {
   // ---- Apply deductions ---------------------------------------------------
   const computed = useMemo(() => {
     if (!taxConfig) return [];
-    const ytdByUser = new Map<string, YTD & { fed_tax_cents: number; prov_tax_cents: number; net_cents: number }>();
+    const ytdByUser = new Map<string, YTD & { fed_tax_cents: number; prov_tax_cents: number; net_cents: number; vacation_cents: number }>();
     (priorStubs ?? []).forEach((s: any) => {
-      const cur = ytdByUser.get(s.user_id) ?? { ...EMPTY_YTD, fed_tax_cents: 0, prov_tax_cents: 0, net_cents: 0 };
+      const cur = ytdByUser.get(s.user_id) ?? { ...EMPTY_YTD, fed_tax_cents: 0, prov_tax_cents: 0, net_cents: 0, vacation_cents: 0 };
       cur.gross_cents += s.gross_cents ?? 0;
+      cur.vacation_cents += s.vacation_cents ?? 0;
       cur.cpp_cents += s.cpp_cents ?? 0;
       cur.cpp2_cents += s.cpp2_cents ?? 0;
       cur.ei_cents += s.ei_cents ?? 0;
@@ -265,15 +306,27 @@ export default function PayrollRun({ period }: { period: any }) {
           ...(stored ?? {}),
           vacation_pay_pct: Number(stored?.vacation_pay_pct ?? DEFAULT_PROFILE.vacation_pay_pct),
         };
-        const ytd = ytdByUser.get(r.user_id) ?? { ...EMPTY_YTD, fed_tax_cents: 0, prov_tax_cents: 0, net_cents: 0 };
+        const ytd = ytdByUser.get(r.user_id) ?? { ...EMPTY_YTD, fed_tax_cents: 0, prov_tax_cents: 0, net_cents: 0, vacation_cents: 0 };
         const accruing = profile.worker_type === "employee" && profile.vacation_pay_mode === "accrued";
         const priorVacation = Math.max(0, vacationBalances?.get(r.user_id) ?? 0);
-        const accruedNow = accruing ? Math.round((r.earnings_cents * (Number(profile.vacation_pay_pct) || 0)) / 100) : 0;
+        const vacationOnlyPay = !!r.breakdown?.vacation_only;
+        const vacationOnlyCents = vacationOnlyPay ? Math.max(0, toCents(vacationOnly[r.user_id] || "0")) : 0;
+        const accruedNow = accruing && !vacationOnlyPay ? Math.round((r.earnings_cents * (Number(profile.vacation_pay_pct) || 0)) / 100) : 0;
         const available = priorVacation + accruedNow;
-        const payout = accruing ? Math.min(available, Math.max(0, toCents(payouts[r.user_id] || "0"))) : 0;
-        const calc = calcPayroll({ earnings_cents: r.earnings_cents, expense_cents: r.expense_cents, vacation_payout_cents: payout, profile, ytd, config: taxConfig });
+        // Vacation-only pays the entered instalment. If an accrued balance is on file, do not pay more than that balance.
+        const payout = vacationOnlyPay
+          ? (available > 0 ? Math.min(available, vacationOnlyCents) : vacationOnlyCents)
+          : accruing ? Math.min(available, Math.max(0, toCents(payouts[r.user_id] || "0"))) : 0;
+        const calc = calcPayroll({
+          earnings_cents: r.earnings_cents,
+          expense_cents: r.expense_cents,
+          vacation_payout_cents: vacationOnlyPay ? 0 : payout,
+          vacation_only_cents: vacationOnlyPay ? payout : 0,
+          profile, ytd, config: taxConfig,
+        });
         const ytdAfter = {
-          vacation_balance_cents: accruing ? available - payout : 0,
+          vacation_balance_cents: accruing || vacationOnlyPay ? Math.max(0, available - (vacationOnlyPay || accruing ? payout : 0)) : 0,
+          vacation_cents: ((ytd as any).vacation_cents || 0) + calc.vacation_cents,
           gross_cents: ytd.gross_cents + calc.gross_cents,
           cpp_cents: ytd.cpp_cents + calc.cpp_cents,
           cpp2_cents: ytd.cpp2_cents + calc.cpp2_cents,
@@ -282,10 +335,25 @@ export default function PayrollRun({ period }: { period: any }) {
           prov_tax_cents: ytd.prov_tax_cents + calc.prov_tax_cents,
           net_cents: ytd.net_cents + calc.net_cents,
         };
-        return { ...r, ...calc, profile, configured: !!stored, ytd: ytdAfter, accruing, vacation_available_cents: available, vacation_payout_cents: payout };
+        return {
+          ...r,
+          ...calc,
+          profile,
+          configured: !!stored,
+          ytd: ytdAfter,
+          accruing,
+          vacation_available_cents: available,
+          vacation_payout_cents: payout,
+          vacation_only: vacationOnlyPay,
+          breakdown: {
+            ...r.breakdown,
+            vacation_only: vacationOnlyPay || undefined,
+            vacation_pay_pct: Number(profile.vacation_pay_pct) || 0,
+          },
+        };
       })
       .sort((a, b) => b.net_cents - a.net_cents);
-  }, [rawRows, payrollProfiles, priorStubs, taxConfig, vacationBalances, payouts]);
+  }, [rawRows, payrollProfiles, priorStubs, taxConfig, vacationBalances, payouts, vacationOnly]);
 
   const stubByUser = new Map<string, any>();
   (stubs ?? []).forEach((s: any) => stubByUser.set(s.user_id, s));
@@ -327,7 +395,13 @@ export default function PayrollRun({ period }: { period: any }) {
           ytd: r.ytd,
           gross_amount: r.gross_cents / 100,
           net_amount: r.net_cents / 100,
-          breakdown: r.breakdown,
+          breakdown: {
+            ...r.breakdown,
+            vacation_only: r.vacation_only || undefined,
+            vacation_pay_pct: Number(r.profile.vacation_pay_pct) || 0,
+            hourly_rate_cents: profiles?.get(r.user_id)?.hourly_rate_cents ?? null,
+            job_title: profiles?.get(r.user_id)?.job_title ?? null,
+          },
         }));
       if (inserts.length === 0) return;
       const { error } = await (supabase as any).from("pay_stubs").insert(inserts);
@@ -395,9 +469,29 @@ export default function PayrollRun({ period }: { period: any }) {
       )}
       {approximate.length > 0 && (
         <Notice tone="warn">
-          Alberta and British Columbia use the 2026 CRA brackets and basic amounts, but province-specific credits are not included. Check those amounts in the CRA payroll calculator before paying.
+          Alberta and British Columbia use the {taxYear} CRA brackets and basic amounts, but province-specific credits are not included. Check those amounts in the CRA payroll calculator before paying.
         </Notice>
       )}
+
+      <VacationOnlyPanel
+        people={formerEmployees ?? []}
+        alreadyInRun={new Set(rawRows.filter((r) => !r.breakdown?.vacation_only).map((r) => r.user_id))}
+        amounts={vacationOnly}
+        pick={vacationOnlyPick}
+        onPick={setVacationOnlyPick}
+        onAdd={() => {
+          if (!vacationOnlyPick) return;
+          setVacationOnly((cur) => ({ ...cur, [vacationOnlyPick]: cur[vacationOnlyPick] || "150.00" }));
+          setVacationOnlyPick("");
+        }}
+        onAmount={(id, value) => setVacationOnly((cur) => ({ ...cur, [id]: value }))}
+        onRemove={async (id) => {
+          setVacationOnly((cur) => { const next = { ...cur }; delete next[id]; return next; });
+          const stub = stubByUser.get(id);
+          if (stub && !stub.paid_at) await supabase.from("pay_stubs").delete().eq("id", stub.id);
+          qc.invalidateQueries({ queryKey: ["pay_stubs_for_period", periodId] });
+        }}
+      />
 
       {computed.length === 0 ? (
         <div className="text-sm text-muted-foreground border border-dashed border-border rounded-lg p-8 text-center">
@@ -420,6 +514,45 @@ export default function PayrollRun({ period }: { period: any }) {
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+/** Admin control: pay a former employee vacation only, with no hours and no change to the end date. */
+function VacationOnlyPanel({ people, alreadyInRun, amounts, pick, onPick, onAdd, onAmount, onRemove }: {
+  people: any[]; alreadyInRun: Set<string>; amounts: Record<string, string>; pick: string;
+  onPick: (v: string) => void; onAdd: () => void; onAmount: (id: string, v: string) => void; onRemove: (id: string) => void;
+}) {
+  const available = people.filter((p) => !alreadyInRun.has(p.id) && amounts[p.id] == null);
+  const selected = people.filter((p) => amounts[p.id] != null);
+  const nameOf = (p: any) => p.display_name || p.alias || p.email || "Former employee";
+  return (
+    <div className="rounded-lg border border-border bg-card p-4 space-y-3">
+      <div>
+        <div className="text-sm font-medium">Vacation pay only</div>
+        <p className="text-xs text-muted-foreground mt-0.5">
+          Pay a former employee a vacation instalment after employment ended. This records the payment and a pay stub. It does not add hours or change the termination date.
+        </p>
+      </div>
+      <div className="flex flex-wrap items-end gap-2">
+        <Select value={pick || undefined} onValueChange={onPick}>
+          <SelectTrigger className="h-8 w-64 text-xs" aria-label="Former employee"><SelectValue placeholder="Choose a former employee" /></SelectTrigger>
+          <SelectContent>
+            {available.length === 0 ? <SelectItem value="none" disabled>No former employees ready</SelectItem> : available.map((p) => (
+              <SelectItem key={p.id} value={p.id}>{nameOf(p)}{p.ended_at ? ` · ended ${formatDate(p.ended_at)}` : ""}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Button size="sm" variant="outline" onClick={onAdd} disabled={!pick}>Add vacation pay</Button>
+      </div>
+      {selected.map((p) => (
+        <div key={p.id} className="flex flex-wrap items-center gap-2 text-xs">
+          <span className="min-w-[160px] font-medium">{nameOf(p)}</span>
+          <Input aria-label={`Vacation pay for ${nameOf(p)}`} inputMode="decimal" className="h-8 w-28 text-right text-xs" value={amounts[p.id]} onChange={(e) => onAmount(p.id, e.target.value)} />
+          <span className="text-muted-foreground">vacation pay this period</span>
+          <Button size="sm" variant="ghost" onClick={() => onRemove(p.id)}>Remove</Button>
+        </div>
+      ))}
     </div>
   );
 }
@@ -479,7 +612,7 @@ function PayrollRow({ row, profile, stub, period, employer, payout, onPayout, on
           <div className="font-medium text-sm flex items-center gap-2">
             {name}
             <span className="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded border border-border text-muted-foreground">
-              {isEmployee ? `Employee · ${row.profile.province}` : "Contractor"}
+              {row.vacation_only ? "Vacation pay only" : isEmployee ? `Employee · ${row.profile.province}` : "Contractor"}
             </span>
           </div>
           <div className="text-xs text-muted-foreground flex items-center gap-2 flex-wrap">
@@ -541,7 +674,7 @@ function PayrollRow({ row, profile, stub, period, employer, payout, onPayout, on
             <div className="space-y-3">
               <Detail title="Statement of earnings">
                 <Line left="Earnings" amount={row.earnings_cents} />
-                {row.vacation_cents > 0 && <Line left={row.accruing ? "Vacation pay (accrued balance paid out)" : `Vacation pay (${row.profile.vacation_pay_pct}%)`} amount={row.vacation_cents} />}
+                {row.vacation_cents > 0 && <Line left={row.vacation_only ? "Vacation pay (instalment, no hours)" : row.accruing ? "Vacation pay (accrued balance paid out)" : `Vacation pay (${row.profile.vacation_pay_pct}%)`} amount={row.vacation_cents} />}
                 <Line left={<strong>Gross pay</strong>} amount={row.gross_cents} bold />
                 {isEmployee ? (
                   <>
@@ -583,7 +716,13 @@ function PayrollRow({ row, profile, stub, period, employer, payout, onPayout, on
               disabled={!stub}
               onClick={() => downloadPayStub({
                 stub,
-                person: { name, email: profile?.email },
+                person: {
+                  name,
+                  email: profile?.email,
+                  job_title: profile?.job_title,
+                  hourly_rate_cents: profile?.hourly_rate_cents,
+                  employment_status: profile?.employment_status,
+                },
                 period,
                 employer,
               })}

@@ -170,3 +170,124 @@ describe("vacation pay", () => {
     expect(r.vacation_accrued_cents).toBe(8_000);
   });
 });
+
+/**
+ * 2027 payroll, CRA T4127 124th edition (effective January 1, 2027).
+ * CPP / CPP2 / EI are asserted to the cent. Income tax is checked within 2 cents.
+ */
+const config2027 = TAX_YEARS[2027];
+const run2027 = (dollars: number, profile: PayrollProfile = ON, ytd = EMPTY_YTD, extra: { vacation_payout_cents?: number; vacation_only_cents?: number } = {}) =>
+  calcPayroll({ earnings_cents: Math.round(dollars * 100), profile, ytd, config: config2027, ...extra });
+
+describe("2027 tax tables", () => {
+  it("hold the official CRA 2027 constants from T4127 124th edition", () => {
+    expect(config2027.federal.lowest_rate).toBe(0.14);
+    expect(config2027.federal.brackets.map((b) => b.up_to)).toEqual([60044, 120088, 186157, 265203, null]);
+    expect(config2027.federal.basic_personal).toBe(16879);
+    expect(config2027.federal.basic_personal_min).toBe(15214);
+    expect(config2027.federal.canada_employment).toBe(1540);
+    expect(config2027.cpp).toMatchObject({ max_pensionable: 76700, max_pensionable2: 87400, basic_exemption: 3500, rate: 0.0575, base_rate: 0.0475, rate2: 0.04, max_contribution: 4209, max_contribution2: 428 });
+    expect(config2027.ei).toMatchObject({ max_insurable: 70800, rate: 0.0164, max_premium: 1161.12, max_employer_premium: 1625.57 });
+    expect(config2027.provincial.ON.basic_personal).toBe(13261);
+    expect(config2027.provincial.ON.brackets.map((b) => b.up_to)).toEqual([55023, 110049, 150000, 220000, null]);
+    expect(config2027.provincial.ON.surtax).toEqual([{ over: 5940, rate: 0.2 }, { over: 7603, rate: 0.36 }]);
+    expect(config2027.provincial.ON.reduction_basic).toBe(306);
+  });
+  it("keeps the 2026 tables unchanged", () => {
+    expect(TAX_YEARS[2026].cpp.rate).toBe(0.0595);
+    expect(TAX_YEARS[2026].ei.max_insurable).toBe(68900);
+    expect(TAX_YEARS[2026].federal.basic_personal).toBe(16452);
+  });
+  it("derives the same 2027 annual maximums from the limits and rates", () => {
+    expect(Math.round((76700 - 3500) * 0.0575 * 100)).toBe(420900);
+    expect(Math.round((87400 - 76700) * 0.04 * 100)).toBe(42800);
+    expect(Math.round(70800 * 0.0164 * 100)).toBe(116112);
+  });
+  it("prefers the 2027 code tables over a database row", () => {
+    const stale = { ...config2027, ei: { ...config2027.ei, max_insurable: 68900 } };
+    expect(resolveTaxConfig(2027, stale)?.ei.max_insurable).toBe(70800);
+    expect(resolveTaxConfig(2027, stale)?.cpp.rate).toBe(0.0575);
+  });
+});
+
+describe("Ontario employee, 2027", () => {
+  it("matches the sample 30 hours at $21 plus 4% vacation pay", () => {
+    const r = calcPayroll({
+      earnings_cents: 63_000,
+      profile: { ...ON, vacation_pay_pct: 4, vacation_pay_mode: "paid_each_pay" },
+      ytd: EMPTY_YTD,
+      config: config2027,
+    });
+    expect(r.vacation_cents).toBe(2_520);
+    expect(r.gross_cents).toBe(65_520);
+    expect(r.cpp_cents).toBe(2_993);    // (655.20 − 134.61) × 5.75%
+    expect(r.ei_cents).toBe(1_075);     // 655.20 × 1.64%
+    expect(r.fed_tax_cents).toBe(0);
+    expect(r.prov_tax_cents).toBe(0);
+    expect(r.employer_cpp_cents).toBe(2_993);
+    expect(r.employer_ei_cents).toBe(1_505);
+    expect(r.net_cents).toBe(61_452);
+  });
+  it("biweekly $2,000", () => {
+    const r = run2027(2000);
+    expect(r.cpp_cents).toBe(10_726);   // (2000 − 134.61) × 5.75%
+    expect(r.cpp2_cents).toBe(0);
+    expect(r.ei_cents).toBe(3_280);     // 2000 × 1.64%
+    expect(r.employer_ei_cents).toBe(4_592);
+    expect(r.employer_cpp_cents).toBe(10_726);
+    near(r.fed_tax_cents, 16_121);
+    near(r.prov_tax_cents, 9_125);
+    expect(r.ohp_cents).toBe(2_308);
+    near(r.net_cents, 160_748, 4);
+  });
+  it("biweekly $1,200", () => {
+    const r = run2027(1200);
+    expect(r.cpp_cents).toBe(6_126);
+    expect(r.ei_cents).toBe(1_968);
+    near(r.fed_tax_cents, 5_749);
+    near(r.prov_tax_cents, 4_230);
+    near(r.net_cents, 101_927, 4);
+  });
+  it("a $10,000 biweekly earner hits the 2027 CPP cap and starts CPP2", () => {
+    const ytd = { gross_cents: 7_000_000, pensionable_cents: 7_000_000, cpp_cents: 397_082, cpp2_cents: 0, ei_cents: 114_800 };
+    const r = run2027(10_000, ON, ytd);
+    expect(r.cpp_cents).toBe(23_818);   // 4,209.00 − 3,970.82
+    expect(r.cpp2_cents).toBe(13_200);  // (80,000 − 76,700) × 4%
+    expect(r.ei_cents).toBe(1_312);     // 1,161.12 − 1,148.00
+  });
+  it("total CPP, CPP2 and EI over a 2027 year never exceed the maximums", () => {
+    let ytd = { ...EMPTY_YTD }; let employerEi = 0;
+    for (let i = 0; i < 26; i++) {
+      const r = run2027(10_000, ON, ytd);
+      employerEi += r.employer_ei_cents;
+      ytd = { gross_cents: ytd.gross_cents + r.gross_cents, pensionable_cents: ytd.pensionable_cents + r.gross_cents, cpp_cents: ytd.cpp_cents + r.cpp_cents, cpp2_cents: ytd.cpp2_cents + r.cpp2_cents, ei_cents: ytd.ei_cents + r.ei_cents };
+    }
+    expect(ytd.cpp_cents).toBe(420_900);
+    expect(ytd.cpp2_cents).toBe(42_800);
+    expect(ytd.ei_cents).toBe(116_112);
+    expect(employerEi).toBe(162_557);
+  });
+  it("reduces the 2027 federal basic personal amount for high incomes", () => {
+    expect(federalBasicPersonal(config2027.federal, 18_615_700)).toBe(1_687_900);
+    expect(federalBasicPersonal(config2027.federal, 26_520_300)).toBe(1_521_400);
+  });
+});
+
+describe("vacation-pay-only payment", () => {
+  it("pays a $150 monthly instalment with no hours and no new accrual", () => {
+    const r = calcPayroll({
+      earnings_cents: 0,
+      vacation_only_cents: 15_000,
+      profile: { ...ON, pay_frequency: 12, vacation_pay_pct: 4, vacation_pay_mode: "accrued" },
+      ytd: EMPTY_YTD,
+      config: config2027,
+    });
+    expect(r.earnings_cents).toBe(0);
+    expect(r.vacation_cents).toBe(15_000);
+    expect(r.vacation_accrued_cents).toBe(0);
+    expect(r.gross_cents).toBe(15_000);
+    expect(r.cpp_cents).toBe(0);        // $150 is under the monthly CPP exemption
+    expect(r.ei_cents).toBe(246);       // 150 × 1.64%
+    expect(r.net_cents).toBe(14_754);
+  });
+});

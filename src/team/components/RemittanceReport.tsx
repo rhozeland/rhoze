@@ -128,7 +128,8 @@ export default function RemittanceReport() {
     doc.save(`remittance-${month}.pdf`);
   };
 
-  const years = Array.from({ length: 4 }, (_, i) => String(new Date().getFullYear() - i));
+  // Include next year so 2027 remittances and T4s can be opened before January.
+  const years = Array.from({ length: 5 }, (_, i) => String(new Date().getFullYear() + 1 - i));
   const cell = "px-3 py-2 text-right tabular-nums";
 
   return (

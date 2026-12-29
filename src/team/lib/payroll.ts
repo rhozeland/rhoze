@@ -128,6 +128,11 @@ export function calcPayroll(opts: {
   expense_cents?: number;
   /** Accrued-vacation payout to include in this pay (accrued mode only). Taxable. */
   vacation_payout_cents?: number;
+  /**
+   * Vacation-pay-only instalment (for example a former employee paid $150 of
+   * vacation after employment ended). Taxable, with no hours and no new accrual.
+   */
+  vacation_only_cents?: number;
   profile: PayrollProfile;
   ytd?: YTD;
   config: TaxConfig;
@@ -136,7 +141,9 @@ export function calcPayroll(opts: {
   const p = { ...DEFAULT_PROFILE, ...opts.profile };
   const ytd = { ...EMPTY_YTD, ...(opts.ytd ?? {}) };
   const expense = opts.expense_cents ?? 0;
-  const earnings = Math.max(0, Math.round(opts.earnings_cents));
+  const vacationOnly = Math.max(0, Math.round(opts.vacation_only_cents ?? 0));
+  // A vacation-only payment has no hours or other earnings in this period.
+  const earnings = vacationOnly > 0 ? 0 : Math.max(0, Math.round(opts.earnings_cents));
   const freq = p.pay_frequency > 0 ? p.pay_frequency : 26;
 
   // Contractors: no source deductions, no vacation pay.
@@ -152,8 +159,11 @@ export function calcPayroll(opts: {
   // ---- Vacation pay -------------------------------------------------------
   const vacationEarned = Math.round((earnings * (Number(p.vacation_pay_pct) || 0)) / 100);
   const accruing = p.vacation_pay_mode === "accrued";
-  const vacation = accruing ? Math.max(0, Math.round(opts.vacation_payout_cents ?? 0)) : vacationEarned;
-  const vacationAccrued = accruing ? vacationEarned : 0;
+  // Vacation-only pays the entered instalment and does not earn a new 4% on top.
+  const vacation = vacationOnly > 0
+    ? vacationOnly
+    : accruing ? Math.max(0, Math.round(opts.vacation_payout_cents ?? 0)) : vacationEarned;
+  const vacationAccrued = vacationOnly > 0 ? 0 : accruing ? vacationEarned : 0;
   const gross = earnings + vacation;
 
   // ---- CPP + CPP2 (T4127 C and C2) ---------------------------------------

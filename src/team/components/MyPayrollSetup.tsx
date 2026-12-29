@@ -89,7 +89,7 @@ export default function MyPayrollSetup({ userId }: { userId: string }) {
         <div className="space-y-2">
           <Label className="text-xs">3. Your TD1 forms</Label>
           <ol className="list-decimal space-y-1 pl-4 text-xs text-muted-foreground">
-            <li>Fill in the federal TD1 and your province's TD1 (for Ontario, TD1ON) on canada.ca — search "TD1 2026".</li>
+            <li>Fill in the federal TD1 and your province's TD1 (for Ontario, TD1ON) on canada.ca. Search "TD1 {new Date().getFullYear()}".</li>
             <li>Copy the <strong>Total claim amount</strong> from the bottom of each form below.</li>
             <li>Only one job, no special credits? Leave both blank — you'll get the basic personal amount.</li>
             <li>Got another job already claiming it? Enter 0 on the form and put 1 here; tax will be taken without the credit.</li>

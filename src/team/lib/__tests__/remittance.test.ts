@@ -62,3 +62,24 @@ describe("T4 export", () => {
     expect(csv).toContain("Number of T4 slips,2");
   });
 });
+
+describe("T4 export 2027", () => {
+  it("caps insurable and pensionable earnings at the 2027 maximums", () => {
+    const people = new Map([["b", { name: "Bo Employee", sin_last4: null }]]);
+    const stubs = [stub({ user_id: "b", gross_cents: 9_000_000, cpp_cents: 420900, cpp2_cents: 42800, ei_cents: 116112, employer_cpp_cents: 463700, employer_ei_cents: 162557, pay_date: "2027-11-12" })];
+    const { slips } = buildT4(stubs, people, TAX_YEARS[2027]);
+    expect(slips[0].box24_ei_insurable_cents).toBe(7_080_000);
+    expect(slips[0].box26_cpp_pensionable_cents).toBe(7_670_000);
+  });
+  it("still caps 2026 slips at the 2026 maximums", () => {
+    const people = new Map([["b", { name: "Bo Employee", sin_last4: null }]]);
+    const stubs = [stub({ user_id: "b", gross_cents: 9_000_000, cpp_cents: 423045, cpp2_cents: 41600, ei_cents: 112307 })];
+    const { slips } = buildT4(stubs, people, TAX_YEARS[2026]);
+    expect(slips[0].box24_ei_insurable_cents).toBe(6_890_000);
+    expect(slips[0].box26_cpp_pensionable_cents).toBe(7_460_000);
+  });
+  it("keeps the CRA due date in January 2027 for December 2026 pay", () => {
+    expect(remittanceDueDate("2026-12")).toBe("2027-01-15");
+    expect(remittanceDueDate("2027-01")).toBe("2027-02-15");
+  });
+});

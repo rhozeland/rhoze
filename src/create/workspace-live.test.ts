@@ -10,6 +10,8 @@ describe("live workspace tabs", () => {
     expect(page).not.toContain('["updates", "Updates"]');
     expect(page).toContain("Not started. The plan opens after payment.");
     expect(page).toContain("proposalIncludes");
+    expect(page).toContain("rz-road-grid");
+    expect(page).not.toContain("Scroll sideways");
     expect(page).toContain("Upload a file");
     expect(page).toContain("Pay in full");
     expect(page).toContain("ProjectBooking");

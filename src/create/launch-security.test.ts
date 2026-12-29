@@ -90,7 +90,7 @@ describe("launch source guards", () => {
     expect(readFileSync("docs/apply_client_workspace.sql", "utf8")).toContain("audience in ('team_and_client', 'public')");
     expect(readFileSync("docs/apply_client_workspace.sql", "utf8")).toContain("audience = 'team_and_client'");
     expect(readFileSync("docs/apply_client_workspace.sql", "utf8")).toContain("storage_path like (release_id::text || '/%')");
-    expect(readFileSync("supabase/migrations/20261229240000_client_workspace.sql", "utf8")).toContain("storage_path like (release_id::text || '/%')");
+    expect(readFileSync("supabase/migrations/20261230000000_client_workspace.sql", "utf8")).toContain("storage_path like (release_id::text || '/%')");
     expect(readFileSync("src/create/client-workspace.tsx", "utf8")).not.toContain("Enable the Lovable Google Drive connector");
     expect(readFileSync("src/create/client-workspace.tsx", "utf8")).toContain("row_id: rowId");
   });

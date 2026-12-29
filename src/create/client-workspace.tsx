@@ -11,7 +11,7 @@ import { canDistribute, isPendingApproval } from "./workspace-gate";
 import { DeliverablePanel, DepositGate, LiveDeliverables, LiveMessages, MessageThread, NextCard, PayHistory, StatusPath, UpdateFeed } from "./portal-panels";
 import ProjectBooking from "./ProjectBooking";
 import { driveRequest, fileMark, formatCad, invoiceCopy, invoiceLabel } from "./client-access";
-import { proposalIncludes, proposalTimeline } from "./portal-model";
+import { proposalIncludes } from "./portal-model";
 import "./liquid-board.css";
 import "./portal.css";
 
@@ -128,11 +128,6 @@ export default function ClientWorkspace({ project, preview = false }: { project:
     const on = document.querySelector('.rz-toolbar [aria-selected="true"]');
     if (on && "scrollIntoView" in on) (on as HTMLElement).scrollIntoView({ inline: "center", block: "nearest" });
   }, [tab]);
-  useEffect(() => {
-    // Bring the current phase into the roadmap window, so later cards are a scroll away, not a mystery.
-    const now = document.querySelector(".rz-road-card.is-now");
-    if (now && "scrollIntoView" in now) (now as HTMLElement).scrollIntoView({ inline: "center", block: "nearest" });
-  }, [tab, paid, status]);
 
   useEffect(() => {
     if (preview) return;
@@ -177,11 +172,6 @@ export default function ClientWorkspace({ project, preview = false }: { project:
   const current = paid ? (roadCards.find((c) => c.status === "in_progress") || roadCards.find((c) => c.status !== "approved" && c.status !== "done")) : null;
   const phaseIndex = current ? roadCards.findIndex((c) => c.id === current.id) + 1 : 0;
   const included = proposalIncludes(proposal?.scope);
-  const timeline = proposalTimeline(proposal?.roadmap, phases);
-  const cardW = 248;
-  const cardH = 280;
-  const gap = 18;
-  const trackW = Math.max(640, 28 + cards.length * (cardW + gap));
 
   const pay = async (invoice: Invoice) => {
     if (preview) { setErr("A Square invoice link appears here after the team sends it."); return; }
@@ -290,11 +280,12 @@ export default function ClientWorkspace({ project, preview = false }: { project:
     <div className="rz-lab">
       <div className={`rz-lab-page${tab === "messages" ? " is-chat" : ""}`}>
         <div className="rz-toolbar" role="tablist" aria-label="Workspace">
+          {/* The project name sits on the left, then the tabs, so the bar reads as this project's room. */}
+          <span className="readout" style={{ color: "#fff", padding: "0 12px", fontWeight: 500 }}>{project.title || "Project"}</span>
+          <i className="split" />
           {TABS.map(([id, label]) => (
             <button key={id} type="button" role="tab" aria-selected={tab === id} aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>
           ))}
-          <i className="split" />
-          <span className="readout" style={{ color: "#fff", padding: "0 12px", fontWeight: 500 }}>{project.title || "Project"}</span>
         </div>
         {err && <p className="rz-banner" role="alert">{err}</p>}
         {/* The connection pill belongs with finished work, not on every client tab. */}
@@ -314,7 +305,7 @@ export default function ClientWorkspace({ project, preview = false }: { project:
             {/* Accept proposal is already on this screen. A second Review proposal button is the same step twice. */}
             {!distribute && !canAccept && <NextCard status={status} onAct={() => { if (status === "accepted") setDepositOpen(true); if (status === "proposal_sent") setTab("payments"); if (status === "delivered") setTab("files"); }} />}
             {proposal && canAccept && (
-              <article className="rz-next rz-proposal">
+              <article className="rz-proposal">
                 <div>
                   <p>Proposal</p>
                   <h2>{formatCad(proposal.price_cents)}</h2>
@@ -325,18 +316,8 @@ export default function ClientWorkspace({ project, preview = false }: { project:
                       {included.slice(1).map((item) => <li key={item}>{item}</li>)}
                     </ul>
                   )}
-                  {timeline.length > 0 && (
-                    <>
-                      {/* Dates sit under the included list so the client can see when each phase lands. */}
-                      <p className="rz-proposal-kicker">Timeline</p>
-                      <ol className="rz-proposal-time">
-                        {timeline.map((step) => (
-                          <li key={step.title}><b>{step.title}</b><span>{fmt(step.due_on || null)}</span></li>
-                        ))}
-                      </ol>
-                    </>
-                  )}
                 </div>
+                {/* Price and included work stay on the left. Accept sits in its own column. */}
                 <button type="button" className="rz-pill" onClick={acceptProposal}>Accept proposal</button>
               </article>
             )}
@@ -346,37 +327,34 @@ export default function ClientWorkspace({ project, preview = false }: { project:
               <b>Roadmap</b>
               <span>{!paid && cards.length ? "Not started. The plan opens after payment." : cards.length ? `Phase ${phaseIndex} of ${cards.length}` : "No phases yet"}{current ? ` · ${current.title}` : ""}</span>
             </div>
-            <div className="rz-road-scroll">
-              <div className="rz-road-track" style={{ width: trackW }}>
-                {roadCards.map((c, i) => {
-                  const approved = paid && (c.status === "approved" || c.status === "done");
-                  return (
-                  <article key={c.id} className={`rz-road-card${paid && c.status === "in_progress" ? " is-now" : ""}`} style={{ left: 20 + i * (cardW + gap), top: 64, width: cardW, height: cardH }}>
-                    <div className="rz-road-scrim">
-                      <p className="rz-road-kicker">Phase {i + 1}</p>
-                      <h3>{c.title}</h3>
-                      <p className="rz-road-date">{fmt(c.due)}</p>
-                      <p className="rz-road-state">{paid ? (statusWord[c.status] || "Upcoming") : "Not started"}</p>
-                      {approved ? <span className="rz-road-chip">Approved</span> : paid ? (
-                        <div className="rz-road-actions">
-                          <button type="button" disabled={!c.mile} onClick={() => c.mile && decide(c.mile, "approved")}>Approve</button>
-                          <button type="button" className="quiet" disabled={!c.mile} onClick={() => c.mile && decide(c.mile, "changes_requested")}>Change</button>
-                        </div>
-                      ) : null}
+            {/* Five phases sit in one grid, so the plan fits the column without a sideways scroll. */}
+            <div className="rz-road-grid">
+              {roadCards.map((c, i) => {
+                const approved = paid && (c.status === "approved" || c.status === "done");
+                return (
+                <article key={c.id} className={`rz-road-card${paid && c.status === "in_progress" ? " is-now" : ""}`}>
+                  <p className="rz-road-kicker">Phase {i + 1}</p>
+                  <h3>{c.title}</h3>
+                  <p className="rz-road-date">{fmt(c.due)}</p>
+                  <p className="rz-road-state">{paid ? (statusWord[c.status] || "Upcoming") : "Not started"}</p>
+                  {approved ? <span className="rz-road-chip">Approved</span> : paid ? (
+                    <div className="rz-road-actions">
+                      <button type="button" disabled={!c.mile} onClick={() => c.mile && decide(c.mile, "approved")}>Approve</button>
+                      <button type="button" className="quiet" disabled={!c.mile} onClick={() => c.mile && decide(c.mile, "changes_requested")}>Change</button>
                     </div>
-                  </article>
-                  );
-                })}
-              </div>
+                  ) : null}
+                </article>
+                );
+              })}
             </div>
             {cards.length === 0 && <p className="rz-status">The roadmap appears here when Rhozeland publishes the plan.</p>}
-            {cards.length > 1 && <p className="rz-road-hint">Scroll sideways to see later phases.</p>}
           </div>
           {paid && !distribute && <TakeToRhozeOS project={project} startOpen={sheetOpen} asCard />}
-            </StatusPath>
+            {/* Updates stay in the same column as the cards above. */}
             {!ready
               ? <div className="rz-skel-card" aria-label="Loading updates"><p>Loading updates.</p></div>
               : <UpdateFeed rows={updates.map((u) => ({ id: u.id, body: u.body, created_at: new Date(u.created_at).toLocaleString("en-CA", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) }))} />}
+            </StatusPath>
           </div>
         )}
         {tab === "messages" && (preview ? <MessageThread /> : <LiveMessages releaseId={project.id} title={project.title} />)}

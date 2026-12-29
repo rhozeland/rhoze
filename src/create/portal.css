@@ -93,8 +93,8 @@
 .rz-flow:has(.rz-toolbar[role="tablist"]) .rz-lab-page,
 .rz-flow:has(.rz-pending) .rz-lab-page { padding-bottom: 48px; }
 .rz-overview { width: min(1100px, 100%); min-width: 0; display: grid; gap: 14px; }
-/* Every workspace tab uses the same centered pill, so Files is not narrower than Overview. */
-.rz-lab-page .rz-toolbar[role="tablist"] { width: min(1100px, 100%); justify-content: center; }
+/* The tab bar and every tab's content share the same 1100px edges. */
+.rz-lab-page .rz-toolbar[role="tablist"] { width: min(1100px, 100%); justify-content: flex-start; }
 .rz-status-timeline {
   display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 28px;
   align-items: start; width: 100%; color: hsl(var(--ink));
@@ -154,14 +154,16 @@
 .rz-next h2 { margin: 2px 0 0; font-size: 1.35rem; font-weight: 500; letter-spacing: -.03em; }
 /* Proposal scope is body copy, not a second uppercase kicker. */
 .rz-next .rz-next-copy { margin-top: 6px; font-size: .95rem; letter-spacing: 0; text-transform: none; font-weight: 300; }
-/* The proposal card lists what is included and when each phase lands. */
-.rz-proposal { align-items: flex-start; }
-/* Timeline is a small label, so the dates do not look like more included items. */
-.rz-proposal-kicker { margin: 14px 0 0; font-size: 11px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: hsl(var(--mut)); }
-.rz-proposal-list, .rz-proposal-time { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
-.rz-proposal-list li, .rz-proposal-time li { font-weight: 300; }
-.rz-proposal-time li { display: flex; justify-content: space-between; gap: 12px; }
-.rz-proposal-time b { font-weight: 500; }
+/* Proposal copy on the left, Accept on the right, with room around both. */
+.rz-proposal {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: start;
+  padding: 24px 28px; border-radius: 22px; background: rgba(255,255,255,.78); box-shadow: 0 12px 32px rgba(35,31,32,.06);
+}
+.rz-proposal p { margin: 0; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; font-weight: 500; }
+.rz-proposal h2 { margin: 2px 0 0; font-size: 1.35rem; font-weight: 500; letter-spacing: -.03em; }
+.rz-proposal .rz-next-copy { margin-top: 6px; font-size: .95rem; letter-spacing: 0; text-transform: none; font-weight: 300; }
+.rz-proposal-list { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.rz-proposal-list li { font-weight: 300; }
 .rz-backers {
   display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; text-align: left;
   padding: 16px 18px; border: 0; border-radius: 22px; cursor: pointer; color: #231f20;
@@ -175,7 +177,7 @@
 
 .rz-flow:has(.is-chat) > .rz-ft { display: none; }
 .rz-chat {
-  width: min(860px, 100%); height: calc(100vh - 230px); min-height: 420px; display: flex; flex-direction: column;
+  width: min(1100px, 100%); height: calc(100vh - 230px); min-height: 420px; display: flex; flex-direction: column;
   border-radius: 28px; overflow: hidden; background: rgba(255,255,255,.62);
   box-shadow: inset 0 0 0 1px rgba(255,255,255,.8), 0 18px 40px rgba(35,31,32,.06);
   backdrop-filter: blur(16px);
@@ -212,8 +214,9 @@
 .rz-deliver-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .rz-deliver-head h2 { margin: 0; }
 .rz-deliver-meta { display: flex; align-items: center; gap: 8px; margin: 0; }
-.rz-player { position: relative; border-radius: 22px; overflow: hidden; background: #111; }
-.rz-player img { width: 100%; height: min(52vw, 360px); object-fit: cover; display: block; }
+.rz-player { position: relative; border-radius: 22px; overflow: hidden; background: #111; aspect-ratio: 16 / 9; }
+/* Contain keeps the full frame, including the head, inside the 16:9 window. */
+.rz-player img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .rz-player button { position: absolute; left: 16px; bottom: 16px; }
 .rz-versions { display: flex; gap: 8px; flex-wrap: wrap; }
 .rz-versions span, .rz-comment { padding: 8px 12px; border-radius: 12px; background: rgba(255,255,255,.8); font-size: .92rem; }
@@ -229,9 +232,10 @@
 .rz-chip.paid { background: #e7f6ef; color: #146c43; }
 .rz-chip.due { background: #231f20; color: #fff; }
 .rz-invoice .rz-pill { grid-column: 1 / -1; justify-self: stretch; width: 100%; }
-.rz-paylist, .rz-thread, .rz-deliver, .rz-files, .rz-book-card, .rz-files-stack { width: min(720px, 100%); display: grid; gap: 12px; }
-.rz-files-stack { width: min(860px, 100%); }
+.rz-paylist, .rz-thread, .rz-deliver, .rz-files, .rz-book-card, .rz-files-stack { width: min(1100px, 100%); display: grid; gap: 12px; }
+.rz-files-stack { width: min(1100px, 100%); }
 .rz-overview .rz-thread { width: 100%; }
+.rz-chat { width: min(1100px, 100%); }
 .rz-thread h2 { margin: 0; font-size: 1.35rem; font-weight: 500; letter-spacing: -.03em; }
 .rz-note { display: grid; gap: 8px; padding: 16px 18px; border-radius: 22px; background: rgba(255,255,255,.88); box-shadow: inset 0 0 0 1px rgba(35,31,32,.06); text-align: left; }
 .rz-empty, .rz-book-card, .rz-invoice, .rz-files, .rz-deliver, .rz-paylist, .rz-thread { text-align: left; }
@@ -296,10 +300,11 @@
 .rz-file small { display: block; margin-top: 4px; color: #756f70; text-transform: capitalize; }
 .rz-file .rz-pill { margin: 0; height: 40px; align-self: center; }
 .rz-board-wrap { width: min(1100px, 100%); }
-/* The hint sits under the cards, so a cut-off phase is not the only clue. */
-.rz-road-hint {
-  position: static; margin: 0; padding: 0 22px 16px;
-  font-size: 13px; font-weight: 300; color: rgba(35, 31, 32, 0.72);
+/* Five phases share the column. No sideways track. */
+.rz-road-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; padding: 8px 22px 22px; }
+.rz-road-plain .rz-road-card {
+  position: relative; left: auto; top: auto; width: auto; height: auto; min-height: 168px;
+  padding: 16px; display: flex; flex-direction: column; gap: 4px;
 }
 
 .rz-book-card { padding: 22px; border-radius: 28px; background: rgba(255,255,255,.86); box-shadow: inset 0 0 0 1px rgba(35,31,32,.06), 0 16px 40px rgba(35,31,32,.06); }
@@ -334,6 +339,8 @@
 }
 .rz-lab .rz-pill:disabled { opacity: .5; cursor: default; }
 .rz-note img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 14px; }
+/* The deliverable still lives inside a note card. This rule wins over the note crop. */
+.rz-note .rz-player img { width: 100%; height: 100%; max-height: none; object-fit: contain; border-radius: 0; }
 .rz-deposit { position: fixed; inset: 0; z-index: 80; display: flex; align-items: flex-end; justify-content: center; background: rgba(20,16,14,.42); backdrop-filter: blur(16px); }
 .rz-deposit form {
   width: min(440px, 100%); margin: 0; padding: 10px 22px 12px; border-radius: 28px 28px 0 0;
@@ -352,6 +359,8 @@
 }
 @media (max-width: 980px) {
   .rz-dash-list.is-many { grid-template-columns: 1fr 1fr; }
+  /* Two columns keep five phases readable before the phone stacks them. */
+  .rz-road-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 800px) {
   .rz-portal-top, .rz-dash-list, .rz-dash-list.is-many { grid-template-columns: 1fr; }
@@ -361,8 +370,10 @@
   .rz-dash-cover { height: 190px; }
   .rz-steps li { min-width: 108px; }
   .rz-next, .rz-backers { flex-direction: column; align-items: flex-start; }
+  .rz-proposal { grid-template-columns: 1fr; padding: 20px 18px; }
   /* Stacked phone actions keep a full-width pill, so Continue matches Approve. */
-  .rz-next .rz-pill, .rz-backers .rz-pill { width: 100%; }
+  .rz-next .rz-pill, .rz-backers .rz-pill, .rz-proposal .rz-pill { width: 100%; }
+  .rz-road-grid { grid-template-columns: 1fr; }
   .rz-chat { height: calc(100dvh - 268px); min-height: 320px; }
   /* Phone bubbles keep more of the row, so a short line does not wrap into a stack. */
   .rz-bubble { max-width: 88%; }
@@ -376,12 +387,13 @@
   .rz-file { grid-template-columns: 44px minmax(0, 1fr) auto; }
   .rz-file .rz-pill { grid-column: auto; justify-self: end; }
   .rz-toolbar .readout { white-space: nowrap; }
-  /* Six tabs sit in two even rows of three. */
-  .rz-lab .rz-toolbar[role="tablist"] .split, .rz-lab .rz-toolbar[role="tablist"] .readout { display: none; }
+  /* Phone keeps the project name on the first row, then six tabs in two rows of three. */
+  .rz-lab .rz-toolbar[role="tablist"] .split { display: none; }
   .rz-lab .rz-toolbar[role="tablist"] {
     display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
     width: 100%; height: auto; border-radius: 24px; padding: 8px; gap: 4px;
   }
+  .rz-lab .rz-toolbar[role="tablist"] .readout { grid-column: 1 / -1; padding: 6px 8px 2px; }
   .rz-lab .rz-toolbar[role="tablist"] button { width: 100%; padding: 0 4px; font-size: 12px; }
   /* Board tools stay one scrolling pill, so they do not wrap into a loose stack. */
   .rz-lab .rz-board-wrap .rz-toolbar {
@@ -391,7 +403,7 @@
   }
   .rz-status-timeline > .rz-status-rail { padding-left: 2px; padding-right: 8px; }
 }
-html.dark .rz-dash-card, html.dark .rz-points, html.dark .rz-next, html.dark .rz-chat, html.dark .rz-invoice, html.dark .rz-note, html.dark .rz-deposit form, html.dark .rz-steps, html.dark .rz-backers, html.dark .rz-file {
+html.dark .rz-dash-card, html.dark .rz-points, html.dark .rz-next, html.dark .rz-proposal, html.dark .rz-chat, html.dark .rz-invoice, html.dark .rz-note, html.dark .rz-deposit form, html.dark .rz-steps, html.dark .rz-backers, html.dark .rz-file {
   background: rgba(28,26,24,.92); color: #f3f1ec;
 }
 html.dark .rz-bubble .txt { background: #2a2624; color: #f3f1ec; }

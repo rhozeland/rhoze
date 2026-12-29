@@ -322,15 +322,10 @@
 .rz-road { overflow: hidden; background: transparent; isolation: isolate; }
 /* Client roadmap is a white board with ink cards. No painted band. */
 .rz-road-plain {
-  position: relative; width: 100%; min-height: 380px; border-radius: 28px;
+  position: relative; width: 100%; min-height: 0; border-radius: 28px;
   background: #fff; box-shadow: inset 0 0 0 1px rgba(35, 31, 32, 0.08);
 }
 .rz-road-plain .rz-road-head { position: static; padding: 18px 22px 8px; }
-.rz-road-plain .rz-road-scroll {
-  position: relative; height: 360px;
-  /* Fade the clipped card so the row looks scrollable, not cut off. */
-  mask-image: linear-gradient(90deg, #000 82%, transparent);
-}
 .rz-road-plain .rz-road-card { background: #f4f6f7; }
 .rz-road-plain .rz-road-scrim { color: #231f20; background: none; }
 .rz-road-plain .rz-road-card h3 { color: #231f20; }
@@ -344,8 +339,6 @@
 .rz-road-head b { display: block; font-size: 1.55rem; font-weight: 500; letter-spacing: -.03em; }
 .rz-road-head span { font-weight: 300; font-size: .95rem; }
 .rz-road-scroll { position: absolute; inset: 0; overflow-x: auto; overflow-y: hidden; }
-/* The plain board keeps the cards under the heading, not stretched over it. */
-.rz-road-plain .rz-road-scroll { position: relative; inset: auto; height: 360px; }
 .rz-road-track { position: relative; min-height: 100%; }
 .rz-road-card { position: absolute; border-radius: 26px; overflow: hidden; }
 .rz-road-foot { position: absolute; left: 20px; right: 20px; bottom: 14px; z-index: 4; display: flex; justify-content: flex-start; }
@@ -374,6 +367,7 @@
 .rz-road-actions button.quiet { background: transparent; color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.75); }
 .rz-road-actions button:disabled { opacity: .55; cursor: default; }
 /* These sit after the white-on-glass card type, so the plain board stays readable. */
+.rz-road-plain .rz-road-card { background: #f4f6f7; }
 .rz-road-plain .rz-road-card h3, .rz-road-plain .rz-road-date, .rz-road-plain .rz-road-state, .rz-road-plain .rz-road-kicker { color: #231f20; }
 .rz-road-plain .rz-road-card.is-now h3, .rz-road-plain .rz-road-card.is-now .rz-road-date, .rz-road-plain .rz-road-card.is-now .rz-road-state, .rz-road-plain .rz-road-card.is-now .rz-road-kicker { color: #fff; }
 .rz-road-plain .rz-road-actions button { background: #231f20; color: #fff; }
@@ -381,6 +375,12 @@
 .rz-road-plain .rz-road-actions button.quiet { background: transparent; color: #231f20; box-shadow: inset 0 0 0 1px rgba(35,31,32,.35); }
 /* Change stays a glass outline on the dark card. White fill would hide the white label. */
 .rz-road-plain .rz-road-card.is-now .rz-road-actions button.quiet { background: transparent; color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.75); }
+html.dark .rz-road-plain { background: rgba(28,26,24,.92); }
+html.dark .rz-road-plain .rz-road-card { background: #2a2624; }
+html.dark .rz-road-plain .rz-road-card h3,
+html.dark .rz-road-plain .rz-road-date,
+html.dark .rz-road-plain .rz-road-state,
+html.dark .rz-road-plain .rz-road-kicker { color: #f3f1ec; }
 .rz-pay { display: grid; gap: 12px; }
 .rz-pay-card, .rz-file {
   background: #fff;

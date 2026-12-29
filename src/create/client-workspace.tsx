@@ -110,11 +110,15 @@ export default function ClientWorkspace({ project, preview = false }: { project:
   const [invoices, setInvoices] = useState<Invoice[]>(preview && !blank && previewPaid ? previewModel().invoices : []);
   const [files, setFiles] = useState<FileRow[]>(preview && !blank ? previewModel().files : []);
   const [updates, setUpdates] = useState<UpdateRow[]>(preview && !blank ? previewUpdates(project.client_status || "in_production") : []);
-  const [proposal, setProposal] = useState<{ scope: string; price_cents: number; status: string; roadmap?: unknown; valid_until?: string | null } | null>(preview && !blank ? {
+  const [proposal, setProposal] = useState<{ scope: string; price_cents: number; status: string; roadmap?: unknown; valid_until?: string | null; line_items?: { label: string; qty: number; unit_cents: number }[] } | null>(preview && !blank ? {
     scope: "A night film, told in one drive.\nOpening shot\nLocation stills\nFinal cut",
     price_cents: 250000,
     status: (project.client_status === "accepted" || project.client_status === "in_production") ? "accepted" : "sent",
     valid_until: "2027-01-15",
+    line_items: [
+      { label: "Night film", qty: 1, unit_cents: 200000 },
+      { label: "Location stills", qty: 1, unit_cents: 50000 },
+    ],
     roadmap: previewModel().phases.map((p) => ({ title: p.title, due_on: p.due_on })),
   } : null);
   const [fileNote, setFileNote] = useState("");
@@ -146,14 +150,14 @@ export default function ClientWorkspace({ project, preview = false }: { project:
       supabase.from("rz_invoices" as never).select("id,kind,amount_cents,currency,status,due_on,public_url,milestone_id").eq("release_id", id),
       supabase.from("rz_files" as never).select("id,name,kind,audience,storage_path,web_view_link,drive_file_id,drive_parent_id,is_folder,thumbnail_url,mime_type").eq("release_id", id).in("audience", ["team_and_client", "public"]),
       supabase.from("rz_updates" as never).select("id,body,audience,created_at").eq("release_id", id).order("created_at", { ascending: false }),
-      supabase.from("rz_proposals" as never).select("scope,price_cents,status,roadmap,valid_until").eq("release_id", id).order("created_at", { ascending: false }).limit(1),
+      supabase.from("rz_proposals" as never).select("scope,price_cents,status,roadmap,valid_until,line_items").eq("release_id", id).order("created_at", { ascending: false }).limit(1),
     ]).then(([a, b, c, d, e, f]) => {
       if (a.data) setPhases(a.data as Phase[]);
       if (b.data) setMiles(b.data as Mile[]);
       if (c.data) setInvoices(c.data as Invoice[]);
       if (d.data) setFiles(d.data as FileRow[]);
       if (e.data) setUpdates(e.data as UpdateRow[]);
-      const row = (f.data as { scope: string; price_cents: number; status: string; roadmap?: unknown; valid_until?: string | null }[] | null)?.[0];
+      const row = (f.data as { scope: string; price_cents: number; status: string; roadmap?: unknown; valid_until?: string | null; line_items?: { label: string; qty: number; unit_cents: number }[] }[] | null)?.[0];
       if (row) setProposal(row);
       setReady(true);
     }).catch(() => {
@@ -342,11 +346,16 @@ export default function ClientWorkspace({ project, preview = false }: { project:
                   <h2>{formatCad(proposal.price_cents)}</h2>
                   <p className="rz-next-copy">{included[0] || "Full payment, due up front in CAD."}</p>
                   {proposal.valid_until && <p className="rz-next-copy">Valid until {fmt(proposal.valid_until)}</p>}
-                  {included.length > 1 && (
+                  {(proposal.line_items || []).length > 0 ? (
+                    <ul className="rz-proposal-list">
+                      {(proposal.line_items || []).map((item) => <li key={item.label}>{item.label} · {formatCad(item.qty * item.unit_cents)}</li>)}
+                    </ul>
+                  ) : included.length > 1 && (
                     <ul className="rz-proposal-list">
                       {included.slice(1).map((item) => <li key={item}>{item}</li>)}
                     </ul>
                   )}
+                  <p className="rz-next-copy">Total {formatCad(proposal.price_cents)}</p>
                 </div>
                 <div className="rz-phase1-row">
                   <button type="button" className="rz-pill" onClick={acceptProposal}>Approve estimate</button>
@@ -409,15 +418,15 @@ export default function ClientWorkspace({ project, preview = false }: { project:
                 <p>When you approve the estimate, the full CAD amount and the pay form show here.</p>
               </div>
             )}
-            {ready && invoices.map((inv) => (
+            {ready && invoices.filter((inv) => inv.amount_cents > 0).map((inv) => (
               <article key={inv.id} className="rz-invoice">
                 <div><b>{invoiceLabel(inv.kind)}</b><div>{invoiceCopy(inv.kind)}</div></div>
                 <div className="rz-invoice-meta">
                   <b>{formatCad(inv.amount_cents)}</b>
                   <span className={`rz-chip ${inv.status === "paid" ? "paid" : "due"}`}>{statusWord[inv.status] || inv.status}</span>
                 </div>
-                {inv.status !== "paid" && <SquarePayForm preview={preview} onToken={(token) => payInPage(inv, token)} />}
-                {inv.status !== "paid" && <button type="button" className="rz-pill rz-pill--glass" disabled={busy === inv.id} onClick={() => pay(inv)}>{busy === inv.id ? "Opening Square" : "Open Square invoice"}</button>}
+                {inv.status !== "paid" && <SquarePayForm preview={preview} hostedOnly={!preview && Boolean(inv.public_url)} onToken={(token) => payInPage(inv, token)} onHosted={() => void pay(inv)} />}
+                {inv.status !== "paid" && <button type="button" className="rz-pill rz-pill--glass" disabled={busy === inv.id} onClick={() => pay(inv)}>{busy === inv.id ? "Opening Square" : "Need a Square invoice?"}</button>}
               </article>
             ))}
           </section>

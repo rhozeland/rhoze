@@ -44,6 +44,14 @@
   color: inherit;
 }
 .rz-file-tile img { width: 100%; height: 96px; object-fit: cover; border-radius: 12px; background: #F4F6F7; }
+.rz-file-icon {
+  display: grid; place-items: center; height: 96px; border-radius: 12px;
+  background: #F4F6F7; color: #231F20; font: 600 13px Inter, sans-serif;
+}
+.rz-card-preview { display: grid; gap: 8px; }
+.rz-card-preview span {
+  display: block; border: 1px solid #E5E7EB; border-radius: 12px; padding: 12px; color: #7A7677; background: #F4F6F7;
+}
 .rz-team-only {
   display: inline-flex;
   align-items: center;

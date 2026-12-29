@@ -18,6 +18,7 @@ alter table public.rz_proposals add column if not exists revision_note text;
 alter table public.rz_invoices add column if not exists proposal_id uuid references public.rz_proposals(id) on delete set null;
 alter table public.rz_invoices add column if not exists square_payment_id text;
 alter table public.rz_invoices add column if not exists receipt_url text;
+alter table public.rz_invoices add column if not exists pay_lock_at timestamptz;
 
 alter table public.releases add column if not exists email_notifications_enabled boolean not null default false;
 
@@ -321,12 +322,46 @@ end $$;
 revoke all on function public.rz_deadline_reminders() from public;
 grant execute on function public.rz_deadline_reminders() to service_role;
 
--- Schedule reminders and Drive sync when pg_cron is available. HTTP cron still needs the service key at launch.
+-- One reminder runner: the edge function writes in-app notes and optional email.
+-- The SQL job is not scheduled, so reminders cannot fire twice.
+create or replace function public.rz_invoke_workspace_job(p_name text)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare v_key text; v_url text;
+begin
+  begin
+    select decrypted_secret into v_key from vault.decrypted_secrets where name = 'email_queue_service_role_key' limit 1;
+  exception when others then
+    v_key := null;
+  end;
+  v_url := rtrim(coalesce(current_setting('app.settings.supabase_url', true), ''), '/');
+  if v_url = '' then
+    v_url := 'https://hdlpvcsxyxirywjkhsui.supabase.co';
+  end if;
+  if v_key is null or v_key = '' then
+    return;
+  end if;
+  perform net.http_post(
+    url := v_url || '/functions/v1/' || p_name,
+    headers := jsonb_build_object('Content-Type', 'application/json', 'Authorization', 'Bearer ' || v_key),
+    body := '{}'::jsonb
+  );
+exception when others then
+  null;
+end $$;
+revoke all on function public.rz_invoke_workspace_job(text) from public;
+grant execute on function public.rz_invoke_workspace_job(text) to service_role;
+
 do $$
 begin
   if exists (select 1 from pg_extension where extname = 'pg_cron') then
     perform cron.unschedule(jobid) from cron.job where jobname in ('rz-deadline-reminders', 'rz-drive-sync');
-    perform cron.schedule('rz-deadline-reminders', '0 13 * * *', 'select public.rz_deadline_reminders()');
+    -- Drive sync every 10 minutes. Reminders stay on deadline-reminder-cron only.
+    perform cron.schedule('rz-drive-sync', '*/10 * * * *', 'select public.rz_invoke_workspace_job(''google-drive-sync'')');
+    perform cron.schedule('rz-deadline-reminders', '0 13 * * *', 'select public.rz_invoke_workspace_job(''deadline-reminder-cron'')');
   end if;
 exception when others then
   null;

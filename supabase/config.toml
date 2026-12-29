@@ -95,6 +95,9 @@ verify_jwt = true
 [functions.square-pay-invoice]
 verify_jwt = true
 
+[functions.square-pay-config]
+verify_jwt = true
+
 [functions.google-drive-sync]
 verify_jwt = false
 

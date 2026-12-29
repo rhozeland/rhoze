@@ -18,7 +18,23 @@ export const ADMIN_PREVIEW_ESTIMATE = {
   price_cents: 250000,
   status: "sent",
   valid_until: "2027-01-15",
+  line_items: [
+    { label: "Night film", qty: 1, unit_cents: 200000 },
+    { label: "Location stills", qty: 1, unit_cents: 50000 },
+  ],
 };
+
+export const ADMIN_PREVIEW_UPDATES = [
+  { id: "u1", body: "The estimate is ready for Ada to review." },
+];
+
+export const ADMIN_PREVIEW_DELIVERABLES = [
+  { id: "d1", title: "Opening shot", status: "in_review" },
+];
+
+export const ADMIN_PREVIEW_CALLS = [
+  { booking_id: "c1", slot_start: "2027-01-08T15:00:00.000Z", meet_url: "https://meet.example.com/night-drive" },
+];
 
 export const ADMIN_PREVIEW_INVOICE = {
   id: "inv1",

@@ -79,3 +79,18 @@ export function drivePreviewUrl(fileId: string | null | undefined) {
   const id = String(fileId || "").replace(/[^a-zA-Z0-9_-]/g, "");
   return id ? `https://drive.google.com/file/d/${id}/preview` : "";
 }
+
+/** Share one file or one folder the team marked visible. Never share the whole project root by default. */
+export function shouldShareDriveItem(opts: { teamChoseVisible: boolean; isProjectRoot: boolean }) {
+  return opts.teamChoseVisible && !opts.isProjectRoot;
+}
+
+export function fileTypeLabel(mime: string | null | undefined, isFolder?: boolean | null) {
+  if (isFolder) return "Folder";
+  const type = String(mime || "");
+  if (type.startsWith("video/")) return "Video";
+  if (type.startsWith("image/")) return "Image";
+  if (type.includes("pdf")) return "PDF";
+  if (type.includes("document") || type.includes("word")) return "Doc";
+  return "File";
+}

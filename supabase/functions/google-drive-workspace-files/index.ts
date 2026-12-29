@@ -2,7 +2,7 @@
 // A client cannot pass a folder id or a file id.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { folderFromProject, rejectClientFolder } from "../_shared/drive-scope.ts";
-import { drivePreviewUrl, isStoragePath, MAX_UPLOAD_BYTES, pathInProject, shouldProxyDriveBytes, uploadTooLarge, visibleBrowseFiles, visibleFiles } from "../_shared/file-access.ts";
+import { clientCanSeeFile, drivePreviewUrl, isStoragePath, MAX_UPLOAD_BYTES, pathInProject, shouldProxyDriveBytes, uploadTooLarge, visibleBrowseFiles, visibleFiles } from "../_shared/file-access.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -68,7 +68,17 @@ Deno.serve(async (req) => {
     if (!meta.ok || !inTree) return json({ error: "file not in this project" }, 403);
     // Large videos stay on Drive. Copying them through this function would time out.
     if (!shouldProxyDriveBytes(file.mimeType || row.mime_type, Number(file.size || row.size_bytes || 0))) {
-      return json({ url: drivePreviewUrl(row.drive_file_id), preview: true });
+      const { data: project } = await admin.from("releases").select("creator_email").eq("id", releaseId).maybeSingle();
+      const email = String(project?.creator_email || "");
+      // Share this one file with the client email. The project folder itself stays unshared.
+      if (email.includes("@") && clientCanSeeFile(row.audience, false)) {
+        await fetch(`${GATEWAY}/files/${row.drive_file_id}/permissions?sendNotificationEmail=false`, {
+          method: "POST",
+          headers: { ...driveHeaders(), "Content-Type": "application/json" },
+          body: JSON.stringify({ type: "user", role: "reader", emailAddress: email }),
+        }).catch(() => null);
+      }
+      return json({ url: drivePreviewUrl(row.drive_file_id), preview: true, shared_with: email || null });
     }
     const media = await fetch(`${GATEWAY}/files/${row.drive_file_id}?alt=media`, { headers: driveHeaders() });
     if (!media.ok) return json({ error: "This file is not ready to open." }, 502);
@@ -159,6 +169,24 @@ Deno.serve(async (req) => {
       mime_type: file.mimeType || mime,
     }).select("id").single();
     return json({ id: row?.id, url: null });
+  }
+
+  if (action === "share" && team) {
+    // Team chose to show this file or folder. Share only that Drive item with the client email.
+    const rowId = String(body.row_id || "");
+    const row = stored.find((f: { id: string }) => f.id === rowId);
+    if (!row?.drive_file_id) return json({ error: "file not found" }, 404);
+    const { data: project } = await admin.from("releases").select("creator_email,drive_folder_id").eq("id", releaseId).maybeSingle();
+    if (row.drive_file_id === project?.drive_folder_id) return json({ error: "Share a folder the team marked, not the whole project root." }, 400);
+    const email = String(project?.creator_email || "");
+    if (!email.includes("@")) return json({ error: "The project needs a client email before Drive can share." }, 400);
+    const shared = await fetch(`${GATEWAY}/files/${row.drive_file_id}/permissions?sendNotificationEmail=false`, {
+      method: "POST",
+      headers: { ...driveHeaders(), "Content-Type": "application/json" },
+      body: JSON.stringify({ type: "user", role: "reader", emailAddress: email }),
+    });
+    if (!shared.ok) return json({ error: "Drive could not share that item." }, 502);
+    return json({ shared: true });
   }
 
   return json({ error: "unknown action" }, 400);

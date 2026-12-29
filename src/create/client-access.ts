@@ -37,6 +37,16 @@ export function invoiceCopy(kind: string | null | undefined) {
   return "Billed in CAD";
 }
 
+export function fileTypeLabel(mime: string | null | undefined, isFolder?: boolean | null) {
+  if (isFolder) return "Folder";
+  const type = String(mime || "");
+  if (type.startsWith("video/")) return "Video";
+  if (type.startsWith("image/")) return "Image";
+  if (type.includes("pdf")) return "PDF";
+  if (type.includes("document") || type.includes("word")) return "Doc";
+  return "File";
+}
+
 /** Compact type mark for a file row. Three letters read faster than a single initial. */
 export function fileMark(kind: string | null | undefined) {
   if (kind === "reference") return "Ref";
@@ -53,7 +63,7 @@ export function formatCad(cents: number) {
 }
 
 /** Drive calls from the browser may name a project. They may never name a folder or file. */
-export function driveRequest(releaseId: string, action: "list" | "open" | "upload", extra: Record<string, unknown> = {}) {
+export function driveRequest(releaseId: string, action: "list" | "open" | "upload" | "share", extra: Record<string, unknown> = {}) {
   // parent_id is a stored folder row on this project, never a raw Drive folder the client typed.
   const { folderId: _folder, folder_id: _folder2, fileId: _file, file_id: _file2, ...safe } = extra;
   return { release_id: releaseId, action, ...safe };

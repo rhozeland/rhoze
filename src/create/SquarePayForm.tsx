@@ -1,7 +1,6 @@
-// In-page Square card form. The token goes to the server. The amount never does.
+// In-page Square card form. The application id comes from the server, not a build-time variable.
 import { useEffect, useRef, useState } from "react";
-
-const LOCATION = "DDWDTXBFW3T4R";
+import { supabase } from "@/integrations/supabase/client";
 
 declare global {
   interface Window {
@@ -28,27 +27,40 @@ function loadSquare() {
   });
 }
 
-export default function SquarePayForm({ preview, onToken }: { preview?: boolean; onToken: (token: string) => Promise<void> }) {
+export default function SquarePayForm({
+  preview, hostedOnly, onToken, onHosted,
+}: {
+  preview?: boolean;
+  hostedOnly?: boolean;
+  onToken: (token: string) => Promise<void>;
+  onHosted: () => void;
+}) {
   const [ready, setReady] = useState(false);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
+  const [inPage, setInPage] = useState(Boolean(preview));
   const cardRef = useRef<{ tokenize: () => Promise<{ status: string; token?: string; errors?: { message: string }[] }> } | null>(null);
-  const appId = String(import.meta.env.VITE_SQUARE_APP_ID || "");
 
   useEffect(() => {
-    if (preview) { setReady(true); return; }
-    if (!appId) { setErr("Card pay needs the Square application id. You can still open the invoice."); return; }
+    if (hostedOnly) { setInPage(false); return; }
+    if (preview) { setInPage(true); setReady(true); return; }
     let gone = false;
-    loadSquare().then(async () => {
+    supabase.functions.invoke("square-pay-config", { body: {} }).then(async ({ data }) => {
+      if (gone) return;
+      const appId = String(data?.application_id || "");
+      const locationId = String(data?.location_id || "DDWDTXBFW3T4R");
+      if (!appId) { setInPage(false); return; }
+      setInPage(true);
+      await loadSquare();
       if (gone || !window.Square) return;
-      const payments = await window.Square.payments(appId, LOCATION);
+      const payments = await window.Square.payments(appId, locationId);
       const card = await payments.card();
       await card.attach("#rz-square-card");
       cardRef.current = card;
       setReady(true);
-    }).catch(() => setErr("The card form could not load. Open the Square invoice instead."));
+    }).catch(() => { if (!gone) setInPage(false); });
     return () => { gone = true; };
-  }, [preview, appId]);
+  }, [preview, hostedOnly]);
 
   const pay = async () => {
     if (preview) { await onToken("preview-token"); return; }
@@ -60,15 +72,31 @@ export default function SquarePayForm({ preview, onToken }: { preview?: boolean;
       setErr(result.errors?.[0]?.message || "Check the card details.");
       return;
     }
-    try { await onToken(result.token); } catch { setErr("The payment did not go through."); }
+    try { await onToken(result.token); } catch { setErr("The payment did not go through. You can try again."); }
     setBusy(false);
   };
+
+  if (!inPage) {
+    return (
+      <div className="rz-phase1-card">
+        <h2>Pay with Square</h2>
+        <p className="rz-phase1-muted">Open the Square invoice to pay the approved CAD amount.</p>
+        <button type="button" className="rz-phase1-pill accent" onClick={onHosted}>Open Square invoice</button>
+      </div>
+    );
+  }
 
   return (
     <div className="rz-phase1-card">
       <h2>Pay in this workspace</h2>
       <p className="rz-phase1-muted">Card details stay with Square. Rhozeland charges the approved CAD amount.</p>
-      {preview ? <div id="rz-square-card" className="rz-phase1-muted">Card, Apple Pay, and Google Pay appear here on a live project.</div> : <div id="rz-square-card" />}
+      {preview ? (
+        <div className="rz-card-preview" aria-hidden="true">
+          <span>Card number</span>
+          <span>Expiry</span>
+          <span>CVC</span>
+        </div>
+      ) : <div id="rz-square-card" />}
       {err && <p className="rz-phase1-muted" role="alert">{err}</p>}
       <button type="button" className="rz-phase1-pill accent" disabled={!ready || busy} onClick={() => void pay()}>{busy ? "Paying" : "Pay now"}</button>
     </div>

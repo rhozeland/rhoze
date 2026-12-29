@@ -13,7 +13,7 @@ describe("live workspace tabs", () => {
     expect(page).toContain("rz-road-grid");
     expect(page).not.toContain("Scroll sideways");
     expect(page).toContain("Upload a file");
-    expect(page).toContain("Open Square invoice");
+    expect(page).toContain("Need a Square invoice?");
     expect(page).toContain("ProjectBooking");
     expect(page).toContain("empty={blank}");
     expect(page).toContain("Approve estimate");

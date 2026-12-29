@@ -20,4 +20,22 @@
   width: 100%; border: 1px solid #E5E7EB; border-radius: 12px; padding: 10px 12px; font: 400 14px Inter, sans-serif; color: #231F20; background: #fff;
 }
 .rz-admin-amount { font-variant-numeric: tabular-nums; font-weight: 600; }
-@media (max-width: 800px) { .rz-admin-grid { grid-template-columns: 1fr; } }
+.rz-status-pill {
+  display: inline-flex; align-items: center; border-radius: 999px; padding: 4px 10px;
+  background: #231F20; color: #F4F6F7; font: 500 12px Inter, sans-serif;
+}
+.rz-status-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.rz-status-strip div { background: #fff; border: 1px solid #E5E7EB; border-radius: 16px; padding: 12px 14px; }
+.rz-status-strip small { display: block; color: #5A5758; }
+.rz-admin-card label { display: grid; gap: 6px; font: 500 13px Inter, sans-serif; }
+.rz-line-head, .rz-line-row { display: grid; grid-template-columns: 1.6fr 0.5fr 0.8fr; gap: 8px; }
+.rz-phase-list { display: grid; gap: 10px; }
+.rz-phase-item {
+  display: grid; grid-template-columns: 1.4fr 1fr 1fr auto; gap: 8px; align-items: end;
+  border: 1px solid #E5E7EB; border-radius: 16px; padding: 12px; background: #F4F6F7;
+}
+.rz-email-toggle { display: flex !important; align-items: center; gap: 10px; }
+.rz-email-toggle input { width: auto; }
+@media (max-width: 800px) {
+  .rz-admin-grid, .rz-status-strip, .rz-phase-item, .rz-line-head, .rz-line-row { grid-template-columns: 1fr; }
+}

@@ -59,9 +59,9 @@ export function paymentAmountCents(invoiceAmount: number, clientSentAmount?: unk
   return amount >= 100 ? amount : 0;
 }
 
-/** Square will not CreatePayment an order that already belongs to an invoice. */
-export function inPagePayNeedsFreshOrder() {
-  return true;
+/** Approval creates a Square order only. The hosted invoice waits until the client asks. */
+export function approvalCreatesHostedInvoice() {
+  return false;
 }
 
 export function estimateStatusLabel(status: string | null | undefined) {

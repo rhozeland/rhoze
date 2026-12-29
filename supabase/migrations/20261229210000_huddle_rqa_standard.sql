@@ -275,7 +275,7 @@ begin
   );
 end $$;
 
-revoke all on function public.rz_save_huddle_portal(text, text, text, jsonb, text, jsonb, text, integer) from public;
+revoke all on function public.rz_save_huddle_portal(text, text, text, jsonb, text, jsonb, text, integer) from public, anon, authenticated;
 grant execute on function public.rz_save_huddle_portal(text, text, text, jsonb, text, jsonb, text, integer) to authenticated;
 
 -- The Dec 28 team huddle starts the rotation at 01. Later huddles keep whatever they were given.

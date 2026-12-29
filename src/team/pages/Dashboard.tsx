@@ -153,7 +153,7 @@ export default function Dashboard() {
     queryKey: ["huddle-objectives"],
     enabled: !preview,
     queryFn: async () => {
-      const { data, error } = await supabase.from("huddle_objectives").select("id, key, title, detail, owner_id, sort_order, leading, active").eq("active", true).eq("group_key", "team").order("sort_order");
+      const { data, error } = await supabase.from("huddle_objectives").select("id, key, title, detail, owner_id, sort_order, is_leading, active").eq("active", true).eq("group_key", "team").order("sort_order");
       if (error) throw error;
       return (data ?? []) as TeamObjective[];
     },

@@ -100,13 +100,13 @@ export default function HuddleInsights({
           {objectives.length === 0 ? (
             <p className="pm-empty">No objectives have been saved yet.</p>
           ) : (
-            objectives.slice().sort((a, b) => Number(b.leading) - Number(a.leading) || a.sort_order - b.sort_order).map((objective) => {
+            objectives.slice().sort((a, b) => Number(b.is_leading) - Number(a.is_leading) || a.sort_order - b.sort_order).map((objective) => {
               const stats = objectiveProgress(tasks, objective.id);
               const owner = roster.find((row) => row.id === objective.owner_id);
               const pct = stats.total ? Math.round((stats.done / stats.total) * 100) : 0;
               return (
-                <article key={objective.id} className={`pm-objective${objective.leading ? " is-leading" : ""}`}>
-                  {objective.leading && <p className="pm-kicker">Leading</p>}
+                <article key={objective.id} className={`pm-objective${objective.is_leading ? " is-leading" : ""}`}>
+                  {objective.is_leading && <p className="pm-kicker">Leading</p>}
                   <h2>{objective.title}</h2>
                   <p className="pm-objective-meta">{owner ? firstName(owner) : "Unassigned"} · {stats.done} of {stats.total} done</p>
                   <div className="pm-progress-track" aria-hidden="true">

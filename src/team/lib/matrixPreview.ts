@@ -1056,7 +1056,7 @@ export const previewObjectives: TeamObjective[] = [
     detail: "Leading objective. Owned by Vanshika.",
     owner_id: "8aa9d955-acb7-4588-894b-124ace3fe6eb",
     sort_order: 1,
-    leading: true,
+    is_leading: true,
     active: true,
   },
   {
@@ -1066,7 +1066,7 @@ export const previewObjectives: TeamObjective[] = [
     detail: "Archive older YouTube videos once they are live on the site.",
     owner_id: "381a1685-94fb-4168-b30a-d0b12bc59437",
     sort_order: 2,
-    leading: false,
+    is_leading: false,
     active: true,
   },
   {
@@ -1075,7 +1075,7 @@ export const previewObjectives: TeamObjective[] = [
     title: "Clothing line and store updates",
     owner_id: "0031edd3-b357-430a-9304-bd1c74b74a48",
     sort_order: 3,
-    leading: false,
+    is_leading: false,
     active: true,
   },
   {
@@ -1084,7 +1084,7 @@ export const previewObjectives: TeamObjective[] = [
     title: "Confirm every session in writing",
     owner_id: "f977d22a-5f02-420d-8b78-669130029a4a",
     sort_order: 4,
-    leading: false,
+    is_leading: false,
     active: true,
   },
 ];

@@ -1358,7 +1358,7 @@ export type Database = {
           group_key: string
           id: string
           key: string
-          leading: boolean
+          is_leading: boolean
           owner_id: string | null
           sort_order: number
           title: string
@@ -1371,7 +1371,7 @@ export type Database = {
           group_key?: string
           id?: string
           key: string
-          leading?: boolean
+          is_leading?: boolean
           owner_id?: string | null
           sort_order?: number
           title: string
@@ -1383,7 +1383,7 @@ export type Database = {
           group_key?: string
           id?: string
           key?: string
-          leading?: boolean
+          is_leading?: boolean
           owner_id?: string | null
           sort_order?: number
           title?: string

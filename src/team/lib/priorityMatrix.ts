@@ -33,7 +33,7 @@ export type TeamObjective = {
   detail?: string | null;
   owner_id?: string | null;
   sort_order: number;
-  leading: boolean;
+  is_leading: boolean;
   active: boolean;
 };
 

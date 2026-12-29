@@ -8,7 +8,7 @@ create table if not exists public.huddle_objectives (
   detail text,
   owner_id uuid,
   sort_order integer not null default 100,
-  leading boolean not null default false,
+  is_leading boolean not null default false,
   active boolean not null default true,
   group_key text not null default 'team',
   updated_at timestamptz not null default now(),
@@ -55,14 +55,15 @@ begin
     if length(btrim(coalesce(v_item->>'key', ''))) = 0 or length(btrim(coalesce(v_item->>'title', ''))) = 0 then
       continue;
     end if;
-    insert into public.huddle_objectives (key, title, detail, owner_id, sort_order, leading, active, group_key, updated_at)
+    insert into public.huddle_objectives (key, title, detail, owner_id, sort_order, is_leading, active, group_key, updated_at)
     values (
       left(btrim(v_item->>'key'), 80),
       left(btrim(v_item->>'title'), 180),
       nullif(left(btrim(coalesce(v_item->>'detail', '')), 400), ''),
       nullif(v_item->>'owner_id', '')::uuid,
       coalesce((v_item->>'sort_order')::integer, 100),
-      coalesce((v_item->>'leading')::boolean, false),
+      -- Payload field is is_leading. leading is accepted only as a fallback name.
+      coalesce((v_item->>'is_leading')::boolean, (v_item->>'leading')::boolean, false),
       coalesce((v_item->>'active')::boolean, true),
       v_group,
       now()
@@ -72,7 +73,7 @@ begin
           detail = coalesce(excluded.detail, public.huddle_objectives.detail),
           owner_id = coalesce(excluded.owner_id, public.huddle_objectives.owner_id),
           sort_order = excluded.sort_order,
-          leading = excluded.leading,
+          is_leading = excluded.is_leading,
           active = excluded.active,
           updated_at = now();
     v_count := v_count + 1;

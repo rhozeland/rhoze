@@ -73,7 +73,7 @@ describe("priority matrix helpers", () => {
   });
 
   it("counts objective progress from linked tasks", () => {
-    const leading = previewObjectives.find((row) => row.leading);
+    const leading = previewObjectives.find((row) => row.is_leading);
     expect(leading?.owner_id).toBe("8aa9d955-acb7-4588-894b-124ace3fe6eb");
     const stats = objectiveProgress(previewTasks, leading!.id);
     expect(stats.total).toBeGreaterThan(0);
@@ -103,6 +103,8 @@ describe("huddle migration", () => {
     expect(summaryMigration).toContain("developers");
     expect(summaryMigration).toContain("drop function if exists public.rz_save_huddle_from_notes(text, text, timestamptz, text, text, jsonb)");
     expect(objectiveMigration).toContain("rz_save_objectives");
+    expect(objectiveMigration).toContain("is_leading boolean");
+    expect(objectiveMigration).not.toMatch(/\n  leading boolean/);
     expect(objectiveMigration).toContain("rz_save_meeting_tasks");
     expect(objectiveMigration).toContain("quadrant_manual");
     expect(objectiveMigration).not.toContain("q1-2027-event-waitlist");

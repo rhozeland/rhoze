@@ -10,6 +10,8 @@ import { formatCents, formatDate } from "../lib/format";
 import { cn } from "@/lib/utils";
 import { flagTimesheet, payrollTotals } from "../lib/timesheetStandard";
 import { useFinanceAccess } from "../lib/financeAccess";
+import { TIMESHEET_ENTRY_SAFE_SELECT, withEntryPay } from "../lib/timesheetPay";
+import PersonAvatar from "./PersonAvatar";
 import {
   previewAdminSheets,
   previewEntries,
@@ -45,12 +47,13 @@ export default function TimesheetReview({
       const userIds = Array.from(new Set(rows.map((r: any) => r.user_id)));
       const sheetIds = rows.map((r: any) => r.id);
       const [{ data: profs }, { data: ents }] = await Promise.all([
-        userIds.length ? supabase.from("profiles").select("id, display_name, alias, email").in("id", userIds) : Promise.resolve({ data: [] }) as any,
-        sheetIds.length ? supabase.from("timesheet_entries").select("*").in("timesheet_id", sheetIds) : Promise.resolve({ data: [] }) as any,
+        userIds.length ? supabase.from("profiles").select("id, display_name, alias, email, avatar_url").in("id", userIds) : Promise.resolve({ data: [] }) as any,
+        sheetIds.length ? supabase.from("timesheet_entries").select(TIMESHEET_ENTRY_SAFE_SELECT).in("timesheet_id", sheetIds) : Promise.resolve({ data: [] }) as any,
       ]);
       const pmap = new Map((profs ?? []).map((p: any) => [p.id, p]));
       const emap = new Map<string, any[]>();
-      (ents ?? []).forEach((e: any) => { const a = emap.get(e.timesheet_id) ?? []; a.push(e); emap.set(e.timesheet_id, a); });
+      const paid = await withEntryPay(sheetIds, ents ?? []);
+      paid.forEach((e: any) => { const a = emap.get(e.timesheet_id) ?? []; a.push(e); emap.set(e.timesheet_id, a); });
       return rows.map((r: any) => {
         const es = emap.get(r.id) ?? [];
         const totals = payrollTotals(es);
@@ -87,13 +90,13 @@ export default function TimesheetReview({
 
   const setStatus = useMutation({
     mutationFn: async ({ id, status }: { id: string; status: "approved" | "draft" }) => {
-      if (preview) return;
+      if (preview) return; // Preview does not write. The toast still confirms the click.
       const patch: any = { status, approved_at: status === "approved" ? new Date().toISOString() : null };
       if (status === "draft") patch.submitted_at = null;
       const { error } = await supabase.from("timesheets").update(patch).eq("id", id);
       if (error) throw error;
     },
-    onSuccess: (_d, vars) => { toast({ title: vars.status === "approved" ? "Approved" : "Sent back" }); qc.invalidateQueries({ queryKey: ["admin_timesheets", periodId] }); },
+    onSuccess: (_d, vars) => { toast({ title: vars.status === "approved" ? "Approved" : "Sent back", description: preview ? "Sample preview does not save this change." : undefined }); qc.invalidateQueries({ queryKey: ["admin_timesheets", periodId] }); },
     onError: (e: any) => toast({ title: "Failed", description: e.message, variant: "destructive" }),
   });
 
@@ -128,12 +131,15 @@ export default function TimesheetReview({
       {open && (
         <div className="rounded-lg border border-border bg-card p-4 space-y-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
+            <div className="flex items-start gap-3">
+              <PersonAvatar name={open.profile?.display_name || open.profile?.alias} src={open.profile?.avatar_url} size={36} />
+              <div>
               <h2 className="text-lg font-semibold">{open.profile?.display_name || open.profile?.alias || "Team member"}</h2>
               <p className="text-xs text-muted-foreground">
                 {Number(open.total_hours).toFixed(2)} hrs{showPay ? ` · ${formatCents(open.total_payroll)}` : ""}
                 {open.submitted_at && ` · submitted ${formatDate(open.submitted_at)}`}
               </p>
+              </div>
             </div>
             <div className="flex flex-wrap gap-2">
               <Button size="sm" variant="outline" onClick={() => onEditDraft(open)}>Edit hours</Button>

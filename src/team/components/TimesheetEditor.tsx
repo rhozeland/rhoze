@@ -23,6 +23,7 @@ import {
   toLocalDT,
   type TimesheetEntryLike,
 } from "../lib/timesheetStandard";
+import { TIMESHEET_ENTRY_SAFE_SELECT, withEntryPay } from "../lib/timesheetPay";
 import {
   previewDeliverables,
   previewEntries,
@@ -71,8 +72,9 @@ export default function TimesheetEditor({
     queryKey: ["my_rate", userId],
     enabled: !preview,
     queryFn: async () => {
-      const { data } = await supabase.from("profiles").select("hourly_rate_cents").eq("id", userId).maybeSingle();
-      return data;
+      const { data } = await (supabase as any).rpc("profile_pay", { p_user: userId });
+      const row = Array.isArray(data) ? data[0] : data;
+      return row ?? null;
     },
   });
   const myHourlyCents = preview ? 2500 : ((profile as any)?.hourly_rate_cents ?? 0);
@@ -94,8 +96,8 @@ export default function TimesheetEditor({
     queryKey: ["timesheet_entries", timesheet?.id],
     enabled: !preview && !!timesheet?.id,
     queryFn: async () => {
-      const { data } = await supabase.from("timesheet_entries").select("*").eq("timesheet_id", timesheet!.id).order("day", { ascending: true, nullsFirst: false }).order("created_at", { ascending: true });
-      return data ?? [];
+      const { data } = await supabase.from("timesheet_entries").select(TIMESHEET_ENTRY_SAFE_SELECT).eq("timesheet_id", timesheet!.id).order("day", { ascending: true, nullsFirst: false }).order("created_at", { ascending: true });
+      return withEntryPay([timesheet!.id], data ?? []);
     },
   });
   const entries = (preview ? localEntries : (liveEntries ?? [])) as TimesheetEntryLike[];
@@ -455,6 +457,7 @@ export default function TimesheetEditor({
         {isLocked && timesheet.status === "submitted" && !periodClosed && (
           <Button size="sm" variant="ghost" onClick={recall}>Recall</Button>
         )}
+        <Button size="sm" variant="outline" onClick={() => window.print()}>Print timesheet</Button>
         {!isLocked && (
           <Button size="sm" onClick={submit} disabled={entries.length === 0}>Submit for approval</Button>
         )}

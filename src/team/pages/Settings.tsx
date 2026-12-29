@@ -12,6 +12,7 @@ import { useSearchParam } from "../lib/searchTab";
 import { Upload, Pencil } from "lucide-react";
 import { formatPhone, validateAll, type MastersheetField } from "../lib/validation";
 import AvatarEditor from "../components/AvatarEditor";
+import PersonAvatar from "../components/PersonAvatar";
 import AvailabilityEditor from "../components/AvailabilityEditor";
 
 const DEPT_LABEL: Record<string, string> = {
@@ -33,11 +34,15 @@ export default function Settings() {
   const [uploading, setUploading] = useState(false);
   const [editorFile, setEditorFile] = useState<File | null>(null);
 
+  const preview = import.meta.env.DEV && typeof window !== "undefined" && window.location.hash.includes("preview=1");
   const { data: profile } = useQuery({
-    queryKey: ["my-profile", user?.id],
-    enabled: !!user?.id,
+    queryKey: ["my-profile", user?.id, preview],
+    enabled: !!user?.id || preview,
     queryFn: async () => {
-      const { data, error } = await supabase.from("profiles").select("*").eq("id", user!.id).maybeSingle();
+      if (preview) {
+        return { id: "preview-member-alex", display_name: "Alex Rivera", alias: "Alex", pronouns: "they/them", bio: "Sample profile for the portal preview.", email: "alex.rivera@example.test", avatar_url: null, department: "operations", job_title: "Sample role", phone: "416-555-0100", address: "Toronto", date_of_birth: "1994-04-12", emergency_contact_name: "Jordan Hale", emergency_contact_relation: "Friend", emergency_contact_phone: "416-555-0199" };
+      }
+      const { data, error } = await supabase.from("profiles").select("id, display_name, alias, pronouns, bio, email, avatar_url, department, job_title, phone, address, date_of_birth, emergency_contact_name, emergency_contact_relation, emergency_contact_phone").eq("id", user!.id).maybeSingle();
       if (error) throw error;
       return data;
     },
@@ -243,20 +248,16 @@ export default function Settings() {
         <p className="text-sm text-muted-foreground">Your team profile updates live as you edit. Visible to other team members.</p>
       </div>
 
-      {/* Live preview card — reflects unsaved edits in real-time */}
+      {/* Live preview card reflects unsaved edits in real time */}
       <div className="relative overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
         <div className="relative p-6 sm:p-8 space-y-6">
           <div className="flex flex-col sm:flex-row items-start gap-5">
-            {profile?.avatar_url ? (
-              <img src={profile.avatar_url} alt="" className="h-24 w-24 sm:h-28 sm:w-28 rounded-full object-cover border-2 border-border shadow-md shrink-0" />
-            ) : (
-              <div className="h-24 w-24 sm:h-28 sm:w-28 rounded-full bg-muted flex items-center justify-center text-3xl font-medium border-2 border-border shadow-md shrink-0">{initial}</div>
-            )}
+            <PersonAvatar name={form.display_name || profile?.display_name} src={profile?.avatar_url} size={96} />
             <div className="min-w-0 w-full sm:flex-1 pt-1">
-              <div className="text-2xl sm:text-3xl font-semibold leading-tight tracking-tight">{form.display_name || "—"}</div>
+              <div className="text-2xl sm:text-3xl font-semibold leading-tight tracking-tight">{form.display_name || "Not set"}</div>
               {personal.alias && <div className="text-sm text-muted-foreground mt-1">aka {personal.alias}</div>}
               <div className="text-sm text-muted-foreground mt-0.5">
-                {[profile?.job_title, form.pronouns].filter(Boolean).join(" · ") || "—"}
+                {[profile?.job_title, form.pronouns].filter(Boolean).join(" · ") || "Not set"}
               </div>
               {user?.email && (
                 <a href={`mailto:${user.email}`} className="text-sm text-primary hover:underline break-all block mt-2">
@@ -270,22 +271,22 @@ export default function Settings() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6 pt-2 border-t border-border/60">
             <section className="space-y-1.5 pt-5 text-sm">
               <div className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground font-medium">Personal &amp; emergency</div>
-              <div><span className="text-muted-foreground">Phone:</span> <span className="font-medium">{personal.phone || "—"}</span></div>
-              <div><span className="text-muted-foreground">Date of birth:</span> <span className="font-medium">{personal.date_of_birth || "—"}</span></div>
-              <div><span className="text-muted-foreground">Address:</span> <span className="font-medium">{personal.address || "—"}</span></div>
+              <div><span className="text-muted-foreground">Phone:</span> <span className="font-medium">{personal.phone || "Not set"}</span></div>
+              <div><span className="text-muted-foreground">Date of birth:</span> <span className="font-medium">{personal.date_of_birth || "Not set"}</span></div>
+              <div><span className="text-muted-foreground">Address:</span> <span className="font-medium">{personal.address || "Not set"}</span></div>
             </section>
 
             <section className="space-y-1.5 pt-5 text-sm">
               <div className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground font-medium">Emergency contact</div>
-              <div><span className="text-muted-foreground">Name:</span> <span className="font-medium">{personal.emergency_contact_name || "—"}</span></div>
-              <div><span className="text-muted-foreground">Relation:</span> <span className="font-medium">{personal.emergency_contact_relation || "—"}</span></div>
-              <div><span className="text-muted-foreground">Phone:</span> <span className="font-medium">{personal.emergency_contact_phone || "—"}</span></div>
+              <div><span className="text-muted-foreground">Name:</span> <span className="font-medium">{personal.emergency_contact_name || "Not set"}</span></div>
+              <div><span className="text-muted-foreground">Relation:</span> <span className="font-medium">{personal.emergency_contact_relation || "Not set"}</span></div>
+              <div><span className="text-muted-foreground">Phone:</span> <span className="font-medium">{personal.emergency_contact_phone || "Not set"}</span></div>
             </section>
 
             <section className="space-y-1.5 pt-2 md:pt-0 text-sm md:col-span-2 md:border-t md:border-border/60 md:pt-5">
               <div className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground font-medium">Availability</div>
-              <div><span className="text-muted-foreground">Days:</span> <span className="font-medium">{(avail.days ?? []).join(", ") || "—"}</span></div>
-              <div><span className="text-muted-foreground">Time of day:</span> <span className="font-medium">{(avail.time_blocks ?? []).join(", ") || "—"}</span></div>
+              <div><span className="text-muted-foreground">Days:</span> <span className="font-medium">{(avail.days ?? []).join(", ") || "Not set"}</span></div>
+              <div><span className="text-muted-foreground">Time of day:</span> <span className="font-medium">{(avail.time_blocks ?? []).join(", ") || "Not set"}</span></div>
               {avail.notes && <div><span className="text-muted-foreground">Notes:</span> <span className="font-medium">{avail.notes}</span></div>}
             </section>
           </div>
@@ -293,7 +294,7 @@ export default function Settings() {
       </div>
 
       <Tabs value={settingsTab} onValueChange={setSettingsTab} className="space-y-4">
-        <TabsList className="flex flex-wrap">
+        <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1">
           <TabsTrigger value="profile"><Pencil size={13} className="mr-1.5" /> Profile</TabsTrigger>
           <TabsTrigger value="personal">Personal &amp; emergency</TabsTrigger>
           <TabsTrigger value="availability">Availability</TabsTrigger>
@@ -315,7 +316,7 @@ export default function Settings() {
             <input
               ref={fileRef}
               type="file"
-              accept="image/*,image/gif"
+              accept="image/jpeg,image/png,image/webp,image/gif"
               className="hidden"
               onChange={(e) => {
                 const f = e.target.files?.[0];
@@ -418,10 +419,10 @@ export default function Settings() {
           <div className="border border-border rounded-lg p-5 bg-card space-y-3">
             <div className="text-xs uppercase tracking-wider text-muted-foreground">Account</div>
             <div className="text-sm"><span className="text-muted-foreground">Email:</span> {user?.email}</div>
-            <div className="text-sm"><span className="text-muted-foreground">Roles:</span> {roles.join(", ") || "—"}</div>
+            <div className="text-sm"><span className="text-muted-foreground">Roles:</span> {roles.join(", ") || "Not set"}</div>
             <div className="text-sm"><span className="text-muted-foreground">Department:</span> {dept}</div>
-            <div className="text-sm"><span className="text-muted-foreground">Job title:</span> {profile?.job_title || "—"}</div>
-            <div className="text-sm"><span className="text-muted-foreground">Work type:</span> {(profile as any)?.work_type || "—"}</div>
+            <div className="text-sm"><span className="text-muted-foreground">Job title:</span> {profile?.job_title || "Not set"}</div>
+            <div className="text-sm"><span className="text-muted-foreground">Work type:</span> {(profile as any)?.work_type || "Not set"}</div>
             <p className="text-xs text-muted-foreground pt-1">Department, job title and work type are assigned by an admin.</p>
           </div>
 

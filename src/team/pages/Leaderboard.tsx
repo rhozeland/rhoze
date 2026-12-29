@@ -93,7 +93,7 @@ export default function Leaderboard() {
     const [a, d, p] = await Promise.all([
       supabase.from("community_leaderboard").select("*").order("points", { ascending: false }),
       supabase.from("community_submissions").select("*").order("created_at", { ascending: false }).limit(100),
-      isAdmin ? supabase.from("profiles").select("id,display_name,community_username,email,payment_email,social_handle,created_at").order("created_at", { ascending: false }) : Promise.resolve({ data: [], error: null }),
+      isAdmin ? supabase.from("profiles").select("id,display_name,community_username,email,social_handle,created_at").order("created_at", { ascending: false }) : Promise.resolve({ data: [], error: null }),
     ]);
     if (a.data) setRows(a.data as any);
     if (d.data) setSubs(d.data as any);

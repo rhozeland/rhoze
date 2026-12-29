@@ -19,6 +19,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useAuth } from "../lib/auth";
+import { useFinanceAccess } from "../lib/financeAccess";
 import { TEAM_ROLES, type TeamRole } from "../lib/adminRules";
 import { formatPhone, validateAll, validateField, type MastersheetField } from "../lib/validation";
 
@@ -141,6 +142,7 @@ export default function RoleManager() {
   const [pendingDelete, setPendingDelete] = useState<any | null>(null);
   const [deletingUid, setDeletingUid] = useState<string | null>(null);
   const { user: currentUser, isAdmin } = useAuth();
+  const { hasFinance } = useFinanceAccess();
 
   const removeMember = async (p: any) => {
     setDeletingUid(p.id);
@@ -160,14 +162,17 @@ export default function RoleManager() {
   };
 
   const { data: profiles } = useQuery({
-    queryKey: ["all-profiles"],
+    queryKey: ["all-profiles", hasFinance],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("profiles")
-        .select("id, display_name, alias, pronouns, bio, email, avatar_url, department, job_title, employment_status, started_at, ended_at, employment_notes, work_type, wage, hourly_rate_cents, payment_method, program, phone, address, date_of_birth, emergency_contact_name, emergency_contact_relation, emergency_contact_phone")
+        .select("id, display_name, alias, pronouns, bio, email, avatar_url, department, job_title, employment_status, started_at, ended_at, employment_notes, work_type, program, phone, address, date_of_birth, emergency_contact_name, emergency_contact_relation, emergency_contact_phone")
         .order("display_name");
       if (error) throw error;
-      return data;
+      if (!hasFinance) return data;
+      const pay = await (supabase as any).rpc("profile_pay_roster");
+      const byId = new Map((pay.data ?? []).map((row: any) => [row.user_id, row]));
+      return (data ?? []).map((row: any) => ({ ...row, ...(byId.get(row.id) || {}) }));
     },
   });
 
@@ -1526,7 +1531,7 @@ function MastersheetPanel({ userId }: { userId: string }) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("profiles")
-        .select("phone, address, date_of_birth, emergency_contact_name, emergency_contact_relation, emergency_contact_phone, wage, hourly_rate_cents, payment_method, work_type, stage_name, program, internal_notes")
+        .select("phone, address, date_of_birth, emergency_contact_name, emergency_contact_relation, emergency_contact_phone, work_type, stage_name, program, internal_notes")
         .eq("id", userId)
         .maybeSingle();
       if (error) throw error;

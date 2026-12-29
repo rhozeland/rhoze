@@ -176,12 +176,27 @@ async function loadLogoDataUrl(): Promise<string | null> {
   try {
     const res = await fetch(logoColor);
     const blob = await res.blob();
-    return await new Promise((resolve, reject) => {
+    const raw = await new Promise<string>((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = () => resolve(String(reader.result || ""));
       reader.onerror = () => reject(reader.error);
       reader.readAsDataURL(blob);
     });
+    // The source logo is about 1100px. A stub only needs a small mark, or the PDF balloons.
+    if (typeof document === "undefined") return raw;
+    const image = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error("logo"));
+      el.src = raw;
+    });
+    const canvas = document.createElement("canvas");
+    canvas.width = 128;
+    canvas.height = 128;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return raw;
+    ctx.drawImage(image, 0, 0, 128, 128);
+    return canvas.toDataURL("image/png");
   } catch {
     return null;
   }
@@ -223,12 +238,11 @@ export function buildPayStubPdf(opts: {
   doc.text(isEmployee ? "PAY STATEMENT" : "PAYMENT STATEMENT", W - M, y + 6, { align: "right" });
   y += 48;
 
-  // Colour stripe in the logo palette.
-  const stripeW = (W - M * 2) / 4;
-  [PINK, YELLOW, ORANGE, CYAN].forEach((rgb, i) => {
-    doc.setFillColor(...rgb);
-    doc.rect(M + stripeW * i, y, stripeW, 5, "F");
-  });
+  // Brand bar: ink with one yellow accent. No rainbow stripe.
+  doc.setFillColor(35, 31, 32);
+  doc.rect(M, y, W - M * 2, 5, "F");
+  doc.setFillColor(250, 231, 4);
+  doc.rect(M, y, 48, 5, "F");
   y += 18;
 
   const col = [M, M + 190, M + 370];

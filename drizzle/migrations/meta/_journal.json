@@ -435,6 +435,13 @@
       "when": 1798540800000,
       "tag": "0066_payroll_finance_privacy",
       "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1798544400000,
+      "tag": "0067_pay_privacy_avatars",
+      "breakpoints": true
     }
   ]
 }

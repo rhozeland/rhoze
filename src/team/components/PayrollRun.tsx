@@ -14,6 +14,7 @@ import { resolveTaxConfig, isProvinceSupported, QC_WARNING } from "../lib/taxYea
 import { usePayrollSettings } from "../lib/payrollSettings";
 import { toCents } from "../lib/format";
 import { isVacationOnlyStub, vacationOnlyAmountCents } from "../lib/vacationOnlyPay";
+import { TIMESHEET_ENTRY_SAFE_SELECT, withEntryPay } from "../lib/timesheetPay";
 
 const SPECIALIST_RATE_CENTS = 3000;
 
@@ -60,9 +61,9 @@ export default function PayrollRun({ period }: { period: any }) {
         .eq("status", "approved");
       const ids = (sheets ?? []).map((s: any) => s.id);
       const { data: entries } = ids.length
-        ? await supabase.from("timesheet_entries").select("*").in("timesheet_id", ids)
+        ? await supabase.from("timesheet_entries").select(TIMESHEET_ENTRY_SAFE_SELECT).in("timesheet_id", ids)
         : { data: [] as any[] };
-      return { sheets: sheets ?? [], entries: entries ?? [] };
+      return { sheets: sheets ?? [], entries: await withEntryPay(ids, entries ?? []) };
     },
   });
 
@@ -159,7 +160,7 @@ export default function PayrollRun({ period }: { period: any }) {
     queryFn: async () => {
       const { data: profs } = await supabase
         .from("profiles")
-        .select("id, display_name, alias, email, employment_status, ended_at, hourly_rate_cents, job_title, payment_method")
+        .select("id, display_name, alias, email, employment_status, ended_at, job_title")
         .eq("employment_status", "former");
       const ids = (profs ?? []).map((p: any) => p.id);
       if (!ids.length) return [];
@@ -273,9 +274,13 @@ export default function PayrollRun({ period }: { period: any }) {
     queryKey: ["payroll_display_profiles", userIds.join(",")],
     enabled: userIds.length > 0,
     queryFn: async () => {
-      const { data } = await supabase.from("profiles").select("id, display_name, alias, email, payment_method, hourly_rate_cents, job_title, employment_status, ended_at").in("id", userIds);
+      const { data } = await supabase.from("profiles").select("id, display_name, alias, email, job_title, employment_status, ended_at").in("id", userIds);
       const m = new Map<string, any>();
-      (data ?? []).forEach((p: any) => m.set(p.id, p));
+      for (const p of data ?? []) {
+        const pay = await (supabase as any).rpc("profile_pay", { p_user: p.id });
+        const row = Array.isArray(pay.data) ? pay.data[0] : pay.data;
+        m.set(p.id, { ...p, hourly_rate_cents: row?.hourly_rate_cents ?? 0, payment_method: row?.payment_method ?? null });
+      }
       return m;
     },
   });

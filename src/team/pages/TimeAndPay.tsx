@@ -23,6 +23,9 @@ import { usePayrollSettings } from "../lib/payrollSettings";
 import { nextBiweeklyAfter, periodLooksPast } from "../lib/timesheetStandard";
 import { PREVIEW_MEMBER_ID, previewPastPeriod, previewPeriod } from "../lib/timesheetPreview";
 import { useFinanceAccess } from "../lib/financeAccess";
+import PayStubPreview from "../components/PayStubPreview";
+import { calcPayroll, DEFAULT_PROFILE, EMPTY_YTD } from "../lib/payroll";
+import { TAX_YEARS } from "../lib/taxYears";
 import {
   Dialog,
   DialogContent,
@@ -308,7 +311,7 @@ export default function TimeAndPay() {
         )
       ) : safeView === "stubs" ? (
         preview ? (
-          <div className="rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted-foreground">Sample preview has no pay stubs.</div>
+          <PreviewPayHistory />
         ) : (
           <div className="space-y-4"><MyPayrollSetup userId={user?.id ?? ""} /><MyPayStubs userId={user?.id ?? ""} periods={periods ?? []} /></div>
         )
@@ -354,11 +357,13 @@ function MyPayStubs({ userId, periods }: { userId: string; periods: any[] }) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("profiles")
-        .select("display_name, alias, email, hourly_rate_cents, job_title, employment_status")
+        .select("display_name, alias, email, job_title, employment_status")
         .eq("id", userId)
         .maybeSingle();
       if (error) throw error;
-      return data;
+      const pay = await (supabase as any).rpc("profile_pay", { p_user: userId });
+      const rate = Array.isArray(pay.data) ? pay.data[0]?.hourly_rate_cents : pay.data?.hourly_rate_cents;
+      return { ...data, hourly_rate_cents: rate ?? null };
     },
   });
   const { data: stubs, isLoading } = useQuery({
@@ -448,6 +453,72 @@ function MyPayStubs({ userId, periods }: { userId: string; periods: any[] }) {
           );
         })}
       </div>
+    </div>
+  );
+}
+
+function PreviewPayHistory() {
+  const { settings: employer } = usePayrollSettings();
+  const [periodFilter, setPeriodFilter] = useState("all");
+  const calc = calcPayroll({
+    earnings_cents: 21_875,
+    profile: { ...DEFAULT_PROFILE, province: "ON", vacation_pay_pct: 4, vacation_pay_mode: "paid_each_pay" },
+    ytd: EMPTY_YTD,
+    config: TAX_YEARS[2027],
+  });
+  const stub = {
+    ...calc,
+    hourly_cents: 21_875,
+    flat_cents: 0,
+    revshare_cents: 0,
+    worker_type: "employee",
+    province: "ON",
+    pay_frequency: 26,
+    paid_at: "2026-12-30",
+    paid_method: "e-transfer",
+    paid_reference: "PAY-2027-01",
+    ytd: { gross_cents: calc.gross_cents, vacation_cents: calc.vacation_cents, cpp_cents: calc.cpp_cents, ei_cents: calc.ei_cents, fed_tax_cents: 0, prov_tax_cents: 0, net_cents: calc.net_cents },
+    breakdown: { hourly_lines: [{ deliverable: "Regular pay", type: "hourly", hours: 8.75, rate_cents: 2500, amount_cents: 21875 }], vacation_pay_pct: 4, hourly_rate_cents: 2500, job_title: "Sample role" },
+  };
+  const period = { label: "Dec 14 to Dec 27, 2026", start_date: "2026-12-14", end_date: "2026-12-27", pay_date: "2026-12-30" };
+  const older = { label: "Nov 30 to Dec 13, 2026", start_date: "2026-11-30", end_date: "2026-12-13", pay_date: "2026-12-16" };
+  const rows = [
+    { id: "preview-stub-1", period, stub },
+    { id: "preview-stub-0", period: older, stub: { ...stub, paid_at: "2026-12-16", paid_reference: "PAY-2026-25" } },
+  ].filter((row) => periodFilter === "all" || row.period.pay_date === periodFilter);
+  const [openId, setOpenId] = useState(rows[0]?.id ?? "");
+  const open = rows.find((row) => row.id === openId) ?? rows[0];
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 className="text-lg font-semibold">My pay stubs</h2>
+          <p className="text-xs text-muted-foreground">Sample history for Alex Rivera. Nothing here is a real payment.</p>
+        </div>
+        <Select value={periodFilter} onValueChange={setPeriodFilter}>
+          <SelectTrigger className="w-56"><SelectValue placeholder="Filter by period" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All periods</SelectItem>
+            <SelectItem value="2026-12-30">Dec 14 to Dec 27, 2026</SelectItem>
+            <SelectItem value="2026-12-16">Nov 30 to Dec 13, 2026</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {rows.map((row) => (
+          <Button key={row.id} size="sm" variant={open?.id === row.id ? "secondary" : "outline"} onClick={() => setOpenId(row.id)}>
+            {row.period.label}
+          </Button>
+        ))}
+      </div>
+      {open && (
+        <>
+          <PayStubPreview stub={open.stub} person={{ name: "Alex Rivera", job_title: "Sample role", hourly_rate_cents: 2500 }} period={open.period} employer={employer} />
+          <Button size="sm" onClick={() => downloadPayStub({ stub: open.stub, person: { name: "Alex Rivera", job_title: "Sample role", hourly_rate_cents: 2500, employment_status: "active" }, period: open.period, employer })}>
+            Download PDF
+          </Button>
+        </>
+      )}
     </div>
   );
 }

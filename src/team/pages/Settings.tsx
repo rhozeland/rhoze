@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -15,6 +16,7 @@ import AvatarEditor from "../components/AvatarEditor";
 import PersonAvatar from "../components/PersonAvatar";
 import AvailabilityEditor from "../components/AvailabilityEditor";
 import StaffCompletionBanner from "../components/StaffCompletionBanner";
+import { scrollToStaffField } from "../lib/staffCompletion";
 
 const DEPT_LABEL: Record<string, string> = {
   marketing: "Marketing",
@@ -30,6 +32,8 @@ const TIME_BLOCKS = ["Morning", "Afternoon", "Evening", "Overnight"];
 export default function Settings() {
   const { user, roles, loading: authLoading } = useAuth();
   const [settingsTab, setSettingsTab] = useSearchParam("tab", "profile", ["profile", "personal", "availability", "account"]);
+  const [params] = useSearchParams();
+  const fieldTarget = params.get("field");
   const qc = useQueryClient();
   const fileRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
@@ -86,6 +90,13 @@ export default function Settings() {
       });
     }
   }, [profile]);
+
+  useEffect(() => {
+    if (!fieldTarget || settingsTab !== "personal" || !profile) return;
+    // Wait a tick so the Personal tab has painted the field.
+    const timer = window.setTimeout(() => { scrollToStaffField(fieldTarget); }, 80);
+    return () => window.clearTimeout(timer);
+  }, [fieldTarget, settingsTab, profile]);
 
   const save = useMutation({
     mutationFn: async () => {

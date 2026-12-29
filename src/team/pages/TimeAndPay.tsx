@@ -313,7 +313,10 @@ export default function TimeAndPay() {
         )
       ) : safeView === "stubs" ? (
         preview ? (
-          <PreviewPayHistory />
+          <div className="space-y-4">
+            <MyPayrollSetup userId={PREVIEW_MEMBER_ID} preview />
+            <PreviewPayHistory />
+          </div>
         ) : (
           <div className="space-y-4"><MyPayrollSetup userId={user?.id ?? ""} /><MyPayStubs userId={user?.id ?? ""} periods={periods ?? []} /></div>
         )

@@ -95,7 +95,8 @@ export const previewImportedStub = {
     ei_cents: 9_100,
     fed_tax_cents: 71_200,
     prov_tax_cents: 0,
-    net_cents: 501_800,
+    // Year-to-date net is gross minus deductions plus reimbursements.
+    net_cents: 511_700,
     expense_cents: 8_400,
   },
   breakdown: {

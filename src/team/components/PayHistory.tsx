@@ -51,9 +51,6 @@ export default function PayHistory({
     net: acc.net + (stub.net_cents || 0),
   }), { gross: 0, cpp: 0, ei: 0, tax: 0, net: 0 });
 
-  const open = stubs.find((row) => row.id === openStubId) ?? visible[0] ?? stubs[0];
-  const openPeriod = open ? resolveStubPeriod(open, periodMap) : null;
-
   return (
     <div className="space-y-3">
       <div>
@@ -82,7 +79,8 @@ export default function PayHistory({
             const stubPeriod = resolveStubPeriod(stub, periodMap);
             const imported = isImportedStub(stub);
             return (
-              <div key={stub.id} className="flex flex-col gap-3 border-b border-border px-4 py-3 last:border-b-0 sm:flex-row sm:flex-wrap sm:items-center">
+              <div key={stub.id} className="border-b border-border last:border-b-0">
+              <div className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:flex-wrap sm:items-center">
                 <div className="flex min-w-[180px] flex-1 items-center gap-3">
                   <div className="grid size-9 shrink-0 place-items-center rounded-md bg-muted text-muted-foreground"><FileText size={16} /></div>
                   <div>
@@ -115,18 +113,22 @@ export default function PayHistory({
                   <FileText size={14} /> PDF
                 </Button>
               </div>
+              {openStubId === stub.id && (
+                <div className="px-4 pb-4">
+                  {/* Keep the statement under the stub that was opened. */}
+                  <PayStubPreview
+                    stub={withOpening(stub, openingVacationCents)}
+                    person={person}
+                    period={stubPeriod}
+                    employer={employer}
+                  />
+                </div>
+              )}
+              </div>
             );
           })}
         </section>
       ))}
-      {open && openPeriod && openStubId && (
-        <PayStubPreview
-          stub={withOpening(open, openingVacationCents)}
-          person={person}
-          period={openPeriod}
-          employer={employer}
-        />
-      )}
     </div>
   );
 }

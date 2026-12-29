@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -9,19 +10,24 @@ import { CheckCircle2, ClipboardList, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PROVINCES } from "../lib/payroll";
 import { toCents } from "../lib/format";
+import { scrollToStaffField } from "../lib/staffCompletion";
 
 const dollars = (c?: number | null) => (c ? String(c / 100) : "");
 
 /** Each team member fills in their own payroll setup, with plain instructions. */
-export default function MyPayrollSetup({ userId }: { userId: string }) {
+export default function MyPayrollSetup({ userId, preview }: { userId: string; preview?: boolean }) {
   const qc = useQueryClient();
-  const { data: prof, isLoading } = useQuery({
+  const [params] = useSearchParams();
+  const fieldTarget = params.get("field");
+  const { data: liveProf, isLoading } = useQuery({
     queryKey: ["my_payroll_profile", userId],
-    enabled: !!userId,
+    enabled: !!userId && !preview,
     queryFn: async () => (await supabase.from("payroll_profiles").select("*").eq("user_id", userId).maybeSingle()).data,
   });
+  // Preview has no payroll row, so the form stays open for the missing-field links.
+  const prof = preview ? null : liveProf;
   const done = !!prof;
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(!!preview || !!fieldTarget);
   const [f, setF] = useState({ worker: "", province: "ON", fed: "", prov: "", extra: "", sin: "", payEmail: "", payMethod: "" });
   const [saving, setSaving] = useState(false);
 
@@ -29,8 +35,22 @@ export default function MyPayrollSetup({ userId }: { userId: string }) {
     if (prof) setF({ worker: prof.worker_type, province: prof.province, fed: dollars(prof.td1_federal_cents), prov: dollars(prof.td1_provincial_cents), extra: dollars(prof.extra_tax_cents), sin: "", payEmail: prof.payment_email ?? "", payMethod: prof.payment_method ?? "" });
   }, [prof]);
 
-  if (isLoading) return null;
+  useEffect(() => {
+    if (fieldTarget) setOpen(true);
+  }, [fieldTarget]);
+
+  useEffect(() => {
+    if (!fieldTarget || (!preview && isLoading)) return;
+    const timer = window.setTimeout(() => { scrollToStaffField(fieldTarget); }, 80);
+    return () => window.clearTimeout(timer);
+  }, [fieldTarget, preview, isLoading, open]);
+
+  if (!preview && isLoading) return null;
   const save = async () => {
+    if (preview) {
+      toast({ title: "Preview only", description: "Sample payroll setup is not saved." });
+      return;
+    }
     if (!f.worker) return toast({ title: "Pick employee or contractor first", variant: "destructive" });
     setSaving(true);
     const { error } = await (supabase as any).rpc("payroll_save_my_setup", {

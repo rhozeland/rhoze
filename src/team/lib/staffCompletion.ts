@@ -38,14 +38,15 @@ export type AdminProfileBits = {
   work_type?: string | null;
 };
 
-const FIELD_COPY: Record<StaffMissingField, { label: string; href: string }> = {
-  address: { label: "Home address", href: "/settings?tab=personal#field-address" },
-  phone: { label: "Phone", href: "/settings?tab=personal#field-phone" },
-  date_of_birth: { label: "Date of birth", href: "/settings?tab=personal#field-dob" },
-  emergency_contact: { label: "Emergency contact", href: "/settings?tab=personal#field-emergency-contact" },
-  payment_method: { label: "Payment method", href: "/time?view=stubs#field-payment-method" },
-  payment_email: { label: "Payment email", href: "/time?view=stubs#field-payment-email" },
-  sin_on_file: { label: "SIN on file", href: "/time?view=stubs#field-sin" },
+const FIELD_COPY: Record<StaffMissingField, { label: string; href: string; domId: string }> = {
+  // Hash routing already uses # for the page, so the field rides in the query string.
+  address: { label: "Home address", href: "/settings?tab=personal&field=address", domId: "field-address" },
+  phone: { label: "Phone", href: "/settings?tab=personal&field=phone", domId: "field-phone" },
+  date_of_birth: { label: "Date of birth", href: "/settings?tab=personal&field=dob", domId: "field-dob" },
+  emergency_contact: { label: "Emergency contact", href: "/settings?tab=personal&field=emergency-contact", domId: "field-emergency-contact" },
+  payment_method: { label: "Payment method", href: "/time?view=stubs&field=payment-method", domId: "field-payment-method" },
+  payment_email: { label: "Payment email", href: "/time?view=stubs&field=payment-email", domId: "field-payment-email" },
+  sin_on_file: { label: "SIN on file", href: "/time?view=stubs&field=sin", domId: "field-sin" },
 };
 
 const ADMIN_FIELD_LABEL: Record<AdminMissingField, string> = {
@@ -89,10 +90,28 @@ export function missingAdminFields(profile: AdminProfileBits): AdminMissingField
 
 export function staffFieldLink(field: StaffMissingField, preview = false) {
   const item = FIELD_COPY[field];
-  if (!preview) return item;
-  const [path, hash] = item.href.split("#");
-  const join = path.includes("?") ? "&" : "?";
-  return { ...item, href: `${path}${join}preview=1${hash ? `#${hash}` : ""}` };
+  if (!preview) return { label: item.label, href: item.href };
+  const join = item.href.includes("?") ? "&" : "?";
+  return { label: item.label, href: `${item.href}${join}preview=1` };
+}
+
+export function staffFieldDomId(field: string | null | undefined) {
+  if (!field) return "";
+  const known = (Object.values(FIELD_COPY) as { href: string; domId: string }[]).find((item) => item.href.includes(`field=${field}`) || item.domId === field || item.domId === `field-${field}`);
+  if (known) return known.domId;
+  return field.startsWith("field-") ? field : `field-${field}`;
+}
+
+/** Scroll the missing field into view and put the cursor in it. */
+export function scrollToStaffField(field: string | null | undefined) {
+  const id = staffFieldDomId(field);
+  if (!id || typeof document === "undefined") return false;
+  const node = document.getElementById(id);
+  if (!node) return false;
+  node.scrollIntoView({ behavior: "smooth", block: "center" });
+  const input = node.querySelector("input, textarea, select") as HTMLElement | null;
+  input?.focus();
+  return true;
 }
 
 export function staffFieldLabel(field: StaffMissingField) {

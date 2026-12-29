@@ -59,10 +59,11 @@ describe("staff completion", () => {
 
   it("links each missing field to the place it can be fixed", () => {
     expect(staffFieldLink("address").href).toContain("/settings?tab=personal");
-    expect(staffFieldLink("phone").href).toContain("#field-phone");
-    expect(staffFieldLink("payment_method").href).toContain("#field-payment-method");
+    expect(staffFieldLink("phone").href).toContain("field=phone");
+    expect(staffFieldLink("payment_method").href).toContain("field=payment-method");
     expect(staffFieldLink("payment_email").href).toContain("/time?view=stubs");
-    expect(staffFieldLink("sin_on_file").href).toContain("#field-sin");
+    expect(staffFieldLink("sin_on_file").href).toContain("field=sin");
+    expect(staffFieldLink("address").href).not.toContain("#field-");
   });
 
   it("keeps membership checks in a security definer function so employees are not blocked by roles RLS", () => {

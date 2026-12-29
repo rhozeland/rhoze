@@ -9,7 +9,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "../lib/auth";
 import {
   PREVIEW_STAFF_COMPLETION,
-  STAFF_COMPLETION_SUMMARY,
   staffFieldLabel,
   staffFieldLink,
   type StaffMissingField,
@@ -105,7 +104,6 @@ export default function StaffCompletionPrompt({ preview }: { preview?: boolean }
           <li>Payroll and paystubs now live in this portal, including older statements carried over from QuickBooks.</li>
           <li>Vacation pay accrues at 4%. The stub shows the balance, including any opening amount carried in.</li>
         </ul>
-        <p className="text-sm text-muted-foreground">{data.summary || STAFF_COMPLETION_SUMMARY}</p>
         {missing.length > 0 && (
           <div className="rounded-md border border-[#231F20]/15 bg-[#F4F6F7] p-3 text-sm dark:border-[#F4F6F7]/20 dark:bg-[#231F20]">
             <p className="font-medium">Still missing</p>

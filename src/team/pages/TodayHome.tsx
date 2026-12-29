@@ -108,6 +108,7 @@ export default function TodayHome() {
 
   return (
     <div className="today-home">
+      {/* Greeting is the page header: date, title, then one calm line. */}
       <header className="today-home__head">
         <p className="today-home__kicker">{todayLabel}</p>
         <h1>Today</h1>
@@ -118,10 +119,11 @@ export default function TodayHome() {
       <div className="today-home__grid">
         <section>
           <div className="today-home__row">
-            <h2><CheckSquare size={16} aria-hidden /> Your tasks</h2>
+            <h2><span className="today-icon"><CheckSquare size={15} aria-hidden /></span> Your tasks</h2>
             <span className="today-pill">{openTasks.length} open</span>
           </div>
-          <div className="today-meter" aria-hidden><span style={{ width: `${taskProgress}%` }} /></div>
+          {/* Show the meter only after some tasks are done, so an empty bar never sits under the title. */}
+          {doneCount > 0 && <div className="today-meter" aria-label={`${doneCount} of ${taskTotal} tasks done`}><span style={{ width: `${taskProgress}%` }} /></div>}
           {openTasks.length === 0 ? <p>No open tasks on your board.</p> : (
             <ul>{openTasks.map((task) => <li key={task.id}>{task.title}</li>)}</ul>
           )}
@@ -129,8 +131,8 @@ export default function TodayHome() {
         </section>
         <section>
           <div className="today-home__row">
-            <h2><Target size={16} aria-hidden /> Huddle goals</h2>
-            <span className="today-pill">{goals.length} goals</span>
+            <h2><span className="today-icon"><Target size={15} aria-hidden /></span> Huddle goals</h2>
+            <span className="today-pill">{goals.length} {goals.length === 1 ? "goal" : "goals"}</span>
           </div>
           {goals.length === 0 ? <p>No huddle goals posted yet.</p> : (
             <ul>{goals.map((goal) => <li key={goal.id}>{goal.title}</li>)}</ul>
@@ -139,15 +141,15 @@ export default function TodayHome() {
         </section>
         <section>
           <div className="today-home__row">
-            <h2><Clock size={16} aria-hidden /> Timesheet</h2>
-            <span className="today-pill">{sheetStatus}</span>
+            <h2><span className="today-icon"><Clock size={15} aria-hidden /></span> Timesheet</h2>
+            <span className="today-pill">{sheetStatus === "not started" ? "Not started" : sheetStatus.charAt(0).toUpperCase() + sheetStatus.slice(1)}</span>
           </div>
           <p>{timesheetLabel}</p>
           <Link to={to("/time")}>Open Time and Pay</Link>
         </section>
         <section>
           <div className="today-home__row">
-            <h2><Receipt size={16} aria-hidden /> Latest paystub</h2>
+            <h2><span className="today-icon"><Receipt size={15} aria-hidden /></span> Latest paystub</h2>
             <span className="today-pill">{preview || stub ? "Ready" : "None"}</span>
           </div>
           <p>{stubLabel}</p>
@@ -155,7 +157,7 @@ export default function TodayHome() {
         </section>
         <section className="today-home__wide">
           <div className="today-home__row">
-            <h2><Bell size={16} aria-hidden /> Updates</h2>
+            <h2><span className="today-icon"><Bell size={15} aria-hidden /></span> Updates</h2>
             <span className="today-pill">{updates.length} new</span>
           </div>
           {updates.length === 0 ? <p>No new updates.</p> : (

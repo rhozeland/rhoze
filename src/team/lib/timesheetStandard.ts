@@ -92,6 +92,16 @@ export function sentenceOk(text: string | null | undefined): boolean {
   return /\s/.test(value);
 }
 
+/** Wage for one block. A project block is a flat fee, so hours are not multiplied. */
+export function entryWageCents(entry: TimesheetEntryLike): number {
+  const hours = entryHours(entry);
+  const rate = entry.rate_amount_cents || 0;
+  if (entry.work_type === "specialist") return Math.round(hours * SPECIALIST_RATE_CENTS);
+  if (entry.work_type === "project") return Math.round(rate);
+  if (entry.work_type === "reimbursement") return 0;
+  return Math.round(hours * rate);
+}
+
 /** Same payroll totals Time & Pay already uses, so old approved sheets still add up. */
 export function payrollTotals(entries: TimesheetEntryLike[]) {
   const t = {
@@ -101,12 +111,12 @@ export function payrollTotals(entries: TimesheetEntryLike[]) {
   };
   entries.forEach((e) => {
     const h = entryHours(e);
-    const rate = e.rate_amount_cents || 0;
+    const wage = entryWageCents(e);
     t.hours += h;
-    if (e.work_type === "specialist") { t.specialist += h; t.specialistPay += h * SPECIALIST_RATE_CENTS; }
-    else if (e.work_type === "project") { t.project += h; t.projectPay += rate; }
+    if (e.work_type === "specialist") { t.specialist += h; t.specialistPay += wage; }
+    else if (e.work_type === "project") { t.project += h; t.projectPay += wage; }
     else if (e.work_type === "reimbursement") { /* expense-only */ }
-    else { t.standard += h; t.standardPay += h * rate; }
+    else { t.standard += h; t.standardPay += wage; }
     t.expenses += e.expense_cents || 0;
   });
   t.payroll = Math.round(t.standardPay + t.specialistPay + t.projectPay) + t.expenses;

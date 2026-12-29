@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   flagTimesheet,
   nextBiweeklyAfter,
+  entryWageCents,
   payrollTotals,
   sentenceOk,
   submitBlockers,
@@ -25,6 +26,9 @@ describe("timesheet standard", () => {
     expect(totals.specialist).toBe(1);
     expect(totals.projectPay).toBe(4000);
     expect(totals.payroll).toBe(5000 + 3000 + 4000 + 150 + 800);
+    // A flat-fee block stores the fee in rate_amount_cents. Hours times that fee would underpay or show zero.
+    expect(entryWageCents({ work_type: "project", hours: 0, rate_amount_cents: 4000 })).toBe(4000);
+    expect(entryWageCents({ work_type: "project", hours: 3, rate_amount_cents: 4000 })).toBe(4000);
   });
 
   it("asks for a sentence, a home, and a wrap-up on new submits", () => {

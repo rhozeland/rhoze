@@ -484,7 +484,7 @@ function PreviewPayHistory() {
   const { settings: employer } = usePayrollSettings();
   const [periodFilter, setPeriodFilter] = useState("all");
   const calc = calcPayroll({
-    earnings_cents: 21_875,
+    earnings_cents: 26_875,
     expense_cents: 4_200,
     profile: { ...DEFAULT_PROFILE, province: "ON", vacation_pay_pct: 4, vacation_pay_mode: "paid_each_pay" },
     ytd: EMPTY_YTD,
@@ -493,7 +493,7 @@ function PreviewPayHistory() {
   const stub = {
     ...calc,
     hourly_cents: 21_875,
-    flat_cents: 0,
+    flat_cents: 5_000,
     revshare_cents: 0,
     worker_type: "employee",
     province: "ON",
@@ -501,8 +501,8 @@ function PreviewPayHistory() {
     paid_at: "2026-12-30",
     paid_method: "e-transfer",
     paid_reference: "PAY-2027-01",
-    ytd: { gross_cents: calc.gross_cents, vacation_cents: calc.vacation_cents, cpp_cents: calc.cpp_cents, ei_cents: calc.ei_cents, fed_tax_cents: 0, prov_tax_cents: 0, deductions_cents: calc.deductions_cents, expense_cents: calc.expense_cents, net_cents: calc.net_cents },
-    breakdown: { hourly_lines: [{ deliverable: "Regular pay", type: "hourly", hours: 8.75, rate_cents: 2500, amount_cents: 21875 }], vacation_pay_pct: 4, hourly_rate_cents: 2500, job_title: "Sample role" },
+    ytd: { gross_cents: calc.gross_cents, vacation_cents: calc.vacation_cents, cpp_cents: calc.cpp_cents, cpp2_cents: calc.cpp2_cents, ei_cents: calc.ei_cents, fed_tax_cents: calc.fed_tax_cents, prov_tax_cents: calc.prov_tax_cents, deductions_cents: calc.deductions_cents, expense_cents: calc.expense_cents, employer_cpp_cents: calc.employer_cpp_cents, employer_ei_cents: calc.employer_ei_cents, net_cents: calc.net_cents },
+    breakdown: { hourly_lines: [{ deliverable: "Regular pay", type: "hourly", hours: 8.75, rate_cents: 2500, amount_cents: 21875 }], flat_lines: [{ deliverable: "Harbor Lights title card", amount_cents: 5000 }], vacation_pay_pct: 4, hourly_rate_cents: 2500, job_title: "Sample role" },
   };
   const period = { label: "Dec 14 to Dec 27, 2026", start_date: "2026-12-14", end_date: "2026-12-27", pay_date: "2026-12-30" };
   const older = { label: "Nov 30 to Dec 13, 2026", start_date: "2026-11-30", end_date: "2026-12-13", pay_date: "2026-12-16" };

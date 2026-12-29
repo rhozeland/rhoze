@@ -36,6 +36,21 @@ const FREQ_LABEL: Record<number, string> = {
 };
 
 /** Paystub dates avoid dash characters so the statement stays easy to read aloud. */
+/** Year-to-date deductions: CPP + CPP2 + EI + federal tax + provincial tax. Null when those YTD parts are missing. */
+export function deductionYtd(stub: { ytd?: any }): number | null {
+  const ytd = stub.ytd || {};
+  const required = [ytd.cpp_cents, ytd.ei_cents, ytd.fed_tax_cents, ytd.prov_tax_cents];
+  // A missing part means the year total is unknown. Do not copy this cheque into the YTD column.
+  if (required.some((value) => value == null)) return null;
+  return required.reduce((sum, value) => sum + (Number(value) || 0), 0) + (Number(ytd.cpp2_cents) || 0);
+}
+
+/** Show a stored YTD amount, or a dash when that year-to-date value was never saved. */
+export function ytdOrDash(value: unknown): string {
+  if (value == null || value === "") return "—";
+  return formatCents(Number(value) || 0);
+}
+
 export function formatStubDate(d: string | null | undefined): string {
   if (!d) return "Not set";
   const raw = String(d).slice(0, 10);
@@ -290,7 +305,9 @@ export function buildPayStubPdf(opts: {
     if (hours != null) doc.text(hours.toFixed(2), cols.hours, y, { align: "right" });
     if (rate != null) doc.text(money(rate), cols.rate, y, { align: "right" });
     doc.text(money(cur), cols.cur, y, { align: "right" });
+    // Null means the year-to-date figure was never stored. Print a dash instead of this cheque's amount.
     if (ytdVal != null) doc.text(money(ytdVal), cols.ytd, y, { align: "right" });
+    else if (ytdVal === null) doc.text("—", cols.ytd, y, { align: "right" });
     y += note ? 11 : 14;
     if (note) {
       doc.setFont("helvetica", "normal"); doc.setFontSize(7); doc.setTextColor(110);
@@ -346,15 +363,15 @@ export function buildPayStubPdf(opts: {
   if (isEmployee) {
     section("Deductions");
     heads(false);
-    row("Canada Pension Plan (CPP)", stub.cpp_cents, ytd.cpp_cents ?? stub.cpp_cents, false, null, null, deductionPurpose("cpp", stub.province));
-    if (stub.cpp2_cents || ytd.cpp2_cents) row("Second CPP (CPP2)", stub.cpp2_cents, ytd.cpp2_cents ?? stub.cpp2_cents, false, null, null, deductionPurpose("cpp2", stub.province));
-    row("Employment Insurance (EI)", stub.ei_cents, ytd.ei_cents ?? stub.ei_cents, false, null, null, deductionPurpose("ei", stub.province));
-    row("Federal income tax", stub.fed_tax_cents, ytd.fed_tax_cents ?? stub.fed_tax_cents, false, null, null, stub.breakdown?.nonperiodic_tax_method === "flat_15" ? deductionPurpose("fed15", stub.province) : deductionPurpose("fed", stub.province));
-    row(stub.province === "ON" ? "Ontario income tax" : `Provincial income tax (${stub.province})`, stub.prov_tax_cents, ytd.prov_tax_cents ?? stub.prov_tax_cents, false, null, null, deductionPurpose("prov", stub.province));
+    row("Canada Pension Plan (CPP)", stub.cpp_cents, ytd.cpp_cents ?? null, false, null, null, deductionPurpose("cpp", stub.province));
+    if (stub.cpp2_cents || ytd.cpp2_cents) row("Second CPP (CPP2)", stub.cpp2_cents, ytd.cpp2_cents ?? null, false, null, null, deductionPurpose("cpp2", stub.province));
+    row("Employment Insurance (EI)", stub.ei_cents, ytd.ei_cents ?? null, false, null, null, deductionPurpose("ei", stub.province));
+    row("Federal income tax", stub.fed_tax_cents, ytd.fed_tax_cents ?? null, false, null, null, stub.breakdown?.nonperiodic_tax_method === "flat_15" ? deductionPurpose("fed15", stub.province) : deductionPurpose("fed", stub.province));
+    row(stub.province === "ON" ? "Ontario income tax" : `Provincial income tax (${stub.province})`, stub.prov_tax_cents, ytd.prov_tax_cents ?? null, false, null, null, deductionPurpose("prov", stub.province));
     // ESA wage statements must show any amount for room or board, even when it is zero.
     row("Room or board", 0, 0, false, null, null, deductionPurpose("room", stub.province));
-    const dedYtd = ytd.gross_cents != null && ytd.net_cents != null ? ytd.gross_cents - ytd.net_cents : stub.deductions_cents;
-    row("Total deductions", stub.deductions_cents, dedYtd, true);
+    // Year-to-date deductions are the sum of the stored YTD deduction parts.
+    row("Total deductions", stub.deductions_cents, deductionYtd(stub), true);
   } else {
     doc.setFont("helvetica", "italic"); doc.setFontSize(9); doc.setTextColor(90);
     doc.text("Contractor payment: $0.00 source deductions withheld. You are responsible for your own tax, CPP and HST remittances.", M, y, { maxWidth: W - M * 2 });
@@ -364,7 +381,7 @@ export function buildPayStubPdf(opts: {
   if (stub.expense_cents) {
     section("Non-taxable reimbursements");
     heads(false);
-    row("Expense reimbursement", stub.expense_cents);
+    row("Expense reimbursement", stub.expense_cents, ytd.expense_cents ?? null);
   }
 
   // Net pay bar. Year-to-date sits inside the bar, not on its right edge.
@@ -375,7 +392,7 @@ export function buildPayStubPdf(opts: {
   doc.setTextColor(255); doc.setFont("helvetica", "bold"); doc.setFontSize(10);
   doc.text("NET PAY", M + BAR_PAD, y + 18);
   doc.setFontSize(12); doc.text(money(stub.net_cents), cols.cur, y + 18, { align: "right" });
-  doc.setFontSize(9); doc.text(money(ytd.net_cents ?? stub.net_cents), cols.ytd, y + 18, { align: "right" });
+  doc.setFontSize(9); doc.text(ytd.net_cents != null ? money(ytd.net_cents) : "—", cols.ytd, y + 18, { align: "right" });
   y += 40;
 
   // Payment details
@@ -388,8 +405,8 @@ export function buildPayStubPdf(opts: {
   if (isEmployee) {
     section("Employer contributions (paid by Rhozeland, not deducted from your pay)");
     heads(false);
-    row("Employer CPP", stub.employer_cpp_cents || 0, null);
-    row("Employer EI (1.4 x employee EI)", stub.employer_ei_cents || 0, null);
+    row("Employer CPP", stub.employer_cpp_cents || 0, ytd.employer_cpp_cents ?? null);
+    row("Employer EI (1.4 x employee EI)", stub.employer_ei_cents || 0, ytd.employer_ei_cents ?? null);
     section("Vacation pay summary");
     heads(false);
     row("Vacation pay paid this period", stub.vacation_cents || 0, vacationYtd, true);

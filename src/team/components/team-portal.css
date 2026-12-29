@@ -23,6 +23,15 @@
   background: #231F20;
   color: #F4F6F7;
 }
+/* Dark Today keeps the same frosted cards, with muted ink instead of white glass. */
+.dark .today-home__head, .dark .today-home section {
+  background: rgba(35, 31, 32, 0.72);
+  border-color: rgba(244, 246, 247, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 12px 28px rgba(0, 0, 0, 0.28);
+}
+.dark .today-home h1, .dark .today-home h2, .dark .today-home a { color: #F4F6F7; }
+.dark .today-home__kicker, .dark .today-home__head p:last-child, .dark .today-home__note, .dark .today-home li, .dark .today-home p { color: rgba(244, 246, 247, 0.74); }
+.dark .today-icon { background: rgba(250, 231, 4, 0.28); color: #F4F6F7; }
 .team-sidebar nav a { color: #231F20; }
 .team-layout .team-sidebar nav a[aria-current="page"],
 .team-layout .team-sidebar nav a.bg-primary {
@@ -173,22 +182,37 @@
 }
 .today-home { display: grid; gap: 1rem; }
 .today-home__head {
-  padding: 1.25rem 1.35rem;
-  border: 1px solid rgba(35, 31, 32, 0.08);
-  border-radius: 20px;
-  background: rgba(255, 255, 255, 0.82);
+  padding: 1.45rem 1.5rem 1.35rem;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 14px 34px rgba(35, 31, 32, 0.07);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
 }
 .today-home__kicker { margin: 0; font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(35, 31, 32, 0.62); }
-.today-home h1 { margin: 0.25rem 0; font-size: 2rem; color: #231F20; }
+.today-home h1 { margin: 0.2rem 0 0.35rem; font-size: 2.15rem; letter-spacing: -0.03em; color: #231F20; }
 .today-home__head p:last-child, .today-home__note { margin: 0; color: rgba(35, 31, 32, 0.72); }
 .today-home__grid { display: grid; gap: 0.75rem; }
 .today-home section {
   display: grid;
   gap: 0.55rem;
   padding: 1rem;
-  border: 1px solid rgba(35, 31, 32, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.72);
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.86);
+  background: rgba(255, 255, 255, 0.58);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 12px 28px rgba(35, 31, 32, 0.06);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+.today-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  display: inline-grid;
+  place-items: center;
+  background: rgba(250, 231, 4, 0.55);
+  color: #231F20;
 }
 .today-home__row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
 .today-home h2 { display: inline-flex; align-items: center; gap: 0.4rem; margin: 0; font-size: 0.95rem; color: #231F20; }
@@ -201,7 +225,6 @@
   font-size: 0.72rem;
   font-weight: 600;
   padding: 0.15rem 0.55rem;
-  text-transform: capitalize;
 }
 .today-meter { height: 6px; border-radius: 999px; background: rgba(35, 31, 32, 0.08); overflow: hidden; }
 .today-meter span { display: block; height: 100%; background: #FAE704; }
@@ -218,12 +241,13 @@
 .profile-tabs { padding: 0.25rem; border-radius: 999px; background: rgba(35, 31, 32, 0.04); }
 .profile-card .space-y-1\.5, .profile-card input, .profile-card textarea { width: 100%; }
 @media (max-width: 640px) {
-  .team-layout, .team-content, .today-home, .profile-page { max-width: 100%; overflow-x: hidden; }
+  /* overflow-x on the layout made the Team bar stick inside it and open a 56px gap. Clip the page, not the layout. */
+  .team-layout, .team-content, .today-home, .profile-page { max-width: 100%; }
+  .team-content, .today-home, .profile-page { overflow-x: hidden; }
   .team-content button, .team-content a, .pm-btn { min-height: 44px; }
-  .team-content { padding-top: 3.75rem; }
   .timesheet-actions { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding: 0.75rem 1rem; background: #F4F6F7; border-top: 1px solid rgba(35, 31, 32, 0.1); }
   .timesheet-print, .space-y-6 { padding-bottom: 14rem; }
-  .today-home__head, .today-home section { background: #fff; }
+  .today-home__head, .today-home section { background: rgba(255, 255, 255, 0.7); }
   .whats-new { width: calc(100% - 1.5rem); border-radius: 16px; }
   .pm-table-wrap { overflow: visible; }
   .pm-table, .pm-table tbody, .pm-table tr, .pm-table td { display: block; width: 100%; }

@@ -8,7 +8,7 @@ import { toast } from "@/hooks/use-toast";
 import { Check, X } from "lucide-react";
 import { formatCents, formatDate } from "../lib/format";
 import { cn } from "@/lib/utils";
-import { flagTimesheet, payrollTotals } from "../lib/timesheetStandard";
+import { entryWageCents, flagTimesheet, payrollTotals } from "../lib/timesheetStandard";
 import { useFinanceAccess } from "../lib/financeAccess";
 import { TIMESHEET_ENTRY_SAFE_SELECT, withEntryPay } from "../lib/timesheetPay";
 import PersonAvatar from "./PersonAvatar";
@@ -136,7 +136,7 @@ export default function TimesheetReview({
               <div>
               <h2 className="text-lg font-semibold">{open.profile?.display_name || open.profile?.alias || "Team member"}</h2>
               <p className="text-xs text-muted-foreground">
-                {Number(open.total_hours).toFixed(2)} hrs{showPay ? ` · wages ${formatCents((open.total_payroll || 0) - (open.total_expenses || 0))} · reimbursements ${formatCents(open.total_expenses || 0)}` : ""}
+                {Number(open.total_hours).toFixed(2)} hrs
                 {open.submitted_at && ` · submitted ${formatDate(open.submitted_at)}`}
               </p>
               </div>
@@ -151,6 +151,24 @@ export default function TimesheetReview({
               )}
             </div>
           </div>
+
+          {showPay && (
+            <div className="grid grid-cols-3 gap-2">
+              {/* Wages, reimbursements, and total sit apart so a phone review can scan the cheque. */}
+              <div className="rounded-xl border border-border bg-muted/40 px-3 py-2">
+                <div className="text-[11px] text-muted-foreground">Wages</div>
+                <div className="text-sm font-semibold">{formatCents((open.total_payroll || 0) - (open.total_expenses || 0))}</div>
+              </div>
+              <div className="rounded-xl border border-border bg-muted/40 px-3 py-2">
+                <div className="text-[11px] text-muted-foreground">Reimbursements</div>
+                <div className="text-sm font-semibold">{formatCents(open.total_expenses || 0)}</div>
+              </div>
+              <div className="rounded-xl bg-[#FAE704] px-3 py-2 text-[#231F20]">
+                <div className="text-[11px]">Total</div>
+                <div className="text-sm font-semibold">{formatCents(open.total_payroll || 0)}</div>
+              </div>
+            </div>
+          )}
 
           <section className="space-y-1">
             <h3 className="text-sm font-semibold">Wrap-up</h3>
@@ -183,7 +201,8 @@ export default function TimesheetReview({
                     {entry.entry_kind === "deliverable" ? " · deliverable" : " · routine"}
                     {entry.work_type === "reimbursement" ? " · reimbursement" : ""}
                     {showPay && Number(entry.expense_cents) > 0 ? ` · expense ${formatCents(entry.expense_cents)}` : ""}
-                    {showPay && entry.work_type !== "reimbursement" ? ` · wage ${formatCents(Math.round((Number(entry.hours) || 0) * (entry.rate_amount_cents || 0)))}` : ""}
+                    {/* Flat-fee project blocks store the fee itself, so use the same wage math as payrollTotals. */}
+                    {showPay && entry.work_type !== "reimbursement" ? ` · wage ${formatCents(entryWageCents(entry))}` : ""}
                   </div>
                   <TimesheetProof
                     proofUrl={entry.proof_url || ""}

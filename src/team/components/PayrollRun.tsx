@@ -303,6 +303,10 @@ export default function PayrollRun({ period }: { period: any }) {
       cur.fed_tax_cents += s.fed_tax_cents ?? 0;
       cur.prov_tax_cents += s.prov_tax_cents ?? 0;
       cur.net_cents += s.net_cents ?? 0;
+      // Prior cheques carry their own reimbursement and employer amounts, even when older YTD blobs omitted them.
+      (cur as any).expense_cents = ((cur as any).expense_cents || 0) + (s.expense_cents ?? 0);
+      (cur as any).employer_cpp_cents = ((cur as any).employer_cpp_cents || 0) + (s.employer_cpp_cents ?? 0);
+      (cur as any).employer_ei_cents = ((cur as any).employer_ei_cents || 0) + (s.employer_ei_cents ?? 0);
       // Track T4127 B1 and the most recent regular pay for later non-periodic tax.
       cur.b1_cents = (cur.b1_cents ?? 0) + nonperiodic;
       if (periodicPay > 0) cur.last_periodic_cents = periodicPay;
@@ -356,6 +360,10 @@ export default function PayrollRun({ period }: { period: any }) {
           fed_tax_cents: ytd.fed_tax_cents + calc.fed_tax_cents,
           prov_tax_cents: ytd.prov_tax_cents + calc.prov_tax_cents,
           net_cents: ytd.net_cents + calc.net_cents,
+          // Keep reimbursements and employer costs on the stub so later YTD columns are not guessed from this cheque.
+          expense_cents: (Number((ytd as any).expense_cents) || 0) + calc.expense_cents,
+          employer_cpp_cents: (Number((ytd as any).employer_cpp_cents) || 0) + calc.employer_cpp_cents,
+          employer_ei_cents: (Number((ytd as any).employer_ei_cents) || 0) + calc.employer_ei_cents,
         };
         return {
           ...r,

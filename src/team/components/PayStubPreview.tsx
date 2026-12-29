@@ -1,7 +1,7 @@
 // On-screen pay statement. Logo only. No profile photo on this document.
 import logoColor from "@/assets/logo-color.png";
 import { formatCents } from "../lib/format";
-import { formatStubDate, grossPayExplanation } from "../lib/payStubPdf";
+import { deductionYtd, formatStubDate, grossPayExplanation, ytdOrDash } from "../lib/payStubPdf";
 
 export default function PayStubPreview({
   stub,
@@ -50,13 +50,14 @@ export default function PayStubPreview({
       <table>
         <thead><tr><th>Item</th><th>Current</th><th>Year to date</th></tr></thead>
         <tbody>
-          <tr><td>Canada Pension Plan (CPP)</td><td>{formatCents(stub.cpp_cents)}</td><td>{formatCents(ytd.cpp_cents ?? stub.cpp_cents)}</td></tr>
-          {(stub.cpp2_cents || ytd.cpp2_cents) ? <tr><td>Second CPP (CPP2)</td><td>{formatCents(stub.cpp2_cents)}</td><td>{formatCents(ytd.cpp2_cents ?? stub.cpp2_cents)}</td></tr> : null}
-          <tr><td>Employment Insurance (EI)</td><td>{formatCents(stub.ei_cents)}</td><td>{formatCents(ytd.ei_cents ?? stub.ei_cents)}</td></tr>
-          <tr><td>Federal income tax</td><td>{formatCents(stub.fed_tax_cents)}</td><td>{formatCents(ytd.fed_tax_cents ?? stub.fed_tax_cents)}</td></tr>
-          <tr><td>{stub.province === "ON" || !stub.province ? "Ontario income tax" : `Provincial income tax (${stub.province})`}</td><td>{formatCents(stub.prov_tax_cents)}</td><td>{formatCents(ytd.prov_tax_cents ?? stub.prov_tax_cents)}</td></tr>
+          <tr><td>Canada Pension Plan (CPP)</td><td>{formatCents(stub.cpp_cents)}</td><td>{ytdOrDash(ytd.cpp_cents)}</td></tr>
+          {(stub.cpp2_cents || ytd.cpp2_cents) ? <tr><td>Second CPP (CPP2)</td><td>{formatCents(stub.cpp2_cents)}</td><td>{ytdOrDash(ytd.cpp2_cents)}</td></tr> : null}
+          <tr><td>Employment Insurance (EI)</td><td>{formatCents(stub.ei_cents)}</td><td>{ytdOrDash(ytd.ei_cents)}</td></tr>
+          <tr><td>Federal income tax</td><td>{formatCents(stub.fed_tax_cents)}</td><td>{ytdOrDash(ytd.fed_tax_cents)}</td></tr>
+          <tr><td>{stub.province === "ON" || !stub.province ? "Ontario income tax" : `Provincial income tax (${stub.province})`}</td><td>{formatCents(stub.prov_tax_cents)}</td><td>{ytdOrDash(ytd.prov_tax_cents)}</td></tr>
           <tr><td>Room or board</td><td>{formatCents(0)}</td><td>{formatCents(0)}</td></tr>
-          <tr><td>Total deductions</td><td>{formatCents(stub.deductions_cents)}</td><td>{formatCents(ytd.deductions_cents ?? (ytd.gross_cents != null && ytd.net_cents != null ? ytd.gross_cents - ytd.net_cents + (ytd.expense_cents ?? stub.expense_cents ?? 0) : stub.deductions_cents))}</td></tr>
+          {/* Year-to-date deductions are the sum of the stored YTD deduction parts, never this cheque alone. */}
+          <tr><td>Total deductions</td><td>{formatCents(stub.deductions_cents)}</td><td>{deductionYtd(stub) == null ? "—" : formatCents(deductionYtd(stub)!)}</td></tr>
         </tbody>
       </table>
       {Number(stub.expense_cents) > 0 && (
@@ -64,7 +65,7 @@ export default function PayStubPreview({
           <div className="paystub-sheet__bar">Non-taxable reimbursements</div>
           <table>
             <tbody>
-              <tr><td>Expense reimbursement</td><td>{formatCents(stub.expense_cents)}</td><td>{formatCents(ytd.expense_cents ?? stub.expense_cents)}</td></tr>
+              <tr><td>Expense reimbursement</td><td>{formatCents(stub.expense_cents)}</td><td>{ytdOrDash(ytd.expense_cents)}</td></tr>
             </tbody>
           </table>
         </>
@@ -74,7 +75,7 @@ export default function PayStubPreview({
           <tr>
             <td>Net pay</td>
             <td>{formatCents(stub.net_cents)}</td>
-            <td>{formatCents(ytd.net_cents ?? stub.net_cents)}</td>
+            <td>{ytdOrDash(ytd.net_cents)}</td>
           </tr>
         </tbody>
       </table>
@@ -83,8 +84,8 @@ export default function PayStubPreview({
           <div className="paystub-sheet__bar">Employer contributions</div>
           <table>
             <tbody>
-              <tr><td>Employer CPP</td><td>{formatCents(stub.employer_cpp_cents || 0)}</td><td>{formatCents(ytd.employer_cpp_cents ?? stub.employer_cpp_cents ?? 0)}</td></tr>
-              <tr><td>Employer EI</td><td>{formatCents(stub.employer_ei_cents || 0)}</td><td>{formatCents(ytd.employer_ei_cents ?? stub.employer_ei_cents ?? 0)}</td></tr>
+              <tr><td>Employer CPP</td><td>{formatCents(stub.employer_cpp_cents || 0)}</td><td>{ytdOrDash(ytd.employer_cpp_cents)}</td></tr>
+              <tr><td>Employer EI</td><td>{formatCents(stub.employer_ei_cents || 0)}</td><td>{ytdOrDash(ytd.employer_ei_cents)}</td></tr>
             </tbody>
           </table>
         </>

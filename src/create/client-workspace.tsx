@@ -375,17 +375,16 @@ export default function ClientWorkspace({ project, preview = false }: { project:
                 </div>
                 <p className="rz-next-copy">{included[0] || "Full payment, due up front in CAD."}</p>
                 <p className="rz-estimate-label">Included</p>
-                {(proposal.line_items || []).length > 0 ? (
-                  <ul className="rz-proposal-list">
-                    {(proposal.line_items || []).map((item) => <li key={item.label}>{item.label} · {formatCad(item.qty * item.unit_cents)}</li>)}
-                  </ul>
-                ) : included.length > 1 && (
-                  <ul className="rz-proposal-list">
-                    {included.slice(1).map((item) => <li key={item}>{item}</li>)}
-                  </ul>
-                )}
+                <div className="rz-line-table">
+                  {(proposal.line_items || []).length > 0 ? (proposal.line_items || []).map((item) => (
+                    <div key={item.label} className="rz-line-item"><span>{item.label}</span><span>{formatCad(item.qty * item.unit_cents)}</span></div>
+                  )) : included.slice(1).map((item) => (
+                    <div key={item} className="rz-line-item"><span>{item}</span><span /></div>
+                  ))}
+                  <div className="rz-line-item is-total"><span>Total</span><span>{formatCad(proposal.price_cents)}</span></div>
+                </div>
                 {proposal.valid_until && <p className="rz-next-copy">Valid through {fmt(proposal.valid_until)}</p>}
-                <p className="rz-next-copy">Approval creates an invoice. You'll pay separately.</p>
+                <p className="rz-next-copy">You'll pay on the next step.</p>
                 <div className="rz-estimate-actions">
                   <button type="button" className="rz-pill rz-pill-accent" onClick={acceptProposal}>Approve estimate</button>
                   <button type="button" className="rz-pill rz-pill--glass" onClick={() => void askChanges()}>Request changes</button>
@@ -405,7 +404,7 @@ export default function ClientWorkspace({ project, preview = false }: { project:
               <span>{!paid && cards.length ? "Roadmap available after payment" : cards.length ? `Phase ${phaseIndex} of ${cards.length}` : "No phases yet"}{current ? ` · ${current.title}` : ""}</span>
             </div>
             {!paid && cards.length > 0 && (
-              <button type="button" className="rz-file-link" onClick={() => setRoadOpen((v) => !v)}>{roadOpen ? "Hide planned dates" : "View planned dates"}</button>
+              <button type="button" className="rz-file-link rz-road-toggle" onClick={() => setRoadOpen((v) => !v)}>{roadOpen ? "Hide planned dates" : "View planned dates"}</button>
             )}
             {(paid || roadOpen) && (
             <div className="rz-road-rows">
@@ -458,26 +457,40 @@ export default function ClientWorkspace({ project, preview = false }: { project:
               </div>
             )}
             {ready && invoices.filter((inv) => inv.amount_cents > 0).map((inv) => (
-              <article key={inv.id} className="rz-checkout-panel">
-                {inv.status === "paid" ? (
-                  <>
-                    <p className="rz-checkout-amount">Paid · {formatCad(inv.amount_cents)}</p>
-                    {receipt && <a className="rz-file-link" href={receipt} target="_blank" rel="noreferrer">View receipt ↗</a>}
-                  </>
-                ) : (
-                  <>
-                    <SquarePayForm
-                      preview={preview}
-                      hostedOnly={!preview && Boolean(inv.public_url)}
-                      amountLabel={formatCad(inv.amount_cents)}
-                      projectTitle={project.title || "Project"}
-                      onToken={(token) => payInPage(inv, token)}
-                      onHosted={() => void pay(inv)}
-                    />
-                    {!preview && <button type="button" className="rz-file-link" disabled={busy === inv.id} onClick={() => pay(inv)}>{busy === inv.id ? "Opening Square" : "Need a Square invoice?"}</button>}
-                  </>
-                )}
-              </article>
+              <div key={inv.id} className="rz-pay-layout">
+                <aside className="rz-pay-summary">
+                  <p className="rz-estimate-label">Estimate summary</p>
+                  <h2>{project.title || "Project"}</h2>
+                  {proposal?.scope && <p className="rz-admin-scope">{proposal.scope.split("\n")[0]}</p>}
+                  <div className="rz-line-table">
+                    {(proposal?.line_items || []).map((item) => (
+                      <div key={item.label} className="rz-line-item"><span>{item.label}</span><span>{formatCad(item.qty * item.unit_cents)}</span></div>
+                    ))}
+                    <div className="rz-line-item is-total"><span>Total</span><span>{formatCad(inv.amount_cents)}</span></div>
+                  </div>
+                  <p className="rz-next-copy">Payment opens after approval.</p>
+                </aside>
+                <article className="rz-checkout-panel">
+                  {inv.status === "paid" ? (
+                    <>
+                      <p className="rz-checkout-amount">Paid · {formatCad(inv.amount_cents)}</p>
+                      {receipt && <a className="rz-file-link" href={receipt} target="_blank" rel="noreferrer">View receipt ↗</a>}
+                    </>
+                  ) : (
+                    <>
+                      <SquarePayForm
+                        preview={preview}
+                        hostedOnly={!preview && Boolean(inv.public_url)}
+                        amountLabel={formatCad(inv.amount_cents)}
+                        projectTitle={project.title || "Project"}
+                        onToken={(token) => payInPage(inv, token)}
+                        onHosted={() => void pay(inv)}
+                      />
+                      <button type="button" className="rz-file-link" disabled={preview || busy === inv.id} onClick={() => pay(inv)}>{busy === inv.id ? "Opening Square" : "Need a Square invoice?"}</button>
+                    </>
+                  )}
+                </article>
+              </div>
             ))}
           </section>
         )}

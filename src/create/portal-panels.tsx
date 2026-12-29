@@ -153,6 +153,21 @@ export function MessageThread() {
 
 type LiveDeliverable = { id: string; title: string; kind: string; status: string };
 
+/** Stored status words become the labels a person can read. */
+export function readableStatus(status: string) {
+  const words: Record<string, string> = {
+    in_review: "In review",
+    in_progress: "In progress",
+    changes_requested: "Changes requested",
+    upcoming: "Upcoming",
+    approved: "Approved",
+    done: "Done",
+    paid: "Paid",
+    unpaid: "Due",
+  };
+  return words[status] || status.replace(/_/g, " ");
+}
+
 /** Live deliverables. The client approves or asks for a change. */
 export function LiveDeliverables({ releaseId }: { releaseId: string }) {
   const [rows, setRows] = useState<LiveDeliverable[]>([]);
@@ -189,7 +204,7 @@ export function LiveDeliverables({ releaseId }: { releaseId: string }) {
       {rows.map((row) => (
         <article key={row.id} className="rz-note">
           <h2>{row.title}</h2>
-          <p className="rz-deliver-meta"><span>{row.kind}</span><span className="rz-chip">{row.status.replace(/_/g, " ")}</span></p>
+          <p className="rz-deliver-meta"><span>{row.kind}</span><span className="rz-chip">{readableStatus(row.status)}</span></p>
           {row.status !== "approved" && (
             <>
               {asking === row.id && (

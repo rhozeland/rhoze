@@ -6,6 +6,7 @@ import { formatCad } from "@/create/client-access";
 import { estimateStatusLabel, estimateTotalCents, type LineItem } from "../../../supabase/functions/_shared/estimate-flow";
 import ClientWorkspace from "@/create/client-workspace";
 import WorkspaceFiles, { type BrowseRow } from "@/create/WorkspaceFiles";
+import { readableStatus } from "@/create/portal-panels";
 import { ADMIN_PREVIEW, ADMIN_PREVIEW_CALLS, ADMIN_PREVIEW_DELIVERABLES, ADMIN_PREVIEW_ESTIMATE, ADMIN_PREVIEW_FILES, ADMIN_PREVIEW_PHASES, ADMIN_PREVIEW_UPDATES } from "./preview-model";
 import "@/create/workspace-phase1.css";
 import "./admin-project.css";
@@ -13,6 +14,13 @@ import "./admin-project.css";
 type Phase = { id: string; title: string; due_on: string | null; status: string; position: number };
 type Estimate = { id: string; scope: string; price_cents: number; status: string; valid_until?: string | null; line_items?: LineItem[] };
 type Invoice = { id: string; amount_cents: number; status: string; public_url: string | null };
+
+function fmtDay(d: string | null | undefined) {
+  if (!d) return "Date open";
+  const day = new Date(d + (d.length === 10 ? "T12:00:00" : ""));
+  if (Number.isNaN(day.getTime())) return d;
+  return day.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+}
 
 const STATUS_LABEL: Record<string, string> = {
   proposal_sent: "Estimate sent",
@@ -137,7 +145,7 @@ export default function AdminProject() {
       <div className="rz-status-strip">
         <div><small>Estimate</small><b>{estimateStatusLabel(estimate?.status)}</b></div>
         <div><small>Approval</small><b>{estimate?.status === "accepted" ? "Approved" : estimate?.status === "revision_requested" ? "Changes requested" : "Awaiting client approval"}</b></div>
-        <div><small>Payment</small><b>{invoice ? `${invoice.status} · ${formatCad(invoice.amount_cents)}` : "Invoice created after approval"}</b></div>
+        <div><small>Payment</small><b>{invoice ? `${readableStatus(invoice.status)} · ${formatCad(invoice.amount_cents)}` : "Payment opens after approval"}</b></div>
       </div>
       {note && <p>{note}</p>}
       <div className="rz-admin-grid">
@@ -145,13 +153,15 @@ export default function AdminProject() {
           <h2>Estimate</h2>
           {sent && !editing ? (
             <>
-              <p>{scope}</p>
-              <ul className="rz-admin-lines">
-                {lines.map((line) => <li key={line.label}>{line.label} · {formatCad(line.qty * line.unit_cents)}</li>)}
-              </ul>
-              <p>Valid through {validUntil ? new Date(validUntil + "T12:00:00").toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric" }) : "Date open"}</p>
-              <p className="rz-admin-amount">Total {formatCad(total)}</p>
-              <p>Invoice created after approval</p>
+              <p className="rz-admin-scope">{scope}</p>
+              <div className="rz-line-table">
+                {lines.map((line) => (
+                  <div key={line.label} className="rz-line-item"><span>{line.label}</span><span>{formatCad(line.qty * line.unit_cents)}</span></div>
+                ))}
+                <div className="rz-line-item is-total"><span>Total</span><span>{formatCad(total)}</span></div>
+              </div>
+              <p>Valid through {fmtDay(validUntil)}</p>
+              <p>Payment opens after approval</p>
               <button type="button" className="rz-admin-pill quiet" onClick={() => setEditing(true)}>Edit estimate</button>
             </>
           ) : (
@@ -183,7 +193,7 @@ export default function AdminProject() {
         <section className="rz-admin-card">
           <h2>Drive folder</h2>
           <p>{project.drive_folder_id ? "A folder is attached." : "No folder attached yet."}</p>
-          <p>Client access: Access unverified</p>
+          {project.drive_folder_id && <p>Client access: Access unverified</p>}
           <label>Search Drive folders
             <span className="rz-admin-search">
               <input value={folderQuery} onChange={(e) => setFolderQuery(e.target.value)} />
@@ -217,7 +227,7 @@ export default function AdminProject() {
               <label>Deadline<input type="date" value={phase.due_on || ""} onChange={(e) => setPhases((rows) => rows.map((row) => row.id === phase.id ? { ...row, due_on: e.target.value } : row))} /></label>
               <label>Status
                 <select value={phase.status} onChange={(e) => setPhases((rows) => rows.map((row) => row.id === phase.id ? { ...row, status: e.target.value } : row))}>
-                  {["upcoming", "in_progress", "done"].map((status) => <option key={status}>{status}</option>)}
+                  {["upcoming", "in_progress", "done"].map((status) => <option key={status} value={status}>{readableStatus(status)}</option>)}
                 </select>
               </label>
               <button type="button" className="rz-admin-pill quiet" onClick={() => void savePhase(phases.find((row) => row.id === phase.id) || phase)}>Save</button>
@@ -225,7 +235,7 @@ export default function AdminProject() {
           ))}
         </div>
         )}
-        {!datesOpen && phases.map((phase) => <p key={phase.id}>{phase.title} · {phase.due_on || "Date open"}</p>)}
+        {!datesOpen && phases.map((phase) => <p key={phase.id}>{phase.title} · {fmtDay(phase.due_on)} · {readableStatus(phase.status)}</p>)}
       </section>
       <WorkspaceFiles
         files={files}
@@ -250,7 +260,7 @@ export default function AdminProject() {
         </section>
         <section className="rz-admin-card">
           <h2>Deliverables</h2>
-          {deliverables.map((row) => <p key={row.id}>{row.title} · {row.status}</p>)}
+          {deliverables.map((row) => <p key={row.id}>{row.title} · {readableStatus(row.status)}</p>)}
           <AdminQuickTools releaseId={id} preview={preview} onNote={setNote} kind="deliverable" />
         </section>
       </div>
@@ -258,7 +268,7 @@ export default function AdminProject() {
         <h2>Calls</h2>
         {calls.length === 0 && <p>No calls booked yet.</p>}
         {calls.map((call) => (
-          <p key={call.booking_id}>{new Date(call.slot_start).toLocaleString("en-CA")}{call.meet_url ? " · Meet link ready" : ""}</p>
+          <p key={call.booking_id}>{new Date(call.slot_start).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" })}{call.meet_url ? " · Meet link ready" : ""}</p>
         ))}
       </section>
     </div>

@@ -93,7 +93,14 @@ export default function SquarePayForm({
       <p className="rz-checkout-kicker">{projectTitle || "Project"} · Full payment</p>
       <p className="rz-checkout-amount">{amountLabel} due</p>
       <p className="rz-phase1-muted">{checkoutCopy(phase, amountLabel)}</p>
-      {preview ? null : !inPage ? (
+      {preview ? (
+        <>
+          {/* Preview shows the live layout, disabled. The empty host is where Square mounts later. */}
+          <div id="rz-square-card" className="is-preview" aria-hidden="true" />
+          <p className="rz-phase1-muted">Card payments are processed by Square</p>
+          <button type="button" className="rz-phase1-pill accent" disabled>Pay {amountLabel}</button>
+        </>
+      ) : !inPage ? (
         <button type="button" className="rz-phase1-pill accent" onClick={onHosted}>Open Square invoice</button>
       ) : (
         <>

@@ -80,7 +80,11 @@ export default function WorkspaceFiles({
                 <span className="rz-status-sr">, opens in a new tab</span>
               </button>
             )}
-            {team && file.audience !== "team_and_client" && file.audience !== "public" && <span className="rz-team-only">Team only</span>}
+            {team && (
+              <span className={file.audience === "team_and_client" || file.audience === "public" ? "rz-file-vis" : "rz-team-only"}>
+                {file.audience === "team_and_client" || file.audience === "public" ? "Visible to client" : "Team only"}
+              </span>
+            )}
             {team && onToggle && (
               <button
                 type="button"

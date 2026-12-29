@@ -138,5 +138,20 @@ describe("phase 1 source guards", () => {
     expect(readFileSync("src/create/client-workspace.tsx", "utf8")).toContain("Request changes");
     expect(readFileSync("src/team/admin-project/AdminProject.tsx", "utf8")).toContain("Send revised estimate");
     expect(readFileSync("src/create/portal-panels.tsx", "utf8")).toContain("Send feedback");
+    expect(readFileSync("src/create/client-workspace.tsx", "utf8")).toContain("You'll pay on the next step.");
+    expect(readFileSync("src/team/admin-project/AdminProject.tsx", "utf8")).toContain("Payment opens after approval");
+    expect(readFileSync("src/create/workspace-phase1.css", "utf8")).toContain("-webkit-text-fill-color: #231F20");
+  });
+
+  it("keeps sample preview media off live project pages", () => {
+    const page = readFileSync("src/create/client-workspace.tsx", "utf8");
+    expect(page).toContain("preview && !blank ? previewModel().files");
+    expect(page).toContain("{preview ? <DeliverablePanel empty={blank} /> : <LiveDeliverables");
+    expect(page).not.toContain("DEMO_DELIVERABLE");
+    const live = readFileSync("src/create/portal-panels.tsx", "utf8");
+    const liveFn = live.slice(live.indexOf("export function LiveDeliverables"), live.indexOf("export function DeliverablePanel"));
+    expect(liveFn).not.toContain("DEMO_DELIVERABLE");
+    expect(liveFn).not.toContain("cozal-holy-water");
+    expect(readFileSync("src/team/admin-project/AdminProject.tsx", "utf8")).toContain("preview ? ADMIN_PREVIEW_FILES");
   });
 });

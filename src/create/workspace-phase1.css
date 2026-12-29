@@ -74,12 +74,37 @@
 /* Tighten the gap under the public pill. The pill itself stays as it is. */
 .rz-flow:has(.rz-lab .rz-toolbar[role="tablist"]) header.site-nav.rz-hd,
 .rz-flow:has(.rz-lab .rz-toolbar[role="tablist"]) header.site-nav.rz-hd.is-stuck { margin-top: 8px !important; top: 8px; }
-.rz-flow:has(.rz-lab .rz-toolbar[role="tablist"]) .rz-lab-page { padding-top: 8px; gap: 10px; }
-.rz-project-bar { width: min(1100px, 100%); }
+.rz-flow:has(.rz-lab .rz-toolbar[role="tablist"]) .rz-lab-page { padding-top: 8px; gap: 16px; }
+.rz-project-bar { width: min(1100px, 100%); margin-bottom: 8px; }
 .rz-project-meta { display: none; }
-.rz-project-inline { display: contents; }
-.rz-project-bar .readout { color: #fff; padding: 0 12px; font-weight: 500; }
-.rz-pill-accent { background: #FAE704 !important; color: #231F20 !important; }
+.rz-project-inline { display: inline-flex; align-items: center; }
+.rz-project-bar .readout { color: #fff; padding: 0 10px 0 16px; font-weight: 500; }
+.rz-overview, .rz-files-stack, .rz-paylist { display: grid; gap: 16px; width: min(1100px, 100%); }
+.rz-line-table { display: grid; gap: 0; }
+.rz-line-item {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: baseline;
+  padding: 8px 0; border-top: 1px solid #E5E7EB; font: 400 16px/1.4 Inter, sans-serif;
+}
+.rz-line-item span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.rz-line-item.is-total { font-weight: 600; }
+.rz-pay-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 420px); gap: 16px; align-items: start; width: min(1100px, 100%); }
+.rz-pay-summary { padding: 24px; border: 1px solid #E5E7EB; border-radius: 16px; background: #fff; display: grid; gap: 12px; }
+.rz-file-vis {
+  display: inline-flex; align-items: center; border-radius: 999px; padding: 2px 10px;
+  font: 500 12px Inter, sans-serif; background: #F4F6F7; color: #231F20;
+}
+.rz-road-plain { padding-bottom: 16px; }
+.rz-road-plain .rz-road-toggle { margin: 0 22px 8px; padding-left: 0; justify-self: start; }
+.rz-road-plain .rz-road-rows { padding: 0 22px 8px; }
+.rz-admin-scope { white-space: pre-wrap; margin: 0; }
+/* Yellow actions keep ink type. The workspace pill rule otherwise paints white on yellow. */
+.rz-lab .rz-pill.rz-pill-accent,
+.rz-phase1-pill.accent,
+.rz-admin-pill.accent {
+  background: #FAE704 !important;
+  color: #231F20 !important;
+  -webkit-text-fill-color: #231F20;
+}
 .rz-versions { display: flex; flex-wrap: wrap; gap: 8px; }
 .rz-team-only {
   display: inline-flex;
@@ -95,6 +120,7 @@
 .rz-crumb { display: flex; flex-wrap: wrap; gap: 6px; }
 .rz-crumb button { border: 0; background: transparent; color: #231F20; cursor: pointer; font: 500 14px Inter, sans-serif; }
 #rz-square-card { min-height: 90px; }
+#rz-square-card.is-preview { border: 1px dashed #E5E7EB; border-radius: 12px; background: #F4F6F7; }
 .rz-bell-inline { position: relative; }
 /* The workspace tab bar is dark, so Notes uses light type there. */
 .rz-notes-on-dark { color: #F4F6F7 !important; box-shadow: inset 0 0 0 1px rgba(244,246,247,.45) !important; background: transparent !important; min-height: 32px; padding: 0 12px; }
@@ -123,4 +149,5 @@
   }
   .rz-lab .rz-toolbar[role="tablist"] button { width: auto; min-height: 44px; padding: 0 14px; font: 500 14px Inter, sans-serif; }
   .rz-file-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .rz-pay-layout { grid-template-columns: 1fr; }
 }

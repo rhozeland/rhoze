@@ -110,10 +110,11 @@ begin
      or new.wage is distinct from old.wage
      or new.payment_method is distinct from old.payment_method
      or new.payment_email is distinct from old.payment_email then
-    if not public.has_finance_access() then
+    if (select auth.uid()) is not null and not public.has_finance_access() then
       raise exception 'pay is private';
     end if;
-    if new.hourly_rate_cents is distinct from old.hourly_rate_cents or new.wage is distinct from old.wage then
+    if (select auth.uid()) is not null
+       and (new.hourly_rate_cents is distinct from old.hourly_rate_cents or new.wage is distinct from old.wage) then
       raise exception 'pay rates live on the payroll profile';
     end if;
   end if;

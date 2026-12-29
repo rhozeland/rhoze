@@ -14,9 +14,9 @@ export function resolveStubPeriod(stub: any, periods: Map<string, PeriodLike> | 
       pay_date: linked.pay_date,
     };
   }
-  const start = stub?.period_start || stub?.breakdown?.period_start || null;
-  const end = stub?.period_end || stub?.breakdown?.period_end || null;
-  const pay = stub?.statement_pay_date || stub?.breakdown?.pay_date || stub?.paid_at || stub?.created_at;
+  const start = stub?.period_start || stub?.breakdown?.period_start || stub?.breakdown?.qbo_period_start || null;
+  const end = stub?.period_end || stub?.breakdown?.period_end || stub?.breakdown?.qbo_period_end || null;
+  const pay = stub?.statement_pay_date || stub?.breakdown?.pay_date || stub?.breakdown?.qbo_pay_date || stub?.paid_at || stub?.created_at;
   if (start && end) {
     return {
       label: `${formatStubDate(start)} to ${formatStubDate(end)}`,

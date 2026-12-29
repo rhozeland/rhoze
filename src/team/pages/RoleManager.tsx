@@ -166,13 +166,18 @@ export default function RoleManager() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("profiles")
-        .select("id, display_name, alias, pronouns, bio, email, avatar_url, department, job_title, employment_status, started_at, ended_at, employment_notes, work_type, program, phone, address, date_of_birth, emergency_contact_name, emergency_contact_relation, emergency_contact_phone")
+        .select("id, display_name, alias, pronouns, bio, email, avatar_url, department, job_title, employment_status, started_at, ended_at, work_type, program")
         .order("display_name");
       if (error) throw error;
-      if (!hasFinance) return data;
+      const withPrivate = await Promise.all((data ?? []).map(async (row: any) => {
+        const priv = await (supabase as any).rpc("profile_private", { p_user: row.id });
+        const detail = Array.isArray(priv.data) ? priv.data[0] : priv.data;
+        return { ...row, ...(detail || {}) };
+      }));
+      if (!hasFinance) return withPrivate;
       const pay = await (supabase as any).rpc("profile_pay_roster");
       const byId = new Map((pay.data ?? []).map((row: any) => [row.user_id, row]));
-      return (data ?? []).map((row: any) => ({ ...row, ...(byId.get(row.id) || {}) }));
+      return withPrivate.map((row: any) => ({ ...row, ...(byId.get(row.id) || {}) }));
     },
   });
 
@@ -1250,7 +1255,7 @@ function EditMemberDialogBody({
               <label className="text-[10px] uppercase text-muted-foreground">Payment method</label>
               <Select
                 value={p.payment_method || "__none"}
-                onValueChange={(v) => setEmp.mutate({ userId: p.id, patch: { payment_method: v === "__none" ? null : v } })}
+                onValueChange={(v) => savePay.mutate({ userId: p.id, patch: { payment_method: v === "__none" ? null : v } })}
               >
                 <SelectTrigger className="h-9"><SelectValue placeholder="—" /></SelectTrigger>
                 <SelectContent>
@@ -1541,11 +1546,13 @@ function MastersheetPanel({ userId }: { userId: string }) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("profiles")
-        .select("phone, address, date_of_birth, emergency_contact_name, emergency_contact_relation, emergency_contact_phone, work_type, stage_name, program, internal_notes")
+        .select("work_type, stage_name, program")
         .eq("id", userId)
         .maybeSingle();
       if (error) throw error;
-      return data;
+      const priv = await (supabase as any).rpc("profile_private", { p_user: userId });
+      const detail = Array.isArray(priv.data) ? priv.data[0] : priv.data;
+      return { ...(data || {}), ...(detail || {}) };
     },
   });
 
@@ -1582,7 +1589,7 @@ function MastersheetPanel({ userId }: { userId: string }) {
         if (k === "hourly_rate_cents") {
           const n = parseFloat(draft[k] || "0");
           payPatch[k] = Number.isFinite(n) ? Math.round(n * 100) : 0;
-        } else if (k === "wage") {
+        } else if (k === "wage" || k === "payment_method") {
           payPatch[k] = draft[k] === "" ? null : draft[k];
         } else {
           patch[k] = draft[k] === "" ? null : draft[k];

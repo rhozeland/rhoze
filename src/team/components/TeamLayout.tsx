@@ -21,6 +21,7 @@ import { PortalErrorBoundary } from "./PortalFallback";
 
 const nav = [
   { to: "/", label: "Today", icon: LayoutDashboard, end: true },
+  { to: "/huddle", label: "Huddle", icon: Users },
   { to: "/projects", label: "Projects", icon: FolderKanban },
   { to: "/time", label: "Time", icon: Clock },
   { to: "/finance", label: "Finance", icon: Wallet },
@@ -121,7 +122,7 @@ export default function TeamLayout() {
     const first = name.split(/[\s@]/)[0];
     return `${first}'s Account`;
   })();
-  const initials = (profile?.display_name || user?.email || "?")
+  const initials = (profile?.display_name || user?.email || (preview ? "Alex Rivera" : "A"))
     .trim()
     .charAt(0)
     .toUpperCase();
@@ -238,7 +239,7 @@ export default function TeamLayout() {
       <aside
         id="team-sidebar" aria-label="Team navigation"
         className={cn(
-          "team-sidebar border-r border-border bg-card flex flex-col transition-transform duration-200",
+          "team-sidebar border-r border-border bg-card flex flex-col min-h-0 overflow-y-auto transition-transform duration-200",
           // Mobile: off-canvas drawer
           "fixed inset-y-0 left-0 z-50 w-64 md:static md:translate-x-0",
           mobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0",
@@ -286,7 +287,7 @@ export default function TeamLayout() {
             </Button>
           </div>
         </div>
-        <nav onClick={() => setMobileOpen(false)} className={cn("flex-1 space-y-1 overflow-y-auto", sidebarCollapsed ? "p-2" : "p-3")}>
+        <nav onClick={() => setMobileOpen(false)} className={cn("flex-1 min-h-0 space-y-1 overflow-y-auto", sidebarCollapsed ? "p-2" : "p-3")}>
           <NavLink to={navTo("/settings")} className={sidebarCollapsed ? collapsedNavClass : navClass} title={sidebarCollapsed ? accountLabel : undefined}>
             <Avatar className="h-5 w-5">
               {profile?.avatar_url ? <AvatarImage src={profile.avatar_url} alt="" /> : null}

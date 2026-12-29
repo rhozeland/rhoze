@@ -70,7 +70,9 @@ language plpgsql
 set search_path = public
 as $$
 begin
-  if (new.hourly_rate_cents is distinct from old.hourly_rate_cents
+  -- SQL editor migrations run as postgres with no auth.uid(). Let that path through.
+  if (select auth.uid()) is not null
+     and (new.hourly_rate_cents is distinct from old.hourly_rate_cents
       or new.wage is distinct from old.wage
       or new.payment_method is distinct from old.payment_method
       or new.payment_email is distinct from old.payment_email)

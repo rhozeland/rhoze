@@ -449,6 +449,13 @@
       "when": 1798548000000,
       "tag": "0068_payroll_rates_vacation_opening",
       "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "7",
+      "when": 1798621200000,
+      "tag": "0069_payroll_launch_fixes",
+      "breakpoints": true
     }
   ]
 }

@@ -227,7 +227,7 @@ function Queue({ title, rows, openId, onOpen, muted }: { title: string; rows: an
             key={sheet.id}
             type="button"
             onClick={() => onOpen(sheet.id)}
-            className={cn("w-full text-left border rounded-lg bg-card p-3", openId === sheet.id ? "border-orange-500" : "border-border")}
+            className={cn("w-full text-left border rounded-lg bg-card p-3", openId === sheet.id ? "border-[#231F20]" : "border-border")}
           >
             <div className="font-medium text-sm">{sheet.profile?.display_name || sheet.profile?.alias || "Team member"}</div>
             <div className="text-xs text-muted-foreground">{sheet.entry_count} {sheet.entry_count === 1 ? "block" : "blocks"} · {Number(sheet.total_hours).toFixed(2)} hrs</div>

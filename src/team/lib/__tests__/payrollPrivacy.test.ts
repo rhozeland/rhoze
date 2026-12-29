@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-const migration = readFileSync("supabase/migrations/20261229260000_payroll_finance_privacy.sql", "utf8");
+const migration = readFileSync("supabase/migrations/20261230020000_payroll_finance_privacy.sql", "utf8");
 const drizzle = readFileSync("drizzle/migrations/0066_payroll_finance_privacy.sql", "utf8");
 
 describe("payroll finance privacy", () => {

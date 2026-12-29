@@ -458,7 +458,7 @@ export default function PayrollRun({ period }: { period: any }) {
   return (
     <div className="space-y-5">
       <div className="rounded-lg border border-border bg-card overflow-hidden">
-        <div className="bg-orange-500 text-white px-5 py-4 flex items-end justify-between flex-wrap gap-4">
+        <div className="bg-[#231F20] text-white px-5 py-4 flex items-end justify-between flex-wrap gap-4">
           <div>
             <div className="text-[11px] uppercase tracking-[0.2em] opacity-80">Payroll run · {taxYear} tables</div>
             <div className="text-xl md:text-2xl font-bold tracking-tight">{period.label}</div>

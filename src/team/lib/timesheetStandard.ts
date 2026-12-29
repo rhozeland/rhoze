@@ -195,10 +195,10 @@ export function flagTimesheet(
   return flags;
 }
 
-export function wrapUpReady(wrap: TimesheetWrapUp): boolean {
+export function wrapUpReady(wrap: TimesheetWrapUp, needsHuddle = true): boolean {
   return (
     (wrap.work_summary || "").trim().length >= 12 &&
-    (wrap.huddle_progress || "").trim().length >= 8 &&
+    (!needsHuddle || (wrap.huddle_progress || "").trim().length >= 8) &&
     (wrap.kpi_progress || "").trim().length >= 8 &&
     (wrap.next_period_goals || "").trim().length >= 8
   );
@@ -209,6 +209,7 @@ export function submitBlockers(
   entries: TimesheetEntryLike[],
   wrap: TimesheetWrapUp,
   alreadyApproved = false,
+  needsHuddle = true,
 ): string[] {
   if (alreadyApproved) return [];
   const problems: string[] = [];
@@ -222,8 +223,8 @@ export function submitBlockers(
       problems.push(`Block ${index + 1} needs a project or an internal area.`);
     }
   });
-  if (!wrapUpReady(wrap)) {
-    problems.push("Fill the wrap-up: highlights, huddle progress, 2–3 KPIs, and next goals.");
+  if (!wrapUpReady(wrap, needsHuddle)) {
+    problems.push(needsHuddle ? "Fill the wrap-up: highlights, huddle progress, 2–3 KPIs, and next goals." : "Fill the wrap-up: highlights, 2–3 KPIs, and next goals.");
   }
   return problems;
 }

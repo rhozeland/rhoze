@@ -106,7 +106,8 @@ export default function TeamApp() {
           </RequireTeam>
         }
       >
-        <Route index element={<Dashboard />} />
+        <Route index element={<Dashboard home />} />
+        <Route path="huddle" element={<Dashboard />} />
         {/* Priorities merged into Dashboard; legacy URL redirects */}
         <Route path="priorities" element={<Navigate to="/" replace />} />
         <Route path="crm" element={<RequireSection path="/crm"><CRM /></RequireSection>} />

@@ -40,8 +40,9 @@ export default function PayStubPreview({
       <table>
         <thead><tr><th>Item</th><th>Current</th><th>Year to date</th></tr></thead>
         <tbody>
-          <tr><td>Gross pay</td><td>{formatCents(stub.gross_cents)}</td><td>{formatCents(ytd.gross_cents ?? stub.gross_cents)}</td></tr>
+          <tr><td>Regular pay</td><td>{formatCents(stub.hourly_cents || stub.gross_cents - stub.vacation_cents)}</td><td>{formatCents((ytd.gross_cents ?? stub.gross_cents) - (ytd.vacation_cents ?? stub.vacation_cents))}</td></tr>
           <tr><td>Vacation pay</td><td>{formatCents(stub.vacation_cents)}</td><td>{formatCents(ytd.vacation_cents ?? stub.vacation_cents)}</td></tr>
+          <tr><td>Gross pay</td><td>{formatCents(stub.gross_cents)}</td><td>{formatCents(ytd.gross_cents ?? stub.gross_cents)}</td></tr>
         </tbody>
       </table>
       <p className="paystub-sheet__note">{grossPayExplanation(stub)}</p>

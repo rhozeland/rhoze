@@ -2,9 +2,9 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { canSeePay } from "../payPrivacy";
 
-const migration = readFileSync("supabase/migrations/20261229270000_pay_privacy_avatars.sql", "utf8");
+const migration = readFileSync("supabase/migrations/20261230030000_pay_privacy_avatars.sql", "utf8");
 const drizzle = readFileSync("drizzle/migrations/0067_pay_privacy_avatars.sql", "utf8");
-const prior = readFileSync("supabase/migrations/20261229260000_payroll_finance_privacy.sql", "utf8");
+const prior = readFileSync("supabase/migrations/20261230020000_payroll_finance_privacy.sql", "utf8");
 
 describe("pay privacy", () => {
   it("lets a person see only their own pay unless they have finance access", () => {

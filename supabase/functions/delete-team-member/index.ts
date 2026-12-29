@@ -37,6 +37,12 @@ Deno.serve(async (req) => {
 
     // Best-effort cleanup of related rows that lack FK cascades.
     // 1) Delete rows owned by the user via user_id (NOT NULL FKs / personal data).
+    const { data: finance } = await userClient.rpc("has_finance_access");
+    const { count: stubCount } = await admin.from("pay_stubs").select("id", { count: "exact", head: true }).eq("user_id", targetId);
+    if ((stubCount ?? 0) > 0 && !finance) {
+      return json({ error: "Payroll records stay. A finance owner must remove this person." }, 403);
+    }
+
     const userIdTables = [
       "user_roles",
       "project_clients",
@@ -45,10 +51,11 @@ Deno.serve(async (req) => {
       "profile_employment_history",
       "team_availability",
       "team_invites",
-      "pay_stubs",
       "timesheets",
       "subscriptions",
     ];
+    // Pay stubs stay unless a finance owner is removing the person.
+    if (finance) userIdTables.push("pay_stubs");
     for (const t of userIdTables) {
       await admin.from(t).delete().eq("user_id", targetId);
     }

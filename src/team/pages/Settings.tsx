@@ -45,10 +45,12 @@ export default function Settings() {
       if (preview) {
         return { id: "preview-member-alex", display_name: "Alex Rivera", alias: "Alex", pronouns: "they/them", bio: "Sample profile for the portal preview.", email: "alex.rivera@example.test", avatar_url: null, department: "operations", job_title: "Sample role", phone: "416-555-0100", address: "Toronto", date_of_birth: "1994-04-12", emergency_contact_name: "Jordan Hale", emergency_contact_relation: "Friend", emergency_contact_phone: "416-555-0199" };
       }
-      const { data, error } = await supabase.from("profiles").select("id, display_name, alias, pronouns, bio, email, avatar_url, department, job_title, phone, address, date_of_birth, emergency_contact_name, emergency_contact_relation, emergency_contact_phone").eq("id", user!.id).maybeSingle();
+      const { data, error } = await supabase.from("profiles").select("id, display_name, alias, pronouns, bio, email, avatar_url, department, job_title").eq("id", user!.id).maybeSingle();
       if (error) throw error;
       if (!data) throw new Error("Profile is still loading");
-      return data;
+      const priv = await (supabase as any).rpc("profile_private", { p_user: user!.id });
+      const row = Array.isArray(priv.data) ? priv.data[0] : priv.data;
+      return { ...data, ...(row || {}) };
     },
   });
 
@@ -255,7 +257,7 @@ export default function Settings() {
         <h1 className="mt-1 text-2xl font-semibold">
           {(form.display_name || user?.email?.split("@")[0] || "Your profile").trim()}
         </h1>
-        <p className="text-sm text-muted-foreground">This is how teammates see you. Pay details stay off this page.</p>
+        <p className="text-sm text-muted-foreground">This is how teammates see you. Personal and emergency details stay on the Personal tab.</p>
       </div>
 
       {/* Live preview card reflects unsaved edits in real time. Photo stays on the profile, never on pay documents. */}
@@ -272,16 +274,9 @@ export default function Settings() {
         </div>
         <div className="profile-hero__grid">
           <section>
-            <h2>Personal</h2>
-            <p>{personal.phone || "Phone not set"}</p>
-            <p>{personal.date_of_birth || "Date of birth not set"}</p>
-            <p>{personal.address || "Address not set"}</p>
-          </section>
-          <section>
-            <h2>Emergency contact</h2>
-            <p>{personal.emergency_contact_name || "Name not set"}</p>
-            <p>{personal.emergency_contact_relation || "Relation not set"}</p>
-            <p>{personal.emergency_contact_phone || "Phone not set"}</p>
+            <h2>Role</h2>
+            <p>{profile?.job_title || "Role not set"}</p>
+            <p>{dept}</p>
           </section>
           <section>
             <h2>Availability</h2>

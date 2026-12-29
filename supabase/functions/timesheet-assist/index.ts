@@ -34,7 +34,9 @@ Deno.serve(async (req) => {
     const key = Deno.env.get("LOVABLE_API_KEY");
     if (!key) return json({ error: "AI is not configured." }, 500);
 
-    const parsed = Body.safeParse(await req.json());
+    const raw = await req.text();
+    if (raw.length > 24000) return json({ error: "That request is too large." }, 413);
+    const parsed = Body.safeParse(JSON.parse(raw || "{}"));
     if (!parsed.success) return json({ error: "Invalid input" }, 400);
     const body = parsed.data;
 

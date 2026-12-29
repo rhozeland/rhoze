@@ -10,7 +10,7 @@ import {
 } from "../timesheetStandard";
 import { previewEntries, previewTimesheet } from "../timesheetPreview";
 
-const migration = readFileSync("supabase/migrations/20261229250000_timesheet_standard.sql", "utf8");
+const migration = readFileSync("supabase/migrations/20261230010000_timesheet_standard.sql", "utf8");
 const drizzle = readFileSync("drizzle/migrations/0065_timesheet_standard.sql", "utf8");
 
 describe("timesheet standard", () => {

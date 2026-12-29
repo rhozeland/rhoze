@@ -13,6 +13,8 @@ import { cn } from "@/lib/utils";
 import TimesheetProof, { type ProofFile } from "./TimesheetProof";
 import logoColor from "@/assets/logo-color.png";
 import { requestTimesheetAssist } from "../lib/timesheetAi";
+import { useFinanceAccess } from "../lib/financeAccess";
+import { downloadTimesheet } from "../lib/timesheetPdf";
 import {
   INTERNAL_AREAS,
   SPECIALIST_RATE_CENTS,
@@ -63,6 +65,7 @@ export default function TimesheetEditor({
   onExitEdit?: () => void;
 }) {
   const qc = useQueryClient();
+  const { hasFinance } = useFinanceAccess();
   const [wrapOpen, setWrapOpen] = useState(!!preview);
   const [assistNote, setAssistNote] = useState("");
   const [localEntries, setLocalEntries] = useState(previewEntries);
@@ -383,7 +386,7 @@ export default function TimesheetEditor({
       )}
 
       <div className="rounded-lg overflow-hidden border border-border bg-card">
-        <div className="bg-orange-500 text-white px-5 py-4 flex items-end justify-between flex-wrap gap-4">
+        <div className="bg-[#231F20] text-white px-5 py-4 flex items-end justify-between flex-wrap gap-4">
           <div>
             <div className="text-[11px] uppercase tracking-[0.2em] opacity-80">Rhozeland</div>
             <div className="text-xl md:text-2xl font-bold tracking-tight">Biweekly Timesheet</div>
@@ -391,11 +394,11 @@ export default function TimesheetEditor({
           </div>
           <span className="text-[11px] uppercase tracking-wider px-2.5 py-1 rounded-full font-semibold bg-white/20">{timesheet.status}</span>
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 divide-x divide-border border-t border-border bg-orange-50/60 dark:bg-orange-500/5">
+        <div className="grid grid-cols-2 md:grid-cols-4 divide-x divide-border border-t border-border bg-[#F4F6F7]">
           <Summary label="Hours" value={totals.hours.toFixed(2)} icon={<Clock size={13} />} />
           <Summary label="Hourly hrs" value={totals.standard.toFixed(2)} icon={<Clock size={13} />} />
           <Summary label="Expenses" value={formatCents(totals.expenses)} />
-          {(!adminEdit || preview) && <Summary label="Payroll total" value={formatCents(totals.payroll)} icon={<DollarSign size={13} />} highlight />}
+          {(preview || hasFinance) && <Summary label="Payroll total" value={formatCents(totals.payroll)} icon={<DollarSign size={13} />} highlight />}
         </div>
       </div>
 
@@ -432,6 +435,7 @@ export default function TimesheetEditor({
             entry={entry}
             locked={!!isLocked}
             myHourlyCents={myHourlyCents}
+            showRate={preview || hasFinance}
             projects={projectOpts}
             legacy={legacyOpts}
             objectives={objectiveOpts}
@@ -467,6 +471,7 @@ export default function TimesheetEditor({
           <Button size="sm" variant="ghost" onClick={recall}>Recall</Button>
         )}
         <Button size="sm" variant="outline" onClick={() => window.print()}>Print timesheet</Button>
+        <Button size="sm" variant="outline" onClick={() => downloadTimesheet({ entries, status: timesheet.status })}>Download timesheet</Button>
         {!isLocked && (
           <Button size="sm" onClick={submit} disabled={entries.length === 0}>Submit for approval</Button>
         )}
@@ -477,7 +482,7 @@ export default function TimesheetEditor({
 
 function Summary({ label, value, icon, highlight }: { label: string; value: string; icon?: React.ReactNode; highlight?: boolean }) {
   return (
-    <div className={cn("px-4 py-3", highlight && "bg-orange-500 text-white")}>
+    <div className={cn("px-4 py-3", highlight && "bg-[#FAE704] text-[#231F20]")}>
       <div className={cn("text-[10px] uppercase tracking-wider flex items-center gap-1", highlight ? "text-white/80" : "text-muted-foreground")}>{icon}{label}</div>
       <div className="text-base md:text-lg font-bold tabular-nums mt-0.5">{value}</div>
     </div>
@@ -494,7 +499,7 @@ function Field({ label, value, locked, onChange }: { label: string; value: strin
 }
 
 function EntryCard({
-  entry, locked, myHourlyCents, projects, legacy, objectives, tasks, files, onChange, onDelete, onUpload, onRemoveFile,
+  entry, locked, myHourlyCents, showRate, projects, legacy, objectives, tasks, files, onChange, onDelete, onUpload, onRemoveFile,
 }: any) {
   const start = entry.start_time ? toLocalDT(entry.start_time) : "";
   const end = entry.end_time ? toLocalDT(entry.end_time) : "";
@@ -566,11 +571,23 @@ function EntryCard({
         }} className="h-10 rounded-md border border-input bg-background px-2 text-sm">
           {WORK_TYPES.map((w) => <option key={w.value} value={w.value}>{w.label}</option>)}
         </select>
-        <Input disabled={locked} type="datetime-local" value={start} onChange={(e) => recalc(e.target.value, end)} />
-        <Input disabled={locked} type="datetime-local" value={end} onChange={(e) => recalc(start, e.target.value)} />
-        <Input disabled={locked} type="number" step="0.25" min="0" value={hours} onChange={(e) => onChange({ hours: parseFloat(e.target.value) || 0 })} />
-        <Input disabled={locked || entry.work_type === "specialist" || entry.work_type === "reimbursement"} type="number" step="0.01" min="0" value={entry.work_type === "specialist" ? "30.00" : rate} onChange={(e) => onChange({ rate_amount_cents: toCents(e.target.value || "0") })} />
-        <Input disabled={locked} type="number" step="0.01" min="0" value={((entry.expense_cents ?? 0) / 100).toString()} onChange={(e) => onChange({ expense_cents: toCents(e.target.value || "0") })} />
+        <label className="grid gap-1 text-xs text-muted-foreground">Start
+          <Input disabled={locked} type="datetime-local" className="min-w-0" value={start} onChange={(e) => recalc(e.target.value, end)} />
+        </label>
+        <label className="grid gap-1 text-xs text-muted-foreground">End
+          <Input disabled={locked} type="datetime-local" className="min-w-0" value={end} onChange={(e) => recalc(start, e.target.value)} />
+        </label>
+        <label className="grid gap-1 text-xs text-muted-foreground">Hours
+          <Input disabled={locked} type="number" step="0.25" min="0" value={hours} onChange={(e) => onChange({ hours: parseFloat(e.target.value) || 0 })} />
+        </label>
+        {showRate && (
+          <label className="grid gap-1 text-xs text-muted-foreground">Rate
+            <Input disabled={locked || entry.work_type === "specialist" || entry.work_type === "reimbursement"} type="number" step="0.01" min="0" value={entry.work_type === "specialist" ? "30.00" : rate} onChange={(e) => onChange({ rate_amount_cents: toCents(e.target.value || "0") })} />
+          </label>
+        )}
+        <label className="grid gap-1 text-xs text-muted-foreground">Expense
+          <Input disabled={locked} type="number" step="0.01" min="0" value={((entry.expense_cents ?? 0) / 100).toString()} onChange={(e) => onChange({ expense_cents: toCents(e.target.value || "0") })} />
+        </label>
       </div>
       <TimesheetProof
         proofUrl={entry.proof_url || ""}

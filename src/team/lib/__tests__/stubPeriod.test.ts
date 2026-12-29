@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { resolveStubPeriod } from "../stubPeriod";
 
-const migration = readFileSync("supabase/migrations/20261229280000_payroll_rates_vacation_opening.sql", "utf8");
+const migration = readFileSync("supabase/migrations/20261230040000_payroll_rates_vacation_opening.sql", "utf8");
 const drizzle = readFileSync("drizzle/migrations/0068_payroll_rates_vacation_opening.sql", "utf8");
 
 describe("imported pay stub dates", () => {
@@ -22,6 +22,15 @@ describe("imported pay stub dates", () => {
   it("falls back to the pay date when period dates were not imported", () => {
     const period = resolveStubPeriod({ timesheet_period_id: null, paid_at: "2026-10-30" }, []);
     expect(period.label).toBe("Pay date Oct 30, 2026");
+  });
+
+  it("reads QuickBooks period keys on an imported stub", () => {
+    const period = resolveStubPeriod({
+      timesheet_period_id: null,
+      breakdown: { qbo_period_start: "2026-10-01", qbo_period_end: "2026-10-14", qbo_pay_date: "2026-10-16" },
+    }, []);
+    expect(period.label).toBe("Oct 1, 2026 to Oct 14, 2026");
+    expect(period.pay_date).toBe("2026-10-16");
   });
 });
 

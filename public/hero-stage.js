@@ -135,7 +135,9 @@
       active = nearest;
       if (title && title.textContent !== projects[active].title) scrambleTo(projects[active].title);
     }
-    var spacing = window.innerWidth < 800 ? window.innerWidth * 0.46 : Math.min(window.innerWidth * 0.28, 300);
+    // Space cards from their own width so the gaps stay even as the centre card grows.
+    var cardW = window.innerWidth < 800 ? Math.min(window.innerWidth * 0.62, 240) : Math.min(window.innerWidth * 0.22, 260);
+    var spacing = cardW * (window.innerWidth < 800 ? 0.78 : 0.72);
     cards.forEach(function (card, i) {
       var offset = i - progress;
       var half = count / 2;

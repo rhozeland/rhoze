@@ -192,6 +192,9 @@ html.rz-home-page body::before{content:"";position:fixed;inset:0;z-index:-1;poin
 .rz-close-plain .rz-pill{display:inline-flex;align-items:center;height:46px;padding:0 18px;border-radius:999px;background:#231F20;color:#fff!important;text-decoration:none}
 .rz-close-copy{position:relative;z-index:1;display:grid;gap:22px;justify-items:start;padding:clamp(28px,6vw,72px);background:linear-gradient(to bottom,rgba(35,31,32,.62),transparent 75%);color:#fff}
 .rz-close h2{max-width:12ch;font-size:clamp(3.5rem,8vw,7rem);color:#fff}
+/* Homepage close copy stays white on the photograph. */
+.rz-close-copy p{margin:0;max-width:36ch;color:#fff;font:400 1.05rem/1.45 Inter,Helvetica,sans-serif}
+.rz-picks-more, .rz-make-note a{color:#231F20;text-decoration:underline;text-underline-offset:4px}
 .rz-close-quiet{color:#fff;font:500 1rem/1 var(--rz-body);text-decoration:underline;text-underline-offset:4px}
 .rz-duo-rewards{position:relative;overflow:hidden;min-height:420px;padding:0;color:#fff}
 .rz-duo-rewards img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -348,7 +351,8 @@ html.rz-home-page header.is-on-light .rz-logo-l{display:block}
   .rz-plain-row{grid-template-columns:1fr 1fr;gap:12px;margin-top:40px}
   .rz-picks,.rz-house{margin-top:48px}
   .rz-house{padding:64px 0}
-  .rz-picks-grid,.rz-house-grid{grid-template-columns:1fr}
+  .rz-picks-grid{grid-template-columns:1fr 1fr}
+  .rz-house-grid{grid-template-columns:1fr}
   .rz-cols{grid-template-columns:1fr}
   .rz-workgrid{grid-template-columns:1fr}
   html.rz-home-page .rz-hd-pill{display:none}

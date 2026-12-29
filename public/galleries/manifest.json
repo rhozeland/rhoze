@@ -21,7 +21,11 @@
     "/galleries/capital-conquest/05.jpg"
   ],
   "cozal-sefra": [
-    "/galleries/cozal-sefra/01.jpg"
+    "/galleries/cozal-sefra/01.jpg",
+    "/galleries/cozal-sefra/02.webp",
+    "/galleries/cozal-sefra/03.webp",
+    "/galleries/cozal-sefra/04.webp",
+    "/galleries/cozal-sefra/05.webp"
   ],
   "ebay-live": [
     "/galleries/ebay-live/01.jpg",
@@ -139,6 +143,22 @@
     "/galleries/solstalgia-mall/06.jpg",
     "/galleries/solstalgia-mall/07.jpg",
     "/galleries/solstalgia-mall/08.jpg"
+  ],
+  "fus": [
+    "/galleries/fus/01.webp",
+    "/galleries/fus/02.webp",
+    "/galleries/fus/03.webp",
+    "/galleries/fus/04.webp"
+  ],
+  "ooak": [
+    "/galleries/ooak/01.webp",
+    "/galleries/ooak/02.webp",
+    "/galleries/ooak/03.webp",
+    "/galleries/ooak/04.webp",
+    "/galleries/ooak/05.webp",
+    "/galleries/ooak/06.webp",
+    "/galleries/ooak/07.webp",
+    "/galleries/ooak/08.webp"
   ],
   "server-incognito": [
     "/galleries/server-incognito/01.jpg",

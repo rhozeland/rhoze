@@ -63,11 +63,12 @@ html.hero-intro-lock body { overflow: hidden; }
 }
 
 .hero-stage {
-  min-height: 100svh;
+  /* Keep the hero to its content so the reel caption sits under the cards, not at the bottom of the screen. */
+  min-height: 0;
   display: grid;
   justify-items: center;
   align-content: start;
-  padding: 132px 0 36px;
+  padding: 120px 0 28px;
   text-align: center;
   background: transparent;
   visibility: hidden;
@@ -132,8 +133,9 @@ html.rz-paper .paper .hero-stage.is-in #homepage-title,
 .hero-reel {
   position: relative;
   width: 100vw;
-  height: min(46vh, 400px);
-  margin-top: 36px;
+  /* Tall enough for the larger centre card, short enough that the title stays close. */
+  height: min(54vh, 460px);
+  margin-top: 28px;
   overflow: hidden;
   perspective: 1400px;
   cursor: grab;
@@ -151,9 +153,9 @@ html.rz-paper .paper .hero-stage.is-in #homepage-title,
 .hero-reel-card {
   position: absolute;
   left: 50%;
-  top: 48%;
+  top: 50%;
   display: block;
-  width: min(18vw, 196px);
+  width: min(22vw, 260px);
   aspect-ratio: 3 / 4;
   overflow: hidden;
   border-radius: 22px;
@@ -172,7 +174,7 @@ html.rz-paper .paper .hero-stage.is-in #homepage-title,
   border-radius: inherit;
 }
 .hero-reel-title {
-  margin: 4px 0 0;
+  margin: 16px 0 0;
   min-height: 1.2em;
   color: #231F20;
   font: 500 clamp(1.15rem, 2.4vw, 1.8rem)/1 "Neue Haas Grotesk Display Pro", Inter, Arial, sans-serif;
@@ -181,13 +183,15 @@ html.rz-paper .paper .hero-stage.is-in #homepage-title,
 }
 
 @media (max-width: 800px) {
-  .hero-stage { padding-top: 112px; }
+  .hero-stage { padding-top: 104px; padding-bottom: 16px; }
   .hero-logo-card { width: min(20vw, 72px); border-radius: 12px; }
   html.rz-paper .paper .hero-stage h1,
   html.rz-paper .paper #homepage-title,
   .hero-stage h1 { font-size: clamp(2.6rem, 12vw, 3.6rem); max-width: 10ch; }
-  .hero-reel { height: min(38vh, 300px); }
-  .hero-reel-card { width: min(34vw, 128px); border-radius: 18px; }
+  .hero-reel { height: min(46vh, 360px); margin-top: 20px; }
+  /* One large card on a phone, with the next card peeking instead of a sliced sliver. */
+  .hero-reel-card { width: min(62vw, 240px); border-radius: 18px; }
+  .hero-reel-title { margin-top: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -24,6 +24,8 @@ describe("cover manifest", () => {
     expect(COVERS["runners-club"].hero).toBe("/covers/runners-club-16x9.webp");
     // The Sefra header plays the verified local loop, not a YouTube frame that can cover the still.
     expect(COVERS["sefra-cozal"].loop16x9).toBe("/covers/sefra-cozal-16x9.mp4");
+    // Holy Water now carries the orchard loop, so the project header is real footage.
+    expect(COVERS["holy-water-cozal"].loop16x9).toBe("/covers/holy-water-cozal-16x9.mp4");
     expect(COVERS["semiah-after-the-night-ends"].hero).toBe("/covers/semiah-after-the-night-ends-16x9.webp");
   });
   it("keeps weak stills and Saunoa out of the hero list", () => {

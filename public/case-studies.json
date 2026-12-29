@@ -1109,7 +1109,7 @@
         "Cover art",
         "Release package"
       ],
-      "cover": "/images/holy-water-thumb.webp",
+      "cover": "/covers/holy-water-cozal-16x9.webp",
       "category": "music",
       "palette": {
         "stops": [
@@ -2209,6 +2209,9 @@
       "home": false,
       "short": true,
       "category": "commercial",
+      "cover": "/covers/the-greatest-gift-cozal-16x9.webp",
+      "video": "/videos/cozal-greatest-gift.mp4",
+      "youtube": "GVptvbn9BmQ",
       "palette": {
         "stops": [
           "#F24CAE",

@@ -17,7 +17,7 @@ export const COVERS: Record<string, CoverEntry> = {
   "sefra-cozal": {
     "poster": "/covers/sefra-cozal.webp",
     "hero": "/covers/sefra-cozal-16x9.webp",
-    // Local loop is the verified Sefra footage. The header plays this file instead of a YouTube frame.
+    // Local loop is the Sefra film: close-up, night walk, snow, then the tower. The header plays this file instead of a YouTube frame.
     "loop": "/covers/sefra-cozal-16x9.mp4",
     "loop16x9": "/covers/sefra-cozal-16x9.mp4"
   },
@@ -76,7 +76,10 @@ export const COVERS: Record<string, CoverEntry> = {
   },
   "holy-water-cozal": {
     "poster": "/covers/holy-water-cozal.webp",
-    "hero": "/covers/holy-water-cozal-16x9.webp"
+    "hero": "/covers/holy-water-cozal-16x9.webp",
+    // Orchard loop from the Holy Water film. The header plays this file instead of a distant hover clip.
+    "loop": "/covers/holy-water-cozal-16x9.mp4",
+    "loop16x9": "/covers/holy-water-cozal-16x9.mp4"
   },
   "fate-dubzy33": {
     "poster": "/covers/fate-dubzy33.webp",

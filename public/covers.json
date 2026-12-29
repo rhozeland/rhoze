@@ -60,7 +60,9 @@
   },
   "holy-water-cozal": {
     "poster": "/covers/holy-water-cozal.webp",
-    "hero": "/covers/holy-water-cozal-16x9.webp"
+    "hero": "/covers/holy-water-cozal-16x9.webp",
+    "loop": "/covers/holy-water-cozal-16x9.mp4",
+    "loop16x9": "/covers/holy-water-cozal-16x9.mp4"
   },
   "fate-dubzy33": {
     "poster": "/covers/fate-dubzy33.webp",

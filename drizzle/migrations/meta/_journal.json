@@ -421,6 +421,48 @@
       "when": 1798533000000,
       "tag": "0064_finance_dashboard",
       "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "7",
+      "when": 1798537200000,
+      "tag": "0065_timesheet_standard",
+      "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "7",
+      "when": 1798540800000,
+      "tag": "0066_payroll_finance_privacy",
+      "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1798544400000,
+      "tag": "0067_pay_privacy_avatars",
+      "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "7",
+      "when": 1798548000000,
+      "tag": "0068_payroll_rates_vacation_opening",
+      "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "7",
+      "when": 1798621200000,
+      "tag": "0069_payroll_launch_fixes",
+      "breakpoints": true
+    },
+    {
+      "idx": 70,
+      "version": "7",
+      "when": 1798624800000,
+      "tag": "0070_private_profile_and_entry_pay",
+      "breakpoints": true
     }
   ]
 }

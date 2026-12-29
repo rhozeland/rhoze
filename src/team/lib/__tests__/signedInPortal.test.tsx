@@ -78,6 +78,8 @@ function query(table: string) {
   chain.in = self;
   chain.order = self;
   chain.limit = self;
+  chain.neq = self;
+  chain.is = self;
   chain.maybeSingle = () => {
     single = true;
     return resultFor(table, true);
@@ -127,6 +129,8 @@ vi.mock("@/integrations/supabase/client", () => ({
       if (channel?.topic) channels.delete(channel.topic);
     },
     rpc: vi.fn(async () => ({ data: null, error: null })),
+    storage: { from: () => ({ createSignedUrl: async () => ({ data: null }), upload: async () => ({ error: null }), remove: async () => ({ error: null }) }) },
+    functions: { invoke: vi.fn(async () => ({ data: null, error: { message: "offline" } })) },
   },
 }));
 
@@ -168,8 +172,10 @@ async function openPortal(role: "admin" | "employee") {
   authMocks.getUser.mockResolvedValue({ data: { user: admin }, error: null });
   authMocks.onAuthStateChange.mockReturnValue({ data: { subscription: { unsubscribe: vi.fn() } } });
   window.location.hash = "#/";
+  // The smoke test checks the page, not the one-time update note.
+  localStorage.setItem("rz-whats-new:admin-1:portal-2026-12", "1");
   render(<Portal />);
-  const heading = await screen.findByRole("heading", { name: /team huddle/i }, { timeout: 4000 });
+  const heading = await screen.findByRole("heading", { name: /today/i }, { timeout: 4000 });
   expect(heading).toBeTruthy();
   expect(screen.queryByRole("heading", { name: /hit a problem/i })).toBeNull();
   // Phone header and desktop bar each mount a bell. Both have to stay up.

@@ -64,6 +64,7 @@ import DocPreview from "../components/DocPreview";
 import IframePreview from "../components/IframePreview";
 import { Progress } from "@/components/ui/progress";
 import { uploadWithProgress, type UploadState } from "../lib/uploadWithProgress";
+import TimesheetGuide from "../components/TimesheetGuide";
 
 type Audience = "all" | "department" | "user" | "admin";
 type DocScope = "mine" | "department" | "team" | "admin" | "manage";
@@ -1158,6 +1159,9 @@ export default function Docs() {
           </Dialog>
         )}
       </div>
+
+      {/* Team how-to for the new timesheet standard. Static copy; deploy does not publish a doc row. */}
+      <TimesheetGuide />
 
       <section aria-labelledby="drive-links-heading" className="rounded-xl border border-border bg-card p-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">

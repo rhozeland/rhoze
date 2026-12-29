@@ -94,3 +94,6 @@ verify_jwt = true
 
 [functions.handoff-export]
 verify_jwt = false
+
+[functions.timesheet-assist]
+verify_jwt = true

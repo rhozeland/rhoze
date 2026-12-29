@@ -3,6 +3,7 @@ import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/h
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useMemo, useState, useEffect } from "react";
+import PersonAvatar from "../components/PersonAvatar";
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const TIME_BLOCKS = ["Morning", "Afternoon", "Evening", "Overnight"];
@@ -95,7 +96,7 @@ export default function Directory() {
   const { data: people } = useQuery({
     queryKey: ["team-directory"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("profiles").select("*").order("display_name");
+      const { data, error } = await supabase.from("profiles").select("id, display_name, alias, email, avatar_url, department, job_title, employment_status").order("display_name");
       if (error) throw error;
       return data;
     },
@@ -193,7 +194,7 @@ export default function Directory() {
         <div className="flex items-end justify-between gap-4 flex-wrap">
           <div>
             <div className="text-xs uppercase tracking-wider text-muted-foreground">Shared availability</div>
-            <div className="text-sm text-muted-foreground">Click a cell to see who's free.</div>
+            <div className="text-sm text-muted-foreground">Click a cell to see who is free. On a narrow screen, swipe the week sideways.</div>
           </div>
           <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
             <span>Fewer</span>
@@ -342,13 +343,7 @@ export default function Directory() {
                         isOpen ? "border-foreground bg-muted" : "border-border bg-background hover:bg-muted/50"
                       }`}
                     >
-                      {p.avatar_url ? (
-                        <img src={p.avatar_url} alt="" className="h-6 w-6 rounded-full object-cover" />
-                      ) : (
-                        <div className="h-6 w-6 rounded-full bg-muted flex items-center justify-center text-[10px] font-medium">
-                          {(p.display_name ?? "?").slice(0, 1).toUpperCase()}
-                        </div>
-                      )}
+                      <PersonAvatar name={p.display_name} src={p.avatar_url} size={24} />
                       <span className="text-xs">{p.display_name ?? "Unnamed"}</span>
                       <ChevronDown size={12} className={`text-muted-foreground transition-transform ${isOpen ? "rotate-180" : ""}`} />
                     </button>
@@ -362,13 +357,7 @@ export default function Directory() {
                 return (
                   <div className="mt-3 border border-border rounded-lg p-4 bg-card animate-in fade-in slide-in-from-top-1 duration-150">
                     <div className="flex items-start gap-3">
-                      {p.avatar_url ? (
-                        <img src={p.avatar_url} alt="" className="h-12 w-12 rounded-full object-cover border border-border" />
-                      ) : (
-                        <div className="h-12 w-12 rounded-full bg-muted flex items-center justify-center text-sm font-medium">
-                          {(p.display_name ?? "?").slice(0, 1).toUpperCase()}
-                        </div>
-                      )}
+                      <PersonAvatar name={p.display_name} src={p.avatar_url} size={48} />
                       <div className="min-w-0 flex-1">
                         <div className="font-medium truncate">{p.display_name ?? "Unnamed"}</div>
                         {p.alias && <div className="text-xs text-muted-foreground truncate">aka {p.alias}</div>}

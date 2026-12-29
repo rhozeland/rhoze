@@ -56,6 +56,7 @@ export type MatrixPerson = {
   display_name: string | null;
   email: string | null;
   department: MatrixTask["department"];
+  avatar_url?: string | null;
 };
 
 export const QUADRANTS = [

@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 import TeamLayout from "./components/TeamLayout";
 import Dashboard from "./pages/Dashboard";
+import TodayHome from "./pages/TodayHome";
 import CRM from "./pages/CRM";
 import Docs from "./pages/Docs";
 import Directory from "./pages/Directory";
@@ -106,7 +107,8 @@ export default function TeamApp() {
           </RequireTeam>
         }
       >
-        <Route index element={<Dashboard />} />
+        <Route index element={<TodayHome />} />
+        <Route path="huddle" element={<Dashboard />} />
         {/* Priorities merged into Dashboard; legacy URL redirects */}
         <Route path="priorities" element={<Navigate to="/" replace />} />
         <Route path="crm" element={<RequireSection path="/crm"><CRM /></RequireSection>} />

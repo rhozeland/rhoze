@@ -86,14 +86,20 @@ export default function HirePanel() {
           department: form.department,
           employment_status: "active",
           started_at: form.started_at || null,
-          payment_email: form.payment_email.trim() || email,
-          phone: form.phone.trim() || null,
-          hourly_rate_cents: form.hourly_rate ? toCents(form.hourly_rate) : 0,
-          internal_notes: form.notes.trim() || null,
           email,
         })
         .eq("id", userId);
       if (pErr) throw pErr;
+      const { error: hrErr } = await (supabase as any).from("profile_hr").upsert({
+        user_id: userId,
+        phone: form.phone.trim() || null,
+      }, { onConflict: "user_id" });
+      if (hrErr) throw hrErr;
+      const { error: noteErr } = await (supabase as any).from("profile_admin_notes").upsert({
+        user_id: userId,
+        internal_notes: form.notes.trim() || null,
+      }, { onConflict: "user_id" });
+      if (noteErr) throw noteErr;
 
       const { error: payErr } = await supabase.from("payroll_profiles").upsert(
         {
@@ -106,6 +112,8 @@ export default function HirePanel() {
           cpp_exempt: form.cpp_exempt,
           ei_exempt: form.ei_exempt,
           vacation_pay_pct: Number(form.vacation_pay_pct) || 0,
+          hourly_rate_cents: form.hourly_rate ? toCents(form.hourly_rate) : 0,
+          payment_email: form.payment_email.trim() || email,
           notes: form.notes.trim() || null,
         },
         { onConflict: "user_id" },

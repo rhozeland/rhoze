@@ -14,6 +14,7 @@ import { resolveTaxConfig, isProvinceSupported, QC_WARNING } from "../lib/taxYea
 import { usePayrollSettings } from "../lib/payrollSettings";
 import { toCents } from "../lib/format";
 import { isVacationOnlyStub, vacationOnlyAmountCents } from "../lib/vacationOnlyPay";
+import { TIMESHEET_ENTRY_SAFE_SELECT, withEntryPay } from "../lib/timesheetPay";
 
 const SPECIALIST_RATE_CENTS = 3000;
 
@@ -60,9 +61,9 @@ export default function PayrollRun({ period }: { period: any }) {
         .eq("status", "approved");
       const ids = (sheets ?? []).map((s: any) => s.id);
       const { data: entries } = ids.length
-        ? await supabase.from("timesheet_entries").select("*").in("timesheet_id", ids)
+        ? await supabase.from("timesheet_entries").select(TIMESHEET_ENTRY_SAFE_SELECT).in("timesheet_id", ids)
         : { data: [] as any[] };
-      return { sheets: sheets ?? [], entries: entries ?? [] };
+      return { sheets: sheets ?? [], entries: await withEntryPay(ids, entries ?? []) };
     },
   });
 
@@ -159,7 +160,7 @@ export default function PayrollRun({ period }: { period: any }) {
     queryFn: async () => {
       const { data: profs } = await supabase
         .from("profiles")
-        .select("id, display_name, alias, email, employment_status, ended_at, hourly_rate_cents, job_title, payment_method")
+        .select("id, display_name, alias, email, employment_status, ended_at, job_title")
         .eq("employment_status", "former");
       const ids = (profs ?? []).map((p: any) => p.id);
       if (!ids.length) return [];
@@ -273,9 +274,13 @@ export default function PayrollRun({ period }: { period: any }) {
     queryKey: ["payroll_display_profiles", userIds.join(",")],
     enabled: userIds.length > 0,
     queryFn: async () => {
-      const { data } = await supabase.from("profiles").select("id, display_name, alias, email, payment_method, hourly_rate_cents, job_title, employment_status, ended_at").in("id", userIds);
+      const { data } = await supabase.from("profiles").select("id, display_name, alias, email, job_title, employment_status, ended_at").in("id", userIds);
       const m = new Map<string, any>();
-      (data ?? []).forEach((p: any) => m.set(p.id, p));
+      for (const p of data ?? []) {
+        const pay = await (supabase as any).rpc("profile_pay", { p_user: p.id });
+        const row = Array.isArray(pay.data) ? pay.data[0] : pay.data;
+        m.set(p.id, { ...p, hourly_rate_cents: row?.hourly_rate_cents ?? 0, payment_method: row?.payment_method ?? null });
+      }
       return m;
     },
   });
@@ -298,6 +303,10 @@ export default function PayrollRun({ period }: { period: any }) {
       cur.fed_tax_cents += s.fed_tax_cents ?? 0;
       cur.prov_tax_cents += s.prov_tax_cents ?? 0;
       cur.net_cents += s.net_cents ?? 0;
+      // Prior cheques carry their own reimbursement and employer amounts, even when older YTD blobs omitted them.
+      (cur as any).expense_cents = ((cur as any).expense_cents || 0) + (s.expense_cents ?? 0);
+      (cur as any).employer_cpp_cents = ((cur as any).employer_cpp_cents || 0) + (s.employer_cpp_cents ?? 0);
+      (cur as any).employer_ei_cents = ((cur as any).employer_ei_cents || 0) + (s.employer_ei_cents ?? 0);
       // Track T4127 B1 and the most recent regular pay for later non-periodic tax.
       cur.b1_cents = (cur.b1_cents ?? 0) + nonperiodic;
       if (periodicPay > 0) cur.last_periodic_cents = periodicPay;
@@ -319,7 +328,8 @@ export default function PayrollRun({ period }: { period: any }) {
         };
         const ytd = ytdByUser.get(r.user_id) ?? { ...EMPTY_YTD, fed_tax_cents: 0, prov_tax_cents: 0, net_cents: 0, vacation_cents: 0 };
         const accruing = profile.worker_type === "employee" && profile.vacation_pay_mode === "accrued";
-        const priorVacation = Math.max(0, vacationBalances?.get(r.user_id) ?? 0);
+        const openingVacation = Math.max(0, Number(stored?.opening_vacation_balance_cents) || 0);
+        const priorVacation = Math.max(0, (vacationBalances?.get(r.user_id) ?? 0) + openingVacation);
         const vacationOnlyPay = !!r.breakdown?.vacation_only;
         const vacationOnlyCents = vacationOnlyPay ? Math.max(0, toCents(vacationOnly[r.user_id] || "0")) : 0;
         const accruedNow = accruing && !vacationOnlyPay ? Math.round((r.earnings_cents * (Number(profile.vacation_pay_pct) || 0)) / 100) : 0;
@@ -339,6 +349,7 @@ export default function PayrollRun({ period }: { period: any }) {
         const ytdAfter = {
           vacation_balance_cents: balanceRecorded ? Math.max(0, available - (vacationOnlyPay || accruing ? payout : 0)) : undefined,
           vacation_balance_recorded: balanceRecorded,
+          opening_vacation_balance_cents: openingVacation,
           b1_cents: (ytd.b1_cents ?? 0) + (vacationOnlyPay || accruing ? calc.vacation_cents : 0),
           last_periodic_cents: calc.earnings_cents > 0 ? calc.earnings_cents : (ytd.last_periodic_cents ?? 0),
           vacation_cents: ((ytd as any).vacation_cents || 0) + calc.vacation_cents,
@@ -349,6 +360,10 @@ export default function PayrollRun({ period }: { period: any }) {
           fed_tax_cents: ytd.fed_tax_cents + calc.fed_tax_cents,
           prov_tax_cents: ytd.prov_tax_cents + calc.prov_tax_cents,
           net_cents: ytd.net_cents + calc.net_cents,
+          // Keep reimbursements and employer costs on the stub so later YTD columns are not guessed from this cheque.
+          expense_cents: (Number((ytd as any).expense_cents) || 0) + calc.expense_cents,
+          employer_cpp_cents: (Number((ytd as any).employer_cpp_cents) || 0) + calc.employer_cpp_cents,
+          employer_ei_cents: (Number((ytd as any).employer_ei_cents) || 0) + calc.employer_ei_cents,
         };
         return {
           ...r,
@@ -367,6 +382,7 @@ export default function PayrollRun({ period }: { period: any }) {
             nonperiodic_tax_cents: calc.nonperiodic_tax_cents,
             nonperiodic_tax_method: calc.nonperiodic_tax_method,
             vacation_balance_recorded: balanceRecorded,
+            opening_vacation_balance_cents: openingVacation,
           },
         };
       })
@@ -450,7 +466,7 @@ export default function PayrollRun({ period }: { period: any }) {
   return (
     <div className="space-y-5">
       <div className="rounded-lg border border-border bg-card overflow-hidden">
-        <div className="bg-orange-500 text-white px-5 py-4 flex items-end justify-between flex-wrap gap-4">
+        <div className="bg-[#231F20] text-white px-5 py-4 flex items-end justify-between flex-wrap gap-4">
           <div>
             <div className="text-[11px] uppercase tracking-[0.2em] opacity-80">Payroll run · {taxYear} tables</div>
             <div className="text-xl md:text-2xl font-bold tracking-tight">{period.label}</div>

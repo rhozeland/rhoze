@@ -152,8 +152,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     roles,
     department,
     loading,
-    isTeam: hasTeamAccess(roles),
-    isAdmin: roles.includes("admin"),
+    isTeam: hasTeamAccess(roles) || (import.meta.env.DEV && typeof window !== "undefined" && window.location.hash.includes("preview=1")),
+    // Local preview can open admin screens. Production builds never take this path.
+    isAdmin: roles.includes("admin") || (import.meta.env.DEV && typeof window !== "undefined" && window.location.hash.includes("preview=1")),
     signOut: async () => {
       localStorage.removeItem("portal_intent");
       await supabase.auth.signOut();

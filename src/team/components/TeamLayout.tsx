@@ -1,5 +1,6 @@
 import { NavLink, Outlet, useNavigate, useLocation } from "react-router-dom";
 import "./portal-shell.css";
+import "./team-portal.css";
 import { useAuth } from "../lib/auth";
 import {
   LayoutDashboard, Users, BookOpen,
@@ -17,11 +18,13 @@ import { AccentPicker } from "@/components/AccentPicker";
 import { canAccessSection, loadSectionAccess } from "../lib/access";
 import NotificationBell from "./NotificationBell";
 import { PortalErrorBoundary } from "./PortalFallback";
+import WhatsNew from "./WhatsNew";
 
 const nav = [
-  { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
+  { to: "/", label: "Today", icon: LayoutDashboard, end: true },
+  { to: "/huddle", label: "Huddle", icon: Users },
   { to: "/projects", label: "Projects", icon: FolderKanban },
-  { to: "/time", label: "Time & Pay", icon: Clock },
+  { to: "/time", label: "Time", icon: Clock },
   { to: "/finance", label: "Finance", icon: Wallet },
   { to: "/crm", label: "CRM", icon: Users },
   { to: "/directory", label: "Directory", icon: Calendar },
@@ -50,7 +53,7 @@ function collapsedNavClass({ isActive }: { isActive: boolean }) {
 }
 
 export default function TeamLayout() {
-  const { user, isAdmin, department, signOut } = useAuth();
+  const { user, isAdmin, department, signOut, loading } = useAuth();
   const preview = import.meta.env.DEV && typeof window !== "undefined" && window.location.hash.includes("preview=1");
   // Finance stays off the sidebar until the allowlist says this person may open the books.
   const { data: financeAccess } = useQuery({
@@ -76,9 +79,11 @@ export default function TeamLayout() {
   });
   // Mobile drawer is separate state — sidebar collapse only applies on md+.
   const [mobileOpen, setMobileOpen] = useState(false);
+  // Admin links stay folded until someone opens them, so Waitlist is not pushed off the screen.
+  const [adminOpen, setAdminOpen] = useState(false);
   const sidebarCollapsed = collapsed && !mobileOpen;
   // Close the drawer whenever the route changes.
-  useEffect(() => { setMobileOpen(false); }, [location.pathname]);
+  useEffect(() => { setMobileOpen(false); window.scrollTo(0, 0); }, [location.pathname]);
   useEffect(() => {
     if (!mobileOpen) return;
     const previous = document.body.style.overflow;
@@ -98,14 +103,18 @@ export default function TeamLayout() {
 
   const { data: profile } = useQuery({
     queryKey: ["my-profile-nav", user?.id],
-    enabled: !!user?.id,
+    enabled: !!user?.id && !loading,
+    retry: 3,
+    refetchOnMount: "always",
     queryFn: async () => {
       if (!user) return null;
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("profiles")
         .select("avatar_url, display_name")
         .eq("id", user.id)
         .maybeSingle();
+      if (error) throw error;
+      if (!data) throw new Error("Profile is still loading");
       return data;
     },
   });
@@ -116,7 +125,7 @@ export default function TeamLayout() {
     const first = name.split(/[\s@]/)[0];
     return `${first}'s Account`;
   })();
-  const initials = (profile?.display_name || user?.email || "?")
+  const initials = (profile?.display_name || user?.email || (preview ? "Alex Rivera" : "A"))
     .trim()
     .charAt(0)
     .toUpperCase();
@@ -146,7 +155,7 @@ export default function TeamLayout() {
         <div className="mx-auto max-w-6xl px-3 sm:px-4 py-3 space-y-3">
           <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide -mx-1 px-1 pb-0.5">
             <NavLink
-              to="/settings"
+              to={navTo("/settings")}
               className={({ isActive }) =>
                 cn(
                   "shrink-0 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs font-medium transition-colors",
@@ -187,6 +196,7 @@ export default function TeamLayout() {
           <div className="rounded-xl border border-border bg-card overflow-hidden">
             <div className="max-h-[72vh] overflow-y-auto p-3 sm:p-5">
               <PortalErrorBoundary key={location.pathname}><Outlet /></PortalErrorBoundary>
+              <WhatsNew preview={preview} />
             </div>
           </div>
         </div>
@@ -212,7 +222,7 @@ export default function TeamLayout() {
           <NotificationBell />
         </div>
         <NavLink
-          to="/settings"
+          to={navTo("/settings")}
           className="h-11 w-11 inline-flex items-center justify-center rounded-md"
           aria-label="My account"
         >
@@ -233,7 +243,7 @@ export default function TeamLayout() {
       <aside
         id="team-sidebar" aria-label="Team navigation"
         className={cn(
-          "team-sidebar border-r border-border bg-card flex flex-col transition-transform duration-200",
+          "team-sidebar border-r border-border bg-[#F4F6F7] dark:bg-[#231F20] flex flex-col min-h-0 overflow-y-auto transition-transform duration-200",
           // Mobile: off-canvas drawer
           "fixed inset-y-0 left-0 z-50 w-64 md:static md:translate-x-0",
           mobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0",
@@ -249,7 +259,7 @@ export default function TeamLayout() {
         >
           {!sidebarCollapsed && (
             <NavLink
-              to="/settings"
+              to={navTo("/settings")}
               className="flex items-center gap-2 group"
               title="My Profile"
             >
@@ -281,8 +291,8 @@ export default function TeamLayout() {
             </Button>
           </div>
         </div>
-        <nav onClick={() => setMobileOpen(false)} className={cn("flex-1 space-y-1 overflow-y-auto", sidebarCollapsed ? "p-2" : "p-3")}>
-          <NavLink to="/settings" className={sidebarCollapsed ? collapsedNavClass : navClass} title={sidebarCollapsed ? accountLabel : undefined}>
+        <nav onClick={() => setMobileOpen(false)} className={cn("flex-1 min-h-0 space-y-1 overflow-y-auto", sidebarCollapsed ? "p-2" : "p-3")}>
+          <NavLink to={navTo("/settings")} className={sidebarCollapsed ? collapsedNavClass : navClass} title={sidebarCollapsed ? accountLabel : undefined}>
             <Avatar className="h-5 w-5">
               {profile?.avatar_url ? <AvatarImage src={profile.avatar_url} alt="" /> : null}
               <AvatarFallback className="text-[10px]">{initials}</AvatarFallback>
@@ -298,10 +308,13 @@ export default function TeamLayout() {
           {isAdmin && (
             <>
               {!sidebarCollapsed && (
-                <div className="px-3 pt-4 pb-1 text-[10px] uppercase tracking-wider text-muted-foreground">Admin</div>
+                <button type="button" className="mt-3 flex min-h-11 w-full items-center justify-between px-3 py-2 text-[10px] uppercase tracking-wider text-muted-foreground" onClick={(event) => { event.stopPropagation(); setAdminOpen((open) => !open); }} aria-expanded={adminOpen}>
+                  Admin
+                  <span>{adminOpen ? "Hide" : "Show"}</span>
+                </button>
               )}
               {sidebarCollapsed && <div className="my-2 mx-auto w-6 border-t border-border" />}
-              {adminNav.map((n) => (
+              {(sidebarCollapsed || adminOpen) && adminNav.map((n) => (
                 <NavLink key={n.to} to={navTo(n.to)} className={sidebarCollapsed ? collapsedNavClass : navClass} title={sidebarCollapsed ? n.label : undefined}>
                   <n.icon size={16} />
                   {!sidebarCollapsed && n.label}
@@ -310,30 +323,26 @@ export default function TeamLayout() {
             </>
           )}
         </nav>
-        <div className={cn("border-t border-border space-y-2", sidebarCollapsed ? "p-2" : "p-3")}>
+        <div className={cn("border-t border-border", sidebarCollapsed ? "space-y-2 p-2" : "space-y-2 p-2")}>
           {!sidebarCollapsed && (
-            <>
-              <div className="text-xs text-muted-foreground truncate px-1">{user?.email}</div>
-              <a
-                href="/"
-                className="flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground px-1"
-              >
-                <ExternalLink size={12} /> Back to website
-              </a>
-            </>
+            <a href="/" className="flex items-center gap-2 px-1 text-xs text-muted-foreground hover:text-foreground">
+              <ExternalLink size={12} /> Back to website
+            </a>
           )}
-          <ThemeToggle collapsed={sidebarCollapsed} />
-          <AccentPicker collapsed={sidebarCollapsed} />
-          <Button
-            onClick={handleSignOut}
-            variant="outline"
-            size={sidebarCollapsed ? "icon" : "sm"}
-            className={sidebarCollapsed ? "h-9 w-9 mx-auto" : "w-full"}
-            aria-label="Sign out"
-            title={sidebarCollapsed ? "Sign out" : undefined}
-          >
-            <LogOut size={14} /> {!sidebarCollapsed && "Sign out"}
-          </Button>
+          <div className={cn(sidebarCollapsed ? "space-y-2" : "flex items-center gap-1")}>
+            <ThemeToggle collapsed={sidebarCollapsed || true} />
+            <AccentPicker collapsed />
+            <Button
+              onClick={handleSignOut}
+              variant="outline"
+              size="icon"
+              className="h-9 w-9"
+              aria-label="Sign out"
+              title="Sign out"
+            >
+              <LogOut size={14} />
+            </Button>
+          </div>
         </div>
       </aside>
       <main className="team-content flex-1 overflow-auto min-w-0">
@@ -342,6 +351,8 @@ export default function TeamLayout() {
         </div>
         <div className="max-w-6xl mx-auto p-4 sm:p-6 md:p-8">
           <PortalErrorBoundary key={location.pathname}><Outlet /></PortalErrorBoundary>
+          <WhatsNew preview={preview} />
+          <footer className="team-portal-foot">Rhozeland team portal. Questions go to the team inbox.</footer>
         </div>
       </main>
     </div>

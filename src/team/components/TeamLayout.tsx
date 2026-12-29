@@ -51,7 +51,7 @@ function collapsedNavClass({ isActive }: { isActive: boolean }) {
 }
 
 export default function TeamLayout() {
-  const { user, isAdmin, department, signOut } = useAuth();
+  const { user, isAdmin, department, signOut, loading } = useAuth();
   const preview = import.meta.env.DEV && typeof window !== "undefined" && window.location.hash.includes("preview=1");
   // Finance stays off the sidebar until the allowlist says this person may open the books.
   const { data: financeAccess } = useQuery({
@@ -99,14 +99,18 @@ export default function TeamLayout() {
 
   const { data: profile } = useQuery({
     queryKey: ["my-profile-nav", user?.id],
-    enabled: !!user?.id,
+    enabled: !!user?.id && !loading,
+    retry: 3,
+    refetchOnMount: "always",
     queryFn: async () => {
       if (!user) return null;
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("profiles")
         .select("avatar_url, display_name")
         .eq("id", user.id)
         .maybeSingle();
+      if (error) throw error;
+      if (!data) throw new Error("Profile is still loading");
       return data;
     },
   });
@@ -343,6 +347,7 @@ export default function TeamLayout() {
         </div>
         <div className="max-w-6xl mx-auto p-4 sm:p-6 md:p-8">
           <PortalErrorBoundary key={location.pathname}><Outlet /></PortalErrorBoundary>
+          <footer className="team-portal-foot">Rhozeland team portal. Questions go to the team inbox.</footer>
         </div>
       </main>
     </div>

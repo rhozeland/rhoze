@@ -27,7 +27,7 @@ const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", 
 const TIME_BLOCKS = ["Morning", "Afternoon", "Evening", "Overnight"];
 
 export default function Settings() {
-  const { user, roles } = useAuth();
+  const { user, roles, loading: authLoading } = useAuth();
   const [settingsTab, setSettingsTab] = useSearchParam("tab", "profile", ["profile", "personal", "availability", "account"]);
   const qc = useQueryClient();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -35,15 +35,19 @@ export default function Settings() {
   const [editorFile, setEditorFile] = useState<File | null>(null);
 
   const preview = import.meta.env.DEV && typeof window !== "undefined" && window.location.hash.includes("preview=1");
-  const { data: profile } = useQuery({
+  const { data: profile, isLoading: profileLoading, isError: profileError } = useQuery({
     queryKey: ["my-profile", user?.id, preview],
-    enabled: !!user?.id || preview,
+    enabled: (!!user?.id && !authLoading) || preview,
+    // A first sign-in can land before the profile row is readable. Retry instead of caching an empty page.
+    retry: 3,
+    refetchOnMount: "always",
     queryFn: async () => {
       if (preview) {
         return { id: "preview-member-alex", display_name: "Alex Rivera", alias: "Alex", pronouns: "they/them", bio: "Sample profile for the portal preview.", email: "alex.rivera@example.test", avatar_url: null, department: "operations", job_title: "Sample role", phone: "416-555-0100", address: "Toronto", date_of_birth: "1994-04-12", emergency_contact_name: "Jordan Hale", emergency_contact_relation: "Friend", emergency_contact_phone: "416-555-0199" };
       }
       const { data, error } = await supabase.from("profiles").select("id, display_name, alias, pronouns, bio, email, avatar_url, department, job_title, phone, address, date_of_birth, emergency_contact_name, emergency_contact_relation, emergency_contact_phone").eq("id", user!.id).maybeSingle();
       if (error) throw error;
+      if (!data) throw new Error("Profile is still loading");
       return data;
     },
   });
@@ -235,6 +239,13 @@ export default function Settings() {
     } finally {
       setSavingPassword(false);
     }
+  }
+
+  if (!preview && (authLoading || profileLoading)) {
+    return <p className="text-sm text-muted-foreground">Loading your profile.</p>;
+  }
+  if (!preview && (profileError || !profile)) {
+    return <p className="text-sm text-muted-foreground">Your profile is still opening. Stay on this page a moment, or reload if it stays blank.</p>;
   }
 
   return (

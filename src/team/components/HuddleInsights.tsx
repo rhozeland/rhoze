@@ -231,6 +231,8 @@ export default function HuddleInsights({
           {roster.length === 0 ? (
             <p className="pm-empty">No one is on the core huddle roster yet.</p>
           ) : (
+            <>
+            <p className="pm-scroll-hint">Swipe sideways to see every column.</p>
             <div className="pm-table-wrap">
               <table className="pm-table">
                 <thead>
@@ -260,6 +262,7 @@ export default function HuddleInsights({
                 </tbody>
               </table>
             </div>
+            </>
           )}
         </section>
       )}

@@ -34,7 +34,7 @@ export default function HuddleRosterEditor({
 
   const add = async () => {
     if (!pick) return;
-    const { error } = await supabase.from("huddle_roster").upsert({ user_id: pick, active: true, sort_order: roster.length + 1 });
+    const { error } = await supabase.from("huddle_roster").upsert({ user_id: pick, group_key: "team", active: true, sort_order: roster.length + 1 });
     if (error) {
       toast({ title: "Couldn't add that person", description: error.message, variant: "destructive" });
       return;
@@ -44,7 +44,7 @@ export default function HuddleRosterEditor({
   };
 
   const remove = async (id: string) => {
-    const { error } = await supabase.from("huddle_roster").update({ active: false }).eq("user_id", id);
+    const { error } = await supabase.from("huddle_roster").update({ active: false }).eq("user_id", id).eq("group_key", "team");
     if (error) {
       toast({ title: "Couldn't update the roster", description: error.message, variant: "destructive" });
       return;

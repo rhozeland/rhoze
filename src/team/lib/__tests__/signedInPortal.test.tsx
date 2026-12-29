@@ -19,8 +19,9 @@ const admin = {
 
 const rows: Record<string, unknown> = {
   user_roles: [{ role: "admin" }],
-  huddle_roster: [{ user_id: admin.id, sort_order: 1, active: true }],
-  huddles: {
+  huddle_objectives: [],
+  huddle_roster: [{ user_id: admin.id, sort_order: 1, active: true, group_key: "team" }],
+  huddles: [{
     id: "huddle-1",
     title: "Huddle recap",
     held_at: "2026-12-28T22:30:00Z",
@@ -28,7 +29,10 @@ const rows: Record<string, unknown> = {
     decision_items: ["Ship the portal board."],
     notes: "Ship the portal board.",
     notes_url: null,
-  },
+    summary: "The board is ready for review.",
+    analysis: { themes: ["Portal"], risks: [], next: ["Review the board"] },
+    group_key: "team",
+  }],
   profiles: {
     id: admin.id,
     display_name: "Ada Lovelace",
@@ -165,7 +169,7 @@ async function openPortal(role: "admin" | "employee") {
   authMocks.onAuthStateChange.mockReturnValue({ data: { subscription: { unsubscribe: vi.fn() } } });
   window.location.hash = "#/";
   render(<Portal />);
-  const heading = await screen.findByRole("heading", { name: /priority matrix/i }, { timeout: 4000 });
+  const heading = await screen.findByRole("heading", { name: /team huddle/i }, { timeout: 4000 });
   expect(heading).toBeTruthy();
   expect(screen.queryByRole("heading", { name: /hit a problem/i })).toBeNull();
   // Phone header and desktop bar each mount a bell. Both have to stay up.

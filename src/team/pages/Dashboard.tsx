@@ -8,16 +8,16 @@ import { toast } from "@/hooks/use-toast";
 import { MoreHorizontal, Plus } from "lucide-react";
 import HuddleRecap from "../components/HuddleRecap";
 import HuddleRosterEditor from "../components/HuddleRosterEditor";
+import HuddleInsights from "../components/HuddleInsights";
 import "../components/priority-matrix.css";
 import {
   QUADRANTS,
   belongsTo,
   byDue,
-  decisionList,
   dueLabel,
   firstName,
   flagsFor,
-  huddleDateLabel,
+  onCoreBoard,
   originLabel,
   personName,
   quadrantOf,
@@ -25,7 +25,8 @@ import {
   type MatrixTask,
   type QuadKey,
 } from "../lib/priorityMatrix";
-import { PREVIEW_ME, previewHuddle, previewPeople, previewTasks } from "../lib/matrixPreview";
+import { PREVIEW_ME, previewHistory, previewHuddle, previewObjectives, previewPeople, previewTasks } from "../lib/matrixPreview";
+import type { TeamObjective } from "../lib/priorityMatrix";
 
 type ReleaseOpt = { id: string; title: string | null };
 type HuddleHead = {
@@ -36,6 +37,10 @@ type HuddleHead = {
   decision_items?: unknown;
   notes: string | null;
   notes_url: string | null;
+  summary?: string | null;
+  analysis?: unknown;
+  group_key?: string | null;
+  rqa_standard?: number | null;
 };
 
 export default function Dashboard() {
@@ -47,8 +52,12 @@ export default function Dashboard() {
   const preview = import.meta.env.DEV && previewParam === "1";
   const [previewBoard, setPreviewBoard] = useState(previewTasks);
   const [huddleOpen, setHuddleOpen] = useState(false);
+  const [recapOpen, setRecapOpen] = useState(false);
+  const [historyId, setHistoryId] = useState<string | null>(null);
   const [rosterOpen, setRosterOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
+  // Long quadrants stay short until someone asks for the rest.
+  const [openQuads, setOpenQuads] = useState<Partial<Record<QuadKey, boolean>>>({});
   const [draft, setDraft] = useState({ title: "", detail: "", quadrant: "do" as QuadKey, due: "" });
   const [editing, setEditing] = useState<string | null>(null);
   const [overQuad, setOverQuad] = useState<QuadKey | null>(null);
@@ -60,13 +69,24 @@ export default function Dashboard() {
     queryKey: ["huddle-roster"],
     enabled: !preview,
     queryFn: async () => {
-      const { data, error } = await supabase.from("huddle_roster").select("user_id, sort_order, active").eq("active", true).order("sort_order");
+      const { data, error } = await supabase.from("huddle_roster").select("user_id, sort_order, active, group_key").eq("active", true).eq("group_key", "team").order("sort_order");
       if (error) throw error;
       return data ?? [];
     },
   });
 
   const rosterIds = (rosterRows ?? []).map((row) => row.user_id);
+
+  const { data: developerRoster } = useQuery({
+    queryKey: ["huddle-roster-developers"],
+    enabled: !preview && isAdmin,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("huddle_roster").select("user_id, group_key").eq("active", true).eq("group_key", "developers");
+      if (error) throw error;
+      // Filter again in case a mock or older query ignores group_key.
+      return (data ?? []).filter((row) => row.group_key === "developers");
+    },
+  });
 
   const { data: people } = useQuery({
     queryKey: ["huddle-roster-people", rosterIds.join(",")],
@@ -104,7 +124,8 @@ export default function Dashboard() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("huddles")
-        .select("id, title, held_at, decisions, decision_items, notes, notes_url")
+        .select("id, title, held_at, decisions, decision_items, notes, notes_url, summary, analysis, group_key, rqa_standard")
+        .eq("group_key", "team")
         .order("held_at", { ascending: false })
         .limit(1)
         .maybeSingle();
@@ -113,10 +134,40 @@ export default function Dashboard() {
     },
   });
 
+  const { data: historyRows } = useQuery({
+    queryKey: ["huddle-history"],
+    enabled: !preview,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("huddles")
+        .select("id, title, held_at, decisions, decision_items, notes, notes_url, summary, analysis, group_key, rqa_standard")
+        .eq("group_key", "team")
+        .order("held_at", { ascending: false })
+        .limit(12);
+      if (error) throw error;
+      return (data ?? []) as HuddleHead[];
+    },
+  });
+
+  const { data: objectiveRows } = useQuery({
+    queryKey: ["huddle-objectives"],
+    enabled: !preview,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("huddle_objectives").select("id, key, title, detail, owner_id, sort_order, is_leading, active").eq("active", true).eq("group_key", "team").order("sort_order");
+      if (error) throw error;
+      return (data ?? []) as TeamObjective[];
+    },
+  });
+
   const roster = preview ? previewPeople : (people ?? []).slice().sort((a, b) => rosterIds.indexOf(a.id) - rosterIds.indexOf(b.id));
-  const allTasks = preview ? previewBoard : (tasks ?? []);
-  const huddle = preview ? previewHuddle : latestHuddle;
-  const decisions = decisionList(preview ? previewHuddle.decisions : (latestHuddle?.decision_items ?? latestHuddle?.decisions ?? latestHuddle?.notes));
+  const objectives = preview ? previewObjectives : (objectiveRows ?? []);
+  const allTasks = (preview ? previewBoard : (tasks ?? [])).filter(onCoreBoard);
+  const history = preview ? previewHistory : (historyRows ?? []);
+  const huddle = preview
+    ? (previewHistory.find((row) => row.id === historyId) ?? previewHuddle)
+    : (history.find((row) => row.id === historyId) ?? latestHuddle);
+  const developerItems = (preview ? previewBoard : (tasks ?? [])).filter((task) => task.huddle_group === "developers").length;
+  const developerMembers = preview ? 0 : (developerRoster ?? []).length;
   const me = preview ? PREVIEW_ME : (user?.id ?? "");
   const sharedCount = allTasks.filter((task) => task.scope === "team" && !task.done).length;
   const selected = personParam === "shared" ? "shared" : (personParam || me);
@@ -159,7 +210,7 @@ export default function Dashboard() {
     refresh();
   };
 
-  const moveTask = (id: string, key: QuadKey) => save(id, flagsFor(key));
+  const moveTask = (id: string, key: QuadKey) => save(id, { ...flagsFor(key), quadrant_manual: true });
 
   const addTask = async () => {
     if (!draft.title.trim() || !me || activeId === "") return;
@@ -267,42 +318,47 @@ export default function Dashboard() {
     return () => window.removeEventListener("pointercancel", stop);
   }, []);
 
+  useEffect(() => {
+    setOpenQuads({});
+  }, [activeId]);
+
   return (
     <div className="pm">
       <header className="pm-head">
         <div>
           <p className="pm-kicker">Rhozeland team</p>
-          <h1 className="pm-title">Priority matrix</h1>
-          <p className="pm-lead">One board per person. Grab a card to move it, or press 1 to 4.</p>
+          <h1 className="pm-title">Team Huddle</h1>
+          <p className="pm-lead pm-lead-pointer">One board per person. Grab a card to move it, or press 1 to 4.</p>
+          <p className="pm-lead pm-lead-touch">One board per person. Grab a card to move it.</p>
         </div>
         <div className="pm-actions">
           {isAdmin && !preview && (
             <button type="button" className="pm-btn pm-btn-ghost" onClick={() => setRosterOpen(true)}>Edit roster</button>
           )}
-          {(isAdmin || preview) && (
-            <button type="button" className="pm-btn" onClick={() => setHuddleOpen(true)}>Huddle recap</button>
+          <button type="button" className="pm-btn" onClick={() => setRecapOpen((open) => !open)}>
+            {recapOpen ? "Hide recap" : "Huddle recap"}
+          </button>
+          {isAdmin && !preview && (
+            <button type="button" className="pm-btn pm-btn-ghost" onClick={() => setHuddleOpen(true)}>Save huddle</button>
           )}
         </div>
       </header>
 
       {preview && <p className="pm-preview-note">Preview board with the Dec 28 huddle. Nothing here is saved.</p>}
 
-      {huddle && (
-        <section className="pm-huddle" aria-label="Latest huddle">
-          <p className="pm-kicker">Latest huddle</p>
-          <h2>{huddleDateLabel(huddle.held_at)}</h2>
-          {decisions.length > 0 ? (
-            <ul>
-              {decisions.map((item) => <li key={item}>{item}</li>)}
-            </ul>
-          ) : (
-            <p>No decisions recorded yet.</p>
-          )}
-          {huddle.notes_url && (
-            <p><a href={huddle.notes_url} target="_blank" rel="noreferrer">Open the huddle notes</a></p>
-          )}
-        </section>
-      )}
+      <HuddleInsights
+        part="top"
+        huddle={huddle ?? null}
+        history={history}
+        roster={roster}
+        tasks={allTasks}
+        activeId={activeId === "shared" ? me : activeId}
+        isAdmin={preview || isAdmin}
+        recapOpen={recapOpen}
+        onOpenHistory={setHistoryId}
+        onCloseRecap={() => setRecapOpen(false)}
+        objectives={objectives}
+      />
 
       <div className="pm-tabs" role="tablist" aria-label="Huddle boards">
         {tabPeople.map((person) => (
@@ -316,6 +372,19 @@ export default function Dashboard() {
           </button>
         )}
       </div>
+
+      <HuddleInsights
+        part="board"
+        huddle={huddle ?? null}
+        history={history}
+        roster={roster}
+        tasks={allTasks}
+        activeId={activeId === "shared" ? me : activeId}
+        isAdmin={preview || isAdmin}
+        recapOpen={recapOpen}
+        onOpenHistory={setHistoryId}
+        objectives={objectives}
+      />
 
       <div className="pm-boardbar">
         <p className="pm-board-label">{activeId === "shared" ? "Shared board" : `${nameOf(activeId)}`}</p>
@@ -360,8 +429,11 @@ export default function Dashboard() {
       )}
 
       <div className="pm-grid">
+        {/* Desktop reads as a 2x2: Do with Schedule on the first row, Delegate with Backlog below. */}
         {QUADRANTS.map((quad) => {
           const cards = openTasks.filter((task) => quadrantOf(task) === quad.key);
+          const expanded = !!openQuads[quad.key];
+          const shown = expanded ? cards : cards.slice(0, 6);
           return (
             <section
               key={quad.key}
@@ -379,7 +451,7 @@ export default function Dashboard() {
                 <p className="pm-empty">Drop a card here</p>
               ) : (
                 <div className="pm-stack">
-                  {cards.map((task) => (
+                  {shown.map((task) => (
                     <article
                       key={task.id}
                       className={`pm-card${draggingId === task.id ? " is-dragging" : ""}`}
@@ -402,8 +474,11 @@ export default function Dashboard() {
                         {task.detail && <p className="pm-card-detail">{task.detail}</p>}
                         <div className="pm-meta">
                           {dueLabel(task.due_date) && <span className="pm-mark">Due {dueLabel(task.due_date)}</span>}
-                          {originLabel(task.huddle_origin, task.carried_from) && (
+                          {task.huddle_origin !== "new" && originLabel(task.huddle_origin, task.carried_from) && (
                             <span className="pm-mark">{originLabel(task.huddle_origin, task.carried_from)}</span>
+                          )}
+                          {objectives.find((objective) => objective.id === task.objective_id) && (
+                            <span className="pm-mark pm-objective-link">{objectives.find((objective) => objective.id === task.objective_id)?.title}</span>
                           )}
                         </div>
                       </div>
@@ -452,6 +527,11 @@ export default function Dashboard() {
                       )}
                     </article>
                   ))}
+                  {cards.length > 6 && (
+                    <button type="button" className="pm-btn pm-btn-ghost pm-more" onClick={() => setOpenQuads((open) => ({ ...open, [quad.key]: !expanded }))}>
+                      {expanded ? "Show fewer" : `Show ${cards.length - 6} more`}
+                    </button>
+                  )}
                 </div>
               )}
             </section>
@@ -475,6 +555,21 @@ export default function Dashboard() {
       </section>
 
       {ghost && <div className="pm-ghost" style={{ left: ghost.x + 12, top: ghost.y + 12 }}>{ghost.title}</div>}
+
+      <HuddleInsights
+        part="after"
+        huddle={huddle ?? null}
+        history={history}
+        roster={roster}
+        tasks={allTasks}
+        activeId={activeId === "shared" ? me : activeId}
+        isAdmin={preview || isAdmin}
+        recapOpen={recapOpen}
+        onOpenHistory={setHistoryId}
+        objectives={objectives}
+        developerMembers={developerMembers}
+        developerItems={developerItems}
+      />
 
       <HuddleRecap
         open={huddleOpen}

@@ -1,10 +1,10 @@
 // Paystub history grouped by year. Imported QuickBooks rows use the same branded
 // statement as portal-generated stubs, with a quiet carried-over mark.
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { FileText, Receipt } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { formatCents, formatDate } from "../lib/format";
+import { formatCents, formatDate, isEmptyPayStub, stubGrossCents, stubNetCents, withStubAmounts } from "../lib/format";
 import { downloadPayStub } from "../lib/payStubPdf";
 import { resolveStubPeriod } from "../lib/stubPeriod";
 import { groupStubsByYear, isImportedStub } from "../lib/importedStub";
@@ -27,12 +27,24 @@ export default function PayHistory({
   openingVacationCents?: number;
 }) {
   const periodMap = useMemo(() => new Map(periods.map((period: any) => [period.id, period])), [periods]);
-  const years = useMemo(() => groupStubsByYear(stubs), [stubs]);
+  const realStubs = useMemo(() => stubs.filter((stub) => !isEmptyPayStub(stub)).map((stub) => withStubAmounts(stub)), [stubs]);
+  const years = useMemo(() => groupStubsByYear(realStubs), [realStubs]);
   const [year, setYear] = useState(years[0]?.[0] || "all");
-  const [openStubId, setOpenStubId] = useState<string | null>(stubs[0]?.id ?? null);
-  const visible = year === "all" ? stubs : (years.find(([label]) => label === year)?.[1] ?? []);
+  const [openStubId, setOpenStubId] = useState<string | null>(realStubs[0]?.id ?? null);
+  const visible = year === "all" ? realStubs : (years.find(([label]) => label === year)?.[1] ?? []);
+  const skipFirstScroll = useRef(true);
 
-  if (!stubs.length) {
+  useEffect(() => {
+    // The first stub is already open. Only scroll after someone taps View.
+    if (skipFirstScroll.current) {
+      skipFirstScroll.current = false;
+      return;
+    }
+    if (!openStubId) return;
+    document.getElementById("paystub-statement")?.scrollIntoView({ block: "start" });
+  }, [openStubId]);
+
+  if (!realStubs.length) {
     return (
       <div className="rounded-lg border border-dashed border-border p-8 text-center">
         <Receipt size={24} className="mx-auto mb-2 text-muted-foreground" />
@@ -42,13 +54,13 @@ export default function PayHistory({
     );
   }
 
-  const yearRows = year === "all" ? stubs : visible;
+  const yearRows = year === "all" ? realStubs : visible;
   const totals = yearRows.reduce((acc, stub) => ({
-    gross: acc.gross + (stub.gross_cents || 0),
+    gross: acc.gross + stubGrossCents(stub),
     cpp: acc.cpp + (stub.cpp_cents || 0) + (stub.cpp2_cents || 0),
     ei: acc.ei + (stub.ei_cents || 0),
     tax: acc.tax + (stub.fed_tax_cents || 0) + (stub.prov_tax_cents || 0),
-    net: acc.net + (stub.net_cents || 0),
+    net: acc.net + stubNetCents(stub),
   }), { gross: 0, cpp: 0, ei: 0, tax: 0, net: 0 });
 
   return (
@@ -90,9 +102,9 @@ export default function PayHistory({
                   </div>
                 </div>
                 <div className="grid w-full grid-cols-3 gap-3 text-left sm:min-w-[260px] sm:flex-1 sm:text-right">
-                  <Amount label="Gross" value={stub.gross_cents} />
+                  <Amount label="Gross" value={stubGrossCents(stub)} />
                   <Amount label="Deductions" value={stub.deductions_cents} />
-                  <Amount label="Net pay" value={stub.net_cents} strong />
+                  <Amount label="Net pay" value={stubNetCents(stub)} strong />
                 </div>
                 <span className={cn("text-[10px] font-semibold uppercase tracking-wider", stub.paid_at ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground")}>
                   {stub.paid_at ? `Paid ${formatDate(stub.paid_at)}` : "Prepared"}

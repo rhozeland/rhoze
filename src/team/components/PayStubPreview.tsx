@@ -25,7 +25,7 @@ export default function PayStubPreview({
   const showVacationBalance = stub.worker_type === "employee" && (opening > 0 || stub.vacation_accrued_cents || ytd.vacation_balance_cents != null || imported);
   const combinedTax = imported && !(Number(stub.prov_tax_cents) > 0);
   return (
-    <article className="paystub-sheet">
+    <article className="paystub-sheet" id="paystub-statement">
       <header className="paystub-sheet__head">
         <img src={logoColor} alt="" />
         <div>

@@ -8,6 +8,27 @@ import { toast } from "@/hooks/use-toast";
 import { useFinanceAccess } from "../lib/financeAccess";
 import { PREVIEW_COMPLETION_ROSTER, adminFieldLabel, staffFieldLabel, type AdminMissingField, type StaffMissingField } from "../lib/staffCompletion";
 
+function SinReceivedButton({ userId, missing, preview }: { userId: string; missing: boolean; preview?: boolean }) {
+  const qc = useQueryClient();
+  const mark = async () => {
+    if (preview) {
+      toast({ title: "Preview only", description: "SIN received is not saved in preview." });
+      return;
+    }
+    const { error } = await (supabase as any).rpc("payroll_mark_sin_received", { p_user: userId, p_received: missing });
+    if (error) toast({ title: "Couldn't update SIN", description: error.message, variant: "destructive" });
+    else {
+      toast({ title: missing ? "SIN marked received" : "SIN marked not received" });
+      qc.invalidateQueries({ queryKey: ["staff-completion-roster"] });
+    }
+  };
+  return (
+    <Button size="sm" variant="outline" className="mt-2 h-8 text-xs" onClick={mark}>
+      {missing ? "Mark SIN received" : "SIN received"}
+    </Button>
+  );
+}
+
 export default function StaffCompletionAdmin({ preview }: { preview?: boolean }) {
   const { hasFinance } = useFinanceAccess();
   const qc = useQueryClient();
@@ -57,7 +78,7 @@ export default function StaffCompletionAdmin({ preview }: { preview?: boolean })
           <h2 className="text-lg font-semibold">Profile completion</h2>
           <p className="text-sm text-muted-foreground">
             Launch once. Each current team member gets a bell notice and a DM. Community accounts are skipped.
-            Staff fill address, phone, date of birth, emergency contact, payment details, and SIN on file.
+            Staff fill address, phone, date of birth, emergency contact, and payment details. They give the full SIN privately to the owner, and finance marks it received.
             Job title, start date, and work type stay with the admin.
           </p>
         </div>
@@ -75,6 +96,7 @@ export default function StaffCompletionAdmin({ preview }: { preview?: boolean })
               <p className="mt-2"><span className="text-xs uppercase tracking-wide text-muted-foreground">Staff details</span><br />{row.profile_complete ? "Complete" : (row.missing || []).map((field: StaffMissingField) => staffFieldLabel(field)).join(", ")}</p>
               <p className="mt-2"><span className="text-xs uppercase tracking-wide text-muted-foreground">Admin details</span><br />{(row.admin_missing || []).length ? (row.admin_missing || []).map((field: AdminMissingField) => adminFieldLabel(field)).join(", ") : "Complete"}</p>
               <p className="mt-2 text-xs text-muted-foreground">Agreed: {row.agreed_at ? new Date(row.agreed_at).toLocaleString() : "Not yet"} · Asked: {row.notified_at ? "Yes" : "Not yet"}</p>
+              <SinReceivedButton userId={row.user_id} missing={(row.missing || []).includes("sin_on_file")} preview={preview} />
             </article>
           ))}
         </div>
@@ -87,6 +109,7 @@ export default function StaffCompletionAdmin({ preview }: { preview?: boolean })
                 <th className="px-3 py-2 font-medium">Admin details</th>
                 <th className="px-3 py-2 font-medium">Agreed</th>
                 <th className="px-3 py-2 font-medium">Asked</th>
+                <th className="px-3 py-2 font-medium">SIN</th>
               </tr>
             </thead>
             <tbody>
@@ -105,6 +128,7 @@ export default function StaffCompletionAdmin({ preview }: { preview?: boolean })
                   </td>
                   <td className="px-3 py-2">{row.agreed_at ? new Date(row.agreed_at).toLocaleString() : "Not yet"}</td>
                   <td className="px-3 py-2">{row.notified_at ? "Yes" : "Not yet"}</td>
+                  <td className="px-3 py-2"><SinReceivedButton userId={row.user_id} missing={(row.missing || []).includes("sin_on_file")} preview={preview} /></td>
                 </tr>
               ))}
             </tbody>

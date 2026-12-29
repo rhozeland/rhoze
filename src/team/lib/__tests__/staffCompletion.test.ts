@@ -43,7 +43,7 @@ describe("staff completion", () => {
     })).not.toContain("job_title");
   });
 
-  it("treats last 4 as SIN on file without putting digits in the missing list", () => {
+  it("does not treat last 4 alone as a received SIN", () => {
     expect(missingStaffFields({
       address: "12 Sample Street",
       phone: "416-555-0100",
@@ -54,7 +54,7 @@ describe("staff completion", () => {
       payment_method: "Interac e-Transfer",
       payment_email: "alex.pay@example.test",
       sin_last4: "1234",
-    })).toEqual([]);
+    })).toEqual(["sin_on_file"]);
   });
 
   it("links each missing field to the place it can be fixed", () => {
@@ -78,6 +78,10 @@ describe("staff completion", () => {
     expect(migration).toContain("on conflict do nothing");
     expect(migration).not.toContain("sin_full");
     expect(migration).toContain("sin_on_file");
+    expect(migration).toContain("drop function if exists public.profile_private(uuid)");
+    expect(migration).toContain("payroll_mark_sin_received");
+    expect(migration).toContain("p_sin_last4");
+    expect(migration).toContain("values (uid, p_worker_type, p_province, p_td1_federal_cents, p_td1_provincial_cents, p_extra_tax_cents, null)");
     expect(migration).toContain("staff_admin_missing_fields");
     expect(migration).toContain("payment_method");
     expect(migration).toContain("date_of_birth");
@@ -89,6 +93,7 @@ describe("imported and generated paystubs", () => {
   it("marks QuickBooks rows and groups history by year", () => {
     expect(isImportedStub(previewImportedStub)).toBe(true);
     expect(isImportedStub(previewGeneratedStub)).toBe(false);
+    expect(isImportedStub({ timesheet_period_id: null, source: null })).toBe(false);
     const years = groupStubsByYear([previewGeneratedStub, previewImportedStub]);
     expect(years[0][0]).toBe("2026");
     expect(years[0][1]).toHaveLength(2);

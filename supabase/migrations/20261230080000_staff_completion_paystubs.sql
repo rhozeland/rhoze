@@ -6,14 +6,9 @@
 -- Legal name lives on the private HR row, not the public display name.
 alter table public.profile_hr add column if not exists legal_name text;
 
--- SIN: this stack has no encrypted vault. Store only a provided flag and last 4.
--- Never store a full SIN. Never return last 4 through completion notices.
+-- SIN: T4s need the full number, given privately to the owner.
+-- This portal stores only a received flag. Never store a full SIN.
 alter table public.payroll_profiles add column if not exists sin_on_file boolean not null default false;
-
-update public.payroll_profiles
-set sin_on_file = true
-where sin_on_file is distinct from true
-  and sin_last4 ~ '^[0-9]{4}$';
 
 -- Mark imported QuickBooks stubs so history can label them without guessing from amounts.
 alter table public.pay_stubs add column if not exists source text;
@@ -21,7 +16,28 @@ alter table public.pay_stubs add column if not exists source text;
 update public.pay_stubs
 set source = 'quickbooks'
 where source is null
-  and timesheet_period_id is null;
+  and timesheet_period_id is null
+  and (
+    coalesce(gross_cents, 0) <> 0
+    or coalesce(net_cents, 0) <> 0
+    or coalesce(gross_amount, 0) <> 0
+    or coalesce(net_amount, 0) <> 0
+    or period_start is not null
+  );
+
+-- Marketing is a team role. Docs and profile reads use this check.
+create or replace function public.is_team_member(_user_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.user_roles
+    where user_id = _user_id and role in ('admin', 'employee', 'marketing')
+  )
+$$;
 
 -- HR is private: the person and finance access only. Ordinary admins keep role tools, not HR.
 drop policy if exists profile_hr_read on public.profile_hr;
@@ -35,7 +51,10 @@ create policy profile_hr_write on public.profile_hr
   using (user_id = (select auth.uid()) or public.has_finance_access())
   with check (user_id = (select auth.uid()) or public.has_finance_access());
 
-create or replace function public.profile_private(p_user uuid)
+-- Return type gains legal_name. CREATE OR REPLACE cannot change OUT columns.
+drop function if exists public.profile_private(uuid);
+
+create function public.profile_private(p_user uuid)
 returns table (
   date_of_birth date,
   phone text,
@@ -210,8 +229,8 @@ begin
   if length(btrim(coalesce(v_pay_email, ''))) = 0 then
     v_missing := v_missing || 'payment_email';
   end if;
-  -- On file means last 4 was saved, or the provided flag is set. Digits never leave this function.
-  if not coalesce(v_sin_on_file, false) and coalesce(v_sin_last4, '') !~ '^[0-9]{4}$' then
+  -- On file means finance marked the privately given SIN as received. Digits never leave this function.
+  if not coalesce(v_sin_on_file, false) then
     v_missing := v_missing || 'sin_on_file';
   end if;
   return v_missing;
@@ -496,14 +515,30 @@ begin
      or p_td1_federal_cents > 100000000 or p_td1_provincial_cents > 100000000 or p_extra_tax_cents > 1000000 then
     raise exception 'Amounts look wrong'; end if;
   if p_sin_last4 is not null and p_sin_last4 !~ '^[0-9]{4}$' then raise exception 'Enter the last 4 digits only'; end if;
-  insert into public.payroll_profiles(user_id, worker_type, province, td1_federal_cents, td1_provincial_cents, extra_tax_cents, sin_last4, sin_on_file)
-  values (uid, p_worker_type, p_province, p_td1_federal_cents, p_td1_provincial_cents, p_extra_tax_cents, p_sin_last4, p_sin_last4 is not null)
+  insert into public.payroll_profiles(user_id, worker_type, province, td1_federal_cents, td1_provincial_cents, extra_tax_cents, sin_last4)
+  values (uid, p_worker_type, p_province, p_td1_federal_cents, p_td1_provincial_cents, p_extra_tax_cents, null)
   on conflict (user_id) do update set worker_type=excluded.worker_type, province=excluded.province,
     td1_federal_cents=excluded.td1_federal_cents, td1_provincial_cents=excluded.td1_provincial_cents,
     extra_tax_cents=excluded.extra_tax_cents,
-    sin_last4=coalesce(excluded.sin_last4, public.payroll_profiles.sin_last4),
-    sin_on_file=public.payroll_profiles.sin_on_file or excluded.sin_on_file,
     updated_at=now();
+end $$;
+
+-- Finance marks that the owner received the full SIN. The number itself is never stored.
+create or replace function public.payroll_mark_sin_received(p_user uuid, p_received boolean)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if (select auth.uid()) is null or not public.has_finance_access() then
+    raise exception 'finance access required';
+  end if;
+  insert into public.payroll_profiles (user_id, sin_on_file)
+  values (p_user, coalesce(p_received, false))
+  on conflict (user_id) do update
+    set sin_on_file = coalesce(p_received, false),
+        updated_at = now();
 end $$;
 
 revoke all on function public.staff_is_current_member(uuid) from public, anon;
@@ -517,7 +552,9 @@ revoke all on function public.staff_completion_rollout() from public, anon;
 revoke all on function public.payroll_save_my_payment_email(text) from public, anon;
 revoke all on function public.payroll_save_my_pay_details(text, text) from public, anon;
 revoke all on function public.payroll_save_my_setup(text,text,bigint,bigint,bigint,text) from public, anon;
+revoke all on function public.payroll_mark_sin_received(uuid, boolean) from public, anon;
 revoke all on function public.profile_private(uuid) from public, anon;
+revoke all on function public.is_team_member(uuid) from public, anon;
 
 grant execute on function public.staff_my_completion() to authenticated;
 grant execute on function public.staff_completion_ack(text) to authenticated;
@@ -526,5 +563,7 @@ grant execute on function public.staff_completion_rollout() to authenticated;
 grant execute on function public.payroll_save_my_payment_email(text) to authenticated;
 grant execute on function public.payroll_save_my_pay_details(text, text) to authenticated;
 grant execute on function public.payroll_save_my_setup(text,text,bigint,bigint,bigint,text) to authenticated;
+grant execute on function public.payroll_mark_sin_received(uuid, boolean) to authenticated;
 grant execute on function public.profile_private(uuid) to authenticated;
 grant execute on function public.staff_is_current_member(uuid) to authenticated;
+grant execute on function public.is_team_member(uuid) to authenticated;

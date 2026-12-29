@@ -56,7 +56,7 @@ export default function MyPayrollSetup({ userId, preview }: { userId: string; pr
     const { error } = await (supabase as any).rpc("payroll_save_my_setup", {
       p_worker_type: f.worker, p_province: f.province,
       p_td1_federal_cents: toCents(f.fed || "0"), p_td1_provincial_cents: toCents(f.prov || "0"),
-      p_extra_tax_cents: toCents(f.extra || "0"), p_sin_last4: f.sin.trim() || null,
+      p_extra_tax_cents: toCents(f.extra || "0"), p_sin_last4: null,
     });
     if (!error) {
       // Payment email is saved on its own so a blank SIN field never wipes last 4.
@@ -150,10 +150,10 @@ export default function MyPayrollSetup({ userId, preview }: { userId: string; pr
       </div>
 
       <div className="space-y-1.5" id="field-sin">
-        <Label className="text-xs">{f.worker === "employee" ? "6" : "5"}. Last 4 digits of your SIN</Label>
-        <Input className="sm:w-32" inputMode="numeric" maxLength={4} placeholder={prof?.sin_on_file || prof?.sin_last4 ? "On file" : "1234"} value={f.sin} onChange={(e) => setF({ ...f, sin: e.target.value.replace(/\D/g, "") })} />
-        {/* Full SIN is never collected. Last 4 marks SIN as provided and is never shown back in full. */}
-        <p className="text-[11px] text-muted-foreground">We store only that a SIN is on file, plus the last 4 digits for T4 matching. Never enter your full SIN. The last 4 are not shown again after save.</p>
+        <Label className="text-xs">{f.worker === "employee" ? "6" : "5"}. SIN for T4s</Label>
+        {/* Full SIN is given privately to the owner. The portal stores only a received flag. */}
+        <p className="text-sm">{prof?.sin_on_file ? "Finance has marked your SIN as received." : "Give your full SIN privately to the owner. Do not type it here."}</p>
+        <p className="text-[11px] text-muted-foreground">T4s need the full SIN. This portal does not store a full SIN. Finance marks it received after the owner has it.</p>
       </div>
 
       <div className="flex gap-2">

@@ -52,7 +52,7 @@ export default function Rewards() {
     onError: (e: any) => toast({ title: "Save failed", description: e.message, variant: "destructive" }),
   });
 
-  const { data: leaderboard } = useQuery({
+  const { data: leaderboard, isLoading: balancesLoading } = useQuery({
     queryKey: ["rhoze_leaderboard", preview],
     queryFn: async () => {
       if (preview) return previewRewardBalances;
@@ -116,7 +116,10 @@ export default function Rewards() {
       <section className="space-y-3">
         <div className="text-sm font-semibold">Top balances</div>
         <div className="rounded-lg border border-border bg-card divide-y divide-border">
-          {(leaderboard ?? []).length === 0 && (
+          {balancesLoading ? (
+            // Do not flash "No balances yet" while the leaderboard is still loading.
+            <div className="p-4 text-sm text-muted-foreground">Loading balances…</div>
+          ) : (leaderboard ?? []).length === 0 && (
             <div className="p-4 text-sm text-muted-foreground">No balances yet. They will show up after the first paid project.</div>
           )}
           {(leaderboard ?? []).map((r: any) => (

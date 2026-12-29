@@ -65,8 +65,10 @@ import IframePreview from "../components/IframePreview";
 import { Progress } from "@/components/ui/progress";
 import { uploadWithProgress, type UploadState } from "../lib/uploadWithProgress";
 import TimesheetGuide from "../components/TimesheetGuide";
+import { loadCurrentTeamMemberIds } from "../lib/teamPayroll";
+import { normalizeDocAudience, type DocAudience } from "../lib/docsAudience";
 
-type Audience = "all" | "department" | "user" | "admin";
+type Audience = DocAudience;
 type DocScope = "mine" | "department" | "team" | "admin" | "manage";
 type TagFilter = "all" | string;
 
@@ -293,10 +295,9 @@ export default function Docs() {
     },
   });
 
-  // Docs query enforces the active scope at the fetch layer so the request
-  // mirrors what the RLS policy will return — never just a UI filter on top
-  // of `select *`.
-  const { data: docs } = useQuery({
+  // Load every doc this person may read. RLS still hides rows they cannot see.
+  // Tab filters run in the browser so a blank audience cannot hide a linked file.
+  const { data: docs, isLoading: docsLoading, isError: docsError, error: docsLoadError } = useQuery({
     queryKey: [
       "docs",
       scope,
@@ -315,51 +316,20 @@ export default function Docs() {
       (scope !== "admin" || canSeeAdmin) &&
       (scope !== "manage" || (isAdmin && !!focusedUserId && !!focusedMeta)),
     queryFn: async () => {
-      let query = supabase.from("docs").select("*");
-      if (scope === "mine") {
-        query = query.eq("audience", "user").eq("target_user_id", user!.id);
-      } else if (scope === "department") {
-        query = query
-          .eq("audience", "department")
-          .eq("department", myProfile!.department as any);
-      } else if (scope === "team") {
-        query = query.eq("audience", "all");
-      } else if (scope === "admin") {
-        query = query.eq("audience", "admin");
-      } else if (scope === "manage" && focusedUserId) {
-        if (manageView === "uploaded") {
-          query = query.eq("created_by", focusedUserId);
-        } else {
-          // "Accessible to them" — replicate RLS read logic for that user.
-          const fdept = focusedMeta?.profile?.department ?? null;
-          const isFocAdmin = (focusedMeta?.roles ?? []).includes("admin");
-          const isFocHr = fdept === "hr";
-          const ors: string[] = [
-            "audience.eq.all",
-            `and(audience.eq.user,target_user_id.eq.${focusedUserId})`,
-          ];
-          if (fdept) {
-            ors.push(`and(audience.eq.department,department.eq.${fdept})`);
-          }
-          if (isFocAdmin || isFocHr) {
-            ors.push("audience.eq.admin");
-          }
-          query = query.or(ors.join(","));
-        }
-      }
-      if (tagFilter !== "all") {
-        query = query.eq("tag_department", tagFilter as any);
-      }
-      const { data, error } = await query.order("created_at", { ascending: false });
+      // Load every doc this person may read, then apply the tab in the browser.
+      // A narrow audience filter was hiding linked Google Docs when the stored
+      // audience did not match the tab, and a failed query looked like an empty shelf.
+      const { data, error } = await supabase.from("docs").select("*").order("created_at", { ascending: false });
       if (error) throw error;
-      return data;
+      return data ?? [];
     },
   });
 
   const canView = (d: any): boolean => {
     if (!user?.id) return false;
     if (isAdmin) return true;
-    const audience = (d.audience ?? "all") as Audience;
+    // Blank audiences count as team-wide, matching the My Team tab.
+    const audience = normalizeDocAudience(d.audience);
     if (audience === "all") return true;
     if (audience === "user") return d.target_user_id === user.id;
     if (audience === "department") {
@@ -381,13 +351,17 @@ export default function Docs() {
     },
   });
 
-  const { data: employees } = useQuery({
+  const { data: employees, isLoading: employeesLoading } = useQuery({
     queryKey: ["docs_employee_directory"],
     enabled: isAdmin,
     queryFn: async () => {
+      // Manage is a team roster. Community and client accounts stay off this list.
+      const teamIds = await loadCurrentTeamMemberIds();
+      if (!teamIds.length) return [];
       const { data, error } = await supabase
         .from("profiles")
         .select("id, display_name, email, department")
+        .in("id", teamIds)
         .order("display_name", { ascending: true });
       if (error) throw error;
       return data ?? [];
@@ -639,13 +613,29 @@ export default function Docs() {
   });
 
   const filtered = (docs ?? [])
-    // Defense in depth — the docs query already filters by scope/tag at the
-    // fetch layer to mirror RLS, but we re-check the audience guard here so
-    // unauthorized rows can never leak into thumbnails or signed URLs.
     .filter((d: any) => canView(d))
+    .filter((d: any) => {
+      const audience = normalizeDocAudience(d.audience);
+      if (scope === "mine") return audience === "user" && d.target_user_id === user?.id;
+      if (scope === "department") return audience === "department" && d.department === myProfile?.department;
+      if (scope === "team") return audience === "all";
+      if (scope === "admin") return audience === "admin";
+      if (scope === "manage" && focusedUserId) {
+        if (manageView === "uploaded") return d.created_by === focusedUserId;
+        const fdept = focusedMeta?.profile?.department ?? null;
+        const isFocAdmin = (focusedMeta?.roles ?? []).includes("admin");
+        const isFocHr = fdept === "hr";
+        if (audience === "all") return true;
+        if (audience === "user") return d.target_user_id === focusedUserId;
+        if (audience === "department") return !!fdept && d.department === fdept;
+        if (audience === "admin") return isFocAdmin || isFocHr;
+      }
+      return true;
+    })
+    .filter((d: any) => tagFilter === "all" || d.tag_department === tagFilter)
     .filter((d: any) =>
       !q ||
-      d.title.toLowerCase().includes(q.toLowerCase()) ||
+      (d.title || "").toLowerCase().includes(q.toLowerCase()) ||
       (d.category ?? "").toLowerCase().includes(q.toLowerCase()),
     );
 
@@ -1325,7 +1315,9 @@ export default function Docs() {
                 const empty = groups.every((g) => g.people.length === 0) && orphans.length === 0;
                 return (
                   <div className="space-y-6">
-                    {empty && (
+                    {employeesLoading ? (
+                      <div className="text-sm text-muted-foreground italic px-1">Loading team members…</div>
+                    ) : empty && (
                       <div className="text-sm text-muted-foreground italic px-1">No teammates match.</div>
                     )}
                     {groups.map((g) =>
@@ -1496,7 +1488,13 @@ export default function Docs() {
             </AlertDialogContent>
           </AlertDialog>
 
-          {filtered.length === 0 ? (
+          {docsLoading ? (
+            // A blank shelf used to look like there were no files while the query was still running.
+            <div className="text-sm text-muted-foreground border border-dashed border-border rounded-lg p-8 text-center">Loading documents…</div>
+          ) : docsError ? (
+            // Surface the load error. A failed query used to look like an empty list.
+            <div className="text-sm text-destructive border border-dashed border-border rounded-lg p-8 text-center">Documents could not load. {(docsLoadError as Error)?.message || "Try again."}</div>
+          ) : filtered.length === 0 ? (
             isAdmin ? (
               <button
                 type="button"
@@ -1512,7 +1510,7 @@ export default function Docs() {
               </button>
             ) : (
               <div className="text-sm text-muted-foreground border border-dashed border-border rounded-lg p-8 text-center">
-                No docs yet.
+                No documents in this list yet.
               </div>
             )
           ) : (
@@ -1523,12 +1521,13 @@ export default function Docs() {
                 const signed = d.file_path ? signedUrls[d.file_path] : null;
                 const previewable = isDocPreviewable(d) && (d.file_path ? !!signed : true);
                 const embedUrl = d.file_url ? toEmbedUrl(d.file_url) : null;
+                const audience = normalizeDocAudience(d.audience);
                 const audienceLabel =
-                  d.audience === "department"
+                  audience === "department"
                     ? `Department · ${d.department ?? "—"}`
-                    : d.audience === "user"
+                    : audience === "user"
                       ? "Personal"
-                      : d.audience === "admin"
+                      : audience === "admin"
                         ? "Admin"
                         : "Everyone";
                 const canManage = isAdmin || d.created_by === user?.id;

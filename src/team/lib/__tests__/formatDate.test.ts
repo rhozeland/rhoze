@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDate, formatMonth, isEmptyPayStub, latestRealPayStub, parseCalendarDate, stubNetCents } from "../format";
+import { formatDate, formatMonth, isEmptyPayStub, latestRealPayStub, parseCalendarDate, stubGrossCents, stubNetCents, torontoToday, withStubAmounts } from "../format";
 
 describe("calendar dates in a negative UTC offset", () => {
   it("keeps a stored pay period on the same calendar day", () => {
@@ -32,6 +32,22 @@ describe("paystub net fallback", () => {
   });
   it("keeps net_cents when the stub already stored cents", () => {
     expect(stubNetCents({ net_cents: 8800, net_amount: 1 })).toBe(8800);
+  });
+  it("uses gross_amount dollars when gross_cents is still 0", () => {
+    expect(stubGrossCents({ gross_cents: 0, gross_amount: 268.75 })).toBe(26875);
+  });
+  it("fills cents from the dollar columns on older stubs", () => {
+    expect(withStubAmounts({ gross_cents: 0, gross_amount: 100, net_cents: 0, net_amount: 80 })).toMatchObject({
+      gross_cents: 10000,
+      net_cents: 8000,
+    });
+  });
+});
+
+describe("Toronto calendar day", () => {
+  it("keeps a Toronto evening on the same local date", () => {
+    // 8pm Toronto on Dec 29 is already Dec 30 in UTC.
+    expect(torontoToday(new Date("2026-12-30T01:00:00.000Z"))).toBe("2026-12-29");
   });
 });
 

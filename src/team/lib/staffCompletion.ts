@@ -46,7 +46,7 @@ const FIELD_COPY: Record<StaffMissingField, { label: string; href: string; domId
   emergency_contact: { label: "Emergency contact", href: "/settings?tab=personal&field=emergency-contact", domId: "field-emergency-contact" },
   payment_method: { label: "Payment method", href: "/time?view=stubs&field=payment-method", domId: "field-payment-method" },
   payment_email: { label: "Payment email", href: "/time?view=stubs&field=payment-email", domId: "field-payment-email" },
-  sin_on_file: { label: "SIN on file", href: "/time?view=stubs&field=sin", domId: "field-sin" },
+  sin_on_file: { label: "SIN given privately to the owner", href: "/time?view=stubs&field=sin", domId: "field-sin" },
 };
 
 const ADMIN_FIELD_LABEL: Record<AdminMissingField, string> = {
@@ -74,8 +74,8 @@ export function missingStaffFields(profile: StaffProfileBits): StaffMissingField
   }
   if (!filled(profile.payment_method)) missing.push("payment_method");
   if (!filled(profile.payment_email)) missing.push("payment_email");
-  const sinOnFile = !!profile.sin_on_file || /^[0-9]{4}$/.test(profile.sin_last4 || "");
-  if (!sinOnFile) missing.push("sin_on_file");
+  // Last 4 is not enough for a T4. Finance marks the full SIN received.
+  if (!profile.sin_on_file) missing.push("sin_on_file");
   return missing;
 }
 

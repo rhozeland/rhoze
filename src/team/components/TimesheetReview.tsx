@@ -163,7 +163,7 @@ export default function TimesheetReview({
 
       {open && (
         <div className="rounded-lg border border-border bg-card p-4 space-y-4">
-          <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="timesheet-review-head flex flex-wrap items-start justify-between gap-3">
             <div className="flex items-start gap-3">
               <PersonAvatar name={open.profile?.display_name || open.profile?.alias} src={open.profile?.avatar_url} size={36} />
               <div>

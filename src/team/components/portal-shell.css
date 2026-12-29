@@ -4,7 +4,9 @@ html:has(.portal-shell)::before, html:has(.portal-shell)::after, body:has(.porta
 /* The public mesh canvas keeps the last page height and leaves a long empty scroll. */
 html:has(.portal-shell) canvas.spectrum-bg { display:none !important; height:0 !important; }
 .dark:has(.portal-shell), .dark body:has(.portal-shell) { background:#231F20 !important; }
-.portal-shell { display:flex; flex-direction:column; min-height:100dvh; background:#F4F6F7; color:hsl(var(--foreground)); }
+/* Lock the window. The site header stays put, and only the portal pane scrolls, so statements never slide under the logo. */
+html:has(.portal-shell), html:has(.portal-shell) body { height:100dvh; overflow:hidden; }
+.portal-shell { display:flex; flex-direction:column; height:100dvh; min-height:100dvh; overflow:hidden; background:#F4F6F7; color:hsl(var(--foreground)); }
 /* Soft blurred glow behind Today. The later flat-paper rule is overridden so the light stays visible. */
 .portal-shell .team-layout {
   background:
@@ -13,17 +15,36 @@ html:has(.portal-shell) canvas.spectrum-bg { display:none !important; height:0 !
     #F4F6F7 !important;
 }
 .dark .portal-shell .team-layout { background: #231F20 !important; }
-.portal-shell__content { flex:1; min-width:0; display:flex; flex-direction:column; }
-.portal-shell .team-layout,.portal-shell .client-layout,.portal-shell__content > .min-h-screen:not(.team-layout):not(.client-layout) { flex:1; min-height:calc(100dvh - 76px); }
-.portal-shell .team-content { flex:1; min-height:calc(100dvh - 76px); background:transparent; }
+.portal-shell__content { flex:1; min-width:0; min-height:0; display:flex; flex-direction:column; overflow:hidden; }
+.portal-shell .team-layout,.portal-shell .client-layout,.portal-shell__content > .min-h-screen:not(.team-layout):not(.client-layout) { flex:1; min-height:0; height:100%; overflow:hidden; }
+/* Phone layout is a column so the Team bar stays put and the page pane scrolls. */
+.portal-shell .team-layout { display:flex; flex-direction:column; }
+@media(min-width:768px) { .portal-shell .team-layout { flex-direction:row; } }
+.portal-shell .portal-auth { min-height:0; height:100%; overflow:auto; }
+.portal-shell .team-content { flex:1; min-height:0; background:transparent; overflow:auto; scroll-padding-top: 2.75rem; }
 .dark .portal-shell .team-content { background:transparent; }
-.portal-shell .team-content { overflow-x:auto; }
-@media(min-width:768px) { .portal-shell .team-sidebar { position:sticky; top:0; align-self:flex-start; height:calc(100dvh - 76px - 2 * var(--site-page-gutter)); max-height:calc(100dvh - 76px - 2 * var(--site-page-gutter)); flex-shrink:0; overflow:hidden; } .portal-shell .team-sidebar nav { min-height:0; } }
-@media(max-width:900px) { .portal-shell .team-layout,.portal-shell .client-layout,.portal-shell__content > .min-h-screen:not(.team-layout):not(.client-layout) { min-height:calc(100dvh - 65px - 2 * var(--site-page-gutter)); } .portal-shell .site-nav .nav-auth-name { max-width:5rem; } .portal-shell .sn-mobile .nav-auth-wrap { display:none; } }
-/* Keep the Team portal bar under the site navbar when this portal page scrolls. */
+.portal-shell .client-layout main { flex:1; min-height:0; overflow:auto; }
+/* The desktop bell bar sticks to the top of this pane. Keep statements and review actions below it. */
+.portal-shell .paystub-sheet,
+.portal-shell .timesheet-review-head { scroll-margin-top: 2.75rem; }
+.portal-shell .timesheet-review-head {
+  position: sticky;
+  top: 2.5rem;
+  z-index: 16;
+  margin: -0.25rem -0.25rem 0;
+  padding: 0.5rem 0.25rem;
+  background: color-mix(in srgb, var(--pv-canvas, #F4F6F7) 92%, transparent);
+}
+@media(min-width:768px) { .portal-shell .team-sidebar { position:relative; top:auto; align-self:stretch; height:100%; max-height:100%; flex-shrink:0; overflow:hidden; } .portal-shell .team-sidebar nav { min-height:0; overflow:auto; } }
+@media(max-width:900px) { .portal-shell .site-nav .nav-auth-name { max-width:5rem; } .portal-shell .sn-mobile .nav-auth-wrap { display:none; } }
+/* The Team bar sits under the site header. The pane below it is what scrolls. */
 @media (max-width: 767px) {
-  /* Site bar ends at 68px. Stick the Team bar there so no empty band opens between them. */
-  .portal-shell .team-layout > header { top: 68px; margin-top: 0; background: #f4f6f7 !important; }
+  /* Phone bell sits in the Team bar, so the pane does not need the desktop offset. */
+  .portal-shell .team-content { scroll-padding-top: 0.75rem; }
+  .portal-shell .paystub-sheet,
+  .portal-shell .timesheet-review-head { scroll-margin-top: 0.75rem; }
+  .portal-shell .timesheet-review-head { top: 0; }
+  .portal-shell .team-layout > header { top: 0; margin-top: 0; background: #f4f6f7 !important; }
   .portal-shell .site-nav { margin-bottom: 0; }
   .dark .portal-shell .team-layout > header { background: #231f20 !important; }
   .portal-shell header.site-nav.rz-hd,
@@ -37,19 +58,6 @@ html:has(.portal-shell) canvas.spectrum-bg { display:none !important; height:0 !
   .dark .portal-shell header.site-nav.rz-hd,
   .dark .portal-shell header.site-nav.rz-hd.is-stuck,
   .dark .portal-shell header.site-nav.rz-hd.rz-liquid { background: #231f20 !important; }
-  /* Cover the strip behind both sticky bars so scrolled copy cannot run through the logo. */
-  .portal-shell::before {
-    content: "";
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 133px;
-    background: #f4f6f7;
-    z-index: 25;
-    pointer-events: none;
-  }
-  .dark .portal-shell::before { background: #231f20; }
 }
 @media(max-width:380px) { .portal-shell .site-nav .nav-auth-name { display:none; } }
 @media(prefers-reduced-motion:reduce) { .portal-shell .team-sidebar { transition:none; } }

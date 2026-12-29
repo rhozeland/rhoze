@@ -9,8 +9,10 @@ export function isImportedStub(stub: {
 } | null | undefined) {
   if (!stub) return false;
   if (stub.source === "quickbooks") return true;
+  if (stub.source === "portal") return false;
   if (stub.breakdown?.source === "quickbooks" || stub.breakdown?.qbo_period_start) return true;
-  return !stub.timesheet_period_id;
+  // A leftover empty row with no period is not a QuickBooks import.
+  return false;
 }
 
 export function stubYear(stub: { paid_at?: string | null; statement_pay_date?: string | null; created_at?: string | null; period_end?: string | null }) {

@@ -10,7 +10,7 @@ import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@
 import { toast } from "@/hooks/use-toast";
 import { Plus, Pencil, Loader2 } from "lucide-react";
 import { useAuth } from "../lib/auth";
-import { formatDate } from "../lib/format";
+import { formatDate, torontoToday } from "../lib/format";
 import { cn } from "@/lib/utils";
 import PayrollRun from "../components/PayrollRun";
 import PayrollSetup from "../components/PayrollSetup";
@@ -68,7 +68,7 @@ export default function TimeAndPay() {
   const [editingPeriodId, setEditingPeriodId] = useState<string | null>(null);
   const [closing, setClosing] = useState(false);
 
-  const { data: livePeriods } = useQuery({
+  const { data: livePeriods, isLoading: periodsLoading } = useQuery({
     queryKey: ["timesheet_periods"],
     enabled: !preview,
     queryFn: async () => {
@@ -97,7 +97,7 @@ export default function TimeAndPay() {
   const periodId = activePeriodId || periods?.[0]?.id || "";
   const activePeriod = periods?.find((p: any) => p.id === periodId);
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = torontoToday();
   const pastOpenPeriods = (periods ?? []).filter((p: any) => periodLooksPast(p, today) && p.is_open !== false);
 
   const [showCloseDialog, setShowCloseDialog] = useState(false);
@@ -298,7 +298,10 @@ export default function TimeAndPay() {
         />
       )}
 
-      {!periodId ? (
+      {!preview && periodsLoading ? (
+        // Wait for the period list before showing the empty Create period form.
+        <div className="text-sm text-muted-foreground border border-dashed border-border rounded-lg p-8 text-center">Loading pay periods…</div>
+      ) : !periodId ? (
         admin ? (
           <div className="space-y-3">
             <div className="text-sm text-muted-foreground border border-dashed border-border rounded-lg p-4 text-center">
@@ -435,7 +438,8 @@ function defaultBiweeklyPeriod() {
   start.setDate(ANCHOR_START.getDate() + cyclesAhead * 14);
   const end = new Date(start); end.setDate(start.getDate() + 13);
   const pay = new Date(end); pay.setDate(end.getDate() + PAYDAY_OFFSET_DAYS);
-  const iso = (d: Date) => d.toISOString().slice(0, 10);
+  // Use the Toronto calendar day so an evening default does not jump to tomorrow UTC.
+  const iso = (d: Date) => torontoToday(d);
   const fmt = (d: Date) => d.toLocaleDateString("en-CA", { month: "short", day: "numeric" });
   return {
     label: `${fmt(start)} – ${fmt(end)}, ${end.getFullYear()}`,

@@ -123,10 +123,11 @@ export default function TodayHome() {
         <section>
           <div className="today-home__row">
             <h2><span className="today-icon"><CheckSquare size={15} aria-hidden /></span> Your tasks</h2>
-            <span className="today-pill">{openTasks.length} open</span>
+            {/* Open count is every unfinished task. The list below only shows the first three. */}
+            <span className="today-pill">{mine.filter((task) => !task.done).length} open · {doneCount} of {taskTotal} done</span>
           </div>
           {/* Show the meter only after some tasks are done, so an empty bar never sits under the title. */}
-          {doneCount > 0 && <div className="today-meter" aria-label={`${doneCount} of ${taskTotal} tasks done`}><span style={{ width: `${taskProgress}%` }} /></div>}
+          {taskTotal > 0 && <div className="today-meter" aria-label={`${doneCount} of ${taskTotal} tasks done`}><span style={{ width: `${taskProgress}%` }} /></div>}
           {openTasks.length === 0 ? <p>No open tasks on your board.</p> : (
             <ul>{openTasks.map((task) => <li key={task.id}>{task.title}</li>)}</ul>
           )}

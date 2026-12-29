@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
 import { Clock, DollarSign, Loader2, Plus, Sparkles, Trash2 } from "lucide-react";
-import { formatCents, toCents } from "../lib/format";
+import { formatCents, toCents, torontoToday } from "../lib/format";
 import { cn } from "@/lib/utils";
 import TimesheetProof, { type ProofFile } from "./TimesheetProof";
 import logoColor from "@/assets/logo-color.png";
@@ -270,7 +270,7 @@ export default function TimesheetEditor({
         return;
       }
       if (!timesheet?.id) throw new Error("No timesheet");
-      const today = new Date().toISOString().slice(0, 10);
+      const today = torontoToday();
       const { error } = await supabase.from("timesheet_entries").insert({
         timesheet_id: timesheet.id, deliverable: "", work_type: "standard", hours: 0, day: today,
       } as any);

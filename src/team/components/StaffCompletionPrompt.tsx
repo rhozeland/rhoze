@@ -103,6 +103,7 @@ export default function StaffCompletionPrompt({ preview }: { preview?: boolean }
           <li>Timesheets now ask for the project, what you finished, proof when you have it, and a short wrap-up.</li>
           <li>Payroll and paystubs now live in this portal, including older statements carried over from QuickBooks.</li>
           <li>Vacation pay accrues at 4%. The stub shows the balance, including any opening amount carried in.</li>
+          <li>Give your full SIN privately to the owner. Do not type it into this portal. Finance marks it received.</li>
         </ul>
         {missing.length > 0 && (
           <div className="rounded-md border border-[#231F20]/15 bg-[#F4F6F7] p-3 text-sm dark:border-[#F4F6F7]/20 dark:bg-[#231F20]">

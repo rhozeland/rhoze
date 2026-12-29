@@ -1,7 +1,7 @@
 // Extra workspace panels: the status path, messages, deliverables, pay history, and the deposit gate.
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { DEMO_DELIVERABLE, DEMO_MESSAGES, DEMO_NOTES, DEMO_PAY, PIPELINE, nextAction, statusIndex, statusLabel } from "./portal-model";
+import { DEMO_DELIVERABLE, DEMO_MESSAGES, DEMO_NOTES, DEMO_PAY, PIPELINE, clientUpNext, nextAction, statusIndex, statusLabel } from "./portal-model";
 
 export function StatusPath({ status, children }: { status: string; children?: ReactNode }) {
   const at = statusIndex(status);
@@ -12,7 +12,7 @@ export function StatusPath({ status, children }: { status: string; children?: Re
           <li key={id} className={i === at ? "on" : i < at ? "done" : ""} aria-current={i === at ? "step" : undefined}>
             <span className="rz-status-tick" aria-hidden="true">{i < at ? "✓" : ""}</span>
             <span>{label}</span>
-            <span className="rz-status-sr">{i < at ? " — Completed" : i === at ? " — Current stage" : " — Upcoming"}</span>
+            <span className="rz-status-sr">{i < at ? ", completed" : i === at ? ", current stage" : ", upcoming"}</span>
           </li>
         ))}
       </ol>
@@ -21,8 +21,9 @@ export function StatusPath({ status, children }: { status: string; children?: Re
         <p className="rz-status-code">Current stage · {String(at + 1).padStart(2, "0")} / {String(PIPELINE.length).padStart(2, "0")}</p>
         <h2>{statusLabel(status)}</h2>
         <div className="rz-status-up-next">
-          <span>{at < PIPELINE.length - 1 ? "Up next" : "Final stage"}</span>
-          <p>{PIPELINE[at + 1]?.[1] || "Complete"}</p>
+          {/* The next line is the client's action, not the next internal status name. */}
+          <span>{at < PIPELINE.length - 1 ? "Next" : "Final stage"}</span>
+          <p>{clientUpNext(status)}</p>
         </div>
       </div>
       {children}
@@ -33,6 +34,8 @@ export function StatusPath({ status, children }: { status: string; children?: Re
 
 export function NextCard({ status, onAct }: { status: string; onAct?: () => void }) {
   const label = nextAction(status, status === "delivered");
+  // Paid and in-production rooms do not ask the client to approve the plan again.
+  if (label === "Open workspace" || label === "Waiting on Rhozeland" || label === "Waiting for approval") return null;
   return (
     <article className="rz-next">
       <div>
@@ -44,20 +47,23 @@ export function NextCard({ status, onAct }: { status: string; onAct?: () => void
   );
 }
 
-export function LiveMessages({ releaseId }: { releaseId: string }) {
+export function LiveMessages({ releaseId, title }: { releaseId: string; title?: string }) {
   const [rows, setRows] = useState<{ id: string; body: string; mine: boolean; time: string }[]>([]);
   const [text, setText] = useState("");
   const [me, setMe] = useState("");
+  const [loading, setLoading] = useState(true);
   useEffect(() => {
     let on = true;
     const bag: { channel: ReturnType<typeof supabase.channel> | null } = { channel: null };
     supabase.auth.getUser().then(({ data }) => {
       const uid = data.user?.id || "";
       if (on) setMe(uid);
+      if (!uid) { if (on) setLoading(false); return; }
       const db = supabase as any;
       db.from("rz_messages").select("id,body,author_id,created_at,read_at").eq("release_id", releaseId).order("created_at").then(({ data: list }: { data: any[] | null }) => {
         if (!on) return;
         setRows((list || []).map((row) => ({ id: row.id, body: row.body, mine: row.author_id === uid, time: new Date(row.created_at).toLocaleString() })));
+        setLoading(false);
       });
       bag.channel = supabase.channel(`rz-messages-${releaseId}`).on("postgres_changes", { event: "INSERT", schema: "public", table: "rz_messages", filter: `release_id=eq.${releaseId}` }, (payload) => {
         const row = payload.new as { id: string; body: string; author_id: string; created_at: string };
@@ -71,16 +77,19 @@ export function LiveMessages({ releaseId }: { releaseId: string }) {
     const body = text.trim();
     if (!body || !me) return;
     setText("");
-    await (supabase as any).from("rz_messages").insert({ release_id: releaseId, author_id: me, body });
+    const inserted = await (supabase as any).from("rz_messages").insert({ release_id: releaseId, author_id: me, body }).select("id").maybeSingle();
+    // In-app notify is a database trigger. Email is best-effort and must not block the chat.
+    supabase.functions.invoke("notify-workspace-message", { body: { release_id: releaseId, message_id: inserted.data?.id } }).catch(() => null);
   };
   return (
     <section className="rz-chat" aria-label="Messages">
       <header className="rz-chat-head">
         <span className="rz-avatars" aria-hidden="true"><i>R</i><i>You</i></span>
-        <div><b>Night Drive</b><small>Rhozeland</small></div>
+        <div><b>{title || "Project"}</b><small>Rhozeland</small></div>
       </header>
       <div className="rz-chat-log">
-        {rows.length === 0 && <p>Messages with Rhozeland appear here.</p>}
+        {loading && <p className="rz-chat-empty">Loading messages.</p>}
+        {!loading && rows.length === 0 && <p className="rz-chat-empty">No messages yet. Write to Rhozeland below.</p>}
         {rows.map((m) => (
           <article key={m.id} className={`rz-bubble${m.mine ? " mine" : ""}`}>
             <i aria-hidden="true">{m.mine ? "A" : "R"}</i>
@@ -130,76 +139,159 @@ export function MessageThread() {
   );
 }
 
-export function DeliverablePanel() {
-  const [note, setNote] = useState(DEMO_DELIVERABLE.comments[0].body);
-  const [state, setState] = useState("In review");
+type LiveDeliverable = { id: string; title: string; kind: string; status: string };
+
+/** Live deliverables. The client approves or asks for a change. */
+export function LiveDeliverables({ releaseId }: { releaseId: string }) {
+  const [rows, setRows] = useState<LiveDeliverable[]>([]);
+  const [note, setNote] = useState("");
+  const [err, setErr] = useState("");
+  const [loading, setLoading] = useState(true);
+  const load = () => {
+    (supabase as any).from("rz_deliverables").select("id,title,kind,status").eq("release_id", releaseId).order("created_at", { ascending: false }).then(({ data }: { data: LiveDeliverable[] | null }) => {
+      setRows(data || []);
+      setLoading(false);
+    });
+  };
+  useEffect(() => { load(); }, [releaseId]);
+  const decide = async (id: string, decision: "approved" | "changes_requested") => {
+    const { error } = await supabase.rpc("rz_decide" as never, { p_release: releaseId, p_subject: "deliverable", p_subject_id: id, p_decision: decision, p_note: note } as never);
+    if (error) { setErr("That decision did not save."); return; }
+    setNote("");
+    load();
+  };
   return (
-    <section className="rz-deliver">
-      <h2 style={{ margin: 0, fontWeight: 500 }}>{DEMO_DELIVERABLE.title}</h2>
-      <div className="rz-player">
-        <img src={DEMO_DELIVERABLE.image} alt="" />
-        <button type="button" className="rz-pill">Play</button>
-      </div>
-      <div className="rz-versions">{DEMO_DELIVERABLE.versions.map((v) => <span key={v}>{v}</span>)}</div>
-      <p className="rz-comment"><b>{DEMO_DELIVERABLE.comments[0].at}</b> {note}</p>
-      <label>Ask for a change<textarea value={note} onChange={(e) => setNote(e.target.value)} /></label>
-      <div style={{ display: "flex", gap: 8 }}>
-        <button type="button" className="rz-pill" onClick={() => setState("Approved")}>Approve</button>
-        <button type="button" className="rz-pill rz-pill--glass" onClick={() => setState("Changes asked")}>Request changes</button>
-        <span>{state}</span>
-      </div>
+    <section className="rz-deliver" aria-label="Deliverables">
+      <h2>Deliverables</h2>
+      {loading && <div className="rz-skel-card" aria-label="Loading deliverables"><p>Loading deliverables.</p></div>}
+      {!loading && rows.length === 0 && (
+        <div className="rz-empty">
+          <h2>No deliverables yet</h2>
+          <p>When Rhozeland posts a cut, you can approve it or ask for a change here.</p>
+        </div>
+      )}
+      {err && <p className="rz-banner" role="alert">{err}</p>}
+      {rows.map((row) => (
+        <article key={row.id} className="rz-note">
+          <h2>{row.title}</h2>
+          <p className="rz-deliver-meta"><span>{row.kind}</span><span className="rz-chip">{row.status.replace(/_/g, " ")}</span></p>
+          {row.status !== "approved" && (
+            <>
+              <label>Ask for a change<textarea value={note} onChange={(e) => setNote(e.target.value)} /></label>
+              <div className="rz-note-actions">
+                <button type="button" className="rz-pill" onClick={() => decide(row.id, "approved")}>Approve</button>
+                <button type="button" className="rz-pill rz-pill--glass" onClick={() => decide(row.id, "changes_requested")}>Request changes</button>
+              </div>
+            </>
+          )}
+        </article>
+      ))}
     </section>
   );
 }
 
-export function PayHistory({ onDeposit }: { onDeposit: () => void }) {
+export function DeliverablePanel({ empty = false }: { empty?: boolean }) {
+  const [note, setNote] = useState(DEMO_DELIVERABLE.comments[0].body);
+  const [state, setState] = useState("In review");
+  return (
+    <section className="rz-deliver" aria-label="Deliverables">
+      {/* Same heading rhythm as Files, Pay, and Updates. */}
+      <h2>Deliverables</h2>
+      {empty ? (
+        <div className="rz-empty">
+          <h2>No deliverables yet</h2>
+          <p>When Rhozeland posts a cut, you can approve it or ask for a change here.</p>
+        </div>
+      ) : (
+      <article className="rz-note">
+        <div className="rz-deliver-head">
+          <h2>{DEMO_DELIVERABLE.title}</h2>
+          <span className="rz-chip">{state}</span>
+        </div>
+        <div className="rz-player">
+          <img src={DEMO_DELIVERABLE.image} alt="" />
+          <button type="button" className="rz-pill">Play</button>
+        </div>
+        <div className="rz-versions">{DEMO_DELIVERABLE.versions.map((v) => <span key={v}>{v}</span>)}</div>
+        <p className="rz-comment"><b>{DEMO_DELIVERABLE.comments[0].at}</b> {note}</p>
+        <label>Ask for a change<textarea value={note} onChange={(e) => setNote(e.target.value)} /></label>
+        <div className="rz-note-actions">
+          <button type="button" className="rz-pill" onClick={() => setState("Approved")}>Approve</button>
+          <button type="button" className="rz-pill rz-pill--glass" onClick={() => setState("Changes asked")}>Request changes</button>
+        </div>
+      </article>
+      )}
+    </section>
+  );
+}
+
+export function PayHistory({ onDeposit, empty = false }: { onDeposit: () => void; empty?: boolean }) {
   return (
     <section className="rz-paylist" aria-label="Payments">
-      {DEMO_PAY.map((row) => (
+      {/* Heading lines Pay up with Files and Updates. */}
+      <h2>Pay</h2>
+      {empty && (
+        <div className="rz-empty">
+          <h2>No invoices yet</h2>
+          <p>When Rhozeland sends the proposal, the full CAD amount and the Square pay link show here.</p>
+        </div>
+      )}
+      {!empty && DEMO_PAY.map((row) => (
         <article key={row.id} className="rz-invoice">
           <div><b>{row.label}</b><div>{row.kind}</div></div>
-          <div style={{ display: "flex", gap: 8, alignItems: "center", justifyContent: "flex-end" }}>
+          <div className="rz-invoice-meta">
             <b>{row.amount}</b>
             <span className={`rz-chip ${row.status === "Paid" ? "paid" : row.status === "Due" ? "due" : ""}`}>{row.status}</span>
             {row.receipt && <span>{row.receipt}</span>}
           </div>
-          {row.id === "dep" && <button type="button" className="rz-pill" onClick={onDeposit}>Pay deposit to start</button>}
+          {row.id === "dep" && <button type="button" className="rz-pill" onClick={onDeposit}>Pay in full to start</button>}
         </article>
       ))}
-      <article className="rz-invoice">
+      {!empty && <article className="rz-invoice">
         <div><b>Points credit</b><div>Off the next invoice</div></div>
-        <b>CAD 50</b>
-        <span className="rz-chip">Ready</span>
-      </article>
+        <div className="rz-invoice-meta"><b>CAD 50</b><span className="rz-chip">Ready</span></div>
+      </article>}
     </section>
   );
 }
 
-export function UpdateFeed() {
+export function UpdateFeed({ rows }: { rows?: { id: string; body: string | null; created_at: string }[] }) {
+  const list = rows ?? DEMO_NOTES.map((n) => ({ id: n.id, body: n.body, created_at: n.time }));
   return (
     <section className="rz-thread" aria-label="Updates">
-      {DEMO_NOTES.map((n) => (
+      {/* A heading keeps the updates tab from looking like two loose notes. */}
+      <h2>Updates</h2>
+      {list.length === 0 && (
+        <div className="rz-empty">
+          <h2>No updates yet</h2>
+          <p>Notes from Rhozeland land here as the project moves.</p>
+        </div>
+      )}
+      {list.map((n) => (
         <article key={n.id} className="rz-note">
-          {n.media && <img src={n.media} alt="" />}
-          <p style={{ margin: 0 }}>{n.body}</p>
-          <small>{n.time}</small>
+          {/* Body size matches the rest of Overview. The time stays visible under the note. */}
+          <p>{n.body}</p>
+          <small>{n.created_at}</small>
         </article>
       ))}
     </section>
   );
 }
 
-export function DepositGate({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function DepositGate({ open, onClose, amount, project, onPay }: { open: boolean; onClose: () => void; amount?: string; project?: string; onPay?: () => void }) {
   const [busy, setBusy] = useState(false);
   if (!open) return null;
   return (
     <div className="rz-deposit" role="presentation" onClick={onClose}>
-      <form role="dialog" aria-labelledby="rz-deposit-title" onClick={(e) => e.stopPropagation()} onSubmit={(e) => { e.preventDefault(); setBusy(true); }}>
+      <form role="dialog" aria-labelledby="rz-deposit-title" onClick={(e) => e.stopPropagation()} onSubmit={(e) => { e.preventDefault(); setBusy(true); onPay?.(); }}>
         <div className="rz-grab" />
         <p>Rhozeland</p>
-        <h2 id="rz-deposit-title">Pay deposit to start</h2>
-        <strong>CAD 2,500</strong>
-        <p>The full deposit. The project starts when Square confirms it.</p>
+        <h2 id="rz-deposit-title">Pay in full to start</h2>
+        {/* The project name tells the client which invoice this sheet belongs to. */}
+        {project && <p className="rz-deposit-project">{project}</p>}
+        <strong>{amount || "CAD"}</strong>
+        <p>Pay the full project price in CAD. Rhozeland starts the work after this payment.</p>
+        <p>Payment is handled securely by Square.</p>
         <button className="rz-pill" type="submit" disabled={busy}>{busy ? "Opening Square" : "Pay with card"}</button>
         <button type="button" className="rz-pill rz-pill--glass" onClick={onClose}>Close</button>
       </form>

@@ -58,7 +58,10 @@
     var scale = coarse ? 0.75 : 0.85, fpsCap = coarse ? 30 : 45;
     var raf = 0, last = 0, t0 = performance.now(), visible = true;
     function resize(){
-      var w = Math.max(1, Math.round(innerWidth * scale)), hgt = Math.max(1, Math.round(innerHeight * scale));
+      // Match the canvas to the full document, not just the first screen.
+      var pageH = Math.max(innerHeight, root.scrollHeight, document.body ? document.body.scrollHeight : 0);
+      canvas.style.height = pageH + 'px';
+      var w = Math.max(1, Math.round(innerWidth * scale)), hgt = Math.max(1, Math.round(pageH * scale));
       if (canvas.width !== w || canvas.height !== hgt) { canvas.width = w; canvas.height = hgt; gl.viewport(0, 0, w, hgt); }
       if (reduce) draw(t0 + 12000);
     }
@@ -73,6 +76,7 @@
     }
     function onVis(){ visible = !document.hidden; if (visible && !reduce && !raf) loop(performance.now()); }
     resize(); addEventListener('resize', resize); document.addEventListener('visibilitychange', onVis);
+    if (window.ResizeObserver) new ResizeObserver(resize).observe(document.body || root);
     canvas.addEventListener('webglcontextlost', function(e){ e.preventDefault(); visible = false; canvas.dataset.fallback = 'true'; });
     if (reduce) draw(t0 + 12000); else loop(performance.now());
     return { destroy: function(){ cancelAnimationFrame(raf); removeEventListener('resize', resize); document.removeEventListener('visibilitychange', onVis); }, fallback: false };

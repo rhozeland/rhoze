@@ -46,16 +46,20 @@ export function CreatorPass({ userId }: { userId: string }) {
 }
 const PASS_BENEFITS = [
   { icon: ShoppingBag, label: "Rhozeland merch", copy: "Objects and apparel in the Shop.", href: "/shop" },
-  { icon: CalendarClock, label: "Book sessions", copy: "Credits cover a 20-minute call with the team.", href: "/create.html" },
-  { icon: Rocket, label: "Fund your project", copy: "Put rewards toward your own project’s budget.", href: "/create.html" },
+  { icon: CalendarClock, label: "Book sessions", copy: "Credits cover a 20-minute call with the team.", href: "/start" },
+  { icon: Rocket, label: "Fund your project", copy: "Put rewards toward your own project’s budget.", href: "/start" },
 ];
 export function PassBenefits() {
   const [perCredit, setPerCredit] = useState<number | null>(null);
   useEffect(() => {
     let live = true;
-    (db.rpc as any)("my_call_credits").then(({ data }: any) => {
-      const n = Number(data?.[0]?.rhoze_per_credit);
-      if (live && n > 0) setPerCredit(n);
+    // Signed-out visitors must not call this function. The live grant is authenticated only.
+    supabase.auth.getSession().then(({ data: session }) => {
+      if (!session.session) return;
+      (db.rpc as any)("my_call_credits").then(({ data }: any) => {
+        const n = Number(data?.[0]?.rhoze_per_credit);
+        if (live && n > 0) setPerCredit(n);
+      });
     });
     return () => { live = false; };
   }, []);

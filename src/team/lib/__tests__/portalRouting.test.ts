@@ -12,7 +12,7 @@ describe("shared account portal routing", () => {
     expect(portalDestination(["client"], "team")).toBeNull();
   });
   it("keeps explicit client entry for dual-role accounts", () => {
-    expect(portalDestination(["admin", "client"], "client")).toBe("/client/home");
+    expect(portalDestination(["admin", "client"], "client")).toBe("/dashboard");
   });
   it("lets dual-role accounts choose when there is no intent", () => {
     expect(portalDestination(["employee", "client"], null)).toBeNull();

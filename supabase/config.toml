@@ -9,6 +9,18 @@ verify_jwt = false
 [functions.google-drive-list]
 verify_jwt = true
 
+[functions.google-drive-project-folder]
+verify_jwt = true
+
+[functions.google-drive-workspace-files]
+verify_jwt = true
+
+[functions.google-calendar-book]
+verify_jwt = true
+
+[functions.notify-workspace-message]
+verify_jwt = true
+
 [functions.payments-webhook]
 verify_jwt = false
 

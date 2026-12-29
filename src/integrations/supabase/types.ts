@@ -107,7 +107,9 @@ export type Database = {
         Row: {
           created_at: string
           email: string
+          google_event_id: string | null
           id: string
+          meet_url: string | null
           name: string
           notes: string | null
           paid_credits: number
@@ -124,7 +126,9 @@ export type Database = {
         Insert: {
           created_at?: string
           email: string
+          google_event_id?: string | null
           id?: string
+          meet_url?: string | null
           name: string
           notes?: string | null
           paid_credits?: number
@@ -140,7 +144,9 @@ export type Database = {
         Update: {
           created_at?: string
           email?: string
+          google_event_id?: string | null
           id?: string
+          meet_url?: string | null
           name?: string
           notes?: string | null
           paid_credits?: number
@@ -1533,6 +1539,25 @@ export type Database = {
         }
         Relationships: []
       }
+      huddle_groups: {
+        Row: {
+          created_at: string
+          key: string
+          label: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          key: string
+          label: string
+        }
+        Update: {
+          created_at?: string
+          key?: string
+          label?: string
+        }
+        Relationships: []
+      }
       huddle_items: {
         Row: {
           huddle_id: string
@@ -1569,6 +1594,46 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      huddle_objectives: {
+        Row: {
+          active: boolean
+          detail: string | null
+          group_key: string
+          id: string
+          is_leading: boolean
+          key: string
+          owner_id: string | null
+          sort_order: number
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          detail?: string | null
+          group_key?: string
+          id?: string
+          is_leading?: boolean
+          key: string
+          owner_id?: string | null
+          sort_order?: number
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          detail?: string | null
+          group_key?: string
+          id?: string
+          is_leading?: boolean
+          key?: string
+          owner_id?: string | null
+          sort_order?: number
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       huddle_recap_sends: {
         Row: {
@@ -1612,65 +1677,6 @@ export type Database = {
           },
         ]
       }
-      huddle_objectives: {
-        Row: {
-          active: boolean
-          detail: string | null
-          group_key: string
-          id: string
-          key: string
-          is_leading: boolean
-          owner_id: string | null
-          sort_order: number
-          title: string
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          active?: boolean
-          detail?: string | null
-          group_key?: string
-          id?: string
-          key: string
-          is_leading?: boolean
-          owner_id?: string | null
-          sort_order?: number
-          title: string
-          updated_at?: string
-        }
-        Update: {
-          active?: boolean
-          detail?: string | null
-          group_key?: string
-          id?: string
-          key?: string
-          is_leading?: boolean
-          owner_id?: string | null
-          sort_order?: number
-          title?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      huddle_groups: {
-        Row: {
-          created_at: string
-          key: string
-          label: string
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          key: string
-          label: string
-        }
-        Update: {
-          created_at?: string
-          key?: string
-          label?: string
-        }
-        Relationships: []
-      }
       huddle_roster: {
         Row: {
           active: boolean
@@ -1701,7 +1707,7 @@ export type Database = {
           {
             foreignKeyName: "huddle_roster_user_id_fkey"
             columns: ["user_id"]
-            isOneToOne: true
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -1709,28 +1715,28 @@ export type Database = {
       }
       huddles: {
         Row: {
+          analysis: NonNullable<Json>
           created_at: string
           created_by: string | null
-          analysis: Json
           decision_items: NonNullable<Json>
           decisions: string | null
           group_key: string
           held_at: string
           id: string
           notes: string | null
-          summary: string | null
           notes_url: string | null
           recap_requested_at: string | null
           recap_sent_at: string | null
           rqa_standard: number | null
           source_doc_id: string | null
+          summary: string | null
           title: string
         }
         ComputedFields: never
         Insert: {
+          analysis?: NonNullable<Json>
           created_at?: string
           created_by?: string | null
-          analysis?: Json
           decision_items?: NonNullable<Json>
           decisions?: string | null
           group_key?: string
@@ -1746,13 +1752,12 @@ export type Database = {
           title: string
         }
         Update: {
-          analysis?: Json
+          analysis?: NonNullable<Json>
           created_at?: string
           created_by?: string | null
           decision_items?: NonNullable<Json>
           decisions?: string | null
           group_key?: string
-          summary?: string | null
           held_at?: string
           id?: string
           notes?: string | null
@@ -1761,6 +1766,7 @@ export type Database = {
           recap_sent_at?: string | null
           rqa_standard?: number | null
           source_doc_id?: string | null
+          summary?: string | null
           title?: string
         }
         Relationships: []
@@ -3558,6 +3564,8 @@ export type Database = {
           creator_email: string | null
           creator_name: string
           current_step: number
+          drive_folder_id: string | null
+          drive_folder_url: string | null
           fee_pct: number
           fingerprint: string | null
           fingerprinted_at: string | null
@@ -3596,6 +3604,8 @@ export type Database = {
           creator_email?: string | null
           creator_name?: string
           current_step?: number
+          drive_folder_id?: string | null
+          drive_folder_url?: string | null
           fee_pct?: number
           fingerprint?: string | null
           fingerprinted_at?: string | null
@@ -3633,6 +3643,8 @@ export type Database = {
           creator_email?: string | null
           creator_name?: string
           current_step?: number
+          drive_folder_id?: string | null
+          drive_folder_url?: string | null
           fee_pct?: number
           fingerprint?: string | null
           fingerprinted_at?: string | null
@@ -4206,39 +4218,48 @@ export type Database = {
         Row: {
           audience: string
           created_at: string | null
+          drive_file_id: string | null
           id: string
           kind: string
           milestone_id: string | null
+          mime_type: string | null
           name: string | null
           release_id: string
           size_bytes: number | null
           storage_path: string
           uploaded_by: string | null
+          web_view_link: string | null
         }
         ComputedFields: never
         Insert: {
           audience?: string
           created_at?: string | null
+          drive_file_id?: string | null
           id?: string
           kind: string
           milestone_id?: string | null
+          mime_type?: string | null
           name?: string | null
           release_id: string
           size_bytes?: number | null
           storage_path: string
           uploaded_by?: string | null
+          web_view_link?: string | null
         }
         Update: {
           audience?: string
           created_at?: string | null
+          drive_file_id?: string | null
           id?: string
           kind?: string
           milestone_id?: string | null
+          mime_type?: string | null
           name?: string | null
           release_id?: string
           size_bytes?: number | null
           storage_path?: string
           uploaded_by?: string | null
+          web_view_link?: string | null
         }
         Relationships: [
           {
@@ -4404,6 +4425,22 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      rz_mail_keys: {
+        Row: {
+          created_at: string
+          idempotency_key: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          idempotency_key: string
+        }
+        Update: {
+          created_at?: string
+          idempotency_key?: string
+        }
+        Relationships: []
       }
       rz_messages: {
         Row: {
@@ -5166,14 +5203,14 @@ export type Database = {
           done: boolean
           due_date: string | null
           huddle_group: string
-          objective_id: string | null
-          quadrant_manual: boolean
           huddle_id: string | null
           huddle_origin: string | null
           id: string
           important: boolean
           notes: string | null
+          objective_id: string | null
           owner_id: string
+          quadrant_manual: boolean
           release_id: string | null
           scope: string
           source_key: string | null
@@ -5194,14 +5231,14 @@ export type Database = {
           done?: boolean
           due_date?: string | null
           huddle_group?: string
-          objective_id?: string | null
-          quadrant_manual?: boolean
           huddle_id?: string | null
           huddle_origin?: string | null
           id?: string
           important?: boolean
           notes?: string | null
+          objective_id?: string | null
           owner_id: string
+          quadrant_manual?: boolean
           release_id?: string | null
           scope?: string
           source_key?: string | null
@@ -5221,14 +5258,14 @@ export type Database = {
           done?: boolean
           due_date?: string | null
           huddle_group?: string
-          objective_id?: string | null
-          quadrant_manual?: boolean
           huddle_id?: string | null
           huddle_origin?: string | null
           id?: string
           important?: boolean
           notes?: string | null
+          objective_id?: string | null
           owner_id?: string
+          quadrant_manual?: boolean
           release_id?: string | null
           scope?: string
           source_key?: string | null
@@ -5242,6 +5279,13 @@ export type Database = {
             columns: ["huddle_id"]
             isOneToOne: false
             referencedRelation: "huddles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tasks_objective_id_fkey"
+            columns: ["objective_id"]
+            isOneToOne: false
+            referencedRelation: "huddle_objectives"
             referencedColumns: ["id"]
           },
           {
@@ -6056,6 +6100,44 @@ export type Database = {
         Args: { p_id: string; p_reply: string }
         Returns: undefined
       }
+      finance_assign_first_owner: {
+        Args: { p_user_id: string }
+        Returns: undefined
+      }
+      finance_grant_access: {
+        Args: { p_role?: string; p_user_id: string }
+        Returns: undefined
+      }
+      finance_my_access: { Args: Record<PropertyKey, never>; Returns: Json }
+      finance_open_project_payments: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          amount_cents: number
+          due_date: string
+          id: string
+          label: string
+          project_title: string
+        }[]
+      }
+      finance_payroll_months: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          employer_cost_cents: number
+          gross_cents: number
+          month: string
+          net_cents: number
+          stub_count: number
+        }[]
+      }
+      finance_payroll_remittances: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          amount_cents: number
+          month: string
+          remitted_on: string
+        }[]
+      }
+      finance_revoke_access: { Args: { p_user_id: string }; Returns: undefined }
       get_checkout_outcome: {
         Args: { _session_id: string }
         Returns: {
@@ -6065,27 +6147,12 @@ export type Database = {
           project_id: string
         }[]
       }
-      finance_assign_first_owner: { Args: { p_user_id: string }; Returns: undefined }
-      finance_grant_access: { Args: { p_role?: string; p_user_id: string }; Returns: undefined }
-      finance_my_access: { Args: Record<PropertyKey, never>; Returns: Json }
-      finance_open_project_payments: {
-        Args: Record<PropertyKey, never>
-        Returns: { amount_cents: number; due_date: string | null; id: string; label: string; project_title: string | null }[]
-      }
-      finance_payroll_months: {
-        Args: Record<PropertyKey, never>
-        Returns: { employer_cost_cents: number; gross_cents: number; month: string; net_cents: number; stub_count: number }[]
-      }
-      finance_payroll_remittances: {
-        Args: Record<PropertyKey, never>
-        Returns: { amount_cents: number; month: string; remitted_on: string }[]
-      }
-      finance_revoke_access: { Args: { p_user_id: string }; Returns: undefined }
       get_package_stripe_lookup: { Args: { _slug: string }; Returns: string }
       has_active_subscription: {
         Args: { check_env?: string; user_uuid: string }
         Returns: boolean
       }
+      has_finance_access: { Args: Record<PropertyKey, never>; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -6093,6 +6160,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_finance_owner: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_project_member: {
         Args: { _project_id: string; _user_id: string }
         Returns: boolean
@@ -6158,6 +6226,8 @@ export type Database = {
           creator_email: string | null
           creator_name: string
           current_step: number
+          drive_folder_id: string | null
+          drive_folder_url: string | null
           fee_pct: number
           fingerprint: string | null
           fingerprinted_at: string | null
@@ -6306,6 +6376,8 @@ export type Database = {
           creator_email: string | null
           creator_name: string
           current_step: number
+          drive_folder_id: string | null
+          drive_folder_url: string | null
           fee_pct: number
           fingerprint: string | null
           fingerprinted_at: string | null
@@ -6451,6 +6523,17 @@ export type Database = {
       }
       rz_accept_intake: { Args: { p_intake: string }; Returns: string }
       rz_accept_proposal: { Args: { p_release: string }; Returns: undefined }
+      rz_analysis_object: { Args: { p_analysis: Json }; Returns: Json }
+      rz_apply_meeting_item: {
+        Args: {
+          p_actor: string
+          p_existing_huddle: boolean
+          p_group: string
+          p_huddle: string
+          p_item: Json
+        }
+        Returns: string
+      }
       rz_assign_client: {
         Args: { p_assignee: string; p_release: string }
         Returns: undefined
@@ -6496,6 +6579,23 @@ export type Database = {
         Args: { ids: string[] }
         Returns: undefined
       }
+      rz_my_client_projects: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          answers: Json
+          client_status: string
+          cover_url: string
+          id: string
+          kind: string
+          status: string
+          title: string
+          updated_at: string
+        }[]
+      }
+      rz_next_rqa_standard: {
+        Args: { p_exclude?: string; p_held_at: string }
+        Returns: number
+      }
       rz_notify:
         | {
             Args: { p_body: string; p_release: string; p_user: string }
@@ -6512,7 +6612,12 @@ export type Database = {
             }
             Returns: undefined
           }
+      rz_objective_id: {
+        Args: { p_group: string; p_key: string }
+        Returns: string
+      }
       rz_on_deposit_paid: { Args: { p_release: string }; Returns: undefined }
+      rz_open_workspace: { Args: { p_id: string }; Returns: Json }
       rz_owns_release: { Args: { _rid: string }; Returns: boolean }
       rz_owns_release_path: { Args: { _name: string }; Returns: boolean }
       rz_paste_estimate: {
@@ -6524,16 +6629,32 @@ export type Database = {
         }
         Returns: string
       }
+      rz_post_deliverable: {
+        Args: {
+          p_kind: string
+          p_note: string
+          p_path: string
+          p_release: string
+          p_title: string
+        }
+        Returns: string
+      }
+      rz_post_update: {
+        Args: { p_body: string; p_release: string }
+        Returns: string
+      }
+      rz_project_calls: {
+        Args: { p_release: string }
+        Returns: {
+          booking_id: string
+          meet_url: string
+          slot_end: string
+          slot_start: string
+          status: string
+        }[]
+      }
       rz_release_reader: { Args: { _rid: string }; Returns: boolean }
       rz_reward_amount: { Args: { p_kind: string }; Returns: number }
-      rz_save_meeting_tasks: {
-        Args: { p_group_key?: string; p_items: Json; p_kind: string; p_source_doc_id: string }
-        Returns: number
-      }
-      rz_save_objectives: {
-        Args: { p_group_key?: string; p_objectives: Json }
-        Returns: number
-      }
       rz_save_huddle: {
         Args: { p_items: Json; p_notes: string; p_title: string }
         Returns: string
@@ -6566,6 +6687,19 @@ export type Database = {
         }
         Returns: string
       }
+      rz_save_meeting_tasks: {
+        Args: {
+          p_group_key?: string
+          p_items: Json
+          p_kind: string
+          p_source_doc_id: string
+        }
+        Returns: number
+      }
+      rz_save_objectives: {
+        Args: { p_group_key?: string; p_objectives: Json }
+        Returns: number
+      }
       rz_send_huddle_recap: { Args: { p_huddle: string }; Returns: Json }
       rz_send_proposal: {
         Args: {
@@ -6584,16 +6718,24 @@ export type Database = {
         Args: { p_release: string; p_status: string }
         Returns: undefined
       }
+      rz_set_drive_folder: {
+        Args: { p_folder_id: string; p_folder_url: string; p_release: string }
+        Returns: undefined
+      }
       rz_slugify: { Args: { _t: string }; Returns: string }
       rz_write_huddle: {
         Args: {
           p_actor: string
+          p_analysis?: Json
           p_decisions: string
+          p_group_key?: string
           p_held_at: string
           p_items: Json
           p_notes: string
           p_notes_url: string
+          p_rqa_standard?: number
           p_source_doc_id: string
+          p_summary?: string
           p_title: string
         }
         Returns: string

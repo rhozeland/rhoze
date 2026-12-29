@@ -42,7 +42,7 @@ export default function TakeToRhozeOS({ project, startOpen = false, embed = fals
   );
 
   const opener = asCard
-    ? <button type="button" className="rz-backers" onClick={() => setOpen(true)}><span><b>Continue</b></span></button>
+    ? <button type="button" className="rz-backers" onClick={() => setOpen(true)}><span><b>Continue</b><small>Open a private draft for this project.</small></span>{/* Visible pill so this row matches Approve and Accept. */}<span className="rz-pill">Continue</span></button>
     : <button type="button" className="rz-pill" onClick={() => setOpen(true)}>Continue</button>;
   const sheet = (
     <>

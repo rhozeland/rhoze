@@ -48,6 +48,12 @@ export default defineConfig(({ mode }) => ({
           const query = req.url.includes("?") ? req.url.slice(req.url.indexOf("?")) : "";
           req.url = "/shop.html" + query;
         }
+        if (req.url && /^\/book(?:\.html)?\/?(?:\?|$)/.test(req.url)) {
+          res.statusCode = 302;
+          res.setHeader("Location", "/start");
+          res.end();
+          return;
+        }
         if (req.url && /^\/auth\/?(?:\?|$)/.test(req.url)) {
           const query = req.url.includes("?") ? req.url.slice(req.url.indexOf("?")) : "";
           req.url = "/auth.html" + query;

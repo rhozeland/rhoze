@@ -92,6 +92,11 @@ if (teamJump) {
   if (PROJECTS_GONE.has(portfolioSlug)) location.replace("/discover.html");
   else if (PROJECT_SLUG_ALIASES[portfolioSlug]) location.replace(`/project/${PROJECT_SLUG_ALIASES[portfolioSlug]}${location.search}${location.hash}`);
   else createRoot(el).render(<PortfolioPage slug={portfolioSlug} />);
+} else if (/^\/workspace\/?$/.test(location.pathname)) {
+  // Bare /workspace is the client home, not the public homepage.
+  location.replace("/dashboard" + location.search);
+} else if (/^\/book\/?$/.test(location.pathname)) {
+  location.replace("/start" + location.search);
 } else if (workspaceMatch) {
   document.documentElement.classList.add("release-mode");
   const el = document.createElement("div");
@@ -109,7 +114,8 @@ if (teamJump) {
   const el = document.createElement("div");
   el.id = "release-root";
   document.body.appendChild(el);
-  const demo = new URLSearchParams(location.search).get("demo") === "1";
+  // Demo records stay on the local server. A production client always sees their own account.
+  const demo = import.meta.env.DEV && new URLSearchParams(location.search).get("demo") === "1";
   createRoot(el).render(<ClientDashboard demo={demo} />);
 } else if (/^\/me\/?$/.test(location.pathname)) {
   document.documentElement.classList.add("release-mode");

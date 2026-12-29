@@ -19,8 +19,31 @@ export function timingSafeEqual(a: string, b: string) {
   return out === 0;
 }
 
-export function squareHost(environment: string | undefined) {
-  return environment === "production" ? "https://connect.squareup.com" : "https://connect.squareupsandbox.com";
+export const SQUARE_VERSION = "2026-11-18";
+export const DEFAULT_SQUARE_LOCATION_ID = "DDWDTXBFW3T4R";
+export const SQUARE_GATEWAY = "https://connector-gateway.lovable.dev/square";
+
+/** Unset environment is production. Only an explicit sandbox value uses the test host. */
+export function squareEnvironment(environment: string | undefined) {
+  return environment === "sandbox" ? "sandbox" : "production";
 }
 
-export const SQUARE_VERSION = "2026-11-18";
+export function squareHost(environment: string | undefined) {
+  return squareEnvironment(environment) === "production" ? "https://connect.squareup.com" : "https://connect.squareupsandbox.com";
+}
+
+export function squareLocationId(locationId: string | undefined) {
+  return String(locationId || "").trim() || DEFAULT_SQUARE_LOCATION_ID;
+}
+
+/** Signature checks need the same URL Square posts to. Fall back to this project's webhook function. */
+export function squareWebhookUrl(explicit: string | undefined, supabaseUrl: string | undefined) {
+  const set = String(explicit || "").trim();
+  if (set) return set;
+  const base = String(supabaseUrl || "").replace(/\/$/, "");
+  return base ? `${base}/functions/v1/square-webhook` : "";
+}
+
+export function squareConnectionKey(apiKey: string | undefined, liveKey: string | undefined) {
+  return String(apiKey || liveKey || "").trim();
+}

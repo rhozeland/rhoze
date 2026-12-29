@@ -144,6 +144,47 @@ html.rz-start #rz-ink { display: none !important; }
 .rz-start-error { margin: 14px 0 0; color: #8a3030; font: 400 14px/1.4 Inter, sans-serif; }
 
 .rz-start-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 22px; }
+.rz-start-book {
+  /* Wider than the old 520px well, so a desktop day chip is not cut in half. */
+  width: min(100%, 640px); margin: 16px auto 0; display: grid; gap: 4px;
+  padding: 16px 14px 16px; border-radius: 22px;
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow: inset 0 0 0 1px rgba(35, 31, 32, 0.08);
+}
+/* A long booking step starts under the nav, so the heading never slides off the top. */
+.rz-flow.rz-lab.rz-start .rz-stage:has(.rz-start-book) { align-content: start; padding: 88px 20px 40px; }
+.rz-start-book .rz-start-chips { margin-top: 8px; }
+.rz-flow.rz-lab.rz-start .rz-stage:has(.rz-start-book) .rz-start-next { margin-top: 16px; }
+/* Compact the call step so day and time chips sit on the first screen, not below the fold. */
+.rz-flow.rz-lab.rz-start .rz-stage:has(.rz-start-book) .rz-start-title {
+  margin-bottom: 12px;
+  font-size: clamp(1.55rem, 3.2vw, 2.35rem);
+}
+.rz-flow.rz-lab.rz-start .rz-stage:has(.rz-start-book) .rz-start-choices { gap: 8px; margin-top: 0; }
+.rz-flow.rz-lab.rz-start .rz-stage:has(.rz-start-book) .rz-start-choice { padding: 10px 14px; }
+.rz-flow.rz-lab.rz-start .rz-stage:has(.rz-start-book) .rz-start-chips { margin-top: 8px; }
+.rz-flow.rz-lab.rz-start .rz-stage:has(.rz-start-book) .rz-start-skip { margin-top: 8px; }
+.rz-flow.rz-lab.rz-start .rz-stage:has(.rz-start-book) .rz-start-book { margin-top: 10px; padding: 10px 12px 12px; }
+/* Day chips wrap, so a phone never clips the next date. */
+.rz-start-book .rz-start-days {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  overflow: visible;
+  mask-image: none;
+}
+.rz-start-book .rz-start-days button { flex: 0 0 auto; }
+/* Times share the day's left edge, so leftover chips sit in a grid instead of a centered leftover. */
+.rz-start-book .rz-start-times { justify-content: flex-start; }
+.rz-start-empty {
+  display: grid; gap: 4px; margin-top: 8px; padding: 12px 4px 4px;
+  color: rgba(35, 31, 32, 0.82);
+}
+.rz-start-empty b { font: 500 15px/1.3 Inter, sans-serif; }
+.rz-start-empty span { font: 400 14px/1.4 Inter, sans-serif; color: rgba(35, 31, 32, 0.58); }
+/* Desktop days can sit in the center of the booking well. */
+@media (min-width: 721px) {
+  .rz-start-book .rz-start-days { justify-content: center; }
+}
 .rz-start-chips button, .rz-start-choice {
   border: 1px solid rgba(35, 31, 32, 0.16);
   border-radius: 999px;
@@ -215,6 +256,12 @@ html.rz-start #rz-ink { display: none !important; }
 @media (max-width: 720px) {
   .rz-flow.rz-lab.rz-start .rz-stage { padding: 96px 16px 48px; }
   .rz-start-bar { top: 78px; }
+  /* Phone booking keeps the same compact rhythm under the shorter header. */
+  .rz-flow.rz-lab.rz-start .rz-stage:has(.rz-start-book) { padding: 72px 16px 28px; overflow: visible; }
+  /* Phone booking grows with the time list, so later chips stay on the page. */
+  .rz-flow.rz-lab.rz-start:has(.rz-start-book) { overflow: visible; min-height: 100dvh; }
+  .rz-flow.rz-lab.rz-start .rz-stage:has(.rz-start-book) .rz-start-title { font-size: 1.7rem; }
+  .rz-flow.rz-lab.rz-start .rz-stage:has(.rz-start-book) .rz-start-choice span { font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .rz-start-title { transition: none; }

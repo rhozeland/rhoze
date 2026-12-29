@@ -24,7 +24,8 @@ function SinReceivedButton({ userId, missing, preview }: { userId: string; missi
   };
   return (
     <Button size="sm" variant="outline" className="mt-2 h-8 text-xs" onClick={mark}>
-      {missing ? "Mark SIN received" : "SIN received"}
+      {/* The label names the click, including when the SIN is already marked received. */}
+      {missing ? "Mark SIN received" : "Mark SIN not received"}
     </Button>
   );
 }

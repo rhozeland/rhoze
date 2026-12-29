@@ -66,10 +66,19 @@ import { Progress } from "@/components/ui/progress";
 import { uploadWithProgress, type UploadState } from "../lib/uploadWithProgress";
 import TimesheetGuide from "../components/TimesheetGuide";
 import { loadCurrentTeamMemberIds } from "../lib/teamPayroll";
-import { normalizeDocAudience, type DocAudience } from "../lib/docsAudience";
+import { docIsReadable, docOnShelf, normalizeDocAudience, type DocAudience, type DocShelf } from "../lib/docsAudience";
 
 type Audience = DocAudience;
-type DocScope = "mine" | "department" | "team" | "admin" | "manage";
+type DocScope = DocShelf;
+
+// Local preview mirrors the live shelf: no audience is "all".
+const PREVIEW_OWNER_ID = "preview-owner";
+const PREVIEW_DOCS = [
+  ...Array.from({ length: 5 }, (_, i) => ({ id: `preview-admin-${i}`, title: `Admin handbook ${i + 1}`, audience: "admin", department: null, target_user_id: null, category: "admin", created_at: "2026-12-01T00:00:00Z", file_url: null, file_path: null, is_required: false })),
+  ...Array.from({ length: 5 }, (_, i) => ({ id: `preview-hr-${i}`, title: `HR guide ${i + 1}`, audience: "department", department: "hr", target_user_id: null, category: "hr", created_at: "2026-12-02T00:00:00Z", file_url: null, file_path: null, is_required: false })),
+  { id: "preview-ops-1", title: "Operations checklist", audience: "department", department: "operations", target_user_id: null, category: "operations", created_at: "2026-12-03T00:00:00Z", file_url: null, file_path: null, is_required: false },
+  { id: "preview-personal-1", title: "Owner notes", audience: "user", department: null, target_user_id: PREVIEW_OWNER_ID, category: "personal", created_at: "2026-12-04T00:00:00Z", file_url: null, file_path: null, is_required: false },
+];
 type TagFilter = "all" | string;
 
 const DEPARTMENT_STYLES: Record<string, string> = {
@@ -173,10 +182,13 @@ function formatBytes(b: number | null | undefined) {
 
 export default function Docs() {
   const qc = useQueryClient();
-  const { user, isAdmin } = useAuth();
+  const { user, isAdmin, department: authDepartment } = useAuth();
+  const preview = import.meta.env.DEV && typeof window !== "undefined" && window.location.hash.includes("preview=1");
+  const viewerId = preview ? PREVIEW_OWNER_ID : user?.id;
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
-  const [scope, setScope] = useState<DocScope>("team");
+  // Open on every doc this person can already read. My Team is empty when nothing is audience all.
+  const [scope, setScope] = useState<DocScope>("readable");
   const [tagFilter, setTagFilter] = useState<TagFilter>("all");
   const [form, setForm] = useState<DocForm>(EMPTY_FORM);
   const [uploadState, setUploadState] = useState<UploadState>("idle");
@@ -215,9 +227,9 @@ export default function Docs() {
 
   // Resolve the caller's department first — the docs query relies on it to
   // mirror the server-side RLS rules at the fetch layer.
-  const { data: myProfile } = useQuery({
-    queryKey: ["docs_my_profile", user?.id],
-    enabled: !!user?.id,
+  const { data: myProfile, isLoading: profileLoading } = useQuery({
+    queryKey: ["docs_my_profile", user?.id, preview],
+    enabled: !!user?.id && !preview,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("profiles")
@@ -229,13 +241,16 @@ export default function Docs() {
     },
   });
 
-  const isHr = myProfile?.department === "hr";
+  // Auth already loaded department. Do not hide My Department while a second profile read finishes.
+  const viewerDepartment = preview ? "operations" : (myProfile?.department ?? authDepartment ?? null);
+  const isHr = viewerDepartment === "hr";
   const canSeeAdmin = isAdmin || isHr;
+  const viewer = { id: viewerId, isAdmin, department: viewerDepartment };
 
-  // If the user loses admin/HR access while on the admin scope, reset to team.
+  // If the user loses admin/HR access while on the admin scope, go back to the readable shelf.
   useEffect(() => {
     if (scope === "admin" && !canSeeAdmin) {
-      setScope("team");
+      setScope("readable");
     }
   }, [scope, canSeeAdmin]);
 
@@ -248,14 +263,14 @@ export default function Docs() {
 
   // If a non-admin somehow lands on "manage", fall back to team.
   useEffect(() => {
-    if (scope === "manage" && !isAdmin) setScope("team");
+    if (scope === "manage" && !isAdmin) setScope("readable");
   }, [scope, isAdmin]);
 
   // Dynamically load all department values that exist across profiles and docs
   // so the filter chips and dropdowns always reflect the current system state.
   const { data: departments } = useQuery({
-    queryKey: ["departments"],
-    enabled: !!user?.id,
+    queryKey: ["departments", preview],
+    enabled: !!user?.id && !preview,
     queryFn: async () => {
       const [pRes, dRes, tRes] = await Promise.all([
         supabase.from("profiles").select("department").not("department", "is", null),
@@ -311,39 +326,23 @@ export default function Docs() {
       (focusedMeta?.roles ?? []).join(","),
     ],
     enabled:
-      !!user?.id &&
-      (scope !== "department" || !!myProfile?.department) &&
-      (scope !== "admin" || canSeeAdmin) &&
+      (!!user?.id || preview) &&
       (scope !== "manage" || (isAdmin && !!focusedUserId && !!focusedMeta)),
     queryFn: async () => {
+      if (preview) return PREVIEW_DOCS;
       // Load every doc this person may read, then apply the tab in the browser.
-      // A narrow audience filter was hiding linked Google Docs when the stored
-      // audience did not match the tab, and a failed query looked like an empty shelf.
+      // RLS still hides rows they cannot see. A failed query used to look like an empty shelf.
       const { data, error } = await supabase.from("docs").select("*").order("created_at", { ascending: false });
       if (error) throw error;
       return data ?? [];
     },
   });
 
-  const canView = (d: any): boolean => {
-    if (!user?.id) return false;
-    if (isAdmin) return true;
-    // Blank audiences count as team-wide, matching the My Team tab.
-    const audience = normalizeDocAudience(d.audience);
-    if (audience === "all") return true;
-    if (audience === "user") return d.target_user_id === user.id;
-    if (audience === "department") {
-      return !!myProfile?.department && d.department === myProfile.department;
-    }
-    if (audience === "admin") {
-      return myProfile?.department === "hr";
-    }
-    return false;
-  };
+  const canView = (d: any): boolean => docIsReadable(d, viewer);
 
   const { data: completions } = useQuery({
-    queryKey: ["doc_completions", user?.id],
-    enabled: !!user?.id,
+    queryKey: ["doc_completions", user?.id, preview],
+    enabled: !!user?.id && !preview,
     queryFn: async () => {
       const { data, error } = await supabase.from("doc_completions").select("doc_id").eq("user_id", user!.id);
       if (error) throw error;
@@ -352,8 +351,8 @@ export default function Docs() {
   });
 
   const { data: employees, isLoading: employeesLoading } = useQuery({
-    queryKey: ["docs_employee_directory"],
-    enabled: isAdmin,
+    queryKey: ["docs_employee_directory", preview],
+    enabled: isAdmin && !preview,
     queryFn: async () => {
       // Manage is a team roster. Community and client accounts stay off this list.
       const teamIds = await loadCurrentTeamMemberIds();
@@ -615,22 +614,17 @@ export default function Docs() {
   const filtered = (docs ?? [])
     .filter((d: any) => canView(d))
     .filter((d: any) => {
-      const audience = normalizeDocAudience(d.audience);
-      if (scope === "mine") return audience === "user" && d.target_user_id === user?.id;
-      if (scope === "department") return audience === "department" && d.department === myProfile?.department;
-      if (scope === "team") return audience === "all";
-      if (scope === "admin") return audience === "admin";
       if (scope === "manage" && focusedUserId) {
-        if (manageView === "uploaded") return d.created_by === focusedUserId;
         const fdept = focusedMeta?.profile?.department ?? null;
-        const isFocAdmin = (focusedMeta?.roles ?? []).includes("admin");
-        const isFocHr = fdept === "hr";
-        if (audience === "all") return true;
-        if (audience === "user") return d.target_user_id === focusedUserId;
-        if (audience === "department") return !!fdept && d.department === fdept;
-        if (audience === "admin") return isFocAdmin || isFocHr;
+        return docOnShelf(d, "manage", viewer, {
+          userId: focusedUserId,
+          department: fdept,
+          isAdmin: (focusedMeta?.roles ?? []).includes("admin"),
+          isHr: fdept === "hr",
+          uploadedOnly: manageView === "uploaded",
+        });
       }
-      return true;
+      return docOnShelf(d, scope, viewer);
     })
     .filter((d: any) => tagFilter === "all" || d.tag_department === tagFilter)
     .filter((d: any) =>
@@ -845,6 +839,7 @@ export default function Docs() {
             <>
               <h1 className="text-2xl font-semibold">Docs & Training</h1>
               <p className="text-sm text-muted-foreground">Internal handbook, SOPs, training materials.</p>
+              {preview && <p className="text-xs text-muted-foreground">Sample shelf. Nothing here is saved.</p>}
             </>
           )}
         </div>
@@ -1217,6 +1212,7 @@ export default function Docs() {
             <div className="flex max-w-full min-w-0 items-center gap-1 overflow-x-auto rounded-full border border-border bg-muted/40 p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {(
                 [
+                  { id: "readable" as const, label: "All documents", Icon: FileText },
                   { id: "mine" as const, label: "My Documents", Icon: UserIcon },
                   { id: "department" as const, label: "My Department", Icon: Users },
                   { id: "team" as const, label: "My Team", Icon: Users },
@@ -1488,7 +1484,7 @@ export default function Docs() {
             </AlertDialogContent>
           </AlertDialog>
 
-          {docsLoading ? (
+          {docsLoading || (!preview && profileLoading && scope === "department" && !viewerDepartment) ? (
             // A blank shelf used to look like there were no files while the query was still running.
             <div className="text-sm text-muted-foreground border border-dashed border-border rounded-lg p-8 text-center">Loading documents…</div>
           ) : docsError ? (

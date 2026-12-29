@@ -15,7 +15,7 @@ html.tl-history{scroll-padding-top:108px}
 
 .ab-hero{max-width:1120px;margin:0 auto;padding:112px 28px 36px;box-sizing:border-box}
 .ab-hero h1{margin:0;max-width:14ch;font:500 clamp(2.8rem,6.4vw,5.4rem)/.94 Inter,sans-serif;letter-spacing:-.045em;color:var(--ab-ink)}
-.ab-hero-copy{display:grid;gap:6px;margin:22px 0 28px;max-width:46ch}
+.ab-hero-copy{display:grid;gap:6px;margin:22px 0 28px;max-width:62ch}
 .ab-hero-copy p{margin:0;font:400 clamp(1.02rem,1.4vw,1.18rem)/1.45 Inter,sans-serif;color:var(--ab-ink)}
 
 .ab-film,.ab-stage,.ab-stage-loop,.ab-still{margin:0}
@@ -43,6 +43,7 @@ html.tl-history{scroll-padding-top:108px}
 .ab-chapter-copy .tl-years{margin:0;font:500 13px/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ab-soft)}
 .ab-chapter-copy .tl-copy{margin-top:16px;max-width:42ch;font:400 1.05rem/1.55 Inter,sans-serif}
 
+/* Phone bleed runs edge to edge. Desktop bleed starts after the year rail and meets the right edge. */
 .ab-bleed-media{width:100vw;margin-left:calc(50% - 50vw);padding:0}
 .ab-bleed-media .ab-loop,.ab-bleed-media .ab-film-frame,.ab-bleed-media img{border-radius:0}
 .ab-bleed-media figcaption{max-width:1120px;margin:12px auto 0;padding:0 28px;box-sizing:border-box}
@@ -79,7 +80,7 @@ html.tl-history{scroll-padding-top:108px}
 .ab-arrow:focus-visible{outline:2px solid #231F20;outline-offset:3px}
 
 /* One ink chapter, so the production years read as a different room. */
-.ab-chapter.is-ink{width:100vw;margin-left:calc(50% - 50vw);padding:96px max(28px,calc(50vw - 560px)) 48px;background:#231F20;color:#F4F6F7;box-sizing:border-box}
+.ab-chapter.is-ink{width:100vw;margin-left:calc(50% - 50vw);padding:96px 28px 48px;background:#231F20;color:#F4F6F7;box-sizing:border-box}
 .ab-chapter.is-ink .ab-yearmark,.ab-chapter.is-ink h2,.ab-chapter.is-ink .tl-copy,.ab-chapter.is-ink .tl-code,.ab-chapter.is-ink .tl-years,.ab-chapter.is-ink figcaption,.ab-chapter.is-ink .ab-caption{color:#F4F6F7}
 .ab-chapter.is-ink .tl-years,.ab-chapter.is-ink figcaption,.ab-chapter.is-ink .ab-caption{color:#D5D0D1}
 .ab-chapter.is-ink .tl-code::before{background:#F4F6F7}
@@ -114,8 +115,14 @@ html.tl-history{scroll-padding-top:108px}
   .ab-page .tl-rail-line{display:block;position:absolute;left:-10px;top:8px;bottom:8px;width:1px;background:var(--ab-line)}
   .ab-page .tl-rail-line>span{display:block;width:100%;height:100%;background:#231F20;transform-origin:top center}
   .ab-hero,.ab-page .tl-story,.ab-page .tl-column,.ab-close{padding-left:148px;padding-right:40px;max-width:1240px}
-  .ab-bleed-media figcaption{padding-left:148px;padding-right:40px;max-width:1240px}
-  .ab-chapter.is-ink{padding-left:148px;padding-right:40px}
+  /* Story and column both carried the rail inset, which pushed chapters right of the hero. Keep the inset once. */
+  .ab-page .tl-column{padding-left:0;padding-right:0;max-width:none}
+  /* The story column is centered, so bleed math uses that left edge instead of 50vw. */
+  .ab-page{--ab-col-left:calc((100vw - min(1240px, 100vw)) / 2 + 148px)}
+  .ab-bleed-media{width:calc(100vw - 156px);margin-left:calc(156px - var(--ab-col-left))}
+  .ab-bleed-media figcaption{padding-left:calc(var(--ab-col-left) - 156px);padding-right:40px;max-width:none}
+  .ab-chapter.is-ink{width:calc(100vw - 148px);margin-left:calc(148px - var(--ab-col-left));padding-left:calc(var(--ab-col-left) - 148px);padding-right:40px}
+  .ab-chapter.is-ink .ab-bleed-media{width:auto;margin-left:0}
 }
 
 @media(max-width:1099px){
@@ -124,7 +131,8 @@ html.tl-history{scroll-padding-top:108px}
   .ab-progress-fill{grid-column:1;grid-row:1;display:block;height:2px;background:#231F20;border-radius:99px}
   .ab-progress b{font:500 11px/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--ab-ink)}
   .ab-hero{padding:104px 20px 24px}
-  .ab-page .tl-story,.ab-page .tl-column,.ab-close{padding-left:20px;padding-right:20px}
+  .ab-page .tl-story,.ab-close{padding-left:20px;padding-right:20px}
+  .ab-page .tl-column{padding-left:0;padding-right:0;max-width:none}
   .ab-chapter{padding-top:56px;scroll-margin-top:140px}
   .ab-podcast{scroll-margin-top:140px}
   .ab-card{flex:0 0 84%;max-width:84%}

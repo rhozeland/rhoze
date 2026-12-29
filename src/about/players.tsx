@@ -24,8 +24,9 @@ export function AmbientLoop({ item, className = "" }: { item: TlLoop; className?
     const video = videoRef.current;
     if (!video || !showVideo) return;
     const showLive = () => {
-      // Runner's Club opens on a black frame, so the poster stays until the picture is real.
-      if (item.holdPoster && video.currentTime < 0.28) {
+      // Keep the poster up until a real frame is moving, so a black opening never covers the still.
+      const readyAt = item.holdPoster ? 0.28 : 0.08;
+      if (video.readyState < 2 || video.currentTime < readyAt) {
         setLive(false);
         return;
       }

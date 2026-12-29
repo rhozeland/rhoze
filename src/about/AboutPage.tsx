@@ -272,7 +272,7 @@ function ChapterBlock({ era, active }: { era: TlChapter; active: boolean }) {
                 alt={era.stage.alt}
                 width={era.stage.width}
                 height={era.stage.height}
-                loading="lazy"
+                loading="eager"
                 decoding="async"
               />
             </DepthFrame>

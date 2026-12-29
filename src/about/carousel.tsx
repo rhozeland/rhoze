@@ -2,7 +2,7 @@ import { useRef, type KeyboardEvent } from "react";
 import { AmbientLoop } from "./players";
 import type { TlMedia } from "./timeline";
 
-/** Horizontal snap track for a chapter's stills and loops, with keys and pill buttons. */
+/** Horizontal snap track for a chapter's stills and loops, with keys and round arrow buttons. */
 export function ChapterCarousel({ media, label }: { media: TlMedia[]; label: string }) {
   const trackRef = useRef<HTMLDivElement>(null);
 
@@ -59,17 +59,18 @@ export function ChapterCarousel({ media, label }: { media: TlMedia[]; label: str
                 />
               )}
             </div>
+            {/* Captions sit under the picture so they never cover the artwork. */}
             <p className="ab-caption">{item.caption}</p>
           </article>
         ))}
       </div>
       {many && (
         <div className="ab-carousel-nav">
-          <button type="button" className="ab-pill" onClick={() => move(-1)} aria-label={`Previous pictures for ${label}`}>
-            Previous
+          <button type="button" className="ab-arrow" onClick={() => move(-1)} aria-label={`Previous pictures for ${label}`}>
+            <span aria-hidden="true">←</span>
           </button>
-          <button type="button" className="ab-pill" onClick={() => move(1)} aria-label={`Next pictures for ${label}`}>
-            Next
+          <button type="button" className="ab-arrow" onClick={() => move(1)} aria-label={`Next pictures for ${label}`}>
+            <span aria-hidden="true">→</span>
           </button>
         </div>
       )}

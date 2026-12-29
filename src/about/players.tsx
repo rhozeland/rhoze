@@ -80,22 +80,42 @@ export function AmbientLoop({ item, className = "" }: { item: TlLoop; className?
   );
 }
 
-/** Inline origin film with native controls: play, seek, volume, and fullscreen. */
-export function OriginFilm({ film }: { film: TlFilm }) {
+/** Inline origin film. A large play control starts it, then native controls take over. */
+export function OriginFilm({ film, featured = false }: { film: TlFilm; featured?: boolean }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [started, setStarted] = useState(false);
+
+  const play = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    setStarted(true);
+    video.play().catch(() => undefined);
+  };
+
   return (
-    <figure className="ab-film">
-      <video
-        controls
-        playsInline
-        preload="metadata"
-        poster={film.poster}
-        width={film.width}
-        height={film.height}
-        aria-label={film.caption}
-      >
-        <source src={film.src} type="video/mp4" />
-        <source src={film.hls} type="application/vnd.apple.mpegurl" />
-      </video>
+    <figure className={`ab-film${featured ? " is-hero" : ""}${started ? " is-started" : ""}`}>
+      <div className="ab-film-frame">
+        <video
+          ref={videoRef}
+          controls={started}
+          playsInline
+          preload="metadata"
+          poster={film.poster}
+          width={film.width}
+          height={film.height}
+          aria-label={film.caption}
+          onPlay={() => setStarted(true)}
+        >
+          <source src={film.src} type="video/mp4" />
+          <source src={film.hls} type="application/vnd.apple.mpegurl" />
+        </video>
+        {!started && (
+          <button type="button" className="ab-film-play" onClick={play}>
+            <span className="ab-film-play-mark" aria-hidden="true" />
+            Play the film
+          </button>
+        )}
+      </div>
       <figcaption>{film.caption}</figcaption>
     </figure>
   );

@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
-import { ERAS, ORIGIN_FILM, PODCAST_FEATURED, TIMELINE_INTRO } from "./timeline";
+import { ERAS, INTRO_LINES, ORIGIN_FILM, PODCAST_FEATURED, TIMELINE_INTRO } from "./timeline";
 import { PODCAST } from "../podcast/catalog";
 
 const banned = /creative house|\bstudio\b|music video|part 1|part 2|rhozeos|indolestic|catacombs|saunoa|toronto wholesale meats|songwriting camp|—/i;
@@ -36,8 +36,10 @@ describe("about timeline", () => {
       "Where Rhozeland is now",
     ]);
     expect(ERAS[0]?.years.startsWith("2016")).toBe(true);
+    expect(INTRO_LINES).toHaveLength(3);
     expect(TIMELINE_INTRO.toLowerCase()).toContain("toronto content house");
     expect(TIMELINE_INTRO.toLowerCase()).toMatch(/artists|live events|worlds|brand/);
+    expect(ERAS.map((era) => era.layout)).toEqual(["bleed", "albums", "layers", "night", "ink", "worlds", "close"]);
     const blob = TIMELINE_INTRO + JSON.stringify(ERAS) + JSON.stringify(PODCAST_FEATURED);
     expect(blob).not.toMatch(banned);
     expect(blob).not.toMatch(removed);
@@ -66,6 +68,9 @@ describe("about timeline", () => {
     expect(footer).not.toMatch(/href: "\/podcast"/);
     expect(shared).not.toMatch(/\['podcast', 'Podcast', '\/podcast'\]/);
     expect(about).toContain('id="podcast"');
+    expect(about).toContain("OriginFilm");
+    expect(about).toContain("INTRO_LINES");
+    expect(about).toContain("Ten years of making things together");
     expect(about).toContain("/podcast/${episode.slug}");
     expect(about).not.toContain('href="/podcast"');
     expect(about).not.toContain("Watch all");

@@ -37,21 +37,31 @@ export type TlFilm = {
 
 export type TlMedia = TlStill | TlLoop | TlFilm;
 
+export type TlLayout = "bleed" | "albums" | "layers" | "night" | "ink" | "worlds" | "close";
+
 export type TlChapter = {
   id: string;
   code: string;
   years: string;
+  yearMark: string;
   title: string;
   copy: string;
   rail: string;
+  layout: TlLayout;
   stage: TlMedia;
   media: TlMedia[];
 };
 
 const bunny = "https://vz-4c4059c7-b21.b-cdn.net";
 
-export const TIMELINE_INTRO =
-  "Rhozeland started in Toronto in 2016 as a circle of friends sharing hip-hop, basketball, and late-night sessions. Ten years later, that same independent spirit drives a Toronto content house that films, edits, and ships for artists, brands, and live stages while building its own community and original worlds.";
+// Three short lines for the opening. The joined string stays available for tests and metadata.
+export const INTRO_LINES = [
+  "Rhozeland started in Toronto in 2016 as a circle of friends.",
+  "Hip-hop, basketball, and late-night sessions came first.",
+  "Ten years later, that same spirit drives a Toronto content house for artists, brands, and original worlds.",
+] as const;
+
+export const TIMELINE_INTRO = INTRO_LINES.join(" ");
 
 export const ORIGIN_FILM: TlFilm = {
   kind: "film",
@@ -70,10 +80,21 @@ export const ERAS: TlChapter[] = [
     id: "chapter-01",
     code: "01",
     years: "2016 to 2017",
+    yearMark: "2016",
     title: "A circle of friends",
     rail: "Friends",
-    copy: "Before there was a company or a lease, there was a neighbourhood group in Toronto bonded by hip-hop, basketball, and freestyle sessions. Friends passed beats, cameras, and ideas back and forth until making things together became the routine.",
-    stage: ORIGIN_FILM,
+    layout: "bleed",
+    copy: "Before there was a company or a lease, there was a neighbourhood group in Toronto. Hip-hop, basketball, and freestyle sessions held them together. Making things side by side became the routine.",
+    stage: {
+      kind: "loop",
+      src: `${bunny}/0c686880-5d8a-4b79-be48-12c2ca383339/play_1080p.mp4`,
+      hls: `${bunny}/0c686880-5d8a-4b79-be48-12c2ca383339/playlist.m3u8`,
+      poster: "/about/ch01-park-friends.webp",
+      alt: "Friends from the early crew sitting together at a Toronto park.",
+      caption: "Friends from the early crew sitting together at a Toronto park.",
+      width: 1920,
+      height: 1080,
+    },
     media: [
       {
         kind: "loop",
@@ -118,9 +139,11 @@ export const ERAS: TlChapter[] = [
     id: "chapter-02",
     code: "02",
     years: "2018 to 2020",
+    yearMark: "2018",
     title: "The first releases",
     rail: "Releases",
-    copy: "Sessions turned into finished records, cover art, and visualizers. In 2018, JulzMadeThisOne released two full albums with the crew: Blast Processing in March and Sensimelia later that year. On July 9, 2020, the group incorporated as Rhozeland Manifesto Design Inc. That October, Straightdizzy released Gotta Go featuring MARV on Collection, Vol. 2.",
+    layout: "albums",
+    copy: "Sessions turned into finished records. In 2018, JulzMadeThisOne released Blast Processing and Sensimelia with the crew. On July 9, 2020, the group incorporated as Rhozeland Manifesto Design Inc. That October, Straightdizzy released Gotta Go featuring MARV.",
     stage: {
       kind: "still",
       src: "/about/ch02-blast-processing.webp",
@@ -164,9 +187,11 @@ export const ERAS: TlChapter[] = [
     id: "chapter-03",
     code: "03",
     years: "2021",
+    yearMark: "2021",
     title: "First creative home",
     rail: "First home",
-    copy: "In 2021 the crew opened its first dedicated space on College St. in Toronto. Acoustic panels, monitors, and cloud lights made one room a shared home for recording, mixing, and visual shoots. That same year JulzMadeThisOne released 1998, with a yellow cassette run.",
+    layout: "layers",
+    copy: "In 2021 the crew opened its first dedicated space on College St. Acoustic panels, monitors, and cloud lights made one room a shared home. That same year JulzMadeThisOne released 1998, with a yellow cassette run.",
     stage: {
       kind: "loop",
       src: `${bunny}/409f5811-dda9-4e19-b02c-2447bbbd2580/play_720p.mp4`,
@@ -211,9 +236,11 @@ export const ERAS: TlChapter[] = [
     id: "chapter-04",
     code: "04",
     years: "2023 to 2026",
+    yearMark: "2023",
     title: "Building the community",
     rail: "Community",
-    copy: "The work was never only about the camera. From 2023, open sessions and live rooms brought Toronto artists, engineers, and founders together. In May 2026 that community took a weekly shape with The Rhoze Podcast.",
+    layout: "night",
+    copy: "From 2023, open sessions and live rooms brought Toronto artists, engineers, and founders together. In May 2026 that community took a weekly shape with The Rhoze Podcast.",
     stage: {
       kind: "loop",
       src: `${bunny}/74fa2e61-8caf-4daa-bfeb-10588f55d4b4/play_1080p.mp4`,
@@ -259,9 +286,11 @@ export const ERAS: TlChapter[] = [
     id: "chapter-05",
     code: "05",
     years: "2023 to 2026",
+    yearMark: "2023",
     title: "Becoming a content house",
     rail: "Content house",
-    copy: "What began with in-house records grew into a Toronto content house. The team shoots campaigns, narrative films, concerts, and multi-day conferences. Runner's Club has four years of seasonal campaigns. Sefra for Cozal was shot in one day and passed 101,000 views. JSAL's concert film used more than one camera. Toronto Blockchain Week had 17 live stage sessions, delivered the same day.",
+    layout: "ink",
+    copy: "The in-house records grew into a Toronto content house. Runner's Club has four years of seasonal campaigns. Sefra for Cozal was shot in one day and passed 101,000 views. JSAL's concert used more than one camera. Toronto Blockchain Week had 17 live stage sessions, delivered the same day.",
     stage: {
       kind: "loop",
       src: `${bunny}/b8001745-d0c3-4a36-8d45-e9af7d101ba4/play_720p.mp4`,
@@ -336,9 +365,11 @@ export const ERAS: TlChapter[] = [
     id: "chapter-06",
     code: "06",
     years: "2025 to 2026",
+    yearMark: "2025",
     title: "In-house worlds",
     rail: "Worlds",
-    copy: "Alongside client and artist work, Rhozeland builds original worlds it owns. In July 2025, Michael Lé showed Server Incognito at Inter/Access for Vector Festival, a website that only appears when the connection is lost. In 2026 the team built Solstalgia Mall, a playable liminal horror game set in a 1990s department-store mall, with trailers, livestreams, and its own apparel drop.",
+    layout: "worlds",
+    copy: "Rhozeland also builds original worlds it owns. In July 2025, Michael Lé showed Server Incognito at Inter/Access for Vector Festival. In 2026 the team built Solstalgia Mall, a playable liminal horror game set in a 1990s department-store mall.",
     stage: {
       kind: "loop",
       src: `${bunny}/ccebb470-cf86-4034-a49a-40a0f3fae0ab/play_720p.mp4`,
@@ -374,9 +405,11 @@ export const ERAS: TlChapter[] = [
     id: "chapter-07",
     code: "07",
     years: "Today",
+    yearMark: "Now",
     title: "Where Rhozeland is now",
     rail: "Now",
-    copy: "Ten years in, Rhozeland is a mobile Toronto content house that meets artists, brands, and event organizers where the work happens. The team shoots, cuts, and delivers across the city while growing its own community and original worlds. A decade on, Rhozeland is still building, with the same spirit that brought a circle of friends together in 2016.",
+    layout: "close",
+    copy: "Ten years in, Rhozeland is a mobile Toronto content house. The team shoots, cuts, and delivers across the city, and still builds its own community and original worlds.",
     stage: {
       kind: "still",
       src: "/about/ch07-michael-vanshika-podcast.webp",

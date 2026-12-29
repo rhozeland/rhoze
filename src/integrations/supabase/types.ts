@@ -1345,9 +1345,16 @@ export type Database = {
       }
       finance_books: {
         Row: {
+          books_as_of: string | null
+          cash_on_hand_as_of: string | null
           cash_on_hand_cents: number
+          cra_corporate_as_of: string | null
           cra_corporate_balance_cents: number
+          cra_hst_as_of: string | null
+          cra_hst_balance_cents: number
+          cra_payroll_as_of: string | null
           cra_payroll_balance_cents: number
+          hst_set_aside_as_of: string | null
           hst_set_aside_cents: number
           id: boolean
           last_source: string
@@ -1356,9 +1363,16 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          books_as_of?: string | null
+          cash_on_hand_as_of?: string | null
           cash_on_hand_cents?: number
+          cra_corporate_as_of?: string | null
           cra_corporate_balance_cents?: number
+          cra_hst_as_of?: string | null
+          cra_hst_balance_cents?: number
+          cra_payroll_as_of?: string | null
           cra_payroll_balance_cents?: number
+          hst_set_aside_as_of?: string | null
           hst_set_aside_cents?: number
           id?: boolean
           last_source?: string
@@ -1366,9 +1380,16 @@ export type Database = {
           last_updated_by?: string | null
         }
         Update: {
+          books_as_of?: string | null
+          cash_on_hand_as_of?: string | null
           cash_on_hand_cents?: number
+          cra_corporate_as_of?: string | null
           cra_corporate_balance_cents?: number
+          cra_hst_as_of?: string | null
+          cra_hst_balance_cents?: number
+          cra_payroll_as_of?: string | null
           cra_payroll_balance_cents?: number
+          hst_set_aside_as_of?: string | null
           hst_set_aside_cents?: number
           id?: boolean
           last_source?: string
@@ -1434,6 +1455,7 @@ export type Database = {
       }
       finance_imports: {
         Row: {
+          as_of: string | null
           filename: string
           format: string
           id: string
@@ -1444,6 +1466,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          as_of?: string | null
           filename: string
           format: string
           id?: string
@@ -1453,6 +1476,7 @@ export type Database = {
           source_label?: string
         }
         Update: {
+          as_of?: string | null
           filename?: string
           format?: string
           id?: string
@@ -6041,7 +6065,7 @@ export type Database = {
           project_id: string
         }[]
       }
-      finance_claim_owner: { Args: Record<PropertyKey, never>; Returns: undefined }
+      finance_assign_first_owner: { Args: { p_user_id: string }; Returns: undefined }
       finance_grant_access: { Args: { p_role?: string; p_user_id: string }; Returns: undefined }
       finance_my_access: { Args: Record<PropertyKey, never>; Returns: Json }
       finance_open_project_payments: {
@@ -6050,7 +6074,7 @@ export type Database = {
       }
       finance_payroll_months: {
         Args: Record<PropertyKey, never>
-        Returns: { employer_cost_cents: number; gross_cents: number; month: string; stub_count: number }[]
+        Returns: { employer_cost_cents: number; gross_cents: number; month: string; net_cents: number; stub_count: number }[]
       }
       finance_payroll_remittances: {
         Args: Record<PropertyKey, never>

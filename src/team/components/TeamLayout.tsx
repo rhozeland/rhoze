@@ -62,7 +62,8 @@ export default function TeamLayout() {
       return data as { role: string | null; has_owner: boolean };
     },
   });
-  const showFinance = preview || !!financeAccess?.role || (isAdmin && financeAccess && !financeAccess.has_owner);
+  // Admins without a finance grant do not see the books. The first owner is assigned in SQL, not claimed here.
+  const showFinance = preview || !!financeAccess?.role;
   // Keep the local sample preview on the address when moving between portal pages.
   const navTo = (to: string) => (preview ? `${to}${to.includes("?") ? "&" : "?"}preview=1` : to);
   const accessMap = loadSectionAccess();

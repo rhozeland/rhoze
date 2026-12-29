@@ -6,9 +6,16 @@ import type { FinanceBill, FinanceBooks, FinanceEntry, FinanceReceivable, Payrol
 
 export const PREVIEW_BOOKS: FinanceBooks = {
   cash_on_hand_cents: 1_842_055,
+  cash_on_hand_as_of: "2026-12-28",
   hst_set_aside_cents: 126_400,
+  hst_set_aside_as_of: "2026-12-28",
   cra_corporate_balance_cents: 0,
+  cra_corporate_as_of: "2026-12-15",
   cra_payroll_balance_cents: 48_250,
+  cra_payroll_as_of: "2026-12-15",
+  cra_hst_balance_cents: 32_100,
+  cra_hst_as_of: "2026-12-15",
+  books_as_of: "2026-12-28",
   last_source: "sample-quickbooks-export",
   last_updated_at: "2026-12-28T16:00:00.000Z",
 };
@@ -30,6 +37,7 @@ export const PREVIEW_ENTRIES: FinanceEntry[] = [
   { id: "e14", entry_kind: "monthly", period_month: "2026-11", entry_date: null, direction: "out", category: "Software", amount_cents: 24_800, counterparty: null, memo: null, source: "sample-quickbooks-export" },
   { id: "e15", entry_kind: "monthly", period_month: "2026-12", entry_date: null, direction: "in", category: "Design fees", amount_cents: 312_000, counterparty: null, memo: null, source: "manual" },
   { id: "e16", entry_kind: "transaction", period_month: "2026-12", entry_date: "2026-12-18", direction: "out", category: "Supplies", amount_cents: 6_450, counterparty: "Sample Paper Co", memo: "Studio paper", source: "manual" },
+  { id: "e17", entry_kind: "monthly", period_month: "2026-12", entry_date: null, direction: "out", category: "Software", amount_cents: -2_400, counterparty: null, memo: "Sample refund", source: "sample-quickbooks-export" },
 ];
 
 export const PREVIEW_RECEIVABLES: FinanceReceivable[] = [
@@ -42,23 +50,31 @@ export const PREVIEW_PROJECT_PAYMENTS: ProjectReceivable[] = [
 ];
 
 export const PREVIEW_BILLS: FinanceBill[] = [
+  { id: "b0", name: "Sample phone line", amount_cents: 6_200, cadence: "monthly", next_due_date: "2026-12-20", category: "Phone", active: true, source: "manual" },
   { id: "b1", name: "Sample cloud hosting", amount_cents: 4_800, cadence: "monthly", next_due_date: "2027-01-03", category: "Software", active: true, source: "manual" },
   { id: "b2", name: "Sample design suite", amount_cents: 8_900, cadence: "monthly", next_due_date: "2027-01-12", category: "Software", active: true, source: "manual" },
   { id: "b3", name: "Studio rent", amount_cents: 98_000, cadence: "monthly", next_due_date: "2027-01-01", category: "Rent", active: true, source: "manual" },
+  { id: "b4", name: "Sample domain renewal", amount_cents: 2_200, cadence: "yearly", next_due_date: null, category: "Software", active: true, source: "manual" },
 ];
 
 export const PREVIEW_PAYROLL: PayrollMonth[] = [
-  { month: "2026-11", gross_cents: 210_000, employer_cost_cents: 228_400, stub_count: 2 },
-  { month: "2026-12", gross_cents: 196_500, employer_cost_cents: 214_120, stub_count: 2 },
+  { month: "2026-11", gross_cents: 210_000, net_cents: 168_000, employer_cost_cents: 228_400, stub_count: 2 },
+  { month: "2026-12", gross_cents: 196_500, net_cents: 157_200, employer_cost_cents: 214_120, stub_count: 2 },
 ];
 
 export const SAMPLE_IMPORT_JSON = `{
   "source": "quickbooks-export",
   "as_of": "2026-12-01",
-  "balances": { "cash_on_hand": 1200.00, "hst_set_aside": 80.00, "cra_corporate": 0, "cra_payroll": 45.10 },
+  "balances": {
+    "cash_on_hand": { "amount": 1200.00, "as_of": "2026-12-28" },
+    "hst_set_aside": 80.00,
+    "cra_corporate": 0,
+    "cra_payroll": 45.10,
+    "cra_hst": 12.00
+  },
   "entries": [
     { "month": "2023-01", "direction": "in", "category": "Design fees", "amount": 1000.00 },
-    { "month": "2023-01", "direction": "out", "category": "Software", "amount": 40.00 }
+    { "month": "2023-01", "direction": "out", "category": "Software", "amount": -40.00 }
   ],
   "receivables": [
     { "counterparty": "Sample Client", "label": "Invoice 12", "amount": 250.00, "due_date": "2027-01-10", "status": "open" }
@@ -68,10 +84,11 @@ export const SAMPLE_IMPORT_JSON = `{
   ]
 }`;
 
-export const SAMPLE_IMPORT_CSV = `kind,month,date,direction,category,amount,counterparty,label,due_date,cadence,status,memo
-entry,2023-01,,in,Design fees,1000.00,,,,,,
-entry,2023-01,,out,Software,40.00,,,,,,
-receivable,,,,Invoice,250.00,Sample Client,Invoice 12,2027-01-10,,open,
-bill,,,,,18.00,,Sample hosting,2027-01-03,monthly,,
-balance,,,,cash_on_hand,1200.00,,,,,,
+export const SAMPLE_IMPORT_CSV = `kind,month,date,direction,category,amount,counterparty,label,due_date,cadence,status,memo,as_of
+entry,2023-01,,in,Design fees,1000.00,,,,,,,
+entry,2023-01,,out,Software,-40.00,,,,,,,
+entry,,2026-12-18,out,Supplies,64.50,Sample Paper Co,,,,,Studio paper,
+receivable,,,,Invoice,250.00,Sample Client,Invoice 12,2027-01-10,,open,,
+bill,,,,,18.00,,Sample hosting,2027-01-03,monthly,,,
+balance,,,,cash_on_hand,1200.00,,,,,,,2026-12-28
 `;

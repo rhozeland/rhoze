@@ -42,9 +42,16 @@ export type FinanceBill = {
 
 export type FinanceBooks = {
   cash_on_hand_cents: number;
+  cash_on_hand_as_of: string | null;
   hst_set_aside_cents: number;
+  hst_set_aside_as_of: string | null;
   cra_corporate_balance_cents: number;
+  cra_corporate_as_of: string | null;
   cra_payroll_balance_cents: number;
+  cra_payroll_as_of: string | null;
+  cra_hst_balance_cents: number;
+  cra_hst_as_of: string | null;
+  books_as_of: string | null;
   last_source: string;
   last_updated_at: string | null;
 };
@@ -60,9 +67,12 @@ export type ProjectReceivable = {
 export type PayrollMonth = {
   month: string;
   gross_cents: number;
+  net_cents: number;
   employer_cost_cents: number;
   stub_count: number;
 };
+
+export type BalanceSnapshot = { cents: number; as_of: string | null };
 
 export type MonthPoint = { month: string; money_in: number; money_out: number; net: number };
 
@@ -118,7 +128,8 @@ export type UpcomingItem = {
   id: string;
   label: string;
   amount_cents: number;
-  due_date: string;
+  due_date: string | null;
+  overdue: boolean;
   kind: "bill" | "receivable" | "project" | "payroll";
 };
 
@@ -134,9 +145,17 @@ export function upcomingDueDates(opts: {
   const end = addDays(opts.today, horizon);
   const items: UpcomingItem[] = [];
   for (const bill of opts.bills) {
-    if (!bill.active || !bill.next_due_date) continue;
-    if (bill.next_due_date < opts.today || bill.next_due_date > end) continue;
-    items.push({ id: `bill-${bill.id}`, label: bill.name, amount_cents: bill.amount_cents, due_date: bill.next_due_date, kind: "bill" });
+    if (!bill.active) continue;
+    // Undated bills stay visible. Overdue bills stay visible and sort above upcoming ones.
+    if (bill.next_due_date && bill.next_due_date > end) continue;
+    items.push({
+      id: `bill-${bill.id}`,
+      label: bill.name,
+      amount_cents: bill.amount_cents,
+      due_date: bill.next_due_date,
+      overdue: !!bill.next_due_date && bill.next_due_date < opts.today,
+      kind: "bill",
+    });
   }
   for (const row of opts.receivables) {
     if (row.status !== "open" || !row.due_date) continue;
@@ -146,6 +165,7 @@ export function upcomingDueDates(opts: {
       label: `${row.counterparty} · ${row.label}`,
       amount_cents: row.amount_cents,
       due_date: row.due_date,
+      overdue: row.due_date < opts.today,
       kind: "receivable",
     });
   }
@@ -156,6 +176,7 @@ export function upcomingDueDates(opts: {
       label: `${row.project_title || "Project"} · ${row.label}`,
       amount_cents: row.amount_cents,
       due_date: row.due_date,
+      overdue: row.due_date < opts.today,
       kind: "project",
     });
   }
@@ -165,10 +186,16 @@ export function upcomingDueDates(opts: {
       label: `CRA payroll remittance · ${opts.payrollDue.month}`,
       amount_cents: opts.payrollDue.amount_cents,
       due_date: opts.payrollDue.due_date,
+      overdue: opts.payrollDue.due_date < opts.today,
       kind: "payroll",
     });
   }
-  return items.sort((a, b) => a.due_date.localeCompare(b.due_date) || a.label.localeCompare(b.label));
+  return items.sort((a, b) => {
+    if (a.overdue !== b.overdue) return a.overdue ? -1 : 1;
+    if (!a.due_date && b.due_date) return 1;
+    if (a.due_date && !b.due_date) return -1;
+    return (a.due_date || "").localeCompare(b.due_date || "") || a.label.localeCompare(b.label);
+  });
 }
 
 function addDays(iso: string, days: number) {
@@ -193,10 +220,11 @@ export type ParsedImport = {
   source_label: string;
   as_of: string | null;
   balances: Partial<{
-    cash_on_hand_cents: number;
-    hst_set_aside_cents: number;
-    cra_corporate_balance_cents: number;
-    cra_payroll_balance_cents: number;
+    cash_on_hand: BalanceSnapshot;
+    hst_set_aside: BalanceSnapshot;
+    cra_corporate: BalanceSnapshot;
+    cra_payroll: BalanceSnapshot;
+    cra_hst: BalanceSnapshot;
   }>;
   entries: Omit<FinanceEntry, "id">[];
   receivables: Omit<FinanceReceivable, "id">[];
@@ -224,19 +252,22 @@ function parseJsonImport(raw: string): ParsedImport {
   const entries = Array.isArray(data.entries) ? data.entries.map((row: any, i: number) => normalizeEntry(row, i + 1)) : [];
   const receivables = Array.isArray(data.receivables) ? data.receivables.map((row: any, i: number) => normalizeReceivable(row, i + 1)) : [];
   const bills = Array.isArray(data.bills) ? data.bills.map((row: any, i: number) => normalizeBill(row, i + 1)) : [];
+  const fileAsOf = data.as_of ? String(data.as_of) : null;
+  if (fileAsOf && !DATE_RE.test(fileAsOf)) throw new Error("as_of must be YYYY-MM-DD");
   const balances: ParsedImport["balances"] = {};
   if (data.balances && typeof data.balances === "object") {
-    if (data.balances.cash_on_hand != null) balances.cash_on_hand_cents = dollarsToCents(data.balances.cash_on_hand);
-    if (data.balances.hst_set_aside != null) balances.hst_set_aside_cents = dollarsToCents(data.balances.hst_set_aside);
-    if (data.balances.cra_corporate != null) balances.cra_corporate_balance_cents = dollarsToCents(data.balances.cra_corporate);
-    if (data.balances.cra_payroll != null) balances.cra_payroll_balance_cents = dollarsToCents(data.balances.cra_payroll);
+    if (data.balances.cash_on_hand != null) balances.cash_on_hand = readBalance(data.balances.cash_on_hand, fileAsOf);
+    if (data.balances.hst_set_aside != null) balances.hst_set_aside = readBalance(data.balances.hst_set_aside, fileAsOf);
+    if (data.balances.cra_corporate != null) balances.cra_corporate = readBalance(data.balances.cra_corporate, fileAsOf);
+    if (data.balances.cra_payroll != null) balances.cra_payroll = readBalance(data.balances.cra_payroll, fileAsOf);
+    if (data.balances.cra_hst != null) balances.cra_hst = readBalance(data.balances.cra_hst, fileAsOf);
   }
   if (!entries.length && !receivables.length && !bills.length && !Object.keys(balances).length) {
     throw new Error("JSON needs entries, receivables, bills, or balances");
   }
   return {
     source_label: String(data.source || "json-import"),
-    as_of: data.as_of ? String(data.as_of) : null,
+    as_of: fileAsOf,
     balances,
     entries,
     receivables,
@@ -254,6 +285,7 @@ function parseCsvImport(raw: string): ParsedImport {
   const receivables: ParsedImport["receivables"] = [];
   const bills: ParsedImport["bills"] = [];
   const balances: ParsedImport["balances"] = {};
+  let fileAsOf: string | null = null;
   for (let r = 1; r < rows.length; r++) {
     const cells = rows[r];
     if (cells.every((cell) => !cell.trim())) continue;
@@ -263,6 +295,11 @@ function parseCsvImport(raw: string): ParsedImport {
     };
     const kind = get("kind").toLowerCase();
     const line = r + 1;
+    const rowAsOf = get("as_of");
+    if (rowAsOf) {
+      if (!DATE_RE.test(rowAsOf)) throw new Error(`Line ${line}: as_of must be YYYY-MM-DD`);
+      if (!fileAsOf) fileAsOf = rowAsOf;
+    }
     if (kind === "entry") {
       entries.push(normalizeEntry({
         month: get("month"),
@@ -292,16 +329,20 @@ function parseCsvImport(raw: string): ParsedImport {
     } else if (kind === "balance") {
       const key = (get("category") || get("label")).toLowerCase().replace(/\s+/g, "_");
       const cents = dollarsToCents(get("amount"));
-      if (key === "cash_on_hand" || key === "cash") balances.cash_on_hand_cents = cents;
-      else if (key === "hst_set_aside" || key === "hst") balances.hst_set_aside_cents = cents;
-      else if (key === "cra_corporate") balances.cra_corporate_balance_cents = cents;
-      else if (key === "cra_payroll") balances.cra_payroll_balance_cents = cents;
+      const asOf = get("as_of") || get("date") || fileAsOf;
+      if (asOf && !DATE_RE.test(asOf)) throw new Error(`Line ${line}: as_of must be YYYY-MM-DD`);
+      const snap = { cents, as_of: asOf || null };
+      if (key === "cash_on_hand" || key === "cash") balances.cash_on_hand = snap;
+      else if (key === "hst_set_aside" || key === "hst") balances.hst_set_aside = snap;
+      else if (key === "cra_corporate") balances.cra_corporate = snap;
+      else if (key === "cra_payroll") balances.cra_payroll = snap;
+      else if (key === "cra_hst") balances.cra_hst = snap;
       else throw new Error(`Line ${line}: unknown balance category`);
     } else {
       throw new Error(`Line ${line}: kind must be entry, receivable, bill, or balance`);
     }
   }
-  return { source_label: "csv-import", as_of: null, balances, entries, receivables, bills };
+  return { source_label: "csv-import", as_of: fileAsOf, balances, entries, receivables, bills };
 }
 
 function normalizeEntry(row: any, line: number): Omit<FinanceEntry, "id"> {
@@ -315,9 +356,11 @@ function normalizeEntry(row: any, line: number): Omit<FinanceEntry, "id"> {
   if (date && !DATE_RE.test(date)) throw new Error(`Line ${line}: date must be YYYY-MM-DD`);
   if (!month && !date) throw new Error(`Line ${line}: entry needs month or date`);
   const amount_cents = dollarsToCents(row.amount);
-  if (amount_cents < 0) throw new Error(`Line ${line}: amount cannot be negative`);
+  const monthly = !!(month && !date);
+  // Monthly QuickBooks totals can be negative when a refund or credit lands in that category.
+  if (!monthly && amount_cents < 0) throw new Error(`Line ${line}: dated amounts cannot be negative`);
   return {
-    entry_kind: month && !date ? "monthly" : "transaction",
+    entry_kind: monthly ? "monthly" : "transaction",
     period_month: month || (date ? date.slice(0, 7) : null),
     entry_date: date || null,
     direction,
@@ -400,4 +443,39 @@ export function parseCsv(raw: string): string[][] {
 
 export function monthlySourceKey(entry: Pick<FinanceEntry, "period_month" | "direction" | "category">) {
   return `monthly:${entry.period_month}:${entry.direction}:${entry.category}`;
+}
+
+/** Stable key so re-importing the same dated row updates it instead of adding a second copy. */
+export function transactionSourceKey(entry: Pick<FinanceEntry, "entry_date" | "direction" | "category" | "amount_cents" | "counterparty" | "memo">) {
+  return `txn:${entry.entry_date}:${entry.direction}:${entry.category}:${entry.amount_cents}:${entry.counterparty || ""}:${entry.memo || ""}`;
+}
+
+function readBalance(value: unknown, fallbackAsOf: string | null): BalanceSnapshot {
+  if (value && typeof value === "object" && "amount" in (value as object)) {
+    const row = value as { amount: string | number; as_of?: string };
+    const asOf = row.as_of ? String(row.as_of) : fallbackAsOf;
+    if (asOf && !DATE_RE.test(asOf)) throw new Error("balance as_of must be YYYY-MM-DD");
+    return { cents: dollarsToCents(row.amount), as_of: asOf };
+  }
+  return { cents: dollarsToCents(value as string | number), as_of: fallbackAsOf };
+}
+
+/** Turn parsed balances into the finance_books columns the dashboard stores. */
+export function booksPatchFromImport(parsed: ParsedImport) {
+  const patch: Record<string, string | number | null> = {};
+  const map: [keyof ParsedImport["balances"], string, string][] = [
+    ["cash_on_hand", "cash_on_hand_cents", "cash_on_hand_as_of"],
+    ["hst_set_aside", "hst_set_aside_cents", "hst_set_aside_as_of"],
+    ["cra_corporate", "cra_corporate_balance_cents", "cra_corporate_as_of"],
+    ["cra_payroll", "cra_payroll_balance_cents", "cra_payroll_as_of"],
+    ["cra_hst", "cra_hst_balance_cents", "cra_hst_as_of"],
+  ];
+  for (const [key, centsCol, asOfCol] of map) {
+    const snap = parsed.balances[key];
+    if (!snap) continue;
+    patch[centsCol] = snap.cents;
+    patch[asOfCol] = snap.as_of;
+  }
+  if (parsed.as_of) patch.books_as_of = parsed.as_of;
+  return patch;
 }

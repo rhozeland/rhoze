@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,10 +14,12 @@ import { useSearchParam } from "../lib/searchTab";
 import { formatCents, formatDate } from "../lib/format";
 import { remittanceDueDate } from "../lib/remittance";
 import {
+  booksPatchFromImport,
   categoryTotals,
   dollarsToCents,
   monthlySourceKey,
   monthlyTrend,
+  transactionSourceKey,
   openReceivableTotal,
   parseFinanceImport,
   summarizeEntries,
@@ -47,7 +49,7 @@ const db = supabase as any;
 const todayIso = () => new Date().toISOString().slice(0, 10);
 
 export default function Finance() {
-  const { user, isAdmin } = useAuth();
+  const { user } = useAuth();
   const qc = useQueryClient();
   const [previewParam] = useSearchParam("preview", "");
   // Sample books stay in the browser. Production builds never take this path.
@@ -96,9 +98,16 @@ export default function Finance() {
       return {
         books: (books || {
           cash_on_hand_cents: 0,
+          cash_on_hand_as_of: null,
           hst_set_aside_cents: 0,
+          hst_set_aside_as_of: null,
           cra_corporate_balance_cents: 0,
+          cra_corporate_as_of: null,
           cra_payroll_balance_cents: 0,
+          cra_payroll_as_of: null,
+          cra_hst_balance_cents: 0,
+          cra_hst_as_of: null,
+          books_as_of: null,
           last_source: "manual",
           last_updated_at: null,
         }) as FinanceBooks,
@@ -144,7 +153,7 @@ export default function Finance() {
         entries: PREVIEW_ENTRIES,
         receivables: PREVIEW_RECEIVABLES,
         bills: PREVIEW_BILLS,
-        lastImport: { filename: "sample-books.json", source_label: "sample-quickbooks-export", imported_at: PREVIEW_BOOKS.last_updated_at },
+        lastImport: { filename: "sample-books.json", source_label: "sample-quickbooks-export", imported_at: PREVIEW_BOOKS.last_updated_at, as_of: PREVIEW_BOOKS.books_as_of },
         payroll: PREVIEW_PAYROLL,
         remittances: [{ month: "2026-11", remitted_on: "2026-12-12", amount_cents: 48_250 }],
         projectPayments: PREVIEW_PROJECT_PAYMENTS,
@@ -184,15 +193,6 @@ export default function Finance() {
     qc.invalidateQueries({ queryKey: ["finance-access-list"] });
   };
 
-  const claim = useMutation({
-    mutationFn: async () => {
-      const { error } = await db.rpc("finance_claim_owner");
-      if (error) throw error;
-    },
-    onSuccess: () => { toast({ title: "You are the finance owner" }); refresh(); },
-    onError: (error: Error) => toast({ title: "Could not claim finance ownership", description: error.message, variant: "destructive" }),
-  });
-
   const saveEntry = useMutation({
     mutationFn: async (form: EntryForm) => {
       const amount_cents = dollarsToCents(form.amount);
@@ -230,14 +230,14 @@ export default function Finance() {
         source_label: parsed.source_label,
         row_count: parsed.entries.length + parsed.receivables.length + parsed.bills.length,
         imported_by: user?.id ?? null,
+        as_of: parsed.as_of,
       }).select("id").single();
       if (importError) throw importError;
       for (const entry of parsed.entries) {
-        const source_key = entry.entry_kind === "monthly" ? monthlySourceKey(entry) : null;
+        // Monthly totals and dated rows both upsert, so a second import of the same file does not duplicate.
+        const source_key = entry.entry_kind === "monthly" ? monthlySourceKey(entry) : transactionSourceKey(entry);
         const row = { ...entry, import_id: imported.id, source: parsed.source_label, source_key, created_by: user?.id ?? null };
-        const { error } = source_key
-          ? await db.from("finance_entries").upsert(row, { onConflict: "source_key" })
-          : await db.from("finance_entries").insert(row);
+        const { error } = await db.from("finance_entries").upsert(row, { onConflict: "source_key" });
         if (error) throw error;
       }
       for (const row of parsed.receivables) {
@@ -251,7 +251,7 @@ export default function Finance() {
         if (error) throw error;
       }
       const bookPatch = {
-        ...parsed.balances,
+        ...booksPatchFromImport(parsed),
         last_source: parsed.source_label,
         last_updated_at: new Date().toISOString(),
         last_updated_by: user?.id ?? null,
@@ -274,11 +274,11 @@ export default function Finance() {
         <p className="text-sm text-muted-foreground">
           Company books are limited to people on the finance allowlist. An admin role on its own does not open this page.
         </p>
-        {isAdmin && accessQuery.data && !accessQuery.data.has_owner ? (
-          <Button onClick={() => claim.mutate()} disabled={claim.isPending}>Claim finance ownership</Button>
-        ) : (
-          <p className="text-sm">Ask the finance owner to grant you access.</p>
-        )}
+        <p className="text-sm">
+          {accessQuery.data?.has_owner
+            ? "Ask the finance owner to grant you access."
+            : "The database owner assigns the first finance owner. An admin cannot claim this page."}
+        </p>
       </div>
     );
   }
@@ -297,6 +297,8 @@ export default function Finance() {
           <h1 className="text-3xl font-semibold">Finance</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Last updated {snapshot.books.last_updated_at ? formatDate(snapshot.books.last_updated_at) : "—"}
+            {" · "}
+            Books as of {formatDate(snapshot.lastImport?.as_of || snapshot.books.books_as_of)}
             {" · "}
             Source: {snapshot.lastImport?.source_label || snapshot.books.last_source}
             {snapshot.lastImport?.filename ? ` · ${snapshot.lastImport.filename}` : ""}
@@ -326,7 +328,7 @@ export default function Finance() {
         <Kpi label="Money in" value={formatCents(totals.money_in)} hint={activeMonth} />
         <Kpi label="Money out" value={formatCents(totals.money_out)} hint={activeMonth} />
         <Kpi label="Net" value={formatCents(totals.net)} hint={activeMonth} accent />
-        <Kpi label="Cash on hand" value={formatCents(snapshot.books.cash_on_hand_cents)} hint="Latest snapshot" />
+        <Kpi label="Cash on hand" value={formatCents(snapshot.books.cash_on_hand_cents)} hint={asOfHint(snapshot.books.cash_on_hand_as_of)} />
       </section>
 
       <section className="finance-card">
@@ -341,8 +343,9 @@ export default function Finance() {
               <XAxis dataKey="month" tick={{ fontSize: 11 }} />
               <YAxis tick={{ fontSize: 11 }} />
               <Tooltip formatter={(value: number) => formatCents(Math.round(value * 100))} />
-              <Bar dataKey="money_in" name="In" fill="#231F20" radius={[6, 6, 0, 0]} />
-              <Bar dataKey="money_out" name="Out" fill="#F0B429" radius={[6, 6, 0, 0]} />
+              <Legend />
+              <Bar dataKey="money_in" name="Money in" fill="#231F20" radius={[6, 6, 0, 0]} />
+              <Bar dataKey="money_out" name="Money out" fill="#F0B429" radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -353,10 +356,11 @@ export default function Finance() {
         <CategoryCard title="Expenses by category" rows={expenseCats} />
       </section>
 
-      <section className="grid gap-3 lg:grid-cols-3">
+      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi label="Open receivables" value={formatCents(receivableTotal)} hint="Imported invoices plus unpaid project payments" />
-        <Kpi label="HST set aside" value={formatCents(snapshot.books.hst_set_aside_cents)} hint="Held for the next return" />
-        <Kpi label="CRA corporate balance" value={formatCents(snapshot.books.cra_corporate_balance_cents)} hint="Positive means owing" />
+        <Kpi label="HST set aside" value={formatCents(snapshot.books.hst_set_aside_cents)} hint={asOfHint(snapshot.books.hst_set_aside_as_of, "Held for the next return")} />
+        <Kpi label="CRA corporate balance" value={formatCents(snapshot.books.cra_corporate_balance_cents)} hint={asOfHint(snapshot.books.cra_corporate_as_of, "Positive means owing")} />
+        <Kpi label="CRA HST balance" value={formatCents(snapshot.books.cra_hst_balance_cents)} hint={asOfHint(snapshot.books.cra_hst_as_of, "Positive means owing")} />
       </section>
 
       <section className="grid gap-3 lg:grid-cols-2">
@@ -375,7 +379,9 @@ export default function Finance() {
                 <span className="tabular-nums font-medium">{formatCents(row.amount_cents)}</span>
               </li>
             ))}
-            {!openImported.length && !snapshot.projectPayments.length && <li className="text-muted-foreground">No open receivables.</li>}
+            {!openImported.length && !snapshot.projectPayments.length && (
+              <li className="rounded-2xl bg-muted/40 px-3 py-4 text-muted-foreground">Nothing is waiting to be collected. New invoices will land here.</li>
+            )}
           </ul>
         </div>
         <div className="finance-card">
@@ -383,7 +389,7 @@ export default function Finance() {
           <ul className="space-y-2 text-sm">
             {upcoming.map((item) => (
               <li key={item.id} className="flex justify-between gap-3 border-b border-border/60 py-2">
-                <span>{item.label}<span className="block text-xs text-muted-foreground">{item.kind} · {formatDate(item.due_date)}</span></span>
+                <span>{item.label}<span className="block text-xs text-muted-foreground">{item.overdue ? "Overdue · " : ""}{item.kind} · {item.due_date ? formatDate(item.due_date) : "No due date"}</span></span>
                 <span className="tabular-nums font-medium">{formatCents(item.amount_cents)}</span>
               </li>
             ))}
@@ -398,7 +404,7 @@ export default function Finance() {
           <ul className="space-y-2 text-sm">
             {snapshot.bills.filter((bill) => bill.active).map((bill) => (
               <li key={bill.id} className="flex justify-between gap-3 border-b border-border/60 py-2">
-                <span>{bill.name}<span className="block text-xs text-muted-foreground">{bill.cadence} · next {formatDate(bill.next_due_date)}</span></span>
+                <span>{bill.name}<span className="block text-xs text-muted-foreground">{bill.cadence} · {bill.next_due_date ? `next ${formatDate(bill.next_due_date)}` : "No due date"}</span></span>
                 <span className="tabular-nums font-medium">{formatCents(bill.amount_cents)}</span>
               </li>
             ))}
@@ -415,7 +421,7 @@ export default function Finance() {
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-sm">CRA payroll balance {formatCents(snapshot.books.cra_payroll_balance_cents)}</p>
+          <p className="mt-3 text-sm">CRA payroll balance {formatCents(snapshot.books.cra_payroll_balance_cents)} · {asOfHint(snapshot.books.cra_payroll_as_of)}</p>
         </div>
       </section>
 
@@ -546,6 +552,11 @@ export default function Finance() {
   );
 }
 
+function asOfHint(asOf: string | null | undefined, extra?: string) {
+  const date = asOf ? `As of ${formatDate(asOf)}` : "As-of date not set";
+  return extra ? `${extra} · ${date}` : date;
+}
+
 function Kpi({ label, value, hint, accent }: { label: string; value: string; hint: string; accent?: boolean }) {
   return (
     <div className={`finance-card ${accent ? "finance-card-accent" : ""}`}>
@@ -557,7 +568,7 @@ function Kpi({ label, value, hint, accent }: { label: string; value: string; hin
 }
 
 function CategoryCard({ title, rows }: { title: string; rows: { category: string; amount_cents: number }[] }) {
-  const max = rows[0]?.amount_cents || 1;
+  const max = Math.max(...rows.map((row) => Math.abs(row.amount_cents)), 1);
   return (
     <div className="finance-card">
       <h2 className="mb-3 text-lg font-semibold">{title}</h2>
@@ -565,7 +576,7 @@ function CategoryCard({ title, rows }: { title: string; rows: { category: string
         {rows.map((row) => (
           <li key={row.category}>
             <div className="mb-1 flex justify-between text-sm"><span>{row.category}</span><span className="tabular-nums">{formatCents(row.amount_cents)}</span></div>
-            <div className="h-2 rounded-full bg-muted"><div className="h-2 rounded-full bg-foreground" style={{ width: `${Math.max(8, (row.amount_cents / max) * 100)}%` }} /></div>
+            <div className="h-2 rounded-full bg-muted"><div className="h-2 rounded-full bg-foreground" style={{ width: `${Math.max(8, (Math.abs(row.amount_cents) / max) * 100)}%` }} /></div>
           </li>
         ))}
         {!rows.length && <li className="text-sm text-muted-foreground">No rows for this month.</li>}

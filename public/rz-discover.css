@@ -42,6 +42,7 @@
 .page-projects .projects-grid .work-card,.page-projects .projects-grid .work-card--square,.page-projects .projects-grid .work-card--portrait{grid-row:auto!important;grid-column:auto!important}
 /* The still sets the 16:9 box. The hover clip sits on top of that box and does not change the card size. */
 .page-projects .projects-grid .work-card>img{position:relative!important;inset:auto!important;grid-area:auto!important;display:block;width:100%!important;height:auto!important;aspect-ratio:16/9;object-fit:cover!important;object-position:center;flex:none}
+
 .page-projects .projects-grid .work-card>.work-video{position:absolute!important;left:0!important;right:0!important;top:0!important;width:100%!important;height:auto!important;aspect-ratio:16/9!important;margin:0!important;object-fit:cover!important;z-index:1}
 /* Each card keeps its own crop. The inline object-position comes from that project's focal point. */
 .page-projects .projects-grid .work-card:hover>img,.page-projects .projects-grid .work-card:hover>.work-video,.page-projects .projects-grid .work-card.is-hover-preview>img,.page-projects .projects-grid .work-card.is-hover-preview>.work-video{transform:scale(1.02)}

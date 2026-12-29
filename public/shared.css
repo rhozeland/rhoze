@@ -2901,7 +2901,8 @@ html:not(.dark) .cm-app__play {
 .work-card .work-video,
 .project-card-thumb {
   object-fit: cover !important;
-  object-position: center !important;
+  /* Center is the default crop. A card with its own focal point sets object-position inline. */
+  object-position: center;
 }
 .work-card .work-body { position: absolute; left: 0; right: 0; bottom: 0; }
 /* Uniform cards need air. A phone gets one full-width frame, and the name stays readable without a hover. */

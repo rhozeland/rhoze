@@ -15,10 +15,10 @@ export const COVERS: Record<string, CoverEntry> = {
     "loop16x9": "/covers/runners-club-16x9.mp4"
   },
   "sefra-cozal": {
-    // Cover is Cozal at the window in the Sefra film, face fully in frame. The bus-stop passer-by is off the card.
+    // Cover is a studio frame of Cozal with the full face in view. The window close-up cut the top of the head in a 16:9 card.
     "poster": "/covers/sefra-cozal.webp",
     "hero": "/covers/sefra-cozal-16x9.webp",
-    "focal": "42% 46%",
+    "focal": "58% 42%",
     // Local loop is the Sefra film: close-up, night walk, snow, then the tower. The header plays this file instead of a YouTube frame.
     "loop": "/covers/sefra-cozal-16x9.mp4",
     "loop16x9": "/covers/sefra-cozal-16x9.mp4"
@@ -339,9 +339,9 @@ export const COVERS: Record<string, CoverEntry> = {
     "hero": "/covers/toronto-blockchain-week-16x9.webp"
   },
   "ooak": {
-    // Cover is Ooak himself, face fully in frame. The wide bagel-shop still is off the card.
+    // Cover is the studio frame of Ooak, face fully in view. The bagel-shop shoot stays in the gallery.
     "poster": "/covers/ooak-cover.webp",
     "hero": "/covers/ooak-cover.webp",
-    "focal": "48% 32%"
+    "focal": "54% 42%"
   }
 };

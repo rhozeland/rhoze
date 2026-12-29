@@ -324,10 +324,12 @@ html.rz-home-page header.is-on-light .rz-logo-l{display:block}
 .rz-cols p{margin:0;font:400 1rem/1.5 Inter,Helvetica,sans-serif;color:#3c3834}
 /* Selected work is a still grid. No liquid slide, so the title cannot lag the picture. */
 .rz-picks{width:min(1400px,calc(100% - 2 * var(--pad)));margin:96px auto;box-sizing:border-box}
-/* Extra space under the heading so the first row of stills is not tight against the title. */
-.rz-picks h2{margin:0 0 40px;font:500 clamp(2rem,4vw,3.2rem)/1.05 "Neue Haas Grotesk Display Pro","Helvetica Neue",Inter,sans-serif;letter-spacing:-.035em;color:#231F20}
+/* paper-home.css sets html.rz-paper .paper h2 { margin: 0 } later in the cascade, so this heading needs the paper classes too. */
+html.rz-paper .rz-home.paper .rz-picks > h2{margin:0 0 36px;font:500 clamp(2rem,4vw,3.2rem)/1.05 "Neue Haas Grotesk Display Pro","Helvetica Neue",Inter,sans-serif;letter-spacing:-.035em;color:#231F20}
 .rz-picks-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .rz-picks-grid a{display:grid;gap:10px;color:#231F20;text-decoration:none}
+/* Dark mode keeps the Featured work title and captions on the muted ink, not the light-page brown. */
+.dark .rz-home.paper .rz-picks > h2,.dark .rz-picks-grid a{color:var(--rz-ink)}
 /* The still is the 16:9 window. The picture fills it with cover, and height:auto stops the HTML height="450" from stretching the card. */
 .rz-picks-grid .rz-still{position:relative;width:100%;height:auto;aspect-ratio:16/9;overflow:hidden;border-radius:20px;display:block;background:#e7e9eb}
 .rz-picks-grid img,.rz-picks-grid .rz-still img{width:100%;height:100%;aspect-ratio:auto;object-fit:cover;object-position:center 30%;border-radius:20px;display:block;background:#e7e9eb}

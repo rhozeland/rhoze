@@ -8,7 +8,7 @@
   "sefra-cozal": {
     "poster": "/covers/sefra-cozal.webp",
     "hero": "/covers/sefra-cozal-16x9.webp",
-    "focal": "42% 46%",
+    "focal": "58% 42%",
     "loop": "/covers/sefra-cozal-16x9.mp4",
     "loop16x9": "/covers/sefra-cozal-16x9.mp4"
   },
@@ -328,6 +328,6 @@
   "ooak": {
     "poster": "/covers/ooak-cover.webp",
     "hero": "/covers/ooak-cover.webp",
-    "focal": "48% 32%"
+    "focal": "54% 42%"
   }
 }

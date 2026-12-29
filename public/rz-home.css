@@ -180,7 +180,8 @@ html.rz-home-page body::before{content:"";position:fixed;inset:0;z-index:-1;poin
 .rz-make div{position:absolute;left:0;right:0;bottom:0;z-index:1;display:grid;gap:6px;padding:18px 16px 16px;background:linear-gradient(to top,rgba(35,31,32,.78),transparent);color:#fff}
 .rz-make h3{margin:0;font:500 1.35rem/1.1 var(--rz-display);letter-spacing:-.02em}
 .rz-make p{margin:0;font:400 .9rem/1.35 var(--rz-body);color:rgba(255,255,255,.86)}
-.rz-make-note{margin:18px 0 0;font:400 .9rem/1.4 var(--rz-body);color:var(--rz-mute)}
+/* Two quiet links under Featured work, with a gap so they do not run together. */
+.rz-make-note{display:flex;flex-wrap:wrap;gap:8px 14px;margin:18px 0 0;font:400 .9rem/1.4 var(--rz-body);color:var(--rz-mute)}
 .rz-close{position:relative;width:min(1400px,calc(100% - 2 * var(--pad)));margin:clamp(72px,11vh,128px) auto 0;min-height:min(78vh,760px);border-radius:28px;overflow:hidden;background:#161214;display:grid;align-items:start}
 .rz-close img,.rz-close video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center bottom}
 .rz-close-plain{min-height:0;background:transparent;align-items:start}

@@ -10,6 +10,8 @@
 
   var projects = [
     { title: "Sefra", href: "/project/sefra-cozal", image: "/covers/sefra-cozal-16x9.webp" },
+    // Holy Water sits second so both Cozal films lead the reel.
+    { title: "Holy Water", href: "/project/holy-water-cozal", image: "/covers/holy-water-cozal-16x9.webp" },
     { title: "Rising Phoenix", href: "/project/jsal-rising-phoenix", image: "/covers/jsal-rising-phoenix-16x9.webp" },
     { title: "Runner's Club", href: "/project/runners-club", image: "/covers/runners-club-16x9.webp" },
     { title: "Toronto Blockchain Week", href: "/project/toronto-blockchain-week", image: "/covers/toronto-blockchain-week-16x9.webp" },

@@ -232,7 +232,8 @@ html:has(.rz-portfolio.rz-cs){scroll-padding-top:168px}
 .rz-cs-pair>figure{margin:0;display:flex;flex-direction:column;gap:8px;min-width:0;height:100%}
 .rz-cs-pair>figure video,.rz-cs-pair>figure img{width:100%;flex:1;min-height:0;height:100%;object-fit:cover;border-radius:16px;background:#161214}
 .rz-cs-pair-photos{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0;padding:0;align-content:start}
-.rz-cs-pair-photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;display:block;background:#161214}
+/* Portrait stills keep the face in the square crop. */
+.rz-cs-pair-photos img{width:100%;aspect-ratio:1;object-fit:cover;object-position:center 18%;border-radius:16px;display:block;background:#161214}
 .rz-cs-chapter-films{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
 .rz-cs-chapter-films figure{margin:0;display:grid;gap:10px;min-width:0}
 .rz-cs-chapter-films video,.rz-cs-chapter-films img{width:100%;object-fit:cover;border-radius:18px;background:#161214;display:block}

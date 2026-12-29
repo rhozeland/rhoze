@@ -77,7 +77,7 @@ export const COVERS: Record<string, CoverEntry> = {
   "holy-water-cozal": {
     "poster": "/covers/holy-water-cozal.webp",
     "hero": "/covers/holy-water-cozal-16x9.webp",
-    // Orchard loop from the Holy Water film. The header plays this file instead of a distant hover clip.
+    // Orchard still and loop from the Holy Water film. The card shows Cozal, not the title card.
     "loop": "/covers/holy-water-cozal-16x9.mp4",
     "loop16x9": "/covers/holy-water-cozal-16x9.mp4"
   },

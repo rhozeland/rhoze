@@ -10,7 +10,7 @@ import './waitlist.css';
 const upcoming = [
   ['Find Work', 'Open calls and creator listings.'],
   ['Database', 'Find collaborators in the network.'],
-  ['Q1 2027 event', 'Join if you want word when the Rhozeland event is set.'],
+  ['Q1 2027 event', 'Word when the Rhozeland event is set.'],
 ] as const;
 const roles = [['artist', 'Creator'], ['creative', 'Collaborator'], ['brand', 'Brand'], ['fan', 'Backer']] as const;
 

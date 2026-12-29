@@ -23,6 +23,7 @@ import { usePayrollSettings } from "../lib/payrollSettings";
 import { nextBiweeklyAfter, periodLooksPast } from "../lib/timesheetStandard";
 import { PREVIEW_MEMBER_ID, previewPastPeriod, previewPeriod } from "../lib/timesheetPreview";
 import { useFinanceAccess } from "../lib/financeAccess";
+import { resolveStubPeriod } from "../lib/stubPeriod";
 import PayStubPreview from "../components/PayStubPreview";
 import { calcPayroll, DEFAULT_PROFILE, EMPTY_YTD } from "../lib/payroll";
 import { TAX_YEARS } from "../lib/taxYears";
@@ -420,15 +421,16 @@ function MyPayStubs({ userId, periods }: { userId: string; periods: any[] }) {
           <StubAmount label="Net pay" value={t((s) => s.net_cents)} strong />
         </div>); })()}
       <div className="overflow-hidden rounded-lg border border-border bg-card">
-        {stubs.filter((stub: any) => periodFilter === "all" || stub.timesheet_period_id === periodFilter).map((stub: any) => {
-          const period = periodMap.get(stub.timesheet_period_id);
-          const fallbackPeriod = {
-            label: "Payroll statement",
-            start_date: stub.created_at,
-            end_date: stub.created_at,
-            pay_date: stub.paid_at || stub.created_at,
-          };
-          const stubPeriod = period ?? fallbackPeriod;
+        {stubs.filter((stub: any) => {
+          if (periodFilter === "all") return true;
+          if (stub.timesheet_period_id === periodFilter) return true;
+          const period = periodMap.get(periodFilter);
+          if (!period || stub.timesheet_period_id) return false;
+          const resolved = resolveStubPeriod(stub, periodMap);
+          return resolved.pay_date?.slice(0, 10) === String(period.pay_date).slice(0, 10)
+            || (resolved.start_date?.slice(0, 10) === String(period.start_date).slice(0, 10) && resolved.end_date?.slice(0, 10) === String(period.end_date).slice(0, 10));
+        }).map((stub: any) => {
+          const stubPeriod = resolveStubPeriod(stub, periodMap);
           return (
             <div key={stub.id} className="flex flex-wrap items-center gap-4 border-b border-border px-4 py-3 last:border-b-0">
               <div className="flex min-w-[180px] flex-1 items-center gap-3">
@@ -468,7 +470,7 @@ function MyPayStubs({ userId, periods }: { userId: string; periods: any[] }) {
       {(() => {
         const stub = stubs.find((row: any) => row.id === openStubId);
         if (!stub) return null;
-        const stubPeriod = periodMap.get(stub.timesheet_period_id) ?? { start_date: stub.created_at, end_date: stub.created_at, pay_date: stub.paid_at || stub.created_at };
+        const stubPeriod = resolveStubPeriod(stub, periodMap);
         return <PayStubPreview stub={stub} person={{ name: personName, job_title: (profile as any)?.job_title, hourly_rate_cents: (profile as any)?.hourly_rate_cents }} period={stubPeriod} employer={employer} />;
       })()}
     </div>

@@ -88,7 +88,6 @@ export default function HirePanel() {
           started_at: form.started_at || null,
           payment_email: form.payment_email.trim() || email,
           phone: form.phone.trim() || null,
-          hourly_rate_cents: form.hourly_rate ? toCents(form.hourly_rate) : 0,
           internal_notes: form.notes.trim() || null,
           email,
         })
@@ -106,6 +105,7 @@ export default function HirePanel() {
           cpp_exempt: form.cpp_exempt,
           ei_exempt: form.ei_exempt,
           vacation_pay_pct: Number(form.vacation_pay_pct) || 0,
+          hourly_rate_cents: form.hourly_rate ? toCents(form.hourly_rate) : 0,
           notes: form.notes.trim() || null,
         },
         { onConflict: "user_id" },

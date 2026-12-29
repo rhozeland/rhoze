@@ -324,7 +324,8 @@ export default function PayrollRun({ period }: { period: any }) {
         };
         const ytd = ytdByUser.get(r.user_id) ?? { ...EMPTY_YTD, fed_tax_cents: 0, prov_tax_cents: 0, net_cents: 0, vacation_cents: 0 };
         const accruing = profile.worker_type === "employee" && profile.vacation_pay_mode === "accrued";
-        const priorVacation = Math.max(0, vacationBalances?.get(r.user_id) ?? 0);
+        const openingVacation = Math.max(0, Number(stored?.opening_vacation_balance_cents) || 0);
+        const priorVacation = Math.max(0, (vacationBalances?.get(r.user_id) ?? 0) + openingVacation);
         const vacationOnlyPay = !!r.breakdown?.vacation_only;
         const vacationOnlyCents = vacationOnlyPay ? Math.max(0, toCents(vacationOnly[r.user_id] || "0")) : 0;
         const accruedNow = accruing && !vacationOnlyPay ? Math.round((r.earnings_cents * (Number(profile.vacation_pay_pct) || 0)) / 100) : 0;
@@ -344,6 +345,7 @@ export default function PayrollRun({ period }: { period: any }) {
         const ytdAfter = {
           vacation_balance_cents: balanceRecorded ? Math.max(0, available - (vacationOnlyPay || accruing ? payout : 0)) : undefined,
           vacation_balance_recorded: balanceRecorded,
+          opening_vacation_balance_cents: openingVacation,
           b1_cents: (ytd.b1_cents ?? 0) + (vacationOnlyPay || accruing ? calc.vacation_cents : 0),
           last_periodic_cents: calc.earnings_cents > 0 ? calc.earnings_cents : (ytd.last_periodic_cents ?? 0),
           vacation_cents: ((ytd as any).vacation_cents || 0) + calc.vacation_cents,
@@ -372,6 +374,7 @@ export default function PayrollRun({ period }: { period: any }) {
             nonperiodic_tax_cents: calc.nonperiodic_tax_cents,
             nonperiodic_tax_method: calc.nonperiodic_tax_method,
             vacation_balance_recorded: balanceRecorded,
+            opening_vacation_balance_cents: openingVacation,
           },
         };
       })

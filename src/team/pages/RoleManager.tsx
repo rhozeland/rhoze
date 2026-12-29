@@ -252,6 +252,15 @@ export default function RoleManager() {
     onError: (e: any) => toast({ title: "Failed", description: e.message, variant: "destructive" }),
   });
 
+  const savePay = useMutation({
+    mutationFn: async ({ userId, patch }: { userId: string; patch: Record<string, any> }) => {
+      const { error } = await (supabase as any).from("payroll_profiles").upsert({ user_id: userId, ...patch }, { onConflict: "user_id" });
+      if (error) throw error;
+    },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["all-profiles"] }); },
+    onError: (e: any) => toast({ title: "Failed", description: e.message, variant: "destructive" }),
+  });
+
   const setEmp = useMutation({
     mutationFn: async ({ userId, patch }: { userId: string; patch: Record<string, any> }) => {
       const { error } = await supabase.from("profiles").update(patch as any).eq("id", userId);
@@ -718,6 +727,7 @@ export default function RoleManager() {
               setDept={setDept}
               setTitle={setTitle}
               setEmp={setEmp}
+              savePay={savePay}
               grant={grant}
               revoke={revoke}
               onDeleted={() => setEditingUid(null)}
@@ -779,7 +789,7 @@ function MemberActions({
 function EditMemberDialogBody({
   userId, profile: p, availability: av, roles: cur, picks, setPicks, errors, setErrors,
   titleDrafts, setTitleDrafts, notesDrafts, setNotesDrafts,
-  setDept, setTitle, setEmp, grant, revoke, onDeleted,
+  setDept, setTitle, setEmp, savePay, grant, revoke, onDeleted,
 }: any) {
   if (!p) return null;
   const qc = useQueryClient();
@@ -1212,7 +1222,7 @@ function EditMemberDialogBody({
                 onBlur={() => {
                   if (wageDraft === null) return;
                   const next = wageDraft.trim();
-                  if (next !== (p.wage ?? "")) setEmp.mutate({ userId: p.id, patch: { wage: next || null } });
+                  if (next !== (p.wage ?? "")) savePay.mutate({ userId: p.id, patch: { wage: next || null } });
                   setWageDraft(null);
                 }}
               />
@@ -1231,7 +1241,7 @@ function EditMemberDialogBody({
                   if (rateDraft === null) return;
                   const n = parseFloat(rateDraft || "0");
                   const cents = Number.isFinite(n) ? Math.round(n * 100) : 0;
-                  if (cents !== (p.hourly_rate_cents ?? 0)) setEmp.mutate({ userId: p.id, patch: { hourly_rate_cents: cents } });
+                  if (cents !== (p.hourly_rate_cents ?? 0)) savePay.mutate({ userId: p.id, patch: { hourly_rate_cents: cents } });
                   setRateDraft(null);
                 }}
               />
@@ -1567,14 +1577,21 @@ function MastersheetPanel({ userId }: { userId: string }) {
         throw new Error(first ?? "Please fix the highlighted fields");
       }
       const patch: Record<string, any> = {};
+      const payPatch: Record<string, any> = {};
       Object.keys(draft).forEach((k) => {
         if (k === "hourly_rate_cents") {
           const n = parseFloat(draft[k] || "0");
-          patch[k] = Number.isFinite(n) ? Math.round(n * 100) : 0;
+          payPatch[k] = Number.isFinite(n) ? Math.round(n * 100) : 0;
+        } else if (k === "wage") {
+          payPatch[k] = draft[k] === "" ? null : draft[k];
         } else {
           patch[k] = draft[k] === "" ? null : draft[k];
         }
       });
+      if (Object.keys(payPatch).length) {
+        const { error: payError } = await (supabase as any).from("payroll_profiles").upsert({ user_id: userId, ...payPatch }, { onConflict: "user_id" });
+        if (payError) throw payError;
+      }
       if (Object.keys(patch).length === 0) return;
       const { error } = await supabase.from("profiles").update(patch as any).eq("id", userId);
       if (error) throw error;

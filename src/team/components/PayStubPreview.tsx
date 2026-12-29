@@ -66,6 +66,22 @@ export default function PayStubPreview({
           </tr>
         </tbody>
       </table>
+      {(Number(stub.breakdown?.opening_vacation_balance_cents) > 0 || stub.ytd?.vacation_balance_cents != null) && (
+        <>
+          <div className="paystub-sheet__bar">Vacation pay summary</div>
+          <table>
+            <tbody>
+              {Number(stub.breakdown?.opening_vacation_balance_cents) > 0 && (
+                <tr><td>Opening vacation balance carried in</td><td>{formatCents(stub.breakdown.opening_vacation_balance_cents)}</td><td>{formatCents(stub.breakdown.opening_vacation_balance_cents)}</td></tr>
+              )}
+              <tr><td>Vacation pay paid this period</td><td>{formatCents(stub.vacation_cents)}</td><td>{formatCents(ytd.vacation_cents ?? stub.vacation_cents)}</td></tr>
+              {stub.ytd?.vacation_balance_cents != null && (
+                <tr><td>Vacation balance after this pay</td><td>{formatCents(stub.ytd.vacation_balance_cents)}</td><td>{formatCents(stub.ytd.vacation_balance_cents)}</td></tr>
+              )}
+            </tbody>
+          </table>
+        </>
+      )}
     </article>
   );
 }

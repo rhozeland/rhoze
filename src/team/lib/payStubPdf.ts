@@ -393,6 +393,9 @@ export function buildPayStubPdf(opts: {
     section("Vacation pay summary");
     heads(false);
     row("Vacation pay paid this period", stub.vacation_cents || 0, vacationYtd, true);
+    const opening = Number(stub.breakdown?.opening_vacation_balance_cents ?? stub.ytd?.opening_vacation_balance_cents ?? 0);
+    if (opening > 0) row("Opening vacation balance carried in", opening, opening, false);
+    if (stub.ytd?.vacation_balance_cents != null) row("Vacation balance after this pay", stub.ytd.vacation_balance_cents, stub.ytd.vacation_balance_cents, true);
   }
 
   // ESA footer: required wage statement items, with no sample marks.

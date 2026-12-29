@@ -10,7 +10,8 @@ describe("client portal", () => {
     expect(nextAction("pending_approval")).toBe("Waiting for admin approval");
     expect(nextAction("complete")).toBe("Distribute");
     expect(nextAction("completed")).toBe("Distribute");
-    expect(nextAction("active")).toBe("Approve roadmap");
+    expect(nextAction("active")).toBe("Open workspace");
+    expect(nextAction("in_production")).toBe("Open workspace");
   });
   it("keeps points as levels, never a coin", () => {
     expect(levelFor(40)).toBe("Bronze");

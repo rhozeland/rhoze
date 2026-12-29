@@ -1,8 +1,7 @@
 // Client project workspace. Same tool language as the Creator Board: the shared mesh,
 // a rounded artboard, glass cards, and a black pill. Not an admin table.
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import GlassStage from "./glass-stage";
 import LiquidBoard, { demoBoard } from "./liquid-board";
 import TakeToRhozeOS from "./TakeToRhozeOS";
 import DistributeButton from "./DistributeButton";
@@ -99,7 +98,9 @@ export default function ClientWorkspace({ project, preview = false }: { project:
   const status = project.client_status || "in_production";
   const pending = isPendingApproval(status);
   const distribute = canDistribute(status);
-  const paid = ["deposit_paid", "in_production", "delivered", "complete", "active", "paused", "completed"].includes(status) || (preview && !pending);
+  const paid = ["deposit_paid", "paid", "in_production", "delivered", "complete", "active", "paused", "completed"].includes(status);
+  // Accept stays on Proposal sent. After payment the client is not asked again.
+  const canAccept = proposal?.status === "sent" && !paid && (status === "proposal_sent" || status === "accepted" || status === "in_review");
   useEffect(() => {
     const on = document.querySelector('.rz-toolbar [aria-selected="true"]');
     if (on && "scrollIntoView" in on) (on as HTMLElement).scrollIntoView({ inline: "center", block: "nearest" });
@@ -151,17 +152,9 @@ export default function ClientWorkspace({ project, preview = false }: { project:
   const current = cards.find((c) => c.status === "in_progress") || cards.find((c) => c.status !== "approved" && c.status !== "done");
   const phaseIndex = current ? cards.findIndex((c) => c.id === current.id) + 1 : cards.length;
   const cardW = 248;
-  const cardH = 332;
+  const cardH = 280;
   const gap = 18;
-  const cardTop = 76;
-  const panelH = cardTop + cardH + 24;
-  const trackW = Math.max(1100, 28 + cards.length * (cardW + gap));
-  const plates = useMemo(() => cards.map((c, i) => ({
-    id: c.id, kind: "shape" as const, shape: "card" as const,
-    x: 20 + i * (cardW + gap), y: cardTop, w: cardW, h: cardH, radius: 26,
-    refraction: c.status === "in_progress" ? 110 : 72,
-    dispersion: 24, blur: 0,
-  })), [cards]);
+  const trackW = Math.max(640, 28 + cards.length * (cardW + gap));
 
   const pay = async (invoice: Invoice) => {
     if (preview) { setErr("A Square invoice link appears here after the team sends it."); return; }
@@ -279,7 +272,7 @@ export default function ClientWorkspace({ project, preview = false }: { project:
           <div className="rz-overview">
             <StatusPath status={status}>
             {!distribute && <NextCard status={status} onAct={() => { if (status === "accepted" || status === "proposal_sent") setDepositOpen(true); if (status === "proposal_sent") setTab("payments"); }} />}
-            {proposal && (
+            {proposal && canAccept && (
               <article className="rz-next">
                 <div>
                   <p>Proposal</p>
@@ -287,18 +280,21 @@ export default function ClientWorkspace({ project, preview = false }: { project:
                   {/* Scope stays sentence case. The kicker style is only for the label above. */}
                   <p className="rz-next-copy">{proposal.scope || "Full payment, due up front in CAD."}</p>
                 </div>
-                {proposal.status === "sent" && <button type="button" className="rz-pill" onClick={acceptProposal}>Accept proposal</button>}
+                <button type="button" className="rz-pill" onClick={acceptProposal}>Accept proposal</button>
               </article>
             )}
-          <div className="rz-artboard rz-road" style={{ width: "100%", height: panelH }}>
+          {/* Ink, white, and one dark accent. The old dune painting is gone. */}
+          <div className="rz-road rz-road-plain">
+            <div className="rz-road-head">
+              <b>Roadmap</b>
+              <span>{cards.length ? `Phase ${phaseIndex} of ${cards.length}` : "No phases yet"}{current ? ` · ${current.title}` : ""}</span>
+            </div>
             <div className="rz-road-scroll">
-              <div className="rz-road-track" style={{ width: trackW, height: panelH }}>
-                {/* The dune painting covers the whole panel, including the space under the cards. */}
-                <GlassStage width={trackW} height={panelH} mode="live" playing plates={plates} />
+              <div className="rz-road-track" style={{ width: trackW }}>
                 {cards.map((c, i) => {
                   const approved = c.status === "approved" || c.status === "done";
                   return (
-                  <article key={c.id} className={`rz-road-card${c.status === "in_progress" ? " is-now" : ""}`} style={{ left: 20 + i * (cardW + gap), top: cardTop, width: cardW, height: cardH }}>
+                  <article key={c.id} className={`rz-road-card${c.status === "in_progress" ? " is-now" : ""}`} style={{ left: 20 + i * (cardW + gap), top: 64, width: cardW, height: cardH }}>
                     <div className="rz-road-scrim">
                       <p className="rz-road-kicker">Phase {i + 1}</p>
                       <h3>{c.title}</h3>
@@ -316,10 +312,6 @@ export default function ClientWorkspace({ project, preview = false }: { project:
                 })}
               </div>
             </div>
-            <div className="rz-road-head">
-              <b>Roadmap</b>
-              <span>{cards.length ? `Phase ${phaseIndex} of ${cards.length}` : "No phases yet"}{current ? ` · ${current.title}` : ""}</span>
-            </div>
             {cards.length === 0 && <p className="rz-status">The roadmap appears here when Rhozeland publishes the plan.</p>}
             {cards.length > 1 && <p className="rz-road-hint">Swipe sideways to see later phases.</p>}
           </div>
@@ -336,7 +328,7 @@ export default function ClientWorkspace({ project, preview = false }: { project:
           <section className="rz-paylist" aria-label="Payments">
             <h2>Pay</h2>
             {!ready && <div className="rz-skel-card" aria-label="Loading payments"><p>Loading payments.</p></div>}
-            {ready && proposal?.status === "sent" && (
+            {ready && canAccept && proposal && (
               <article className="rz-invoice">
                 <div><b>Proposal</b><div>{proposal.scope || "Full payment, due up front in CAD."}</div></div>
                 <div className="rz-invoice-meta"><b>{formatCad(proposal.price_cents)}</b></div>
@@ -361,7 +353,7 @@ export default function ClientWorkspace({ project, preview = false }: { project:
             ))}
           </section>
         ))}
-        {tab === "calls" && <ProjectBooking releaseId={project.id} preview={preview} empty={blank} />}
+        {tab === "calls" && <ProjectBooking releaseId={project.id} preview={preview} empty={blank} onRequest={() => setTab("messages")} />}
         {tab === "board" && <div className="rz-board-wrap"><LiquidBoard releaseId={preview ? undefined : project.id} seed={preview ? demoBoard() : undefined} shapeOpen={preview} /></div>}
         {tab === "files" && (
           <section className="rz-files" aria-label="Files">

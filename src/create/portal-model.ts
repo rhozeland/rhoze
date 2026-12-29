@@ -42,7 +42,8 @@ export function nextAction(status: string, openDeliverable = false) {
   if (status === "proposal_sent") return "Review proposal";
   if (status === "accepted") return "Pay in full";
   if (status === "in_production" && openDeliverable) return "Review deliverable";
-  if (status === "active" || status === "in_production") return "Approve roadmap";
+  // Paid work is already underway. The client is not asked to accept or approve the plan again.
+  if (status === "active" || status === "in_production" || status === "deposit_paid" || status === "paid") return "Open workspace";
   if (status === "delivered") return "Review deliverable";
   if (status === "complete" || status === "completed") return "Distribute";
   if (status === "deposit_paid") return "Project starts";
@@ -78,7 +79,8 @@ export type DashProject = {
 export const DEMO_POINTS = 180;
 
 export const DEMO_PROJECTS: DashProject[] = [
-  { id: "preview", title: "Night Drive", status: "in_production", cover: "/images/holy-water-thumb.webp", unread: 2, next: "Approve roadmap" },
+  // Clean still, not the noisy neon cover.
+  { id: "preview", title: "Night Drive", status: "in_production", cover: "/images/documentary-frame.jpg", unread: 2, next: "Open workspace" },
   { id: "live-run", title: "Live Run", status: "proposal_sent", cover: "/images/cozal-holy-water-thumb.webp", unread: 0, next: "Review proposal" },
   { id: "solstalgia", title: "Solstalgia Mall", status: "delivered", cover: "/images/waitlist-solstalgia-card.jpg", unread: 1, next: "Review deliverable" },
 ];

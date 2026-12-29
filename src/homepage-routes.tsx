@@ -114,7 +114,8 @@ if (teamJump) {
   const el = document.createElement("div");
   el.id = "release-root";
   document.body.appendChild(el);
-  const demo = new URLSearchParams(location.search).get("demo") === "1";
+  // Demo records stay on the local server. A production client always sees their own account.
+  const demo = import.meta.env.DEV && new URLSearchParams(location.search).get("demo") === "1";
   createRoot(el).render(<ClientDashboard demo={demo} />);
 } else if (/^\/me\/?$/.test(location.pathname)) {
   document.documentElement.classList.add("release-mode");

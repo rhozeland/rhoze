@@ -11,6 +11,9 @@ describe("live workspace tabs", () => {
     expect(page).toContain("ProjectBooking");
     expect(page).toContain("empty={blank}");
     expect(page).toContain("Accept proposal");
+    expect(page).toContain("canAccept");
+    expect(page).toContain("rz-road-plain");
+    expect(page).not.toContain("GlassStage");
     expect(page).not.toContain("Pay deposit");
     expect(page).not.toContain("Updates from Rhozeland appear here.");
     expect(page).toContain("rz-file-grid");
@@ -35,6 +38,8 @@ describe("live workspace tabs", () => {
     const start = readFileSync("src/start/StartIntake.tsx", "utf8");
     expect(start).toContain("list_busy_slots");
     expect(start).toContain("book_project_call");
+    expect(start).toContain("calReady={calReady}");
     expect(start).not.toContain("slotsForDay(day, [])");
+    expect(start).not.toContain("slotsForDay(day, busySlots).slice(0, 8)");
   });
 });

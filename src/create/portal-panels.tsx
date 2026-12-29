@@ -33,6 +33,8 @@ export function StatusPath({ status, children }: { status: string; children?: Re
 
 export function NextCard({ status, onAct }: { status: string; onAct?: () => void }) {
   const label = nextAction(status, status === "delivered");
+  // Paid and in-production rooms do not ask the client to approve the plan again.
+  if (label === "Open workspace" || label === "Waiting on Rhozeland" || label === "Waiting for admin approval" || label === "Project starts") return null;
   return (
     <article className="rz-next">
       <div>
@@ -284,7 +286,7 @@ export function DepositGate({ open, onClose, amount, onPay }: { open: boolean; o
         <p>Rhozeland</p>
         <h2 id="rz-deposit-title">Pay in full to start</h2>
         <strong>{amount || "CAD"}</strong>
-        <p>The full project price, paid up front. The project starts when Square confirms it.</p>
+        <p>Pay the full project price in CAD. Rhozeland starts the work after this payment.</p>
         <button className="rz-pill" type="submit" disabled={busy}>{busy ? "Opening Square" : "Pay with card"}</button>
         <button type="button" className="rz-pill rz-pill--glass" onClick={onClose}>Close</button>
       </form>

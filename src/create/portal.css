@@ -42,7 +42,8 @@
 .rz-pill-soft { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 999px; background: rgba(35,31,32,.08); color: #231f20; font-size: 12px; font-weight: 500; }
 .rz-ring { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 500; background: conic-gradient(#231f20 var(--p), rgba(35,31,32,.12) 0); flex: none; }
 .rz-ring span { width: 32px; height: 32px; border-radius: 50%; background: #fff; display: grid; place-items: center; }
-.rz-badge { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: #f24cae; color: #fff; font-size: 12px; font-weight: 500; display: inline-grid; place-items: center; }
+/* Unread counts stay ink, so the dashboard keeps one accent. */
+.rz-badge { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: #231f20; color: #fff; font-size: 12px; font-weight: 500; display: inline-grid; place-items: center; }
 .rz-dash-body .rz-pill { margin-top: auto; align-self: flex-start; height: 40px; }
 
 .rz-points {
@@ -92,13 +93,15 @@
 .rz-flow:has(.rz-toolbar[role="tablist"]) .rz-lab-page,
 .rz-flow:has(.rz-pending) .rz-lab-page { padding-bottom: 48px; }
 .rz-overview { width: min(1100px, 100%); min-width: 0; display: grid; gap: 14px; }
+/* Overview and the tab pill share one centered column, so the stage rail lines up with the cards. */
+.rz-lab-page:has(.rz-overview) .rz-toolbar[role="tablist"] { width: min(1100px, 100%); justify-content: center; }
 .rz-status-timeline {
   display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 28px;
-  align-items: start; color: hsl(var(--ink));
+  align-items: start; width: 100%; color: hsl(var(--ink));
 }
 .rz-status-content { display: grid; gap: 14px; min-width: 0; }
 .rz-status-content > * { min-width: 0; max-width: 100%; }
-.rz-status-timeline > .rz-status-rail { position: sticky; top: 140px; padding-top: 18px;
+.rz-status-timeline > .rz-status-rail { position: sticky; top: 140px; padding-top: 0;
 }
 .rz-status-rail { position: relative; list-style: none; margin: 0; padding: 0; }
 .rz-status-rail::before { content: ""; position: absolute; top: 18px; bottom: 18px; left: 13px; width: 1px; background: hsl(var(--line)); }
@@ -110,10 +113,12 @@
 .rz-status-tick { position: relative; display: grid; place-items: center; flex: 0 0 26px; height: 22px; font-size: 12px; color: hsl(var(--ink)); }
 .rz-status-tick:empty::after { content: ""; width: 7px; height: 1px; background: hsl(var(--strong)); }
 .rz-status-rail li.done { color: hsl(var(--ink)); }
-.rz-status-rail li.on { color: hsl(var(--ink)); background: linear-gradient(105deg, hsl(var(--aqua) / .35), hsl(var(--card)), hsl(var(--coral) / .22)); box-shadow: inset 0 0 0 1px hsl(var(--line)); }
-.rz-status-rail li.on .rz-status-tick::after { width: 16px; height: 2px; background: hsl(var(--ink)); }
+/* Current stage is ink on white. No rainbow wash. */
+.rz-status-rail li.on { color: #fff; background: #231f20; box-shadow: none; }
+.rz-status-rail li.on .rz-status-tick { color: #fff; }
+.rz-status-rail li.on .rz-status-tick::after { width: 16px; height: 2px; background: #fff; }
 .rz-status-summary { position: relative; align-self: stretch; padding: 24px 28px; border: 1px solid hsl(var(--line)); border-radius: 22px; background: hsl(var(--card)); }
-.rz-status-summary::before { content: ""; position: absolute; left: 12px; top: 27px; width: 11px; height: 11px; border: 1px solid hsl(var(--ink)); border-radius: 50%; background: hsl(var(--card)); box-shadow: 0 0 0 3px hsl(var(--aqua) / .2); }
+.rz-status-summary::before { content: ""; position: absolute; left: 12px; top: 27px; width: 11px; height: 11px; border: 1px solid hsl(var(--ink)); border-radius: 50%; background: hsl(var(--card)); }
 .rz-status-code { margin: 0 0 24px; font-size: 11px; line-height: 1.5; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: hsl(var(--mut)); }
 .rz-status-summary h2 { margin: 0; max-width: 12ch; font-size: clamp(2rem, 4vw, 3.5rem); line-height: 1.05; letter-spacing: -.04em; font-weight: 500; color: hsl(var(--ink)); overflow-wrap: anywhere; }
 .rz-status-up-next { margin-top: 28px; padding-top: 16px; border-top: 1px solid hsl(var(--line)); }
@@ -292,17 +297,9 @@
 .rz-book-card > p { margin: 0; font-weight: 300; }
 .rz-book-label { margin: 4px 0 0; font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: #756f70; }
 .rz-book-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-/* Phone days stay on one scrolling row, so times and Book stay on the first screen. */
-.rz-book-days {
-  flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px;
-  -webkit-overflow-scrolling: touch;
-  mask-image: linear-gradient(90deg, #000 88%, transparent);
-}
+/* Day chips wrap on every width, so a phone never clips the next date. */
+.rz-book-days { flex-wrap: wrap; overflow: visible; mask-image: none; }
 .rz-book-days button { flex: 0 0 auto; }
-@media (min-width: 801px) {
-  /* Desktop booking can wrap days. The card is wide enough for two even rows. */
-  .rz-book-days { flex-wrap: wrap; overflow: visible; mask-image: none; }
-}
 .rz-book-chips button {
   height: 40px; padding: 0 14px; border: 1px solid rgba(35,31,32,.14); border-radius: 999px;
   background: #fff; color: #231f20; font: 500 14px/1 inherit; cursor: pointer;
@@ -329,7 +326,7 @@
 .rz-note img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 14px; }
 .rz-deposit { position: fixed; inset: 0; z-index: 80; display: flex; align-items: flex-end; justify-content: center; background: rgba(20,16,14,.42); backdrop-filter: blur(16px); }
 .rz-deposit form {
-  width: min(440px, 100%); margin: 0; padding: 10px 22px 28px; border-radius: 28px 28px 0 0;
+  width: min(440px, 100%); margin: 0; padding: 10px 22px 12px; border-radius: 28px 28px 0 0;
   background: rgba(255,255,255,.96); box-shadow: 0 -24px 70px rgba(0,0,0,.28); display: grid; gap: 8px;
 }
 .rz-grab { width: 40px; height: 5px; border-radius: 99px; background: rgba(35,31,32,.16); margin: 4px auto 8px; }
@@ -339,7 +336,7 @@
 .rz-deposit .rz-pill { height: 52px; width: 100%; }
 @media (min-width: 800px) {
   .rz-deposit { align-items: center; }
-  .rz-deposit form { border-radius: 28px; padding-top: 22px; }
+  .rz-deposit form { border-radius: 28px; padding: 20px 22px 18px; }
   .rz-grab { display: none; }
 }
 @media (max-width: 980px) {

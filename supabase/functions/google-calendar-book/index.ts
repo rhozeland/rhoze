@@ -12,12 +12,17 @@ const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { sta
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  const body = await req.json().catch(() => ({}));
+  // The site asks this first, so a missing calendar shows Request a call instead of a dead picker.
+  if (body.probe) {
+    const ready = !!(Deno.env.get("LOVABLE_API_KEY") && Deno.env.get("GOOGLE_CALENDAR_API_KEY"));
+    return json({ connected: ready });
+  }
   const auth = req.headers.get("Authorization") || "";
   if (!auth.startsWith("Bearer ")) return json({ error: "unauthorized" }, 401);
   const userClient = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: auth } } });
   const { data: { user } } = await userClient.auth.getUser();
   if (!user) return json({ error: "unauthorized" }, 401);
-  const body = await req.json().catch(() => ({}));
   const releaseId = String(body.release_id || "");
   if (!/^[0-9a-f-]{36}$/i.test(releaseId)) return json({ error: "project required" }, 400);
   const { data: allowed } = await userClient.rpc("rz_release_reader", { _rid: releaseId });

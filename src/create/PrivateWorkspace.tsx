@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Shell } from "./shared";
 import ProjectWorkspace from "./ProjectWorkspace";
 import ClientWorkspace from "./client-workspace";
-import { workspaceDemoStatus } from "./workspace-gate";
+import { clientPreviewAllowed, workspaceDemoStatus } from "./workspace-gate";
 import "./project-content.css";
 import "./portal.css";
 
@@ -28,8 +28,11 @@ export default function PrivateWorkspace({ id }: { id: string }) {
   const demoStatus = workspaceDemoStatus(search.get("demo"));
   const legacyStatus = search.get("status");
   // ?demo=pending|approved|complete paints a local room so the three states can be reviewed with no database.
-  const preview = id === "preview" || !!demoStatus;
+  const previewWanted = id === "preview" || !!demoStatus;
+  const preview = previewWanted && clientPreviewAllowed();
   useEffect(() => {
+    // Production never opens the fake Night Drive room.
+    if (previewWanted && !preview) { location.replace("/dashboard"); return; }
     if (preview) { setProject(previewProject(demoStatus || legacyStatus || "in_production")); return; }
     // The client and a teammate both open this id. Owners still fall back to their own list if the new read is missing.
     supabase.rpc("rz_open_workspace" as never, { p_id: id } as never).then(async ({ data, error }) => {
@@ -42,7 +45,8 @@ export default function PrivateWorkspace({ id }: { id: string }) {
         setProject(null);
       }
     });
-  }, [id, preview, demoStatus, legacyStatus]);
+  }, [id, preview, previewWanted, demoStatus, legacyStatus]);
+  if (previewWanted && !preview) return null;
   const makePrivate = async () => {
     if (!window.confirm("Remove this project from Discover and make it private?")) return;
     setBusy(true); setError("");

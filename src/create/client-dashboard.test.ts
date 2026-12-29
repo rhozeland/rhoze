@@ -20,6 +20,8 @@ describe("client dashboard and routes", () => {
     expect(routes).toContain('location.replace("/start"');
     expect(readFileSync("public/book.html", "utf8")).toContain('location.replace("/start"');
     expect(readFileSync("index.html", "utf8")).toContain("location.replace('/start')");
+    expect(routes).toContain("import.meta.env.DEV");
+    expect(readFileSync("src/create/PrivateWorkspace.tsx", "utf8")).toContain("clientPreviewAllowed");
   });
 
   it("keeps rewards from calling credits while signed out", () => {

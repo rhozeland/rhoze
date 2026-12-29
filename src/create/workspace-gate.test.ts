@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canDistribute, isPendingApproval, linkLabel, linkState, workspaceDemoStatus } from "./workspace-gate";
+import { canDistribute, clientPreviewAllowed, isPendingApproval, linkLabel, linkState, workspaceDemoStatus } from "./workspace-gate";
 
 describe("workspace approval gate", () => {
   it("previews pending, approved, and complete from the demo query", () => {
@@ -7,6 +7,7 @@ describe("workspace approval gate", () => {
     expect(workspaceDemoStatus("approved")).toBe("active");
     expect(workspaceDemoStatus("complete")).toBe("complete");
     expect(workspaceDemoStatus("create")).toBeNull();
+    expect(typeof clientPreviewAllowed()).toBe("boolean");
   });
   it("keeps a new brief locked and a finished project distributable", () => {
     expect(isPendingApproval("pending_approval")).toBe(true);

@@ -491,6 +491,13 @@
       "when": 1798800000000,
       "tag": "0077_workspace_cron_and_file_kinds",
       "breakpoints": true
+    },
+    {
+      "idx": 75,
+      "version": "7",
+      "when": 1798886400000,
+      "tag": "0078_workspace_cron_vault_check",
+      "breakpoints": true
     }
   ]
 }

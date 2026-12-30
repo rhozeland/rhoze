@@ -5,7 +5,7 @@ import { canStartInPagePay, declineLeavesPayable, paymentIdempotencyKey, visible
 import { defaultAttachAudience, drivePreviewUrl, shouldProxyDriveBytes, visibleBrowseFiles } from "../../supabase/functions/_shared/file-access";
 import { clientReaderPermissionId, driveShareBody, driveShareGatewayPath, driveShareIsSafe, shouldRevokeDriveShare } from "../../supabase/functions/_shared/drive-share";
 import { maySendWorkspaceEmail, workspaceEmailMode } from "../../supabase/functions/_shared/workspace-email";
-import { cronRequestAllowed } from "../../supabase/functions/_shared/cron-auth";
+import { cronRequestAllowed, cronVaultAllowed } from "../../supabase/functions/_shared/cron-auth";
 import { checkoutCanInvoice, checkoutCanPay, checkoutCopy } from "./checkout-state";
 import { fileShowsThumb, fileTypeLabel } from "./client-access";
 
@@ -190,5 +190,37 @@ describe("empty overview and cron auth", () => {
     // 0075 and 0076 stay free for PR #91. This kind check lives in 0077.
     expect(sql).toContain("drizzle/migrations/0077_workspace_cron_and_file_kinds.sql");
     expect(readFileSync("drizzle/migrations/0077_workspace_cron_and_file_kinds.sql", "utf8")).toContain("'folder', 'drive'");
+  });
+
+  it("checks the vault cron secret when the edge env secret is stale", async () => {
+    const calls: { fn: string; candidate: string }[] = [];
+    const admin = {
+      rpc: async (fn: string, args: { candidate: string }) => {
+        calls.push({ fn, candidate: args.candidate });
+        return { data: args.candidate === "vault-secret", error: null };
+      },
+    };
+    // A blank header never asks the database.
+    expect(await cronVaultAllowed(admin, "")).toBe(false);
+    expect(await cronVaultAllowed(admin, "   ")).toBe(false);
+    expect(await cronVaultAllowed(admin, null)).toBe(false);
+    expect(calls).toHaveLength(0);
+    expect(await cronVaultAllowed(admin, "vault-secret")).toBe(true);
+    expect(await cronVaultAllowed(admin, "old-edge-secret")).toBe(false);
+    expect(calls).toEqual([
+      { fn: "rz_check_cron_secret", candidate: "vault-secret" },
+      { fn: "rz_check_cron_secret", candidate: "old-edge-secret" },
+    ]);
+    const sql = readFileSync("docs/apply_workspace_cron_vault_check.sql", "utf8");
+    expect(sql).toContain("rz_check_cron_secret");
+    expect(sql).toContain("security definer");
+    expect(sql).toContain("workspace_cron_secret");
+    expect(sql).toContain("revoke all on function public.rz_check_cron_secret(text) from public, anon, authenticated");
+    expect(sql).toContain("grant execute on function public.rz_check_cron_secret(text) to service_role");
+    expect(sql).toContain("v_got = ''");
+    expect(sql).not.toMatch(/WORKSPACE_CRON_SECRET\s*=/);
+    expect(readFileSync("drizzle/migrations/0078_workspace_cron_vault_check.sql", "utf8")).toContain("rz_check_cron_secret");
+    expect(readFileSync("supabase/functions/google-drive-sync/index.ts", "utf8")).toContain("cronVaultAllowed");
+    expect(readFileSync("supabase/functions/deadline-reminder-cron/index.ts", "utf8")).toContain("cronVaultAllowed");
   });
 });

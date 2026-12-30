@@ -216,7 +216,33 @@
   position: relative; z-index: 1; min-height: 280px; display: flex; flex-direction: column; justify-content: flex-end;
   padding: 28px; background: linear-gradient(180deg, rgba(35,31,32,0) 20%, rgba(35,31,32,.72));
 }
-.rz-project-hero.is-plain .rz-project-hero-copy { background: none; }
+.rz-project-hero.is-plain {
+  min-height: 168px;
+  background-color: #231F20;
+  background-image: radial-gradient(rgb(244 246 247 / .10) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+.rz-project-hero.is-plain .rz-project-hero-copy {
+  min-height: 168px;
+  background: none;
+  justify-content: flex-end;
+}
+.rz-project-hero img.rz-project-mark {
+  position: absolute;
+  inset: auto;
+  top: 28px;
+  right: 28px;
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+.rz-plan-empty {
+  margin: 4px 0 0;
+  max-width: 36ch;
+  font: 420 16px/24px Inter, sans-serif;
+  letter-spacing: -.015em;
+  color: #231F20;
+}
 .rz-project-hero-copy p { margin: 0 0 6px; font: 500 14px Inter, sans-serif; }
 .rz-project-hero-copy h1 { margin: 0; font: 500 40px/1.05 Inter, sans-serif; letter-spacing: -.04em; }
 .rz-hero-metrics {
@@ -534,6 +560,8 @@
   }
   .rz-project-hero,
   .rz-project-hero-copy { min-height: 260px; }
+  .rz-project-hero.is-plain,
+  .rz-project-hero.is-plain .rz-project-hero-copy { min-height: 148px; }
   .rz-project-hero-copy h1 { font-size: 32px; line-height: 36px; }
   .rz-metric-strip { grid-template-columns: 1fr 1fr; }
   .rz-cluster { max-width: 88%; }

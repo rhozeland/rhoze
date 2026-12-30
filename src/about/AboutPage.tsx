@@ -195,7 +195,8 @@ export default function AboutPage() {
                 aria-current={active === era.id ? "true" : undefined}
                 onClick={() => setActive(era.id)}
               >
-                <span className="ab-rail-year">{era.code} / {era.yearMark}</span>
+                {/* Rail shows the year span, while the giant mark is the chapter number. */}
+                <span className="ab-rail-year">{chapterLabel(era)}</span>
                 <span className="ab-rail-name">{era.rail}</span>
               </a>,
             ];
@@ -249,10 +250,11 @@ function ChapterCopy({ era }: { era: TlChapter }) {
   return (
     <div className="ab-chapter-copy">
       <Reveal>
+        {/* Chapter number is the large mark, so neighbouring chapters never share a year. */}
         <p className="ab-yearmark" aria-hidden="true">{era.yearMark}</p>
       </Reveal>
       <Reveal delay={0.04}>
-        {/* One line holds the chapter number and the years, so 2021 is not shown twice. */}
+        {/* One line holds the chapter number and the years, beside the large chapter mark. */}
         <p className="tl-code">{chapterLabel(era)}</p>
       </Reveal>
       <Reveal delay={0.08}>

@@ -47,7 +47,11 @@ describe("about timeline", () => {
     expect(blob).toContain("Gotta Go");
     expect(blob).toContain("JulzMadeThisOne");
     expect(blob).toContain("open sessions");
-    expect(blob).toContain("Friends from the early crew at a Toronto park and walking along a Toronto sidewalk.");
+    expect(blob).toContain("The early crew on a Toronto sidewalk.");
+    expect(blob).toContain("Friends from the early crew at a Toronto park.");
+    expect(blob).not.toContain("Friends from the early crew at a Toronto park and walking along a Toronto sidewalk.");
+    expect(ERAS.map((era) => era.yearMark)).toEqual(["01", "02", "03", "04", "05", "06", "07"]);
+    expect(new Set(ERAS.map((era) => era.yearMark)).size).toBe(ERAS.length);
     expect(blob).toContain("A live performance from the Rhozeland documentary.");
     expect(blob).toContain("Toronto Blockchain Week ran for two days, with 17 stage sessions and a same-day social edit.");
     expect(blob).not.toContain("ch01-crew-street");
@@ -60,6 +64,9 @@ describe("about timeline", () => {
     for (const src of videos) expect(src.startsWith("https://vz-4c4059c7-b21.b-cdn.net/")).toBe(true);
     expect(existsSync("public/about/ch01-crew-street.webp")).toBe(false);
     expect(existsSync("public/about/ch05-community-loop.webp")).toBe(true);
+    expect(existsSync("public/about/ch04-sefra-night-drive.webp")).toBe(true);
+    expect(existsSync("public/about/ch04-rising-phoenix-stage.webp")).toBe(true);
+    expect(existsSync("public/about/ch06-solstalgia-storefront.webp")).toBe(true);
   });
 
   it("keeps the podcast off the pill and on the about page", () => {
@@ -100,6 +107,7 @@ describe("about timeline", () => {
     expect(about).toContain("<TimelineSpine");
     expect(about).toContain("carouselMedia");
     expect(about).toContain("chapterLabel");
+    expect(about).toContain("{chapterLabel(era)}");
     // The College St. still is the chapter stage. The layered pair is the album and the cassette.
     expect(about).toContain('stillBySrc(era, "/about/ch03-julz-1998.webp")');
     expect(about).not.toContain('stillBySrc(era, "/about/ch03-first-home-college.webp")');

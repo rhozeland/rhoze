@@ -55,10 +55,9 @@ export type TlChapter = {
 
 const bunny = "https://vz-4c4059c7-b21.b-cdn.net";
 
-// Combined chapter label, such as "02 / 2018 to 2020", so the year is not repeated.
-export function chapterLabel(era: Pick<TlChapter, "code" | "years" | "yearMark">) {
-  const span = era.years === "Today" ? era.yearMark : era.years;
-  return `${era.code} / ${span}`;
+// Combined chapter label, such as "02 / 2018 to 2020". The years stay in this small line.
+export function chapterLabel(era: Pick<TlChapter, "code" | "years">) {
+  return `${era.code} / ${era.years}`;
 }
 
 // Three short lines for the opening. The joined string stays available for tests and metadata.
@@ -75,13 +74,14 @@ export const ORIGIN_FILM: TlFilm = {
   src: `${bunny}/14588438-9575-4a14-873b-e18efb34a682/play_1080p.mp4`,
   hls: `${bunny}/14588438-9575-4a14-873b-e18efb34a682/playlist.m3u8`,
   poster: "/about/how-rhozeland-started-poster.webp",
-  alt: "Founding friends walking and laughing on a Toronto street in natural daylight.",
+  alt: "Three friends from the early crew smiling on a Toronto sidewalk.",
   caption: "How Rhozeland started: friends, freestyles, and ten years of building together in Toronto.",
   width: 1920,
   height: 1080,
 };
 
-const CH01_LOOP_CAPTION = "Friends from the early crew at a Toronto park and walking along a Toronto sidewalk.";
+// The chapter 01 poster is the sidewalk crew. The park still has its own caption.
+const CH01_LOOP_CAPTION = "The early crew on a Toronto sidewalk.";
 const CH04_LOOP_CAPTION = "A live performance from the Rhozeland documentary.";
 
 // Chapters render in this array order: community (start 2023) sits before the content house chapter.
@@ -90,7 +90,8 @@ export const ERAS: TlChapter[] = [
     id: "chapter-01",
     code: "01",
     years: "2016 to 2017",
-    yearMark: "2016",
+    // Giant marks are chapter numbers, so 04 and 05 do not both show 2023.
+    yearMark: "01",
     title: "A circle of friends",
     rail: "Friends",
     layout: "bleed",
@@ -109,8 +110,8 @@ export const ERAS: TlChapter[] = [
       {
         kind: "still",
         src: "/about/ch01-park-friends.webp",
-        alt: "Friends from the early crew sitting together at a Toronto park.",
-        caption: "Friends from the early crew sitting together at a Toronto park.",
+        alt: "Friends from the early crew at a Toronto park basketball court.",
+        caption: "Friends from the early crew at a Toronto park.",
         width: 1920,
         height: 1080,
         fit: "cover",
@@ -121,7 +122,7 @@ export const ERAS: TlChapter[] = [
     id: "chapter-02",
     code: "02",
     years: "2018 to 2020",
-    yearMark: "2018",
+    yearMark: "02",
     title: "The first releases",
     rail: "Releases",
     layout: "albums",
@@ -170,7 +171,7 @@ export const ERAS: TlChapter[] = [
     id: "chapter-03",
     code: "03",
     years: "2021",
-    yearMark: "2021",
+    yearMark: "03",
     title: "First creative home",
     rail: "First home",
     layout: "layers",
@@ -219,7 +220,7 @@ export const ERAS: TlChapter[] = [
     id: "chapter-04",
     code: "04",
     years: "2023 to 2026",
-    yearMark: "2023",
+    yearMark: "04",
     title: "Building the community",
     rail: "Community",
     layout: "night",
@@ -258,8 +259,8 @@ export const ERAS: TlChapter[] = [
       {
         kind: "still",
         src: "/about/ch05-community-night-entrance.webp",
-        alt: "The entrance area of a Rhozeland community night under pink lighting.",
-        caption: "Guests arriving at a Rhozeland community night (2026).",
+        alt: "A laptop station and speaker looking into a pink-lit Rhozeland community night.",
+        caption: "A laptop station looking into a Rhozeland community night (2026).",
         width: 1920,
         height: 1080,
         fit: "cover",
@@ -268,7 +269,7 @@ export const ERAS: TlChapter[] = [
         kind: "still",
         src: "/about/ch05-community-night-guests.webp",
         alt: "Guests seated and standing together under red lighting at a Rhozeland community night.",
-        caption: "Artists and guests hanging out at a Rhozeland community night (2026).",
+        caption: "Guests seated and standing under red light at a Rhozeland community night (2026).",
         width: 1920,
         height: 1080,
         fit: "cover",
@@ -279,7 +280,7 @@ export const ERAS: TlChapter[] = [
     id: "chapter-05",
     code: "05",
     years: "2023 to 2026",
-    yearMark: "2023",
+    yearMark: "05",
     title: "Becoming a content house",
     rail: "Content house",
     layout: "ink",
@@ -290,7 +291,7 @@ export const ERAS: TlChapter[] = [
       hls: `${bunny}/b8001745-d0c3-4a36-8d45-e9af7d101ba4/playlist.m3u8`,
       poster: "/about/ch04-runners-club.webp",
       alt: "Sunlit portrait from a Rhozeland campaign shoot for Toronto apparel brand Runner's Club.",
-      caption: "Runner's Club: four consecutive years of Toronto apparel campaigns (2023 to 2026).",
+      caption: "A sunlit Runner's Club campaign portrait.",
       width: 1600,
       height: 900,
       holdPoster: true,
@@ -300,7 +301,7 @@ export const ERAS: TlChapter[] = [
         kind: "still",
         src: "/about/ch04-runners-club.webp",
         alt: "Sunlit portrait from a Rhozeland campaign shoot for Toronto apparel brand Runner's Club.",
-        caption: "Runner's Club: four consecutive years of Toronto apparel campaigns (2023 to 2026).",
+        caption: "A sunlit Runner's Club campaign portrait.",
         width: 1600,
         height: 900,
         fit: "cover",
@@ -309,17 +310,17 @@ export const ERAS: TlChapter[] = [
         kind: "loop",
         src: `${bunny}/99898bac-409b-4fa8-a03e-24c5d543693b/play_720p.mp4`,
         hls: `${bunny}/99898bac-409b-4fa8-a03e-24c5d543693b/playlist.m3u8`,
-        poster: "/about/ch04-sefra-cozal.webp",
-        alt: "Night drive frame from the Sefra narrative film shot in Toronto for Cozal.",
-        caption: "Sefra for Cozal: narrative film shot across Toronto in one day, past 101,000 views (February 2026).",
+        poster: "/about/ch04-sefra-night-drive.webp",
+        alt: "A driver at the wheel during a night drive from Sefra for Cozal.",
+        caption: "A night drive from Sefra for Cozal (February 2026).",
         width: 1920,
         height: 1080,
       },
       {
         kind: "still",
         src: "/about/ch04-sefra-cozal.webp",
-        alt: "Cinematic frame from the Sefra narrative film shot in Toronto for Cozal.",
-        caption: "Sefra for Cozal: narrative film shot across Toronto in one day, past 101,000 views (February 2026).",
+        alt: "A person standing in a Toronto streetcar shelter in a frame from Sefra for Cozal.",
+        caption: "Sefra for Cozal at a Toronto streetcar shelter (February 2026).",
         width: 1920,
         height: 1080,
         fit: "cover",
@@ -328,17 +329,17 @@ export const ERAS: TlChapter[] = [
         kind: "loop",
         src: `${bunny}/de0f7460-cb8f-40df-b4a7-9b87427615da/play_720p.mp4`,
         hls: `${bunny}/de0f7460-cb8f-40df-b4a7-9b87427615da/playlist.m3u8`,
-        poster: "/about/ch04-rising-phoenix.webp",
-        alt: "Stage performance from the Rising Phoenix concert coverage for JSAL.",
-        caption: "Rising Phoenix: multi-camera debut album concert coverage for JSAL at The Rec Room Square One (May 2026).",
+        poster: "/about/ch04-rising-phoenix-stage.webp",
+        alt: "JSAL singing on stage with dancers at the Rising Phoenix concert.",
+        caption: "JSAL performing on stage at the Rising Phoenix concert (May 2026).",
         width: 1600,
         height: 893,
       },
       {
         kind: "still",
         src: "/about/ch04-rising-phoenix.webp",
-        alt: "Lit stage portrait of JSAL from the Rising Phoenix concert coverage.",
-        caption: "Rising Phoenix: multi-camera debut album concert coverage for JSAL at The Rec Room Square One (May 2026).",
+        alt: "JSAL in a gold portrait from the Rising Phoenix coverage.",
+        caption: "JSAL in a gold portrait from the Rising Phoenix coverage (May 2026).",
         width: 1600,
         height: 893,
         fit: "cover",
@@ -346,8 +347,8 @@ export const ERAS: TlChapter[] = [
       {
         kind: "still",
         src: "/about/ch04-toronto-blockchain-week.webp",
-        alt: "Four panelists seated during Toronto Blockchain Week as a Rhozeland camera operator films from the side.",
-        caption: "Toronto Blockchain Week: two days, 17 stage sessions, and same-day social delivery for Web3 TO (November 2026).",
+        alt: "Four panelists on stools at Toronto Blockchain Week, with a camera at the side of the room.",
+        caption: "A panel on stools at Toronto Blockchain Week (November 2026).",
         width: 1920,
         height: 1080,
         fit: "cover",
@@ -358,7 +359,7 @@ export const ERAS: TlChapter[] = [
     id: "chapter-06",
     code: "06",
     years: "2025 to 2026",
-    yearMark: "2025",
+    yearMark: "06",
     title: "In-house worlds",
     rail: "Worlds",
     layout: "worlds",
@@ -368,9 +369,9 @@ export const ERAS: TlChapter[] = [
       kind: "loop",
       src: `${bunny}/ccebb470-cf86-4034-a49a-40a0f3fae0ab/play_720p.mp4`,
       hls: `${bunny}/ccebb470-cf86-4034-a49a-40a0f3fae0ab/playlist.m3u8`,
-      poster: "/about/ch06-solstalgia-mall.webp",
-      alt: "Inside Solstalgia Mall showing checkered tile floors, a small robot, and the glowing pink Solstalgia sign.",
-      caption: "Solstalgia Mall: playable 1990s liminal horror game made in Toronto, with trailers and a shop collection (2026).",
+      poster: "/about/ch06-solstalgia-storefront.webp",
+      alt: "The Solstalgia Mall storefront at night, with a closing-sale sign over the doors.",
+      caption: "The Solstalgia Mall storefront at night (2026).",
       width: 1920,
       height: 1080,
     },
@@ -379,7 +380,7 @@ export const ERAS: TlChapter[] = [
         kind: "still",
         src: "/about/ch06-server-incognito.webp",
         alt: "Street-facing gallery window installation for Server Incognito with printed artwork and a wall screen.",
-        caption: "Server Incognito: temporal web installation at Inter/Access for Vector Festival (July 2025).",
+        caption: "Server Incognito in the Inter/Access gallery window (July 2025).",
         width: 1600,
         height: 900,
         fit: "cover",
@@ -388,7 +389,7 @@ export const ERAS: TlChapter[] = [
         kind: "still",
         src: "/about/ch06-solstalgia-mall.webp",
         alt: "Inside Solstalgia Mall showing checkered tile floors, a small robot, and the glowing pink Solstalgia sign.",
-        caption: "Solstalgia Mall: playable 1990s liminal horror game made in Toronto, with trailers and a shop collection (2026).",
+        caption: "Inside Solstalgia Mall, with a robot and the glowing pink sign (2026).",
         width: 1920,
         height: 1080,
         fit: "cover",
@@ -399,7 +400,7 @@ export const ERAS: TlChapter[] = [
     id: "chapter-07",
     code: "07",
     years: "Today",
-    yearMark: "Now",
+    yearMark: "07",
     title: "Where Rhozeland is now",
     rail: "Now",
     layout: "close",

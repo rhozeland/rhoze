@@ -18,10 +18,12 @@ import { downloadTimesheet } from "../lib/timesheetPdf";
 import {
   INTERNAL_AREAS,
   SPECIALIST_RATE_CENTS,
+  dayInsidePeriod,
   hoursBetweenDT,
   localAssistDraft,
   payrollTotals,
   toLocalDT,
+  typedDecimal,
   type TimesheetEntryLike,
 } from "../lib/timesheetStandard";
 import {
@@ -271,8 +273,11 @@ export default function TimesheetEditor({
       }
       if (!timesheet?.id) throw new Error("No timesheet");
       const today = torontoToday();
+      // Read the period at click time so a block added the morning after payday still lands inside it.
+      const { data: period } = await supabase.from("timesheet_periods").select("start_date, end_date").eq("id", periodId).maybeSingle();
+      const day = dayInsidePeriod(today, period?.start_date, period?.end_date);
       const { error } = await supabase.from("timesheet_entries").insert({
-        timesheet_id: timesheet.id, deliverable: "", work_type: "standard", hours: 0, day: today,
+        timesheet_id: timesheet.id, deliverable: "", work_type: "standard", hours: 0, day,
       } as any);
       if (error) throw error;
     },
@@ -463,7 +468,8 @@ export default function TimesheetEditor({
           </div>
           <span className="text-[11px] uppercase tracking-wider px-2.5 py-1 rounded-full font-semibold bg-white/20">{timesheet.status}</span>
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 divide-x divide-border border-t border-border bg-[#F4F6F7]">
+        {/* Dark mode turns portal type light. This strip stayed paper-white, so the totals disappeared. */}
+        <div className="grid grid-cols-2 md:grid-cols-4 divide-x divide-border border-t border-border bg-[#F4F6F7] text-[#231F20] dark:bg-[#231F20] dark:text-[#F4F6F7]">
           <Summary label="Hours" value={totals.hours.toFixed(2)} icon={<Clock size={13} />} />
           <Summary label="Hourly hrs" value={totals.standard.toFixed(2)} icon={<Clock size={13} />} />
           <Summary label="Expenses" value={formatCents(totals.expenses)} />
@@ -614,7 +620,14 @@ function EntryCard({
   };
   const start = draft.start_time ? toLocalDT(draft.start_time) : "";
   const end = draft.end_time ? toLocalDT(draft.end_time) : "";
-  const hours = Number(draft.hours) || 0;
+  // Hours and expenses stay as typed text so clearing the field does not snap back to 0.
+  const [hoursText, setHoursText] = useState(String(Number(entry.hours) || 0));
+  const [expenseText, setExpenseText] = useState(((entry.expense_cents ?? 0) / 100).toString());
+  useEffect(() => {
+    if (dirty.current) return;
+    setHoursText(String(Number(entry.hours) || 0));
+    setExpenseText(((entry.expense_cents ?? 0) / 100).toString());
+  }, [entry]);
   const rate = ((draft.rate_amount_cents ?? 0) / 100).toString();
   const homeValue = draft.release_id ? `release:${draft.release_id}` : draft.project_id ? `project:${draft.project_id}` : draft.internal_area ? `area:${draft.internal_area}` : "";
 
@@ -708,7 +721,12 @@ function EntryCard({
           <Input disabled={locked} type="datetime-local" className="min-w-0" value={end} onChange={(e) => recalc(start, e.target.value)} />
         </label>
         <label className="grid gap-1 text-xs text-muted-foreground">Hours
-          <Input disabled={locked} type="number" step="0.25" min="0" value={hours} onChange={(e) => patchDraft({ hours: parseFloat(e.target.value) || 0 })} onBlur={flush} />
+          <Input disabled={locked} type="text" inputMode="decimal" value={hoursText} onChange={(e) => {
+            const next = typedDecimal(e.target.value);
+            if (next == null) return;
+            setHoursText(next);
+            patchDraft({ hours: next === "" || next === "." ? 0 : parseFloat(next) || 0 });
+          }} onBlur={() => { setHoursText(String(parseFloat(hoursText) || 0)); flush(); }} />
         </label>
         {showRate && (
           <label className="grid gap-1 text-xs text-muted-foreground">Rate
@@ -716,7 +734,12 @@ function EntryCard({
           </label>
         )}
         <label className="grid gap-1 text-xs text-muted-foreground">Expense
-          <Input disabled={locked} type="number" step="0.01" min="0" value={((draft.expense_cents ?? 0) / 100).toString()} onChange={(e) => patchDraft({ expense_cents: toCents(e.target.value || "0") })} onBlur={flush} />
+          <Input disabled={locked} type="text" inputMode="decimal" value={expenseText} onChange={(e) => {
+            const next = typedDecimal(e.target.value);
+            if (next == null) return;
+            setExpenseText(next);
+            patchDraft({ expense_cents: toCents(next || "0") });
+          }} onBlur={() => { setExpenseText(((toCents(expenseText || "0")) / 100).toString()); flush(); }} />
         </label>
       </div>
       <TimesheetProof

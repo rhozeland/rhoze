@@ -48,6 +48,14 @@ html:has(.portal-shell), html:has(.portal-shell) body { height:100dvh; overflow:
   .portal-shell .timesheet-review-head { scroll-margin-top: 0.75rem; }
   .portal-shell .timesheet-review-head { top: 0; }
   .portal-shell .team-layout > header { top: 0; margin-top: 0; background: #f4f6f7 !important; }
+  /* Phone Team bar needs its own row under the site header, with space around the bell. */
+  .portal-shell .team-mobile-bar {
+    min-height: 3.5rem;
+    padding: 0.4rem 0.65rem;
+    gap: 0.35rem;
+  }
+  .portal-shell .team-mobile-title { min-width: 0; padding: 0 0.35rem; }
+  .portal-shell .team-mobile-actions { gap: 0.15rem; }
   .portal-shell .site-nav { margin-bottom: 0; }
   .dark .portal-shell .team-layout > header { background: #231f20 !important; }
   .portal-shell header.site-nav.rz-hd,

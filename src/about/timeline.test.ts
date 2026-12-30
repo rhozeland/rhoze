@@ -47,7 +47,11 @@ describe("about timeline", () => {
     expect(blob).toContain("Gotta Go");
     expect(blob).toContain("JulzMadeThisOne");
     expect(blob).toContain("open sessions");
+    expect(blob).toContain("Friends from the early crew at a Toronto park and walking along a Toronto sidewalk.");
+    expect(blob).toContain("A live performance from the Rhozeland documentary.");
+    expect(blob).toContain("Toronto Blockchain Week ran for two days, with 17 stage sessions and a same-day social edit.");
     expect(blob).not.toContain("ch01-crew-street");
+    expect(blob).not.toContain("early Rhozeland years");
     expect(ORIGIN_FILM.src).toContain("b-cdn.net");
     expect(ORIGIN_FILM.src).not.toContain("youtube");
     const { stills, videos } = walkMedia();
@@ -72,6 +76,8 @@ describe("about timeline", () => {
     expect(about).toContain("INTRO_LINES");
     expect(about).toContain("Ten years of making things together");
     expect(about).toContain("/podcast/${episode.slug}");
+    expect(about).toContain("All 19 episodes");
+    expect(about).not.toContain("Every episode");
     expect(about).not.toContain('href="/podcast"');
     expect(about).not.toContain("Watch all");
     expect(about.indexOf('id="podcast"')).toBeGreaterThan(about.indexOf("chapter-04"));
@@ -92,8 +98,8 @@ describe("about timeline", () => {
     expect(vite).toContain('path.join(aboutDir, "index.html")');
     expect(about).toContain('data-tl-live');
     expect(about).toContain("<TimelineSpine");
-    expect(about).toContain("<DepthFrame");
     expect(about).toContain("carouselMedia");
+    expect(about).toContain("chapterLabel");
     // The College St. still is the chapter stage. The layered pair is the album and the cassette.
     expect(about).toContain('stillBySrc(era, "/about/ch03-julz-1998.webp")');
     expect(about).not.toContain('stillBySrc(era, "/about/ch03-first-home-college.webp")');

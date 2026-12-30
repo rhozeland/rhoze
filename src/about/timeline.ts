@@ -48,11 +48,18 @@ export type TlChapter = {
   copy: string;
   rail: string;
   layout: TlLayout;
+  flip?: boolean;
   stage: TlMedia;
   media: TlMedia[];
 };
 
 const bunny = "https://vz-4c4059c7-b21.b-cdn.net";
+
+// Combined chapter label, such as "02 / 2018 to 2020", so the year is not repeated.
+export function chapterLabel(era: Pick<TlChapter, "code" | "years" | "yearMark">) {
+  const span = era.years === "Today" ? era.yearMark : era.years;
+  return `${era.code} / ${span}`;
+}
 
 // Three short lines for the opening. The joined string stays available for tests and metadata.
 export const INTRO_LINES = [
@@ -74,6 +81,9 @@ export const ORIGIN_FILM: TlFilm = {
   height: 1080,
 };
 
+const CH01_LOOP_CAPTION = "Friends from the early crew at a Toronto park and walking along a Toronto sidewalk.";
+const CH04_LOOP_CAPTION = "A live performance from the Rhozeland documentary.";
+
 // Chapters render in this array order: community (start 2023) sits before the content house chapter.
 export const ERAS: TlChapter[] = [
   {
@@ -89,46 +99,18 @@ export const ERAS: TlChapter[] = [
       kind: "loop",
       src: `${bunny}/0c686880-5d8a-4b79-be48-12c2ca383339/play_1080p.mp4`,
       hls: `${bunny}/0c686880-5d8a-4b79-be48-12c2ca383339/playlist.m3u8`,
-      poster: "/about/ch01-park-friends.webp",
-      alt: "Friends from the early crew sitting together at a Toronto park.",
-      caption: "Friends from the early crew sitting together at a Toronto park.",
+      poster: "/about/ch01-sidewalk-crew.webp",
+      alt: CH01_LOOP_CAPTION,
+      caption: CH01_LOOP_CAPTION,
       width: 1920,
       height: 1080,
     },
     media: [
       {
-        kind: "loop",
-        src: `${bunny}/0c686880-5d8a-4b79-be48-12c2ca383339/play_1080p.mp4`,
-        hls: `${bunny}/0c686880-5d8a-4b79-be48-12c2ca383339/playlist.m3u8`,
-        poster: "/about/ch01-park-friends.webp",
-        alt: "Friends from the early crew sitting together at a Toronto park.",
-        caption: "Friends from the early crew sitting together at a Toronto park.",
-        width: 1920,
-        height: 1080,
-      },
-      {
-        kind: "still",
-        src: "/about/ch01-circle-of-friends.webp",
-        alt: "Three friends from the early Rhozeland crew smiling on a sunlit Toronto sidewalk.",
-        caption: "Three friends from the early crew on a Toronto sidewalk.",
-        width: 1920,
-        height: 1080,
-        fit: "cover",
-      },
-      {
         kind: "still",
         src: "/about/ch01-park-friends.webp",
         alt: "Friends from the early crew sitting together at a Toronto park.",
         caption: "Friends from the early crew sitting together at a Toronto park.",
-        width: 1920,
-        height: 1080,
-        fit: "cover",
-      },
-      {
-        kind: "still",
-        src: "/about/ch01-sidewalk-crew.webp",
-        alt: "The early crew walking along a Toronto sidewalk.",
-        caption: "The early crew walking along a Toronto sidewalk.",
         width: 1920,
         height: 1080,
         fit: "cover",
@@ -143,6 +125,7 @@ export const ERAS: TlChapter[] = [
     title: "The first releases",
     rail: "Releases",
     layout: "albums",
+    flip: true,
     copy: "Sessions turned into finished records. In 2018, JulzMadeThisOne released Blast Processing and Sensimelia with the crew. On July 9, 2020, the group incorporated as Rhozeland Manifesto Design Inc. That October, Straightdizzy released Gotta Go featuring MARV.",
     stage: {
       kind: "still",
@@ -179,7 +162,7 @@ export const ERAS: TlChapter[] = [
         caption: "Gotta Go by Straightdizzy featuring MARV, Track 1 on Collection, Vol. 2 (October 2020).",
         width: 1920,
         height: 1080,
-        fit: "cover",
+        fit: "contain",
       },
     ],
   },
@@ -241,18 +224,28 @@ export const ERAS: TlChapter[] = [
     rail: "Community",
     layout: "night",
     copy: "From 2023, open sessions and live rooms brought Toronto artists, engineers, and founders together. In May 2026 that community took a weekly shape with The Rhoze Podcast.",
+    // The 2026 community room matches this chapter's years. The documentary loop stays in the carousel.
     stage: {
-      kind: "loop",
-      src: `${bunny}/74fa2e61-8caf-4daa-bfeb-10588f55d4b4/play_1080p.mp4`,
-      hls: `${bunny}/74fa2e61-8caf-4daa-bfeb-10588f55d4b4/playlist.m3u8`,
-      poster: "/about/ch05-community-loop.webp",
-      alt: "A live performance from the early Rhozeland years, with a performer on stage under red lights.",
-      caption: "A live performance from the early Rhozeland years.",
+      kind: "still",
+      src: "/about/ch05-community-room.webp",
+      alt: "Guests and crew inside a pink-lit Rhozeland community night, with a RHOZE backdrop in the room.",
+      caption: "Inside a Rhozeland community night (2026).",
       width: 1920,
       height: 1080,
-      cropFilm: true,
+      fit: "cover",
     },
     media: [
+      {
+        kind: "loop",
+        src: `${bunny}/74fa2e61-8caf-4daa-bfeb-10588f55d4b4/play_1080p.mp4`,
+        hls: `${bunny}/74fa2e61-8caf-4daa-bfeb-10588f55d4b4/playlist.m3u8`,
+        poster: "/about/ch05-community-loop.webp",
+        alt: CH04_LOOP_CAPTION,
+        caption: CH04_LOOP_CAPTION,
+        width: 1920,
+        height: 1080,
+        cropFilm: true,
+      },
       {
         kind: "still",
         src: "/about/ch05-community-room.webp",
@@ -290,7 +283,7 @@ export const ERAS: TlChapter[] = [
     title: "Becoming a content house",
     rail: "Content house",
     layout: "ink",
-    copy: "The in-house records grew into a Toronto content house. Runner's Club has four years of seasonal campaigns. Sefra for Cozal was shot in one day and passed 101,000 views. JSAL's concert used more than one camera. Toronto Blockchain Week had 17 live stage sessions, delivered the same day.",
+    copy: "The in-house records grew into a Toronto content house. Runner's Club has four years of seasonal campaigns. Sefra for Cozal was shot in one day and passed 101,000 views. JSAL's concert used more than one camera. Toronto Blockchain Week ran for two days, with 17 stage sessions and a same-day social edit.",
     stage: {
       kind: "loop",
       src: `${bunny}/b8001745-d0c3-4a36-8d45-e9af7d101ba4/play_720p.mp4`,
@@ -369,6 +362,7 @@ export const ERAS: TlChapter[] = [
     title: "In-house worlds",
     rail: "Worlds",
     layout: "worlds",
+    flip: true,
     copy: "Rhozeland also builds original worlds it owns. In July 2025, Michael Lé showed Server Incognito at Inter/Access for Vector Festival. In 2026 the team built Solstalgia Mall, a playable liminal horror game set in a 1990s department-store mall.",
     stage: {
       kind: "loop",
@@ -407,7 +401,7 @@ export const ERAS: TlChapter[] = [
     years: "Today",
     yearMark: "Now",
     title: "Where Rhozeland is now",
-    rail: "Today",
+    rail: "Now",
     layout: "close",
     copy: "Ten years in, Rhozeland is a mobile Toronto content house. The team shoots, cuts, and delivers across the city, and still builds its own community and original worlds.",
     stage: {
@@ -433,11 +427,12 @@ export const ERAS: TlChapter[] = [
   },
 ];
 
+// Featured cards name only the episode and the guest, so the compact row stays short.
 export const PODCAST_FEATURED = [
   {
     slug: "ep01-michael-vanshika",
     src: "/about/pod-ep01-michael-vanshika.webp",
-    caption: "Ep. 01: From a content house to a tech ecosystem, with Michael Lé and Vanshika Khanna (May 17, 2026).",
+    caption: "Ep. 01, Michael Lé and Vanshika Khanna",
     alt: "Podcast thumbnail showing Vanshika Khanna and Michael Lé during the premiere episode of The Rhoze Podcast.",
     width: 1600,
     height: 900,
@@ -445,7 +440,7 @@ export const PODCAST_FEATURED = [
   {
     slug: "ep17-meesch",
     src: "/about/pod-ep17-meesch.webp",
-    caption: "Ep. 17: Community building, authenticity, and creative evolution, with Meesch (October 11, 2026).",
+    caption: "Ep. 17, Meesch",
     alt: "Podcast thumbnail showing Meesch and Michael Lé for Episode 17 of The Rhoze Podcast.",
     width: 1600,
     height: 900,
@@ -453,7 +448,7 @@ export const PODCAST_FEATURED = [
   {
     slug: "ep20-carina",
     src: "/about/pod-ep20-carina.webp",
-    caption: "Ep. 20: Independent artist advice and brand building, with Carina (December 14, 2026).",
+    caption: "Ep. 20, Carina",
     alt: "Podcast thumbnail showing Michael Lé and Carina for Episode 20 of The Rhoze Podcast.",
     width: 1600,
     height: 900,

@@ -3,13 +3,14 @@ import { motion, useReducedMotion, useScroll, useSpring, type MotionValue } from
 import { Shell } from "@/create/shared";
 import { PODCAST } from "@/podcast/catalog";
 import { ChapterCarousel } from "./carousel";
-import { DepthFrame, Drift, RailFill, Reveal, TimelineSpine } from "./motion";
+import { RailFill, Reveal, TimelineSpine } from "./motion";
 import { AmbientLoop, OriginFilm, StageMedia } from "./players";
 import {
   ERAS,
   INTRO_LINES,
   ORIGIN_FILM,
   PODCAST_FEATURED,
+  chapterLabel,
   type TlChapter,
   type TlMedia,
   type TlStill,
@@ -20,6 +21,10 @@ import "./about.css";
 function carouselMedia(era: TlChapter): TlMedia[] {
   // Album chapters show every cover in the carousel, so the stage is not repeated above it.
   if (era.layout === "albums") return era.media;
+  // Chapter 01 keeps the park still in the carousel only. The loop poster is the sidewalk crew.
+  if (era.id === "chapter-01") {
+    return era.media.filter((item) => item.kind === "still" && item.src.includes("park-friends"));
+  }
   const blocked = new Set<string>();
   blocked.add(era.stage.kind === "still" ? era.stage.src : era.stage.poster);
   for (const item of era.media) {
@@ -97,7 +102,11 @@ export default function AboutPage() {
   }, []);
   const [active, setActive] = useActiveEra(eraIds);
   const activeEra = ERAS.find((era) => era.id === active);
-  const progressLabel = active === "podcast" ? "Podcast" : activeEra ? `${activeEra.code} ${activeEra.rail}` : "Story";
+  const progressLabel = active === "podcast"
+    ? "The Rhoze Podcast"
+    : activeEra
+      ? chapterLabel(activeEra)
+      : "Story";
 
   useEffect(() => {
     document.title = "About · Rhozeland";
@@ -119,8 +128,8 @@ export default function AboutPage() {
 
   return (
     <Shell className="tl-shell">
-      <article className="tl-page ab-page" data-tl-live="">
-        {/* Cinematic opening: large type, three short lines, then the origin film. */}
+      <article className="tl-page ab-page" data-tl-live="" data-ink={active === "chapter-05" ? "true" : undefined}>
+        {/* Cinematic opening: wide headline, short lines, then the origin film with its play control in view. */}
         <header className="ab-hero">
           <Reveal>
             <p className="tl-kicker">Toronto, 2016 to now</p>
@@ -140,9 +149,12 @@ export default function AboutPage() {
           </Reveal>
         </header>
 
-        {/* Phone: one compact progress line. Desktop uses the year rail instead. */}
+        {/* Phone: one opaque progress track under the pill nav, so body text cannot run through it. */}
         <div className="ab-progress" aria-hidden="true">
-          <PhoneFill progress={progress} />
+          {/* One track holds the yellow fill, so the phone indicator reads as a single bar. */}
+          <span className="ab-progress-track">
+            <PhoneFill progress={progress} />
+          </span>
           <b>{progressLabel}</b>
         </div>
 
@@ -158,15 +170,21 @@ export default function AboutPage() {
                 aria-current={active === era.id ? "true" : undefined}
                 onClick={() => setActive(era.id)}
               >
-                <span className="ab-rail-year">{era.yearMark}</span>
+                <span className="ab-rail-year">{era.code} / {era.yearMark}</span>
                 <span className="ab-rail-name">{era.rail}</span>
               </a>,
             ];
             if (era.id === "chapter-04") {
+              // Nested under Community so the show does not read as an eighth chapter.
               links.push(
-                <a key="podcast" href="#podcast" aria-current={active === "podcast" ? "true" : undefined} onClick={() => setActive("podcast")}>
-                  <span className="ab-rail-year">Show</span>
-                  <span className="ab-rail-name">Podcast</span>
+                <a
+                  key="podcast"
+                  className="ab-rail-nested"
+                  href="#podcast"
+                  aria-current={active === "podcast" ? "true" : undefined}
+                  onClick={() => setActive("podcast")}
+                >
+                  <span className="ab-rail-name">The Rhoze Podcast</span>
                 </a>,
               );
             }
@@ -209,10 +227,8 @@ function ChapterCopy({ era }: { era: TlChapter }) {
         <p className="ab-yearmark" aria-hidden="true">{era.yearMark}</p>
       </Reveal>
       <Reveal delay={0.04}>
-        <p className="tl-code">{era.code}</p>
-      </Reveal>
-      <Reveal delay={0.06}>
-        <p className="tl-years">{era.years}</p>
+        {/* One line holds the chapter number and the years, so 2021 is not shown twice. */}
+        <p className="tl-code">{chapterLabel(era)}</p>
       </Reveal>
       <Reveal delay={0.08}>
         <h2 id={`${era.id}-title`}>{era.title}</h2>
@@ -232,7 +248,7 @@ function ChapterBlock({ era, active }: { era: TlChapter; active: boolean }) {
 
   return (
     <section
-      className={`tl-era ab-chapter is-${era.layout}${active ? " is-on" : ""}`}
+      className={`tl-era ab-chapter is-${era.layout}${era.flip ? " is-flip" : ""}${active ? " is-on" : ""}`}
       id={era.id}
       data-tl-era={era.id}
       aria-labelledby={`${era.id}-title`}
@@ -240,36 +256,40 @@ function ChapterBlock({ era, active }: { era: TlChapter; active: boolean }) {
       <span className={`tl-node${active ? " is-on" : ""}`} aria-hidden="true" />
       <ChapterCopy era={era} />
 
-      {era.layout === "albums" ? (
-        <ChapterCarousel media={extras} label={`${era.title} pictures`} />
-      ) : era.layout === "layers" ? (
-        <>
-          <Reveal delay={0.08}>
-            {era.stage.kind === "loop" ? (
-              <figure className="ab-stage-loop ab-bleed-media">
-                <AmbientLoop item={era.stage} />
-                <figcaption>{era.stage.caption}</figcaption>
-              </figure>
-            ) : (
-              <StageMedia media={era.stage} />
-            )}
-          </Reveal>
-          {album && cassette && (
-            <div className="ab-layers">
-              <Drift className="ab-layer ab-layer-back is-art" range={14}>
-                <img src={album.src} alt={album.alt} width={album.width} height={album.height} loading="lazy" decoding="async" />
-              </Drift>
-              <Drift className="ab-layer ab-layer-front" range={26}>
-                <img src={cassette.src} alt={cassette.alt} width={cassette.width} height={cassette.height} loading="lazy" decoding="async" />
-              </Drift>
-            </div>
-          )}
+      <div className="ab-chapter-media">
+        {era.layout === "albums" ? (
           <ChapterCarousel media={extras} label={`${era.title} pictures`} />
-        </>
-      ) : era.layout === "close" && era.stage.kind === "still" ? (
-        <Reveal delay={0.08}>
-          <figure className="ab-stage ab-close-still">
-            <DepthFrame className="ab-stage-frame">
+        ) : era.layout === "layers" ? (
+          <>
+            <Reveal delay={0.08}>
+              {era.stage.kind === "loop" ? (
+                <figure className="ab-stage-loop">
+                  <AmbientLoop item={era.stage} />
+                  <figcaption>{era.stage.caption}</figcaption>
+                </figure>
+              ) : (
+                <StageMedia media={era.stage} />
+              )}
+            </Reveal>
+            {album && cassette && (
+              <div className="ab-layers">
+                <figure className="ab-layer ab-layer-back is-art">
+                  {/* Keep the pair still so the album and cassette share one bottom edge. */}
+                  <img src={album.src} alt={album.alt} width={album.width} height={album.height} loading="lazy" decoding="async" />
+                  <figcaption>{album.caption}</figcaption>
+                </figure>
+                <figure className="ab-layer ab-layer-front">
+                  <img src={cassette.src} alt={cassette.alt} width={cassette.width} height={cassette.height} loading="lazy" decoding="async" />
+                  <figcaption>{cassette.caption}</figcaption>
+                </figure>
+              </div>
+            )}
+            <ChapterCarousel media={extras} label={`${era.title} pictures`} />
+          </>
+        ) : era.layout === "close" && era.stage.kind === "still" ? (
+          <Reveal delay={0.08}>
+            {/* Closing photo fills the media column, with no heavy shadow. */}
+            <figure className="ab-stage ab-close-still">
               <img
                 src={era.stage.src}
                 alt={era.stage.alt}
@@ -278,26 +298,45 @@ function ChapterBlock({ era, active }: { era: TlChapter; active: boolean }) {
                 loading="eager"
                 decoding="async"
               />
-            </DepthFrame>
-            <figcaption>{era.stage.caption}</figcaption>
-          </figure>
-        </Reveal>
-      ) : (
-        <>
-          <Reveal delay={0.08}>
-            <div className={era.layout === "bleed" || era.layout === "night" || era.layout === "worlds" || era.layout === "ink" ? "ab-bleed-media" : undefined}>
-              <StageMedia media={era.stage} />
-            </div>
+              <figcaption>{era.stage.caption}</figcaption>
+            </figure>
           </Reveal>
-          <ChapterCarousel media={extras} label={`${era.title} pictures`} />
-        </>
-      )}
+        ) : (
+          <>
+            <Reveal delay={0.08}>
+              <StageMedia media={era.stage} />
+            </Reveal>
+            <ChapterCarousel media={extras} label={`${era.title} pictures`} />
+          </>
+        )}
+      </div>
     </section>
   );
 }
 
 /** Compact show section. /podcast lands here, and every episode stays one click away. */
 function PodcastSection({ active }: { active: boolean }) {
+  const stripRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const track = stripRef.current;
+    if (!track) return;
+    // Hide a peeking card caption until that episode snaps into the strip.
+    const mark = () => {
+      const box = track.getBoundingClientRect();
+      for (const card of track.querySelectorAll<HTMLElement>(".ab-pod-card")) {
+        const rect = card.getBoundingClientRect();
+        const visible = Math.min(rect.right, box.right) - Math.max(rect.left, box.left);
+        card.classList.toggle("is-peek", visible < rect.width * 0.86);
+      }
+    };
+    mark();
+    track.addEventListener("scroll", mark, { passive: true });
+    window.addEventListener("resize", mark);
+    return () => {
+      track.removeEventListener("scroll", mark);
+      window.removeEventListener("resize", mark);
+    };
+  }, []);
   return (
     <section className={`tl-podcast ab-podcast${active ? " is-on" : ""}`} id="podcast" data-tl-era="podcast" aria-labelledby="podcast-title">
       <span className={`tl-node${active ? " is-on" : ""}`} aria-hidden="true" />
@@ -312,7 +351,7 @@ function PodcastSection({ active }: { active: boolean }) {
           Launched May 17, 2026 by Michael Lé and Vanshika Khanna. Nineteen episodes give Toronto artists, founders, and community builders an open table.
         </p>
       </Reveal>
-      <div className="ab-pod-featured">
+      <div className="ab-pod-featured" ref={stripRef}>
         {PODCAST_FEATURED.map((episode) => (
           <a className="ab-pod-card" key={episode.slug} href={`/podcast/${episode.slug}`}>
             <img
@@ -327,8 +366,9 @@ function PodcastSection({ active }: { active: boolean }) {
           </a>
         ))}
       </div>
-      <div className="ab-pod-all">
-        <h3>Every episode</h3>
+      {/* Collapsed so former-team episodes stay out of the default view, and every episode remains reachable. */}
+      <details className="ab-pod-all">
+        <summary>All 19 episodes</summary>
         <ol>
           {PODCAST.episodes.map((episode) => (
             <li key={episode.slug}>
@@ -340,7 +380,7 @@ function PodcastSection({ active }: { active: boolean }) {
             </li>
           ))}
         </ol>
-      </div>
+      </details>
     </section>
   );
 }

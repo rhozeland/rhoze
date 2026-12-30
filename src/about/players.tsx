@@ -121,6 +121,7 @@ export function OriginFilm({ film, featured = false }: { film: TlFilm; featured?
           onError={hosted.onError}
         />
         {!started && (
+          // Yellow play control is the one accent on the opening film.
           <button type="button" className="ab-film-play" onClick={play}>
             <span className="ab-film-play-mark" aria-hidden="true" />
             <span className="ab-film-play-label">Play the film</span>

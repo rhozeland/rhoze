@@ -227,7 +227,8 @@
   padding: 0.15rem 0.55rem;
 }
 .today-meter { height: 6px; border-radius: 999px; background: rgba(35, 31, 32, 0.08); overflow: hidden; }
-.today-meter span { display: block; height: 100%; background: #FAE704; }
+/* Default width stays 0 so a block span cannot paint a full bar while tasks are still open. */
+.today-meter span { display: block; height: 100%; width: 0; background: #FAE704; }
 .whats-new :focus-visible { outline: 2px solid #231F20; outline-offset: 2px; box-shadow: 0 0 0 4px #FAE704; }
 .pm-check { border-radius: 999px !important; }
 .today-home ul { margin: 0; padding-left: 1.1rem; }

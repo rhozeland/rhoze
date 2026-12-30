@@ -7,8 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 import { toast } from "@/hooks/use-toast";
-import { Sparkles, Wallet, Send, Gift, BadgePercent } from "lucide-react";
-import { useAuth } from "../lib/auth";
+import { Sparkles, Wallet, Gift, BadgePercent } from "lucide-react";
 
 type Settings = {
   earn_per_dollar: number;
@@ -37,7 +36,6 @@ const fmt = (n: number) => Number(n).toLocaleString();
 
 export function RhozePanel({ projectId, mode }: { projectId: string; mode: "client" | "team" }) {
   const qc = useQueryClient();
-  const { isAdmin } = useAuth();
 
   const { data: settings } = useQuery<Settings>({
     queryKey: ["rhoze_settings"],
@@ -115,21 +113,8 @@ export function RhozePanel({ projectId, mode }: { projectId: string; mode: "clie
       });
       if (error) throw error;
     },
-    onSuccess: () => { toast({ title: "$RHOZE awarded" }); refresh(); },
+    onSuccess: () => { toast({ title: mode === "team" ? "Rhoze points awarded" : "$RHOZE awarded" }); refresh(); },
     onError: (e: any) => toast({ title: "Award failed", description: e.message, variant: "destructive" }),
-  });
-
-  const queueAirdrop = useMutation({
-    mutationFn: async (amount: number) => {
-      const { error } = await supabase.rpc("rhoze_queue_airdrop", {
-        _project_id: projectId,
-        _amount: amount,
-        _notes: null,
-      });
-      if (error) throw error;
-    },
-    onSuccess: () => { toast({ title: "Airdrop queued" }); refresh(); },
-    onError: (e: any) => toast({ title: "Queue failed", description: e.message, variant: "destructive" }),
   });
 
   const bal = balance?.balance ?? 0;
@@ -141,12 +126,10 @@ export function RhozePanel({ projectId, mode }: { projectId: string; mode: "clie
   const perCredit = settings?.credit_cost_rhoze ?? 600;
   const maxRedeemable = Math.floor(bal / perCredit);
   const [awardOpen, setAwardOpen] = useState(false);
-  const [airdropOpen, setAirdropOpen] = useState(false);
 
   const [awardKind, setAwardKind] = useState<string>("earn_event");
   const [awardAmount, setAwardAmount] = useState<string>(String(settings?.reward_event_attended ?? 250));
   const [awardReason, setAwardReason] = useState("");
-  const [airdropAmount, setAirdropAmount] = useState<string>("");
 
   return (
     <section className="rounded-2xl border border-border bg-gradient-to-br from-fuchsia-500/10 via-primary/5 to-transparent p-5 md:p-6 space-y-5">
@@ -154,10 +137,10 @@ export function RhozePanel({ projectId, mode }: { projectId: string; mode: "clie
         <div className="space-y-0.5">
           <div className="flex items-center gap-2">
             <Sparkles size={14} className="text-fuchsia-500 dark:text-fuchsia-400" />
-            <div className="text-xs uppercase tracking-wider text-muted-foreground">$RHOZE Rewards</div>
+            <div className="text-xs uppercase tracking-wider text-muted-foreground">{mode === "team" ? "Rhoze points" : "$RHOZE Rewards"}</div>
           </div>
           <div className="text-3xl font-semibold tabular-nums">
-            {fmt(bal)} <span className="text-sm text-muted-foreground font-normal">$RHOZE</span>
+            {fmt(bal)} <span className="text-sm text-muted-foreground font-normal">{mode === "team" ? "Rhoze points" : "$RHOZE"}</span>
           </div>
           <div className="text-[11px] text-muted-foreground">
             Lifetime earned {fmt(balance?.lifetime_earned ?? 0)} · spent {fmt(balance?.lifetime_spent ?? 0)}
@@ -165,7 +148,7 @@ export function RhozePanel({ projectId, mode }: { projectId: string; mode: "clie
         </div>
         <div className="text-right text-[11px] text-muted-foreground space-y-0.5 shrink-0">
           <div>Earn <span className="text-foreground font-medium">{settings?.earn_per_dollar ?? 10}</span>/$1 spent</div>
-          <div>Pay in $RHOZE → up to <span className="text-foreground font-medium">{discountPct}%</span> off</div>
+          <div>{mode === "team" ? "Redeem points for up to" : "Pay in $RHOZE → up to"} <span className="text-foreground font-medium">{discountPct}%</span> off</div>
         </div>
       </div>
 
@@ -184,6 +167,8 @@ export function RhozePanel({ projectId, mode }: { projectId: string; mode: "clie
 
       {/* Actions */}
       <div className="flex flex-wrap gap-2">
+        {/* Team points view hides wallet and payout actions. Client workspace keeps the existing payout tools. */}
+        {mode !== "team" && (
         <Dialog open={walletOpen} onOpenChange={(v) => { setWalletOpen(v); if (v) setWalletInput(balance?.solana_wallet ?? ""); }}>
           <DialogTrigger asChild>
             <Button size="sm">
@@ -206,6 +191,7 @@ export function RhozePanel({ projectId, mode }: { projectId: string; mode: "clie
             </DialogFooter>
           </DialogContent>
         </Dialog>
+        )}
 
         {mode === "team" && (
           <>
@@ -217,10 +203,10 @@ export function RhozePanel({ projectId, mode }: { projectId: string; mode: "clie
                 </Button>
               </DialogTrigger>
               <DialogContent>
-                <DialogHeader><DialogTitle>Redeem $RHOZE for session credits</DialogTitle></DialogHeader>
+                <DialogHeader><DialogTitle>Redeem Rhoze points for session credits</DialogTitle></DialogHeader>
                 <div className="space-y-3 text-sm">
                   <div className="text-muted-foreground">
-                    Manual conversion at <strong className="text-foreground">{perCredit} $RHOZE</strong> per credit. Covers up to <strong className="text-foreground">{maxRedeemable}</strong> credits.
+                    Manual conversion at <strong className="text-foreground">{perCredit} Rhoze points</strong> per credit. Covers up to <strong className="text-foreground">{maxRedeemable}</strong> credits.
                   </div>
                   <div className="space-y-1.5">
                     <Label>Credits</Label>
@@ -241,7 +227,7 @@ export function RhozePanel({ projectId, mode }: { projectId: string; mode: "clie
                 <Button size="sm" variant="outline"><Gift size={14} /> Award</Button>
               </DialogTrigger>
               <DialogContent>
-                <DialogHeader><DialogTitle>Award $RHOZE</DialogTitle></DialogHeader>
+                <DialogHeader><DialogTitle>Award Rhoze points</DialogTitle></DialogHeader>
                 <div className="space-y-3 text-sm">
                   <div className="space-y-1.5">
                     <Label>Reason</Label>
@@ -259,7 +245,7 @@ export function RhozePanel({ projectId, mode }: { projectId: string; mode: "clie
                     </Select>
                   </div>
                   <div className="space-y-1.5">
-                    <Label>Amount ($RHOZE)</Label>
+                    <Label>Amount (Rhoze points)</Label>
                     <Input type="number" min={1} value={awardAmount} onChange={(e) => setAwardAmount(e.target.value)} />
                   </div>
                   <div className="space-y-1.5">
@@ -275,38 +261,13 @@ export function RhozePanel({ projectId, mode }: { projectId: string; mode: "clie
               </DialogContent>
             </Dialog>
 
-            {isAdmin && (
-              <Dialog open={airdropOpen} onOpenChange={setAirdropOpen}>
-                <DialogTrigger asChild>
-                  <Button size="sm" variant="outline" disabled={!balance?.solana_wallet || bal <= 0}>
-                    <Send size={14} /> Queue airdrop
-                  </Button>
-                </DialogTrigger>
-                <DialogContent>
-                  <DialogHeader><DialogTitle>Queue $RHOZE airdrop</DialogTitle></DialogHeader>
-                  <div className="space-y-3 text-sm">
-                    <div className="text-muted-foreground">
-                      Sends to <code className="text-foreground">{balance?.solana_wallet}</code>. Subtract from balance now; mark as sent after the on-chain transfer.
-                    </div>
-                    <div className="space-y-1.5">
-                      <Label>Amount ($RHOZE) — max {fmt(bal)}</Label>
-                      <Input type="number" min={1} max={bal} value={airdropAmount} onChange={(e) => setAirdropAmount(e.target.value)} />
-                    </div>
-                  </div>
-                  <DialogFooter>
-                    <Button onClick={() => queueAirdrop.mutate(parseInt(airdropAmount || "0"), { onSuccess: () => setAirdropOpen(false) })} disabled={queueAirdrop.isPending}>
-                      Queue
-                    </Button>
-                  </DialogFooter>
-                </DialogContent>
-              </Dialog>
-            )}
+            {/* Airdrop queue stays in the database. Team points view no longer offers token sends. */}
           </>
         )}
       </div>
 
-      {/* Wallet status pill */}
-      {balance?.solana_wallet ? (
+      {/* Wallet status pill stays on the client workspace only. */}
+      {mode !== "team" && (balance?.solana_wallet ? (
         <div className="text-[11px] text-muted-foreground flex items-center gap-1.5">
           <Wallet size={11} /> Linked: <code className="text-foreground">{balance.solana_wallet.slice(0, 6)}…{balance.solana_wallet.slice(-4)}</code>
         </div>
@@ -314,7 +275,7 @@ export function RhozePanel({ projectId, mode }: { projectId: string; mode: "clie
         <div className="text-[11px] text-muted-foreground">
           Link a payout address to receive payouts.
         </div>
-      )}
+      ))}
 
       {/* Recent ledger */}
       {(ledger ?? []).length > 0 && (

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Eraser, Save, Pencil, Globe } from "lucide-react";
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const WEEK_DISPLAY = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const TIME_BLOCKS = ["Morning", "Afternoon", "Evening", "Overnight"];
 const VIEWER_TZ = (() => {
   try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; }
@@ -50,11 +51,13 @@ function convertCell(day: string, block: string, fromTz: string, toTz: string) {
 export default function AvailabilityEditor({ showHeader = true }: { showHeader?: boolean }) {
   const qc = useQueryClient();
   const { user } = useAuth();
+  const preview = import.meta.env.DEV && typeof window !== "undefined" && window.location.hash.includes("preview=1");
 
   const { data: myAv } = useQuery({
-    queryKey: ["my-availability-editor", user?.id],
-    enabled: !!user?.id,
+    queryKey: ["my-availability-editor", user?.id, preview],
+    enabled: !!user?.id || preview,
     queryFn: async () => {
+      if (preview) return { days: ["Sunday", "Monday", "Wednesday"], time_blocks: ["Morning"], slots: ["Monday|Morning", "Wednesday|Afternoon", "Sunday|Evening"], notes: "Sample availability", timezone: VIEWER_TZ };
       const { data, error } = await supabase.from("team_availability").select("*").eq("user_id", user!.id).maybeSingle();
       if (error) throw error;
       return data;
@@ -66,7 +69,7 @@ export default function AvailabilityEditor({ showHeader = true }: { showHeader?:
   const [dirty, setDirty] = useState(false);
 
   useEffect(() => {
-    if (!user) return;
+    if (!user && !preview) return;
     const storedTz = myAv?.timezone || VIEWER_TZ;
     const set = new Set<string>();
     if (myAv) {
@@ -83,7 +86,7 @@ export default function AvailabilityEditor({ showHeader = true }: { showHeader?:
     setMySlots(set);
     setMyNotes(myAv?.notes ?? "");
     setDirty(false);
-  }, [user, myAv]);
+  }, [user, myAv, preview]);
 
   const dragMode = useRef<"add" | "remove" | null>(null);
   const onCellPointerDown = (k: string) => {
@@ -109,6 +112,7 @@ export default function AvailabilityEditor({ showHeader = true }: { showHeader?:
 
   const saveMine = useMutation({
     mutationFn: async () => {
+      if (preview) return;
       if (!user) throw new Error("Not signed in");
       const slotsArr = Array.from(mySlots);
       const days = Array.from(new Set(slotsArr.map((s) => s.split("|")[0])));
@@ -133,7 +137,7 @@ export default function AvailabilityEditor({ showHeader = true }: { showHeader?:
 
   const clearMine = useCallback(() => { setMySlots(new Set()); setDirty(true); }, []);
 
-  if (!user) return null;
+  if (!user && !preview) return null;
 
   return (
     <div className="border border-border rounded-lg p-5 bg-card space-y-3">
@@ -164,7 +168,7 @@ export default function AvailabilityEditor({ showHeader = true }: { showHeader?:
           <thead>
             <tr>
               <th className="text-left font-medium text-muted-foreground px-2 py-1 w-20"> </th>
-              {DAYS.map((d) => (
+              {WEEK_DISPLAY.map((d) => (
                 <th key={d} className="text-center font-medium text-muted-foreground px-2 py-1">{d.slice(0, 3)}</th>
               ))}
             </tr>
@@ -173,7 +177,7 @@ export default function AvailabilityEditor({ showHeader = true }: { showHeader?:
             {TIME_BLOCKS.map((b) => (
               <tr key={b}>
                 <td className="text-left text-muted-foreground px-2 py-1 align-middle">{b}</td>
-                {DAYS.map((d) => {
+                {WEEK_DISPLAY.map((d) => {
                   const k = cellKey(d, b);
                   const on = mySlots.has(k);
                   return (
@@ -209,7 +213,7 @@ export default function AvailabilityEditor({ showHeader = true }: { showHeader?:
         const slotsArr = Array.from(mySlots);
         const daysSet = new Set(slotsArr.map((s) => s.split("|")[0]));
         const blocksSet = new Set(slotsArr.map((s) => s.split("|")[1]));
-        const daysOrdered = DAYS.filter((d) => daysSet.has(d)).map((d) => d.slice(0, 3));
+        const daysOrdered = WEEK_DISPLAY.filter((d) => daysSet.has(d)).map((d) => d.slice(0, 3));
         const blocksOrdered = TIME_BLOCKS.filter((b) => blocksSet.has(b));
         const hasAny = slotsArr.length > 0 || (myNotes && myNotes.trim());
         return (

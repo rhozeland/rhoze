@@ -15,6 +15,9 @@ import { usePayrollSettings } from "../lib/payrollSettings";
 import { toCents } from "../lib/format";
 import { isVacationOnlyStub, vacationOnlyAmountCents } from "../lib/vacationOnlyPay";
 import { TIMESHEET_ENTRY_SAFE_SELECT, withEntryPay } from "../lib/timesheetPay";
+import { parseCalendarDate } from "../lib/format";
+import { filterPayrollRunPeople, isPayableFormerEmployee, loadCurrentTeamMemberIds } from "../lib/teamPayroll";
+import { previewPeople } from "../lib/timesheetPreview";
 
 const SPECIALIST_RATE_CENTS = 3000;
 
@@ -30,12 +33,15 @@ const SPECIALIST_RATE_CENTS = 3000;
 export default function PayrollRun({ period }: { period: any }) {
   const qc = useQueryClient();
   const periodId: string = period.id;
-  const taxYear = new Date(period.pay_date).getFullYear();
+  // Pay dates are calendar days. Parsing them as UTC made Jan 1 fall in the previous tax year.
+  const taxYear = (parseCalendarDate(period.pay_date) ?? new Date(period.pay_date)).getFullYear();
+  const preview = import.meta.env.DEV && typeof window !== "undefined" && window.location.hash.includes("preview=1");
 
   // Tax tables for the year of the pay date
   // Tax tables for the year of the pay date: the code tables (taxYears.ts) win, the database row is the fallback.
   const { data: dbTaxConfig, isLoading: loadingTax } = useQuery({
     queryKey: ["payroll_tax_year", taxYear],
+    enabled: !preview,
     queryFn: async () => {
       const { data } = await supabase.from("payroll_tax_years").select("config").eq("year", taxYear).maybeSingle();
       return (data?.config ?? null) as unknown as TaxConfig | null;
@@ -53,6 +59,7 @@ export default function PayrollRun({ period }: { period: any }) {
   // Approved timesheets in this period
   const { data: timesheets } = useQuery({
     queryKey: ["payroll_run_timesheets", periodId],
+    enabled: !preview,
     queryFn: async () => {
       const { data: sheets } = await supabase
         .from("timesheets")
@@ -70,6 +77,7 @@ export default function PayrollRun({ period }: { period: any }) {
   // Project payments collected inside the window → drives revenue share
   const { data: collectedByProject } = useQuery({
     queryKey: ["payroll_run_payments", periodId, period.start_date, period.end_date],
+    enabled: !preview,
     queryFn: async () => {
       const { data } = await supabase
         .from("project_payments")
@@ -101,6 +109,7 @@ export default function PayrollRun({ period }: { period: any }) {
   // Existing pay stubs for this period
   const { data: stubs } = useQuery({
     queryKey: ["pay_stubs_for_period", periodId],
+    enabled: !preview,
     queryFn: async () => {
       const { data } = await supabase.from("pay_stubs").select("*").eq("timesheet_period_id", periodId);
       return data ?? [];
@@ -110,6 +119,7 @@ export default function PayrollRun({ period }: { period: any }) {
   // Prior stubs this calendar year → year-to-date totals for CPP/EI ceilings
   const { data: priorStubs } = useQuery({
     queryKey: ["pay_stubs_ytd", taxYear, periodId],
+    enabled: !preview,
     queryFn: async () => {
       const { data } = await supabase
         .from("pay_stubs")
@@ -123,6 +133,7 @@ export default function PayrollRun({ period }: { period: any }) {
   // Accrued vacation carried in from every earlier pay (balances carry across years).
   const { data: vacationBalances } = useQuery({
     queryKey: ["pay_stubs_vacation_balance", periodId],
+    enabled: !preview,
     queryFn: async () => {
       const { data } = await (supabase as any).from("pay_stubs")
         .select("user_id, vacation_accrued_cents, vacation_payout_cents, timesheet_period_id")
@@ -157,6 +168,7 @@ export default function PayrollRun({ period }: { period: any }) {
   // Former employees can still be paid leftover vacation after employment ended.
   const { data: formerEmployees } = useQuery({
     queryKey: ["payroll_former_employees"],
+    enabled: !preview,
     queryFn: async () => {
       const { data: profs } = await supabase
         .from("profiles")
@@ -166,10 +178,18 @@ export default function PayrollRun({ period }: { period: any }) {
       if (!ids.length) return [];
       const { data: payroll } = await supabase.from("payroll_profiles").select("*").in("user_id", ids);
       const pay = new Map((payroll ?? []).map((p: any) => [p.user_id, p]));
+      // Former employees can lose the team role and still be owed vacation as employees.
       return (profs ?? [])
-        .filter((p: any) => pay.get(p.id)?.worker_type === "employee")
+        .filter((p: any) => isPayableFormerEmployee(p, pay.get(p.id)))
         .map((p: any) => ({ ...p, payroll: pay.get(p.id) }));
     },
+  });
+
+  // Current team roles only. Community contractor payroll rows stay in the database unused.
+  const { data: teamMemberIds } = useQuery({
+    queryKey: ["payroll_team_member_ids"],
+    enabled: !preview,
+    queryFn: loadCurrentTeamMemberIds,
   });
 
   const { data: projectMap } = useQuery({
@@ -254,8 +274,11 @@ export default function PayrollRun({ period }: { period: any }) {
         breakdown: { hourly_lines: [], flat_lines: [], expense_lines: [], revshare_lines: [], vacation_only: true },
       };
     });
-    return Object.values(rows);
-  }, [timesheets, allocations, collectedByProject, projectMap, vacationOnly]);
+    const teamIds = preview ? previewPeople.map((person) => person.id) : (teamMemberIds ?? []);
+    const formerIds = (formerEmployees ?? []).map((person: any) => person.id);
+    // Community contractors stay hidden. Former employees on vacation instalments stay payable.
+    return filterPayrollRunPeople(Object.values(rows), teamIds, formerIds);
+  }, [timesheets, allocations, collectedByProject, projectMap, vacationOnly, teamMemberIds, formerEmployees, preview]);
 
   const userIds = rawRows.map((r) => r.user_id);
 
@@ -462,6 +485,28 @@ export default function PayrollRun({ period }: { period: any }) {
   const employees = computed.filter((r) => r.profile.worker_type === "employee");
   const quebec = employees.filter((r) => !isProvinceSupported(r.profile.province));
   const approximate = employees.filter((r) => taxConfig?.provincial[r.profile.province]?.approximate);
+
+  if (!preview && (teamMemberIds === undefined || formerEmployees === undefined)) {
+    return <p className="text-sm text-muted-foreground">Loading current team members.</p>;
+  }
+
+  if (preview) {
+    // Sample run uses invented team members only. Community contractor rows stay hidden.
+    return (
+      <div className="space-y-3">
+        <p className="text-sm rounded-md border border-border bg-card px-3 py-2">Sample payroll run. Community accounts with no team role are hidden. Nothing here is saved.</p>
+        {previewPeople.map((person) => (
+          <div key={person.id} className="border border-border rounded-lg bg-card px-4 py-3 flex items-center justify-between gap-3">
+            <div>
+              <div className="text-sm font-medium">{person.display_name}</div>
+              <div className="text-xs text-muted-foreground">{person.email}</div>
+            </div>
+            <div className="text-sm font-semibold tabular-nums">{formatCents(person.hourly_rate_cents * 10)}</div>
+          </div>
+        ))}
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-5">

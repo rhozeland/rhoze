@@ -4,6 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useMemo, useState, useEffect } from "react";
 import PersonAvatar from "../components/PersonAvatar";
+import { previewCommunityContractors, previewPeople } from "../lib/timesheetPreview";
+import { filterCurrentTeamMembers, loadCurrentTeamMemberIds } from "../lib/teamPayroll";
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const TIME_BLOCKS = ["Morning", "Afternoon", "Evening", "Overnight"];
@@ -93,18 +95,30 @@ function convertCell(
 const cellKey = (d: string, b: string) => `${d}|${b}`;
 
 export default function Directory() {
-  const { data: people } = useQuery({
-    queryKey: ["team-directory"],
+  const preview = import.meta.env.DEV && typeof window !== "undefined" && window.location.hash.includes("preview=1");
+  const { data: people, isError: peopleError } = useQuery({
+    queryKey: ["team-directory", preview],
     queryFn: async () => {
-      const { data, error } = await supabase.from("profiles").select("id, display_name, alias, email, avatar_url, department, job_title, employment_status").order("display_name");
+      if (preview) {
+        const mixed = [
+          ...previewPeople.map((person) => ({ ...person, department: "operations", job_title: "Sample role", employment_status: "active", avatar_url: null, bio: "Sample teammate for the directory preview." })),
+          ...previewCommunityContractors.map((person) => ({ ...person, department: null, job_title: null, employment_status: "active", avatar_url: null, bio: "Sample community account." })),
+        ];
+        return filterCurrentTeamMembers(mixed, previewPeople.map((person) => person.id));
+      }
+      // Directory is a team roster. Community and client profiles stay off the cards and the grid.
+      const teamIds = await loadCurrentTeamMemberIds();
+      if (!teamIds.length) return [];
+      const { data, error } = await supabase.from("profiles").select("id, display_name, alias, email, avatar_url, department, job_title, employment_status, bio, pronouns").in("id", teamIds).order("display_name");
       if (error) throw error;
-      return data;
+      return filterCurrentTeamMembers(data ?? [], teamIds);
     },
   });
 
   const { data: availability } = useQuery({
-    queryKey: ["team-availability-all"],
+    queryKey: ["team-availability-all", preview],
     queryFn: async () => {
+      if (preview) return {};
       const { data, error } = await supabase.from("team_availability").select("user_id, days, time_blocks, slots, notes, timezone");
       if (error) throw error;
       const map: Record<string, any> = {};
@@ -125,6 +139,7 @@ export default function Directory() {
   const userSlots = useMemo(() => {
     const map: Record<string, Set<string>> = {};
     Object.values(availability ?? {}).forEach((av: any) => {
+      if (!profileMap[av.user_id]) return;
       const fromTz = av.timezone || "UTC";
       const set = new Set<string>();
       const raw: string[] = Array.isArray(av.slots) && av.slots.length
@@ -140,7 +155,7 @@ export default function Directory() {
       map[av.user_id] = set;
     });
     return map;
-  }, [availability]);
+  }, [availability, profileMap]);
 
   // grid[day][block] = array of user ids available in that cell
   const grid = useMemo(() => {
@@ -362,7 +377,7 @@ export default function Directory() {
                         <div className="font-medium truncate">{p.display_name ?? "Unnamed"}</div>
                         {p.alias && <div className="text-xs text-muted-foreground truncate">aka {p.alias}</div>}
                         <div className="text-xs text-muted-foreground truncate">
-                          {[p.job_title, p.pronouns].filter(Boolean).join(" · ") || "—"}
+                          {[p.job_title, p.pronouns].filter(Boolean).join(" · ") || "Role not set"}
                         </div>
                         {p.email && (
                           <a href={`mailto:${p.email}`} className="text-xs text-primary hover:underline truncate block mt-0.5">
@@ -387,6 +402,45 @@ export default function Directory() {
           </div>
         )}
       </div>
+
+      {/* Member cards sit under the grid so the directory still lists people when no cell is selected. */}
+      {peopleError ? (
+        <p className="text-sm text-muted-foreground">Team member cards could not load. The availability grid is still available.</p>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {(people ?? []).filter((p: any) => p.employment_status !== "former").map((p: any) => {
+            const av = availability?.[p.id];
+            return (
+              <div key={p.id} className="border border-border rounded-lg p-4 bg-card">
+                <div className="flex items-start gap-3">
+                  <PersonAvatar name={p.display_name} src={p.avatar_url} size={48} />
+                  <div className="min-w-0 flex-1">
+                    <div className="font-medium truncate">{p.display_name ?? "Unnamed"}</div>
+                    {p.alias && <div className="text-xs text-muted-foreground truncate">aka {p.alias}</div>}
+                    <div className="text-xs text-muted-foreground truncate">
+                      {[p.job_title, p.pronouns].filter(Boolean).join(" · ") || "Role not set"}
+                    </div>
+                    {p.email && (
+                      <a href={`mailto:${p.email}`} className="text-xs text-primary hover:underline truncate block mt-0.5">
+                        {p.email}
+                      </a>
+                    )}
+                  </div>
+                </div>
+                {p.bio && <div className="text-sm text-muted-foreground mt-3 line-clamp-3">{p.bio}</div>}
+                {av && ((av.days?.length ?? 0) > 0 || (av.time_blocks?.length ?? 0) > 0 || av.notes) && (
+                  <div className="mt-3 pt-3 border-t border-border space-y-1 text-[11px]">
+                    <div className="uppercase tracking-wide text-muted-foreground">Availability</div>
+                    {av.days?.length > 0 && <div><span className="text-muted-foreground">Days:</span> {av.days.map((d: string) => d.slice(0, 3)).join(", ")}</div>}
+                    {av.time_blocks?.length > 0 && <div><span className="text-muted-foreground">When:</span> {av.time_blocks.join(", ")}</div>}
+                    {av.notes && <div className="text-muted-foreground italic">{av.notes}</div>}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

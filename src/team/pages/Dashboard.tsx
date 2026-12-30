@@ -67,7 +67,7 @@ export default function Dashboard() {
   const [ghost, setGhost] = useState<{ x: number; y: number; title: string } | null>(null);
   const drag = useRef<{ id: string; title: string; startX: number; startY: number; active: boolean } | null>(null);
 
-  const { data: rosterRows } = useQuery({
+  const rosterQuery = useQuery({
     queryKey: ["huddle-roster"],
     enabled: !preview,
     queryFn: async () => {
@@ -77,6 +77,7 @@ export default function Dashboard() {
     },
   });
 
+  const rosterRows = rosterQuery.data;
   const rosterIds = (rosterRows ?? []).map((row) => row.user_id);
 
   const { data: developerRoster } = useQuery({
@@ -90,7 +91,7 @@ export default function Dashboard() {
     },
   });
 
-  const { data: people } = useQuery({
+  const peopleQuery = useQuery({
     queryKey: ["huddle-roster-people", rosterIds.join(",")],
     enabled: !preview && rosterIds.length > 0,
     queryFn: async () => {
@@ -100,7 +101,7 @@ export default function Dashboard() {
     },
   });
 
-  const { data: tasks } = useQuery({
+  const tasksQuery = useQuery({
     queryKey: ["priority-tasks"],
     enabled: !preview,
     queryFn: async () => {
@@ -120,7 +121,7 @@ export default function Dashboard() {
     },
   });
 
-  const { data: latestHuddle } = useQuery({
+  const latestHuddleQuery = useQuery({
     queryKey: ["latest-huddle"],
     enabled: !preview,
     queryFn: async () => {
@@ -151,7 +152,7 @@ export default function Dashboard() {
     },
   });
 
-  const { data: objectiveRows } = useQuery({
+  const objectiveQuery = useQuery({
     queryKey: ["huddle-objectives"],
     enabled: !preview,
     queryFn: async () => {
@@ -161,9 +162,15 @@ export default function Dashboard() {
     },
   });
 
+  const people = peopleQuery.data;
+  const tasks = tasksQuery.data;
+  const latestHuddle = latestHuddleQuery.data;
+  const objectiveRows = objectiveQuery.data;
   const roster = preview ? previewPeople : (people ?? []).slice().sort((a, b) => rosterIds.indexOf(a.id) - rosterIds.indexOf(b.id));
   const objectives = preview ? previewObjectives : (objectiveRows ?? []);
   const allTasks = (preview ? previewBoard : (tasks ?? [])).filter(onCoreBoard);
+  // Wait for the board queries so the page does not flash Unassigned, Teammate, or an empty huddle.
+  const huddleLoading = !preview && (rosterQuery.isLoading || tasksQuery.isLoading || latestHuddleQuery.isLoading || objectiveQuery.isLoading || (rosterIds.length > 0 && peopleQuery.isLoading));
   const history = preview ? previewHistory : (historyRows ?? []);
   const huddle = preview
     ? (previewHistory.find((row) => row.id === historyId) ?? previewHuddle)
@@ -323,6 +330,10 @@ export default function Dashboard() {
   useEffect(() => {
     setOpenQuads({});
   }, [activeId]);
+
+  if (huddleLoading) {
+    return <p className="text-sm text-muted-foreground">Loading the huddle board.</p>;
+  }
 
   return (
     <div className="pm">

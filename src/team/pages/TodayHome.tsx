@@ -7,7 +7,7 @@ import { useAuth } from "../lib/auth";
 import { belongsTo, firstName, onCoreBoard, type MatrixTask, type TeamObjective } from "../lib/priorityMatrix";
 import { PREVIEW_ME, previewObjectives, previewTasks } from "../lib/matrixPreview";
 import { previewPeriod } from "../lib/timesheetPreview";
-import { formatCents } from "../lib/format";
+import { formatCents, latestRealPayStub, stubNetCents } from "../lib/format";
 
 export default function TodayHome() {
   const { user } = useAuth();
@@ -69,9 +69,10 @@ export default function TodayHome() {
     queryKey: ["today-stub", user?.id],
     enabled: !!user?.id && !preview,
     queryFn: async () => {
-      const { data, error } = await supabase.from("pay_stubs").select("id, net_cents, created_at, paid_at").eq("user_id", user!.id).order("created_at", { ascending: false }).limit(1).maybeSingle();
+      // Read recent stubs and skip empty leftovers that have no pay and no period.
+      const { data, error } = await supabase.from("pay_stubs").select("id, net_cents, net_amount, gross_cents, gross_amount, timesheet_period_id, period_start, statement_pay_date, created_at, paid_at").eq("user_id", user!.id).order("created_at", { ascending: false }).limit(20);
       if (error) throw error;
-      return data;
+      return latestRealPayStub(data ?? []);
     },
   });
 
@@ -90,7 +91,9 @@ export default function TodayHome() {
   const openTasks = mine.filter((task) => !task.done).slice(0, 3);
   const doneCount = mine.filter((task) => task.done).length;
   const taskTotal = mine.length;
-  const goals = (preview ? previewObjectives : (objectives ?? [])).filter((goal) => !goal.owner_id || goal.owner_id === me).slice(0, 2);
+  // Same active team goals the huddle board lists, including goals owned by other members.
+  const boardGoals = preview ? previewObjectives : (objectives ?? []);
+  const goals = boardGoals.slice(0, 2);
   const sheetStatus = preview ? "draft" : (sheet?.status || (period ? "not started" : "none"));
   const timesheetLabel = preview
     ? previewPeriod.label
@@ -98,7 +101,7 @@ export default function TodayHome() {
   const stubLabel = preview
     ? "Sample stub is ready."
     : stub
-      ? `Net ${formatCents(stub.net_cents)}`
+      ? `Net ${formatCents(stubNetCents(stub))}`
       : "No paystub yet.";
   const updates = preview
     ? ["Timesheet feedback is ready for the next huddle."]
@@ -132,9 +135,9 @@ export default function TodayHome() {
         <section>
           <div className="today-home__row">
             <h2><span className="today-icon"><Target size={15} aria-hidden /></span> Huddle goals</h2>
-            <span className="today-pill">{goals.length} {goals.length === 1 ? "goal" : "goals"}</span>
+            <span className="today-pill">{boardGoals.length} {boardGoals.length === 1 ? "goal" : "goals"}</span>
           </div>
-          {goals.length === 0 ? <p>No huddle goals posted yet.</p> : (
+          {boardGoals.length === 0 ? <p>No huddle goals posted yet.</p> : (
             <ul>{goals.map((goal) => <li key={goal.id}>{goal.title}</li>)}</ul>
           )}
           <Link to={to("/huddle")}>See goals</Link>
@@ -153,7 +156,7 @@ export default function TodayHome() {
             <span className="today-pill">{preview || stub ? "Ready" : "None"}</span>
           </div>
           <p>{stubLabel}</p>
-          <Link to={to("/time?view=stubs")}>View paystubs</Link>
+          {(preview || stub) ? <Link to={to("/time?view=stubs")}>View paystubs</Link> : null}
         </section>
         <section className="today-home__wide">
           <div className="today-home__row">

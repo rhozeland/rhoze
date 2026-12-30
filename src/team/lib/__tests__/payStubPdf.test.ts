@@ -127,6 +127,9 @@ describe("pay stub statement", () => {
       // Net includes this period's reimbursement, so gross minus net is not the deduction total.
       net_cents: stub.net_cents + 70_000,
       expense_cents: 4200,
+      vacation_cents: stub.vacation_cents,
+      employer_cpp_cents: stub.employer_cpp_cents,
+      employer_ei_cents: stub.employer_ei_cents,
     };
     expect(deductionYtd(stub)).toBe(stub.deductions_cents + priorTotal);
     expect(deductionYtd(stub)).not.toBe(stub.deductions_cents);

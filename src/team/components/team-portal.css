@@ -247,8 +247,25 @@
   .team-layout, .team-content, .today-home, .profile-page { max-width: 100%; }
   .team-content, .today-home, .profile-page { overflow-x: hidden; }
   .team-content button, .team-content a, .pm-btn { min-height: 44px; }
-  .timesheet-actions { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding: 0.75rem 1rem; background: #F4F6F7; border-top: 1px solid rgba(35, 31, 32, 0.1); }
-  .timesheet-print, .space-y-6 { padding-bottom: 14rem; }
+  /* Phone timesheet actions stay in the page. A fixed bar sat under the site tab bar and hid Submit. */
+  .timesheet-actions {
+    position: static !important;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    z-index: auto;
+    padding: 0.75rem 0 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    backdrop-filter: none;
+  }
+  .timesheet-actions button { flex: 1 1 auto; }
+  /* Portal shell zeros body padding, so the pane itself must clear the signed-in tab bar. */
+  .team-layout .team-content {
+    padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+  }
+  .timesheet-print, .space-y-6 { padding-bottom: 0.5rem; }
   .today-home__head, .today-home section { background: rgba(255, 255, 255, 0.7); }
   .whats-new { width: calc(100% - 1.5rem); border-radius: 16px; }
   .pm-table-wrap { overflow: visible; }
@@ -261,7 +278,6 @@
   .pm-table td:nth-child(5)::before { content: "Overdue "; }
   .pm-table td:nth-child(6)::before { content: "Since huddle "; }
   .pm-scroll-hint { display: none; }
-  .timesheet-actions button { flex: 1 1 100%; }
   .paystub-sheet { max-width: 100%; }
   .paystub-sheet table { width: 100%; }
 }

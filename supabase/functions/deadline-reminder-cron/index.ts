@@ -1,10 +1,11 @@
 // Daily reminders for both sides. In-app notes always write. Email follows the kill switch.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { sendCollabEmail } from "../_shared/collab-email.ts";
+import { cronRequestAllowed } from "../_shared/cron-auth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-cron-secret",
 };
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
@@ -12,7 +13,13 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   const auth = req.headers.get("Authorization") || "";
   const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
-  const cron = auth === `Bearer ${service}` || req.headers.get("x-cron-secret") === (Deno.env.get("WORKSPACE_CRON_SECRET") || "");
+  // Same cron check as Drive sync. Blank secrets never authorize the job.
+  const cron = cronRequestAllowed({
+    secretHeader: req.headers.get("x-cron-secret"),
+    expectedSecret: Deno.env.get("WORKSPACE_CRON_SECRET") || "",
+    authorization: auth,
+    serviceRole: service,
+  });
   if (!cron) {
     const userClient = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: auth } } });
     const { data: { user } } = await userClient.auth.getUser();

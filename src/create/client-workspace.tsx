@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import ClientMoodBoard from "./ClientMoodBoard";
-import TakeToRhozeOS from "./TakeToRhozeOS";
 import DistributeButton from "./DistributeButton";
 import RhozeosLink from "./RhozeosLink";
 import { PendingApproval } from "./PendingApproval";
@@ -103,8 +102,8 @@ export default function ClientWorkspace({ project, preview = false }: { project:
   const [depositOpen, setDepositOpen] = useState(() => typeof location !== "undefined" && new URLSearchParams(location.search).get("sheet") === "deposit");
   // Preview empty=1 paints the finished empty cards, so a blank tab can be reviewed with no database.
   const blank = preview && typeof location !== "undefined" && new URLSearchParams(location.search).get("empty") === "1";
-  const [phases, setPhases] = useState<Phase[]>(preview ? previewModel().phases : []);
-  const [miles, setMiles] = useState<Mile[]>(preview ? previewModel().miles : []);
+  const [phases, setPhases] = useState<Phase[]>(preview && !blank ? previewModel().phases : []);
+  const [miles, setMiles] = useState<Mile[]>(preview && !blank ? previewModel().miles : []);
   const previewPaid = ["accepted", "deposit_paid", "paid", "in_production", "delivered", "complete", "active", "completed"].includes(project.client_status || "");
   const [invoices, setInvoices] = useState<Invoice[]>(preview && !blank && previewPaid ? previewModel().invoices : []);
   const [files, setFiles] = useState<FileRow[]>(preview && !blank ? previewModel().files : []);
@@ -124,16 +123,15 @@ export default function ClientWorkspace({ project, preview = false }: { project:
   const [driveNotice, setDriveNotice] = useState("");
   // Status can move after Accept, so the next action updates without a reload.
   const [liveStatus, setLiveStatus] = useState(project.client_status || "in_production");
-  const sheetOpen = typeof location !== "undefined" && new URLSearchParams(location.search).get("sheet") === "backing";
   const [note, setNote] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState("");
   const [ready, setReady] = useState(preview);
   const [receipt, setReceipt] = useState("");
   const [accessFile, setAccessFile] = useState("");
-  const [deliverables, setDeliverables] = useState<{ id?: string; status: string; title: string }[]>(preview ? [{ id: "d1", status: "in_review", title: "Opening shot" }] : []);
-  const [versions, setVersions] = useState<{ version: number }[]>(preview ? [{ version: 2 }] : []);
-  const [calls, setCalls] = useState<{ slot_start: string }[]>(preview ? [{ slot_start: "2027-01-08T20:00:00.000Z" }] : []);
+  const [deliverables, setDeliverables] = useState<{ id?: string; status: string; title: string }[]>(preview && !blank ? [{ id: "d1", status: "in_review", title: "Opening shot" }] : []);
+  const [versions, setVersions] = useState<{ version: number }[]>(preview && !blank ? [{ version: 2 }] : []);
+  const [calls, setCalls] = useState<{ slot_start: string }[]>(preview && !blank ? [{ slot_start: "2027-01-08T20:00:00.000Z" }] : []);
   const status = liveStatus || project.client_status || "in_production";
   const pending = isPendingApproval(status);
   const distribute = canDistribute(status);
@@ -157,7 +155,7 @@ export default function ClientWorkspace({ project, preview = false }: { project:
       supabase.from("rz_updates" as never).select("id,body,audience,created_at").eq("release_id", id).order("created_at", { ascending: false }),
       supabase.from("rz_proposals" as never).select("scope,price_cents,status,roadmap,valid_until,line_items").eq("release_id", id).order("created_at", { ascending: false }).limit(1),
       supabase.from("rz_deliverables" as never).select("id,title,status").eq("release_id", id),
-      supabase.rpc("rz_project_calls" as never, { p_release: id } as never),
+      supabase.rpc("rz_project_calls", { p_release: id }),
     ]).then(async ([a, b, c, d, e, f, g, h]) => {
       if (a.data) setPhases(a.data as Phase[]);
       if (b.data) setMiles(b.data as Mile[]);
@@ -368,7 +366,7 @@ export default function ClientWorkspace({ project, preview = false }: { project:
         {tab === "overview" && (
           <ProjectDashboard
             title={project.title || "Project"}
-            cover={project.cover_url || files.find((file) => file.thumbnail_url)?.thumbnail_url || null}
+            cover={blank ? null : (project.cover_url || files.find((file) => file.thumbnail_url)?.thumbnail_url || null)}
             statusLabel={statusLabel(status)}
             phases={roadCards.map((card) => ({ id: card.id, title: card.title, due_on: card.due, status: paid ? card.status : "planned" }))}
             paid={paid}
@@ -423,8 +421,7 @@ export default function ClientWorkspace({ project, preview = false }: { project:
                 </div>
               </article>
             )}
-            {cards.length === 0 && <p className="rz-status">The plan appears here when Rhozeland publishes the stages.</p>}
-            {paid && !distribute && <TakeToRhozeOS project={project} startOpen={sheetOpen} asCard />}
+            {/* The empty plan line lives in the progress card. The Continue strip is not a client action. */}
           </ProjectDashboard>
         )}
         {tab === "messages" && <WorkspaceChat releaseId={project.id} title={project.title} preview={preview} deliverableTitle={deliverables[0]?.title || (preview ? "Opening shot" : undefined)} />}

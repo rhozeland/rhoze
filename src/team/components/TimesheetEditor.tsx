@@ -564,6 +564,7 @@ export default function TimesheetEditor({
         </div>
       )}
 
+      {/* Phone CSS puts this bar in normal flow so the site tab bar cannot cover Submit. */}
       <div className="timesheet-actions sticky bottom-2 z-10 flex items-center justify-end flex-wrap gap-2 rounded-lg border border-border bg-card/95 p-2 backdrop-blur">
         {isLocked && timesheet.status === "submitted" && !periodClosed && (
           <Button size="sm" variant="ghost" onClick={recall}>Recall</Button>

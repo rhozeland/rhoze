@@ -83,13 +83,13 @@ describe("about timeline", () => {
     expect(about).toContain("INTRO_LINES");
     expect(about).toContain("Ten years of making things together");
     expect(about).toContain("/podcast/${episode.slug}");
-    expect(about).toContain("All 19 episodes");
+    expect(about).toContain("All {episodeCount} episodes");
     expect(about).not.toContain("Every episode");
     expect(about).not.toContain('href="/podcast"');
     expect(about).not.toContain("Watch all");
     expect(about.indexOf('id="podcast"')).toBeGreaterThan(about.indexOf("chapter-04"));
     expect(about.indexOf("PodcastSection")).toBeGreaterThan(about.indexOf('era.id === "chapter-04"'));
-    expect(PODCAST.episodes).toHaveLength(19);
+    expect(PODCAST.episodes).toHaveLength(20);
     expect(page).toContain('href="/story.css"');
     expect(page).toContain('src="/story.js"');
     expect(about + page).not.toMatch(banned);

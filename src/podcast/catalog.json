@@ -105,6 +105,25 @@
       "youtube": "mRu1YrGEznY"
     },
     {
+      "number": 6,
+      "season": 1,
+      "slug": "ep06-ooak",
+      "title": "Local Toronto Rapper's Journey",
+      "guest": "Ooak",
+      "guests": [
+        "Ooak"
+      ],
+      "duration": "30:08",
+      "duration_seconds": 1808,
+      "guid": "74d5d103-6429-40e5-9231-d1c5d3722e9c",
+      "embed_url": "https://iframe.mediadelivery.net/embed/843596/74d5d103-6429-40e5-9231-d1c5d3722e9c",
+      "thumbnail": "/podcast/thumbs/ep06-ooak.webp",
+      "description": "Toronto rapper Ooak talks about starting to rap at age ten, what the name OOAK means, his influences and creative process, and the realities of staying independent in Toronto's music scene.",
+      "published": "2026-06-21",
+      "status": "finished",
+      "youtube": "Pc6TTaGEoIA"
+    },
+    {
       "number": 7,
       "season": 1,
       "slug": "ep07-lex-carter",
@@ -215,7 +234,7 @@
       "thumbnail": "/podcast/thumbs/ep12-yeriim.webp",
       "description": "Yeriim, a Toronto music artist and event curator, talks about moving from the Ivory Coast to Canada, building community through events like Maison Flame, and keeping human expression alive as technology changes.",
       "published": "2026-08-10",
-      "status": "processing",
+      "status": "finished",
       "youtube": "EwV43Oor-DM"
     },
     {
@@ -234,7 +253,7 @@
       "thumbnail": "/podcast/thumbs/ep13-navreet-pabla.webp",
       "description": "Author and creative Navreet Pabla talks about turning personal history into poetry, building online communities, and bringing spirituality and AI together. He also reads from his book and previews Emote Temple 2.0.",
       "published": "2026-08-16",
-      "status": "processing",
+      "status": "finished",
       "youtube": "sf91C5IqOTk"
     },
     {
@@ -253,7 +272,7 @@
       "thumbnail": "/podcast/thumbs/ep14-marv.webp",
       "description": "Michael catches up with MARV, Rhozeland partner and live sound engineer, about the pressure of live AV production and troubleshooting on the job. They also talk about AI in music and design, and MARV argues AI should take over chores so people can keep the soul of creative work.",
       "published": "2026-08-24",
-      "status": "processing",
+      "status": "finished",
       "youtube": "g8J6pEn_qSM"
     },
     {
@@ -272,7 +291,7 @@
       "thumbnail": "/podcast/thumbs/ep15-ezra-dey.jpg",
       "description": "Season 2 opener. Ezra Dey of Emote AI returns to talk about making their sci-fi TV series Emote with real actors and practical sets instead of AI visuals, and about AI ethics, deepfakes and AI influencers.",
       "published": "2026-09-27",
-      "status": "processing"
+      "status": "finished"
     },
     {
       "number": 16,
@@ -290,7 +309,7 @@
       "thumbnail": "/podcast/thumbs/ep16-chose2.jpg",
       "description": "Michael talks with Chose2, the artist and streamer behind Never Needed You, Rotation and the new project Moon Lord, about what it takes to drop a project and build a world around it.",
       "published": "2026-10-05",
-      "status": "processing"
+      "status": "finished"
     },
     {
       "number": 17,
@@ -308,7 +327,7 @@
       "thumbnail": "/podcast/thumbs/ep17-meesch.jpg",
       "description": "Michael sits down with Meesch, a creative, community builder and artist, about building community spaces like Civilian, validation and spirituality, and moving into music. She also talks about content creation versus music and shares unreleased tracks.",
       "published": "2026-10-11",
-      "status": "processing"
+      "status": "finished"
     },
     {
       "number": 18,
@@ -327,7 +346,7 @@
       "thumbnail": "/podcast/thumbs/ep18-sk-twxll.jpg",
       "description": "Toronto DJs SK and TWXLL talk about their journeys, how they started doing back-to-back sets, and finding flow on stage. They also cover the DJ landscape, content and marketing, and the Toronto music scene.",
       "published": "2026-10-20",
-      "status": "processing"
+      "status": "finished"
     },
     {
       "number": 19,
@@ -345,7 +364,7 @@
       "thumbnail": "/podcast/thumbs/ep19-kaan-un.jpg",
       "description": "Returning guest Kaan, founder of Traction and a go-to-market engineer, talks about data enrichment, how GTM engineering helps startups grow, and using AI agents for daily work. They also compare sales and marketing and discuss building an outbound sales funnel.",
       "published": "2026-10-26",
-      "status": "processing"
+      "status": "finished"
     },
     {
       "number": 20,
@@ -363,7 +382,7 @@
       "thumbnail": "/podcast/thumbs/ep20-carina.jpg",
       "description": "Carina, a Toronto pop artist, singer, dancer and choreographer, opens up about her music journey, her personal brand, and what it takes to get by as an independent artist.",
       "published": "2026-12-14",
-      "status": "processing"
+      "status": "finished"
     }
   ]
 }

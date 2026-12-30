@@ -95,27 +95,19 @@ export function PodcastHome() {
   );
 }
 
-function canEmbed() {
-  // Bunny only plays on rhozeland.com and Lovable previews. Anywhere else, keep the still so the frame is not an error page.
-  return /(^|\.)rhozeland\.com$|\.lovable\.app$/.test(location.hostname);
-}
-
 function BunnyPlayer({ episode }: { episode: Episode }) {
-  // The still is the poster. The Bunny player sits on top of it once the host is allowed to embed.
+  // Always mount the Bunny player. A blank referrer is allowed, so localhost and previews can play too.
   const src = `${episode.embed_url}?autoplay=false&preload=true`;
   return (
     <div className="rz-pod-player">
       <img className="rz-pod-poster" src={episode.thumbnail} alt="" />
-      {canEmbed() && (
-        <iframe
-          src={src}
-          title={`${episode.title}, video`}
-          referrerPolicy="no-referrer"
-          loading="lazy"
-          allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture; fullscreen"
-          allowFullScreen
-        />
-      )}
+      <iframe
+        src={src}
+        title={`${episode.title}, video`}
+        referrerPolicy="no-referrer"
+        allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture; fullscreen"
+        allowFullScreen
+      />
     </div>
   );
 }

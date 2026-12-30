@@ -45,13 +45,17 @@
   border: 1px solid #231f20;
   background: var(--rhoze-accent-gradient);
   box-shadow: var(--rhoze-accent-sheen);
-  color: #231f20;
+  /* Accent fill is ink, so the label has to be paper. Ink on ink hid Distribute. */
+  color: #fff;
   font: 500 1rem/1 inherit;
   cursor: pointer;
   text-decoration: none;
 }
 .rz-distribute:disabled { opacity: 0.65; cursor: progress; }
-.rz-distribute-note { margin: 8px 0 0; font-size: 0.9rem; font-weight: 300; }
+/* .rz-next p is uppercase for the kicker. These notes are body copy. */
+.rz-next .rz-distribute-note,
+.rz-distribute-note { margin: 8px 0 0; font-size: 0.9rem; font-weight: 300; text-transform: none; letter-spacing: 0; }
+.rz-distribute-note a { color: inherit; text-decoration: underline; }
 
 .rz-link-pill {
   display: inline-flex;
@@ -73,8 +77,8 @@
   background: #231f20;
   display: block;
 }
-.rz-link-pill.is-on { background: var(--rhoze-accent-gradient); box-shadow: var(--rhoze-accent-sheen); border-color: #231f20; }
-.rz-link-pill.is-on i { background: #231f20; }
+.rz-link-pill.is-on { background: var(--rhoze-accent-gradient); box-shadow: var(--rhoze-accent-sheen); border-color: #231f20; color: #fff; }
+.rz-link-pill.is-on i { background: #fff; }
 
 html.dark .rz-pending {
   background: #231f20;
@@ -89,5 +93,5 @@ html.dark .rz-link-pill {
 }
 html.dark .rz-link-pill i { background: #f4f6f7; }
 html.dark .rz-link-pill.is-on,
-html.dark .rz-distribute { background: var(--rhoze-accent-gradient); color: #231f20; border-color: transparent; box-shadow: var(--rhoze-accent-sheen); }
-html.dark .rz-link-pill.is-on i { background: #231f20; }
+html.dark .rz-distribute { background: var(--rhoze-accent-gradient); color: #fff; border-color: transparent; box-shadow: var(--rhoze-accent-sheen); }
+html.dark .rz-link-pill.is-on i { background: #fff; }

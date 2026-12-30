@@ -157,7 +157,7 @@ type Source = {
   categories: string[];
   phases: { title: string; deliverable?: string | null; due_on?: string | null; status: string; amount_cents?: number }[];
   team: { name: string; role?: string; email?: string | null }[];
-  files: { id: string; name: string; url: string; kind: string }[];
+  files: { id: string; name: string; url?: string; kind: string }[];
   payments: { label: string; status: string; paid_at: string | null; amount_cents: number }[];
 };
 
@@ -181,7 +181,11 @@ export function buildSnapshot(src: Source, ticks: HandoffTicks, account?: Handof
     },
     roadmap: ticks.roadmap ? src.phases.map(({ title, deliverable, due_on, status }) => ({ title, deliverable: deliverable || "", due_on, status })) : [],
     team: ticks.team ? src.team.map(({ name, role }) => ({ name, role: role || "" })) : [],
-    files: src.files.filter((f) => ticks.files.includes(f.id)).map(({ id, name, url, kind }) => ({ id, name, url, kind })),
+    // File ids travel in the snapshot. Private storage paths stay on this server.
+    files: src.files.filter((f) => ticks.files.includes(f.id)).map(({ id, name, url, kind }) => {
+      const https = url && /^https:\/\//i.test(url) ? url : "";
+      return https ? { id, name, kind, url: https } : { id, name, kind };
+    }),
     payments: ticks.payments ? src.payments.map((p) => ({ ...p, visibility: "owner" as const, source: "square" as const })) : [],
     // The same person on both sites: verified email, public profile, and the points they have now.
     account: account || undefined,

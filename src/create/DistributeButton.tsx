@@ -37,7 +37,7 @@ export default function DistributeButton({ project, preview = false }: { project
       <button type="button" className="rz-distribute" disabled={busy} onClick={go}>
         {busy ? "Opening" : "Distribute"}
       </button>
-      <p className="rz-distribute-note">Your account, profile, and rewards go with this project to rhozeland.app.</p>
+      <p className="rz-distribute-note">Your account, profile, files, and Rhoze points go with this project to rhozeland.app. Points have no cash value.</p>
       {err && <p role="alert">{err}</p>}
     </div>
   );

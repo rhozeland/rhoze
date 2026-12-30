@@ -4351,6 +4351,7 @@ export type Database = {
           expires_at: string
           id: string
           release_id: string
+          pitch_id: string | null
           rhozeos_project_id: string | null
           rhozeos_url: string | null
           selected: NonNullable<Json>
@@ -4365,6 +4366,7 @@ export type Database = {
           created_at?: string | null
           expires_at: string
           id?: string
+          pitch_id?: string | null
           release_id: string
           rhozeos_project_id?: string | null
           rhozeos_url?: string | null
@@ -4379,6 +4381,7 @@ export type Database = {
           created_at?: string | null
           expires_at?: string
           id?: string
+          pitch_id?: string | null
           release_id?: string
           rhozeos_project_id?: string | null
           rhozeos_url?: string | null

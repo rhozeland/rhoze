@@ -19,6 +19,7 @@ describe("rhozeos handoff contract", () => {
     expect(snap.team).toEqual([{ name: "Sam", role: "Editor" }]);
     expect(JSON.stringify(snap.team)).not.toContain("sam@example.com");
     expect(snap.files.map((f) => f.id)).toEqual(["f2"]);
+    expect(snap.files[0]).toMatchObject({ id: "f2", name: "final.mov", kind: "deliverable" });
     expect(snap.payments).toEqual([]);
   });
   it("marks payment history owner-private when ticked", () => {

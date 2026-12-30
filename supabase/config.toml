@@ -95,5 +95,14 @@ verify_jwt = true
 [functions.handoff-export]
 verify_jwt = false
 
+[functions.handoff-files]
+verify_jwt = false
+
+[functions.handoff-complete]
+verify_jwt = false
+
+[functions.points-snapshot]
+verify_jwt = false
+
 [functions.timesheet-assist]
 verify_jwt = true

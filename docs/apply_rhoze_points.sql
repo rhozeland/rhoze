@@ -1,11 +1,11 @@
 -- Rhoze points apply file. Run this once in the Lovable SQL editor.
--- Order: after payroll 0070 / 20261230060000. 0071 is reserved for client workspace Phase 1.
+-- Order: after payroll 0070 / 20261230060000 and team member ids 0071 / 20261230070000.
 -- Does not delete ledger rows, wallet rows, or community history. Does not award pending items.
 -- Safe to re-run.
 
 -- One rewards system: Rhoze points in user_rewards_ledger.
 -- No cash value, no withdrawals, no spend-to-earn. History stays.
--- Numbered 0072 because 0071 is reserved. Safe to re-run. Does not delete rows.
+-- Numbered 0072. 0071 is team member ids on main. Safe to re-run. Does not delete rows.
 
 -- Spending money no longer earns points. Past project_payment rows stay visible.
 create or replace function public.rz_award_project_payment()

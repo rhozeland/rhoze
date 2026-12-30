@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import LiquidBoard, { demoBoard } from "./liquid-board";
 import TakeToRhozeOS from "./TakeToRhozeOS";
 import DistributeButton from "./DistributeButton";
+import OnRhozeLink from "./OnRhozeLink";
 import RhozeosLink from "./RhozeosLink";
 import { PendingApproval } from "./PendingApproval";
 import { canDistribute, isPendingApproval } from "./workspace-gate";
@@ -296,7 +297,11 @@ export default function ClientWorkspace({ project, preview = false }: { project:
               <p>Next</p>
               <h2>Distribute</h2>
             </div>
-            <DistributeButton project={project} preview={preview} />
+            <div>
+              <DistributeButton project={project} preview={preview} />
+              {/* After Rhoze publishes, the pitch URL lands on this project's handoff row. */}
+              <OnRhozeLink releaseId={project.id} preview={preview} />
+            </div>
           </article>
         )}
         {tab === "overview" && (

@@ -13,3 +13,15 @@ export function cronRequestAllowed(opts: {
   if (service && opts.authorization === `Bearer ${service}`) return true;
   return false;
 }
+
+// Ask the database whether this header matches vault. Blank headers never leave the function.
+export async function cronVaultAllowed(
+  admin: { rpc: (fn: string, args: { candidate: string }) => PromiseLike<{ data: unknown; error: unknown }> },
+  secretHeader: string | null,
+) {
+  const candidate = (secretHeader || "").trim();
+  if (!candidate) return false;
+  const { data, error } = await admin.rpc("rz_check_cron_secret", { candidate });
+  if (error) return false;
+  return data === true;
+}

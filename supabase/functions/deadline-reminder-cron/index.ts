@@ -1,7 +1,7 @@
 // Daily reminders for both sides. In-app notes always write. Email follows the kill switch.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { sendCollabEmail } from "../_shared/collab-email.ts";
-import { cronRequestAllowed } from "../_shared/cron-auth.ts";
+import { cronRequestAllowed, cronVaultAllowed } from "../_shared/cron-auth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -13,13 +13,16 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   const auth = req.headers.get("Authorization") || "";
   const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+  const admin = createClient(Deno.env.get("SUPABASE_URL")!, service);
+  const cronHeader = req.headers.get("x-cron-secret");
   // Same cron check as Drive sync. Blank secrets never authorize the job.
-  const cron = cronRequestAllowed({
-    secretHeader: req.headers.get("x-cron-secret"),
+  let cron = cronRequestAllowed({
+    secretHeader: cronHeader,
     expectedSecret: Deno.env.get("WORKSPACE_CRON_SECRET") || "",
     authorization: auth,
     serviceRole: service,
   });
+  if (!cron) cron = await cronVaultAllowed(admin, cronHeader);
   if (!cron) {
     const userClient = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: auth } } });
     const { data: { user } } = await userClient.auth.getUser();
@@ -29,7 +32,6 @@ Deno.serve(async (req) => {
     if (!team) return json({ error: "team only" }, 403);
   }
 
-  const admin = createClient(Deno.env.get("SUPABASE_URL")!, service);
   const reminded = await admin.rpc("rz_deadline_reminders");
   const until = new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10);
   const today = new Date().toISOString().slice(0, 10);

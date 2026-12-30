@@ -1,5 +1,5 @@
 -- Rhoze points apply file. Run this once in the Lovable SQL editor.
--- Order: after payroll 0070 / 20261230060000 and team member ids 0071 / 20261230070000.
+-- Order: after payroll 0070, team member ids 0071, and client workspace Phase 1 0073.
 -- Does not delete ledger rows, wallet rows, or community history. Does not award pending items.
 -- Safe to re-run.
 

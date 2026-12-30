@@ -358,7 +358,7 @@ export default function ClientWorkspace({ project, preview = false }: { project:
         {/* The connection pill belongs with finished work, not on every client tab. */}
         {distribute && <RhozeosLink preview={preview ? "linked" : undefined} />}
         {distribute && (
-          <article className="rz-next" style={{ width: "min(1100px, calc(100vw - 32px))", marginBottom: 14 }}>
+          <article className="rz-next" style={{ width: "min(1100px, 100%)", marginBottom: 14 }}>
             <div>
               <p>Next</p>
               <h2>Distribute</h2>

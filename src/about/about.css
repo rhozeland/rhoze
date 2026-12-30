@@ -33,7 +33,7 @@ html.tl-history{scroll-padding-top:0}
 
 /* Desktop year rail: slim, fixed, and clear of the story column. */
 .ab-page .tl-rail.ab-rail{display:none}
-.ab-progress{display:none}
+.ab-progress,.ab-progress-slot{display:none}
 .ab-page .tl-spine,.ab-page .tl-node{display:none}
 
 .ab-page .tl-story,.ab-page .tl-column{max-width:1120px;margin:0 auto;padding:0 28px 8px;box-sizing:border-box}
@@ -133,23 +133,29 @@ html.tl-history{scroll-padding-top:0}
   .ab-page .tl-column{padding-left:0;padding-right:0;max-width:none}
   .ab-hero{padding-top:76px}
   .ab-hero h1{max-width:18ch;font-size:clamp(3.1rem,5vw,4.55rem)}
-  /* Two-column chapter: sticky copy in 4 of 12, large media in the rest. */
-  .ab-chapter{display:grid;grid-template-columns:minmax(220px,4fr) minmax(0,8fr);gap:36px;align-items:start;padding:80px 0 36px}
+  /* Two-column chapter: sticky copy wide enough for about 48 characters, large media in the rest. */
+  .ab-chapter{display:grid;grid-template-columns:minmax(280px,5fr) minmax(0,7fr);gap:36px;align-items:start;padding:80px 0 36px}
   .ab-chapter-copy{position:sticky;top:120px;max-width:none;margin:0}
-  .ab-chapter-copy .tl-copy{max-width:48ch}
-  .ab-chapter.is-flip{grid-template-columns:minmax(0,8fr) minmax(220px,4fr)}
+  .ab-chapter-copy .tl-copy{max-width:52ch}
+  .ab-chapter.is-flip{grid-template-columns:minmax(0,7fr) minmax(280px,5fr)}
   .ab-chapter.is-flip .ab-chapter-copy{order:2}
   .ab-chapter.is-flip .ab-chapter-media{order:1}
-  .ab-chapter.is-ink{grid-template-columns:minmax(220px,4fr) minmax(0,8fr);padding:72px 32px;margin:24px 0}
+  /* Ink chapter padding narrows the copy, so give that column a 430px floor for a 45-character line. */
+  .ab-chapter.is-ink{grid-template-columns:minmax(430px,5fr) minmax(0,7fr);padding:72px 32px;margin:24px 0}
   .ab-chapter.is-albums .ab-card{flex-basis:min(46%,280px)}
 }
 
 @media(max-width:1099px){
   /* Pill nav ends at 68px on phones: 12px inset plus the 56px bar. */
   html.tl-history,.ab-page{--ab-nav:68px;--ab-progress-h:40px}
-  /* Opaque bar from the top of the screen through the chapter indicator. */
-  html.tl-history:not(.site-embedded)::before{height:calc(var(--ab-nav) + var(--ab-progress-h));z-index:37}
-  .ab-progress{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;position:sticky;top:var(--ab-nav);z-index:38;height:var(--ab-progress-h);padding:0 20px;background:#F4F6F7;border-bottom:0}
+  /* Once the indicator pins, the paper veil runs from the top of the screen through the bar. */
+  html.tl-history.ab-progress-pinned:not(.site-embedded)::before{height:calc(var(--ab-nav) + var(--ab-progress-h) + 24px);z-index:37}
+  /* The slot keeps the indicator's place in the story while the bar is pinned to the screen. */
+  .ab-progress-slot{display:block}
+  .ab-progress-slot.is-pinned{height:var(--ab-progress-h)}
+  .ab-progress{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;position:relative;z-index:38;height:var(--ab-progress-h);padding:0 20px;background:#F4F6F7;border-bottom:0;box-sizing:border-box}
+  /* Extra paper under the pinned track hides the line that would otherwise sit half under the bar. */
+  .ab-progress-slot.is-pinned .ab-progress{position:fixed;top:var(--ab-nav);left:0;right:0;height:calc(var(--ab-progress-h) + 24px);padding-bottom:24px}
   .ab-progress::before{content:none}
   .ab-progress-track{grid-column:1;grid-row:1;display:block;height:3px;overflow:hidden;border-radius:99px;background:#D5D7D8}
   .ab-progress-fill{display:block;width:100%;height:100%;background:#FAE704;border-radius:99px}
@@ -157,10 +163,12 @@ html.tl-history{scroll-padding-top:0}
   .ab-hero{padding:88px 20px 24px}
   .ab-page .tl-story,.ab-close{padding-left:20px;padding-right:20px}
   .ab-page .tl-column{padding-left:0;padding-right:0;max-width:none}
-  /* Land each chapter 16px below the opaque indicator, so the year clears the bar. */
-  .ab-chapter{padding-top:40px;scroll-margin-top:calc(var(--ab-nav) + var(--ab-progress-h) + 16px)}
-  .ab-podcast{scroll-margin-top:calc(var(--ab-nav) + var(--ab-progress-h) + 16px)}
-  .ab-chapter.is-ink{margin:0 -20px;padding:56px 20px 40px;border-radius:0}
+  /* Land each chapter below the opaque indicator, so the year clears the bar. */
+  .ab-chapter{padding-top:40px;scroll-margin-top:calc(var(--ab-nav) + var(--ab-progress-h) + 40px)}
+  /* Extra room under the podcast so "All 19 episodes" clears the indicator when chapter 05 lands. */
+  .ab-podcast{scroll-margin-top:calc(var(--ab-nav) + var(--ab-progress-h) + 40px);padding-bottom:28px}
+  /* Paper gap after the ink chapter, so its dark edge does not sit under the phone indicator. */
+  .ab-chapter.is-ink{margin:0 -20px 28px;padding:56px 20px 40px;border-radius:0}
   .ab-card{flex:0 0 84%;max-width:84%}
   .ab-stage-loop figcaption,.ab-stage figcaption,.ab-still figcaption{padding:0}
   .ab-pod-featured{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding-bottom:4px}
@@ -187,7 +195,7 @@ html.tl-history{scroll-padding-top:0}
 }
 
 html.dark .ab-page{--ab-ink:#F4F6F7;--ab-paper:#161314;--ab-soft:#C8C2C3;--ab-line:#3A3436}
-html.dark.tl-history,html.dark.tl-history:not(.site-embedded)::before,html.dark .ab-progress,html.dark .ab-page .tl-rail.ab-rail,html.dark.tl-history:not(.site-embedded) header.site-nav.rz-hd{background:#161314!important}
+html.dark.tl-history,html.dark.tl-history:not(.site-embedded)::before,html.dark .ab-progress,html.dark .ab-progress-slot,html.dark .ab-page .tl-rail.ab-rail,html.dark.tl-history:not(.site-embedded) header.site-nav.rz-hd{background:#161314!important}
 html.dark .ab-arrow{background:#231F20;color:#F4F6F7;border-color:#3A3436}
 html.dark .ab-card.is-art .ab-frame,html.dark .ab-layer-front img,html.dark .ab-layer-back.is-art img,html.dark .ab-chapter.is-albums .ab-card .ab-frame,html.dark .ab-chapter.is-albums .ab-card .ab-frame img{background:#1a1718}
 html.dark .ab-chapter.is-albums .ab-card.is-wide .ab-frame,html.dark .ab-chapter.is-albums .ab-card.is-wide .ab-frame img{background:#231F20}

@@ -90,6 +90,7 @@ function stillBySrc(era: TlChapter, src: string): TlStill | undefined {
 
 export default function AboutPage() {
   const storyRef = useRef<HTMLDivElement>(null);
+  const progressSlotRef = useRef<HTMLDivElement>(null);
   const progress = useStoryProgress(storyRef);
   // Podcast sits under the community chapter, so the rail follows that same order.
   const eraIds = useMemo(() => {
@@ -107,6 +108,27 @@ export default function AboutPage() {
     : activeEra
       ? chapterLabel(activeEra)
       : "Story";
+
+  useEffect(() => {
+    const slot = progressSlotRef.current;
+    if (!slot) return;
+    // Pin the phone indicator once its slot reaches the pill, so chapter landings sit flush under the nav.
+    const pin = () => {
+      const nav = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--ab-nav")) || 68;
+      // Chapter 01 lands with the slot below the pill. Pin then, so that landing is flush too.
+      const pinned = window.matchMedia("(max-width: 1099px)").matches && slot.getBoundingClientRect().top <= nav + 48.5;
+      slot.classList.toggle("is-pinned", pinned);
+      document.documentElement.classList.toggle("ab-progress-pinned", pinned);
+    };
+    pin();
+    window.addEventListener("scroll", pin, { passive: true });
+    window.addEventListener("resize", pin);
+    return () => {
+      window.removeEventListener("scroll", pin);
+      window.removeEventListener("resize", pin);
+      document.documentElement.classList.remove("ab-progress-pinned");
+    };
+  }, []);
 
   useEffect(() => {
     document.title = "About · Rhozeland";
@@ -149,13 +171,16 @@ export default function AboutPage() {
           </Reveal>
         </header>
 
-        {/* Phone: one opaque progress track under the pill nav, so body text cannot run through it. */}
-        <div className="ab-progress" aria-hidden="true">
-          {/* One track holds the yellow fill, so the phone indicator reads as a single bar. */}
-          <span className="ab-progress-track">
-            <PhoneFill progress={progress} />
-          </span>
-          <b>{progressLabel}</b>
+        {/* Phone slot keeps the indicator height in the page after the bar is pinned to the screen. */}
+        <div className="ab-progress-slot" ref={progressSlotRef}>
+          {/* Pin the bar to the viewport. The page frame clips sticky, which left a gap under the nav. */}
+          <div className="ab-progress" aria-hidden="true">
+            {/* One track holds the yellow fill, so the phone indicator reads as a single bar. */}
+            <span className="ab-progress-track">
+              <PhoneFill progress={progress} />
+            </span>
+            <b>{progressLabel}</b>
+          </div>
         </div>
 
         <nav className="tl-rail ab-rail" aria-label="Timeline">

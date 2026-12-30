@@ -1,0 +1,626 @@
+// Member timesheet: fast work blocks, optional proof, wrap-up, and AI suggestions.
+import { useEffect, useMemo, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { toast } from "@/hooks/use-toast";
+import { Clock, DollarSign, Loader2, Plus, Sparkles, Trash2 } from "lucide-react";
+import { formatCents, toCents } from "../lib/format";
+import { cn } from "@/lib/utils";
+import TimesheetProof, { type ProofFile } from "./TimesheetProof";
+import logoColor from "@/assets/logo-color.png";
+import { requestTimesheetAssist } from "../lib/timesheetAi";
+import { useFinanceAccess } from "../lib/financeAccess";
+import { downloadTimesheet } from "../lib/timesheetPdf";
+import {
+  INTERNAL_AREAS,
+  SPECIALIST_RATE_CENTS,
+  flagTimesheet,
+  hoursBetweenDT,
+  localAssistDraft,
+  payrollTotals,
+  submitBlockers,
+  toLocalDT,
+  type TimesheetEntryLike,
+} from "../lib/timesheetStandard";
+import { TIMESHEET_ENTRY_SAFE_SELECT, withEntryPay } from "../lib/timesheetPay";
+import {
+  previewDeliverables,
+  previewEntries,
+  previewFeedback,
+  previewFiles,
+  previewObjectives,
+  previewProjects,
+  previewTasks,
+  previewTimesheet,
+} from "../lib/timesheetPreview";
+
+type Option = { id: string; title: string };
+
+const WORK_TYPES = [
+  { value: "project", label: "Project" },
+  { value: "specialist", label: "Specialist" },
+  { value: "standard", label: "Hourly" },
+  { value: "reimbursement", label: "Reimburse" },
+];
+
+export default function TimesheetEditor({
+  periodId,
+  userId,
+  preview,
+  periodClosed,
+  editorName,
+  adminEdit,
+  onExitEdit,
+}: {
+  periodId: string;
+  userId: string;
+  preview?: boolean;
+  periodClosed?: boolean;
+  editorName?: string;
+  adminEdit?: boolean;
+  onExitEdit?: () => void;
+}) {
+  const qc = useQueryClient();
+  const { hasFinance } = useFinanceAccess();
+  const [wrapOpen, setWrapOpen] = useState(!!preview);
+  const [assistNote, setAssistNote] = useState("");
+  const [localEntries, setLocalEntries] = useState(previewEntries);
+  const [localSheet, setLocalSheet] = useState(previewTimesheet);
+  const [localFiles, setLocalFiles] = useState(previewFiles);
+
+  const { data: profile } = useQuery({
+    queryKey: ["my_rate", userId],
+    enabled: !preview,
+    queryFn: async () => {
+      const { data } = await (supabase as any).rpc("profile_pay", { p_user: userId });
+      const row = Array.isArray(data) ? data[0] : data;
+      return row ?? null;
+    },
+  });
+  const myHourlyCents = preview ? 2500 : ((profile as any)?.hourly_rate_cents ?? 0);
+
+  const { data: liveSheet } = useQuery({
+    queryKey: ["timesheet", periodId, userId],
+    enabled: !preview && !!periodId && !!userId,
+    queryFn: async () => {
+      const { data } = await supabase.from("timesheets").select("*").eq("period_id", periodId).eq("user_id", userId).maybeSingle();
+      if (data) return data;
+      const { data: created, error } = await supabase.from("timesheets").insert({ period_id: periodId, user_id: userId, status: "draft" }).select().single();
+      if (error) throw error;
+      return created;
+    },
+  });
+  const timesheet = preview ? localSheet : liveSheet;
+
+  const { data: liveEntries } = useQuery({
+    queryKey: ["timesheet_entries", timesheet?.id],
+    enabled: !preview && !!timesheet?.id,
+    queryFn: async () => {
+      const { data } = await supabase.from("timesheet_entries").select(TIMESHEET_ENTRY_SAFE_SELECT).eq("timesheet_id", timesheet!.id).order("day", { ascending: true, nullsFirst: false }).order("created_at", { ascending: true });
+      return withEntryPay([timesheet!.id], data ?? []);
+    },
+  });
+  const entries = (preview ? localEntries : (liveEntries ?? [])) as TimesheetEntryLike[];
+
+  const { data: liveFiles } = useQuery({
+    queryKey: ["timesheet_files", timesheet?.id],
+    enabled: !preview && !!timesheet?.id,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).from("timesheet_entry_files").select("*").eq("timesheet_id", timesheet!.id);
+      if (error) return [];
+      const rows = data ?? [];
+      const withUrls = await Promise.all(rows.map(async (row: any) => {
+        const { data: signed } = await supabase.storage.from("timesheet-proofs").createSignedUrl(row.storage_path, 3600);
+        return { ...row, preview_url: signed?.signedUrl ?? null };
+      }));
+      return withUrls;
+    },
+  });
+  const files = (preview ? localFiles : (liveFiles ?? [])) as ProofFile[] & { entry_id?: string }[];
+
+  const { data: liveFeedback } = useQuery({
+    queryKey: ["timesheet_feedback", timesheet?.id],
+    enabled: !preview && !!timesheet?.id,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).from("timesheet_feedback").select("*").eq("timesheet_id", timesheet!.id).order("created_at", { ascending: false });
+      if (error) return [];
+      return data ?? [];
+    },
+  });
+  const feedback = preview ? previewFeedback : (liveFeedback ?? []);
+
+  const { data: releases } = useQuery({
+    queryKey: ["timesheet_releases"],
+    enabled: !preview,
+    queryFn: async () => {
+      const { data } = await supabase.from("releases").select("id, title").order("updated_at", { ascending: false }).limit(80);
+      return (data ?? []) as Option[];
+    },
+  });
+  const { data: projects } = useQuery({
+    queryKey: ["timesheet_projects"],
+    enabled: !preview,
+    queryFn: async () => {
+      const { data } = await supabase.from("projects").select("id, title").order("updated_at", { ascending: false }).limit(80);
+      return (data ?? []) as Option[];
+    },
+  });
+  const { data: objectives } = useQuery({
+    queryKey: ["timesheet_objectives"],
+    enabled: !preview,
+    queryFn: async () => {
+      const { data } = await (supabase as any).from("huddle_objectives").select("id, title").eq("active", true).order("sort_order");
+      return data ?? [];
+    },
+  });
+  const { data: tasks } = useQuery({
+    queryKey: ["timesheet_tasks", userId],
+    enabled: !preview && !!userId,
+    queryFn: async () => {
+      const { data } = await supabase.from("tasks").select("id, title, done, owner_id, objective_id, release_id").eq("owner_id", userId).order("created_at", { ascending: false }).limit(40);
+      return data ?? [];
+    },
+  });
+  const { data: deliverables } = useQuery({
+    queryKey: ["timesheet_deliverables"],
+    enabled: !preview,
+    queryFn: async () => {
+      const { data } = await supabase.from("rz_deliverables").select("id, title, release_id, status").limit(40);
+      return data ?? [];
+    },
+  });
+
+  const projectOpts = preview ? previewProjects : (releases ?? []);
+  const legacyOpts = preview ? [] : (projects ?? []);
+  const objectiveOpts = preview ? previewObjectives : (objectives ?? []);
+  const taskOpts = preview ? previewTasks : (tasks ?? []);
+  const deliverableOpts = preview ? previewDeliverables : (deliverables ?? []);
+
+  const filesByEntry = useMemo(() => {
+    const map: Record<string, number> = {};
+    (files as any[]).forEach((f) => { map[f.entry_id] = (map[f.entry_id] || 0) + 1; });
+    return map;
+  }, [files]);
+
+  const totals = useMemo(() => payrollTotals(entries), [entries]);
+  const flags = useMemo(() => flagTimesheet(entries, filesByEntry), [entries, filesByEntry]);
+  const wrap = {
+    work_summary: timesheet?.work_summary,
+    huddle_progress: (timesheet as any)?.huddle_progress,
+    kpi_progress: (timesheet as any)?.kpi_progress,
+    blockers: (timesheet as any)?.blockers,
+    next_period_goals: timesheet?.next_period_goals,
+  };
+  const approved = timesheet?.status === "approved" || timesheet?.status === "paid";
+  const isLocked = preview
+    ? timesheet?.status !== "draft" && !adminEdit
+    : (timesheet?.status !== "draft" && !adminEdit) || (!!periodClosed && !adminEdit);
+
+  const saveSheet = async (patch: Record<string, unknown>) => {
+    if (!timesheet?.id) return;
+    if (preview) { setLocalSheet((s) => ({ ...s, ...patch })); return; }
+    const { error } = await supabase.from("timesheets").update(patch as any).eq("id", timesheet.id);
+    if (error) throw error;
+    qc.invalidateQueries({ queryKey: ["timesheet", periodId, userId] });
+  };
+
+  const saveEntry = async (id: string, patch: Record<string, unknown>) => {
+    if (preview) {
+      setLocalEntries((rows) => rows.map((row) => row.id === id ? { ...row, ...patch } as any : row));
+      return;
+    }
+    const payPatch: Record<string, unknown> = {};
+    const entryPatch: Record<string, unknown> = { ...patch };
+    if ("rate_amount_cents" in entryPatch) { payPatch.rate_amount_cents = entryPatch.rate_amount_cents; delete entryPatch.rate_amount_cents; }
+    if ("expense_cents" in entryPatch) { payPatch.expense_cents = entryPatch.expense_cents; delete entryPatch.expense_cents; }
+    const { error } = Object.keys(entryPatch).length
+      ? await supabase.from("timesheet_entries").update(entryPatch as any).eq("id", id)
+      : { error: null };
+    if (!error && Object.keys(payPatch).length) {
+      const paySave = await (supabase as any).from("timesheet_entry_pay").upsert({ entry_id: id, ...payPatch }, { onConflict: "entry_id" });
+      if (paySave.error) {
+        toast({ title: "Couldn't save", description: paySave.error.message, variant: "destructive" });
+        return;
+      }
+    }
+    if (error) toast({ title: "Couldn't save", description: error.message, variant: "destructive" });
+    else qc.invalidateQueries({ queryKey: ["timesheet_entries", timesheet?.id] });
+  };
+
+  const addEntry = useMutation({
+    mutationFn: async () => {
+      if (preview) {
+        setLocalEntries((rows) => [...rows, {
+          ...previewEntries[1],
+          id: `preview-entry-${rows.length + 1}-${Date.now()}`,
+          deliverable: "",
+          hours: 0,
+          proof_url: "",
+          drive_url: "",
+        }]);
+        return;
+      }
+      if (!timesheet?.id) throw new Error("No timesheet");
+      const { error } = await supabase.from("timesheet_entries").insert({
+        timesheet_id: timesheet.id, deliverable: "", work_type: "standard", hours: 0,
+      } as any);
+      if (error) throw error;
+    },
+    onSuccess: () => { if (!preview) qc.invalidateQueries({ queryKey: ["timesheet_entries", timesheet?.id] }); },
+    onError: (e: any) => toast({ title: "Couldn't add row", description: e.message, variant: "destructive" }),
+  });
+
+  const removeEntry = async (id: string) => {
+    if (preview) { setLocalEntries((rows) => rows.filter((r) => r.id !== id)); return; }
+    const { error } = await supabase.from("timesheet_entries").delete().eq("id", id);
+    if (error) toast({ title: "Couldn't delete", description: error.message, variant: "destructive" });
+    else qc.invalidateQueries({ queryKey: ["timesheet_entries", timesheet?.id] });
+  };
+
+  const uploadProof = async (entryId: string, file: File) => {
+    if (!timesheet?.id) return;
+    if (preview) {
+      setLocalFiles((rows) => [...rows, {
+        id: `preview-file-${Date.now()}`,
+        entry_id: entryId,
+        timesheet_id: timesheet.id,
+        user_id: userId,
+        file_name: file.name,
+        mime: file.type,
+        size_bytes: file.size,
+        storage_path: `preview/${file.name}`,
+        preview_url: URL.createObjectURL(file),
+      }]);
+      return;
+    }
+    const path = `${userId}/${timesheet.id}/${entryId}/${Date.now()}-${file.name.replace(/[^\w.\-]+/g, "_")}`;
+    const { error: upErr } = await supabase.storage.from("timesheet-proofs").upload(path, file, { upsert: false });
+    if (upErr) throw upErr;
+    const { error } = await (supabase as any).from("timesheet_entry_files").insert({
+      entry_id: entryId, timesheet_id: timesheet.id, user_id: userId,
+      file_name: file.name, mime: file.type, size_bytes: file.size, storage_path: path,
+    });
+    if (error) throw error;
+    qc.invalidateQueries({ queryKey: ["timesheet_files", timesheet.id] });
+  };
+
+  const removeFile = async (file: ProofFile & { storage_path?: string }) => {
+    if (preview) { setLocalFiles((rows) => rows.filter((r) => r.id !== file.id)); return; }
+    if (file.storage_path) await supabase.storage.from("timesheet-proofs").remove([file.storage_path]);
+    await (supabase as any).from("timesheet_entry_files").delete().eq("id", file.id);
+    qc.invalidateQueries({ queryKey: ["timesheet_files", timesheet?.id] });
+  };
+
+  const submit = async () => {
+    const problems = approved ? [] : submitBlockers(entries, wrap, false);
+    if (problems.length) {
+      setWrapOpen(true);
+      toast({ title: "A few things before you submit", description: problems[0], variant: "destructive" });
+      return;
+    }
+    if (preview) {
+      setLocalSheet((s) => ({ ...s, status: "submitted", submitted_at: new Date().toISOString() }));
+      toast({ title: "Submitted for approval" });
+      return;
+    }
+    await saveSheet({
+      status: "submitted",
+      submitted_at: new Date().toISOString(),
+      standard_version: 1,
+      work_summary: wrap.work_summary,
+      huddle_progress: wrap.huddle_progress,
+      kpi_progress: wrap.kpi_progress,
+      blockers: wrap.blockers,
+      next_period_goals: wrap.next_period_goals,
+    });
+    toast({ title: "Submitted for approval" });
+  };
+
+  const recall = async () => {
+    if (preview) { setLocalSheet((s) => ({ ...s, status: "draft", submitted_at: null })); return; }
+    await saveSheet({ status: "draft", submitted_at: null });
+  };
+
+  const runAssist = async (mode: "draft_entries" | "wrap_up" | "flags") => {
+    // Preview stays in the browser. It never calls the live AI function.
+    const result = preview
+      ? { source: "local" as const, ...localAssistDraft({
+          tasks: taskOpts.map((t: any) => ({ title: t.title, done: t.done })),
+          objectives: objectiveOpts.map((o: any) => ({ title: o.title })),
+          deliverables: deliverableOpts.map((d: any) => ({ title: d.title })),
+          entries,
+        }) }
+      : await requestTimesheetAssist({
+      mode,
+      entries,
+      wrap,
+      tasks: taskOpts.map((t: any) => ({ title: t.title, done: t.done })),
+      objectives: objectiveOpts.map((o: any) => ({ title: o.title })),
+      deliverables: deliverableOpts.map((d: any) => ({ title: d.title })),
+    });
+    if (mode === "wrap_up" && result.wrap) {
+      await saveSheet(result.wrap as any);
+      setWrapOpen(true);
+    }
+    if (mode === "draft_entries" && result.entries?.length && !isLocked) {
+      const firstEmpty = entries.find((e) => !(e.deliverable || "").trim());
+      if (firstEmpty?.id) await saveEntry(firstEmpty.id, { deliverable: result.entries[0] });
+      else toast({ title: "Suggestion ready", description: result.entries[0] });
+    }
+    setAssistNote(result.source === "ai" ? "AI suggestion ready. Edit anything before you submit." : "AI is unavailable, so this draft used your huddle tasks and projects.");
+  };
+
+  useEffect(() => {
+    if ((flags.length > 0 || !wrap.work_summary) && timesheet?.status === "draft") {
+      /* keep wrap-up reachable without forcing it open on every keystroke */
+    }
+  }, [flags.length, wrap.work_summary, timesheet?.status]);
+
+  if (!timesheet) return <div className="flex items-center gap-2 py-8 text-sm text-muted-foreground"><Loader2 size={15} className="animate-spin" /> Loading timesheet…</div>;
+
+  return (
+    <div className="timesheet-print space-y-4">
+      {/* Printed timesheets carry the Rhozeland logo. Profile photos stay in the portal UI. */}
+      <div className="hidden print:flex items-center gap-3 pb-3 border-b border-[#231F20]">
+        <img src={logoColor} alt="" className="h-10 w-10 object-contain" />
+        <div>
+          <div className="text-sm font-semibold">Rhozeland timesheet</div>
+          <div className="text-xs">{editorName || "Team member"}</div>
+        </div>
+      </div>
+      {editorName && (
+        <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3">
+          <div>
+            <div className="text-sm font-medium">{adminEdit ? "Admin edit mode" : "Editing saved draft"}</div>
+            <div className="text-xs text-muted-foreground">{editorName}&rsquo;s timesheet for this pay period</div>
+          </div>
+          {onExitEdit && <Button size="sm" variant="outline" onClick={onExitEdit}>Done</Button>}
+        </div>
+      )}
+
+      {periodClosed && (
+        <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm">
+          This pay period is closed. History stays here; new edits wait for an open period.
+        </div>
+      )}
+
+      {feedback.length > 0 && (
+        <div className="rounded-lg border border-border bg-card p-4 space-y-2">
+          <h2 className="text-sm font-semibold">Reviewer feedback</h2>
+          {feedback.map((note: any) => (
+            <p key={note.id} className="text-sm text-muted-foreground">{note.body}</p>
+          ))}
+        </div>
+      )}
+
+      <div className="rounded-lg overflow-hidden border border-border bg-card">
+        <div className="bg-[#231F20] text-white px-5 py-4 flex items-end justify-between flex-wrap gap-4">
+          <div>
+            <div className="text-[11px] uppercase tracking-[0.2em] opacity-80">Rhozeland</div>
+            <div className="text-xl md:text-2xl font-bold tracking-tight">Biweekly Timesheet</div>
+            {preview && <div className="text-sm opacity-90 mt-1">Alex Rivera · sample sheet</div>}
+          </div>
+          <span className="text-[11px] uppercase tracking-wider px-2.5 py-1 rounded-full font-semibold bg-white/20">{timesheet.status}</span>
+        </div>
+        <div className="grid grid-cols-2 md:grid-cols-4 divide-x divide-border border-t border-border bg-[#F4F6F7]">
+          <Summary label="Hours" value={totals.hours.toFixed(2)} icon={<Clock size={13} />} />
+          <Summary label="Hourly hrs" value={totals.standard.toFixed(2)} icon={<Clock size={13} />} />
+          <Summary label="Expenses" value={formatCents(totals.expenses)} />
+          {(preview || hasFinance) && <Summary label="Payroll total" value={formatCents(totals.payroll)} icon={<DollarSign size={13} />} highlight />}
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        {!isLocked && (
+          <Button size="sm" variant="outline" onClick={() => runAssist("draft_entries")}>
+            <Sparkles size={14} /> Suggest from huddle
+          </Button>
+        )}
+        <Button size="sm" variant="outline" onClick={() => { setWrapOpen(true); runAssist("wrap_up"); }}>
+          <Sparkles size={14} /> Draft wrap-up
+        </Button>
+        <Button size="sm" variant="ghost" onClick={() => setWrapOpen((v) => !v)}>
+          {wrapOpen ? "Hide wrap-up" : "Period wrap-up"}
+        </Button>
+      </div>
+      {assistNote && <p className="text-xs text-muted-foreground">{assistNote}</p>}
+
+      {flags.length > 0 && (
+        <ul className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 space-y-1 text-xs">
+          {flags.slice(0, 6).map((flag, i) => <li key={i}>{flag.message}</li>)}
+        </ul>
+      )}
+
+      <div className="space-y-3">
+        {entries.length === 0 && (
+          <div className="rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+            No entries yet. Add a block for each chunk of work.
+          </div>
+        )}
+        {entries.map((entry) => (
+          <EntryCard
+            key={entry.id}
+            entry={entry}
+            locked={!!isLocked}
+            myHourlyCents={myHourlyCents}
+            showRate={preview || hasFinance}
+            projects={projectOpts}
+            legacy={legacyOpts}
+            objectives={objectiveOpts}
+            tasks={taskOpts}
+            files={(files as any[]).filter((f) => f.entry_id === entry.id)}
+            onChange={(patch) => entry.id && saveEntry(entry.id, patch)}
+            onDelete={() => entry.id && removeEntry(entry.id)}
+            onUpload={(file) => entry.id ? uploadProof(entry.id, file) : Promise.resolve()}
+            onRemoveFile={removeFile}
+          />
+        ))}
+        {!isLocked && (
+          <button onClick={() => addEntry.mutate()} className="w-full text-sm text-muted-foreground hover:text-foreground hover:bg-accent/50 rounded-lg border border-dashed border-border py-3 flex items-center justify-center gap-1.5">
+            <Plus size={14} /> Add work block
+          </button>
+        )}
+      </div>
+
+      {wrapOpen && (
+        <div className="rounded-lg border border-border bg-card p-4 space-y-3">
+          <h2 className="text-sm font-semibold">Period wrap-up</h2>
+          <p className="text-xs text-muted-foreground">A short recap of the whole period. Proof on every short admin block is not required.</p>
+          <Field label="Highlights / accomplishments" value={wrap.work_summary || ""} locked={!!isLocked} onChange={(v) => saveSheet({ work_summary: v })} />
+          <Field label="Progress on huddle goals" value={wrap.huddle_progress || ""} locked={!!isLocked} onChange={(v) => saveSheet({ huddle_progress: v })} />
+          <Field label="2–3 KPIs" value={wrap.kpi_progress || ""} locked={!!isLocked} onChange={(v) => saveSheet({ kpi_progress: v })} />
+          <Field label="Blockers" value={wrap.blockers || ""} locked={!!isLocked} onChange={(v) => saveSheet({ blockers: v })} />
+          <Field label="Goals for next period" value={wrap.next_period_goals || ""} locked={!!isLocked} onChange={(v) => saveSheet({ next_period_goals: v })} />
+        </div>
+      )}
+
+      <div className="timesheet-actions flex items-center justify-end flex-wrap gap-2">
+        {isLocked && timesheet.status === "submitted" && !periodClosed && (
+          <Button size="sm" variant="ghost" onClick={recall}>Recall</Button>
+        )}
+        <Button size="sm" variant="outline" onClick={() => window.print()}>Print timesheet</Button>
+        <Button size="sm" variant="outline" onClick={() => downloadTimesheet({ entries, status: timesheet.status })}>Download timesheet</Button>
+        {!isLocked && (
+          <Button size="sm" onClick={submit} disabled={entries.length === 0}>Submit for approval</Button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Summary({ label, value, icon, highlight }: { label: string; value: string; icon?: React.ReactNode; highlight?: boolean }) {
+  return (
+    <div className={cn("px-4 py-3", highlight && "bg-[#FAE704] text-[#231F20]")}>
+      <div className={cn("text-[10px] uppercase tracking-wider flex items-center gap-1", highlight ? "text-[#231F20]/70" : "text-muted-foreground")}>{icon}{label}</div>
+      <div className="text-base md:text-lg font-bold tabular-nums mt-0.5">{value}</div>
+    </div>
+  );
+}
+
+function Field({ label, value, locked, onChange }: { label: string; value: string; locked: boolean; onChange: (v: string) => void }) {
+  return (
+    <div className="space-y-1.5">
+      <Label>{label}</Label>
+      <Textarea disabled={locked} value={value} onChange={(e) => onChange(e.target.value)} rows={3} />
+    </div>
+  );
+}
+
+function EntryCard({
+  entry, locked, myHourlyCents, showRate, projects, legacy, objectives, tasks, files, onChange, onDelete, onUpload, onRemoveFile,
+}: any) {
+  const start = entry.start_time ? toLocalDT(entry.start_time) : "";
+  const end = entry.end_time ? toLocalDT(entry.end_time) : "";
+  const hours = Number(entry.hours) || 0;
+  const rate = ((entry.rate_amount_cents ?? 0) / 100).toString();
+  const homeValue = entry.release_id ? `release:${entry.release_id}` : entry.project_id ? `project:${entry.project_id}` : entry.internal_area ? `area:${entry.internal_area}` : "";
+
+  const setHome = (value: string) => {
+    if (value.startsWith("release:")) onChange({ release_id: value.slice(8), project_id: null, internal_area: null });
+    else if (value.startsWith("project:")) onChange({ project_id: value.slice(8), release_id: null, internal_area: null });
+    else if (value.startsWith("area:")) onChange({ internal_area: value.slice(5), release_id: null, project_id: null });
+    else onChange({ release_id: null, project_id: null, internal_area: null });
+  };
+
+  const recalc = (nextStart: string, nextEnd: string) => {
+    const h = hoursBetweenDT(nextStart, nextEnd);
+    onChange({
+      start_time: nextStart ? new Date(nextStart).toISOString() : null,
+      end_time: nextEnd ? new Date(nextEnd).toISOString() : null,
+      day: nextStart ? nextStart.slice(0, 10) : null,
+      ...(h > 0 ? { hours: h } : {}),
+    });
+  };
+
+  return (
+    <article className="rounded-lg border border-border bg-card p-3 space-y-3">
+      <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-start">
+        <Textarea
+          disabled={locked}
+          value={entry.deliverable || ""}
+          placeholder="What did you finish? One sentence is enough."
+          onChange={(e) => onChange({ deliverable: e.target.value })}
+          rows={2}
+        />
+        {!locked && (
+          <button type="button" onClick={onDelete} className="text-muted-foreground hover:text-destructive p-1" aria-label="Delete block">
+            <Trash2 size={14} />
+          </button>
+        )}
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="grid gap-1 text-xs text-muted-foreground">Project
+        <select disabled={locked} value={homeValue} onChange={(e) => setHome(e.target.value)} className="h-11 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground">
+          <option value="">Project or area</option>
+          {projects.map((p: Option) => <option key={p.id} value={`release:${p.id}`}>{p.title || "Untitled project"}</option>)}
+          {legacy.map((p: Option) => <option key={p.id} value={`project:${p.id}`}>{p.title}</option>)}
+          {INTERNAL_AREAS.map((a) => <option key={a.value} value={`area:${a.value}`}>{a.label}</option>)}
+        </select>
+        </label>
+        <label className="grid gap-1 text-xs text-muted-foreground">Huddle goal
+        <select disabled={locked} value={entry.huddle_objective_id || ""} onChange={(e) => onChange({ huddle_objective_id: e.target.value || null })} className="h-11 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground">
+          <option value="">Optional</option>
+          {objectives.map((o: Option) => <option key={o.id} value={o.id}>{o.title}</option>)}
+        </select>
+        </label>
+        <label className="grid gap-1 text-xs text-muted-foreground">Task
+        <select disabled={locked} value={entry.task_id || ""} onChange={(e) => onChange({ task_id: e.target.value || null })} className="h-11 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground">
+          <option value="">Optional</option>
+          {tasks.map((t: Option) => <option key={t.id} value={t.id}>{t.title}</option>)}
+        </select>
+        </label>
+        <label className="grid gap-1 text-xs text-muted-foreground">Type
+        <select disabled={locked} value={entry.entry_kind || "routine"} onChange={(e) => onChange({ entry_kind: e.target.value })} className="h-11 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground">
+          <option value="routine">Routine / admin</option>
+          <option value="deliverable">Deliverable</option>
+        </select>
+        </label>
+      </div>
+      <div className="grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+        <label className="grid gap-1 text-xs text-muted-foreground">Pay type
+        <select disabled={locked} value={entry.work_type || "standard"} onChange={(e) => {
+          const next = e.target.value;
+          const patch: any = { work_type: next };
+          if (next === "specialist") patch.rate_amount_cents = SPECIALIST_RATE_CENTS;
+          if (next === "standard") patch.rate_amount_cents = myHourlyCents || 0;
+          if (next === "reimbursement") patch.rate_amount_cents = 0;
+          onChange(patch);
+        }} className="h-11 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground">
+          {WORK_TYPES.map((w) => <option key={w.value} value={w.value}>{w.label}</option>)}
+        </select>
+        </label>
+        <label className="grid gap-1 text-xs text-muted-foreground">Start
+          <Input disabled={locked} type="datetime-local" className="min-w-0" value={start} onChange={(e) => recalc(e.target.value, end)} />
+        </label>
+        <label className="grid gap-1 text-xs text-muted-foreground">End
+          <Input disabled={locked} type="datetime-local" className="min-w-0" value={end} onChange={(e) => recalc(start, e.target.value)} />
+        </label>
+        <label className="grid gap-1 text-xs text-muted-foreground">Hours
+          <Input disabled={locked} type="number" step="0.25" min="0" value={hours} onChange={(e) => onChange({ hours: parseFloat(e.target.value) || 0 })} />
+        </label>
+        {showRate && (
+          <label className="grid gap-1 text-xs text-muted-foreground">Rate
+            <Input disabled={locked || !showRate || entry.work_type === "standard" || entry.work_type === "specialist" || entry.work_type === "reimbursement"} type="number" step="0.01" min="0" value={entry.work_type === "specialist" ? "30.00" : rate} onChange={(e) => onChange({ rate_amount_cents: toCents(e.target.value || "0") })} />
+          </label>
+        )}
+        <label className="grid gap-1 text-xs text-muted-foreground">Expense
+          <Input disabled={locked} type="number" step="0.01" min="0" value={((entry.expense_cents ?? 0) / 100).toString()} onChange={(e) => onChange({ expense_cents: toCents(e.target.value || "0") })} />
+        </label>
+      </div>
+      <TimesheetProof
+        proofUrl={entry.proof_url || ""}
+        driveUrl={entry.drive_url || ""}
+        files={files}
+        locked={locked}
+        onProofUrl={(v) => onChange({ proof_url: v })}
+        onDriveUrl={(v) => onChange({ drive_url: v })}
+        onUpload={onUpload}
+        onRemoveFile={onRemoveFile}
+      />
+    </article>
+  );
+}

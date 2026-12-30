@@ -36,6 +36,21 @@ const FREQ_LABEL: Record<number, string> = {
 };
 
 /** Paystub dates avoid dash characters so the statement stays easy to read aloud. */
+/** Year-to-date deductions: CPP + CPP2 + EI + federal tax + provincial tax. Null when those YTD parts are missing. */
+export function deductionYtd(stub: { ytd?: any }): number | null {
+  const ytd = stub.ytd || {};
+  const required = [ytd.cpp_cents, ytd.ei_cents, ytd.fed_tax_cents, ytd.prov_tax_cents];
+  // A missing part means the year total is unknown. Do not copy this cheque into the YTD column.
+  if (required.some((value) => value == null)) return null;
+  return required.reduce((sum, value) => sum + (Number(value) || 0), 0) + (Number(ytd.cpp2_cents) || 0);
+}
+
+/** Show a stored YTD amount, or a dash when that year-to-date value was never saved. */
+export function ytdOrDash(value: unknown): string {
+  if (value == null || value === "") return "—";
+  return formatCents(Number(value) || 0);
+}
+
 export function formatStubDate(d: string | null | undefined): string {
   if (!d) return "Not set";
   const raw = String(d).slice(0, 10);
@@ -176,12 +191,27 @@ async function loadLogoDataUrl(): Promise<string | null> {
   try {
     const res = await fetch(logoColor);
     const blob = await res.blob();
-    return await new Promise((resolve, reject) => {
+    const raw = await new Promise<string>((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = () => resolve(String(reader.result || ""));
       reader.onerror = () => reject(reader.error);
       reader.readAsDataURL(blob);
     });
+    // The source logo is about 1100px. A stub only needs a small mark, or the PDF balloons.
+    if (typeof document === "undefined") return raw;
+    const image = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error("logo"));
+      el.src = raw;
+    });
+    const canvas = document.createElement("canvas");
+    canvas.width = 128;
+    canvas.height = 128;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return raw;
+    ctx.drawImage(image, 0, 0, 128, 128);
+    return canvas.toDataURL("image/png");
   } catch {
     return null;
   }
@@ -223,12 +253,11 @@ export function buildPayStubPdf(opts: {
   doc.text(isEmployee ? "PAY STATEMENT" : "PAYMENT STATEMENT", W - M, y + 6, { align: "right" });
   y += 48;
 
-  // Colour stripe in the logo palette.
-  const stripeW = (W - M * 2) / 4;
-  [PINK, YELLOW, ORANGE, CYAN].forEach((rgb, i) => {
-    doc.setFillColor(...rgb);
-    doc.rect(M + stripeW * i, y, stripeW, 5, "F");
-  });
+  // Brand bar: ink with one yellow accent. No rainbow stripe.
+  doc.setFillColor(35, 31, 32);
+  doc.rect(M, y, W - M * 2, 5, "F");
+  doc.setFillColor(250, 231, 4);
+  doc.rect(M, y, 48, 5, "F");
   y += 18;
 
   const col = [M, M + 190, M + 370];
@@ -247,17 +276,19 @@ export function buildPayStubPdf(opts: {
   meta("Pay frequency", FREQ_LABEL[stub.pay_frequency] || `${stub.pay_frequency} pays / year`, col[2], y);
   y += 28;
 
+  // Bars keep 12pt of air on the left and right so labels and year-to-date figures never kiss the edge.
+  const BAR_PAD = 12;
   const section = (title: string) => {
     doc.setFillColor(20, 20, 20);
-    doc.rect(M, y, W - M * 2, 16, "F");
+    doc.rect(M, y, W - M * 2, 20, "F");
     doc.setFillColor(...YELLOW);
-    doc.rect(M, y, 5, 16, "F");
+    doc.rect(M, y, 5, 20, "F");
     doc.setFont("helvetica", "bold"); doc.setFontSize(8); doc.setTextColor(255);
-    doc.text(title.toUpperCase(), M + 12, y + 11);
-    y += 26;
+    doc.text(title.toUpperCase(), M + BAR_PAD, y + 13);
+    y += 30;
   };
 
-  const cols = { hours: W - M - 250, rate: W - M - 175, cur: W - M - 85, ytd: W - M };
+  const cols = { hours: W - M - 250, rate: W - M - 175, cur: W - M - 92, ytd: W - M - BAR_PAD };
   const heads = (withHours: boolean) => {
     doc.setFont("helvetica", "bold"); doc.setFontSize(7); doc.setTextColor(110);
     if (withHours) {
@@ -274,7 +305,9 @@ export function buildPayStubPdf(opts: {
     if (hours != null) doc.text(hours.toFixed(2), cols.hours, y, { align: "right" });
     if (rate != null) doc.text(money(rate), cols.rate, y, { align: "right" });
     doc.text(money(cur), cols.cur, y, { align: "right" });
+    // Null means the year-to-date figure was never stored. Print a dash instead of this cheque's amount.
     if (ytdVal != null) doc.text(money(ytdVal), cols.ytd, y, { align: "right" });
+    else if (ytdVal === null) doc.text("—", cols.ytd, y, { align: "right" });
     y += note ? 11 : 14;
     if (note) {
       doc.setFont("helvetica", "normal"); doc.setFontSize(7); doc.setTextColor(110);
@@ -330,15 +363,15 @@ export function buildPayStubPdf(opts: {
   if (isEmployee) {
     section("Deductions");
     heads(false);
-    row("Canada Pension Plan (CPP)", stub.cpp_cents, ytd.cpp_cents ?? stub.cpp_cents, false, null, null, deductionPurpose("cpp", stub.province));
-    if (stub.cpp2_cents || ytd.cpp2_cents) row("Second CPP (CPP2)", stub.cpp2_cents, ytd.cpp2_cents ?? stub.cpp2_cents, false, null, null, deductionPurpose("cpp2", stub.province));
-    row("Employment Insurance (EI)", stub.ei_cents, ytd.ei_cents ?? stub.ei_cents, false, null, null, deductionPurpose("ei", stub.province));
-    row("Federal income tax", stub.fed_tax_cents, ytd.fed_tax_cents ?? stub.fed_tax_cents, false, null, null, stub.breakdown?.nonperiodic_tax_method === "flat_15" ? deductionPurpose("fed15", stub.province) : deductionPurpose("fed", stub.province));
-    row(stub.province === "ON" ? "Ontario income tax" : `Provincial income tax (${stub.province})`, stub.prov_tax_cents, ytd.prov_tax_cents ?? stub.prov_tax_cents, false, null, null, deductionPurpose("prov", stub.province));
+    row("Canada Pension Plan (CPP)", stub.cpp_cents, ytd.cpp_cents ?? null, false, null, null, deductionPurpose("cpp", stub.province));
+    if (stub.cpp2_cents || ytd.cpp2_cents) row("Second CPP (CPP2)", stub.cpp2_cents, ytd.cpp2_cents ?? null, false, null, null, deductionPurpose("cpp2", stub.province));
+    row("Employment Insurance (EI)", stub.ei_cents, ytd.ei_cents ?? null, false, null, null, deductionPurpose("ei", stub.province));
+    row("Federal income tax", stub.fed_tax_cents, ytd.fed_tax_cents ?? null, false, null, null, stub.breakdown?.nonperiodic_tax_method === "flat_15" ? deductionPurpose("fed15", stub.province) : deductionPurpose("fed", stub.province));
+    row(stub.province === "ON" ? "Ontario income tax" : `Provincial income tax (${stub.province})`, stub.prov_tax_cents, ytd.prov_tax_cents ?? null, false, null, null, deductionPurpose("prov", stub.province));
     // ESA wage statements must show any amount for room or board, even when it is zero.
     row("Room or board", 0, 0, false, null, null, deductionPurpose("room", stub.province));
-    const dedYtd = ytd.gross_cents != null && ytd.net_cents != null ? ytd.gross_cents - ytd.net_cents : stub.deductions_cents;
-    row("Total deductions", stub.deductions_cents, dedYtd, true);
+    // Year-to-date deductions are the sum of the stored YTD deduction parts.
+    row("Total deductions", stub.deductions_cents, deductionYtd(stub), true);
   } else {
     doc.setFont("helvetica", "italic"); doc.setFontSize(9); doc.setTextColor(90);
     doc.text("Contractor payment: $0.00 source deductions withheld. You are responsible for your own tax, CPP and HST remittances.", M, y, { maxWidth: W - M * 2 });
@@ -348,19 +381,19 @@ export function buildPayStubPdf(opts: {
   if (stub.expense_cents) {
     section("Non-taxable reimbursements");
     heads(false);
-    row("Expense reimbursement", stub.expense_cents);
+    row("Expense reimbursement", stub.expense_cents, ytd.expense_cents ?? null);
   }
 
-  // Net pay bar
+  // Net pay bar. Year-to-date sits inside the bar, not on its right edge.
   doc.setFillColor(20, 20, 20);
-  doc.rect(M, y, W - M * 2, 24, "F");
+  doc.rect(M, y, W - M * 2, 28, "F");
   doc.setFillColor(...YELLOW);
-  doc.rect(M, y, 5, 24, "F");
+  doc.rect(M, y, 5, 28, "F");
   doc.setTextColor(255); doc.setFont("helvetica", "bold"); doc.setFontSize(10);
-  doc.text("NET PAY", M + 12, y + 16);
-  doc.setFontSize(12); doc.text(money(stub.net_cents), cols.cur, y + 16, { align: "right" });
-  doc.setFontSize(9); doc.text(money(ytd.net_cents ?? stub.net_cents), cols.ytd, y + 16, { align: "right" });
-  y += 36;
+  doc.text("NET PAY", M + BAR_PAD, y + 18);
+  doc.setFontSize(12); doc.text(money(stub.net_cents), cols.cur, y + 18, { align: "right" });
+  doc.setFontSize(9); doc.text(ytd.net_cents != null ? money(ytd.net_cents) : "—", cols.ytd, y + 18, { align: "right" });
+  y += 40;
 
   // Payment details
   const payCols = [M, M + 190, M + 370];
@@ -372,11 +405,14 @@ export function buildPayStubPdf(opts: {
   if (isEmployee) {
     section("Employer contributions (paid by Rhozeland, not deducted from your pay)");
     heads(false);
-    row("Employer CPP", stub.employer_cpp_cents || 0, null);
-    row("Employer EI (1.4 x employee EI)", stub.employer_ei_cents || 0, null);
+    row("Employer CPP", stub.employer_cpp_cents || 0, ytd.employer_cpp_cents ?? null);
+    row("Employer EI (1.4 x employee EI)", stub.employer_ei_cents || 0, ytd.employer_ei_cents ?? null);
     section("Vacation pay summary");
     heads(false);
     row("Vacation pay paid this period", stub.vacation_cents || 0, vacationYtd, true);
+    const opening = Number(stub.breakdown?.opening_vacation_balance_cents ?? stub.ytd?.opening_vacation_balance_cents ?? 0);
+    if (opening > 0) row("Opening vacation balance carried in", opening, opening, false);
+    if (stub.ytd?.vacation_balance_cents != null) row("Vacation balance after this pay", stub.ytd.vacation_balance_cents, stub.ytd.vacation_balance_cents, true);
   }
 
   // ESA footer: required wage statement items, with no sample marks.

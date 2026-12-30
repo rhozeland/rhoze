@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "@/hooks/use-toast";
 import { useAuth } from "../lib/auth";
 import { useSearchParam } from "../lib/searchTab";
-import { formatCents, formatDate } from "../lib/format";
+import { formatCents, formatDate, formatMonth } from "../lib/format";
 import { remittanceDueDate } from "../lib/remittance";
 import {
   booksPatchFromImport,
@@ -271,20 +271,13 @@ export default function Finance() {
     return (
       <div className="finance-locked mx-auto max-w-lg space-y-3 rounded-3xl border p-6">
         <h1 className="text-2xl font-semibold">Finance</h1>
-        <p className="text-sm text-muted-foreground">
-          Company books are limited to people on the finance allowlist. An admin role on its own does not open this page.
-        </p>
-        <p className="text-sm">
-          {accessQuery.data?.has_owner
-            ? "Ask the finance owner to grant you access."
-            : "The database owner assigns the first finance owner. An admin cannot claim this page."}
-        </p>
+        <p className="text-sm text-muted-foreground">You do not have access to Finance.</p>
       </div>
     );
   }
 
   if (!preview && booksQuery.isError) {
-    return <p className="text-sm text-destructive">Finance tables are not available yet. Apply the finance dashboard migration, then reload.</p>;
+    return <p className="text-sm text-destructive">Finance could not load. Try again in a moment.</p>;
   }
 
   if (!snapshot) return <p className="text-sm text-muted-foreground">Loading the books…</p>;
@@ -296,12 +289,11 @@ export default function Finance() {
           <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Company books</p>
           <h1 className="text-3xl font-semibold">Finance</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Last updated {snapshot.books.last_updated_at ? formatDate(snapshot.books.last_updated_at) : "—"}
+            Last updated {snapshot.books.last_updated_at ? formatDate(snapshot.books.last_updated_at) : "Not yet"}
             {" · "}
             Books as of {formatDate(snapshot.lastImport?.as_of || snapshot.books.books_as_of)}
             {" · "}
             Source: {snapshot.lastImport?.source_label || snapshot.books.last_source}
-            {snapshot.lastImport?.filename ? ` · ${snapshot.lastImport.filename}` : ""}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -309,7 +301,7 @@ export default function Finance() {
             <SelectTrigger className="w-40" aria-label="Month"><SelectValue /></SelectTrigger>
             <SelectContent>
               {(months.length ? months : [activeMonth]).map((value) => (
-                <SelectItem key={value} value={value}>{value}</SelectItem>
+                <SelectItem key={value} value={value}>{formatMonth(value)}</SelectItem>
               ))}
             </SelectContent>
           </Select>
@@ -325,9 +317,9 @@ export default function Finance() {
       )}
 
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Kpi label="Money in" value={formatCents(totals.money_in)} hint={activeMonth} />
-        <Kpi label="Money out" value={formatCents(totals.money_out)} hint={activeMonth} />
-        <Kpi label="Net" value={formatCents(totals.net)} hint={activeMonth} accent />
+        <Kpi label="Money in" value={formatCents(totals.money_in)} hint={formatMonth(activeMonth)} />
+        <Kpi label="Money out" value={formatCents(totals.money_out)} hint={formatMonth(activeMonth)} />
+        <Kpi label="Net" value={formatCents(totals.net)} hint={formatMonth(activeMonth)} />
         <Kpi label="Cash on hand" value={formatCents(snapshot.books.cash_on_hand_cents)} hint={asOfHint(snapshot.books.cash_on_hand_as_of)} />
       </section>
 
@@ -340,9 +332,9 @@ export default function Finance() {
           <ResponsiveContainer>
             <BarChart data={trend}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} />
-              <XAxis dataKey="month" tick={{ fontSize: 11 }} />
+              <XAxis dataKey="month" tick={{ fontSize: 11 }} tickFormatter={(value) => formatMonth(String(value))} />
               <YAxis tick={{ fontSize: 11 }} />
-              <Tooltip formatter={(value: number) => formatCents(Math.round(value * 100))} />
+              <Tooltip labelFormatter={(label) => formatMonth(String(label))} formatter={(value: number) => formatCents(Math.round(value * 100))} />
               <Legend />
               <Bar dataKey="money_in" name="Money in" fill="#231F20" radius={[6, 6, 0, 0]} />
               <Bar dataKey="money_out" name="Money out" fill="#F0B429" radius={[6, 6, 0, 0]} />
@@ -416,7 +408,7 @@ export default function Finance() {
           <ul className="space-y-2 text-sm">
             {(snapshot.payroll || []).slice(-6).map((row) => (
               <li key={row.month} className="flex justify-between gap-3 border-b border-border/60 py-2">
-                <span>{row.month}<span className="block text-xs text-muted-foreground">{row.stub_count} stubs · gross {formatCents(row.gross_cents)}</span></span>
+                <span>{formatMonth(row.month)}<span className="block text-xs text-muted-foreground">{row.stub_count} stubs · gross {formatCents(row.gross_cents)}</span></span>
                 <span className="tabular-nums font-medium">{formatCents(row.employer_cost_cents)}</span>
               </li>
             ))}
@@ -436,7 +428,7 @@ export default function Finance() {
             <li key={entry.id} className="flex items-start justify-between gap-3 border-b border-border/60 py-2 text-sm">
               <span>
                 {entry.category}{entry.counterparty ? ` · ${entry.counterparty}` : ""}
-                <span className="block text-xs text-muted-foreground">{entry.entry_date || entry.period_month} · {entry.direction === "in" ? "In" : "Out"}</span>
+                <span className="block text-xs text-muted-foreground">{entry.entry_date ? formatDate(entry.entry_date) : formatMonth(entry.period_month)} · {entry.direction === "in" ? "In" : "Out"}</span>
               </span>
               <span className="flex items-center gap-2">
                 <span className="tabular-nums font-medium">{formatCents(entry.amount_cents)}</span>
@@ -452,7 +444,7 @@ export default function Finance() {
           <tbody>
             {snapshot.entries.slice().reverse().slice(0, 20).map((entry) => (
               <tr key={entry.id} className="border-t border-border/60">
-                <td className="py-2">{entry.entry_date || entry.period_month}</td>
+                <td className="py-2">{entry.entry_date ? formatDate(entry.entry_date) : formatMonth(entry.period_month)}</td>
                 <td>{entry.category}{entry.counterparty ? ` · ${entry.counterparty}` : ""}</td>
                 <td>{entry.direction === "in" ? "In" : "Out"}</td>
                 <td className="text-right tabular-nums">{formatCents(entry.amount_cents)}</td>
@@ -470,7 +462,7 @@ export default function Finance() {
           <h2 className="text-lg font-semibold">Finance access</h2>
           <p className="text-sm text-muted-foreground">Only people on this list can read the books. Admin role is not enough.</p>
           {preview ? (
-            <p className="text-sm">Sample owner · editor access can be granted after the migration is applied.</p>
+            <p className="text-sm">Sample owner. Access can be granted from this list.</p>
           ) : (
             <>
               <ul className="space-y-2 text-sm">

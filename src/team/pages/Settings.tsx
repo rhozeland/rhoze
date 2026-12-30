@@ -12,6 +12,7 @@ import { useSearchParam } from "../lib/searchTab";
 import { Upload, Pencil } from "lucide-react";
 import { formatPhone, validateAll, type MastersheetField } from "../lib/validation";
 import AvatarEditor from "../components/AvatarEditor";
+import PersonAvatar from "../components/PersonAvatar";
 import AvailabilityEditor from "../components/AvailabilityEditor";
 
 const DEPT_LABEL: Record<string, string> = {
@@ -22,24 +23,34 @@ const DEPT_LABEL: Record<string, string> = {
   operations: "Operations",
 };
 
-const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const TIME_BLOCKS = ["Morning", "Afternoon", "Evening", "Overnight"];
 
 export default function Settings() {
-  const { user, roles } = useAuth();
+  const { user, roles, loading: authLoading } = useAuth();
   const [settingsTab, setSettingsTab] = useSearchParam("tab", "profile", ["profile", "personal", "availability", "account"]);
   const qc = useQueryClient();
   const fileRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [editorFile, setEditorFile] = useState<File | null>(null);
 
-  const { data: profile } = useQuery({
-    queryKey: ["my-profile", user?.id],
-    enabled: !!user?.id,
+  const preview = import.meta.env.DEV && typeof window !== "undefined" && window.location.hash.includes("preview=1");
+  const { data: profile, isLoading: profileLoading, isError: profileError } = useQuery({
+    queryKey: ["my-profile", user?.id, preview],
+    enabled: (!!user?.id && !authLoading) || preview,
+    // A first sign-in can land before the profile row is readable. Retry instead of caching an empty page.
+    retry: 3,
+    refetchOnMount: "always",
     queryFn: async () => {
-      const { data, error } = await supabase.from("profiles").select("*").eq("id", user!.id).maybeSingle();
+      if (preview) {
+        return { id: "preview-member-alex", display_name: "Alex Rivera", alias: "Alex", pronouns: "they/them", bio: "Sample profile for the portal preview.", email: "alex.rivera@example.test", avatar_url: null, department: "operations", job_title: "Sample role", phone: "416-555-0100", address: "Toronto", date_of_birth: "1994-04-12", emergency_contact_name: "Jordan Hale", emergency_contact_relation: "Friend", emergency_contact_phone: "416-555-0199" };
+      }
+      const { data, error } = await supabase.from("profiles").select("id, display_name, alias, pronouns, bio, email, avatar_url, department, job_title").eq("id", user!.id).maybeSingle();
       if (error) throw error;
-      return data;
+      if (!data) throw new Error("Profile is still loading");
+      const priv = await (supabase as any).rpc("profile_private", { p_user: user!.id });
+      const row = Array.isArray(priv.data) ? priv.data[0] : priv.data;
+      return { ...data, ...(row || {}) };
     },
   });
 
@@ -84,15 +95,20 @@ export default function Settings() {
         display_name: form.display_name.trim() || null,
         pronouns: form.pronouns.trim() || null,
         bio: form.bio.trim() || null,
+        alias: personal.alias.trim() || null,
+      }).eq("id", user!.id);
+      if (error) throw error;
+      // Personal details live in the private HR row, not on the shared profile.
+      const { error: hrError } = await (supabase as any).from("profile_hr").upsert({
+        user_id: user!.id,
         phone: personal.phone.trim() || null,
         address: personal.address.trim() || null,
         date_of_birth: personal.date_of_birth || null,
         emergency_contact_name: personal.emergency_contact_name.trim() || null,
         emergency_contact_relation: personal.emergency_contact_relation.trim() || null,
         emergency_contact_phone: personal.emergency_contact_phone.trim() || null,
-        alias: personal.alias.trim() || null,
-      }).eq("id", user!.id);
-      if (error) throw error;
+      }, { onConflict: "user_id" });
+      if (hrError) throw hrError;
     },
     onSuccess: () => {
       toast({ title: "Profile saved" });
@@ -104,9 +120,10 @@ export default function Settings() {
 
   // Availability
   const { data: availability } = useQuery({
-    queryKey: ["my-availability", user?.id],
-    enabled: !!user?.id,
+    queryKey: ["my-availability", user?.id, preview],
+    enabled: !!user?.id || preview,
     queryFn: async () => {
+      if (preview) return { days: ["Sunday", "Monday", "Wednesday"], time_blocks: ["Morning", "Afternoon", "Evening"], notes: "Sample availability" };
       const { data, error } = await supabase
         .from("team_availability")
         .select("*")
@@ -183,8 +200,6 @@ export default function Settings() {
   }
 
   const dept = profile?.department ? DEPT_LABEL[profile.department] : "Unassigned";
-  const initial = (form.display_name || user?.email || "?").slice(0, 1).toUpperCase();
-
   // Account: change email / password
   const [newEmail, setNewEmail] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -234,66 +249,52 @@ export default function Settings() {
     }
   }
 
+  if (!preview && (authLoading || profileLoading)) {
+    return <p className="text-sm text-muted-foreground">Loading your profile.</p>;
+  }
+  if (!preview && (profileError || !profile)) {
+    return <p className="text-sm text-muted-foreground">Your profile is still opening. Stay on this page a moment, or reload if it stays blank.</p>;
+  }
+
   return (
-    <div className="space-y-6 max-w-3xl">
-      <div>
-        <h1 className="text-2xl font-semibold">
-          Welcome, {(form.display_name || user?.email?.split("@")[0] || "there").trim()}!
+    <div className="profile-page space-y-6">
+      <div className="profile-page__intro">
+        <p className="text-xs uppercase tracking-[0.16em] text-muted-foreground">Team profile</p>
+        <h1 className="mt-1 text-2xl font-semibold">
+          {(form.display_name || user?.email?.split("@")[0] || "Your profile").trim()}
         </h1>
-        <p className="text-sm text-muted-foreground">Your team profile updates live as you edit. Visible to other team members.</p>
+        <p className="text-sm text-muted-foreground">This is how teammates see you. Personal and emergency details stay on the Personal tab.</p>
       </div>
 
-      {/* Live preview card — reflects unsaved edits in real-time */}
-      <div className="relative overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-        <div className="relative p-6 sm:p-8 space-y-6">
-          <div className="flex flex-col sm:flex-row items-start gap-5">
-            {profile?.avatar_url ? (
-              <img src={profile.avatar_url} alt="" className="h-24 w-24 sm:h-28 sm:w-28 rounded-full object-cover border-2 border-border shadow-md shrink-0" />
-            ) : (
-              <div className="h-24 w-24 sm:h-28 sm:w-28 rounded-full bg-muted flex items-center justify-center text-3xl font-medium border-2 border-border shadow-md shrink-0">{initial}</div>
-            )}
-            <div className="min-w-0 w-full sm:flex-1 pt-1">
-              <div className="text-2xl sm:text-3xl font-semibold leading-tight tracking-tight">{form.display_name || "—"}</div>
-              {personal.alias && <div className="text-sm text-muted-foreground mt-1">aka {personal.alias}</div>}
-              <div className="text-sm text-muted-foreground mt-0.5">
-                {[profile?.job_title, form.pronouns].filter(Boolean).join(" · ") || "—"}
-              </div>
-              {user?.email && (
-                <a href={`mailto:${user.email}`} className="text-sm text-primary hover:underline break-all block mt-2">
-                  {user.email}
-                </a>
-              )}
-              {form.bio && <p className="pt-3 text-sm whitespace-pre-wrap text-foreground/90">{form.bio}</p>}
-            </div>
+      {/* Live preview card reflects unsaved edits in real time. Photo stays on the profile, never on pay documents. */}
+      <div className="profile-hero">
+        <div className="profile-hero__top">
+          <PersonAvatar name={form.display_name || profile?.display_name} src={profile?.avatar_url} size={104} />
+          <div className="min-w-0">
+            <h2 className="profile-hero__name">{form.display_name || "Not set"}</h2>
+            {personal.alias && <p className="profile-hero__meta">aka {personal.alias}</p>}
+            <p className="profile-hero__meta">{[profile?.job_title || roles[0], form.pronouns, dept].filter(Boolean).join(" · ") || "Not set"}</p>
+            {(profile?.email || user?.email) && <p className="profile-hero__meta">{profile?.email || user?.email}</p>}
+            {form.bio && <p className="profile-hero__bio">{form.bio}</p>}
           </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6 pt-2 border-t border-border/60">
-            <section className="space-y-1.5 pt-5 text-sm">
-              <div className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground font-medium">Personal &amp; emergency</div>
-              <div><span className="text-muted-foreground">Phone:</span> <span className="font-medium">{personal.phone || "—"}</span></div>
-              <div><span className="text-muted-foreground">Date of birth:</span> <span className="font-medium">{personal.date_of_birth || "—"}</span></div>
-              <div><span className="text-muted-foreground">Address:</span> <span className="font-medium">{personal.address || "—"}</span></div>
-            </section>
-
-            <section className="space-y-1.5 pt-5 text-sm">
-              <div className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground font-medium">Emergency contact</div>
-              <div><span className="text-muted-foreground">Name:</span> <span className="font-medium">{personal.emergency_contact_name || "—"}</span></div>
-              <div><span className="text-muted-foreground">Relation:</span> <span className="font-medium">{personal.emergency_contact_relation || "—"}</span></div>
-              <div><span className="text-muted-foreground">Phone:</span> <span className="font-medium">{personal.emergency_contact_phone || "—"}</span></div>
-            </section>
-
-            <section className="space-y-1.5 pt-2 md:pt-0 text-sm md:col-span-2 md:border-t md:border-border/60 md:pt-5">
-              <div className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground font-medium">Availability</div>
-              <div><span className="text-muted-foreground">Days:</span> <span className="font-medium">{(avail.days ?? []).join(", ") || "—"}</span></div>
-              <div><span className="text-muted-foreground">Time of day:</span> <span className="font-medium">{(avail.time_blocks ?? []).join(", ") || "—"}</span></div>
-              {avail.notes && <div><span className="text-muted-foreground">Notes:</span> <span className="font-medium">{avail.notes}</span></div>}
-            </section>
-          </div>
+        </div>
+        <div className="profile-hero__grid">
+          <section>
+            <h2>Role</h2>
+            <p>{profile?.job_title || roles[0] || "Role not set"}</p>
+            <p>{dept}</p>
+          </section>
+          <section>
+            <h2>Availability</h2>
+            <p>{DAYS.filter((day) => (avail.days ?? []).includes(day)).join(", ") || "Days not set"}</p>
+            <p>{(avail.time_blocks ?? []).join(", ") || "Time of day not set"}</p>
+            {avail.notes && <p>{avail.notes}</p>}
+          </section>
         </div>
       </div>
 
       <Tabs value={settingsTab} onValueChange={setSettingsTab} className="space-y-4">
-        <TabsList className="flex flex-wrap">
+        <TabsList className="profile-tabs flex h-auto w-full flex-wrap justify-start gap-1">
           <TabsTrigger value="profile"><Pencil size={13} className="mr-1.5" /> Profile</TabsTrigger>
           <TabsTrigger value="personal">Personal &amp; emergency</TabsTrigger>
           <TabsTrigger value="availability">Availability</TabsTrigger>
@@ -301,21 +302,15 @@ export default function Settings() {
         </TabsList>
 
         <TabsContent value="profile" className="space-y-4">
-        <div className="border border-border rounded-lg p-5 bg-card space-y-4">
+        <div className="profile-card space-y-4">
         <div className="text-xs uppercase tracking-wider text-muted-foreground">Edit profile</div>
         <div className="flex items-center gap-4">
-          {profile?.avatar_url ? (
-            <img src={profile.avatar_url} alt="" className="h-16 w-16 rounded-full object-cover border border-border" />
-          ) : (
-            <div className="h-16 w-16 rounded-full bg-muted flex items-center justify-center text-xl font-medium border border-border">
-              {initial}
-            </div>
-          )}
+          <PersonAvatar name={form.display_name || profile?.display_name} src={profile?.avatar_url} size={64} />
           <div>
             <input
               ref={fileRef}
               type="file"
-              accept="image/*,image/gif"
+              accept="image/jpeg,image/png,image/webp,image/gif"
               className="hidden"
               onChange={(e) => {
                 const f = e.target.files?.[0];
@@ -327,7 +322,7 @@ export default function Settings() {
               <Upload size={14} className="mr-1.5" />
               {uploading ? "Uploading…" : profile?.avatar_url ? "Change photo" : "Upload photo"}
             </Button>
-            <div className="text-xs text-muted-foreground mt-1">PNG, JPG or GIF, up to 5MB.</div>
+            <div className="text-xs text-muted-foreground mt-1">PNG, JPG, WebP or GIF, up to 5 MB. Crop before upload.</div>
           </div>
         </div>
 
@@ -348,8 +343,8 @@ export default function Settings() {
           </div>
           <div className="space-y-1.5">
             <Label>Email</Label>
-            <Input value={user?.email ?? ""} disabled readOnly />
-            <div className="text-[11px] text-muted-foreground">Change in the Account tab.</div>
+            <Input className="w-full" value={user?.email ?? profile?.email ?? ""} disabled readOnly />
+            <div className="text-[11px] text-muted-foreground">Change in Account Settings.</div>
           </div>
           <div className="space-y-1.5 sm:col-span-2">
             <Label>Bio</Label>
@@ -364,7 +359,7 @@ export default function Settings() {
         </TabsContent>
 
         <TabsContent value="personal" className="space-y-4">
-        <div className="border border-border rounded-lg p-5 bg-card space-y-4">
+        <div className="profile-card space-y-4">
         <div className="text-xs uppercase tracking-wider text-muted-foreground">Edit personal &amp; emergency</div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-1.5">
@@ -408,24 +403,24 @@ export default function Settings() {
         </TabsContent>
 
         <TabsContent value="availability" className="space-y-4">
-          <div className="border border-border rounded-lg p-5 bg-card space-y-4">
+          <div className="profile-card space-y-4">
             <div className="text-xs uppercase tracking-wider text-muted-foreground">Edit availability</div>
             <AvailabilityEditor showHeader={false} />
           </div>
         </TabsContent>
 
         <TabsContent value="account" className="space-y-4">
-          <div className="border border-border rounded-lg p-5 bg-card space-y-3">
+          <div className="profile-card space-y-3">
             <div className="text-xs uppercase tracking-wider text-muted-foreground">Account</div>
             <div className="text-sm"><span className="text-muted-foreground">Email:</span> {user?.email}</div>
-            <div className="text-sm"><span className="text-muted-foreground">Roles:</span> {roles.join(", ") || "—"}</div>
+            <div className="text-sm"><span className="text-muted-foreground">Roles:</span> {roles.join(", ") || "Not set"}</div>
             <div className="text-sm"><span className="text-muted-foreground">Department:</span> {dept}</div>
-            <div className="text-sm"><span className="text-muted-foreground">Job title:</span> {profile?.job_title || "—"}</div>
-            <div className="text-sm"><span className="text-muted-foreground">Work type:</span> {(profile as any)?.work_type || "—"}</div>
+            <div className="text-sm"><span className="text-muted-foreground">Job title:</span> {profile?.job_title || roles[0] || "Not set"}</div>
+            <div className="text-sm"><span className="text-muted-foreground">Work type:</span> {(profile as any)?.work_type || "Not set"}</div>
             <p className="text-xs text-muted-foreground pt-1">Department, job title and work type are assigned by an admin.</p>
           </div>
 
-          <div className="border border-border rounded-lg p-5 bg-card space-y-4">
+          <div className="profile-card space-y-4">
             <div className="text-xs uppercase tracking-wider text-muted-foreground">Change email</div>
             <div className="space-y-1.5">
               <Label>New email</Label>
@@ -438,7 +433,7 @@ export default function Settings() {
             </Button>
           </div>
 
-          <div className="border border-border rounded-lg p-5 bg-card space-y-4">
+          <div className="profile-card space-y-4">
             <div className="text-xs uppercase tracking-wider text-muted-foreground">Change password</div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1.5">

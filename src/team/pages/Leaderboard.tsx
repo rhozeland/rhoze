@@ -93,7 +93,7 @@ export default function Leaderboard() {
     const [a, d, p] = await Promise.all([
       supabase.from("community_leaderboard").select("*").order("points", { ascending: false }),
       supabase.from("community_submissions").select("*").order("created_at", { ascending: false }).limit(100),
-      isAdmin ? supabase.from("profiles").select("id,display_name,community_username,email,payment_email,social_handle,created_at").order("created_at", { ascending: false }) : Promise.resolve({ data: [], error: null }),
+      isAdmin ? supabase.from("profiles").select("id,display_name,community_username,email,social_handle,created_at").order("created_at", { ascending: false }) : Promise.resolve({ data: [], error: null }),
     ]);
     if (a.data) setRows(a.data as any);
     if (d.data) setSubs(d.data as any);
@@ -123,9 +123,11 @@ export default function Leaderboard() {
       const { error } = await supabase.from("profiles").update({
         community_username: editDraft.username.trim() || null,
         email: editDraft.email.trim() || null,
-        payment_email: editDraft.pay.trim() || null,
         social_handle: stringifySocials(editDraft.socials),
       }).eq("id", editingProfile.id);
+      if (!error && editDraft.pay.trim()) {
+        await (supabase as any).from("payroll_profiles").upsert({ user_id: editingProfile.id, payment_email: editDraft.pay.trim() }, { onConflict: "user_id" });
+      }
       if (error) throw error;
       toast({ title: "Profile updated" });
       setEditingProfile(null);

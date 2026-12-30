@@ -9,6 +9,8 @@ import { MoreHorizontal, Plus } from "lucide-react";
 import HuddleRecap from "../components/HuddleRecap";
 import HuddleRosterEditor from "../components/HuddleRosterEditor";
 import HuddleInsights from "../components/HuddleInsights";
+import TimesheetHuddleNotes from "../components/TimesheetHuddleNotes";
+import PersonAvatar from "../components/PersonAvatar";
 import "../components/priority-matrix.css";
 import {
   QUADRANTS,
@@ -65,7 +67,7 @@ export default function Dashboard() {
   const [ghost, setGhost] = useState<{ x: number; y: number; title: string } | null>(null);
   const drag = useRef<{ id: string; title: string; startX: number; startY: number; active: boolean } | null>(null);
 
-  const { data: rosterRows } = useQuery({
+  const rosterQuery = useQuery({
     queryKey: ["huddle-roster"],
     enabled: !preview,
     queryFn: async () => {
@@ -75,6 +77,7 @@ export default function Dashboard() {
     },
   });
 
+  const rosterRows = rosterQuery.data;
   const rosterIds = (rosterRows ?? []).map((row) => row.user_id);
 
   const { data: developerRoster } = useQuery({
@@ -88,17 +91,17 @@ export default function Dashboard() {
     },
   });
 
-  const { data: people } = useQuery({
+  const peopleQuery = useQuery({
     queryKey: ["huddle-roster-people", rosterIds.join(",")],
     enabled: !preview && rosterIds.length > 0,
     queryFn: async () => {
-      const { data, error } = await supabase.from("profiles").select("id, display_name, email, department").in("id", rosterIds);
+      const { data, error } = await supabase.from("profiles").select("id, display_name, email, department, avatar_url").in("id", rosterIds);
       if (error) throw error;
       return (data ?? []) as MatrixPerson[];
     },
   });
 
-  const { data: tasks } = useQuery({
+  const tasksQuery = useQuery({
     queryKey: ["priority-tasks"],
     enabled: !preview,
     queryFn: async () => {
@@ -118,7 +121,7 @@ export default function Dashboard() {
     },
   });
 
-  const { data: latestHuddle } = useQuery({
+  const latestHuddleQuery = useQuery({
     queryKey: ["latest-huddle"],
     enabled: !preview,
     queryFn: async () => {
@@ -149,7 +152,7 @@ export default function Dashboard() {
     },
   });
 
-  const { data: objectiveRows } = useQuery({
+  const objectiveQuery = useQuery({
     queryKey: ["huddle-objectives"],
     enabled: !preview,
     queryFn: async () => {
@@ -159,9 +162,15 @@ export default function Dashboard() {
     },
   });
 
+  const people = peopleQuery.data;
+  const tasks = tasksQuery.data;
+  const latestHuddle = latestHuddleQuery.data;
+  const objectiveRows = objectiveQuery.data;
   const roster = preview ? previewPeople : (people ?? []).slice().sort((a, b) => rosterIds.indexOf(a.id) - rosterIds.indexOf(b.id));
   const objectives = preview ? previewObjectives : (objectiveRows ?? []);
   const allTasks = (preview ? previewBoard : (tasks ?? [])).filter(onCoreBoard);
+  // Wait for the board queries so the page does not flash Unassigned, Teammate, or an empty huddle.
+  const huddleLoading = !preview && (rosterQuery.isLoading || tasksQuery.isLoading || latestHuddleQuery.isLoading || objectiveQuery.isLoading || (rosterIds.length > 0 && peopleQuery.isLoading));
   const history = preview ? previewHistory : (historyRows ?? []);
   const huddle = preview
     ? (previewHistory.find((row) => row.id === historyId) ?? previewHuddle)
@@ -322,6 +331,10 @@ export default function Dashboard() {
     setOpenQuads({});
   }, [activeId]);
 
+  if (huddleLoading) {
+    return <p className="text-sm text-muted-foreground">Loading the huddle board.</p>;
+  }
+
   return (
     <div className="pm">
       <header className="pm-head">
@@ -344,7 +357,9 @@ export default function Dashboard() {
         </div>
       </header>
 
-      {preview && <p className="pm-preview-note">Preview board with the Dec 28 huddle. Nothing here is saved.</p>}
+      {preview && <p className="pm-preview-note">Preview board with sample tasks. Nothing here is saved.</p>}
+      {/* Last timesheet review can ride into this huddle without copying the whole sheet. */}
+      <TimesheetHuddleNotes preview={preview} userId={activeId === "shared" ? me : activeId} />
 
       <HuddleInsights
         part="top"
@@ -363,6 +378,7 @@ export default function Dashboard() {
       <div className="pm-tabs" role="tablist" aria-label="Huddle boards">
         {tabPeople.map((person) => (
           <button key={person.id} type="button" role="tab" aria-selected={activeId === person.id} className="pm-tab" onClick={() => setPersonParam(person.id)}>
+            <PersonAvatar name={person.display_name} src={person.avatar_url} size={18} />
             {firstName(person)} <span className="pm-count">{countFor(person.id)}</span>
           </button>
         ))}

@@ -19,8 +19,10 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useAuth } from "../lib/auth";
+import { useFinanceAccess } from "../lib/financeAccess";
 import { TEAM_ROLES, type TeamRole } from "../lib/adminRules";
 import { formatPhone, validateAll, validateField, type MastersheetField } from "../lib/validation";
+import { parseCalendarDate } from "../lib/format";
 
 const WEEK_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const DAY_BLOCKS = ["Morning", "Afternoon", "Evening", "Overnight"];
@@ -78,8 +80,8 @@ function validateRoleForDept(_role: Role, _dept: Dept | null | undefined): strin
 
 function tenure(start?: string | null, end?: string | null): string {
   if (!start) return "—";
-  const s = new Date(start);
-  const e = end ? new Date(end) : new Date();
+  const s = parseCalendarDate(start) ?? new Date(start);
+  const e = end ? (parseCalendarDate(end) ?? new Date(end)) : new Date();
   const months = Math.max(0, (e.getFullYear() - s.getFullYear()) * 12 + (e.getMonth() - s.getMonth()));
   const y = Math.floor(months / 12);
   const m = months % 12;
@@ -90,8 +92,8 @@ function tenure(start?: string | null, end?: string | null): string {
 
 function tenureMonths(start?: string | null, end?: string | null): number | null {
   if (!start) return null;
-  const s = new Date(start);
-  const e = end ? new Date(end) : new Date();
+  const s = parseCalendarDate(start) ?? new Date(start);
+  const e = end ? (parseCalendarDate(end) ?? new Date(end)) : new Date();
   return Math.max(0, (e.getFullYear() - s.getFullYear()) * 12 + (e.getMonth() - s.getMonth()));
 }
 
@@ -141,6 +143,7 @@ export default function RoleManager() {
   const [pendingDelete, setPendingDelete] = useState<any | null>(null);
   const [deletingUid, setDeletingUid] = useState<string | null>(null);
   const { user: currentUser, isAdmin } = useAuth();
+  const { hasFinance } = useFinanceAccess();
 
   const removeMember = async (p: any) => {
     setDeletingUid(p.id);
@@ -160,14 +163,22 @@ export default function RoleManager() {
   };
 
   const { data: profiles } = useQuery({
-    queryKey: ["all-profiles"],
+    queryKey: ["all-profiles", hasFinance],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("profiles")
-        .select("id, display_name, alias, pronouns, bio, email, avatar_url, department, job_title, employment_status, started_at, ended_at, employment_notes, work_type, wage, hourly_rate_cents, payment_method, program, phone, address, date_of_birth, emergency_contact_name, emergency_contact_relation, emergency_contact_phone")
+        .select("id, display_name, alias, pronouns, bio, email, avatar_url, department, job_title, employment_status, started_at, ended_at, work_type, program")
         .order("display_name");
       if (error) throw error;
-      return data;
+      const withPrivate = await Promise.all((data ?? []).map(async (row: any) => {
+        const priv = await (supabase as any).rpc("profile_private", { p_user: row.id });
+        const detail = Array.isArray(priv.data) ? priv.data[0] : priv.data;
+        return { ...row, ...(detail || {}) };
+      }));
+      if (!hasFinance) return withPrivate;
+      const pay = await (supabase as any).rpc("profile_pay_roster");
+      const byId = new Map<string, any>((pay.data ?? []).map((row: any): [string, any] => [row.user_id, row]));
+      return withPrivate.map((row: any) => ({ ...row, ...(byId.get(row.id) || {}) }));
     },
   });
 
@@ -247,10 +258,36 @@ export default function RoleManager() {
     onError: (e: any) => toast({ title: "Failed", description: e.message, variant: "destructive" }),
   });
 
+  const savePay = useMutation({
+    mutationFn: async ({ userId, patch }: { userId: string; patch: Record<string, any> }) => {
+      const { error } = await (supabase as any).from("payroll_profiles").upsert({ user_id: userId, ...patch }, { onConflict: "user_id" });
+      if (error) throw error;
+    },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["all-profiles"] }); },
+    onError: (e: any) => toast({ title: "Failed", description: e.message, variant: "destructive" }),
+  });
+
   const setEmp = useMutation({
     mutationFn: async ({ userId, patch }: { userId: string; patch: Record<string, any> }) => {
-      const { error } = await supabase.from("profiles").update(patch as any).eq("id", userId);
-      if (error) throw error;
+      const hrKeys = ["phone", "address", "date_of_birth", "emergency_contact_name", "emergency_contact_relation", "emergency_contact_phone", "employment_notes"];
+      const hrPatch: Record<string, any> = {};
+      const profilePatch: Record<string, any> = {};
+      Object.entries(patch).forEach(([key, value]) => {
+        if (hrKeys.includes(key)) hrPatch[key] = value;
+        else profilePatch[key] = value;
+      });
+      if (Object.keys(profilePatch).length) {
+        const { error } = await supabase.from("profiles").update(profilePatch as any).eq("id", userId);
+        if (error) throw error;
+      }
+      if (Object.keys(hrPatch).length) {
+        const { error } = await (supabase as any).from("profile_hr").upsert({ user_id: userId, ...hrPatch }, { onConflict: "user_id" });
+        if (error) throw error;
+      }
+      if ("internal_notes" in patch) {
+        const { error } = await (supabase as any).from("profile_admin_notes").upsert({ user_id: userId, internal_notes: patch.internal_notes }, { onConflict: "user_id" });
+        if (error) throw error;
+      }
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["all-profiles"] });
@@ -713,6 +750,7 @@ export default function RoleManager() {
               setDept={setDept}
               setTitle={setTitle}
               setEmp={setEmp}
+              savePay={savePay}
               grant={grant}
               revoke={revoke}
               onDeleted={() => setEditingUid(null)}
@@ -774,7 +812,7 @@ function MemberActions({
 function EditMemberDialogBody({
   userId, profile: p, availability: av, roles: cur, picks, setPicks, errors, setErrors,
   titleDrafts, setTitleDrafts, notesDrafts, setNotesDrafts,
-  setDept, setTitle, setEmp, grant, revoke, onDeleted,
+  setDept, setTitle, setEmp, savePay, grant, revoke, onDeleted,
 }: any) {
   if (!p) return null;
   const qc = useQueryClient();
@@ -1207,7 +1245,7 @@ function EditMemberDialogBody({
                 onBlur={() => {
                   if (wageDraft === null) return;
                   const next = wageDraft.trim();
-                  if (next !== (p.wage ?? "")) setEmp.mutate({ userId: p.id, patch: { wage: next || null } });
+                  if (next !== (p.wage ?? "")) savePay.mutate({ userId: p.id, patch: { wage: next || null } });
                   setWageDraft(null);
                 }}
               />
@@ -1226,7 +1264,7 @@ function EditMemberDialogBody({
                   if (rateDraft === null) return;
                   const n = parseFloat(rateDraft || "0");
                   const cents = Number.isFinite(n) ? Math.round(n * 100) : 0;
-                  if (cents !== (p.hourly_rate_cents ?? 0)) setEmp.mutate({ userId: p.id, patch: { hourly_rate_cents: cents } });
+                  if (cents !== (p.hourly_rate_cents ?? 0)) savePay.mutate({ userId: p.id, patch: { hourly_rate_cents: cents } });
                   setRateDraft(null);
                 }}
               />
@@ -1235,7 +1273,7 @@ function EditMemberDialogBody({
               <label className="text-[10px] uppercase text-muted-foreground">Payment method</label>
               <Select
                 value={p.payment_method || "__none"}
-                onValueChange={(v) => setEmp.mutate({ userId: p.id, patch: { payment_method: v === "__none" ? null : v } })}
+                onValueChange={(v) => savePay.mutate({ userId: p.id, patch: { payment_method: v === "__none" ? null : v } })}
               >
                 <SelectTrigger className="h-9"><SelectValue placeholder="—" /></SelectTrigger>
                 <SelectContent>
@@ -1526,11 +1564,13 @@ function MastersheetPanel({ userId }: { userId: string }) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("profiles")
-        .select("phone, address, date_of_birth, emergency_contact_name, emergency_contact_relation, emergency_contact_phone, wage, hourly_rate_cents, payment_method, work_type, stage_name, program, internal_notes")
+        .select("work_type, alias, program")
         .eq("id", userId)
         .maybeSingle();
       if (error) throw error;
-      return data;
+      const priv = await (supabase as any).rpc("profile_private", { p_user: userId });
+      const detail = Array.isArray(priv.data) ? priv.data[0] : priv.data;
+      return { ...(data || {}), ...(detail || {}) };
     },
   });
 
@@ -1562,17 +1602,42 @@ function MastersheetPanel({ userId }: { userId: string }) {
         throw new Error(first ?? "Please fix the highlighted fields");
       }
       const patch: Record<string, any> = {};
+      const payPatch: Record<string, any> = {};
       Object.keys(draft).forEach((k) => {
         if (k === "hourly_rate_cents") {
           const n = parseFloat(draft[k] || "0");
-          patch[k] = Number.isFinite(n) ? Math.round(n * 100) : 0;
+          payPatch[k] = Number.isFinite(n) ? Math.round(n * 100) : 0;
+        } else if (k === "wage" || k === "payment_method") {
+          payPatch[k] = draft[k] === "" ? null : draft[k];
         } else {
           patch[k] = draft[k] === "" ? null : draft[k];
         }
       });
+      if (Object.keys(payPatch).length) {
+        const { error: payError } = await (supabase as any).from("payroll_profiles").upsert({ user_id: userId, ...payPatch }, { onConflict: "user_id" });
+        if (payError) throw payError;
+      }
       if (Object.keys(patch).length === 0) return;
-      const { error } = await supabase.from("profiles").update(patch as any).eq("id", userId);
-      if (error) throw error;
+      const hrKeys = ["phone", "address", "date_of_birth", "emergency_contact_name", "emergency_contact_relation", "emergency_contact_phone", "employment_notes"];
+      const hrPatch: Record<string, any> = {};
+      const profilePatch: Record<string, any> = {};
+      Object.entries(patch).forEach(([key, value]) => {
+        if (hrKeys.includes(key)) hrPatch[key] = value;
+        else profilePatch[key] = value;
+      });
+      delete profilePatch.internal_notes;
+      if (Object.keys(profilePatch).length) {
+        const { error } = await supabase.from("profiles").update(profilePatch as any).eq("id", userId);
+        if (error) throw error;
+      }
+      if (Object.keys(hrPatch).length) {
+        const { error } = await (supabase as any).from("profile_hr").upsert({ user_id: userId, ...hrPatch }, { onConflict: "user_id" });
+        if (error) throw error;
+      }
+      if ("internal_notes" in patch) {
+        const { error } = await (supabase as any).from("profile_admin_notes").upsert({ user_id: userId, internal_notes: patch.internal_notes }, { onConflict: "user_id" });
+        if (error) throw error;
+      }
     },
     onSuccess: () => {
       toast({ title: "Mastersheet saved" });

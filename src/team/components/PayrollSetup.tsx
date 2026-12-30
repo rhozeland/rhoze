@@ -11,6 +11,8 @@ import { DEFAULT_PROFILE, PROVINCES, PAY_FREQUENCIES, VACATION_PAY_MODES } from 
 import { QC_WARNING, isProvinceSupported } from "../lib/taxYears";
 import { usePayrollSettings, PAYROLL_SETTINGS_KEY, REMITTER_TYPES, type PayrollSettings } from "../lib/payrollSettings";
 import { toCents, formatCents } from "../lib/format";
+import { previewCommunityContractors, previewPeople } from "../lib/timesheetPreview";
+import { filterCurrentTeamMembers, loadCurrentTeamMemberIds } from "../lib/teamPayroll";
 
 /**
  * Admin screen: set each team member's employee/contractor status, province,
@@ -22,8 +24,19 @@ export default function PayrollSetup() {
   const { data: people, isLoading } = useQuery({
     queryKey: ["payroll_setup_people"],
     queryFn: async () => {
-      const { data: roles } = await supabase.from("user_roles").select("user_id, role").in("role", ["admin", "employee"]);
-      const ids = Array.from(new Set((roles ?? []).map((r: any) => r.user_id)));
+      if (import.meta.env.DEV && typeof window !== "undefined" && window.location.hash.includes("preview=1")) {
+        // Mix in community contractor rows, then keep only current team members.
+        const mixed = [
+          ...previewPeople.map((person) => ({
+            ...person,
+            employment_status: "active",
+            payroll: { worker_type: "employee", province: "ON", pay_frequency: 26, hourly_rate_cents: person.hourly_rate_cents, wage: null, opening_vacation_balance_cents: 15000, vacation_pay_pct: 4, vacation_pay_mode: "accrued" },
+          })),
+          ...previewCommunityContractors.map((person) => ({ ...person, employment_status: "active" })),
+        ];
+        return filterCurrentTeamMembers(mixed, previewPeople.map((person) => person.id));
+      }
+      const ids = await loadCurrentTeamMemberIds();
       if (!ids.length) return [];
       const { data: profs } = await supabase.from("profiles").select("id, display_name, alias, email, employment_status").in("id", ids);
       const { data: payroll } = await supabase.from("payroll_profiles").select("*").in("user_id", ids);
@@ -75,6 +88,9 @@ function PersonCard({ person, onSaved }: any) {
     vacation_pay_pct: (existing?.vacation_pay_pct ?? 4).toString(),
     vacation_pay_mode: existing?.vacation_pay_mode ?? "paid_each_pay",
     sin_last4: existing?.sin_last4 ?? "",
+    hourly_rate: ((existing?.hourly_rate_cents ?? 0) / 100).toString(),
+    wage: existing?.wage ?? "",
+    opening_vacation: ((existing?.opening_vacation_balance_cents ?? 0) / 100).toString(),
   }));
 
   const save = useMutation({
@@ -92,6 +108,9 @@ function PersonCard({ person, onSaved }: any) {
         vacation_pay_pct: Number(form.vacation_pay_pct) || 0,
         vacation_pay_mode: form.vacation_pay_mode,
         sin_last4: form.sin_last4 ? form.sin_last4.slice(-4) : null,
+        hourly_rate_cents: toCents(form.hourly_rate || "0"),
+        wage: form.wage.trim() || null,
+        opening_vacation_balance_cents: toCents(form.opening_vacation || "0"),
       };
       const { error } = await (supabase as any).from("payroll_profiles").upsert(payload, { onConflict: "user_id" });
       if (error) throw error;
@@ -144,6 +163,15 @@ function PersonCard({ person, onSaved }: any) {
                   {PAY_FREQUENCIES.map((f) => <SelectItem key={f.value} value={String(f.value)}>{f.label}</SelectItem>)}
                 </SelectContent>
               </Select>
+            </Field>
+            <Field label="Hourly rate ($/hr)" hint="Only finance can change this">
+              <Input className="h-9 text-xs" inputMode="decimal" value={form.hourly_rate} onChange={(e) => setForm({ ...form, hourly_rate: e.target.value })} />
+            </Field>
+            <Field label="Wage notes">
+              <Input className="h-9 text-xs" value={form.wage} onChange={(e) => setForm({ ...form, wage: e.target.value })} placeholder="Salary note, if any" />
+            </Field>
+            <Field label="Opening vacation balance ($)" hint="Amount owed before portal payroll">
+              <Input className="h-9 text-xs" inputMode="decimal" value={form.opening_vacation} onChange={(e) => setForm({ ...form, opening_vacation: e.target.value })} />
             </Field>
             <Field label="SIN (last 4)">
               <Input className="h-9 text-xs" maxLength={4} value={form.sin_last4} onChange={(e) => setForm({ ...form, sin_last4: e.target.value.replace(/\D/g, "") })} placeholder="••••" />

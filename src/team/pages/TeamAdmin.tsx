@@ -8,6 +8,7 @@ import PayrollSetup from "../components/PayrollSetup";
 import BenefitsAdmin from "../components/BenefitsAdmin";
 import Leaderboard from "./Leaderboard";
 import { useAuth } from "../lib/auth";
+import { useFinanceAccess } from "../lib/financeAccess";
 import { useSearchParam } from "../lib/searchTab";
 import '../components/admin-mobile.css';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -20,25 +21,27 @@ const adminSections = [
 
 export default function TeamAdmin() {
   const { isAdmin } = useAuth();
+  const { hasFinance } = useFinanceAccess();
   const [section, setSection] = useSearchParam("tab", "roles", adminSections.map(([value]) => value));
   if (!isAdmin) return <p role="alert">Admin access required.</p>;
+  const visibleSection = section === "pay" && !hasFinance ? "roles" : section;
   return (
     <div className="team-admin space-y-4">
       <div>
         <h1 className="text-2xl font-semibold">Admin portal</h1>
       </div>
-      <Tabs value={section} onValueChange={setSection} className="space-y-4">
+      <Tabs value={visibleSection} onValueChange={setSection} className="space-y-4">
         <div className="md:hidden">
-          <Select value={section} onValueChange={setSection}>
+          <Select value={visibleSection} onValueChange={setSection}>
             <SelectTrigger aria-label="Admin section"><SelectValue /></SelectTrigger>
-            <SelectContent>{adminSections.map(([value, label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}</SelectContent>
+            <SelectContent>{adminSections.filter(([value]) => value !== "pay" || hasFinance).map(([value, label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}</SelectContent>
           </Select>
         </div>
         <TabsList className="team-admin-tabs hidden h-auto flex-wrap justify-start gap-1 md:flex">
           <TabsTrigger value="hire">Hire</TabsTrigger>
           <TabsTrigger value="roles">Team roles</TabsTrigger>
           <TabsTrigger value="leaderboard">Leaderboard points</TabsTrigger>
-          <TabsTrigger value="pay">Pay details</TabsTrigger>
+          {hasFinance && <TabsTrigger value="pay">Pay details</TabsTrigger>}
           <TabsTrigger value="benefits">Benefits</TabsTrigger>
           <TabsTrigger value="role-settings">Roles Settings</TabsTrigger>
           <TabsTrigger value="invites">Invites</TabsTrigger>

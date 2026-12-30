@@ -39,14 +39,14 @@ describe("priority matrix helpers", () => {
 
   it("includes roster members who only have carried-over open work", () => {
     const people = recapPeople(previewPeople, previewTasks);
-    expect(people.map((person) => person.display_name)).toContain("Madiha");
-    expect(previewTasks.filter((task) => task.owner_id === "8aa9d955-acb7-4588-894b-124ace3fe6eb")).toHaveLength(16);
+    expect(people.map((person) => person.display_name)).toContain("Sam Chen");
+    expect(previewTasks.filter((task) => task.owner_id === "preview-jordan").length).toBeGreaterThan(0);
   });
 
   it("counts progress from board rows only", () => {
-    const stats = personProgress(previewTasks, "0031edd3-b357-430a-9304-bd1c74b74a48", "2026-12-28T22:30:00Z", "2026-12-29");
-    expect(stats.open).toBe(5);
-    expect(stats.carried).toBe(5);
+    const stats = personProgress(previewTasks, "preview-sam", "2026-12-28T22:30:00Z", "2026-12-29");
+    expect(stats.open).toBe(1);
+    expect(stats.carried).toBe(1);
     expect(stats.done).toBe(0);
   });
 
@@ -56,8 +56,8 @@ describe("priority matrix helpers", () => {
   });
 
   it("groups a recap by priority and hides an empty developers group", () => {
-    const groups = recapGroups(previewTasks, "8aa9d955-acb7-4588-894b-124ace3fe6eb");
-    expect(groups.map((group) => group.label)).toEqual(["Do", "Schedule", "Backlog"]);
+    const groups = recapGroups(previewTasks, "preview-jordan");
+    expect(groups.map((group) => group.label)).toEqual(["Schedule", "Delegate", "Backlog"]);
     expect(groups.every((group) => group.items.every((task) => !task.done))).toBe(true);
     expect(developersReady(0, 0)).toBe(false);
     expect(developersReady(1, 0)).toBe(true);
@@ -74,7 +74,7 @@ describe("priority matrix helpers", () => {
 
   it("counts objective progress from linked tasks", () => {
     const leading = previewObjectives.find((row) => row.is_leading);
-    expect(leading?.owner_id).toBe("8aa9d955-acb7-4588-894b-124ace3fe6eb");
+    expect(leading?.owner_id).toBe("preview-alex");
     const stats = objectiveProgress(previewTasks, leading!.id);
     expect(stats.total).toBeGreaterThan(0);
     expect(stats.done + stats.open).toBe(stats.total);

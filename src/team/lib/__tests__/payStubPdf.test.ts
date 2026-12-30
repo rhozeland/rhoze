@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { calcPayroll, DEFAULT_PROFILE, EMPTY_YTD } from "../payroll";
 import { TAX_YEARS } from "../taxYears";
-import { buildPayStubPdf, grossPayExplanation, payStubPlainText, formatStubDate } from "../payStubPdf";
+import { readFileSync } from "node:fs";
+import { buildPayStubPdf, deductionYtd, grossPayExplanation, payStubPlainText, formatStubDate } from "../payStubPdf";
 import { DEFAULT_PAYROLL_SETTINGS } from "../payrollSettings";
 
 const person = { name: "Example Employee", email: "employee@example.com", job_title: "Example role", hourly_rate_cents: 2100, employment_status: "active" };
@@ -25,7 +26,7 @@ function sampleStub() {
     paid_at: "2027-01-22",
     paid_method: "e-transfer",
     paid_reference: "PAY-2027-01",
-    ytd: { gross_cents: calc.gross_cents, vacation_cents: calc.vacation_cents, cpp_cents: calc.cpp_cents, ei_cents: calc.ei_cents, fed_tax_cents: 0, prov_tax_cents: 0, net_cents: calc.net_cents },
+    ytd: { gross_cents: calc.gross_cents, vacation_cents: calc.vacation_cents, cpp_cents: calc.cpp_cents, cpp2_cents: calc.cpp2_cents, ei_cents: calc.ei_cents, fed_tax_cents: calc.fed_tax_cents, prov_tax_cents: calc.prov_tax_cents, net_cents: calc.net_cents, expense_cents: calc.expense_cents, employer_cpp_cents: calc.employer_cpp_cents, employer_ei_cents: calc.employer_ei_cents },
     breakdown: {
       hourly_lines: [{ deliverable: "Regular pay", type: "hourly", hours: 30, rate_cents: 2100, amount_cents: 63000 }],
       vacation_pay_pct: 4,
@@ -108,5 +109,38 @@ describe("pay stub statement", () => {
     expect(text).not.toContain("—");
     const doc = buildPayStubPdf({ stub, person: { ...person, employment_status: "former" }, period, employer: DEFAULT_PAYROLL_SETTINGS });
     expect(doc.output("arraybuffer").byteLength).toBeGreaterThan(500);
+  });
+
+  it("adds prior-period deductions into the year-to-date total", () => {
+    const stub = sampleStub();
+    const prior = { cpp_cents: 4000, ei_cents: 2000, fed_tax_cents: 4000, prov_tax_cents: 2400 };
+    const priorTotal = prior.cpp_cents + prior.ei_cents + prior.fed_tax_cents + prior.prov_tax_cents;
+    stub.expense_cents = 4200;
+    stub.net_cents = stub.gross_cents - stub.deductions_cents + stub.expense_cents;
+    stub.ytd = {
+      cpp_cents: stub.cpp_cents + prior.cpp_cents,
+      cpp2_cents: 0,
+      ei_cents: stub.ei_cents + prior.ei_cents,
+      fed_tax_cents: stub.fed_tax_cents + prior.fed_tax_cents,
+      prov_tax_cents: stub.prov_tax_cents + prior.prov_tax_cents,
+      gross_cents: stub.gross_cents + 80_000,
+      // Net includes this period's reimbursement, so gross minus net is not the deduction total.
+      net_cents: stub.net_cents + 70_000,
+      expense_cents: 4200,
+      vacation_cents: stub.vacation_cents,
+      employer_cpp_cents: stub.employer_cpp_cents,
+      employer_ei_cents: stub.employer_ei_cents,
+    };
+    expect(deductionYtd(stub)).toBe(stub.deductions_cents + priorTotal);
+    expect(deductionYtd(stub)).not.toBe(stub.deductions_cents);
+    expect(stub.ytd.gross_cents - stub.ytd.net_cents).not.toBe(deductionYtd(stub));
+    expect(deductionYtd({ ytd: { gross_cents: stub.gross_cents, net_cents: stub.net_cents } })).toBeNull();
+  });
+
+  it("keeps year-to-date figures inside the net pay bar", () => {
+    const source = readFileSync("src/team/lib/payStubPdf.ts", "utf8");
+    expect(source).toContain("const BAR_PAD = 12");
+    expect(source).toContain("ytd: W - M - BAR_PAD");
+    expect(source).not.toContain("avatar");
   });
 });

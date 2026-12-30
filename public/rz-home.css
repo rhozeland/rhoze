@@ -182,6 +182,8 @@ html.rz-home-page body::before{content:"";position:fixed;inset:0;z-index:-1;poin
 .rz-make p{margin:0;font:400 .9rem/1.35 var(--rz-body);color:rgba(255,255,255,.86)}
 /* Two quiet links under Featured work, with a gap so they do not run together. */
 .rz-make-note{display:flex;flex-wrap:wrap;gap:8px 14px;margin:18px 0 0;font:400 .9rem/1.4 var(--rz-body);color:var(--rz-mute)}
+/* The homepage reset sets paragraph margins to 0. Keep a clear gap under the last Featured card. */
+.rz-home .rz-make-note{margin-top:28px}
 .rz-close{position:relative;width:min(1400px,calc(100% - 2 * var(--pad)));margin:clamp(72px,11vh,128px) auto 0;min-height:min(78vh,760px);border-radius:28px;overflow:hidden;background:#161214;display:grid;align-items:start}
 .rz-close img,.rz-close video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center bottom}
 .rz-close-plain{min-height:0;background:transparent;align-items:start}
@@ -323,7 +325,8 @@ html.rz-home-page header.is-on-light .rz-logo-l{display:block}
 .rz-cols h2{margin:0 0 8px;font:500 1.35rem/1.15 Inter,Helvetica,sans-serif;letter-spacing:-.03em}
 .rz-cols p{margin:0;font:400 1rem/1.5 Inter,Helvetica,sans-serif;color:#3c3834}
 /* Selected work is a still grid. No liquid slide, so the title cannot lag the picture. */
-.rz-picks{width:min(1400px,calc(100% - 2 * var(--pad)));margin:96px auto;box-sizing:border-box}
+/* Featured work follows the opening with a short gap, so the first screen does not end in empty paper. */
+.rz-picks{width:min(1280px,calc(100% - 2 * var(--pad)));margin:56px auto 96px;box-sizing:border-box}
 /* paper-home.css sets html.rz-paper .paper h2 { margin: 0 } later in the cascade, so this heading needs the paper classes too. */
 html.rz-paper .rz-home.paper .rz-picks > h2{margin:0 0 36px;font:500 clamp(2rem,4vw,3.2rem)/1.05 "Neue Haas Grotesk Display Pro","Helvetica Neue",Inter,sans-serif;letter-spacing:-.035em;color:#231F20}
 .rz-picks-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}

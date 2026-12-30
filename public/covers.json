@@ -9,7 +9,7 @@
   "sefra-cozal": {
     "poster": "/covers/sefra-cozal.webp",
     "hero": "/covers/sefra-cozal-16x9.webp",
-    "focal": "58% 42%",
+    "focal": "50% 42%",
     "loop": "/covers/sefra-cozal-16x9.mp4",
     "loop16x9": "/covers/sefra-cozal-16x9.mp4"
   },
@@ -39,10 +39,17 @@
     "poster": "/covers/house-of-horror-2026.webp",
     "hero": "/covers/house-of-horror-2026-16x9.webp"
   },
+  "semiah-after-the-night-ends": {
+    "poster": "/covers/semiah-after-the-night-ends.webp",
+    "hero": "/covers/semiah-after-the-night-ends-16x9.webp",
+    "focal": "38% 36%",
+    "loop": "/videos/after-the-night-ends.mp4",
+    "loop16x9": "/videos/after-the-night-ends.mp4"
+  },
   "recess": {
     "poster": "/covers/recess.webp",
     "hero": "/covers/recess-16x9.webp",
-    "focal": "50% 48%"
+    "focal": "50% 50%"
   },
   "fus": {
     "poster": "/covers/fus.webp",
@@ -65,7 +72,7 @@
   "holy-water-cozal": {
     "poster": "/covers/holy-water-cozal.webp",
     "hero": "/covers/holy-water-cozal-16x9.webp",
-    "focal": "50% 36%",
+    "focal": "50% 34%",
     "loop": "/covers/holy-water-cozal-16x9.mp4",
     "loop16x9": "/covers/holy-water-cozal-16x9.mp4"
   },
@@ -285,7 +292,7 @@
   "cafe-drambuie": {
     "poster": "/covers/cafe-drambuie.webp",
     "hero": "/covers/cafe-drambuie-16x9.webp",
-    "focal": "68% 42%"
+    "focal": "72% 40%"
   },
   "ebay-live": {
     "poster": "/covers/ebay-live.webp",
@@ -312,13 +319,6 @@
   "capital-conquest": {
     "poster": "/covers/capital-conquest.webp",
     "hero": "/covers/capital-conquest-16x9.webp"
-  },
-  "semiah-after-the-night-ends": {
-    "poster": "/covers/semiah-after-the-night-ends.webp",
-    "hero": "/covers/semiah-after-the-night-ends-16x9.webp",
-    "focal": "38% 36%",
-    "loop": "/videos/after-the-night-ends.mp4",
-    "loop16x9": "/videos/after-the-night-ends.mp4"
   },
   "haunted-harbour": {
     "poster": "/covers/haunted-harbour.webp",

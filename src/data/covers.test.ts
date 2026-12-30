@@ -26,20 +26,23 @@ describe("cover manifest", () => {
     expect(COVERS["sefra-cozal"].loop16x9).toBe("/covers/sefra-cozal-16x9.mp4");
     // Holy Water now carries the orchard loop, so the project header is real footage.
     expect(COVERS["holy-water-cozal"].loop16x9).toBe("/covers/holy-water-cozal-16x9.mp4");
-    // Liquid-wall portrait replaced the left-weighted seated crop. The face stays centred.
-    expect(COVERS["holy-water-cozal"].focal).toBe("50% 36%");
+    // Liquid-wall portrait. The full head stays in the card and the face stays centred.
+    expect(COVERS["holy-water-cozal"].focal).toBe("50% 34%");
+    expect(COVERS["sefra-cozal"].focal).toBe("50% 42%");
     expect(COVERS["semiah-after-the-night-ends"].hero).toBe("/covers/semiah-after-the-night-ends-16x9.webp");
     // Cafe stays on the full-face still. The recipe hover clip is title cards.
-    expect(COVERS["cafe-drambuie"].focal).toBe("68% 42%");
+    expect(COVERS["cafe-drambuie"].focal).toBe("72% 40%");
     expect(COVERS["cafe-drambuie"].loop).toBeUndefined();
-    expect(COVERS["recess"].focal).toBe("50% 48%");
+    expect(COVERS["recess"].focal).toBe("50% 50%");
   });
   it("opens the homepage on one film and a standout grid, with no reel", () => {
     const home = readFileSync("index.html", "utf8");
     expect(home).toContain("data-hero-film");
-    expect(home).toContain("/covers/holy-water-cozal-16x9.mp4");
+    expect(home).toContain("Films, stills");
+    expect(home).toContain("/covers/sefra-shelter-16x9.mp4");
     expect(home).not.toContain("hero-reel");
     expect(home).not.toContain("hero-intro");
+    expect(home).not.toContain("launches culture");
     expect(home).toContain('href="/project/sefra-cozal"');
   });
   it("keeps weak stills and Saunoa out of the hero list", () => {

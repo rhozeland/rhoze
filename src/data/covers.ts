@@ -16,11 +16,11 @@ export const COVERS: Record<string, CoverEntry> = {
     "loop16x9": "/covers/runners-club-16x9.mp4"
   },
   "sefra-cozal": {
-    // Cover is a studio frame of Cozal with the full face in view. The window close-up cut the top of the head in a 16:9 card.
+    // Shelter frame of Cozal, face fully in the card. The megaphone close-up cut the profile and hid the eyes.
     "poster": "/covers/sefra-cozal.webp",
     "hero": "/covers/sefra-cozal-16x9.webp",
-    "focal": "58% 42%",
-    // Local loop is the Sefra film: close-up, night walk, snow, then the tower. The header plays this file instead of a YouTube frame.
+    "focal": "50% 42%",
+    // Project header keeps the full Sefra film. The homepage hero plays the shorter shelter loop.
     "loop": "/covers/sefra-cozal-16x9.mp4",
     "loop16x9": "/covers/sefra-cozal-16x9.mp4"
   },
@@ -58,10 +58,10 @@ export const COVERS: Record<string, CoverEntry> = {
     "loop16x9": "/videos/after-the-night-ends.mp4"
   },
   "recess": {
-    // Tighter crop of the album art so the balloon and both figures fill the card.
+    // Full album art, balloon, both figures and the label, fitted inside the card.
     "poster": "/covers/recess.webp",
     "hero": "/covers/recess-16x9.webp",
-    "focal": "50% 48%"
+    "focal": "50% 50%"
   },
   "fus": {
     "poster": "/covers/fus.webp",
@@ -84,8 +84,8 @@ export const COVERS: Record<string, CoverEntry> = {
   "holy-water-cozal": {
     "poster": "/covers/holy-water-cozal.webp",
     "hero": "/covers/holy-water-cozal-16x9.webp",
-    // Studio portrait against the liquid wall. The face sits in the centre of the card.
-    "focal": "50% 36%",
+    // Liquid-wall portrait. The full head stays in the card, face in the centre.
+    "focal": "50% 34%",
     "loop": "/covers/holy-water-cozal-16x9.mp4",
     "loop16x9": "/covers/holy-water-cozal-16x9.mp4"
   },
@@ -308,7 +308,7 @@ export const COVERS: Record<string, CoverEntry> = {
     // Gallery still of the guest with the full face in frame. The hover reel is recipe title cards, so the card stays on this picture.
     "poster": "/covers/cafe-drambuie.webp",
     "hero": "/covers/cafe-drambuie-16x9.webp",
-    "focal": "68% 42%"
+    "focal": "72% 40%"
   },
   "ebay-live": {
     "poster": "/covers/ebay-live.webp",

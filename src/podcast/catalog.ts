@@ -1,5 +1,5 @@
 // Public episode list for The Rhoze Podcast. Built from Bunny Stream plus the series notes.
-// The hidden episode never lands in this file, so the pages cannot render it.
+// Every published episode, including Ep 6, lives in this file so the pages can render the full run.
 import catalog from "./catalog.json";
 
 export type Episode = {

@@ -343,6 +343,9 @@ function ChapterBlock({ era, active }: { era: TlChapter; active: boolean }) {
 
 /** Compact show section. /podcast lands here, and every episode stays one click away. */
 function PodcastSection({ active }: { active: boolean }) {
+  // Count comes from the catalog so the About copy cannot drift from the episode list.
+  const episodeCount = PODCAST.episodes.length;
+  const episodeCountWord = episodeCount === 20 ? "Twenty" : String(episodeCount);
   const stripRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const track = stripRef.current;
@@ -375,9 +378,10 @@ function PodcastSection({ active }: { active: boolean }) {
       </Reveal>
       <Reveal delay={0.08}>
         <p className="tl-copy">
-          Launched May 17, 2026 by Michael Lé and Vanshika Khanna. Nineteen episodes give Toronto artists, founders, and community builders an open table.
+          Launched May 17, 2026 by Michael Lé and Vanshika Khanna. {episodeCountWord} episodes give Toronto artists, founders, and community builders an open table.
         </p>
       </Reveal>
+      {/* Featured cards open the on-site episode player, same as the full list below. */}
       <div className="ab-pod-featured" ref={stripRef}>
         {PODCAST_FEATURED.map((episode) => (
           <a className="ab-pod-card" key={episode.slug} href={`/podcast/${episode.slug}`}>
@@ -395,7 +399,7 @@ function PodcastSection({ active }: { active: boolean }) {
       </div>
       {/* Collapsed so former-team episodes stay out of the default view, and every episode remains reachable. */}
       <details className="ab-pod-all">
-        <summary>All 19 episodes</summary>
+        <summary>All {episodeCount} episodes</summary>
         <ol>
           {PODCAST.episodes.map((episode) => (
             <li key={episode.slug}>

@@ -165,7 +165,7 @@ html.tl-history{scroll-padding-top:0}
   .ab-page .tl-column{padding-left:0;padding-right:0;max-width:none}
   /* Land each chapter below the opaque indicator, so the year clears the bar. */
   .ab-chapter{padding-top:40px;scroll-margin-top:calc(var(--ab-nav) + var(--ab-progress-h) + 40px)}
-  /* Extra room under the podcast so "All 19 episodes" clears the indicator when chapter 05 lands. */
+  /* Extra room under the podcast so the all-episodes summary clears the indicator when chapter 05 lands. */
   .ab-podcast{scroll-margin-top:calc(var(--ab-nav) + var(--ab-progress-h) + 40px);padding-bottom:28px}
   /* Paper gap after the ink chapter, so its dark edge does not sit under the phone indicator. */
   .ab-chapter.is-ink{margin:0 -20px 28px;padding:56px 20px 40px;border-radius:0}

@@ -5,7 +5,7 @@
 export function isImportedStub(stub: {
   source?: string | null;
   timesheet_period_id?: string | null;
-  breakdown?: { qbo_period_start?: string; source?: string } | null;
+  breakdown?: { qbo_period_start?: string; source?: string; [key: string]: unknown } | null;
 } | null | undefined) {
   if (!stub) return false;
   if (stub.source === "quickbooks") return true;
@@ -40,8 +40,8 @@ export function importedIncomeTaxCents(stub: { fed_tax_cents?: number | null; pr
 export function vacationBalanceCents(stub: {
   vacation_accrued_cents?: number | null;
   vacation_payout_cents?: number | null;
-  ytd?: { vacation_balance_cents?: number | null; opening_vacation_balance_cents?: number | null } | null;
-  breakdown?: { opening_vacation_balance_cents?: number | null; vacation_balance_cents?: number | null } | null;
+  ytd?: { vacation_balance_cents?: number | null; opening_vacation_balance_cents?: number | null; [key: string]: unknown } | null;
+  breakdown?: { opening_vacation_balance_cents?: number | null; vacation_balance_cents?: number | null; [key: string]: unknown } | null;
 }, openingFallback = 0) {
   if (stub.ytd?.vacation_balance_cents != null) return Number(stub.ytd.vacation_balance_cents) || 0;
   if (stub.breakdown?.vacation_balance_cents != null) return Number(stub.breakdown.vacation_balance_cents) || 0;

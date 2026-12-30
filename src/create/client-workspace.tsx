@@ -157,7 +157,7 @@ export default function ClientWorkspace({ project, preview = false }: { project:
       supabase.from("rz_updates" as never).select("id,body,audience,created_at").eq("release_id", id).order("created_at", { ascending: false }),
       supabase.from("rz_proposals" as never).select("scope,price_cents,status,roadmap,valid_until,line_items").eq("release_id", id).order("created_at", { ascending: false }).limit(1),
       supabase.from("rz_deliverables" as never).select("id,title,status").eq("release_id", id),
-      supabase.rpc("rz_project_calls" as never, { p_release: id } as never),
+      supabase.rpc("rz_project_calls", { p_release: id }),
     ]).then(async ([a, b, c, d, e, f, g, h]) => {
       if (a.data) setPhases(a.data as Phase[]);
       if (b.data) setMiles(b.data as Mile[]);

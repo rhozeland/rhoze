@@ -90,9 +90,9 @@ export default function AdminProject() {
 
   const saveAndSend = async () => {
     if (preview) { setEstimate({ id: "est1", scope, price_cents: total, status: "sent", valid_until: validUntil, line_items: lines }); setConfirmSend(false); setEditing(false); setNote("Estimate sent in preview."); return; }
-    const saved = await supabase.rpc("rz_save_estimate" as never, { p_release: id, p_scope: scope, p_price_cents: total, p_line_items: lines, p_valid_until: validUntil || null, p_roadmap: [] } as never);
+    const saved = await supabase.rpc("rz_save_estimate", { p_release: id, p_scope: scope, p_price_cents: total, p_line_items: lines, p_valid_until: validUntil || null, p_roadmap: [] } as never);
     if (saved.error || !saved.data) { setNote("The estimate did not save."); return; }
-    const sent = await supabase.rpc("rz_send_estimate" as never, { p_release: id, p_estimate: saved.data } as never);
+    const sent = await supabase.rpc("rz_send_estimate", { p_release: id, p_estimate: saved.data } as never);
     setNote(sent.error ? "The estimate did not send." : "Estimate sent. No invoice yet.");
     setConfirmSend(false);
     setEditing(false);

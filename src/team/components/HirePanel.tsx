@@ -10,6 +10,7 @@ import { Loader2, UserPlus, Copy, Check } from "lucide-react";
 import { DEFAULT_PROFILE, PROVINCES, PAY_FREQUENCIES } from "../lib/payroll";
 import { toCents } from "../lib/format";
 import { DEPT_LABELS, type Dept } from "../lib/access";
+import { useFinanceAccess } from "../lib/financeAccess";
 
 type Role = "admin" | "employee" | "client";
 
@@ -40,6 +41,7 @@ const EMPTY = {
  */
 export default function HirePanel() {
   const qc = useQueryClient();
+  const { hasFinance } = useFinanceAccess();
   const [form, setForm] = useState({ ...EMPTY });
   const [benefitIds, setBenefitIds] = useState<string[]>([]);
   const [tempPw, setTempPw] = useState<{ email: string; pw: string } | null>(null);
@@ -90,11 +92,14 @@ export default function HirePanel() {
         })
         .eq("id", userId);
       if (pErr) throw pErr;
-      const { error: hrErr } = await (supabase as any).from("profile_hr").upsert({
-        user_id: userId,
-        phone: form.phone.trim() || null,
-      }, { onConflict: "user_id" });
-      if (hrErr) throw hrErr;
+      // Phone is HR. Only finance access may write another person's private row.
+      if (hasFinance) {
+        const { error: hrErr } = await (supabase as any).from("profile_hr").upsert({
+          user_id: userId,
+          phone: form.phone.trim() || null,
+        }, { onConflict: "user_id" });
+        if (hrErr) throw hrErr;
+      }
       const { error: noteErr } = await (supabase as any).from("profile_admin_notes").upsert({
         user_id: userId,
         internal_notes: form.notes.trim() || null,

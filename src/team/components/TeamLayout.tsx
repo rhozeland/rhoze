@@ -19,6 +19,7 @@ import { canAccessSection, loadSectionAccess } from "../lib/access";
 import NotificationBell from "./NotificationBell";
 import { PortalErrorBoundary } from "./PortalFallback";
 import WhatsNew from "./WhatsNew";
+import StaffCompletionPrompt from "./StaffCompletionPrompt";
 
 const nav = [
   { to: "/", label: "Today", icon: LayoutDashboard, end: true },
@@ -197,6 +198,7 @@ export default function TeamLayout() {
             <div className="max-h-[72vh] overflow-y-auto p-3 sm:p-5">
               <PortalErrorBoundary key={location.pathname}><Outlet /></PortalErrorBoundary>
               <WhatsNew preview={preview} />
+              <StaffCompletionPrompt preview={preview} />
             </div>
           </div>
         </div>
@@ -352,6 +354,7 @@ export default function TeamLayout() {
         <div className="max-w-6xl mx-auto p-4 sm:p-6 md:p-8">
           <PortalErrorBoundary key={location.pathname}><Outlet /></PortalErrorBoundary>
           <WhatsNew preview={preview} />
+          <StaffCompletionPrompt preview={preview} />
           <footer className="team-portal-foot">Rhozeland team portal. Questions go to the team inbox.</footer>
         </div>
       </main>

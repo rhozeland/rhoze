@@ -210,6 +210,51 @@ export const previewFeedback = [
   },
 ];
 
+export const previewQualityFeedback: typeof previewFeedback = [];
+
+// Weak sample sheet for quality-check screenshots. Invented, never written.
+export const previewQualityTimesheet = {
+  ...previewTimesheet,
+  work_summary: "",
+  huddle_progress: "",
+  kpi_progress: "",
+  blockers: "",
+  next_period_goals: "",
+};
+
+export const previewQualityEntries = [
+  {
+    ...previewEntries[0],
+    id: "preview-quality-1",
+    deliverable: "misc",
+    hours: 2,
+    proof_url: "",
+    huddle_objective_id: null,
+    task_id: null,
+    release_id: null,
+    internal_area: null,
+    entry_kind: "deliverable",
+  },
+  {
+    ...previewEntries[1],
+    id: "preview-quality-2",
+    deliverable: "Checked email",
+    hours: 5,
+    start_time: "2026-12-16T15:00:00.000Z",
+    end_time: "2026-12-16T16:00:00.000Z",
+    huddle_objective_id: null,
+    task_id: null,
+  },
+  {
+    ...previewEntries[1],
+    id: "preview-quality-3",
+    deliverable: "Checked email",
+    hours: 1,
+    start_time: "2026-12-16T15:30:00.000Z",
+    end_time: "2026-12-16T16:30:00.000Z",
+  },
+];
+
 export const previewAdminSheets = [
   {
     ...previewTimesheet,

@@ -127,6 +127,7 @@
 .paystub-sheet__head img { width: 48px; height: 48px; object-fit: contain; }
 .paystub-sheet__head p { margin: 2px 0 0; font-size: 12px; }
 .paystub-sheet__head span { margin-left: auto; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; font-size: 12px; }
+.paystub-sheet__carry { margin: 10px 0 0; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.62; }
 .paystub-sheet__meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 18px 0; }
 .paystub-sheet__meta dt { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.7; }
 .paystub-sheet__meta dd { margin: 2px 0 0; font-weight: 600; }

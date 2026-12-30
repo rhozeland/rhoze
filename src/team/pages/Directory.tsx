@@ -2,12 +2,15 @@ import { ChevronDown, Globe } from "lucide-react";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "../lib/auth";
 import { useMemo, useState, useEffect } from "react";
 import PersonAvatar from "../components/PersonAvatar";
 import { previewCommunityContractors, previewPeople } from "../lib/timesheetPreview";
 import { filterCurrentTeamMembers, loadCurrentTeamMemberIds } from "../lib/teamPayroll";
 
-const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+// Shared availability starts on Monday, matching a work week.
+const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+const DAY_FROM_SUNDAY: Record<string, number> = { Sunday: 0, Monday: 1, Tuesday: 2, Wednesday: 3, Thursday: 4, Friday: 5, Saturday: 6 };
 const TIME_BLOCKS = ["Morning", "Afternoon", "Evening", "Overnight"];
 // Hour anchors (in author's local time) used to convert "block" labels into
 // concrete instants so we can shift them across timezones safely.
@@ -44,9 +47,9 @@ function convertCell(
   toTz: string,
 ): { day: string; block: string } {
   if (fromTz === toTz) return { day, block };
-  const dayIdx = DAYS.indexOf(day);
+  const dayIdx = DAY_FROM_SUNDAY[day];
   const hour = BLOCK_HOUR[block];
-  if (dayIdx < 0 || hour == null) return { day, block };
+  if (dayIdx == null || hour == null) return { day, block };
 
   // Build "wall clock" date in fromTz: reference Sunday + dayIdx, at `hour:00`.
   // We need the UTC instant whose representation in fromTz is exactly that
@@ -94,8 +97,20 @@ function convertCell(
 
 const cellKey = (d: string, b: string) => `${d}|${b}`;
 
+function directoryRole(person: { id?: string; job_title?: string | null; pronouns?: string | null; department?: string | null }, selfId?: string, selfRole?: string) {
+  // Account shows job title, or the signed-in role when the title is blank.
+  const role = person.job_title || (person.id === selfId ? selfRole : "") || "";
+  const dept = person.department ? person.department.charAt(0).toUpperCase() + person.department.slice(1) : "";
+  return [role, person.pronouns, dept].filter(Boolean).join(" · ") || "Role not set";
+}
+
+function orderedDays(days: string[] | null | undefined) {
+  return [...(days ?? [])].sort((a, b) => DAYS.indexOf(a) - DAYS.indexOf(b));
+}
+
 export default function Directory() {
   const preview = import.meta.env.DEV && typeof window !== "undefined" && window.location.hash.includes("preview=1");
+  const { user, roles } = useAuth();
   const { data: people, isError: peopleError } = useQuery({
     queryKey: ["team-directory", preview],
     queryFn: async () => {
@@ -377,7 +392,7 @@ export default function Directory() {
                         <div className="font-medium truncate">{p.display_name ?? "Unnamed"}</div>
                         {p.alias && <div className="text-xs text-muted-foreground truncate">aka {p.alias}</div>}
                         <div className="text-xs text-muted-foreground truncate">
-                          {[p.job_title, p.pronouns].filter(Boolean).join(" · ") || "Role not set"}
+                          {directoryRole(p, user?.id, roles[0])}
                         </div>
                         {p.email && (
                           <a href={`mailto:${p.email}`} className="text-xs text-primary hover:underline truncate block mt-0.5">
@@ -389,7 +404,7 @@ export default function Directory() {
                     {av && ((av.days?.length ?? 0) > 0 || (av.time_blocks?.length ?? 0) > 0 || av.notes) && (
                       <div className="mt-3 pt-3 border-t border-border space-y-1 text-[11px]">
                         <div className="uppercase tracking-wide text-muted-foreground">Availability</div>
-                        {av.days?.length > 0 && <div><span className="text-muted-foreground">Days:</span> {av.days.map((d: string) => d.slice(0,3)).join(", ")}</div>}
+                        {av.days?.length > 0 && <div><span className="text-muted-foreground">Days:</span> {orderedDays(av.days).map((d: string) => d.slice(0,3)).join(", ")}</div>}
                         {av.time_blocks?.length > 0 && <div><span className="text-muted-foreground">When:</span> {av.time_blocks.join(", ")}</div>}
                         {av.notes && <div className="text-muted-foreground italic">{av.notes}</div>}
                       </div>
@@ -418,7 +433,7 @@ export default function Directory() {
                     <div className="font-medium truncate">{p.display_name ?? "Unnamed"}</div>
                     {p.alias && <div className="text-xs text-muted-foreground truncate">aka {p.alias}</div>}
                     <div className="text-xs text-muted-foreground truncate">
-                      {[p.job_title, p.pronouns].filter(Boolean).join(" · ") || "Role not set"}
+                      {directoryRole(p, user?.id, roles[0])}
                     </div>
                     {p.email && (
                       <a href={`mailto:${p.email}`} className="text-xs text-primary hover:underline truncate block mt-0.5">
@@ -431,7 +446,7 @@ export default function Directory() {
                 {av && ((av.days?.length ?? 0) > 0 || (av.time_blocks?.length ?? 0) > 0 || av.notes) && (
                   <div className="mt-3 pt-3 border-t border-border space-y-1 text-[11px]">
                     <div className="uppercase tracking-wide text-muted-foreground">Availability</div>
-                    {av.days?.length > 0 && <div><span className="text-muted-foreground">Days:</span> {av.days.map((d: string) => d.slice(0, 3)).join(", ")}</div>}
+                    {av.days?.length > 0 && <div><span className="text-muted-foreground">Days:</span> {orderedDays(av.days).map((d: string) => d.slice(0, 3)).join(", ")}</div>}
                     {av.time_blocks?.length > 0 && <div><span className="text-muted-foreground">When:</span> {av.time_blocks.join(", ")}</div>}
                     {av.notes && <div className="text-muted-foreground italic">{av.notes}</div>}
                   </div>

@@ -78,7 +78,8 @@ export default function MyPayrollSetup({ userId, preview }: { userId: string; pr
 
   if (done && !open) return (
     <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card p-3 text-sm">
-      <span className="flex items-center gap-2"><CheckCircle2 size={16} className="text-primary" /> Payroll setup done · {prof.worker_type === "employee" ? "Employee" : "Contractor"}, {prof.province}{prof.sin_on_file || prof.sin_last4 ? " · SIN on file" : ""}</span>
+      {/* Last 4 is not a full SIN. Say which of those two facts is actually stored. */}
+      <span className="flex items-center gap-2"><CheckCircle2 size={16} className="text-primary" /> Payroll setup done · {prof.worker_type === "employee" ? "Employee" : "Contractor"}, {prof.province}{prof.sin_on_file ? " · SIN received" : prof.sin_last4 ? " · SIN last 4 on file" : ""}</span>
       <Button size="sm" variant="outline" className="h-8 text-xs" onClick={() => setOpen(true)}>Edit</Button>
     </div>
   );

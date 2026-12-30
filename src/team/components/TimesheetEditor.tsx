@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
 import { Clock, DollarSign, Loader2, Plus, Sparkles, Trash2 } from "lucide-react";
 import { formatCents, toCents, torontoToday } from "../lib/format";
+import { beginSave, createDraftClock, finishSave, noteLocalEdit, shouldAcceptServer, useFlushOnLeave } from "../lib/timesheetDraft";
 import { cn } from "@/lib/utils";
 import TimesheetProof, { type ProofFile } from "./TimesheetProof";
 import logoColor from "@/assets/logo-color.png";
@@ -218,22 +219,29 @@ export default function TimesheetEditor({
     ? timesheet?.status !== "draft" && !adminEdit
     : (timesheet?.status !== "draft" && !adminEdit) || (!!periodClosed && !adminEdit);
 
-  const saveSheet = async (patch: Record<string, unknown>) => {
-    if (!timesheet?.id) return;
+  // A late response from an earlier save must not refresh the sheet over a newer edit.
+  const sheetSaveSeq = useRef(0);
+  const entrySaveSeq = useRef<Record<string, number>>({});
+
+  const saveSheet = async (patch: Record<string, unknown>, seq = 0) => {
+    if (!timesheet?.id) return false;
+    if (seq) sheetSaveSeq.current = Math.max(sheetSaveSeq.current, seq);
     setSaveState("saving");
-    if (preview) { setLocalSheet((s) => ({ ...s, ...patch })); setSaveState("saved"); return; }
+    if (preview) { setLocalSheet((s) => ({ ...s, ...patch })); setSaveState("saved"); return true; }
     const { error } = await supabase.from("timesheets").update(patch as any).eq("id", timesheet.id);
     if (error) throw error;
-    qc.invalidateQueries({ queryKey: ["timesheet", periodId, userId] });
+    if (!seq || seq === sheetSaveSeq.current) qc.invalidateQueries({ queryKey: ["timesheet", periodId, userId] });
     setSaveState("saved");
+    return true;
   };
 
-  const saveEntry = async (id: string, patch: Record<string, unknown>) => {
+  const saveEntry = async (id: string, patch: Record<string, unknown>, seq = 0) => {
+    if (seq) entrySaveSeq.current[id] = Math.max(entrySaveSeq.current[id] ?? 0, seq);
     setSaveState("saving");
     if (preview) {
       setLocalEntries((rows) => rows.map((row) => row.id === id ? { ...row, ...patch } as any : row));
       setSaveState("saved");
-      return;
+      return true;
     }
     const payPatch: Record<string, unknown> = {};
     const entryPatch: Record<string, unknown> = { ...patch };
@@ -246,16 +254,18 @@ export default function TimesheetEditor({
       const paySave = await (supabase as any).from("timesheet_entry_pay").upsert({ entry_id: id, ...payPatch }, { onConflict: "entry_id" });
       if (paySave.error) {
         toast({ title: "Couldn't save", description: paySave.error.message, variant: "destructive" });
-        return;
+        return false;
       }
     }
     if (error) {
       toast({ title: "Couldn't save", description: error.message, variant: "destructive" });
       setSaveState("saved");
-    } else {
-      qc.invalidateQueries({ queryKey: ["timesheet_entries", timesheet?.id] });
-      setSaveState("saved");
+      return false;
     }
+    // Skip the reload when a newer edit has already started its own save.
+    if (!seq || seq === entrySaveSeq.current[id]) qc.invalidateQueries({ queryKey: ["timesheet_entries", timesheet?.id] });
+    setSaveState("saved");
+    return true;
   };
 
   const addEntry = useMutation({
@@ -529,7 +539,7 @@ export default function TimesheetEditor({
             files={(files as any[]).filter((f) => f.entry_id === entry.id)}
             issues={issues.filter((issue) => issue.entryId === entry.id)}
             onImprove={() => improveEntry(entry)}
-            onChange={(patch) => entry.id && saveEntry(entry.id, patch)}
+            onChange={(patch, seq) => entry.id ? saveEntry(entry.id, patch, seq) : Promise.resolve(false)}
             onDelete={() => entry.id && removeEntry(entry.id)}
             onUpload={(file) => entry.id ? uploadProof(entry.id, file) : Promise.resolve()}
             onRemoveFile={removeFile}
@@ -546,11 +556,11 @@ export default function TimesheetEditor({
         <div id="timesheet-wrap" className="rounded-lg border border-border bg-card p-4 space-y-3">
           <h2 className="text-sm font-semibold">Period wrap-up</h2>
           <p className="text-xs text-muted-foreground">A short recap of the whole period. Proof on every short admin block is not required.</p>
-          <Field label="Highlights / accomplishments" value={wrap.work_summary || ""} locked={!!isLocked} onChange={(v) => saveSheet({ work_summary: v })} />
-          <Field label="Progress on huddle goals" value={wrap.huddle_progress || ""} locked={!!isLocked} onChange={(v) => saveSheet({ huddle_progress: v })} />
-          <Field label="2–3 KPIs" value={wrap.kpi_progress || ""} locked={!!isLocked} onChange={(v) => saveSheet({ kpi_progress: v })} />
-          <Field label="Blockers" value={wrap.blockers || ""} locked={!!isLocked} onChange={(v) => saveSheet({ blockers: v })} />
-          <Field label="Goals for next period" value={wrap.next_period_goals || ""} locked={!!isLocked} onChange={(v) => saveSheet({ next_period_goals: v })} />
+          <Field label="Highlights / accomplishments" value={wrap.work_summary || ""} locked={!!isLocked} onChange={(v, seq) => saveSheet({ work_summary: v }, seq)} />
+          <Field label="Progress on huddle goals" value={wrap.huddle_progress || ""} locked={!!isLocked} onChange={(v, seq) => saveSheet({ huddle_progress: v }, seq)} />
+          <Field label="2–3 KPIs" value={wrap.kpi_progress || ""} locked={!!isLocked} onChange={(v, seq) => saveSheet({ kpi_progress: v }, seq)} />
+          <Field label="Blockers" value={wrap.blockers || ""} locked={!!isLocked} onChange={(v, seq) => saveSheet({ blockers: v }, seq)} />
+          <Field label="Goals for next period" value={wrap.next_period_goals || ""} locked={!!isLocked} onChange={(v, seq) => saveSheet({ next_period_goals: v }, seq)} />
         </div>
       )}
 
@@ -577,19 +587,35 @@ function Summary({ label, value, icon, highlight }: { label: string; value: stri
   );
 }
 
-function Field({ label, value, locked, onChange }: { label: string; value: string; locked: boolean; onChange: (v: string) => void }) {
+function Field({ label, value, locked, onChange }: { label: string; value: string; locked: boolean; onChange: (v: string, seq: number) => Promise<boolean | void> | boolean | void }) {
   const [draft, setDraft] = useState(value);
   const timer = useRef<number | null>(null);
-  useEffect(() => { setDraft(value); }, [value]);
+  const clock = useRef(createDraftClock());
+  const pending = useRef<string | null>(null);
+  // Accept the saved wrap-up only when this box has no newer unsaved typing.
+  useEffect(() => { if (shouldAcceptServer(clock.current)) setDraft(value); }, [value]);
+  const flush = () => {
+    if (timer.current) window.clearTimeout(timer.current);
+    const next = pending.current;
+    pending.current = null;
+    if (next == null) return;
+    const seq = beginSave(clock.current);
+    void Promise.resolve(onChange(next, seq)).then((ok) => {
+      if (ok !== false) finishSave(clock.current, seq);
+    });
+  };
+  useFlushOnLeave(flush);
   const commit = (next: string) => {
+    noteLocalEdit(clock.current);
+    pending.current = next;
     setDraft(next);
     if (timer.current) window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => onChange(next), 400);
+    timer.current = window.setTimeout(flush, 400);
   };
   return (
     <div className="space-y-1.5">
       <Label>{label}</Label>
-      <Textarea disabled={locked} value={draft} onChange={(e) => commit(e.target.value)} onBlur={() => onChange(draft)} rows={3} />
+      <Textarea disabled={locked} value={draft} onChange={(e) => commit(e.target.value)} onBlur={flush} rows={3} />
     </div>
   );
 }
@@ -601,18 +627,23 @@ function EntryCard({
   const [draft, setDraft] = useState(entry);
   const timer = useRef<number | null>(null);
   const pending = useRef<Record<string, unknown>>({});
-  const dirty = useRef(false);
-  useEffect(() => { if (!dirty.current) setDraft(entry); }, [entry]);
-  useEffect(() => () => { if (timer.current) window.clearTimeout(timer.current); }, []);
+  const clock = useRef(createDraftClock());
+  // A reload may refresh this block only when no newer local edit is waiting.
+  useEffect(() => { if (shouldAcceptServer(clock.current)) setDraft(entry); }, [entry]);
   const flush = () => {
     if (timer.current) window.clearTimeout(timer.current);
     const patch = pending.current;
     pending.current = {};
-    dirty.current = false;
-    if (Object.keys(patch).length) onChange(patch);
+    if (!Object.keys(patch).length) return;
+    const seq = beginSave(clock.current);
+    void Promise.resolve(onChange(patch, seq)).then((ok) => {
+      // Clear dirty only when this save still carries the latest local edit.
+      if (ok !== false) finishSave(clock.current, seq);
+    });
   };
+  useFlushOnLeave(flush);
   const patchDraft = (patch: Record<string, unknown>) => {
-    dirty.current = true;
+    noteLocalEdit(clock.current);
     setDraft((current: any) => ({ ...current, ...patch }));
     pending.current = { ...pending.current, ...patch };
     if (timer.current) window.clearTimeout(timer.current);
@@ -624,7 +655,7 @@ function EntryCard({
   const [hoursText, setHoursText] = useState(String(Number(entry.hours) || 0));
   const [expenseText, setExpenseText] = useState(((entry.expense_cents ?? 0) / 100).toString());
   useEffect(() => {
-    if (dirty.current) return;
+    if (!shouldAcceptServer(clock.current)) return;
     setHoursText(String(Number(entry.hours) || 0));
     setExpenseText(((entry.expense_cents ?? 0) / 100).toString());
   }, [entry]);

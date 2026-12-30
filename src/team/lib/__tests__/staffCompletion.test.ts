@@ -8,7 +8,7 @@ import { previewImportedStub, previewGeneratedStub } from "../payHistoryPreview"
 import { DEFAULT_PAYROLL_SETTINGS } from "../payrollSettings";
 
 const migration = readFileSync("supabase/migrations/20261230080000_staff_completion_paystubs.sql", "utf8");
-const drizzle = readFileSync("drizzle/migrations/0072_staff_completion_paystubs.sql", "utf8");
+const drizzle = readFileSync("drizzle/migrations/0074_staff_completion_paystubs.sql", "utf8");
 
 describe("staff completion", () => {
   it("flags the staff fields that are actually missing today", () => {

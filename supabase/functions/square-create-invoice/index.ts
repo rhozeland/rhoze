@@ -6,6 +6,7 @@ import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { squareLocationId } from "../_shared/square.ts";
 import { squareFetch, squareReady } from "../_shared/square-client.ts";
 import { deriveInvoiceFields } from "../_shared/invoice-fields.ts";
+import { canCreateUpfrontInvoice } from "../_shared/estimate-flow.ts";
 
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
@@ -41,7 +42,12 @@ Deno.serve(async (req) => {
     const owner = release.user_id === user.id;
     const { data: proposal } = await sb.from("rz_proposals").select("id,status,price_cents,scope").eq("release_id", releaseId).order("created_at", { ascending: false }).limit(1).maybeSingle();
     const accepted = proposal?.status === "accepted" || release.client_status === "accepted";
-    if (!team && !(owner && accepted)) return json({ error: "Only the team, or the client after accepting the proposal, can create this invoice" }, 403);
+    // Full payment waits for approval. Team change orders can still bill later.
+    const wantsUpfront = !body.kind || body.kind === "full_upfront" || body.kind === "deposit";
+    if (wantsUpfront && !canCreateUpfrontInvoice({ team: Boolean(team), owner, estimateStatus: proposal?.status, releaseStatus: release.client_status })) {
+      return json({ error: "The invoice is created only after the client approves the estimate" }, 403);
+    }
+    if (!team && !(owner && accepted)) return json({ error: "Only the team, or the client after approving the estimate, can create this invoice" }, 403);
 
     // Clients cannot name the price, the email, or the invoice kind. Those come from the project.
     const fields = deriveInvoiceFields({
@@ -55,7 +61,7 @@ Deno.serve(async (req) => {
     if (!Number.isFinite(fields.amount) || fields.amount < 100) return json({ error: "Check the project and the amount" }, 400);
 
     let existingQuery = sb.from("rz_invoices")
-      .select("id,square_invoice_id,public_url,status,amount_cents,kind")
+      .select("id,square_invoice_id,square_order_id,public_url,status,amount_cents,kind")
       .eq("release_id", releaseId)
       .eq("kind", fields.kind)
       .neq("status", "canceled")
@@ -63,7 +69,7 @@ Deno.serve(async (req) => {
       .limit(1);
     if (fields.kind === "full_upfront") {
       existingQuery = sb.from("rz_invoices")
-        .select("id,square_invoice_id,public_url,status,amount_cents,kind")
+        .select("id,square_invoice_id,square_order_id,public_url,status,amount_cents,kind")
         .eq("release_id", releaseId)
         .in("kind", ["deposit", "full_upfront"])
         .neq("status", "canceled")
@@ -74,7 +80,12 @@ Deno.serve(async (req) => {
     }
     const { data: existing } = await existingQuery.maybeSingle();
     if (existing?.status === "paid") return json({ invoice_id: existing.id, public_url: existing.public_url, status: "paid", reused: true });
-    if (existing?.square_invoice_id && existing.public_url) {
+    const hosted = body.hosted === true;
+    // Approval stores a Square order only. The hosted invoice waits until someone asks for it.
+    if (!hosted && existing?.square_order_id) {
+      return json({ invoice_id: existing.id, public_url: existing.public_url || null, order_id: existing.square_order_id, status: existing.status, reused: true });
+    }
+    if (hosted && existing?.square_invoice_id && existing.public_url) {
       return json({ invoice_id: existing.id, public_url: existing.public_url, status: existing.status, reused: true });
     }
 
@@ -108,23 +119,33 @@ Deno.serve(async (req) => {
 
     const location = squareLocationId(Deno.env.get("SQUARE_LOCATION_ID"));
     if (!location || !customerId) return json({ error: "Square location or customer is missing" }, 500);
-    const order = await square("/v2/orders", {
-      idempotency_key: `${idem.slice(0, 40)}o`,
-      order: {
-        location_id: location,
-        reference_id: rowId,
-        customer_id: customerId,
-        line_items: [{ name: fields.title, quantity: "1", base_price_money: { amount: fields.amount, currency: "CAD" } }],
-      },
-    }, idem);
+    let orderId = existing?.square_order_id as string | undefined;
+    if (!orderId) {
+      const order = await square("/v2/orders", {
+        idempotency_key: `${idem.slice(0, 40)}o`,
+        order: {
+          location_id: location,
+          reference_id: rowId,
+          customer_id: customerId,
+          line_items: [{ name: fields.title, quantity: "1", base_price_money: { amount: fields.amount, currency: "CAD" } }],
+        },
+      }, idem);
+      orderId = order.order?.id;
+    }
+    if (!hosted) {
+      await sb.from("rz_invoices").update({
+        square_order_id: orderId, status: "unpaid", kind: fields.kind, amount_cents: fields.amount,
+      }).eq("id", rowId);
+      return json({ invoice_id: rowId, order_id: orderId, public_url: null, status: "unpaid" });
+    }
     const invoice = await square("/v2/invoices", {
       idempotency_key: `${idem.slice(0, 40)}i`,
       invoice: {
         location_id: location,
-        order_id: order.order?.id,
+        order_id: orderId,
         primary_recipient: { customer_id: customerId },
         payment_requests: [{ request_type: "BALANCE", due_date: fields.dueOn || new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10) }],
-        delivery_method: "EMAIL",
+        delivery_method: "SHARE_MANUALLY",
         accepted_payment_methods: { card: true },
         title: fields.title,
         description: fields.description,
@@ -134,7 +155,7 @@ Deno.serve(async (req) => {
     const inv = published.invoice || invoice.invoice;
     // Keep the kind that was billed. A milestone must not be rewritten as full payment.
     await sb.from("rz_invoices").update({
-      square_order_id: order.order?.id, square_invoice_id: inv.id, square_invoice_version: inv.version,
+      square_order_id: orderId, square_invoice_id: inv.id, square_invoice_version: inv.version,
       public_url: inv.public_url || null, status: "unpaid", kind: fields.kind, amount_cents: fields.amount,
     }).eq("id", rowId);
     return json({ invoice_id: rowId, public_url: inv.public_url || null, status: "unpaid" });

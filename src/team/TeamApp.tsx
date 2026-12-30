@@ -15,6 +15,7 @@ import LiveEditor from "./pages/LiveEditor";
 import InvestAdmin from "./pages/InvestAdmin";
 import Projects from "./pages/Projects";
 import ProjectDetail from "./pages/ProjectDetail";
+import AdminProject from "./admin-project/AdminProject";
 import Catalog from "./pages/Catalog";
 import SiteContent from "./pages/SiteContent";
 import Requests from "./pages/Requests";
@@ -113,6 +114,8 @@ export default function TeamApp() {
         <Route path="priorities" element={<Navigate to="/" replace />} />
         <Route path="crm" element={<RequireSection path="/crm"><CRM /></RequireSection>} />
         <Route path="projects" element={<Projects />} />
+        {/* Client workspace admin sits beside the older ledger route. */}
+        <Route path="projects/client/:id" element={<AdminProject />} />
         <Route path="projects/:id" element={<ProjectDetail />} />
         <Route path="catalog" element={<Catalog />} />
         <Route path="intake" element={<Navigate to="/projects?tab=inbox" replace />} />

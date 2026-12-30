@@ -12,6 +12,9 @@ html.rz-start #rz-ink { display: none !important; }
   color: #231F20;
 }
 .rz-flow.rz-lab.rz-start > .rz-ft { display: none; }
+/* Keep Start on the first screen even if the mesh canvas grows with the document. */
+html.rz-start, html.rz-start body { overflow-x: hidden; }
+html.rz-start .spectrum-bg { position: fixed; height: 100% !important; min-height: 100%; }
 .rz-flow.rz-lab.rz-start .rz-stage {
   display: grid;
   align-content: safe center;

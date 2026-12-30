@@ -1,5 +1,5 @@
 -- Close a Rhoze handoff after the app publishes the pitch.
--- Numbered 0073 because 0072 is Rhoze points. Safe to re-run. Does not delete rows.
+-- Numbered 0074 because 0073 is client workspace Phase 1 on main. Safe to re-run. Does not delete rows.
 
 alter table public.rz_handoffs add column if not exists pitch_id text;
 

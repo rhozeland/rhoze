@@ -31,9 +31,11 @@ Deno.serve(async (req) => {
   // A burst of messages still saves. Email to the team inbox stops after a handful.
   if ((recent.count || 0) > 5) return json({ emailed: false, via: "rate_limited" });
 
-  const { data: release } = await admin.from("releases").select("id,title,user_id,creator_email").eq("id", releaseId).maybeSingle();
+  const { data: release } = await admin.from("releases").select("id,title,user_id,creator_email,email_notifications_enabled").eq("id", releaseId).maybeSingle();
   if (!release) return json({ error: "not found" }, 404);
   const fromClient = release.user_id === user.id;
+  // Client mail stays off until the team turns it on for that project.
+  if (!fromClient && !release.email_notifications_enabled) return json({ emailed: false, via: "project_off" });
   const to = fromClient ? "collab@rhozeland.com" : String(release.creator_email || "");
   const line = fromClient
     ? `A client wrote on ${release.title || "a project"}. Open the workspace to reply.`

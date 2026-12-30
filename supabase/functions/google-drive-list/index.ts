@@ -48,10 +48,12 @@ Deno.serve(async (req) => {
   // Build query: scope to a folder, optionally filter by name.
   const parts: string[] = ["trashed = false"];
   const parent = (body.folderId || "root").replace(/[^a-zA-Z0-9_-]/g, "");
-  parts.push(`'${parent}' in parents`);
+  // A name search looks across folders the team can open, so the picker is not stuck at Drive root.
+  if (!(body.q && body.q.trim() && !body.folderId)) parts.push(`'${parent}' in parents`);
   if (body.q && body.q.trim()) {
     const safe = body.q.trim().replace(/'/g, "\\'").slice(0, 100);
     parts.push(`name contains '${safe}'`);
+    parts.push("mimeType = 'application/vnd.google-apps.folder'");
   }
 
   const params = new URLSearchParams({

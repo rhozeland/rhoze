@@ -1,5 +1,5 @@
 -- Close a Rhoze handoff after the app publishes the pitch.
--- Matches drizzle 0073_handoff_complete.sql. Safe to re-run. Does not delete rows.
+-- Matches drizzle 0074_handoff_complete.sql. Safe to re-run. Does not delete rows.
 
 alter table public.rz_handoffs add column if not exists pitch_id text;
 

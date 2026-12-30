@@ -1,0 +1,60 @@
+/* Admin project view. Same ink, paper, and yellow as the client room. */
+.rz-admin-project { color: #231F20; font-family: Inter, system-ui, sans-serif; display: grid; gap: 16px; }
+.rz-admin-strip {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  background: #fff; border: 1px solid #E5E7EB; border-radius: 16px; padding: 12px;
+}
+.rz-admin-project h1 { margin: 0; font-size: 28px; line-height: 32px; font-weight: 500; letter-spacing: -0.03em; }
+.rz-admin-back { margin: 0; }
+.rz-admin-back a { color: #231F20; font: 500 14px Inter, sans-serif; }
+.rz-admin-search { display: flex; gap: 8px; align-items: center; }
+.rz-admin-search input { flex: 1; }
+.rz-admin-folder { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.rz-admin-scope { white-space: pre-wrap; margin: 0; }
+.rz-admin-project .rz-line-table { display: grid; }
+.rz-admin-project .rz-line-item {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px;
+  padding: 8px 0; border-top: 1px solid #E5E7EB;
+}
+.rz-admin-project .rz-line-item span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.rz-admin-project .rz-line-item.is-total { font-weight: 600; }
+.rz-admin-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; }
+.rz-admin-card { background: #fff; border: 1px solid #E5E7EB; border-radius: 16px; padding: 16px; display: grid; gap: 10px; }
+.rz-admin-card h2 { margin: 0; font-size: 1.1rem; }
+.rz-admin-pill {
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 0; border-radius: 999px; min-height: 40px; padding: 0 14px;
+  background: #231F20; color: #F4F6F7; font: 500 14px Inter, sans-serif; cursor: pointer;
+  min-height: 44px;
+  text-decoration: none;
+}
+.rz-admin-pill.accent { background: #FAE704; color: #231F20; }
+.rz-admin-pill.quiet { background: #F4F6F7; color: #231F20; }
+.rz-admin-project input, .rz-admin-project textarea, .rz-admin-project select {
+  width: 100%; border: 1px solid #E5E7EB; border-radius: 12px; padding: 10px 12px; font: 400 14px Inter, sans-serif; color: #231F20; background: #fff;
+}
+.rz-admin-amount { font-variant-numeric: tabular-nums; font-weight: 600; }
+.rz-status-pill {
+  display: inline-flex; align-items: center; border-radius: 999px; padding: 4px 10px;
+  background: #231F20; color: #F4F6F7; font: 500 12px Inter, sans-serif;
+}
+.rz-status-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.rz-status-strip div { background: #fff; border: 1px solid #E5E7EB; border-radius: 16px; padding: 12px 14px; }
+.rz-status-strip small { display: block; color: #5A5758; }
+.rz-admin-card label { display: grid; gap: 8px; font: 500 14px Inter, sans-serif; }
+.rz-line-head, .rz-line-row { display: grid; grid-template-columns: 1.6fr 0.5fr 0.8fr; gap: 8px; }
+.rz-phase-list { display: grid; gap: 10px; }
+.rz-phase-item {
+  display: grid; grid-template-columns: 1.4fr 1fr 1fr auto; gap: 8px; align-items: end;
+  border: 1px solid #E5E7EB; border-radius: 16px; padding: 12px; background: #F4F6F7;
+}
+.rz-email-toggle { display: flex !important; align-items: center; gap: 10px; }
+.rz-email-toggle input { width: auto; }
+@media (max-width: 800px) {
+  .rz-admin-grid, .rz-status-strip, .rz-phase-item, .rz-line-head, .rz-line-row { grid-template-columns: 1fr; }
+  .rz-admin-project .rz-file-row { grid-template-columns: minmax(0, 1fr); }
+}
+.rz-admin-project .rz-file-row { grid-template-columns: minmax(0, 1fr) auto auto auto; }
+@media (max-width: 800px) {
+  .rz-admin-project .rz-file-row { grid-template-columns: minmax(0, 1fr); }
+}

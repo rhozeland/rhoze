@@ -18,6 +18,14 @@ Deno.serve(async (req) => {
   const { data: rel } = await sb.from("releases").select("user_id").eq("id", inv.release_id).maybeSingle();
   const { data: team } = await sb.rpc("is_team_member", { _user_id: user.id });
   if (rel?.user_id !== user.id && !team) return json({ error: "Not your invoice" }, 403);
-  if (!inv.public_url) return json({ error: "The invoice is not ready to pay yet" }, 409);
-  return json({ public_url: inv.public_url, status: inv.status });
+  if (inv.public_url) return json({ public_url: inv.public_url, status: inv.status });
+  // Hosted invoice is created only when the client asks for it.
+  const created = await fetch(`${url}/functions/v1/square-create-invoice`, {
+    method: "POST",
+    headers: { Authorization: auth, "Content-Type": "application/json" },
+    body: JSON.stringify({ release_id: inv.release_id, hosted: true }),
+  });
+  const data = await created.json().catch(() => ({}));
+  if (!data.public_url) return json({ error: data.error || "The invoice is not ready to pay yet" }, 409);
+  return json({ public_url: data.public_url, status: data.status || inv.status });
 });

@@ -1,5 +1,5 @@
--- Rhoze handoff complete apply file. Run this once in the SQL editor after 0072.
--- Matches drizzle 0073_handoff_complete.sql / supabase 20270102000000_handoff_complete.sql.
+-- Rhoze handoff complete apply file. Run this once in the SQL editor after 0072 and 0073.
+-- Matches drizzle 0074_handoff_complete.sql / supabase 20270102000000_handoff_complete.sql.
 -- Safe to re-run. Does not delete rows.
 
 alter table public.rz_handoffs add column if not exists pitch_id text;

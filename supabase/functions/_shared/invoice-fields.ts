@@ -21,7 +21,7 @@ export type InvoiceFields = {
   milestoneId: string | null;
 };
 
-/** Clients always pay the accepted proposal. Team may bill a milestone or a change order. */
+/** Clients always pay the approved estimate. Team may bill a milestone or a change order. */
 export function deriveInvoiceFields(input: InvoiceFieldInput): InvoiceFields {
   const proposalAmount = Math.round(Number(input.proposalPrice || 0));
   const titleFromRelease = String(input.releaseTitle || "Project invoice").slice(0, 200);

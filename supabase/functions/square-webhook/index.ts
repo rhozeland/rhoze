@@ -2,6 +2,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { squareSignature, squareWebhookUrl, timingSafeEqual } from "../_shared/square.ts";
 import { paidAmountMatches, paidCentsFromEvent } from "../_shared/invoice-fields.ts";
+import { webhookMayWriteStatus } from "../_shared/payment-guard.ts";
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("ok", { status: 200 });
@@ -23,15 +24,19 @@ Deno.serve(async (req) => {
   if (dup) return new Response("event store failed", { status: 500 });
 
   const invoice = event.data?.object?.invoice;
+  const payment = event.data?.object?.payment;
   const squareId = invoice?.id || event.data?.id;
-  if (squareId && ["invoice.payment_made", "invoice.updated", "invoice.canceled", "invoice.refunded", "payment.updated"].includes(event.type)) {
-    const status = String(invoice?.status || "").toUpperCase();
-    const mapped = status === "PAID" ? "paid" : status === "CANCELED" ? "canceled" : status === "REFUNDED" ? "refunded" : status === "PARTIALLY_PAID" ? "partially_paid" : status === "UNPAID" ? "unpaid" : null;
+  const orderId = payment?.order_id || invoice?.order_id;
+  if ((squareId || orderId) && ["invoice.payment_made", "invoice.updated", "invoice.canceled", "invoice.refunded", "payment.updated"].includes(event.type)) {
+    const status = String(invoice?.status || payment?.status || "").toUpperCase();
+    const mapped = status === "PAID" || status === "COMPLETED" ? "paid" : status === "CANCELED" ? "canceled" : status === "REFUNDED" ? "refunded" : status === "PARTIALLY_PAID" ? "partially_paid" : status === "UNPAID" ? "unpaid" : null;
     if (mapped || event.type === "invoice.payment_made") {
       const next = event.type === "invoice.payment_made" || mapped === "paid" ? "paid" : mapped;
       if (next) {
-        const { data: row } = await sb.from("rz_invoices").select("id,kind,release_id,milestone_id,amount_cents").eq("square_invoice_id", squareId).maybeSingle();
-        const payment = event.data?.object?.payment;
+        const cols = "id,kind,release_id,milestone_id,amount_cents,status,square_invoice_id,square_order_id";
+        let row = squareId ? (await sb.from("rz_invoices").select(cols).eq("square_invoice_id", squareId).maybeSingle()).data : null;
+        if (!row && orderId) row = (await sb.from("rz_invoices").select(cols).eq("square_order_id", orderId).maybeSingle()).data;
+        if (row && !webhookMayWriteStatus(row.status, next)) return new Response("ok", { status: 200 });
         const paymentId = payment?.id || invoice?.payment_requests?.[0]?.uid;
         const paidCents = paidCentsFromEvent(invoice, payment);
         const amountOk = row ? paidAmountMatches(Number(row.amount_cents), paidCents) : false;
@@ -40,7 +45,8 @@ Deno.serve(async (req) => {
           const patch: Record<string, unknown> = { status: next, square_invoice_version: invoice?.version ?? null };
           if (next === "paid") patch.paid_at = new Date().toISOString();
           if (invoice?.public_url) patch.public_url = invoice.public_url;
-          await sb.from("rz_invoices").update(patch).eq("square_invoice_id", squareId);
+          if (row?.id) await sb.from("rz_invoices").update(patch).eq("id", row.id);
+          else if (squareId) await sb.from("rz_invoices").update(patch).eq("square_invoice_id", squareId);
           if (row && paymentId && next === "paid" && amountOk) {
             await sb.from("rz_payments").upsert({
               invoice_id: row.id,
@@ -53,9 +59,9 @@ Deno.serve(async (req) => {
           if (row && next === "paid" && amountOk && (row.kind === "deposit" || row.kind === "full_upfront" || row.kind === "balance")) {
             const advanced = await sb.rpc("rz_on_deposit_paid", { p_release: row.release_id });
             if (advanced.error) await sb.from("releases").update({ client_status: "in_production" }).eq("id", row.release_id);
-            const { data: rel } = await sb.from("releases").select("creator_email,title").eq("id", row.release_id).maybeSingle();
+            const { data: rel } = await sb.from("releases").select("creator_email,title,email_notifications_enabled").eq("id", row.release_id).maybeSingle();
             // Email is best-effort. A failed send must not undo a confirmed payment.
-            if (rel?.creator_email) {
+            if (rel?.creator_email && rel.email_notifications_enabled) {
               const { sendCollabEmail } = await import("../_shared/collab-email.ts");
               await sendCollabEmail({
                 to: rel.creator_email,

@@ -2,6 +2,7 @@
 // This path does not read or replay email_send_log, pending queues, or the dead-letter queue.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { stripHeader, utf8Base64Url } from "./mail-encode.ts";
+import { maySendWorkspaceEmail } from "./workspace-email.ts";
 
 const cors = { "Content-Type": "application/json" };
 
@@ -14,6 +15,26 @@ export async function sendCollabEmail(opts: {
   const to = stripHeader(opts.to);
   if (!to.includes("@")) return { ok: false, via: "none", error: "missing recipient" };
   const key = stripHeader(opts.idempotencyKey);
+  // Allowlist is the default. A blocked address is logged and never mailed.
+  const gate = maySendWorkspaceEmail({
+    to,
+    mode: Deno.env.get("WORKSPACE_EMAIL_MODE"),
+    allowlist: Deno.env.get("WORKSPACE_EMAIL_ALLOWLIST"),
+  });
+  if (!gate.send) {
+    const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
+    const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+    if (supabaseUrl && service) {
+      const admin = createClient(supabaseUrl, service);
+      await admin.from("email_dry_run_log").insert({
+        recipient: to,
+        subject: stripHeader(opts.subject),
+        reason: gate.reason,
+        idempotency_key: key,
+      }).then(() => null).catch(() => null);
+    }
+    return { ok: true, via: "blocked", error: gate.reason };
+  }
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
   const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";

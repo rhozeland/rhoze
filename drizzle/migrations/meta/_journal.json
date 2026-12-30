@@ -481,8 +481,15 @@
     {
       "idx": 73,
       "version": "7",
+      "when": 1798713600000,
+      "tag": "0073_client_workspace_phase1",
+      "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "7",
       "when": 1798848000000,
-      "tag": "0073_handoff_complete",
+      "tag": "0074_handoff_complete",
       "breakpoints": true
     }
   ]

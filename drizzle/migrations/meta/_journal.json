@@ -484,6 +484,13 @@
       "when": 1798632000000,
       "tag": "0074_staff_completion_paystubs",
       "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "7",
+      "when": 1798800000000,
+      "tag": "0075_workspace_cron_and_file_kinds",
+      "breakpoints": true
     }
   ]
 }

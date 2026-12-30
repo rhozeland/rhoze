@@ -5,6 +5,7 @@ import { canStartInPagePay, declineLeavesPayable, paymentIdempotencyKey, visible
 import { defaultAttachAudience, drivePreviewUrl, shouldProxyDriveBytes, visibleBrowseFiles } from "../../supabase/functions/_shared/file-access";
 import { clientReaderPermissionId, driveShareBody, driveShareGatewayPath, driveShareIsSafe, shouldRevokeDriveShare } from "../../supabase/functions/_shared/drive-share";
 import { maySendWorkspaceEmail, workspaceEmailMode } from "../../supabase/functions/_shared/workspace-email";
+import { cronRequestAllowed } from "../../supabase/functions/_shared/cron-auth";
 import { checkoutCanInvoice, checkoutCanPay, checkoutCopy } from "./checkout-state";
 import { fileShowsThumb, fileTypeLabel } from "./client-access";
 
@@ -161,5 +162,30 @@ describe("phase 1 source guards", () => {
     expect(readFileSync("src/create/client-workspace.tsx", "utf8")).not.toContain("LiquidBoard");
     expect(readFileSync("src/create/WorkspaceChat.tsx", "utf8")).toContain("Share board");
     expect(readFileSync("src/create/WorkspaceChat.tsx", "utf8")).toContain("rz-attach-menu");
+  });
+});
+
+describe("empty overview and cron auth", () => {
+  it("keeps the empty plan sentence in the progress card and hides the client Continue strip", () => {
+    const dash = readFileSync("src/create/ProjectDashboard.tsx", "utf8");
+    const page = readFileSync("src/create/client-workspace.tsx", "utf8");
+    expect(dash).toContain("Your plan shows here once the stages are posted.");
+    expect(dash).not.toContain("Plan not posted");
+    expect(page).not.toContain("The plan appears here when Rhozeland publishes the stages.");
+    expect(page).not.toContain("TakeToRhozeOS");
+    expect(page).toContain("cover={blank ? null");
+  });
+
+  it("accepts a matching cron secret and rejects blank secrets", () => {
+    expect(cronRequestAllowed({ secretHeader: "cron-secret", expectedSecret: "cron-secret", authorization: "", serviceRole: "" })).toBe(true);
+    expect(cronRequestAllowed({ secretHeader: "", expectedSecret: "", authorization: "", serviceRole: "" })).toBe(false);
+    expect(cronRequestAllowed({ secretHeader: "cron-secret", expectedSecret: "", authorization: "", serviceRole: "" })).toBe(false);
+    expect(cronRequestAllowed({ secretHeader: "wrong", expectedSecret: "cron-secret", authorization: "", serviceRole: "service" })).toBe(false);
+    expect(cronRequestAllowed({ secretHeader: null, expectedSecret: "cron-secret", authorization: "Bearer service", serviceRole: "service" })).toBe(true);
+    const sql = readFileSync("docs/apply_workspace_cron_and_file_kinds.sql", "utf8");
+    expect(sql).toContain("workspace_cron_secret");
+    expect(sql).toContain("x-cron-secret");
+    expect(sql).toContain("'folder', 'drive'");
+    expect(sql).not.toMatch(/WORKSPACE_CRON_SECRET\s*=/);
   });
 });

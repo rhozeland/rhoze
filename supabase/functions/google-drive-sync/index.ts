@@ -1,12 +1,13 @@
 // Walks a project's Drive folder and stores file rows. Team or cron may run it.
 // Clients never pass a folder id. Bytes are not copied here.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { cronRequestAllowed } from "../_shared/cron-auth.ts";
 import { cleanDriveId, folderFromProject } from "../_shared/drive-scope.ts";
 import { defaultAttachAudience } from "../_shared/file-access.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-cron-secret",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 const GATEWAY = "https://connector-gateway.lovable.dev/google_drive/drive/v3";
@@ -53,7 +54,13 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   const auth = req.headers.get("Authorization") || "";
   const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
-  const cron = auth === `Bearer ${service}` || req.headers.get("x-cron-secret") === (Deno.env.get("WORKSPACE_CRON_SECRET") || "");
+  // pg_cron sends x-cron-secret. A blank secret is rejected, even if the header is also blank.
+  const cron = cronRequestAllowed({
+    secretHeader: req.headers.get("x-cron-secret"),
+    expectedSecret: Deno.env.get("WORKSPACE_CRON_SECRET") || "",
+    authorization: auth,
+    serviceRole: service,
+  });
   const admin = createClient(Deno.env.get("SUPABASE_URL")!, service);
   let team = cron;
   let userId = "";

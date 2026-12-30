@@ -32,9 +32,9 @@ export default function ProjectDashboard({
   const cards = projectMetrics(metrics);
   return (
     <div className="rz-overview">
-      {/* The cover keeps the face in frame. A missing cover keeps the title on ink. */}
+      {/* The cover keeps the face in frame. A missing cover is a short ink band with the mark and title. */}
       <header className={`rz-project-hero${cover ? "" : " is-plain"}`}>
-        {cover ? <img src={cover} alt="" style={{ objectPosition: coverFocus }} /> : null}
+        {cover ? <img src={cover} alt="" style={{ objectPosition: coverFocus }} /> : <img className="rz-project-mark" src="/images/logo-white.webp" alt="" />}
         <div className="rz-project-hero-copy">
           <p>{statusLabel}</p>
           <h1>{title}</h1>
@@ -50,8 +50,15 @@ export default function ProjectDashboard({
           )}
           <div>
             <small>Progress</small>
-            <b>{progress ? progress.label : "Plan not posted"}</b>
-            <span>{paid ? "Phases done" : "Planned stages"}</span>
+            {progress ? (
+              <>
+                <b>{progress.label}</b>
+                <span>{paid ? "Phases done" : "Planned stages"}</span>
+              </>
+            ) : (
+              // No stages yet. One readable sentence, and no empty "Phases done" label.
+              <p className="rz-plan-empty">Your plan shows here once the stages are posted.</p>
+            )}
           </div>
           {next?.due_on && (
             <div className="rz-hero-due">

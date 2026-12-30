@@ -7102,6 +7102,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      rz_check_cron_secret: { Args: { candidate: string }; Returns: boolean }
       rz_deadline_reminders: {
         Args: Record<PropertyKey, never>
         Returns: number

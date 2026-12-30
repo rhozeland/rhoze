@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -9,35 +10,65 @@ import { CheckCircle2, ClipboardList, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PROVINCES } from "../lib/payroll";
 import { toCents } from "../lib/format";
+import { scrollToStaffField } from "../lib/staffCompletion";
 
 const dollars = (c?: number | null) => (c ? String(c / 100) : "");
 
 /** Each team member fills in their own payroll setup, with plain instructions. */
-export default function MyPayrollSetup({ userId }: { userId: string }) {
+export default function MyPayrollSetup({ userId, preview }: { userId: string; preview?: boolean }) {
   const qc = useQueryClient();
-  const { data: prof, isLoading } = useQuery({
+  const [params] = useSearchParams();
+  const fieldTarget = params.get("field");
+  const { data: liveProf, isLoading } = useQuery({
     queryKey: ["my_payroll_profile", userId],
-    enabled: !!userId,
+    enabled: !!userId && !preview,
     queryFn: async () => (await supabase.from("payroll_profiles").select("*").eq("user_id", userId).maybeSingle()).data,
   });
+  // Preview has no payroll row, so the form stays open for the missing-field links.
+  const prof = preview ? null : liveProf;
   const done = !!prof;
-  const [open, setOpen] = useState(false);
-  const [f, setF] = useState({ worker: "", province: "ON", fed: "", prov: "", extra: "", sin: "" });
+  const [open, setOpen] = useState(!!preview || !!fieldTarget);
+  const [f, setF] = useState({ worker: "", province: "ON", fed: "", prov: "", extra: "", sin: "", payEmail: "", payMethod: "" });
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    if (prof) setF({ worker: prof.worker_type, province: prof.province, fed: dollars(prof.td1_federal_cents), prov: dollars(prof.td1_provincial_cents), extra: dollars(prof.extra_tax_cents), sin: prof.sin_last4 ?? "" });
+    if (prof) setF({ worker: prof.worker_type, province: prof.province, fed: dollars(prof.td1_federal_cents), prov: dollars(prof.td1_provincial_cents), extra: dollars(prof.extra_tax_cents), sin: "", payEmail: prof.payment_email ?? "", payMethod: prof.payment_method ?? "" });
   }, [prof]);
 
-  if (isLoading) return null;
+  useEffect(() => {
+    if (fieldTarget) setOpen(true);
+  }, [fieldTarget]);
+
+  useEffect(() => {
+    if (!fieldTarget || (!preview && isLoading)) return;
+    const timer = window.setTimeout(() => { scrollToStaffField(fieldTarget); }, 80);
+    return () => window.clearTimeout(timer);
+  }, [fieldTarget, preview, isLoading, open]);
+
+  if (!preview && isLoading) return null;
   const save = async () => {
+    if (preview) {
+      toast({ title: "Preview only", description: "Sample payroll setup is not saved." });
+      return;
+    }
     if (!f.worker) return toast({ title: "Pick employee or contractor first", variant: "destructive" });
     setSaving(true);
     const { error } = await (supabase as any).rpc("payroll_save_my_setup", {
       p_worker_type: f.worker, p_province: f.province,
       p_td1_federal_cents: toCents(f.fed || "0"), p_td1_provincial_cents: toCents(f.prov || "0"),
-      p_extra_tax_cents: toCents(f.extra || "0"), p_sin_last4: f.sin.trim() || null,
+      p_extra_tax_cents: toCents(f.extra || "0"), p_sin_last4: null,
     });
+    if (!error) {
+      // Payment email is saved on its own so a blank SIN field never wipes last 4.
+      const pay = await (supabase as any).rpc("payroll_save_my_pay_details", {
+        p_payment_email: f.payEmail.trim() || null,
+        p_payment_method: f.payMethod.trim() || null,
+      });
+      if (pay.error) {
+        setSaving(false);
+        return toast({ title: "Couldn't save payment details", description: pay.error.message, variant: "destructive" });
+      }
+    }
     setSaving(false);
     if (error) return toast({ title: "Couldn't save", description: error.message, variant: "destructive" });
     toast({ title: "Payroll setup saved" });
@@ -47,7 +78,8 @@ export default function MyPayrollSetup({ userId }: { userId: string }) {
 
   if (done && !open) return (
     <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card p-3 text-sm">
-      <span className="flex items-center gap-2"><CheckCircle2 size={16} className="text-primary" /> Payroll setup done · {prof.worker_type === "employee" ? "Employee" : "Contractor"}, {prof.province}</span>
+      {/* Last 4 is not a full SIN. Say which of those two facts is actually stored. */}
+      <span className="flex items-center gap-2"><CheckCircle2 size={16} className="text-primary" /> Payroll setup done · {prof.worker_type === "employee" ? "Employee" : "Contractor"}, {prof.province}{prof.sin_on_file ? " · SIN received" : prof.sin_last4 ? " · SIN last 4 on file" : ""}</span>
       <Button size="sm" variant="outline" className="h-8 text-xs" onClick={() => setOpen(true)}>Edit</Button>
     </div>
   );
@@ -102,10 +134,27 @@ export default function MyPayrollSetup({ userId }: { userId: string }) {
         </div>
       )}
 
-      <div className="space-y-1.5">
-        <Label className="text-xs">{f.worker === "employee" ? "4" : "3"}. Last 4 digits of your SIN (optional)</Label>
-        <Input className="sm:w-32" inputMode="numeric" maxLength={4} placeholder="1234" value={f.sin} onChange={(e) => setF({ ...f, sin: e.target.value.replace(/\D/g, "") })} />
-        <p className="text-[11px] text-muted-foreground">Shown on your T4 matching. Never enter your full SIN here.</p>
+      <div className="space-y-1.5" id="field-payment-method">
+        <Label className="text-xs">{f.worker === "employee" ? "4" : "3"}. Payment method</Label>
+        <select value={f.payMethod} onChange={(e) => setF({ ...f, payMethod: e.target.value })} className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground sm:w-60">
+          <option value="">Pick a method</option>
+          {["QuickBooks", "Interac e-Transfer", "Cash", "Cheque", "Equity", "Other"].map((method) => (
+            <option key={method} value={method}>{method}</option>
+          ))}
+        </select>
+      </div>
+
+      <div className="space-y-1.5" id="field-payment-email">
+        <Label className="text-xs">{f.worker === "employee" ? "5" : "4"}. Payment email</Label>
+        <Input type="email" placeholder="you@example.com" value={f.payEmail} onChange={(e) => setF({ ...f, payEmail: e.target.value })} />
+        <p className="text-[11px] text-muted-foreground">Where payroll sends your pay. Only you and finance can see it.</p>
+      </div>
+
+      <div className="space-y-1.5" id="field-sin">
+        <Label className="text-xs">{f.worker === "employee" ? "6" : "5"}. SIN for T4s</Label>
+        {/* Full SIN is given privately to the owner. The portal stores only a received flag. */}
+        <p className="text-sm">{prof?.sin_on_file ? "Finance has marked your SIN as received." : "Give your full SIN privately to the owner. Do not type it here."}</p>
+        <p className="text-[11px] text-muted-foreground">T4s need the full SIN. This portal does not store a full SIN. Finance marks it received after the owner has it.</p>
       </div>
 
       <div className="flex gap-2">

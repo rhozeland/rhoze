@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -8,9 +8,9 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 import { toast } from "@/hooks/use-toast";
-import { Plus, FileText, Receipt, Pencil, Loader2 } from "lucide-react";
+import { Plus, Pencil, Loader2 } from "lucide-react";
 import { useAuth } from "../lib/auth";
-import { formatCents, formatDate } from "../lib/format";
+import { formatDate, torontoToday } from "../lib/format";
 import { cn } from "@/lib/utils";
 import PayrollRun from "../components/PayrollRun";
 import PayrollSetup from "../components/PayrollSetup";
@@ -18,15 +18,12 @@ import RemittanceReport from "../components/RemittanceReport";
 import MyPayrollSetup from "../components/MyPayrollSetup";
 import TimesheetEditor from "../components/TimesheetEditor";
 import TimesheetReview from "../components/TimesheetReview";
-import { downloadPayStub } from "../lib/payStubPdf";
 import { usePayrollSettings } from "../lib/payrollSettings";
 import { nextBiweeklyAfter, periodLooksPast } from "../lib/timesheetStandard";
 import { PREVIEW_MEMBER_ID, previewPastPeriod, previewPeriod } from "../lib/timesheetPreview";
 import { useFinanceAccess } from "../lib/financeAccess";
-import { resolveStubPeriod } from "../lib/stubPeriod";
-import PayStubPreview from "../components/PayStubPreview";
-import { calcPayroll, DEFAULT_PROFILE, EMPTY_YTD } from "../lib/payroll";
-import { TAX_YEARS } from "../lib/taxYears";
+import PayHistory from "../components/PayHistory";
+import { previewPayHistory, previewOpeningVacationCents } from "../lib/payHistoryPreview";
 import {
   Dialog,
   DialogContent,
@@ -71,7 +68,7 @@ export default function TimeAndPay() {
   const [editingPeriodId, setEditingPeriodId] = useState<string | null>(null);
   const [closing, setClosing] = useState(false);
 
-  const { data: livePeriods } = useQuery({
+  const { data: livePeriods, isLoading: periodsLoading } = useQuery({
     queryKey: ["timesheet_periods"],
     enabled: !preview,
     queryFn: async () => {
@@ -100,7 +97,7 @@ export default function TimeAndPay() {
   const periodId = activePeriodId || periods?.[0]?.id || "";
   const activePeriod = periods?.find((p: any) => p.id === periodId);
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = torontoToday();
   const pastOpenPeriods = (periods ?? []).filter((p: any) => periodLooksPast(p, today) && p.is_open !== false);
 
   const [showCloseDialog, setShowCloseDialog] = useState(false);
@@ -301,7 +298,10 @@ export default function TimeAndPay() {
         />
       )}
 
-      {!periodId ? (
+      {!preview && periodsLoading ? (
+        // Wait for the period list before showing the empty Create period form.
+        <div className="text-sm text-muted-foreground border border-dashed border-border rounded-lg p-8 text-center">Loading pay periods…</div>
+      ) : !periodId ? (
         admin ? (
           <div className="space-y-3">
             <div className="text-sm text-muted-foreground border border-dashed border-border rounded-lg p-4 text-center">
@@ -316,7 +316,10 @@ export default function TimeAndPay() {
         )
       ) : safeView === "stubs" ? (
         preview ? (
-          <PreviewPayHistory />
+          <div className="space-y-4">
+            <MyPayrollSetup userId={PREVIEW_MEMBER_ID} preview />
+            <PreviewPayHistory />
+          </div>
         ) : (
           <div className="space-y-4"><MyPayrollSetup userId={user?.id ?? ""} /><MyPayStubs userId={user?.id ?? ""} periods={periods ?? []} /></div>
         )
@@ -384,175 +387,40 @@ function MyPayStubs({ userId, periods }: { userId: string; periods: any[] }) {
       return data ?? [];
     },
   });
-  const periodMap = useMemo(() => new Map(periods.map((period: any) => [period.id, period])), [periods]);
+  const { data: payroll } = useQuery({
+    queryKey: ["my_payroll_profile", userId],
+    enabled: !!userId,
+    queryFn: async () => (await supabase.from("payroll_profiles").select("opening_vacation_balance_cents").eq("user_id", userId).maybeSingle()).data,
+  });
   const personName = profile?.display_name || profile?.alias || profile?.email || user?.email || "Team member";
-  const [periodFilter, setPeriodFilter] = useState("all");
-  const [openStubId, setOpenStubId] = useState<string | null>(null);
 
   if (isLoading || loadingProfile) {
     return <div className="flex items-center gap-2 py-8 text-sm text-muted-foreground"><Loader2 size={15} className="animate-spin" /> Loading pay stubs…</div>;
   }
 
-  if (!stubs?.length) {
-    return (
-      <div className="rounded-lg border border-dashed border-border p-8 text-center">
-        <Receipt size={24} className="mx-auto mb-2 text-muted-foreground" />
-        <p className="text-sm font-medium">No pay stubs yet</p>
-        <p className="mt-1 text-xs text-muted-foreground">Your generated statements will appear here after payroll is processed.</p>
-      </div>
-    );
-  }
-
   return (
-    <div className="space-y-3">
-      <div>
-        <h2 className="text-lg font-semibold">My pay stubs</h2>
-        <p className="text-xs text-muted-foreground">Look back through every statement, filter by period, and download any of them.</p>
-        <Select value={periodFilter} onValueChange={setPeriodFilter}>
-          <SelectTrigger className="mt-2 w-full sm:w-64"><SelectValue placeholder="Filter by period" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All periods</SelectItem>
-            {periods.map((period: any) => <SelectItem key={period.id} value={period.id}>{period.label}</SelectItem>)}
-          </SelectContent>
-        </Select>
-      </div>
-      {(() => { const yr = String(new Date().getFullYear()); const ys = stubs.filter((s: any) => String(s.paid_at || s.created_at).startsWith(yr)); if (!ys.length) return null; const t = (f: (s: any) => number) => ys.reduce((a: number, s: any) => a + (f(s) || 0), 0); return (
-        <div className="grid grid-cols-2 gap-3 rounded-lg border border-border bg-card p-3 sm:grid-cols-5">
-          <StubAmount label={`Gross ${yr}`} value={t((s) => s.gross_cents)} />
-          <StubAmount label="CPP" value={t((s) => s.cpp_cents + s.cpp2_cents)} />
-          <StubAmount label="EI" value={t((s) => s.ei_cents)} />
-          <StubAmount label="Income tax" value={t((s) => s.fed_tax_cents + s.prov_tax_cents)} />
-          <StubAmount label="Net pay" value={t((s) => s.net_cents)} strong />
-        </div>); })()}
-      <div className="overflow-hidden rounded-lg border border-border bg-card">
-        {stubs.filter((stub: any) => {
-          if (periodFilter === "all") return true;
-          if (stub.timesheet_period_id === periodFilter) return true;
-          const period = periodMap.get(periodFilter);
-          if (!period || stub.timesheet_period_id) return false;
-          const resolved = resolveStubPeriod(stub, periodMap);
-          return resolved.pay_date?.slice(0, 10) === String(period.pay_date).slice(0, 10)
-            || (resolved.start_date?.slice(0, 10) === String(period.start_date).slice(0, 10) && resolved.end_date?.slice(0, 10) === String(period.end_date).slice(0, 10));
-        }).map((stub: any) => {
-          const stubPeriod = resolveStubPeriod(stub, periodMap);
-          return (
-            <div key={stub.id} className="flex flex-col gap-3 border-b border-border px-4 py-3 last:border-b-0 sm:flex-row sm:flex-wrap sm:items-center">
-              <div className="flex min-w-[180px] flex-1 items-center gap-3">
-                <div className="grid size-9 shrink-0 place-items-center rounded-md bg-muted text-muted-foreground"><FileText size={16} /></div>
-                <div>
-                  <div className="text-sm font-medium">{stubPeriod.label}</div>
-                  <div className="text-xs text-muted-foreground">Pay date {formatDate(stubPeriod.pay_date)}</div>
-                </div>
-              </div>
-              <div className="grid w-full grid-cols-3 gap-3 text-left sm:min-w-[260px] sm:flex-1 sm:text-right">
-                <StubAmount label="Gross" value={stub.gross_cents} />
-                <StubAmount label="Deductions" value={stub.deductions_cents} />
-                <StubAmount label="Net pay" value={stub.net_cents} strong />
-              </div>
-              <span className={cn("text-[10px] font-semibold uppercase tracking-wider", stub.paid_at ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground")}>
-                {stub.paid_at ? `Paid ${formatDate(stub.paid_at)}` : "Prepared"}
-              </span>
-              <Button size="sm" variant="ghost" onClick={() => setOpenStubId(openStubId === stub.id ? null : stub.id)}>
-                {openStubId === stub.id ? "Hide" : "View"}
-              </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => downloadPayStub({
-                  stub,
-                  person: { name: personName, email: profile?.email || user?.email, job_title: (profile as any)?.job_title, hourly_rate_cents: (profile as any)?.hourly_rate_cents, employment_status: (profile as any)?.employment_status },
-                  period: stubPeriod,
-                  employer,
-                })}
-              >
-                <FileText size={14} /> PDF
-              </Button>
-            </div>
-          );
-        })}
-      </div>
-      {(() => {
-        const stub = stubs.find((row: any) => row.id === openStubId);
-        if (!stub) return null;
-        const stubPeriod = resolveStubPeriod(stub, periodMap);
-        return <PayStubPreview stub={stub} person={{ name: personName, job_title: (profile as any)?.job_title, hourly_rate_cents: (profile as any)?.hourly_rate_cents }} period={stubPeriod} employer={employer} />;
-      })()}
-    </div>
+    <PayHistory
+      stubs={stubs ?? []}
+      periods={periods}
+      person={{ name: personName, email: profile?.email || user?.email, job_title: (profile as any)?.job_title, hourly_rate_cents: (profile as any)?.hourly_rate_cents, employment_status: (profile as any)?.employment_status }}
+      employer={employer}
+      openingVacationCents={Number(payroll?.opening_vacation_balance_cents) || 0}
+    />
   );
 }
 
 function PreviewPayHistory() {
   const { settings: employer } = usePayrollSettings();
-  const [periodFilter, setPeriodFilter] = useState("all");
-  const calc = calcPayroll({
-    earnings_cents: 26_875,
-    expense_cents: 4_200,
-    profile: { ...DEFAULT_PROFILE, province: "ON", vacation_pay_pct: 4, vacation_pay_mode: "paid_each_pay" },
-    ytd: EMPTY_YTD,
-    config: TAX_YEARS[2027],
-  });
-  const stub = {
-    ...calc,
-    hourly_cents: 21_875,
-    flat_cents: 5_000,
-    revshare_cents: 0,
-    worker_type: "employee",
-    province: "ON",
-    pay_frequency: 26,
-    paid_at: "2026-12-30",
-    paid_method: "e-transfer",
-    paid_reference: "PAY-2027-01",
-    ytd: { gross_cents: calc.gross_cents, vacation_cents: calc.vacation_cents, cpp_cents: calc.cpp_cents, cpp2_cents: calc.cpp2_cents, ei_cents: calc.ei_cents, fed_tax_cents: calc.fed_tax_cents, prov_tax_cents: calc.prov_tax_cents, deductions_cents: calc.deductions_cents, expense_cents: calc.expense_cents, employer_cpp_cents: calc.employer_cpp_cents, employer_ei_cents: calc.employer_ei_cents, net_cents: calc.net_cents },
-    breakdown: { hourly_lines: [{ deliverable: "Regular pay", type: "hourly", hours: 8.75, rate_cents: 2500, amount_cents: 21875 }], flat_lines: [{ deliverable: "Harbor Lights title card", amount_cents: 5000 }], vacation_pay_pct: 4, hourly_rate_cents: 2500, job_title: "Sample role" },
-  };
-  const period = { label: "Dec 14 to Dec 27, 2026", start_date: "2026-12-14", end_date: "2026-12-27", pay_date: "2026-12-30" };
-  const older = { label: "Nov 30 to Dec 13, 2026", start_date: "2026-11-30", end_date: "2026-12-13", pay_date: "2026-12-16" };
-  const rows = [
-    { id: "preview-stub-1", period, stub },
-    { id: "preview-stub-0", period: older, stub: { ...stub, paid_at: "2026-12-16", paid_reference: "PAY-2026-25" } },
-  ].filter((row) => periodFilter === "all" || row.period.pay_date === periodFilter);
-  const [openId, setOpenId] = useState(rows[0]?.id ?? "");
-  const open = rows.find((row) => row.id === openId) ?? rows[0];
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-semibold">My pay stubs</h2>
-          <p className="text-xs text-muted-foreground">Sample history for Alex Rivera. Nothing here is a real payment.</p>
-        </div>
-        <Select value={periodFilter} onValueChange={setPeriodFilter}>
-          <SelectTrigger className="w-56"><SelectValue placeholder="Filter by period" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All periods</SelectItem>
-            <SelectItem value="2026-12-30">Dec 14 to Dec 27, 2026</SelectItem>
-            <SelectItem value="2026-12-16">Nov 30 to Dec 13, 2026</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        {rows.map((row) => (
-          <Button key={row.id} size="sm" variant={open?.id === row.id ? "secondary" : "outline"} onClick={() => setOpenId(row.id)}>
-            {row.period.label}
-          </Button>
-        ))}
-      </div>
-      {open && (
-        <>
-          <PayStubPreview stub={open.stub} person={{ name: "Alex Rivera", job_title: "Sample role", hourly_rate_cents: 2500 }} period={open.period} employer={employer} />
-          <Button size="sm" onClick={() => downloadPayStub({ stub: open.stub, person: { name: "Alex Rivera", job_title: "Sample role", hourly_rate_cents: 2500, employment_status: "active" }, period: open.period, employer })}>
-            Download PDF
-          </Button>
-        </>
-      )}
-    </div>
-  );
-}
-
-function StubAmount({ label, value, strong }: { label: string; value: number; strong?: boolean }) {
-  return (
-    <div>
-      <div className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</div>
-      <div className={cn("text-sm tabular-nums", strong && "font-semibold")}>{formatCents(value ?? 0)}</div>
+    <div className="space-y-3">
+      <p className="text-xs text-muted-foreground">Sample history for Alex Rivera. Nothing here is a real payment.</p>
+      <PayHistory
+        stubs={previewPayHistory}
+        periods={[previewPeriod]}
+        person={{ name: "Alex Rivera", job_title: "Sample role", hourly_rate_cents: 2500, employment_status: "active" }}
+        employer={employer}
+        openingVacationCents={previewOpeningVacationCents}
+      />
     </div>
   );
 }
@@ -570,7 +438,8 @@ function defaultBiweeklyPeriod() {
   start.setDate(ANCHOR_START.getDate() + cyclesAhead * 14);
   const end = new Date(start); end.setDate(start.getDate() + 13);
   const pay = new Date(end); pay.setDate(end.getDate() + PAYDAY_OFFSET_DAYS);
-  const iso = (d: Date) => d.toISOString().slice(0, 10);
+  // Use the Toronto calendar day so an evening default does not jump to tomorrow UTC.
+  const iso = (d: Date) => torontoToday(d);
   const fmt = (d: Date) => d.toLocaleDateString("en-CA", { month: "short", day: "numeric" });
   return {
     label: `${fmt(start)} – ${fmt(end)}, ${end.getFullYear()}`,

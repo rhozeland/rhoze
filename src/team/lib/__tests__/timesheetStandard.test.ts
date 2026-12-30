@@ -1,8 +1,10 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
+  dayInsidePeriod,
   flagTimesheet,
   nextBiweeklyAfter,
+  typedDecimal,
   entryWageCents,
   payrollTotals,
   sentenceOk,
@@ -70,6 +72,20 @@ describe("timesheet standard", () => {
     expect(flags.some((f) => f.code === "vague" || f.code === "short")).toBe(true);
     expect(flags.some((f) => f.code === "missing_proof")).toBe(true);
     expect(flags.some((f) => f.code === "overlap")).toBe(true);
+  });
+
+  it("puts a new block on the period when today is already past the end", () => {
+    expect(dayInsidePeriod("2026-12-30", "2026-12-16", "2026-12-29")).toBe("2026-12-29");
+    expect(dayInsidePeriod("2026-12-20", "2026-12-16", "2026-12-29")).toBe("2026-12-20");
+    expect(dayInsidePeriod("2026-12-15", "2026-12-16", "2026-12-29")).toBe("2026-12-16");
+  });
+
+  it("lets hours stay blank while someone is retyping them", () => {
+    expect(typedDecimal("")).toBe("");
+    expect(typedDecimal("3.")).toBe("3.");
+    expect(typedDecimal("06")).toBe("06");
+    expect(typedDecimal("3.5")).toBe("3.5");
+    expect(typedDecimal("3a")).toBeNull();
   });
 
   it("builds the next biweekly window without deleting the last one", () => {

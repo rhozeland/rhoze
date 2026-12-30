@@ -20,17 +20,21 @@ export default function WhatsNew({ preview }: { preview?: boolean }) {
   useEffect(() => {
     if (!userId) return;
     try {
-      setOpen(localStorage.getItem(whatsNewKey(userId)) !== "1");
+      // Preview screenshots of the profile-update popup skip this note with complete=1.
+      const skipForComplete = preview && typeof window !== "undefined" && window.location.hash.includes("complete=1");
+      setOpen(!skipForComplete && localStorage.getItem(whatsNewKey(userId)) !== "1");
     } catch {
       setOpen(true);
     }
-  }, [userId]);
+  }, [userId, preview]);
 
   const dismiss = () => {
     if (userId) {
       try { localStorage.setItem(whatsNewKey(userId), "1"); } catch { /* private mode still closes the note */ }
     }
     setOpen(false);
+    // The profile-update popup waits for this note so the two dialogs never stack.
+    window.dispatchEvent(new Event("rz-whats-new-dismissed"));
   };
 
   if (!userId) return null;

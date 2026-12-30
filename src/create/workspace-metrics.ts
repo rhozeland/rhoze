@@ -74,13 +74,15 @@ export function projectMetrics(input: MetricInput): MetricCard[] {
   }
   const files = (input.files || []).filter((file) => !file.is_folder);
   if (files.length) cards.push({ id: "files", label: "Files shared", value: String(files.length) });
-  const calls = (input.calls || []).filter((call) => new Date(call.slot_start).getTime() >= now.getTime() - 3600000);
+  const calls = [...(input.calls || [])].sort((a, b) => a.slot_start.localeCompare(b.slot_start));
   if (calls.length) {
-    const next = [...calls].sort((a, b) => a.slot_start.localeCompare(b.slot_start))[0];
+    // Prefer the next future call. If every booked call is already underway, still show the latest one.
+    const next = calls.find((call) => new Date(call.slot_start).getTime() >= now.getTime() - 3600000) || calls[calls.length - 1];
     cards.push({
       id: "calls",
       label: "Upcoming call",
-      value: new Date(next.slot_start).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }),
+      // Calls are booked in Toronto, so the overview uses the same clock as the Calls tab.
+      value: new Date(next.slot_start).toLocaleString("en-US", { timeZone: "America/Toronto", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }),
     });
   }
   const invoices = (input.invoices || []).filter((row) => row.amount_cents > 0);

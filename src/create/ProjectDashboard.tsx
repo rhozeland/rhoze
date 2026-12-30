@@ -1,4 +1,4 @@
-// Overview is one composition: cover, one progress source, then two columns.
+// Overview is one composition: cover, real metrics, one stage timeline, then the estimate.
 import type { ReactNode } from "react";
 import { formatDay, nextOpenPhase, phaseProgress, projectMetrics, type MetricInput } from "./workspace-metrics";
 
@@ -7,38 +7,41 @@ type Phase = { id: string; title: string; due_on: string | null; status: string 
 export default function ProjectDashboard({
   title,
   cover,
+  coverFocus = "68% 12%",
   statusLabel,
   phases,
   paid,
   metrics,
-  action,
   children,
   updates,
+  phaseActions,
 }: {
   title: string;
   cover?: string | null;
+  coverFocus?: string;
   statusLabel: string;
   phases: Phase[];
   paid: boolean;
   metrics: MetricInput;
-  action?: ReactNode;
   children?: ReactNode;
   updates?: ReactNode;
+  phaseActions?: ReactNode;
 }) {
   const progress = phaseProgress(phases, paid);
   const next = nextOpenPhase(phases, paid);
   const cards = projectMetrics(metrics);
   return (
     <div className="rz-overview">
-      {/* The cover is the project's own still. A missing cover keeps the title on ink. */}
+      {/* The cover keeps the face in frame. A missing cover keeps the title on ink. */}
       <header className={`rz-project-hero${cover ? "" : " is-plain"}`}>
-        {cover ? <img src={cover} alt="" /> : null}
+        {cover ? <img src={cover} alt="" style={{ objectPosition: coverFocus }} /> : null}
         <div className="rz-project-hero-copy">
           <p>{statusLabel}</p>
           <h1>{title}</h1>
         </div>
       </header>
-      <section className="rz-hero-metrics" aria-label="Project progress">
+      {/* Real counts sit first. Nothing here is a guessed return. */}
+      <section className="rz-hero-metrics" aria-label="Project metrics">
         <div className="rz-hero-progress">
           {progress && (
             <span className="rz-metric-ring" style={{ ["--p" as string]: `${progress.ring}%` }} aria-hidden="true">
@@ -58,6 +61,20 @@ export default function ProjectDashboard({
             </div>
           )}
         </div>
+        {cards.length > 0 && (
+          <div className="rz-metric-strip">
+            {cards.map((card) => (
+              <article key={card.id} className="rz-metric">
+                <div>
+                  <small>{card.label}</small>
+                  <b>{card.value}</b>
+                  {card.detail && <span>{card.detail}</span>}
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+        {/* One timeline only. The old roadmap list repeated these same dates. */}
         {phases.length > 0 && (
           <ol className="rz-stage-track" aria-label="Stage timeline">
             {phases.map((phase, i) => {
@@ -68,33 +85,19 @@ export default function ProjectDashboard({
                   <i aria-hidden="true">{done ? "✓" : i + 1}</i>
                   <b>{phase.title}</b>
                   <span>{formatDay(phase.due_on) || "Date open"}</span>
+                  <em>{paid ? (done ? "Done" : now ? "Now" : "Upcoming") : "Planned"}</em>
                 </li>
               );
             })}
           </ol>
         )}
-        {action}
+        {phaseActions}
       </section>
       <div className="rz-overview-split">
         <div className="rz-overview-main">
           {children}
           {updates}
         </div>
-        <aside className="rz-overview-side">
-          {cards.length > 0 && (
-            <section className="rz-dash-metrics" aria-label="Project metrics">
-              {cards.map((card) => (
-                <article key={card.id} className="rz-metric">
-                  <div>
-                    <small>{card.label}</small>
-                    <b>{card.value}</b>
-                    {card.detail && <span>{card.detail}</span>}
-                  </div>
-                </article>
-              ))}
-            </section>
-          )}
-        </aside>
       </div>
     </div>
   );

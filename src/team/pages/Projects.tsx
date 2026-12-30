@@ -7,7 +7,6 @@ import { useSearchParam } from "../lib/searchTab";
 import { useSearchParams } from "react-router-dom";
 import { toast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 
 const OPEN = ["new", "concierge", "pending"];
 const PIPE = [
@@ -59,8 +58,7 @@ export default function Projects() {
   const [tab, setTab] = useSearchParam("tab", "inbox", ["inbox", "pipeline"]);
   const [params] = useSearchParams();
   const focusId = params.get("req");
-  const [scope, setScope] = useState("");
-  const [price, setPrice] = useState("");
+  // Estimates are built on Manage project. The desk no longer sends a proposal from this list.
 
   const requests = useQuery({
     queryKey: ["project-inbox"],
@@ -145,23 +143,6 @@ export default function Projects() {
     qc.invalidateQueries({ queryKey: ["project-pipeline"] });
   };
 
-  const propose = async (id: string) => {
-    const cents = Math.round(Number(price) * 100);
-    const { error } = await supabase.rpc("rz_send_proposal", {
-      p_release: id,
-      p_scope: scope,
-      p_roadmap: [],
-      p_price_cents: Number.isFinite(cents) ? cents : 0,
-    });
-    if (error) {
-      toast({ title: "Proposal didn't send", description: error.message, variant: "destructive" });
-      return;
-    }
-    // Sending an estimate does not create a Square invoice. Approval does that later.
-    toast({ title: "Estimate sent" });
-    qc.invalidateQueries({ queryKey: ["project-pipeline"] });
-  };
-
   const syncSquare = async () => {
     const { data, error } = await supabase.functions.invoke("square-sync", { body: {} });
     if (error) toast({ title: "Square sync failed", description: error.message, variant: "destructive" });
@@ -220,8 +201,7 @@ export default function Projects() {
       {tab === "pipeline" && (
         <div className="space-y-4">
           <div className="flex flex-wrap gap-2">
-            <Input placeholder="Proposal scope" value={scope} onChange={(e) => setScope(e.target.value)} className="max-w-sm bg-white text-[#231F20]" />
-            <Input placeholder="Full price in CAD" value={price} onChange={(e) => setPrice(e.target.value)} className="max-w-[12rem] bg-white text-[#231F20]" />
+            {/* Square sync stays on the desk. Estimate send lives on the project page. */}
             <Button variant="outline" onClick={syncSquare}>Sync Square</Button>
           </div>
           {PIPE.map(([status, label]) => {
@@ -238,7 +218,6 @@ export default function Projects() {
                       onMove={move}
                       onAssign={assign}
                       onPriority={prioritize}
-                      onPropose={() => propose(row.id)}
                     />
                   ))}
                 </div>
@@ -250,7 +229,7 @@ export default function Projects() {
               <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide">Other</h2>
               <div className="space-y-2">
                 {otherRows.map((row) => (
-                  <ReleaseCard key={row.id} row={row} people={roster.data ?? []} onMove={move} onAssign={assign} onPriority={prioritize} onPropose={() => propose(row.id)} />
+                  <ReleaseCard key={row.id} row={row} people={roster.data ?? []} onMove={move} onAssign={assign} onPriority={prioritize} />
                 ))}
               </div>
             </section>
@@ -263,14 +242,13 @@ export default function Projects() {
 }
 
 function ReleaseCard({
-  row, people, onMove, onAssign, onPriority, onPropose,
+  row, people, onMove, onAssign, onPriority,
 }: {
   row: ReleaseRow;
   people: Person[];
   onMove: (id: string, status: string) => void;
   onAssign: (id: string, personId: string) => void;
   onPriority: (id: string, priority: string) => void;
-  onPropose: () => void;
 }) {
   const tone = priorityTone[row.priority || "normal"] ?? priorityTone.normal;
   return (

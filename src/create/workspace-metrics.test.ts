@@ -11,11 +11,13 @@ describe("overview metrics", () => {
       versions: [{ version: 2 }],
       files: [{ is_folder: true }, { is_folder: false }],
       invoices: [{ status: "unpaid", amount_cents: 250000 }],
+      calls: [{ slot_start: "2027-01-08T20:00:00.000Z" }],
       now: new Date("2027-02-01T12:00:00"),
     });
-    expect(cards.map((card) => card.id)).toEqual(["deliverables", "revisions", "files", "payment"]);
+    expect(cards.map((card) => card.id)).toEqual(["deliverables", "revisions", "files", "calls", "payment"]);
     expect(cards.find((card) => card.id === "revisions")?.value).toBe("1");
     expect(cards.find((card) => card.id === "files")?.value).toBe("1");
+    expect(cards.find((card) => card.id === "calls")?.value).toBe("Jan 8, 3:00 PM");
     expect(cards.some((card) => /roi/i.test(card.label))).toBe(false);
     expect(phaseProgress([{ status: "done" }, { status: "upcoming" }], true)?.label).toBe("1 of 2");
     expect(phaseProgress([{ status: "done" }, { status: "upcoming" }], false)?.label).toBe("0 of 2");

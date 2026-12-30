@@ -136,6 +136,8 @@ describe("phase 1 source guards", () => {
     expect(readFileSync("src/team/admin-project/preview-model.ts", "utf8")).not.toMatch(/sohan|vibrant|capital conquest/i);
     expect(readFileSync("src/create/client-workspace.tsx", "utf8")).toContain("Review your estimate");
     expect(readFileSync("src/create/client-workspace.tsx", "utf8")).toContain("Request changes");
+    expect(readFileSync("src/create/client-workspace.tsx", "utf8")).toContain("Approve estimate");
+    expect(readFileSync("src/create/ProjectDashboard.tsx", "utf8")).toContain("One timeline only");
     expect(readFileSync("src/team/admin-project/AdminProject.tsx", "utf8")).toContain("Send revised estimate");
     expect(readFileSync("src/create/portal-panels.tsx", "utf8")).toContain("Send feedback");
     expect(readFileSync("src/create/client-workspace.tsx", "utf8")).toContain("You'll pay on the next step.");

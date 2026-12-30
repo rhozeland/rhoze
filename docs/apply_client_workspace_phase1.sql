@@ -1,5 +1,7 @@
 -- Client workspace Phase 1 apply file. Run this once in the Lovable SQL editor.
--- Order: after 20261230000000_client_workspace.sql, and after PR 87/88 migrations if those land first.
+-- Order: after 20261230000000_client_workspace.sql, and after main through drizzle 0071 / 20261230070000_team_member_ids.sql.
+-- Matching drizzle file: drizzle/migrations/0073_client_workspace_phase1.sql
+-- Matching supabase files: 20261231000000_client_workspace_phase1.sql, 20261231010000_workspace_chat_read.sql, 20261231020000_workspace_media_read.sql
 -- Does not send email, create Square invoices, or replay queues. Safe to re-run.
 
 -- Client workspace Phase 1. Estimate first, invoice only after approval,

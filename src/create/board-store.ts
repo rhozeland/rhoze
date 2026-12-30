@@ -43,11 +43,12 @@ export function cardsOverlap(a: { x: number; y: number; w: number; h: number }, 
   return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 }
 
-/** Sample mood board. Cards sit in a grid, with readable ink type. */
+/** Sample mood board. Cards sit in a loose pinboard, with readable ink type. */
 export function demoMoodBoard(): MoodCard[] {
   return [
-    { id: "note", kind: "note", title: "Grade", caption: "Keep the grade warm.", url: "", x: 24, y: 24, w: 220, h: 168 },
-    { id: "still", kind: "image", title: "Location still", caption: "Opening frame", url: "/images/cozal-holy-water-thumb.webp", x: 264, y: 24, w: 260, h: 168 },
-    { id: "link", kind: "link", title: "Reference", caption: "rhozeland.com", url: "https://rhozeland.com", x: 544, y: 24, w: 220, h: 168 },
+    { id: "note", kind: "note", title: "Grade", caption: "Keep the grade warm.", url: "", x: 36, y: 48, w: 240, h: 188 },
+    { id: "still", kind: "image", title: "Location still", caption: "Opening frame", url: "/images/cozal-holy-water-thumb.webp", x: 300, y: 28, w: 300, h: 220 },
+    { id: "link", kind: "link", title: "Reference", caption: "rhozeland.com", url: "https://rhozeland.com", x: 628, y: 64, w: 240, h: 188 },
+    { id: "night", kind: "note", title: "Night drive", caption: "Hold the opening one beat longer.", url: "", x: 180, y: 280, w: 260, h: 168 },
   ];
 }

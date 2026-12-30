@@ -29,6 +29,7 @@ export default function WorkspaceChat({
   const [sending, setSending] = useState(false);
   const [note, setNote] = useState("");
   const [menu, setMenu] = useState(false);
+  const [freshId, setFreshId] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
   const logRef = useRef<HTMLDivElement>(null);
   const room = preview ? "/workspace/preview" : `/workspace/${releaseId}`;
@@ -79,8 +80,13 @@ export default function WorkspaceChat({
   }, [releaseId, preview]);
 
   useEffect(() => {
-    logRef.current?.scrollTo({ top: logRef.current.scrollHeight, behavior: "smooth" });
-  }, [rows.length]);
+    // A short thread stays at the top, so the first bubble and the day label stay in view.
+    // A tall thread, or a new send, moves to the latest line so the composer stays with the newest note.
+    const log = logRef.current;
+    if (!log) return;
+    const tall = log.scrollHeight > log.clientHeight + 8;
+    if (freshId || tall) log.scrollTo({ top: log.scrollHeight, behavior: freshId ? "smooth" : "auto" });
+  }, [rows.length, freshId]);
 
   const post = async (body: string, file?: File | null) => {
     if (!canPostMessage({ signedIn: Boolean(me), reader: true, body, hasFile: Boolean(file) })) return;
@@ -88,10 +94,12 @@ export default function WorkspaceChat({
     setMenu(false);
     if (preview) {
       const url = file ? URL.createObjectURL(file) : null;
+      const id = String(Date.now());
       setRows((list) => [...list, {
-        id: String(Date.now()), body, mine: true, created_at: new Date().toISOString(), read_at: null,
+        id, body, mine: true, created_at: new Date().toISOString(), read_at: null,
         attachment_path: file?.name || null, attachment_url: url, name: "You",
       }]);
+      setFreshId(id);
       setText("");
       setSending(false);
       return;
@@ -106,6 +114,7 @@ export default function WorkspaceChat({
     if (inserted.error) setNote("The message did not send.");
     else {
       setText("");
+      if (inserted.data?.id) setFreshId(String(inserted.data.id));
       supabase.functions.invoke("notify-workspace-message", { body: { release_id: releaseId, message_id: inserted.data?.id } }).catch(() => null);
     }
     setSending(false);
@@ -136,7 +145,7 @@ export default function WorkspaceChat({
               const last = index === item.rows.length - 1;
               const kind = attachmentKind(row.attachment_path);
               return (
-                <article key={row.id} className={`rz-bubble${row.mine ? " mine" : ""}${sending && row.id === rows[rows.length - 1]?.id ? " is-new" : ""}`}>
+                <article key={row.id} className={`rz-bubble${row.mine ? " mine" : ""}${row.id === freshId ? " is-new" : ""}`}>
                   {last && <i aria-hidden="true">{row.mine ? "Y" : "R"}</i>}
                   {!last && <i className="rz-bubble-gap" aria-hidden="true" />}
                   <div className="txt">

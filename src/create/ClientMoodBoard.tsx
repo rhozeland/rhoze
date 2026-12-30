@@ -170,11 +170,11 @@ export default function ClientMoodBoard({ releaseId, preview }: { releaseId?: st
         )}
       </div>
       <div className="rz-mood-canvas" ref={stageRef} onPointerDown={() => { setSelected(""); setEditing(false); }}>
-        {cards.map((card) => (
+        {cards.map((card, index) => (
           <article
             key={card.id}
             className={`rz-mood-card is-${card.kind}${selected === card.id ? " is-on" : ""}`}
-            style={{ left: card.x, top: card.y, width: card.w, height: card.h }}
+            style={{ left: card.x, top: card.y, width: card.w, height: card.h, ["--tilt" as string]: `${(index % 3) - 1}deg` }}
             onPointerDown={(e) => {
               e.stopPropagation();
               setSelected(card.id);
@@ -184,6 +184,8 @@ export default function ClientMoodBoard({ releaseId, preview }: { releaseId?: st
             }}
             onDoubleClick={() => canEdit && setEditing(true)}
           >
+            {/* A small pin makes the card read as a board piece, not a plain tile. */}
+            <i className="rz-mood-pin" aria-hidden="true" />
             {(card.kind === "image" || card.kind === "video") && card.url && (
               card.kind === "video" ? <video src={card.url} muted playsInline /> : <img src={card.url} alt={card.title} draggable={false} />
             )}

@@ -4,13 +4,14 @@ import { describe, expect, it } from "vitest";
 describe("live workspace tabs", () => {
   it("renders real deliverables, updates, files, pay, and calls", () => {
     const page = readFileSync("src/create/client-workspace.tsx", "utf8");
+    const dash = readFileSync("src/create/ProjectDashboard.tsx", "utf8");
     expect(page).toContain("LiveDeliverables");
     expect(page).toContain("<UpdateFeed");
     expect(page).toContain('["files", "Files"]');
     expect(page).not.toContain('["updates", "Updates"]');
-    expect(page).toContain("Planned dates");
     expect(page).toContain("proposalIncludes");
-    expect(page).toContain("rz-road-rows");
+    expect(dash).toContain("Stage timeline");
+    expect(page).not.toContain("rz-road-rows");
     expect(page).not.toContain("Scroll sideways");
     expect(page).toContain("Upload a file");
     expect(page).toContain("Need a Square invoice?");
@@ -18,7 +19,7 @@ describe("live workspace tabs", () => {
     expect(page).toContain("empty={blank}");
     expect(page).toContain("Approve estimate");
     expect(page).toContain("canAccept");
-    expect(page).toContain("rz-road-plain");
+    expect(page).not.toContain("rz-road-plain");
     expect(page).not.toContain("GlassStage");
     expect(page).not.toContain("Pay deposit");
     expect(page).not.toContain("Updates from Rhozeland appear here.");

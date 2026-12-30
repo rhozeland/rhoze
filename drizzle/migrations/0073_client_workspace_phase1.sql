@@ -1,4 +1,4 @@
--- Client workspace Phase 1. Estimate first, invoice only after approval,
+-- Client workspace Phase 1, drizzle 0073. Estimate first, invoice only after approval,
 -- Drive folder sync, email kill switch, and deadline reminders.
 -- Safe to re-run. Does not send email or create Square invoices.
 

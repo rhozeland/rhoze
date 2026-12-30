@@ -44,27 +44,12 @@ const TAB_ALIAS: Record<string, (typeof TABS)[number][0]> = {
   deliverables: "files",
 };
 
-const statusWord: Record<string, string> = {
-  done: "Done", approved: "Approved", in_progress: "In progress", submitted: "In review",
-  planned: "Upcoming", upcoming: "Upcoming", changes_requested: "Changes", cancelled: "Cancelled",
-  paid: "Paid", unpaid: "Due", draft: "Draft",
-};
-
 function fmt(d: string | null) {
   if (!d) return "Date open";
   const day = new Date(d + (d.length === 10 ? "T12:00:00" : ""));
   if (Number.isNaN(day.getTime())) return d;
   // Years stay visible so a November date cannot be read as next year by accident.
   return formatDay(d);
-}
-
-function phaseIsStale(due: string | null, status: string) {
-  if (!due) return false;
-  const day = new Date(due + (due.length === 10 ? "T12:00:00" : ""));
-  if (Number.isNaN(day.getTime())) return false;
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  return day < today && status !== "done" && status !== "approved";
 }
 
 /** Preview layout so the tool can be reviewed before a brief exists. Dev only. */
@@ -93,7 +78,7 @@ export function previewModel() {
     { id: "f4", name: "Internal budget", kind: "reference", audience: "team", mime_type: "application/pdf" },
   ];
   const updates: UpdateRow[] = [
-    { id: "u1", body: "Production is the current phase. The shoot day is on the roadmap.", audience: "team_and_client", created_at: "2026-12-08T15:00:00.000Z" },
+    { id: "u1", body: "Production is the current phase. The shoot day is on the timeline.", audience: "team_and_client", created_at: "2026-12-08T15:00:00.000Z" },
     { id: "u2", body: "Reference stills are in Files. This note stays with the team and the client.", audience: "team_and_client", created_at: "2026-12-06T15:00:00.000Z" },
   ];
   return { phases, miles, invoices, files, updates };
@@ -148,7 +133,7 @@ export default function ClientWorkspace({ project, preview = false }: { project:
   const [accessFile, setAccessFile] = useState("");
   const [deliverables, setDeliverables] = useState<{ id?: string; status: string; title: string }[]>(preview ? [{ id: "d1", status: "in_review", title: "Opening shot" }] : []);
   const [versions, setVersions] = useState<{ version: number }[]>(preview ? [{ version: 2 }] : []);
-  const [calls, setCalls] = useState<{ slot_start: string }[]>(preview ? [{ slot_start: "2026-12-30T15:00:00.000Z" }] : []);
+  const [calls, setCalls] = useState<{ slot_start: string }[]>(preview ? [{ slot_start: "2027-01-08T20:00:00.000Z" }] : []);
   const status = liveStatus || project.client_status || "in_production";
   const pending = isPendingApproval(status);
   const distribute = canDistribute(status);
@@ -156,10 +141,9 @@ export default function ClientWorkspace({ project, preview = false }: { project:
   // Accept stays on Proposal sent. After payment the client is not asked again.
   const canAccept = proposal?.status === "sent" && !paid && (status === "proposal_sent" || status === "accepted" || status === "in_review" || status === "estimate_sent");
   useEffect(() => {
-    const on = document.querySelector('.rz-project-tabs [aria-selected="true"]') as HTMLElement | null;
-    const bar = on?.parentElement;
-    // Scroll only the tab strip. scrollIntoView was shifting the whole phone page sideways.
-    if (on && bar) bar.scrollLeft = Math.max(0, on.offsetLeft - 24);
+    // Phone tabs sit in two rows of three, so every label stays on screen.
+    // A tab change starts at the top, so Pay does not open halfway down the last Overview scroll.
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }, [tab]);
 
   useEffect(() => {
@@ -215,7 +199,6 @@ export default function ClientWorkspace({ project, preview = false }: { project:
   // The plan stays parked until payment, so Overview and the roadmap tell the same story.
   const roadCards = paid ? cards : cards.map((c) => ({ ...c, status: "planned" }));
   const current = paid ? (roadCards.find((c) => c.status === "in_progress") || roadCards.find((c) => c.status !== "approved" && c.status !== "done")) : null;
-  const phaseIndex = current ? roadCards.findIndex((c) => c.id === current.id) + 1 : 0;
   const included = proposalIncludes(proposal?.scope);
 
   const pay = async (invoice: Invoice) => {
@@ -397,13 +380,21 @@ export default function ClientWorkspace({ project, preview = false }: { project:
               calls,
               updates,
             }}
-            action={(
+            phaseActions={paid && current?.mile ? (
               <div className="rz-hero-action">
-                {canAccept && <button type="button" className="rz-pill rz-pill-accent" onClick={acceptProposal}>Approve estimate</button>}
-                {proposal?.status === "accepted" && !paid && <button type="button" className="rz-pill rz-pill-accent" onClick={() => setTab("payments")}>Go to payment</button>}
-                {!distribute && !canAccept && proposal?.status !== "accepted" && <NextCard status={status} onAct={() => { if (status === "accepted") setTab("payments"); if (status === "proposal_sent") setTab("payments"); if (status === "delivered") setTab("files"); }} />}
+                {/* Phase approval stays with the one timeline, not a second roadmap list. */}
+                <button type="button" className="rz-pill" onClick={() => current.mile && decide(current.mile, "approved")}>Approve {current.title}</button>
+                <button type="button" className="rz-pill rz-pill--glass" onClick={() => current.mile && decide(current.mile, "changes_requested")}>Request changes</button>
               </div>
-            )}
+            ) : proposal?.status === "accepted" && !paid ? (
+              <div className="rz-hero-action">
+                <button type="button" className="rz-pill rz-pill-accent" onClick={() => setTab("payments")}>Go to payment</button>
+              </div>
+            ) : !distribute && !canAccept && proposal?.status !== "accepted" ? (
+              <div className="rz-hero-action">
+                <NextCard status={status} onAct={() => { if (status === "accepted") setTab("payments"); if (status === "proposal_sent") setTab("payments"); if (status === "delivered") setTab("files"); }} />
+              </div>
+            ) : null}
             updates={!ready
               ? <div className="rz-skel-card" aria-label="Loading updates"><p>Loading updates.</p></div>
               : <UpdateFeed rows={updates.map((u) => ({ id: u.id, body: u.body, created_at: new Date(u.created_at).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) }))} />}
@@ -419,46 +410,20 @@ export default function ClientWorkspace({ project, preview = false }: { project:
                   )) : included.slice(1).map((item) => (
                     <div key={item} className="rz-line-item"><span>{item}</span><span /></div>
                   ))}
-                  {/* The total appears once, on this row. */}
-                  <div className="rz-line-item is-total"><span>Total</span><span>{formatCad(proposal.price_cents)}</span></div>
                 </div>
                 {proposal.valid_until && <p className="rz-next-copy">Valid through {fmt(proposal.valid_until)}</p>}
                 <p className="rz-next-copy">You'll pay on the next step.</p>
-                <div className="rz-estimate-actions">
-                  <button type="button" className="rz-pill rz-pill--glass" onClick={() => void askChanges()}>Request changes</button>
+                {/* Approve sits on the same row as the total, inside this card. */}
+                <div className="rz-estimate-foot">
+                  <p className="rz-estimate-total"><span>Total</span><b>{formatCad(proposal.price_cents)}</b></p>
+                  <div className="rz-estimate-actions">
+                    <button type="button" className="rz-pill rz-pill-accent" onClick={acceptProposal}>Approve estimate</button>
+                    <button type="button" className="rz-pill rz-pill--glass" onClick={() => void askChanges()}>Request changes</button>
+                  </div>
                 </div>
               </article>
             )}
-            {/* Planned dates stay visible before payment, so the client can see the shape of the work. */}
-            <div className="rz-road rz-road-plain">
-              <div className="rz-road-head">
-                <b>Roadmap</b>
-                <span>{!paid && cards.length ? "Planned dates" : cards.length ? `Phase ${phaseIndex} of ${cards.length}` : "No phases yet"}{current ? ` · ${current.title}` : ""}</span>
-              </div>
-              {cards.length > 0 && (
-              <div className="rz-road-rows">
-                {roadCards.map((c, i) => {
-                  const approved = paid && (c.status === "approved" || c.status === "done");
-                  const stale = phaseIsStale(c.due, c.status);
-                  return (
-                  <article key={c.id} className={`rz-road-row${paid && c.status === "in_progress" ? " is-now" : ""}`}>
-                    <p className="rz-road-kicker">Phase {i + 1}</p>
-                    <h3>{c.title}</h3>
-                    <p className="rz-road-date">{fmt(c.due)}</p>
-                    <p className="rz-road-state">{stale ? "Needs team review" : paid ? (statusWord[c.status] || "Upcoming") : "Planned"}</p>
-                    {approved ? <span className="rz-road-chip">Approved</span> : paid ? (
-                      <div className="rz-road-actions">
-                        <button type="button" disabled={!c.mile} onClick={() => c.mile && decide(c.mile, "approved")}>Approve</button>
-                        <button type="button" className="quiet" disabled={!c.mile} onClick={() => c.mile && decide(c.mile, "changes_requested")}>Request changes</button>
-                      </div>
-                    ) : null}
-                  </article>
-                  );
-                })}
-              </div>
-              )}
-              {cards.length === 0 && <p className="rz-status">The roadmap appears here when Rhozeland publishes the plan.</p>}
-            </div>
+            {cards.length === 0 && <p className="rz-status">The plan appears here when Rhozeland publishes the stages.</p>}
             {paid && !distribute && <TakeToRhozeOS project={project} startOpen={sheetOpen} asCard />}
           </ProjectDashboard>
         )}
@@ -492,7 +457,7 @@ export default function ClientWorkspace({ project, preview = false }: { project:
                     ))}
                     <div className="rz-line-item is-total"><span>Total</span><span>{formatCad(inv.amount_cents)}</span></div>
                   </div>
-                  <p className="rz-next-copy">Payment opens after approval.</p>
+                  <p className="rz-next-copy">{inv.status === "paid" ? "This payment is complete." : "Full payment, due up front in CAD."}</p>
                 </aside>
                 <article className="rz-checkout-panel">
                   {inv.status === "paid" ? (

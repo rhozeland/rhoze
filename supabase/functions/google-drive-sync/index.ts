@@ -1,7 +1,7 @@
 // Walks a project's Drive folder and stores file rows. Team or cron may run it.
 // Clients never pass a folder id. Bytes are not copied here.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
-import { cronRequestAllowed } from "../_shared/cron-auth.ts";
+import { cronRequestAllowed, cronVaultAllowed } from "../_shared/cron-auth.ts";
 import { cleanDriveId, folderFromProject } from "../_shared/drive-scope.ts";
 import { defaultAttachAudience } from "../_shared/file-access.ts";
 
@@ -54,14 +54,16 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   const auth = req.headers.get("Authorization") || "";
   const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
-  // pg_cron sends x-cron-secret. A blank secret is rejected, even if the header is also blank.
-  const cron = cronRequestAllowed({
-    secretHeader: req.headers.get("x-cron-secret"),
+  const admin = createClient(Deno.env.get("SUPABASE_URL")!, service);
+  const cronHeader = req.headers.get("x-cron-secret");
+  // Env match still works when the owner can set it. Vault is the live source of truth.
+  let cron = cronRequestAllowed({
+    secretHeader: cronHeader,
     expectedSecret: Deno.env.get("WORKSPACE_CRON_SECRET") || "",
     authorization: auth,
     serviceRole: service,
   });
-  const admin = createClient(Deno.env.get("SUPABASE_URL")!, service);
+  if (!cron) cron = await cronVaultAllowed(admin, cronHeader);
   let team = cron;
   let userId = "";
   if (!cron) {

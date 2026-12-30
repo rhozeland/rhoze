@@ -187,5 +187,8 @@ describe("empty overview and cron auth", () => {
     expect(sql).toContain("x-cron-secret");
     expect(sql).toContain("'folder', 'drive'");
     expect(sql).not.toMatch(/WORKSPACE_CRON_SECRET\s*=/);
+    // 0075 and 0076 stay free for PR #91. This kind check lives in 0077.
+    expect(sql).toContain("drizzle/migrations/0077_workspace_cron_and_file_kinds.sql");
+    expect(readFileSync("drizzle/migrations/0077_workspace_cron_and_file_kinds.sql", "utf8")).toContain("'folder', 'drive'");
   });
 });

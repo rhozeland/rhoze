@@ -1,6 +1,7 @@
 -- Workspace follow-up apply file. Run this once in the Lovable SQL editor.
 -- Order: after docs/apply_client_workspace_phase1.sql and after drizzle 0074.
--- Matching drizzle file: drizzle/migrations/0075_workspace_cron_and_file_kinds.sql
+-- Drizzle 0075 and 0076 are reserved for PR #91. This file is drizzle 0077.
+-- Matching drizzle file: drizzle/migrations/0077_workspace_cron_and_file_kinds.sql
 -- Matching supabase file: supabase/migrations/20261231030000_workspace_cron_and_file_kinds.sql
 -- Does not send email, create Square invoices, or store the cron secret value.
 

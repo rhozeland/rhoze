@@ -474,22 +474,29 @@
     {
       "idx": 72,
       "version": "7",
-      "when": 1798761600000,
-      "tag": "0072_rhoze_points",
-      "breakpoints": true
-    },
-    {
-      "idx": 73,
-      "version": "7",
       "when": 1798713600000,
       "tag": "0073_client_workspace_phase1",
       "breakpoints": true
     },
     {
-      "idx": 74,
+      "idx": 73,
+      "version": "7",
+      "when": 1798632000000,
+      "tag": "0074_staff_completion_paystubs",
+      "breakpoints": true
+    },
+    {
+      "idx": 75,
+      "version": "7",
+      "when": 1798761600000,
+      "tag": "0075_rhoze_points",
+      "breakpoints": true
+    },
+    {
+      "idx": 76,
       "version": "7",
       "when": 1798848000000,
-      "tag": "0074_handoff_complete",
+      "tag": "0076_handoff_complete",
       "breakpoints": true
     }
   ]

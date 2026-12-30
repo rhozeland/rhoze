@@ -986,6 +986,34 @@ export type Database = {
         }
         Relationships: []
       }
+      email_dry_run_log: {
+        Row: {
+          created_at: string
+          id: string
+          idempotency_key: string | null
+          reason: string | null
+          recipient: string
+          subject: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          idempotency_key?: string | null
+          reason?: string | null
+          recipient: string
+          subject?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          idempotency_key?: string | null
+          reason?: string | null
+          recipient?: string
+          subject?: string | null
+        }
+        Relationships: []
+      }
       email_send_log: {
         Row: {
           created_at: string
@@ -2265,6 +2293,7 @@ export type Database = {
           prov_tax_cents: number
           province: string
           revshare_cents: number
+          source: string | null
           statement_pay_date: string | null
           timesheet_period_id: string | null
           user_id: string
@@ -2305,6 +2334,7 @@ export type Database = {
           prov_tax_cents?: number
           province?: string
           revshare_cents?: number
+          source?: string | null
           statement_pay_date?: string | null
           timesheet_period_id?: string | null
           user_id: string
@@ -2344,6 +2374,7 @@ export type Database = {
           prov_tax_cents?: number
           province?: string
           revshare_cents?: number
+          source?: string | null
           statement_pay_date?: string | null
           timesheet_period_id?: string | null
           user_id?: string
@@ -2377,6 +2408,7 @@ export type Database = {
           payment_method: string | null
           province: string
           sin_last4: string | null
+          sin_on_file: boolean
           td1_federal_cents: number
           td1_provincial_cents: number
           updated_at: string
@@ -2400,6 +2432,7 @@ export type Database = {
           payment_method?: string | null
           province?: string
           sin_last4?: string | null
+          sin_on_file?: boolean
           td1_federal_cents?: number
           td1_provincial_cents?: number
           updated_at?: string
@@ -2422,6 +2455,7 @@ export type Database = {
           payment_method?: string | null
           province?: string
           sin_last4?: string | null
+          sin_on_file?: boolean
           td1_federal_cents?: number
           td1_provincial_cents?: number
           updated_at?: string
@@ -2668,6 +2702,7 @@ export type Database = {
           emergency_contact_phone: string | null
           emergency_contact_relation: string | null
           employment_notes: string | null
+          legal_name: string | null
           phone: string | null
           updated_at: string
           user_id: string
@@ -2680,6 +2715,7 @@ export type Database = {
           emergency_contact_phone?: string | null
           emergency_contact_relation?: string | null
           employment_notes?: string | null
+          legal_name?: string | null
           phone?: string | null
           updated_at?: string
           user_id: string
@@ -2691,6 +2727,7 @@ export type Database = {
           emergency_contact_phone?: string | null
           emergency_contact_relation?: string | null
           employment_notes?: string | null
+          legal_name?: string | null
           phone?: string | null
           updated_at?: string
           user_id?: string
@@ -3626,6 +3663,7 @@ export type Database = {
           current_step: number
           drive_folder_id: string | null
           drive_folder_url: string | null
+          email_notifications_enabled: boolean
           fee_pct: number
           fingerprint: string | null
           fingerprinted_at: string | null
@@ -3666,6 +3704,7 @@ export type Database = {
           current_step?: number
           drive_folder_id?: string | null
           drive_folder_url?: string | null
+          email_notifications_enabled?: boolean
           fee_pct?: number
           fingerprint?: string | null
           fingerprinted_at?: string | null
@@ -3705,6 +3744,7 @@ export type Database = {
           current_step?: number
           drive_folder_id?: string | null
           drive_folder_url?: string | null
+          email_notifications_enabled?: boolean
           fee_pct?: number
           fingerprint?: string | null
           fingerprinted_at?: string | null
@@ -4229,6 +4269,42 @@ export type Database = {
           },
         ]
       }
+      rz_drive_sync_state: {
+        Row: {
+          default_audience: string
+          last_error: string | null
+          last_synced_at: string | null
+          release_id: string
+          root_folder_id: string | null
+          sync_status: string
+        }
+        ComputedFields: never
+        Insert: {
+          default_audience?: string
+          last_error?: string | null
+          last_synced_at?: string | null
+          release_id: string
+          root_folder_id?: string | null
+          sync_status?: string
+        }
+        Update: {
+          default_audience?: string
+          last_error?: string | null
+          last_synced_at?: string | null
+          release_id?: string
+          root_folder_id?: string | null
+          sync_status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rz_drive_sync_state_release_id_fkey"
+            columns: ["release_id"]
+            isOneToOne: true
+            referencedRelation: "releases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       rz_estimates: {
         Row: {
           accepted_at: string | null
@@ -4278,15 +4354,21 @@ export type Database = {
         Row: {
           audience: string
           created_at: string | null
+          deleted_at: string | null
           drive_file_id: string | null
+          drive_parent_id: string | null
           id: string
+          is_folder: boolean
           kind: string
           milestone_id: string | null
           mime_type: string | null
+          modified_at: string | null
           name: string | null
+          relative_path: string | null
           release_id: string
           size_bytes: number | null
           storage_path: string
+          thumbnail_url: string | null
           uploaded_by: string | null
           web_view_link: string | null
         }
@@ -4294,30 +4376,42 @@ export type Database = {
         Insert: {
           audience?: string
           created_at?: string | null
+          deleted_at?: string | null
           drive_file_id?: string | null
+          drive_parent_id?: string | null
           id?: string
+          is_folder?: boolean
           kind: string
           milestone_id?: string | null
           mime_type?: string | null
+          modified_at?: string | null
           name?: string | null
+          relative_path?: string | null
           release_id: string
           size_bytes?: number | null
           storage_path: string
+          thumbnail_url?: string | null
           uploaded_by?: string | null
           web_view_link?: string | null
         }
         Update: {
           audience?: string
           created_at?: string | null
+          deleted_at?: string | null
           drive_file_id?: string | null
+          drive_parent_id?: string | null
           id?: string
+          is_folder?: boolean
           kind?: string
           milestone_id?: string | null
           mime_type?: string | null
+          modified_at?: string | null
           name?: string | null
+          relative_path?: string | null
           release_id?: string
           size_bytes?: number | null
           storage_path?: string
+          thumbnail_url?: string | null
           uploaded_by?: string | null
           web_view_link?: string | null
         }
@@ -4414,11 +4508,15 @@ export type Database = {
           kind: string
           milestone_id: string | null
           paid_at: string | null
+          pay_lock_at: string | null
+          proposal_id: string | null
           public_url: string | null
+          receipt_url: string | null
           release_id: string
           square_invoice_id: string | null
           square_invoice_version: number | null
           square_order_id: string | null
+          square_payment_id: string | null
           status: string
         }
         ComputedFields: never
@@ -4433,11 +4531,15 @@ export type Database = {
           kind: string
           milestone_id?: string | null
           paid_at?: string | null
+          pay_lock_at?: string | null
+          proposal_id?: string | null
           public_url?: string | null
+          receipt_url?: string | null
           release_id: string
           square_invoice_id?: string | null
           square_invoice_version?: number | null
           square_order_id?: string | null
+          square_payment_id?: string | null
           status?: string
         }
         Update: {
@@ -4451,11 +4553,15 @@ export type Database = {
           kind?: string
           milestone_id?: string | null
           paid_at?: string | null
+          pay_lock_at?: string | null
+          proposal_id?: string | null
           public_url?: string | null
+          receipt_url?: string | null
           release_id?: string
           square_invoice_id?: string | null
           square_invoice_version?: number | null
           square_order_id?: string | null
+          square_payment_id?: string | null
           status?: string
         }
         Relationships: [
@@ -4478,6 +4584,13 @@ export type Database = {
             columns: ["milestone_id"]
             isOneToOne: false
             referencedRelation: "rz_milestones_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rz_invoices_proposal_id_fkey"
+            columns: ["proposal_id"]
+            isOneToOne: false
+            referencedRelation: "rz_proposals"
             referencedColumns: ["id"]
           },
           {
@@ -4840,38 +4953,59 @@ export type Database = {
       }
       rz_proposals: {
         Row: {
+          approved_at: string | null
+          approved_by: string | null
           created_at: string
           created_by: string | null
           currency: string
           id: string
+          line_items: NonNullable<Json>
           price_cents: number
           release_id: string
+          revision_note: string | null
           roadmap: NonNullable<Json>
           scope: string
           status: string
+          tax_cents: number
+          valid_until: string | null
+          version_num: number
         }
         ComputedFields: never
         Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
           created_at?: string
           created_by?: string | null
           currency?: string
           id?: string
+          line_items?: NonNullable<Json>
           price_cents: number
           release_id: string
+          revision_note?: string | null
           roadmap?: NonNullable<Json>
           scope?: string
           status?: string
+          tax_cents?: number
+          valid_until?: string | null
+          version_num?: number
         }
         Update: {
+          approved_at?: string | null
+          approved_by?: string | null
           created_at?: string
           created_by?: string | null
           currency?: string
           id?: string
+          line_items?: NonNullable<Json>
           price_cents?: number
           release_id?: string
+          revision_note?: string | null
           roadmap?: NonNullable<Json>
           scope?: string
           status?: string
+          tax_cents?: number
+          valid_until?: string | null
+          version_num?: number
         }
         Relationships: [
           {
@@ -4882,6 +5016,22 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      rz_reminder_keys: {
+        Row: {
+          created_at: string
+          reminder_key: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          reminder_key: string
+        }
+        Update: {
+          created_at?: string
+          reminder_key?: string
+        }
+        Relationships: []
       }
       rz_roadmap_versions: {
         Row: {
@@ -5144,6 +5294,104 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      staff_completion_acks: {
+        Row: {
+          agreed_at: string
+          user_id: string
+          version: string
+        }
+        ComputedFields: never
+        Insert: {
+          agreed_at?: string
+          user_id: string
+          version: string
+        }
+        Update: {
+          agreed_at?: string
+          user_id?: string
+          version?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "staff_completion_acks_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "staff_completion_acks_version_fkey"
+            columns: ["version"]
+            isOneToOne: false
+            referencedRelation: "staff_completion_campaign"
+            referencedColumns: ["version"]
+          },
+        ]
+      }
+      staff_completion_campaign: {
+        Row: {
+          launched_at: string | null
+          launched_by: string | null
+          summary: string
+          version: string
+        }
+        ComputedFields: never
+        Insert: {
+          launched_at?: string | null
+          launched_by?: string | null
+          summary: string
+          version: string
+        }
+        Update: {
+          launched_at?: string | null
+          launched_by?: string | null
+          summary?: string
+          version?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "staff_completion_campaign_launched_by_fkey"
+            columns: ["launched_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      staff_completion_rollout_log: {
+        Row: {
+          notified_at: string
+          user_id: string
+          version: string
+        }
+        ComputedFields: never
+        Insert: {
+          notified_at?: string
+          user_id: string
+          version: string
+        }
+        Update: {
+          notified_at?: string
+          user_id?: string
+          version?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "staff_completion_rollout_log_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "staff_completion_rollout_log_version_fkey"
+            columns: ["version"]
+            isOneToOne: false
+            referencedRelation: "staff_completion_campaign"
+            referencedColumns: ["version"]
+          },
+        ]
       }
       subscriptions: {
         Row: {
@@ -6426,7 +6674,6 @@ export type Database = {
       }
       is_release_owner: { Args: { _release_id: string }; Returns: boolean }
       is_team_member: { Args: { _user_id: string }; Returns: boolean }
-      team_member_ids: { Args: Record<PropertyKey, never>; Returns: { user_id: string }[] }
       list_busy_slots: {
         Args: { _from?: string }
         Returns: {
@@ -6488,6 +6735,7 @@ export type Database = {
           current_step: number
           drive_folder_id: string | null
           drive_folder_url: string | null
+          email_notifications_enabled: boolean
           fee_pct: number
           fingerprint: string | null
           fingerprinted_at: string | null
@@ -6519,6 +6767,18 @@ export type Database = {
           balance: number
           entries: Json
         }[]
+      }
+      payroll_mark_sin_received: {
+        Args: { p_received: boolean; p_user: string }
+        Returns: undefined
+      }
+      payroll_save_my_pay_details: {
+        Args: { p_payment_email: string; p_payment_method: string }
+        Returns: undefined
+      }
+      payroll_save_my_payment_email: {
+        Args: { p_payment_email: string }
+        Returns: undefined
       }
       payroll_save_my_setup: {
         Args: {
@@ -6583,6 +6843,7 @@ export type Database = {
           emergency_contact_relation: string
           employment_notes: string
           internal_notes: string
+          legal_name: string
           phone: string
         }[]
       }
@@ -6673,6 +6934,7 @@ export type Database = {
           current_step: number
           drive_folder_id: string | null
           drive_folder_url: string | null
+          email_notifications_enabled: boolean
           fee_pct: number
           fingerprint: string | null
           fingerprinted_at: string | null
@@ -6829,6 +7091,7 @@ export type Database = {
         }
         Returns: string
       }
+      rz_approve_estimate: { Args: { p_release: string }; Returns: string }
       rz_assign_client: {
         Args: { p_assignee: string; p_release: string }
         Returns: undefined
@@ -6841,6 +7104,10 @@ export type Database = {
           p_user: string
         }
         Returns: undefined
+      }
+      rz_deadline_reminders: {
+        Args: Record<PropertyKey, never>
+        Returns: number
       }
       rz_decide: {
         Args: {
@@ -6859,6 +7126,7 @@ export type Database = {
         Args: { p_data: Json; p_token: string }
         Returns: Json
       }
+      rz_invoke_workspace_job: { Args: { p_name: string }; Returns: undefined }
       rz_mark_huddle_recap_send: {
         Args: {
           p_email: string
@@ -6870,6 +7138,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      rz_mark_messages_read: { Args: { p_release: string }; Returns: undefined }
       rz_mark_notifications_read: {
         Args: { ids: string[] }
         Returns: undefined
@@ -6949,7 +7218,22 @@ export type Database = {
         }[]
       }
       rz_release_reader: { Args: { _rid: string }; Returns: boolean }
+      rz_request_estimate_changes: {
+        Args: { p_note: string; p_release: string }
+        Returns: undefined
+      }
       rz_reward_amount: { Args: { p_kind: string }; Returns: number }
+      rz_save_estimate: {
+        Args: {
+          p_line_items: Json
+          p_price_cents: number
+          p_release: string
+          p_roadmap: Json
+          p_scope: string
+          p_valid_until: string
+        }
+        Returns: string
+      }
       rz_save_huddle: {
         Args: { p_items: Json; p_notes: string; p_title: string }
         Returns: string
@@ -6995,6 +7279,21 @@ export type Database = {
         Args: { p_group_key?: string; p_objectives: Json }
         Returns: number
       }
+      rz_save_phase: {
+        Args: {
+          p_due_on: string
+          p_phase: string
+          p_position: number
+          p_release: string
+          p_status: string
+          p_title: string
+        }
+        Returns: string
+      }
+      rz_send_estimate: {
+        Args: { p_estimate: string; p_release: string }
+        Returns: string
+      }
       rz_send_huddle_recap: { Args: { p_huddle: string }; Returns: Json }
       rz_send_proposal: {
         Args: {
@@ -7017,6 +7316,14 @@ export type Database = {
         Args: { p_folder_id: string; p_folder_url: string; p_release: string }
         Returns: undefined
       }
+      rz_set_file_audience: {
+        Args: { p_audience: string; p_file: string; p_release: string }
+        Returns: undefined
+      }
+      rz_set_project_email: {
+        Args: { p_enabled: boolean; p_release: string }
+        Returns: undefined
+      }
       rz_slugify: { Args: { _t: string }; Returns: string }
       rz_write_huddle: {
         Args: {
@@ -7034,6 +7341,41 @@ export type Database = {
           p_title: string
         }
         Returns: string
+      }
+      staff_admin_missing_fields: {
+        Args: { p_user: string }
+        Returns: string[]
+      }
+      staff_completion_ack: { Args: { p_version: string }; Returns: string }
+      staff_completion_notify: {
+        Args: { p_body: string; p_sender: string; p_user: string }
+        Returns: undefined
+      }
+      staff_completion_rollout: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      staff_completion_roster: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          admin_missing: string[]
+          agreed_at: string
+          display_name: string
+          missing: string[]
+          notified_at: string
+          profile_complete: boolean
+          user_id: string
+          version: string
+        }[]
+      }
+      staff_is_current_member: { Args: { p_user: string }; Returns: boolean }
+      staff_missing_fields: { Args: { p_user: string }; Returns: string[] }
+      staff_my_completion: { Args: Record<PropertyKey, never>; Returns: Json }
+      team_member_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          user_id: string
+        }[]
       }
       timesheet_can_read: { Args: { p_timesheet: string }; Returns: boolean }
       timesheet_close_periods: { Args: { p_ids: string[] }; Returns: number }

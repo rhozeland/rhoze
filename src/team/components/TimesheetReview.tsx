@@ -8,7 +8,8 @@ import { toast } from "@/hooks/use-toast";
 import { Check, X } from "lucide-react";
 import { formatCents, formatDate } from "../lib/format";
 import { cn } from "@/lib/utils";
-import { entryWageCents, flagTimesheet, payrollTotals } from "../lib/timesheetStandard";
+import { entryWageCents, payrollTotals } from "../lib/timesheetStandard";
+import { qualityIssues, reviewSummary } from "../lib/timesheetQuality";
 import { useFinanceAccess } from "../lib/financeAccess";
 import { TIMESHEET_ENTRY_SAFE_SELECT, withEntryPay } from "../lib/timesheetPay";
 import PersonAvatar from "./PersonAvatar";
@@ -18,6 +19,8 @@ import {
   previewFeedback,
   previewFiles,
   previewObjectives,
+  previewQualityEntries,
+  previewQualityTimesheet,
   previewTasks,
 } from "../lib/timesheetPreview";
 import TimesheetProof from "./TimesheetProof";
@@ -62,8 +65,15 @@ export default function TimesheetReview({
     },
   });
 
+  const qualityPreview = preview && typeof window !== "undefined" && /(?:\?|&)quality=1(?:&|$)/.test(window.location.hash);
   const sheets = preview
-    ? previewAdminSheets.map((s) => ({ ...s, entries: s.id === "preview-sheet-alex" ? previewEntries : [] }))
+    ? previewAdminSheets.map((s) => {
+        if (s.id !== "preview-sheet-alex") return s;
+        const entries = qualityPreview ? previewQualityEntries : previewEntries;
+        const totals = payrollTotals(entries);
+        const wrap = qualityPreview ? previewQualityTimesheet : s;
+        return { ...s, ...wrap, status: s.status, submitted_at: s.submitted_at, entries, entry_count: entries.length, total_hours: totals.hours, total_expenses: totals.expenses, total_payroll: totals.payroll };
+      })
     : (liveSheets ?? []);
 
   const open = sheets.find((s: any) => s.id === openId) || null;
@@ -86,7 +96,30 @@ export default function TimesheetReview({
   });
   const files = preview ? previewFiles : (liveFiles ?? []);
   const feedback = preview ? previewFeedback : (liveFeedback ?? []);
-  const flags = useMemo(() => flagTimesheet(open?.entries ?? [], Object.fromEntries(files.map((f: any) => [f.entry_id, 1]))), [open, files]);
+  const filesByEntry = Object.fromEntries(files.map((f: any) => [f.entry_id, 1]));
+  const issues = useMemo(() => qualityIssues(open?.entries ?? [], open ?? {}, filesByEntry), [open, files]);
+  const { data: history } = useQuery({
+    queryKey: ["timesheet_history", open?.user_id, open?.id],
+    enabled: !preview && !!open?.user_id,
+    queryFn: async () => {
+      // Recent approved hours only. Pay stays on the finance path.
+      const { data: sheets } = await supabase.from("timesheets").select("id").eq("user_id", open!.user_id).in("status", ["approved", "paid"]).neq("id", open!.id).order("approved_at", { ascending: false }).limit(4);
+      const ids = (sheets ?? []).map((row: any) => row.id);
+      if (!ids.length) return [];
+      const { data: ents } = await supabase.from("timesheet_entries").select("timesheet_id, hours, expense_cents").in("timesheet_id", ids);
+      return ids.map((id: string) => {
+        const rows = (ents ?? []).filter((row: any) => row.timesheet_id === id);
+        return { hours: rows.reduce((sum: number, row: any) => sum + (Number(row.hours) || 0), 0), blocks: rows.length };
+      });
+    },
+  });
+  const summary = useMemo(() => reviewSummary({
+    name: open?.profile?.display_name || open?.profile?.alias || "This teammate",
+    wrap: open ?? {},
+    entries: open?.entries ?? [],
+    issues,
+    history: preview ? [{ hours: 11, blocks: 5 }, { hours: 9.5, blocks: 4 }] : (history ?? []),
+  }), [open, issues, history, preview]);
 
   const setStatus = useMutation({
     mutationFn: async ({ id, status }: { id: string; status: "approved" | "draft" }) => {
@@ -130,7 +163,7 @@ export default function TimesheetReview({
 
       {open && (
         <div className="rounded-lg border border-border bg-card p-4 space-y-4">
-          <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="timesheet-review-head flex flex-wrap items-start justify-between gap-3">
             <div className="flex items-start gap-3">
               <PersonAvatar name={open.profile?.display_name || open.profile?.alias} src={open.profile?.avatar_url} size={36} />
               <div>
@@ -170,6 +203,21 @@ export default function TimesheetReview({
             </div>
           )}
 
+          <section className="rounded-md border border-border bg-muted/30 p-3 space-y-2">
+            <h3 className="text-sm font-semibold">Review summary</h3>
+            <p className="text-sm">{summary.headline}</p>
+            <p className="text-sm text-muted-foreground">{summary.done || "No wrap-up yet."}</p>
+            {summary.flags.length > 0 && (
+              <div className="space-y-1">
+                <div className="text-xs font-medium">Quality notes</div>
+                <ul className="text-xs space-y-1">
+                  {summary.flags.slice(0, 6).map((flag, i) => <li key={i}>{flag}</li>)}
+                </ul>
+              </div>
+            )}
+            {summary.unusual.map((note) => <p key={note} className="text-xs text-muted-foreground">{note}</p>)}
+          </section>
+
           <section className="space-y-1">
             <h3 className="text-sm font-semibold">Wrap-up</h3>
             <p className="text-sm"><span className="text-muted-foreground">Highlights: </span>{open.work_summary || "None"}</p>
@@ -178,12 +226,6 @@ export default function TimesheetReview({
             <p className="text-sm"><span className="text-muted-foreground">Blockers: </span>{open.blockers || "None"}</p>
             <p className="text-sm"><span className="text-muted-foreground">Next: </span>{open.next_period_goals || "None"}</p>
           </section>
-
-          {flags.length > 0 && (
-            <ul className="rounded-md border border-amber-500/30 bg-amber-500/10 p-3 text-xs space-y-1">
-              {flags.map((f, i) => <li key={i}>{f.message}</li>)}
-            </ul>
-          )}
 
           <section className="space-y-3">
             <h3 className="text-sm font-semibold">What was delivered</h3>

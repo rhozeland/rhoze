@@ -48,7 +48,10 @@ export function phaseProgress(phases: { status: string }[] | undefined, paid = t
   return { done, total: list.length, ring: Math.round((done / list.length) * 100), label: `${done} of ${list.length}` };
 }
 
-export function nextOpenPhase(phases: { status: string; due_on: string | null; title?: string }[] | undefined, paid = true) {
+export function nextOpenPhase<T extends { status: string; due_on: string | null; title?: string }>(
+  phases: T[] | undefined,
+  paid = true,
+): T | null {
   const list = phases || [];
   if (!paid) return list.find((phase) => phase.due_on) || list[0] || null;
   return list.find((phase) => !donePhase(phase.status)) || null;

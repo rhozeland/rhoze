@@ -171,6 +171,8 @@ export default function RoleManager() {
         .order("display_name");
       if (error) throw error;
       const withPrivate = await Promise.all((data ?? []).map(async (row: any) => {
+        // HR stays with the person and finance. Ordinary admins keep the public roster only.
+        if (!hasFinance && row.id !== currentUser?.id) return row;
         const priv = await (supabase as any).rpc("profile_private", { p_user: row.id });
         const detail = Array.isArray(priv.data) ? priv.data[0] : priv.data;
         return { ...row, ...(detail || {}) };
@@ -817,6 +819,7 @@ function EditMemberDialogBody({
   if (!p) return null;
   const qc = useQueryClient();
   const { user: currentUser, isAdmin } = useAuth();
+  const { hasFinance } = useFinanceAccess();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const removeProfile = async () => {
@@ -941,6 +944,7 @@ function EditMemberDialogBody({
 
       {preview ? (
         <>
+          {hasFinance && (
           <section className="space-y-1.5 text-sm">
             <div className="text-[11px] uppercase tracking-wider text-muted-foreground">Personal & emergency</div>
             <div><span className="text-muted-foreground">Phone:</span> {p.phone || "—"}</div>
@@ -951,6 +955,7 @@ function EditMemberDialogBody({
             <div><span className="text-muted-foreground">Relation:</span> {p.emergency_contact_relation || "—"}</div>
             <div><span className="text-muted-foreground">Phone:</span> {p.emergency_contact_phone || "—"}</div>
           </section>
+          )}
           <section className="space-y-1.5 text-sm">
             <div className="text-[11px] uppercase tracking-wider text-muted-foreground">Availability</div>
             <div><span className="text-muted-foreground">Days:</span> {availDays.length ? availDays.join(", ") : "—"}</div>
@@ -1022,6 +1027,7 @@ function EditMemberDialogBody({
             </div>
           </section>
 
+          {hasFinance && (
           <section className="border border-border rounded p-3 space-y-3">
             <div className="text-[10px] uppercase tracking-wide text-muted-foreground">Personal & emergency</div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
@@ -1093,6 +1099,7 @@ function EditMemberDialogBody({
               </div>
             </div>
           </section>
+          )}
 
           <section className="border border-border rounded p-3 space-y-3">
             <div className="text-[10px] uppercase tracking-wide text-muted-foreground">Availability</div>
@@ -1558,9 +1565,10 @@ const PROGRAMS = ["In-House", "Signed", "Ambassador", "Partner", "Affiliate"];
 function MastersheetPanel({ userId }: { userId: string }) {
   const qc = useQueryClient();
   const { isAdmin } = useAuth();
+  const { hasFinance } = useFinanceAccess();
   const [mode, setMode] = useState<"edit" | "preview">("preview");
   const { data: profile, isLoading } = useQuery({
-    queryKey: ["mastersheet", userId],
+    queryKey: ["mastersheet", userId, hasFinance],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("profiles")
@@ -1568,6 +1576,8 @@ function MastersheetPanel({ userId }: { userId: string }) {
         .eq("id", userId)
         .maybeSingle();
       if (error) throw error;
+      // Ordinary admins can open the mastersheet for roles, but HR stays finance-only.
+      if (!hasFinance) return data || {};
       const priv = await (supabase as any).rpc("profile_private", { p_user: userId });
       const detail = Array.isArray(priv.data) ? priv.data[0] : priv.data;
       return { ...(data || {}), ...(detail || {}) };

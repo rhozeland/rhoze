@@ -58,10 +58,20 @@ export function stubNetCents(stub: { net_cents?: number | null; net_amount?: num
   return stub.net_cents ?? 0;
 }
 
-function stubGrossCents(stub: { gross_cents?: number | null; gross_amount?: number | null }) {
+export function stubGrossCents(stub: { gross_cents?: number | null; gross_amount?: number | null }) {
   if (stub.gross_cents) return stub.gross_cents;
   if (stub.gross_amount) return Math.round(Number(stub.gross_amount) * 100);
   return stub.gross_cents ?? 0;
+}
+
+/** Older stubs kept dollars in gross_amount / net_amount while the cents columns stayed 0. */
+export function withStubAmounts<T extends { gross_cents?: number | null; gross_amount?: number | null; net_cents?: number | null; net_amount?: number | null }>(stub: T): T {
+  return { ...stub, gross_cents: stubGrossCents(stub), net_cents: stubNetCents(stub) };
+}
+
+/** Calendar day in Toronto, so an evening timesheet does not jump to tomorrow UTC. */
+export function torontoToday(now = new Date()) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
 }
 
 /** An empty stub has no pay and no period. Today should skip it. */

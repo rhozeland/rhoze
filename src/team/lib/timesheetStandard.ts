@@ -249,6 +249,19 @@ export function periodLooksPast(period: { end_date?: string | null } | null | un
   return Boolean(period?.end_date && period.end_date < today);
 }
 
+/** A new block belongs on the open pay period, even when today is already the next day. */
+export function dayInsidePeriod(today: string, start?: string | null, end?: string | null): string {
+  if (start && today < start) return start;
+  if (end && today > end) return end;
+  return today;
+}
+
+/** Keep the digits a person is still typing. Empty stays empty until they leave the field. */
+export function typedDecimal(raw: string): string | null {
+  if (raw === "" || /^\d*\.?\d*$/.test(raw)) return raw;
+  return null;
+}
+
 export function nextBiweeklyAfter(endDate: string) {
   const start = new Date(`${endDate}T00:00:00`);
   start.setDate(start.getDate() + 1);

@@ -470,6 +470,13 @@
       "when": 1798628400000,
       "tag": "0071_team_member_ids",
       "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1798713600000,
+      "tag": "0073_client_workspace_phase1",
+      "breakpoints": true
     }
   ]
 }

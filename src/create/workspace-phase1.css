@@ -1,0 +1,574 @@
+/* Phase 1 workspace: ink, off-white, one yellow accent. No rainbow fills. */
+.rz-phase1 {
+  --ink: #231F20;
+  --paper: #F4F6F7;
+  --accent: #FAE704;
+  color: var(--ink);
+  font-family: Inter, system-ui, sans-serif;
+}
+.rz-phase1-card {
+  width: min(1100px, 100%);
+  background: #fff;
+  border: 1px solid #E5E7EB;
+  border-radius: 16px;
+  padding: 20px;
+  display: grid;
+  gap: 12px;
+}
+.rz-phase1-card h2 { margin: 0; font-size: 1.25rem; font-weight: 600; letter-spacing: -0.03em; }
+.rz-phase1-muted { color: #5A5758; margin: 0; }
+.rz-phase1-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.rz-phase1-pill {
+  border: 0;
+  border-radius: 999px;
+  min-height: 44px;
+  padding: 0 18px;
+  background: #231F20;
+  color: #F4F6F7;
+  font: 500 14px/1 Inter, sans-serif;
+  cursor: pointer;
+}
+.rz-phase1-pill.accent { background: #FAE704; color: #231F20; }
+.rz-phase1-pill.quiet { background: transparent; color: #231F20; box-shadow: inset 0 0 0 1px #231F20; }
+.rz-phase1-amount { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 1.6rem; }
+.rz-file-list { display: grid; }
+.rz-file-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; align-items: center;
+  min-height: 64px; padding: 8px 0; border-top: 1px solid #E5E7EB;
+}
+.rz-file-open {
+  display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 12px; align-items: center;
+  border: 0; background: transparent; text-align: left; cursor: pointer; color: inherit; padding: 0;
+}
+.rz-file-thumb, .rz-file-thumb img, .rz-file-glyph {
+  width: 48px; height: 48px; border-radius: 12px; background: #F4F6F7; object-fit: cover;
+}
+.rz-file-glyph { fill: none; stroke: #231F20; stroke-width: 1.6; padding: 8px; box-sizing: border-box; }
+.rz-file-copy { display: grid; gap: 2px; min-width: 0; }
+.rz-file-copy b { font: 500 16px/1.3 Inter, sans-serif; }
+.rz-file-copy small { font: 400 14px/1.3 Inter, sans-serif; color: #5A5758; }
+.rz-file-link {
+  border: 0; background: transparent; color: #231F20; min-height: 44px; padding: 0 8px;
+  font: 500 14px Inter, sans-serif; cursor: pointer; text-decoration: underline; text-underline-offset: 3px;
+}
+.rz-estimate { display: grid; gap: 12px; padding: 24px; border: 1px solid #E5E7EB; border-radius: 16px; background: #fff; }
+.rz-estimate-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
+.rz-estimate-step { margin: 0; font: 500 14px/1.3 Inter, sans-serif; color: #5A5758; }
+.rz-estimate h2 { margin: 4px 0 0; font: 500 36px/40px Inter, sans-serif; }
+.rz-estimate-amount { margin: 0; font: 600 28px/32px Inter, sans-serif; }
+.rz-estimate-label { margin: 0; font: 500 14px Inter, sans-serif; }
+.rz-estimate-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.rz-checkout-panel { width: min(680px, 100%); padding: 24px; border: 1px solid #E5E7EB; border-radius: 16px; background: #fff; display: grid; gap: 12px; }
+.rz-checkout { display: grid; gap: 12px; }
+.rz-checkout-kicker { margin: 0; font: 500 14px Inter, sans-serif; }
+.rz-checkout-amount { margin: 0; font: 600 32px/36px Inter, sans-serif; }
+.rz-road-rows { display: grid; }
+.rz-road-row { display: grid; grid-template-columns: 88px minmax(0, 1fr) auto auto; gap: 8px; align-items: center; min-height: 44px; border-top: 1px solid #E5E7EB; padding: 8px 0; }
+.rz-status-timeline.is-compact { grid-template-columns: 1fr; }
+.rz-stage-now { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.rz-stage-now p { margin: 0; font: 500 14px Inter, sans-serif; }
+.rz-files-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.rz-files-head h2 { margin: 0; font: 500 22px/1.2 Inter, sans-serif; }
+.rz-versions button { border: 0; border-radius: 999px; min-height: 44px; padding: 0 14px; background: transparent; color: #231F20; font: 500 14px Inter, sans-serif; cursor: pointer; }
+.rz-versions button.is-on { background: #231F20; color: #F4F6F7; }
+/* Tighten the gap under the public pill. The pill itself stays as it is. */
+.rz-flow:has(.rz-lab .rz-toolbar[role="tablist"]) header.site-nav.rz-hd,
+.rz-flow:has(.rz-lab .rz-toolbar[role="tablist"]) header.site-nav.rz-hd.is-stuck { margin-top: 8px !important; top: 8px; }
+.rz-flow:has(.rz-lab .rz-toolbar[role="tablist"]) .rz-lab-page { padding-top: 8px; gap: 16px; }
+.rz-project-bar { width: min(1100px, 100%); margin-bottom: 8px; }
+.rz-project-nav {
+  display: grid !important;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  width: 100% !important;
+  max-width: 100%;
+  gap: 8px;
+  padding: 6px 8px 6px 6px;
+  overflow: visible;
+}
+.rz-notes-pop {
+  position: absolute !important; right: 0; top: 48px; z-index: 30;
+  width: 260px !important; min-width: 220px; max-width: min(260px, calc(100vw - 32px));
+  white-space: normal;
+}
+.rz-notes-pop a { display: block; white-space: normal; }
+.rz-project-tabs { display: flex; justify-content: space-evenly; align-items: center; min-width: 0; }
+.rz-project-tabs button { flex: 1; }
+.rz-project-side { display: flex; align-items: center; gap: 8px; }
+.rz-deadline-chip { color: #F4F6F7; font: 500 12px Inter, sans-serif; white-space: nowrap; }
+.rz-dash-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.rz-metric {
+  display: flex; gap: 12px; align-items: center; min-height: 88px; padding: 14px 16px;
+  border: 1px solid #E5E7EB; border-radius: 16px; background: #fff;
+}
+.rz-metric small { display: block; font: 500 12px Inter, sans-serif; color: #5A5758; }
+.rz-metric b { display: block; font: 600 20px/1.2 Inter, sans-serif; }
+.rz-metric span { font: 400 13px Inter, sans-serif; color: #5A5758; }
+.rz-metric-ring {
+  width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; flex: none;
+  background: conic-gradient(#231F20 var(--p), #E5E7EB 0);
+}
+.rz-metric-ring b { width: 38px; height: 38px; border-radius: 50%; background: #fff; display: grid; place-items: center; font: 600 11px Inter, sans-serif; }
+.rz-chat-share { display: flex; gap: 8px; padding: 0 12px 8px; }
+.rz-chat-share button { border: 0; background: transparent; color: #231F20; font: 500 13px Inter, sans-serif; cursor: pointer; text-decoration: underline; }
+.rz-bubble.is-new { animation: rz-send 220ms ease; }
+.rz-tab-panel { animation: rz-tab-in 180ms ease; }
+.rz-file-row, .rz-metric, .rz-pill, .rz-phase1-pill { transition: transform 140ms ease, background-color 140ms ease; }
+.rz-file-row:hover, .rz-metric:hover { transform: translateY(-1px); }
+@keyframes rz-send { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes rz-tab-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .rz-bubble.is-new, .rz-tab-panel, .rz-file-row, .rz-metric { animation: none; transition: none; transform: none; }
+}
+.rz-project-meta { display: none; }
+.rz-project-inline { display: inline-flex; align-items: center; }
+.rz-project-bar .readout { color: #fff; padding: 0 10px 0 16px; font-weight: 500; }
+.rz-overview, .rz-files-stack, .rz-paylist { display: grid; gap: 16px; width: min(1100px, 100%); }
+.rz-line-table { display: grid; gap: 0; }
+.rz-line-item {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: baseline;
+  padding: 8px 0; border-top: 1px solid #E5E7EB; font: 400 16px/1.4 Inter, sans-serif;
+}
+.rz-line-item span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.rz-line-item.is-total { font-weight: 600; }
+.rz-pay-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 420px); gap: 16px; align-items: start; width: min(1100px, 100%); }
+.rz-pay-summary { padding: 24px; border: 1px solid #E5E7EB; border-radius: 16px; background: #fff; display: grid; gap: 12px; }
+.rz-file-vis {
+  display: inline-flex; align-items: center; border-radius: 999px; padding: 2px 10px;
+  font: 500 12px Inter, sans-serif; background: #F4F6F7; color: #231F20;
+}
+.rz-road-plain { padding-bottom: 16px; }
+.rz-road-plain .rz-road-toggle { margin: 0 22px 8px; padding-left: 0; justify-self: start; }
+.rz-road-plain .rz-road-rows { padding: 0 22px 8px; }
+.rz-admin-scope { white-space: pre-wrap; margin: 0; }
+/* Yellow actions keep ink type. The workspace pill rule otherwise paints white on yellow. */
+.rz-lab .rz-pill.rz-pill-accent,
+.rz-phase1-pill.accent,
+.rz-admin-pill.accent {
+  background: #FAE704 !important;
+  color: #231F20 !important;
+  -webkit-text-fill-color: #231F20;
+}
+.rz-versions { display: flex; flex-wrap: wrap; gap: 8px; }
+.rz-team-only {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px dashed #231F20;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 12px;
+  background: #231F20;
+  color: #F4F6F7;
+}
+.rz-crumb { display: flex; flex-wrap: wrap; gap: 6px; }
+.rz-crumb button { border: 0; background: transparent; color: #231F20; cursor: pointer; font: 500 14px Inter, sans-serif; }
+#rz-square-card { min-height: 90px; }
+#rz-square-card.is-preview { border: 1px dashed #E5E7EB; border-radius: 12px; background: #F4F6F7; }
+.rz-bell-inline { position: relative; }
+/* The workspace tab bar is dark, so Notes uses light type there. */
+.rz-notes-on-dark { color: #F4F6F7 !important; box-shadow: inset 0 0 0 1px rgba(244,246,247,.45) !important; background: transparent !important; min-height: 32px; padding: 0 12px; }
+.rz-bell-inline .dot { position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 50%; background: #FAE704; }
+@media (max-width: 800px) {
+  .rz-estimate { padding: 16px; }
+  .rz-estimate h2 { font-size: 24px; line-height: 28px; }
+  .rz-estimate-head { flex-direction: column; }
+  .rz-estimate-actions { display: grid; }
+  .rz-estimate-actions .rz-pill { width: 100%; min-height: 48px; }
+  .rz-checkout-panel { padding: 16px; }
+  .rz-checkout .rz-phase1-pill { width: 100%; min-height: 48px; }
+  .rz-file-row { grid-template-columns: minmax(0, 1fr); }
+  .rz-road-row { grid-template-columns: 1fr; }
+  /* Phone tabs sit in two rows of three, so Overview through Board stay visible. */
+  .rz-lab-page { max-width: 100vw; overflow-x: hidden; }
+  .rz-project-bar, .rz-project-nav, .rz-files-stack, .rz-deliver, .rz-overview, .rz-paylist, .rz-chat {
+    width: 100%; max-width: 100%; min-width: 0;
+  }
+  .rz-project-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; width: 100%; }
+  .rz-project-meta .readout { color: #231F20; padding: 0; font: 500 16px Inter, sans-serif; }
+  .rz-project-meta .rz-bell-inline { flex: none; }
+  /* Notes sits on the light page on phone, so the dark-bar colours would vanish. */
+  .rz-project-meta .rz-notes-on-dark { color: #231F20 !important; box-shadow: inset 0 0 0 1px #231F20 !important; }
+  .rz-project-inline { display: none; }
+  .rz-lab .rz-toolbar[role="tablist"] {
+    display: grid !important; grid-template-columns: 1fr; height: auto; border-radius: 28px;
+    padding: 8px; gap: 4px; overflow: visible; mask-image: none;
+  }
+  .rz-project-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; overflow: visible; }
+  .rz-project-tabs button { flex: none; width: 100%; }
+  .rz-lab .rz-toolbar[role="tablist"] button { width: 100%; min-height: 44px; padding: 0 8px; font: 550 14px Inter, sans-serif; }
+  .rz-file-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .rz-pay-layout { grid-template-columns: 1fr; }
+  .rz-overview-split, .rz-hero-progress, .rz-project-hero { grid-template-columns: 1fr; }
+  .rz-stage-track { grid-template-columns: 1fr 1fr; }
+  .rz-project-hero { min-height: 220px; }
+  .rz-mood-canvas { min-height: 420px; }
+  .rz-notes-pop { right: 0; left: auto; }
+}
+
+/* Cover, one progress source, then two columns. */
+.rz-project-hero {
+  position: relative; min-height: 280px; border-radius: 24px; overflow: hidden;
+  background: #231F20; color: #F4F6F7;
+}
+.rz-project-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.rz-project-hero-copy {
+  position: relative; z-index: 1; min-height: 280px; display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 28px; background: linear-gradient(180deg, rgba(35,31,32,0) 20%, rgba(35,31,32,.72));
+}
+.rz-project-hero.is-plain .rz-project-hero-copy { background: none; }
+.rz-project-hero-copy p { margin: 0 0 6px; font: 500 14px Inter, sans-serif; }
+.rz-project-hero-copy h1 { margin: 0; font: 500 40px/1.05 Inter, sans-serif; letter-spacing: -.04em; }
+.rz-hero-metrics {
+  display: grid; gap: 16px; padding: 20px; border-radius: 24px; background: #fff; border: 1px solid #E5E7EB;
+}
+.rz-hero-progress { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+.rz-hero-progress small, .rz-hero-due small { display: block; font: 500 12px Inter, sans-serif; color: #5A5758; }
+.rz-hero-progress b, .rz-hero-due b { display: block; font: 600 22px/1.2 Inter, sans-serif; }
+.rz-hero-progress span, .rz-hero-due span { font: 400 13px Inter, sans-serif; color: #5A5758; }
+.rz-hero-due { margin-left: auto; }
+.rz-stage-track { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.rz-stage-track li { display: grid; gap: 4px; padding-top: 10px; border-top: 3px solid #E5E7EB; }
+.rz-stage-track li.is-done { border-top-color: #231F20; }
+.rz-stage-track li.is-now { border-top-color: #FAE704; }
+.rz-stage-track i { font-style: normal; font: 500 12px Inter, sans-serif; color: #5A5758; }
+.rz-stage-track b { font: 500 14px/1.3 Inter, sans-serif; }
+.rz-stage-track span { font: 400 12px Inter, sans-serif; color: #5A5758; }
+.rz-hero-action { display: flex; flex-wrap: wrap; gap: 8px; }
+.rz-hero-action .rz-next { width: 100%; }
+.rz-overview-split { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(240px, .7fr); gap: 16px; align-items: start; }
+.rz-overview-main, .rz-overview-side, .rz-dash-metrics { display: grid; gap: 12px; }
+.rz-overview-side .rz-dash-metrics { grid-template-columns: 1fr; }
+
+/* Chat groups keep the name once, and the time sits under the run. */
+.rz-cluster { display: grid; gap: 4px; max-width: 78%; }
+.rz-cluster.mine { justify-self: end; }
+.rz-cluster-name { margin: 8px 0 0 36px; font: 500 12px Inter, sans-serif; color: #5A5758; }
+.rz-cluster-meta { font: 400 11px Inter, sans-serif; color: #5A5758; padding: 0 8px; }
+.rz-cluster.mine .rz-cluster-meta { text-align: right; }
+.rz-bubble { max-width: 100%; }
+.rz-bubble .txt { border-radius: 20px; }
+.rz-bubble strong { display: none; }
+.rz-bubble small { display: none; }
+.rz-bubble-gap { width: 28px; height: 28px; visibility: hidden; }
+.rz-filechip.is-media { display: grid; margin-top: 0; }
+.rz-filechip.is-media img, .rz-filechip.is-media video { width: min(280px, 70vw); height: auto; max-height: 220px; object-fit: cover; border-radius: 14px; }
+.rz-share-card { display: block; color: inherit; font: 500 14px Inter, sans-serif; text-decoration: none; }
+.rz-attach { position: relative; }
+.rz-attach-menu {
+  position: absolute; left: 0; bottom: 52px; z-index: 4; display: grid; min-width: 180px;
+  padding: 8px; border-radius: 16px; background: #fff; box-shadow: 0 12px 32px rgba(35,31,32,.14);
+}
+.rz-attach-menu button { width: 100%; height: 40px; border: 0; border-radius: 10px; background: transparent; text-align: left; padding: 0 10px; font: 500 14px Inter, sans-serif; cursor: pointer; }
+.rz-attach-menu button:hover { background: #F4F6F7; }
+
+/* Mood board: paper canvas, ink type, no glass editor chrome. */
+.rz-mood { width: min(1100px, 100%); display: grid; gap: 12px; }
+.rz-mood-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; }
+.rz-mood-bar p { margin: 0; font: 400 14px Inter, sans-serif; color: #5A5758; }
+.rz-mood-tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.rz-mood-tools button {
+  min-height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: #231F20; color: #F4F6F7;
+  font: 500 14px Inter, sans-serif; cursor: pointer;
+}
+.rz-mood-tools button:disabled { opacity: .4; cursor: default; }
+.rz-mood-canvas {
+  position: relative; min-height: 520px; overflow: auto; border-radius: 24px;
+  background-color: #F4F6F7;
+  background-image: radial-gradient(#d5d8da 1px, transparent 1px);
+  background-size: 18px 18px;
+  border: 1px solid #E5E7EB;
+}
+.rz-mood-card {
+  position: absolute; display: grid; grid-template-rows: minmax(0, 1fr) auto; overflow: hidden;
+  border-radius: 16px; background: #fff; color: #231F20; box-shadow: 0 8px 20px rgba(35,31,32,.08);
+  cursor: grab; user-select: none;
+}
+.rz-mood-card.is-on { outline: 2px solid #231F20; }
+.rz-mood-card img, .rz-mood-card video { width: 100%; height: 100%; object-fit: cover; }
+.rz-mood-copy { padding: 10px 12px; display: grid; gap: 2px; }
+.rz-mood-card.is-image .rz-mood-copy, .rz-mood-card.is-video .rz-mood-copy { background: #fff; }
+.rz-mood-copy b { font: 500 14px Inter, sans-serif; }
+.rz-mood-copy p { margin: 0; font: 400 13px/1.35 Inter, sans-serif; color: #5A5758; }
+.rz-mood-copy a { font: 500 13px Inter, sans-serif; color: #231F20; }
+.rz-mood-edit { display: grid; gap: 8px; padding: 16px; border-radius: 16px; background: #fff; border: 1px solid #E5E7EB; }
+.rz-mood-edit label { display: grid; gap: 4px; font: 500 13px Inter, sans-serif; }
+.rz-mood-edit input, .rz-mood-edit textarea { min-height: 44px; border: 1px solid #E5E7EB; border-radius: 12px; padding: 8px 12px; font: 400 14px Inter, sans-serif; }
+.rz-file-row { min-width: 0; }
+.rz-file-link { flex: none; white-space: nowrap; }
+.rz-phase1-card { max-width: 100%; overflow: hidden; }
+.rz-project-bar, .rz-project-nav, .rz-bell-inline { overflow: visible; }
+@media (max-width: 800px) {
+  .rz-overview-split, .rz-hero-progress { grid-template-columns: 1fr; display: grid; }
+  .rz-hero-due { margin-left: 0; }
+  .rz-stage-track { display: flex; overflow-x: auto; gap: 12px; padding-bottom: 4px; }
+  .rz-stage-track li { min-width: 132px; }
+  .rz-mood-canvas { overflow: auto; }
+  .rz-notes-pop { right: 0; }
+}
+
+/* Design system pass: full-width bar, readable type, one timeline, iMessage chat, pinboard. */
+.rz-flow:has(.rz-lab .rz-toolbar[role="tablist"]) .rz-lab-page {
+  justify-items: stretch;
+  width: 100%;
+  margin-inline: 0;
+  padding: 16px 24px 56px;
+}
+.rz-project-bar,
+.rz-lab-page .rz-toolbar[role="tablist"],
+.rz-project-nav,
+.rz-overview,
+.rz-files-stack,
+.rz-paylist,
+.rz-pay-layout,
+.rz-chat,
+.rz-mood,
+.rz-board-wrap,
+.rz-files,
+.rz-book-card,
+.rz-deliver,
+.rz-empty,
+.rz-lab .rz-phase1-card {
+  width: 100% !important;
+  max-width: 100%;
+}
+.rz-project-bar { margin-bottom: 20px; }
+.rz-project-nav {
+  height: 64px;
+  padding: 8px;
+  border-radius: 999px;
+  box-shadow: 0 18px 48px -12px rgb(35 31 32 / .20);
+}
+.rz-project-tabs button {
+  min-height: 48px;
+  font: 550 16px/20px Inter, sans-serif;
+  letter-spacing: -.015em;
+  transition: transform 180ms cubic-bezier(.22,1,.36,1), background-color 180ms cubic-bezier(.22,1,.36,1);
+}
+.rz-project-hero { min-height: 340px; border-radius: 28px; }
+.rz-project-hero img {
+  object-fit: cover;
+  object-position: 68% 12%;
+}
+.rz-project-hero-copy { min-height: 340px; padding: 32px; }
+.rz-project-hero-copy p { font: 560 14px/20px Inter, sans-serif; }
+.rz-project-hero-copy h1 { font: 520 clamp(32px, 3.6vw, 52px)/1.08 Inter, sans-serif; letter-spacing: -.042em; }
+.rz-hero-metrics,
+.rz-estimate,
+.rz-pay-summary,
+.rz-checkout-panel,
+.rz-note,
+.rz-book-card,
+.rz-files,
+.rz-deliver {
+  border-radius: 28px;
+  border-color: rgb(35 31 32 / .10);
+  box-shadow: 0 4px 16px rgb(35 31 32 / .07);
+}
+.rz-hero-metrics { padding: 24px; gap: 20px; }
+.rz-hero-progress small,
+.rz-hero-due small,
+.rz-metric small,
+.rz-stage-track span,
+.rz-stage-track em,
+.rz-next-copy,
+.rz-file-copy small,
+.rz-mood-bar p,
+.rz-mood-copy p,
+.rz-cluster-name,
+.rz-cluster-meta,
+.rz-chat-head small,
+.rz-day {
+  color: rgb(35 31 32 / .72);
+}
+.rz-metric-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.rz-metric { min-height: 96px; border-radius: 20px; }
+.rz-metric b { font: 550 22px/1.2 Inter, sans-serif; letter-spacing: -.03em; }
+.rz-stage-track { gap: 12px; }
+.rz-stage-track li { padding: 12px 0 0; gap: 6px; }
+.rz-stage-track b { font: 550 15px/1.3 Inter, sans-serif; }
+.rz-stage-track em { font: 460 13px/18px Inter, sans-serif; font-style: normal; }
+.rz-overview-split { grid-template-columns: 1fr; }
+.rz-estimate { padding: 28px; gap: 16px; }
+.rz-estimate h2 { font: 520 32px/36px Inter, sans-serif; letter-spacing: -.042em; }
+.rz-estimate-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.rz-estimate-actions .rz-pill { min-height: 48px; padding: 0 22px; }
+.rz-estimate-foot {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
+  padding-top: 8px; border-top: 1px solid rgb(35 31 32 / .10);
+}
+.rz-estimate-total { margin: 0; display: grid; gap: 2px; }
+.rz-estimate-total span { font: 560 13px/18px Inter, sans-serif; color: rgb(35 31 32 / .72); }
+.rz-estimate-total b { font: 550 28px/32px Inter, sans-serif; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.rz-lab .rz-pill,
+.rz-phase1-pill {
+  min-height: 48px;
+  transition: transform 180ms cubic-bezier(.22,1,.36,1), box-shadow 180ms cubic-bezier(.22,1,.36,1);
+}
+.rz-lab .rz-pill:hover,
+.rz-phase1-pill:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgb(35 31 32 / .07); }
+.rz-lab .rz-pill:active,
+.rz-phase1-pill:active { transform: scale(.97); transition-duration: 90ms; }
+
+/* Chat sits like iMessage: their lines on the left, yours on the right. */
+.rz-chat {
+  /* Leave room for the site header and the project bar, so the composer stays on screen. */
+  height: calc(100dvh - 268px);
+  min-height: 480px;
+  background: #fff;
+  border-radius: 28px;
+  box-shadow: 0 4px 16px rgb(35 31 32 / .07);
+  overflow: hidden;
+}
+.rz-chat-head { padding: 16px 20px; }
+.rz-chat-head b { font: 550 16px/20px Inter, sans-serif; }
+.rz-chat-log {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 24px 20px 20px;
+  scroll-padding-top: 16px;
+  scroll-padding-bottom: 20px;
+}
+.rz-day {
+  align-self: center;
+  flex: none;
+  margin: 8px 0;
+  padding: 4px 0;
+  font: 560 12px/16px Inter, sans-serif;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.rz-cluster {
+  display: grid;
+  gap: 4px;
+  width: fit-content;
+  max-width: min(78%, 520px);
+  align-self: flex-start;
+}
+.rz-cluster.mine { align-self: flex-end; }
+.rz-cluster-name { margin: 10px 0 0 40px; font: 560 13px/18px Inter, sans-serif; }
+.rz-bubble { max-width: 100%; }
+.rz-bubble .txt {
+  padding: 10px 14px;
+  border-radius: 20px;
+  background: #F4F6F7;
+}
+.rz-bubble p,
+.rz-bubble .txt p {
+  margin: 0;
+  font: 420 16px/24px Inter, sans-serif;
+  letter-spacing: -.015em;
+  color: #231F20;
+}
+.rz-bubble.mine .txt { background: #231F20; }
+.rz-bubble.mine p,
+.rz-bubble.mine .txt p { color: #F4F6F7; }
+.rz-bubble.is-new { animation: rz-send 280ms cubic-bezier(.22,1,.36,1); }
+.rz-cluster-meta { font: 460 12px/16px Inter, sans-serif; padding: 2px 8px 8px; }
+.rz-composer { padding: 12px 16px 16px; min-width: 0; }
+.rz-composer input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  font: 420 16px/24px Inter, sans-serif;
+  color: #231F20;
+}
+.rz-composer button[type="submit"] { flex: none; }
+.rz-composer input::placeholder { color: rgb(35 31 32 / .64); }
+.rz-filechip.is-media img,
+.rz-filechip.is-media video {
+  width: min(320px, 72vw);
+  max-height: 240px;
+  border-radius: 16px;
+}
+
+/* Mood board: paper cards, slight tilt, no clipped phone canvas. */
+.rz-mood { gap: 16px; }
+.rz-mood-tools button {
+  min-height: 44px;
+  transition: transform 180ms cubic-bezier(.22,1,.36,1);
+}
+.rz-mood-canvas {
+  min-height: 560px;
+  border-radius: 28px;
+  background-color: #fff;
+  background-image:
+    radial-gradient(rgb(35 31 32 / .08) 1px, transparent 1px);
+  box-shadow: 0 4px 16px rgb(35 31 32 / .07);
+}
+.rz-mood-card {
+  border-radius: 20px;
+  box-shadow: 0 18px 48px -12px rgb(35 31 32 / .20);
+  transform: rotate(var(--tilt, 0deg));
+  transition: transform 180ms cubic-bezier(.22,1,.36,1), box-shadow 180ms cubic-bezier(.22,1,.36,1);
+}
+.rz-mood-card.is-on { transform: rotate(0deg) translateY(-2px); outline: 2px solid #231F20; }
+.rz-mood-pin {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 50%;
+  background: #FAE704;
+  box-shadow: 0 1px 2px rgb(35 31 32 / .25);
+  z-index: 1;
+}
+.rz-mood-copy b { font: 550 15px/20px Inter, sans-serif; }
+.rz-mood-copy p { font: 420 14px/20px Inter, sans-serif; }
+.rz-notes-pop {
+  border-radius: 20px;
+  box-shadow: 0 18px 48px -12px rgb(35 31 32 / .20);
+}
+.rz-notes-pop a { color: #231F20; font: 420 15px/22px Inter, sans-serif; }
+
+@media (max-width: 900px) {
+  .rz-flow:has(.rz-lab .rz-toolbar[role="tablist"]) .rz-lab-page {
+    padding: 12px 16px 40px;
+  }
+  .rz-project-hero,
+  .rz-project-hero-copy { min-height: 260px; }
+  .rz-project-hero-copy h1 { font-size: 32px; line-height: 36px; }
+  .rz-metric-strip { grid-template-columns: 1fr 1fr; }
+  .rz-cluster { max-width: 88%; }
+  /* Phone chat fills the rest of the screen. The thread scrolls inside, and the composer stays put. */
+  .rz-chat { height: calc(100dvh - 350px); min-height: 420px; }
+  .rz-chat-log { overflow: auto; }
+  .rz-mood-canvas {
+    display: grid;
+    gap: 16px;
+    min-height: 0;
+    padding: 20px 16px 24px;
+    overflow: visible;
+  }
+  .rz-mood-card {
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 168px;
+    transform: none;
+  }
+  .rz-mood-card.is-image,
+  .rz-mood-card.is-video { min-height: 240px; }
+  .rz-mood-card img,
+  .rz-mood-card video { min-height: 180px; }
+  .rz-estimate-actions { display: grid; }
+  .rz-estimate-actions .rz-pill { width: 100%; }
+  .rz-estimate-foot { display: grid; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rz-bubble.is-new,
+  .rz-tab-panel,
+  .rz-mood-card,
+  .rz-lab .rz-pill,
+  .rz-phase1-pill { animation: none; transition: none; transform: none; }
+}

@@ -56,7 +56,14 @@ Deno.serve(async (req) => {
     const meta = await check.json().catch(() => ({}));
     if (!check.ok || meta.mimeType !== "application/vnd.google-apps.folder") return json({ error: "That Drive folder could not be opened" }, 400);
     await admin.from("releases").update({ drive_folder_id: meta.id, drive_folder_url: meta.webViewLink || null }).eq("id", releaseId);
-    return json({ connected: true, folder_id: meta.id, folder_url: meta.webViewLink || null });
+    // Existing folders start team-only. The team chooses what the client can see.
+    await admin.from("rz_drive_sync_state").upsert({
+      release_id: releaseId,
+      root_folder_id: meta.id,
+      sync_status: "pending",
+      default_audience: "team_only",
+    });
+    return json({ connected: true, folder_id: meta.id, folder_url: meta.webViewLink || null, default_audience: "team_only" });
   }
 
   if (release.drive_folder_id) return json({ connected: true, folder_id: release.drive_folder_id, folder_url: release.drive_folder_url, reused: true });
@@ -89,5 +96,11 @@ Deno.serve(async (req) => {
   if (!made.ok || !folder.id) return json({ error: "Could not create the Drive folder" }, 502);
   const url = folder.webViewLink || `https://drive.google.com/drive/folders/${folder.id}`;
   await admin.from("releases").update({ drive_folder_id: folder.id, drive_folder_url: url }).eq("id", releaseId);
+  await admin.from("rz_drive_sync_state").upsert({
+    release_id: releaseId,
+    root_folder_id: folder.id,
+    sync_status: "pending",
+    default_audience: "team_and_client",
+  });
   return json({ connected: true, folder_id: folder.id, folder_url: url });
 });

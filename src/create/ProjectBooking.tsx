@@ -12,7 +12,7 @@ export default function ProjectBooking({ releaseId, preview = false, empty = fal
   const [busy, setBusy] = useState<string[]>([]);
   const [slot, setSlot] = useState("");
   // Preview can show a sample booking. Live projects start with no call on file.
-  const [booked, setBooked] = useState<CallRow | null>(preview && !empty ? { booking_id: "preview", slot_start: "2026-12-30T15:00:00.000Z", meet_url: null, status: "confirmed" } : null);
+  const [booked, setBooked] = useState<CallRow | null>(preview && !empty ? { booking_id: "preview", slot_start: "2027-01-08T20:00:00.000Z", meet_url: null, status: "confirmed" } : null);
   const [note, setNote] = useState("");
   const [err, setErr] = useState("");
   const [loading, setLoading] = useState(!preview);

@@ -16,7 +16,7 @@ const previewProject = (status: string) => ({
   kind: "client",
   answers: { making: "A night film, told in one drive.", flow: "designlab", visibility: "private", categories: ["Film & Video"] },
   creator_name: "Ada",
-  cover_url: null,
+  cover_url: "/images/documentary-frame.jpg",
   slug: null,
 });
 

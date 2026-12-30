@@ -80,6 +80,7 @@ describe("launch source guards", () => {
     expect(readFileSync("supabase/functions/google-drive-workspace-files/index.ts", "utf8")).toContain("media.ok");
     expect(readFileSync("supabase/functions/square-webhook/index.ts", "utf8")).toContain('dup?.code === "23505"');
     expect(readFileSync("supabase/functions/square-webhook/index.ts", "utf8")).toContain("next === \"paid\" && !amountOk");
+    expect(readFileSync("supabase/functions/square-webhook/index.ts", "utf8")).toContain("webhookMayWriteStatus");
     expect(readFileSync("docs/apply_client_workspace.sql", "utf8")).toContain("/open-' || f.id::text");
     expect(readFileSync("supabase/functions/square-sync/index.ts", "utf8")).toContain("if (!squareReady())");
     expect(readFileSync("supabase/functions/_shared/square-client.ts", "utf8")).toContain("SQUARE_GATEWAY");
@@ -96,5 +97,6 @@ describe("launch source guards", () => {
     expect(apply.slice(apply.indexOf("-- Client workspace:"))).toBe(migration);
     expect(readFileSync("src/create/client-workspace.tsx", "utf8")).not.toContain("Enable the Lovable Google Drive connector");
     expect(readFileSync("src/create/client-workspace.tsx", "utf8")).toContain("row_id: rowId");
+    expect(readFileSync("supabase/functions/square-create-invoice/index.ts", "utf8")).toContain("canCreateUpfrontInvoice");
   });
 });

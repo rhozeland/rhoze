@@ -89,6 +89,21 @@ verify_jwt = false
 [functions.square-client-pay-link]
 verify_jwt = true
 
+[functions.estimate-approve]
+verify_jwt = true
+
+[functions.square-pay-invoice]
+verify_jwt = true
+
+[functions.square-pay-config]
+verify_jwt = true
+
+[functions.google-drive-sync]
+verify_jwt = false
+
+[functions.deadline-reminder-cron]
+verify_jwt = false
+
 [functions.handoff-create]
 verify_jwt = true
 

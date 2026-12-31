@@ -3,7 +3,8 @@ html:has(.portal-shell) body:has(.site-nav), html:has(.portal-shell), body:has(.
 html:has(.portal-shell)::before, html:has(.portal-shell)::after, body:has(.portal-shell)::before, body:has(.portal-shell)::after { display:none !important; }
 /* The public mesh canvas keeps the last page height and leaves a long empty scroll. */
 html:has(.portal-shell) canvas.spectrum-bg { display:none !important; height:0 !important; }
-.dark:has(.portal-shell), .dark body:has(.portal-shell) { background:#231F20 !important; }
+.dark:has(.portal-shell), .dark body:has(.portal-shell) { background:#161314 !important; color:#F4F6F7 !important; }
+.dark .portal-shell, .dark .portal-shell .team-content, .dark .portal-shell .team-layout { color:#F4F6F7; }
 /* team.html keeps boot ink on the body. Dialogs portal there, so dark mode needs light type. */
 .dark:has(.portal-shell) [role="dialog"],
 .dark:has(.portal-shell) [role="alertdialog"] { color: #F4F6F7; }
@@ -80,6 +81,9 @@ html:has(.portal-shell), html:has(.portal-shell) body { height:100dvh; overflow:
 /* Loading and crash states stay on paper, so a dark theme cannot turn them into an empty black screen. */
 .portal-fallback{min-height:100dvh;display:grid;place-items:center;padding:24px;background:#F4F6F7;color:#231F20}
 .portal-fallback-card{width:min(28rem,100%);background:#fff;border:1px solid rgba(35,31,32,.15);border-radius:24px;padding:28px;text-align:center}
+/* Dark fallback stays ink with off-white type, so a crash is still readable. */
+.dark .portal-fallback{background:#161314;color:#F4F6F7}
+.dark .portal-fallback-card{background:#221E1F;border-color:rgba(244,246,247,.28);color:#F4F6F7}
 .portal-fallback-card h1{margin:0 0 8px;font-size:1.5rem;font-weight:500}
 .portal-fallback-card p{margin:0;font-weight:300}
 .portal-fallback-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}

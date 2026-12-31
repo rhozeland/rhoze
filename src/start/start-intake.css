@@ -104,7 +104,8 @@ html.rz-start .spectrum-bg { position: fixed; height: 100% !important; min-heigh
   font-size: clamp(1.7rem, 4.2vw, 2.8rem);
   line-height: 1.15;
 }
-.rz-start-ask input::placeholder, .rz-start-ask textarea::placeholder { color: rgba(35, 31, 32, 0.32); }
+/* Placeholder ink at 68% clears 4.5:1 on paper. 32% was about 2:1. */
+.rz-start-ask input::placeholder, .rz-start-ask textarea::placeholder { color: rgba(35, 31, 32, 0.68); }
 .rz-start-ask.is-filled .rz-start-mark { color: #231F20; }
 
 .rz-start-quiet {
@@ -118,7 +119,7 @@ html.rz-start .spectrum-bg { position: fixed; height: 100% !important; min-heigh
   text-align: center;
   font: 300 1rem/1.4 Inter, sans-serif;
 }
-.rz-start-quiet::placeholder { color: rgba(35, 31, 32, 0.36); }
+.rz-start-quiet::placeholder { color: rgba(35, 31, 32, 0.68); }
 
 .rz-start-next {
   display: inline-flex;

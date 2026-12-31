@@ -5,7 +5,7 @@
   --pm-card: #ffffff;
   --pm-well: #e7ebed;
   --pm-line: rgba(35, 31, 32, 0.10);
-  --pm-mute: rgba(35, 31, 32, 0.62);
+  --pm-mute: rgba(35, 31, 32, 0.72);
   --pm-yellow: #fae704;
   color: var(--pm-ink);
   display: grid;

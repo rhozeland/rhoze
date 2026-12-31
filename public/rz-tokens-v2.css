@@ -2,8 +2,8 @@
    through src/index.css, so rhozeland.com and RhozeOS can copy this file 1:1. Canvas, frosted glass, tactile
    bezels, spectral gradients with film grain, mono metadata labels, pills and reveals. */
 :root{
-  --rz-paper:#F4F6F7;--rz-card:#FFFFFF;--rz-ink:#231F20;--rz-ink-2:#4A4546;--rz-mute:#756F70;--rz-line:rgba(35,31,32,.08);
-  --rz-paper-d:#0D0C12;--rz-card-d:#16141D;--rz-ink-d:#F4F3F8;--rz-line-d:rgba(255,255,255,.09);
+  --rz-paper:#F4F6F7;--rz-card:#FFFFFF;--rz-ink:#231F20;--rz-ink-2:#4A4546;--rz-mute:#5C5657;--rz-line:rgba(35,31,32,.22);
+  --rz-paper-d:#161314;--rz-card-d:#221E1F;--rz-ink-d:#F4F6F7;--rz-line-d:rgba(244,246,247,.28);
   --rz-glass:rgba(255,255,255,.62);--rz-glass-blur:blur(22px) saturate(140%);
   --rz-glass-edge:inset 0 1px 0 rgba(255,255,255,.7);--rz-ambient:0 20px 60px -20px rgba(35,31,32,.18);
   --rz-bezel:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(35,31,32,.05),0 1px 2px rgba(35,31,32,.04);
@@ -15,9 +15,10 @@
   --s1:#7CD5F0;--s2:#F24CAE;--s3:#7CD5F0;--rz-spectral-strength:.34;--rz-grain:.03;
 }
 .dark{
-  --rz-paper:var(--rz-paper-d);--rz-card:var(--rz-card-d);--rz-ink:var(--rz-ink-d);--rz-ink-2:#C9C6D4;--rz-mute:#9A96A8;--rz-line:var(--rz-line-d);
-  --rz-glass:rgba(24,22,32,.62);--rz-glass-edge:inset 0 1px 0 rgba(255,255,255,.08);--rz-ambient:0 20px 60px -20px rgba(0,0,0,.6);
-  --rz-bezel:inset 0 1px 0 rgba(255,255,255,.06),inset 0 -1px 0 rgba(0,0,0,.3);
+  /* Same ink / off-white / yellow system as the team portal. */
+  --rz-paper:var(--rz-paper-d);--rz-card:var(--rz-card-d);--rz-ink:var(--rz-ink-d);--rz-ink-2:#D9D3D4;--rz-mute:#C8C2C3;--rz-line:var(--rz-line-d);
+  --rz-glass:rgba(34,30,31,.78);--rz-glass-edge:inset 0 1px 0 rgba(244,246,247,.12);--rz-ambient:0 20px 60px -20px rgba(0,0,0,.6);
+  --rz-bezel:inset 0 1px 0 rgba(244,246,247,.1),inset 0 -1px 0 rgba(0,0,0,.3);
   --rz-shadow:none;--rz-shadow-lift:none;--rz-spectral-strength:.26;--rz-grain:.03;
 }
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}

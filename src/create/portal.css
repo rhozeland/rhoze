@@ -414,8 +414,16 @@
   }
   .rz-status-timeline > .rz-status-rail { padding-left: 2px; padding-right: 8px; }
 }
+html.dark .rz-portal, html.dark .rz-portal-top h1, html.dark .rz-portal-top p { color: #F4F6F7; }
+html.dark .rz-bell > button { color: #F4F6F7; background: #221E1F; box-shadow: inset 0 0 0 1px rgba(244,246,247,.28); }
+html.dark .rz-bell-pop { background: #221E1F; color: #F4F6F7; }
+html.dark .rz-pill-soft { background: rgba(244,246,247,.12); color: #F4F6F7; }
+html.dark .rz-backers small, html.dark .rz-chat-head small, html.dark .rz-chat-empty, html.dark .rz-day { color: #C8C2C3; }
+html.dark .rz-composer input { background: #161314; color: #F4F6F7; }
+html.dark .rz-composer input::placeholder { color: #C8C2C3; }
+html.dark .rz-steps li { color: #C8C2C3; }
 html.dark .rz-dash-card, html.dark .rz-points, html.dark .rz-next, html.dark .rz-proposal, html.dark .rz-chat, html.dark .rz-invoice, html.dark .rz-note, html.dark .rz-deposit form, html.dark .rz-steps, html.dark .rz-backers, html.dark .rz-file {
-  background: rgba(28,26,24,.92); color: #f3f1ec;
+  background: #221E1F; color: #F4F6F7;
 }
 html.dark .rz-lab .rz-note, html.dark .rz-thread .rz-note p { color: #f3f1ec; }
 html.dark .rz-thread .rz-note small { color: #c8c2bc; }

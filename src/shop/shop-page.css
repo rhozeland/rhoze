@@ -57,8 +57,8 @@ html:not(.site-embedded) body:has(.site-nav) .rz-flow.rz-shop2-shell{overflow:vi
 
 .rz-store-hud{
   position:fixed;left:32px;bottom:26px;z-index:60;display:flex;gap:10px;pointer-events:none;
-  color:#fff;font:700 12px/1 Archivo,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;
-  mix-blend-mode:difference;
+  color:#231F20;font:700 12px/1 Archivo,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;
+  mix-blend-mode:normal; background:rgba(244,246,247,.88); padding:8px 12px; border-radius:999px;
 }
 .rz-store-hud b{display:inline-block;min-width:3.2ch;font-weight:700;font-variant-numeric:tabular-nums}
 .rz-store-hud span+span::before{content:"\00b7";margin-right:10px}
@@ -85,7 +85,8 @@ html:not(.site-embedded) body:has(.site-nav) .rz-flow.rz-shop2-shell{overflow:vi
   font-size:clamp(24px,3.2vw,50px);font-weight:800;font-stretch:125%;letter-spacing:.05em;
   text-transform:uppercase;text-align:center;line-height:1;color:#fff;
 }
-.rz-store-meta{font-size:13px;font-weight:600;letter-spacing:.06em;opacity:.9}
+/* Solid white plus a shadow so the count stays readable on pale product photos. */
+.rz-store-meta{font-size:13px;font-weight:600;letter-spacing:.06em;opacity:1;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.65)}
 .rz-store-dots{position:absolute;left:50%;bottom:34px;translate:-50% 0;display:flex;gap:10px;z-index:20}
 .rz-store-dot{
   position:relative;width:36px;height:5px;padding:0;border:0;border-radius:5px;background:#ffffff47;

@@ -1,5 +1,12 @@
 /* Admin project view. Same ink, paper, and yellow as the client room. */
 .rz-admin-project { color: #231F20; font-family: Inter, system-ui, sans-serif; display: grid; gap: 16px; }
+/* Dark admin cards keep ink letters on paper in light mode; dark mode flips the pair. */
+.dark .rz-admin-project, .dark .rz-admin-back a { color: #F4F6F7; }
+.dark .rz-admin-strip, .dark .rz-admin-card, .dark .rz-status-strip div, .dark .rz-phase-item { background: #221E1F; border-color: rgba(244,246,247,.28); color: #F4F6F7; }
+.dark .rz-admin-project input, .dark .rz-admin-project textarea, .dark .rz-admin-project select { background: #161314; color: #F4F6F7; border-color: rgba(244,246,247,.32); }
+.dark .rz-admin-project input::placeholder, .dark .rz-admin-project textarea::placeholder { color: #C8C2C3; }
+.dark .rz-status-strip small { color: #C8C2C3; }
+.dark .rz-admin-pill.quiet { background: #2A2627; color: #F4F6F7; }
 .rz-admin-strip {
   display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
   background: #fff; border: 1px solid #E5E7EB; border-radius: 16px; padding: 12px;

@@ -41,6 +41,15 @@ header.site-nav.rz-hd.is-stuck{background:color-mix(in srgb,var(--rz-paper) 80%,
 .rz-brand .rz-logo-d,.dark .rz-brand .rz-logo-l{display:none}
 .dark .rz-brand .rz-logo-d{display:block}
 .rz-hd-pill{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:2px;padding:4px;border-radius:var(--rz-r-ctrl);background:color-mix(in srgb,var(--rz-card) 70%,transparent);border:1px solid var(--rz-line)}
+/* Dark nav: ink pill, off-white words. A white pill with light labels disappears. */
+html.dark .rz-hd-pill{background:#221E1F!important;border-color:rgba(244,246,247,.28)!important}
+html.dark .rz-hd-pill .rz-ib:not([aria-current]),
+html.dark .rz-hd-pill .rz-nav-label,
+html.dark .rz-brand,
+html.dark .rz-ib{color:#F4F6F7!important}
+html.dark .rz-ib[aria-current="page"]{background:#FAE704!important;color:#231F20!important;-webkit-text-fill-color:#231F20!important}
+html.dark .rz-ib[aria-current="page"] .rz-nav-label,
+html.dark .rz-ib[aria-current="page"] svg{color:#231F20!important;stroke:#231F20!important;-webkit-text-fill-color:#231F20!important}
 /* Unused nav labels stay ink, not mute, so Work, Shop and About stay readable on the homepage mesh. */
 .rz-hd-pill .rz-ib:not([aria-current]){color:var(--rz-ink)!important}
 .rz-hd-pill .rz-ib:not([aria-current]):hover{color:var(--rz-ink)!important}
@@ -148,7 +157,8 @@ header.site-nav.rz-hd,header.site-nav.rz-hd.is-stuck{top:16px;width:max-content;
 .rz-room:hover{transform:translateY(-2px);box-shadow:var(--rz-ambient)}
 @media(prefers-reduced-motion:reduce){.rz-hd .rz-cta,.rz-room{transition:none}.rz-hd .rz-cta:hover,.rz-room:hover{transform:none}}
 
-.rz-ft a.rz-ft-team{font:500 11px/1 var(--rz-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--rz-mute)!important;opacity:.45;text-decoration:none}.rz-ft a.rz-ft-team:hover{opacity:.8}
+/* Team stays quiet by size, not by fading the letters below 4.5:1. */
+.rz-ft a.rz-ft-team{font:500 11px/1 var(--rz-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--rz-mute)!important;opacity:1;text-decoration:none}.rz-ft a.rz-ft-team:hover{opacity:1;color:var(--rz-ink)!important}
 
 /* Public pages have one bright look; old footer light/dark buttons stay hidden. */
 #themeToggle{display:none!important}
@@ -346,6 +356,11 @@ html.dark:has(.rz-shop2-shell) body{background:transparent !important}
   width:100% !important;max-width:none !important;padding:12px 16px !important;
 }
 .rz-shop2-shell > header.site-nav.rz-hd .rz-brand{color:#231F20 !important}
+/* Shop header stays a light pill, so its words stay ink even if dark tokens leak in. */
+html.dark .rz-shop2-shell > header.site-nav.rz-hd .rz-brand,
+html.dark .rz-shop2-shell > header.site-nav.rz-hd .rz-hd-menu,
+html.dark .rz-shop2-shell > header.site-nav.rz-hd .rz-hd-menu svg,
+html.dark .rz-shop2-shell .rz-nav-label{color:#231F20 !important;stroke:#231F20 !important}
 .rz-shop2-shell > header.site-nav.rz-hd .rz-logo-l{display:block !important}
 .rz-shop2-shell > header.site-nav.rz-hd .rz-logo-d{display:none !important}
 .rz-shop2-shell > header.site-nav.rz-hd .rz-hd-menu,

@@ -7,6 +7,7 @@ export function ThemeToggle({ collapsed = false }: { collapsed?: boolean }) {
   useEffect(() => {
     const saved = localStorage.getItem('theme-override');
     if (saved === 'dark' || saved === 'light') document.documentElement.classList.toggle('dark', saved === 'dark');
+    else document.documentElement.classList.toggle('dark', window.matchMedia('(prefers-color-scheme: dark)').matches);
     const sync = () => setDark(document.documentElement.classList.contains('dark'));
     sync();
     const observer = new MutationObserver(sync);

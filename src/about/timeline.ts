@@ -209,13 +209,13 @@ export const ERAS: TlChapter[] = [
     copy: "Since 2016, Rhozeland still shoots, cuts, and gathers its community in Toronto.",
     stage: {
       kind: "loop",
-      // Silent 16:9 highlight of 2026 footage. The files live in the repo, like the other short site videos.
-      src: "/about/rhozeland-today-1080p.mp4",
-      hls: "/about/rhozeland-today-1080p.mp4",
-      webm: "/about/rhozeland-today-1080p.webm",
-      src720: "/about/rhozeland-today-720p.mp4",
-      poster: "/about/rhozeland-today-poster.jpg",
-      alt: "Podcast moments and the Toronto skyline from 2026.",
+      // Recut 2026 highlight. New v2 filenames bust the old podcast-heavy cut in browsers and the CDN.
+      src: "/about/rhozeland-today-v2-1080p.mp4",
+      hls: "/about/rhozeland-today-v2-1080p.mp4",
+      webm: "/about/rhozeland-today-v2-1080p.webm",
+      src720: "/about/rhozeland-today-v2-720p.mp4",
+      poster: "/about/rhozeland-today-v2-poster.jpg",
+      alt: "A busy event hall crowd in Toronto in 2026.",
       caption: "Rhozeland, 2026.",
       width: 1920,
       height: 1080,

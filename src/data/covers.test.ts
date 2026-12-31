@@ -83,16 +83,15 @@ describe("cover manifest", () => {
     expect(home).not.toContain("Make the");
     expect(home).not.toContain("hero-intro");
     expect(home).not.toContain("launches culture");
-    // Play stays a quiet slot just above the footer. The real PlayEntry card mounts there.
-    expect(home).toContain('id="play-slot"');
-    expect(home).toContain('id="play-entry-root"');
-    expect(home).not.toContain("data-play-fallback");
-    expect(home).not.toContain("play-slot-inner");
-    expect(home.indexOf('id="play-slot"')).toBeLessThan(home.indexOf('<footer class="footer">'));
-    expect(home.indexOf('id="play-entry-root"')).toBeGreaterThan(home.indexOf('id="play-slot"'));
-    expect(readFileSync("src/homepage-workspace-main.tsx", "utf8")).toContain("play-entry-main");
-    expect(readFileSync("src/play-entry-main.tsx", "utf8")).toContain("PlayEntry");
-    expect(readFileSync("src/components/home/PlayEntry.tsx", "utf8")).toContain('href="/play"');
+    // Homepage carries no Play card. /play stays reachable from the menu and footer.
+    expect(home).not.toContain('id="play-slot"');
+    expect(home).not.toContain('id="play-entry-root"');
+    expect(home).not.toContain("Walk the house");
+    expect(readFileSync("src/homepage-workspace-main.tsx", "utf8")).not.toContain("play-entry-main");
+    expect(readFileSync("public/shared.js", "utf8")).toContain("['play', 'Play', '/play', false]");
+    expect(readFileSync("public/shared.js", "utf8")).toContain('<a href="/play">Play</a>');
+    expect(readFileSync("src/components/SiteNav.tsx", "utf8")).toContain('href="/play"');
+    expect(readFileSync("src/components/SiteFooter.tsx", "utf8")).toContain('href="/play"');
     expect(home).not.toContain("/home/concept-b/cafe-drambuie.mp4");
     // Homepage stills skip the crowd frame with hand signs.
     expect(home).not.toContain("/covers/house-of-horror-2026-16x9.webp");

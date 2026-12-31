@@ -2,7 +2,7 @@ import { Fragment, useEffect, useState, type CSSProperties, type ReactNode } fro
 import { supabase } from "@/integrations/supabase/client";
 import { waitForAuthReady } from "@/integrations/supabase/auth-ready";
 import AuthModal from "@/create/AuthModal";
-import { Menu, X, MessageCircle, Plus, LayoutGrid, FolderKanban, Users, Info, CircleUser, LogOut, ShoppingBag } from "lucide-react";
+import { Menu, X, MessageCircle, Plus, LayoutGrid, FolderKanban, Users, Info, CircleUser, LogOut, ShoppingBag, Play } from "lucide-react";
 import { hasTeamAccess } from "@/team/lib/adminRules";
 import { GlassNav } from "@/design/GlassNav";
 import { GlassSurface } from "@/design/GlassSurface";
@@ -171,6 +171,8 @@ export default function SiteNav({ extra, signIn, signedIn = false, flux = false 
     : <div className="rz-acct"><a className="rz-ib" href="/me" aria-label="Sign in"><CircleUser {...ICON} /></a></div>;
   const sheetRows: { key: string; node: (i: number) => ReactNode }[] = [
     ...links.map(({ href, label, icon: Icon }) => ({ key: href, node: (i: number) => <a className="rz-sheet-row" style={{ "--i": i } as CSSProperties} href={href} aria-current={current(href)} onClick={() => setOpen(false)}><Icon size={24} strokeWidth={1.75} aria-hidden="true" />{label}</a> })),
+    // Quiet Play row. The walkable house stays a menu link, not a homepage card.
+    { key: "play", node: (i) => <a className="rz-sheet-row" style={{ "--i": i } as CSSProperties} href="/play" onClick={() => setOpen(false)}><Play size={24} strokeWidth={1.75} aria-hidden="true" />Play</a> },
     { key: "start", node: (i) => <a className="rz-sheet-row" style={{ "--i": i } as CSSProperties} href="/start" onClick={() => setOpen(false)}><Plus size={24} strokeWidth={1.75} aria-hidden="true" />Start a project</a> },
     { key: "submissions", node: (i) => <a className="rz-sheet-row" style={{ "--i": i } as CSSProperties} href="/submissions"><FolderKanban size={24} strokeWidth={1.75} aria-hidden="true" />My submissions</a> },
     ...(isSignedIn ? [

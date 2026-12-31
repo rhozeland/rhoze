@@ -5,7 +5,5 @@ const path = location.pathname.replace(/\/+$/, "") || "/";
 if (path !== "/" && path !== "/index.html") {
   void import("./homepage-routes");
   void import("./home-workflow-previews");
-} else {
-  // Concept B stays HTML. This island paints the real PlayEntry card in the slot above the footer.
-  void import("./play-entry-main");
 }
+// Homepage stays HTML. Play lives at /play, with a quiet menu and footer link, not a homepage card.

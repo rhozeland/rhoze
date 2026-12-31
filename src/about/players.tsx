@@ -2,6 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 import type { TlFilm, TlLoop, TlMedia, TlStill } from "./timeline";
 
+/**
+ * Bunny blocks unknown page origins, so hosted media is requested with no referrer.
+ * React's video prop types do not list `referrerpolicy`, so it is spread in as a plain DOM attribute.
+ */
+const NO_REFERRER = { referrerPolicy: "no-referrer" };
+
 /** Bunny blocks unknown page origins, so the hosted file is requested with no referrer. */
 function useHostedSrc(mp4: string, hls: string) {
   const [src, setSrc] = useState(mp4);
@@ -75,7 +81,7 @@ export function AmbientLoop({ item, className = "" }: { item: TlLoop; className?
           playsInline
           preload="none"
           poster={item.poster}
-          referrerPolicy="no-referrer"
+          {...NO_REFERRER}
           aria-hidden="true"
           tabIndex={-1}
           onError={hosted.onError}
@@ -115,7 +121,7 @@ export function OriginFilm({ film, featured = false }: { film: TlFilm; featured?
           poster={film.poster}
           width={film.width}
           height={film.height}
-          referrerPolicy="no-referrer"
+          {...NO_REFERRER}
           aria-label={film.caption}
           onPlay={() => setStarted(true)}
           onError={hosted.onError}

@@ -4,10 +4,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import PlayPage from "./PlayPage";
 import { DESKTOP_HINT, playHint, playSrc, PLAY_ORIGIN, TOUCH_HINT } from "./play-url";
 
-vi.mock("@/components/SiteNav", () => ({
-  default: () => <header className="site-nav rz-hd">Rhozeland</header>,
-}));
-
 afterEach(() => cleanup());
 
 describe("play url", () => {
@@ -30,6 +26,8 @@ describe("Play page", () => {
     expect(screen.getByRole("heading", { name: "Walk the house" })).toBeTruthy();
     expect(screen.getByText("Step inside Rhozeland. Meet the team, try on the merch, see the latest work.")).toBeTruthy();
     expect(screen.getByText(DESKTOP_HINT)).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Back to site" })).toBeTruthy();
+    expect(document.querySelector("header.site-nav")).toBeNull();
     expect(document.querySelector("iframe")).toBeNull();
   });
 
@@ -73,7 +71,14 @@ describe("Play entry and public files", () => {
     expect(readFileSync("src/components/SiteNav.tsx", "utf8")).toContain('href="/play"');
     expect(readFileSync("src/components/SiteFooter.tsx", "utf8")).toContain('href="/play"');
     expect(readFileSync("src/play/PlayPage.tsx", "utf8")).not.toMatch(/studio/i);
+    expect(readFileSync("src/play/PlayPage.tsx", "utf8")).not.toContain("SiteNav");
+    expect(readFileSync("src/play/PlayPage.tsx", "utf8")).toContain("https://rhozeland-play.b-cdn.net/media/tour.mp4");
+    expect(readFileSync("src/play/PlayPage.tsx", "utf8")).toContain("https://rhozeland-play.b-cdn.net/media/tour-poster.jpg");
+    expect(readFileSync("src/play/PlayPage.tsx", "utf8")).toContain("/play/lobby.webp");
+    expect(play).toContain("https://rhozeland-play.b-cdn.net/media/tour-poster.jpg");
+    expect(readFileSync("src/play/PlayPage.tsx", "utf8")).toContain("Back to site");
     expect(readFileSync("src/play/play.css", "utf8")).toContain("safe-area-inset-bottom");
     expect(readFileSync("src/play/PlayPage.tsx", "utf8")).toContain("rz-play-hint-catch");
+    expect(play).not.toContain("/play/house.webp");
   });
 });

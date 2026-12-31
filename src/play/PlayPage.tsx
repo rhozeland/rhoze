@@ -1,23 +1,29 @@
 import { useEffect, useRef, useState } from "react";
-import SiteNav from "@/components/SiteNav";
 import { isTouchPlay, playHint, playSrc, PLAY_ORIGIN } from "./play-url";
 import "./play.css";
 
 type Gate = "idle" | "loading" | "ready" | "failed";
 
 const LOAD_MS = 14000;
+// Live tour of the new rooms. If either file fails, the lobby still is the fallback.
+const TOUR_SRC = "https://rhozeland-play.b-cdn.net/media/tour.mp4";
+const TOUR_POSTER = "https://rhozeland-play.b-cdn.net/media/tour-poster.jpg";
+const LOBBY_STILL = "/play/lobby.webp";
+const LOBBY_STILL_M = "/play/lobby-m.webp";
 
 /** Full-viewport Play page. The game iframe stays unloaded until the visitor taps. */
 export default function PlayPage() {
   const [intro, setIntro] = useState<boolean | null>(null);
   const [gate, setGate] = useState<Gate>("idle");
   const [hintOpen, setHintOpen] = useState(true);
-  const [navHidden, setNavHidden] = useState(false);
   const [touch, setTouch] = useState(() => isTouchPlay());
-  const hideTimer = useRef<number>(0);
+  // Start on the tour. A missing file flips these off and the lobby still takes over.
+  const [tourOk, setTourOk] = useState(true);
+  const [posterOk, setPosterOk] = useState(true);
   const loadTimer = useRef<number>(0);
   const playing = intro !== null;
   const hint = playHint(touch);
+  const reduce = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
   useEffect(() => {
     document.title = "Walk the house | Rhozeland";
@@ -49,33 +55,9 @@ export default function PlayPage() {
     };
   }, []);
 
-  useEffect(() => {
-    if (!playing || gate !== "ready") return;
-    // After the house opens, tuck the pill away so the game keeps the screen.
-    const arm = () => {
-      window.clearTimeout(hideTimer.current);
-      hideTimer.current = window.setTimeout(() => setNavHidden(true), 2400);
-    };
-    const reveal = (event: PointerEvent) => {
-      if (event.clientY <= 88) {
-        setNavHidden(false);
-        arm();
-      }
-    };
-    arm();
-    window.addEventListener("pointermove", reveal);
-    window.addEventListener("pointerdown", reveal);
-    return () => {
-      window.clearTimeout(hideTimer.current);
-      window.removeEventListener("pointermove", reveal);
-      window.removeEventListener("pointerdown", reveal);
-    };
-  }, [playing, gate]);
-
   const start = (withIntro: boolean) => {
     setIntro(withIntro);
     setGate("loading");
-    setNavHidden(false);
     window.clearTimeout(loadTimer.current);
     // Cross-origin frames rarely fire onError, so a quiet timeout is the fallback.
     loadTimer.current = window.setTimeout(() => {
@@ -89,18 +71,47 @@ export default function PlayPage() {
   };
 
   const src = intro === null ? "" : playSrc(intro);
+  const still = posterOk ? TOUR_POSTER : LOBBY_STILL;
 
   return (
-    <div className={`rz-play${playing ? " is-playing" : ""}${navHidden ? " is-nav-hidden" : ""}`}>
-      <SiteNav />
-      {/* A thin top strip brings the pill back after it hides. No chip sits on the game HUD. */}
-      {playing && navHidden && (
-        <button type="button" className="rz-play-nav-reveal" aria-label="Show site menu" onClick={() => setNavHidden(false)} />
-      )}
+    <div className={`rz-play${playing ? " is-playing" : ""}`}>
+      {/* Site nav stays off this page. The game draws its own top UI. */}
+      <a className="rz-play-back" href="/">Back to site</a>
 
       {!playing && (
         <main className="rz-play-gate" id="content">
-          <img className="rz-play-still" src="/play/house.webp" alt="" width={1600} height={900} />
+          {tourOk && !reduce ? (
+            <video
+              className="rz-play-still"
+              src={TOUR_SRC}
+              poster={still}
+              muted
+              loop
+              playsInline
+              autoPlay
+              onError={() => setTourOk(false)}
+            />
+          ) : posterOk ? (
+            <img
+              className="rz-play-still"
+              src={TOUR_POSTER}
+              alt=""
+              width={1920}
+              height={1080}
+              onError={() => setPosterOk(false)}
+            />
+          ) : (
+            <picture>
+              <source media="(max-width: 900px)" srcSet={LOBBY_STILL_M} />
+              <img
+                className="rz-play-still"
+                src={LOBBY_STILL}
+                alt=""
+                width={1440}
+                height={900}
+              />
+            </picture>
+          )}
           <section className="rz-play-card" aria-labelledby="play-title">
             <p className="rz-play-kicker">Rhozeland</p>
             <h1 id="play-title">Walk the house</h1>

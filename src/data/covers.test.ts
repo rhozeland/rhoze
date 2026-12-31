@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import sharp from "sharp";
 import { COVER_RATIO, COVERS, WORK_RATIO } from "./covers";
 
 describe("cover manifest", () => {
@@ -206,5 +207,81 @@ describe("cover manifest", () => {
     const home = readFileSync("public/rz-home.js", "utf8");
     expect(home).toContain("cover.weak");
     expect(home).toContain("loop16x9");
+  });
+  it("keeps the eBay Live posters free of baked-in grey wall strips", async () => {
+    // Outer 2% of each still must be card, sleeve, or hand. A near-uniform light grey band is the old wall strip.
+    for (const file of [
+      "public/covers/ebay-live.webp",
+      "public/covers/ebay-live-16x9.webp",
+      "public/media/cases/ebay-live/poster.jpg",
+    ]) {
+      const { data, info } = await sharp(file).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+      const { width, height, channels } = info;
+      const bandW = Math.max(1, Math.round(width * 0.02));
+      const bandH = Math.max(1, Math.round(height * 0.02));
+      const bands = [
+        { name: "left", x0: 0, y0: 0, x1: bandW, y1: height },
+        { name: "right", x0: width - bandW, y0: 0, x1: width, y1: height },
+        { name: "top", x0: 0, y0: 0, x1: width, y1: bandH },
+        { name: "bottom", x0: 0, y0: height - bandH, x1: width, y1: height },
+      ];
+      for (const band of bands) {
+        let sum = 0;
+        let sumSq = 0;
+        let satSum = 0;
+        let n = 0;
+        for (let y = band.y0; y < band.y1; y++) {
+          for (let x = band.x0; x < band.x1; x++) {
+            const i = (y * width + x) * channels;
+            const r = data[i];
+            const g = data[i + 1];
+            const b = data[i + 2];
+            const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+            const mx = Math.max(r, g, b);
+            const mn = Math.min(r, g, b);
+            sum += lum;
+            sumSq += lum * lum;
+            satSum += mx > 1 ? (mx - mn) / mx : 0;
+            n++;
+          }
+        }
+        const mean = sum / n;
+        const std = Math.sqrt(Math.max(0, sumSq / n - mean * mean));
+        const sat = satSum / n;
+        const uniformGrey = mean > 170 && sat < 0.12 && std < 12;
+        expect(uniformGrey, `${file} ${band.name} edge`).toBe(false);
+        // A thin strip can hide inside a mixed 2% band, so each outer column and row is checked too.
+        const vertical = band.name === "left" || band.name === "right";
+        const lines = vertical ? band.x1 - band.x0 : band.y1 - band.y0;
+        for (let line = 0; line < lines; line++) {
+          let lineSum = 0;
+          let lineSq = 0;
+          let lineSat = 0;
+          let lineN = 0;
+          const start = vertical ? band.y0 : band.x0;
+          const end = vertical ? band.y1 : band.x1;
+          for (let i = start; i < end; i++) {
+            const x = vertical ? band.x0 + line : i;
+            const y = vertical ? i : band.y0 + line;
+            const p = (y * width + x) * channels;
+            const r = data[p];
+            const g = data[p + 1];
+            const b = data[p + 2];
+            const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+            const mx = Math.max(r, g, b);
+            const mn = Math.min(r, g, b);
+            lineSum += lum;
+            lineSq += lum * lum;
+            lineSat += mx > 1 ? (mx - mn) / mx : 0;
+            lineN++;
+          }
+          const lineMean = lineSum / lineN;
+          const lineStd = Math.sqrt(Math.max(0, lineSq / lineN - lineMean * lineMean));
+          const lineSatMean = lineSat / lineN;
+          const lineGrey = lineMean > 170 && lineSatMean < 0.12 && lineStd < 12;
+          expect(lineGrey, `${file} ${band.name} ${vertical ? "column" : "row"} ${line}`).toBe(false);
+        }
+      }
+    }
   });
 });

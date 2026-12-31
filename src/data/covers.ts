@@ -1,5 +1,5 @@
 /** Public posters and loops. The homepage reads the same object from public/covers.json.
- *  poster is the 16:10 still for the Work grid. hero is the 16:9 still for the homepage.
+ *  poster is the 16:10 still. hero is the 16:9 still. Work cards use the hero, because the Discover frame is 16:9.
  *  A weak still stays on Work and off the homepage hero row. Saunoa is not in this list.
  *  Swapping a file here does not change the card frame. */
 export const COVER_RATIO = "16 / 9";
@@ -7,6 +7,20 @@ export const WORK_RATIO = "16 / 10";
 export type CoverEntry = { cover?: string; focal?: string; poster: string; hero: string; loop?: string; loop16x9?: string; weak?: true; focus?: string; fit?: "contain" };
 
 export const COVERS: Record<string, CoverEntry> = {
+  "angels-in-the-snow-cozal": {
+    // Official still, cropped above the title so both faces stay whole.
+    "poster": "/covers/angels-in-the-snow-cozal.webp",
+    "hero": "/covers/angels-in-the-snow-cozal-16x9.webp",
+    "focal": "50% 42%",
+    "loop": "/home/concept-b/sefra-night-drive.mp4",
+    "loop16x9": "/home/concept-b/sefra-night-drive.mp4"
+  },
+  "perfection-monee-fingaz-1cuzzmn": {
+    // Official still. The full film plays on the project page.
+    "poster": "/covers/perfection-monee-fingaz-1cuzzmn.webp",
+    "hero": "/covers/perfection-monee-fingaz-1cuzzmn-16x9.webp",
+    "focal": "42% 40%"
+  },
   "runners-club": {
     // Outdoor 16:9 still and loop. The old red portrait crop is off the public cards. This still is a clean outdoor frame, with no left-edge smear.
     "poster": "/covers/runners-club.webp",

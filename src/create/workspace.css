@@ -1,6 +1,6 @@
 /* Owner workspace tabs + public metrics badges — editorial, compact, outlined pills. */
 .rz-metrics-badges{display:flex;flex-wrap:wrap;gap:.5rem;margin:.6rem 0 1.1rem}
-.rz-metric-badge{display:inline-flex;align-items:baseline;gap:.3rem;border:1px solid hsl(var(--line));border-radius:999px;padding:.28rem .75rem;font-size:.72rem;color:hsl(var(--mut))}
+.rz-metric-badge{display:inline-flex;align-items:baseline;gap:.3rem;border:1px solid hsl(var(--line));border-radius:999px;padding:.28rem .75rem;font-size:.72rem;color:hsl(var(--ink));background:hsl(var(--card))}
 .rz-metric-badge b{font-size:.78rem;color:hsl(var(--ink))}
 
 .rz-ws{margin:1rem 0 1.6rem;border:1px solid hsl(var(--line));border-radius:var(--rz-r-sm);padding:1rem 1.1rem 1.2rem;background:hsl(var(--card))}

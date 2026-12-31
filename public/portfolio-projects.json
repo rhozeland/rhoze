@@ -1,5 +1,25 @@
 [
   {
+    "slug": "angels-in-the-snow-cozal",
+    "title": "Angels in the Snow",
+    "artist": "Cozal",
+    "image": "/covers/angels-in-the-snow-cozal-16x9.webp",
+    "source_url": "https://www.youtube.com/watch?v=VgO4GVnQhhI",
+    "tag": "Film",
+    "date": "Dec 2026",
+    "categories": "visual,audio"
+  },
+  {
+    "slug": "perfection-monee-fingaz-1cuzzmn",
+    "title": "Perfection",
+    "artist": "MONEE FINGAZ, 1CUZZMN",
+    "image": "/covers/perfection-monee-fingaz-1cuzzmn-16x9.webp",
+    "source_url": "https://www.youtube.com/watch?v=QBHdCtYxSLM",
+    "tag": "Film",
+    "date": "Dec 2026",
+    "categories": "visual,audio"
+  },
+  {
     "slug": "runners-club",
     "title": "Runner's Club",
     "artist": "Runner's Club",
@@ -128,7 +148,7 @@
   {
     "slug": "fus",
     "title": "FUS",
-    "artist": "Rhozeland,Straightdizzy,Roosevelth,MARV",
+    "artist": "Rhozeland",
     "image": "/covers/fus-16x9.webp",
     "source_url": "https://www.youtube.com/watch?v=WULC2OD8EFs",
     "tag": "EP",

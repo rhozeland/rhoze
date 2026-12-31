@@ -145,6 +145,8 @@ export const MUSIC_EMBEDS: Record<string, string> = {
   "1998-julzmadethisone": "https://open.spotify.com/embed/album/11nuL3YFvOwkKS6Zm6CpS4",
   "figure-it-out-mee-ch": "https://embed.music.apple.com/ca/album/figure-it-out-single/1750641530",
   "sefra-cozal": "https://www.youtube.com/embed/WLpDRh8JsxY",
+  "angels-in-the-snow-cozal": "https://www.youtube.com/embed/VgO4GVnQhhI",
+  "perfection-monee-fingaz-1cuzzmn": "https://www.youtube.com/embed/QBHdCtYxSLM",
   "holy-water-cozal": "https://www.youtube.com/embed/VPLyATcs7fE",
   "mansa-musa-monee-fingaz": "https://www.youtube.com/embed/w9dYE595cBw",
   "bombaaa-monee-fingaz-1cuzzmn": "https://www.youtube.com/embed/QSFF9jI8f4g",

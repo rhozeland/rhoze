@@ -18,6 +18,8 @@ function walkMedia() {
         stills.add(item.poster);
         videos.add(item.src);
         videos.add(item.hls);
+        if (item.kind === "loop" && item.webm) videos.add(item.webm);
+        if (item.kind === "loop" && item.src720) videos.add(item.src720);
       }
     }
   }
@@ -76,7 +78,14 @@ describe("about timeline", () => {
     const { stills, videos } = walkMedia();
     expect(stills.size).toBeGreaterThanOrEqual(6);
     for (const src of stills) expect(existsSync(`public${src}`), src).toBe(true);
-    for (const src of videos) expect(src.startsWith("https://vz-4c4059c7-b21.b-cdn.net/")).toBe(true);
+    for (const src of videos) {
+      // Hosted films stay on Bunny. The Today montage is a short local file, like the other site videos.
+      if (src.startsWith("/about/")) expect(existsSync(`public${src}`), src).toBe(true);
+      else expect(src.startsWith("https://vz-4c4059c7-b21.b-cdn.net/")).toBe(true);
+    }
+    expect(ERAS[5]?.stage.kind).toBe("loop");
+    expect(ERAS[5]?.stage.caption).toBe("Rhozeland, 2026.");
+    expect(existsSync("public/about/rhozeland-today-poster.jpg")).toBe(true);
     expect(existsSync("public/about/ch01-crew-street.webp")).toBe(false);
     expect(existsSync("public/about/ch04-on-set.webp")).toBe(true);
     expect(existsSync("public/about/ch05-start-project.webp")).toBe(true);
@@ -163,6 +172,11 @@ describe("about timeline", () => {
     expect(about).toContain("carouselMedia");
     expect(about).toContain("extras.length === 1");
     expect(about).toContain("StillFigure");
+    expect(about).toContain("TodayMontage");
+    expect(readFileSync("src/about/players.tsx", "utf8")).toContain('preload="metadata"');
+    expect(readFileSync("src/about/players.tsx", "utf8")).toContain("playsInline");
+    expect(readFileSync("src/about/players.tsx", "utf8")).toContain("(max-width: 767px)");
+    expect(readFileSync("src/about/about.css", "utf8")).toContain(".ab-close-frame video");
     expect(about).toContain("chapterLabel");
     expect(about).toContain("{chapterLabel(era)}");
     // Chapters stay stacked: copy on top, picture below. No left/right split and no flipped columns.

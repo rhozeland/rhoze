@@ -177,3 +177,72 @@ export function StageMedia({ media }: { media: TlMedia }) {
   }
   return <StillFigure item={media} eager />;
 }
+
+/** Closing 2026 montage. Poster stays up until the frame is on screen, and reduced motion never autoplays. */
+export function TodayMontage({ item }: { item: TlLoop }) {
+  const frameRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const reduce = useReducedMotion();
+  const [armed, setArmed] = useState(false);
+
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!frame || reduce) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry) return;
+        // Load the file only when the close frame is near the screen, so About stays light.
+        if (entry.isIntersecting) setArmed(true);
+        const video = videoRef.current;
+        if (!video) return;
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.35) {
+          video.play().catch(() => undefined);
+        } else {
+          video.pause();
+        }
+      },
+      { threshold: [0, 0.35, 0.6], rootMargin: "160px 0px" },
+    );
+    observer.observe(frame);
+    return () => observer.disconnect();
+  }, [reduce]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    const frame = frameRef.current;
+    if (!video || !frame || reduce || !armed) return;
+    const rect = frame.getBoundingClientRect();
+    const visible = rect.bottom > 0 && rect.top < window.innerHeight;
+    if (visible) video.play().catch(() => undefined);
+  }, [armed, reduce]);
+
+  return (
+    <figure className="ab-stage ab-close-still">
+      <div className="ab-close-frame" ref={frameRef}>
+        {/* Reduced motion, and the wait before the frame is near, both keep the still poster. */}
+        {(reduce || !armed) && (
+          <img src={item.poster} alt={item.alt} width={item.width} height={item.height} decoding="async" />
+        )}
+        {!reduce && armed && (
+          <video
+            ref={videoRef}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            poster={item.poster}
+            width={item.width}
+            height={item.height}
+            aria-label={item.alt}
+          >
+            {item.src720 ? <source src={item.src720} type="video/mp4" media="(max-width: 767px)" /> : null}
+            {item.webm ? <source src={item.webm} type="video/webm" /> : null}
+            <source src={item.src} type="video/mp4" />
+          </video>
+        )}
+      </div>
+      <figcaption>{item.caption}</figcaption>
+    </figure>
+  );
+}

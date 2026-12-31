@@ -158,6 +158,23 @@
     if (plx.length) plxUpdate();
   }
 
+  // App routes hide the homepage shell and mount React after first paint. A cross-document
+  // view transition can abort in that swap, so skip it and swallow the abort.
+  (function(){
+    function appRoute(path){ return /^\/(me|creator|brand|release|project|workspace|messages|saved|rewards|dashboard|start|shop|waitlist|podcast|product|get-featured|submissions)(\/|$)/.test(path || ''); }
+    function settle(e){
+      if (!e || !e.viewTransition) return;
+      try {
+        var dest = '';
+        try { dest = (e.activation && e.activation.entry && new URL(e.activation.entry.url).pathname) || location.pathname; } catch (err) { dest = location.pathname; }
+        if (root.classList.contains('release-mode') || appRoute(location.pathname) || appRoute(dest)) e.viewTransition.skipTransition();
+      } catch (err) {}
+      if (e.viewTransition.finished && e.viewTransition.finished.catch) e.viewTransition.finished.catch(function(){});
+    }
+    addEventListener('pageswap', settle);
+    addEventListener('pagereveal', settle);
+  })();
+
   // Page transitions. Browsers with cross-document View Transitions use the @view-transition rule in rz-tokens.css;
   // everywhere else same-origin links get a 220ms fade/translate out, and the next page fades in.
   (function(){
@@ -281,6 +298,7 @@
     var a = e.target.closest && e.target.closest('[data-rz-vt],.projects-grid .work-card');
     var img = a && a.querySelector('img'); if (!img || reduce) return;
     document.querySelectorAll('[data-rz-vt-on]').forEach(function(el){ el.style.viewTransitionName = ''; el.removeAttribute('data-rz-vt-on'); });
+    // Only one node may carry rz-cover, or the browser aborts the transition.
     img.style.viewTransitionName = 'rz-cover'; img.setAttribute('data-rz-vt-on', '');
   }, true);
   addEventListener('pageshow', function(){ document.querySelectorAll('[data-rz-vt-on]').forEach(function(el){ el.style.viewTransitionName = ''; el.removeAttribute('data-rz-vt-on'); }); });

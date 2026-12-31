@@ -1,7 +1,8 @@
 import { visiblePublic } from "@/lib/hidden-public";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Settings, MapPin, Star as StarIcon, Music as MusicIcon, Play as PlayIcon, ArrowUpRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { waitForAuthReady } from "@/integrations/supabase/auth-ready";
 import { Shell } from "./shared";
 import AuthModal from "./AuthModal";
 import { ProfileTools, Lightbox, MoreCreators, embedUrl, LocationFields, COUNTRY_NAMES, SavedShortcut } from "./ProfileExtras";
@@ -14,9 +15,36 @@ import { ProfileDepth } from "./ProfileDepth";
 import ProfileSections from "./ProfileSections";
 import { useHandoffs, HandoffBadge } from "./SendToDistribution";
 import RhozeosLink from "./RhozeosLink";
+import "./profile-alive.css";
 export const slugify = (t: string) => (t || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 const db = supabase as any;
 const fromSlug = () => new URLSearchParams(location.search).get("from");
+// In-flight profile reads share one promise so Strict Mode and late auth events cannot stampede the same slug.
+const inflight = new Map<string, Promise<any>>();
+function once<T>(key: string, run: () => Promise<T>) {
+  const hit = inflight.get(key);
+  if (hit) return hit as Promise<T>;
+  const pending = run().finally(() => { inflight.delete(key); });
+  inflight.set(key, pending);
+  return pending;
+}
+function ProfileSkeleton() {
+  // Paint the profile card immediately so a returning visitor never stares at a blank shell.
+  return (
+    <div className="rz-pf-skel" aria-busy="true" aria-label="Loading profile">
+      <div className="rz-pf-top">
+        <div className="rz-skel rz-pf-skel-photo" />
+        <div className="rz-pf-id">
+          <div className="rz-skel rz-pf-skel-name" />
+          <div className="rz-skel" />
+          <div className="rz-skel" />
+        </div>
+      </div>
+      <div className="rz-skel" />
+      <div className="rz-skel" />
+    </div>
+  );
+}
 
 function ProfileProjects({ projects: unfilteredProjects, owner }: { projects: any[]; owner: boolean }) {
   const projects = visiblePublic(unfilteredProjects);
@@ -113,8 +141,7 @@ function useUser() {
   const [team, setTeam] = useState(false);
   useEffect(() => {
     let live = true;
-    let heard = false;
-    // Session storage can finish after the first paint. Listen, so the owner id is not stuck on the empty first read.
+    let restored = false;
     const apply = async (id: string | null) => {
       if (!live) return;
       setUid(id);
@@ -122,24 +149,18 @@ function useUser() {
       const { data: t } = await db.rpc("is_team_member", { _user_id: id });
       if (live) setTeam(!!t);
     };
-    // Listen first. A missing session from getSession can land before the saved token is restored.
+    // Wait for the shared restore/refresh before treating the visitor as signed in or out.
+    waitForAuthReady().then(async () => {
+      const { data } = await supabase.auth.getSession();
+      restored = true;
+      if (live) apply(data.session?.user?.id ?? null);
+    });
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-      heard = true;
-      const id = session?.user?.id ?? null;
-      if (id) { apply(id); return; }
-      // The first auth event can be empty while the saved session is still restoring. Recheck before treating the visitor as signed out.
-      window.setTimeout(() => {
-        if (!live) return;
-        supabase.auth.getSession().then(({ data: snap }) => { if (live) apply(snap.session?.user?.id ?? null); });
-      }, 400);
+      // Ignore the empty first event that can fire while the saved session is still restoring.
+      if (!restored) return;
+      apply(session?.user?.id ?? null);
     });
-    supabase.auth.getSession().then(({ data: snap }) => {
-      const id = snap.session?.user?.id ?? null;
-      // A found session is ready now. An empty read waits for the auth event.
-      if (id) apply(id);
-    });
-    const wait = window.setTimeout(() => { if (live && !heard) apply(null); }, 1200);
-    return () => { live = false; window.clearTimeout(wait); data.subscription.unsubscribe(); };
+    return () => { live = false; data.subscription.unsubscribe(); };
   }, []);
   return { uid, team };
 }
@@ -194,27 +215,37 @@ export function CreatorProfile({ slug }: { slug: string }) {
   const [projects, setProjects] = useState<any[]>([]);
   const { uid, team } = useUser();
 
-  const load = async (attempt = 0) => {
-    // Wait for the saved session so owners can open their own private profile.
-    const { data: auth } = await supabase.auth.getSession();
-    const { data } = await db.from("creator_directory")
-      .select("id,slug,display_name,photo_url,disciplines,membership_tier,hourly_rate_cents,hourly_rate_max_cents,rating,bio,website_url,portfolio_url,instagram_url,user_id,work_samples,account_kind,is_public,city,country")
-      .eq("slug", slug).maybeSingle();
-    // A signed-in owner can get an empty private read if the token landed a beat late.
-    if (!data && auth.session && attempt < 3) {
-      window.setTimeout(() => load(attempt + 1), 250);
-      return;
-    }
+  const load = async () => {
+    // One wait, then the profile row and published work load together.
+    const session = await waitForAuthReady();
+    const authId = session?.user?.id || "anon";
+    const [{ data }, { data: rs }] = await Promise.all([
+      once(`creator:${slug}:${authId}`, async () => {
+        const res = await db.from("creator_directory")
+          .select("id,slug,display_name,photo_url,disciplines,membership_tier,hourly_rate_cents,hourly_rate_max_cents,rating,bio,website_url,portfolio_url,instagram_url,user_id,work_samples,account_kind,is_public,city,country")
+          .eq("slug", slug).maybeSingle();
+        return res;
+      }),
+      once(`releases:${authId}`, async () => db.from("releases").select("id,slug,title,creator_name,answers,coin_image,cover_url,user_id,published_at").eq("status", "published").order("published_at", { ascending: false }).limit(500)),
+    ]);
     setC(data ?? null);
     if (data) document.title = `${data.display_name} | Rhozeland Creators`;
     if (data) {
-      const { data: rs } = await db.from("releases").select("id,slug,title,creator_name,answers,coin_image,cover_url,user_id,published_at").eq("status", "published").order("published_at", { ascending: false }).limit(500);
       const nm = slugify(data.display_name);
       setProjects(visiblePublic((rs ?? []) as any[]).filter((x: any) => (data.user_id && x.user_id === data.user_id) || slugify(x.creator_name || "") === nm));
     }
   };
-  // Reload when the signed-in id arrives. A private profile read as a visitor comes back empty.
-  useEffect(() => { if (uid !== undefined) load(); }, [slug, uid]);
+  // Start the read as soon as the page mounts. Auth-ready inside load() keeps the token fresh.
+  useEffect(() => { void load(); }, [slug]);
+  const seenUid = useRef<string | null | undefined>(undefined);
+  // Reload only when the signed-in person actually changes, not on every auth tick.
+  useEffect(() => {
+    if (uid === undefined) return;
+    if (seenUid.current === undefined) { seenUid.current = uid; return; }
+    if (seenUid.current === uid) return;
+    seenUid.current = uid;
+    void load();
+  }, [uid]);
 
   const isOwner = !!c && !!uid && (c.user_id === uid || team);
   const isSelf = !!c && !!uid && c.user_id === uid;
@@ -235,7 +266,7 @@ export function CreatorProfile({ slug }: { slug: string }) {
   return (
     <Shell>
       <div className="rz-card rz-profile-glass">
-        {c === undefined && <><div className="rz-skel" /><div className="rz-skel" /></>}
+        {c === undefined && <ProfileSkeleton />}
         {c === null && <NotFound what="Creator" />}
         {c && (
           <>
@@ -444,18 +475,27 @@ export function BrandProfile({ slug }: { slug: string }) {
   }, [slug]);
 
   const load = async () => {
-    await supabase.auth.getSession();
+    const session = await waitForAuthReady();
+    const authId = session?.user?.id || "anon";
     const [{ data: r }, { data: b }, { data: ce }] = await Promise.all([
-      db.from("releases").select("id,slug,title,creator_name,answers,coin_image,cover_url,user_id,published_at").eq("status", "published").order("published_at", { ascending: false }).limit(500),
-      db.from("brand_profiles").select("slug,name,logo_url,category,bio,user_id").eq("slug", slug).maybeSingle(),
+      once(`releases:${authId}`, async () => db.from("releases").select("id,slug,title,creator_name,answers,coin_image,cover_url,user_id,published_at").eq("status", "published").order("published_at", { ascending: false }).limit(500)).then((res: any) => res),
+      once(`brand:${slug}:${authId}`, async () => db.from("brand_profiles").select("slug,name,logo_url,category,bio,user_id").eq("slug", slug).maybeSingle()).then((res: any) => res),
       db.rpc("brand_can_edit", { p_slug: slug }),
     ]);
     const mine = visiblePublic((r ?? []) as Rel[]).filter((x: any) => slugify(x.creator_name || "") === slug || (b?.user_id && x.user_id === b.user_id));
     setRels(mine); setBrand(b ?? null); setCanEdit(!!ce);
     document.title = `${b?.name || mine[0]?.creator_name || "Brand"} | Rhozeland Creators`;
   };
-  // Same late session as creator pages. Owner tools stay hidden until this reload sees the signed-in id.
-  useEffect(() => { if (uid !== undefined) load(); }, [slug, uid]);
+  // Same restored session as creator pages. Owner tools stay hidden until this read sees the signed-in id.
+  useEffect(() => { void load(); }, [slug]);
+  const seenUid = useRef<string | null | undefined>(undefined);
+  useEffect(() => {
+    if (uid === undefined) return;
+    if (seenUid.current === undefined) { seenUid.current = uid; return; }
+    if (seenUid.current === uid) return;
+    seenUid.current = uid;
+    void load();
+  }, [uid]);
 
   const name = brand?.name || rels?.[0]?.creator_name || (slug === "rhozeland" ? "Rhozeland" : "");
   const exists = !!brand || (rels?.length ?? 0) > 0 || collabs.length > 0;
@@ -468,7 +508,7 @@ export function BrandProfile({ slug }: { slug: string }) {
   return (
     <Shell>
       <div className="rz-card rz-profile-glass">
-        {rels === undefined && <><div className="rz-skel" /><div className="rz-skel" /></>}
+        {rels === undefined && <ProfileSkeleton />}
         {rels !== undefined && !exists && <NotFound what="Brand" />}
         {rels !== undefined && exists && (
           <>
@@ -586,41 +626,26 @@ export function MyProfile() {
   };
   useEffect(() => {
     let live = true;
-    let tries = 0;
+    let restored = false;
     const load = async () => {
+      // The shared restore decides signed-in vs signed-out. No guessed timeouts.
+      await waitForAuthReady();
       const { data } = await supabase.auth.getSession();
       if (!live) return;
-      // An empty first read is not proof the visitor is signed out. The auth event decides that.
-      if (!data.session) return;
-      const { data: p } = await db.rpc("my_profile", {});
+      restored = true;
+      if (!data.session) { setState("out"); return; }
+      const { data: p } = await once("my_profile", async () => db.rpc("my_profile", {}));
       if (!live) return;
       if (p) { go(p); return; }
-      // The token can land a beat after the session. Retry before treating the account as having no profile.
-      if (tries < 3) { tries += 1; window.setTimeout(load, 250); return; }
       setState("pick");
     };
     load();
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!live) return;
-      if (session) { tries = 0; setState("load"); load(); return; }
-      // An empty first event is not a sign-out. The saved session can land a moment later.
-      window.setTimeout(async () => {
-        if (!live) return;
-        const { data: snap } = await supabase.auth.getSession();
-        if (!live) return;
-        if (snap.session) { tries = 0; setState("load"); load(); }
-        else setState("out");
-      }, 400);
+      if (!live || !restored) return;
+      if (session) { setState("load"); load(); return; }
+      setState("out");
     });
-    // If the profile is still loading, recheck the session before showing the signed-out page.
-    const wait = window.setTimeout(async () => {
-      if (!live) return;
-      const { data: snap } = await supabase.auth.getSession();
-      if (!live) return;
-      if (snap.session) { load(); return; }
-      setState((s) => s === "load" ? "out" : s);
-    }, 1600);
-    return () => { live = false; window.clearTimeout(wait); data.subscription.unsubscribe(); };
+    return () => { live = false; data.subscription.unsubscribe(); };
   }, []);
   const create = async (useKind?: typeof kind) => {
     setBusy(true); setErr("");
@@ -638,7 +663,7 @@ export function MyProfile() {
   return (
     <Shell>
       <div className="rz-card">
-        {state === "load" && <div className="rz-skel" />}
+        {state === "load" && <ProfileSkeleton />}
         {state === "out" && <div className="rz-head"><h1>Your profile</h1><p>Sign in or create an account as an Artist, Brand or Supporter.</p><div className="rz-actions"><button className="rz-btn pri" onClick={() => setAuth(true)}>Sign in</button></div>
           {auth && <AuthModal action="" redirectTo={location.href} onClose={() => setAuth(false)} onDone={() => location.reload()} />}</div>}
         {state === "pick" && !path && (

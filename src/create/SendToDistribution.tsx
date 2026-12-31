@@ -1,5 +1,5 @@
 // Owner/team-only hand-off of a published project to RhozeOS distribution.
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ArrowRight, ArrowUpRight, Check, Megaphone, Send, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -37,6 +37,60 @@ export function HandoffBadge({ projectId, sent, network }: { projectId?: string;
   return <span className="rz-dist-badge" title="Sent to distribution on RhozeOS (test network)"><Megaphone size={14} aria-hidden /> Pitch on RhozeOS{network ? " · Test network" : ""}</span>;
 }
 
+/** Keep Tab inside the open sheet, close on Esc, and freeze the page behind it. */
+function useDistDialog(open: boolean, locked: boolean, onClose: () => void) {
+  const sheetRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.activeElement as HTMLElement | null;
+    const html = document.documentElement;
+    const body = document.body;
+    const htmlOverflow = html.style.overflow;
+    const bodyOverflow = body.style.overflow;
+    html.style.overflow = "hidden";
+    body.style.overflow = "hidden";
+    const focusables = () => [...(sheetRef.current?.querySelectorAll<HTMLElement>("a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex='-1'])") || [])];
+    const first = focusables()[0];
+    (first || sheetRef.current)?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !locked) {
+        e.preventDefault();
+        onClose();
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const list = focusables();
+      if (!list.length) {
+        e.preventDefault();
+        sheetRef.current?.focus();
+        return;
+      }
+      const start = list[0];
+      const end = list[list.length - 1];
+      if (e.shiftKey && document.activeElement === start) {
+        e.preventDefault();
+        end.focus();
+      } else if (!e.shiftKey && document.activeElement === end) {
+        e.preventDefault();
+        start.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      html.style.overflow = htmlOverflow;
+      body.style.overflow = bodyOverflow;
+      previous?.focus();
+    };
+  }, [open, locked, onClose]);
+  return sheetRef;
+}
+
+function distHost() {
+  // Release mode hides other body children. The active mount stays visible.
+  return document.getElementById("release-root") || document.querySelector(".rz-flow") || document.body;
+}
+
 export default function SendToDistribution({ project, isOwner }: { project: any; isOwner: boolean }) {
   const [team, setTeam] = useState(false);
   const [open, setOpen] = useState(false);
@@ -45,6 +99,9 @@ export default function SendToDistribution({ project, isOwner }: { project: any;
   const [err, setErr] = useState("");
   const [recordFailed, setRecordFailed] = useState(false);
   const [opening, setOpening] = useState(false);
+  // Keep the closer stable so the dialog lock does not reset focus on every keystroke.
+  const close = useCallback(() => { if (step !== 2) setOpen(false); }, [step]);
+  const sheetRef = useDistDialog(open, step === 2, close);
   const openRhozeOS = async (pitch: string, goal: number | null) => {
     setOpening(true); setErr("");
     const { data, error } = await supabase.functions.invoke("handoff-create", {
@@ -140,8 +197,8 @@ export default function SendToDistribution({ project, isOwner }: { project: any;
     )}
 
     {open && createPortal(
-      <div className="rz-modal rz-dist-modal" onClick={() => step !== 2 && setOpen(false)}>
-        <div className="rz-dist-sheet" role="dialog" aria-modal="true" aria-label="Send to distribution" onClick={(e) => e.stopPropagation()}>
+      <div className="rz-dist-modal" onClick={() => close()}>
+        <div ref={sheetRef} className="rz-dist-sheet" role="dialog" aria-modal="true" aria-label="Send to distribution" tabIndex={-1} onClick={(e) => e.stopPropagation()}>
           <i className="rz-dist-handle" aria-hidden="true" />
           <header>
             <div className="rz-dist-steps" aria-hidden="true">{["Review", "Choose", "Send"].map((l, i) => <span key={l} className={Math.min(step, 2) >= i ? "on" : ""}>{l}</span>)}</div>
@@ -195,8 +252,7 @@ export default function SendToDistribution({ project, isOwner }: { project: any;
           </footer>
         </div>
       </div>,
-      // Attach to the page shell: project canvases scale their content, which would trap a fixed sheet.
-      document.querySelector(".rz-flow") || document.body
+      distHost()
     )}
   </>;
 }

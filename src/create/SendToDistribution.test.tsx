@@ -43,4 +43,12 @@ describe("click-only distribution hand-off", () => {
     await new Promise(resolve => setTimeout(resolve, 750));
     expect(open).not.toHaveBeenCalled();
   });
+  it("closes the centered dialog with Escape and never shows token jargon on the card", () => {
+    render(<SendToDistribution project={project} isOwner />);
+    expect(screen.queryByText(/fungible/i)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    expect(screen.getByRole("dialog", { name: "Send to distribution" })).toBeInTheDocument();
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("dialog", { name: "Send to distribution" })).toBeNull();
+  });
 });

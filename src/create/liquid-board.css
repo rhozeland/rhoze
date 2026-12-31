@@ -194,7 +194,8 @@
   place-items: center;
   cursor: pointer;
 }
-.rz-shapebar, .rz-toolbar, .rz-panel, .rz-modal {
+/* Keep board chrome on the lab. The same bundle also paints public release pages. */
+.rz-lab .rz-shapebar, .rz-lab .rz-toolbar, .rz-lab .rz-panel, .rz-lab .rz-modal {
   font-weight: 500;
 }
 .rz-shapebar {
@@ -252,7 +253,8 @@
 .rz-toolbar button { color: rgba(255, 255, 255, 0.88); flex: none; }
 .rz-toolbar .split { width: 1px; height: 18px; background: rgba(255, 255, 255, 0.16); margin: 0 4px; flex: none; }
 .rz-toolbar .readout { white-space: nowrap; flex: none; }
-.rz-panel, .rz-modal {
+/* Board dialogs stay inside the lab so a 440px panel cannot shrink a public overlay. */
+.rz-lab .rz-panel, .rz-lab .rz-modal {
   width: min(360px, calc(100vw - 32px));
   background: #141414;
   color: #fff;
@@ -260,11 +262,11 @@
   padding: 18px;
   box-shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
 }
-.rz-panel { position: absolute; right: 96px; top: 24px; z-index: 6; }
-.rz-panel h2, .rz-modal h2 { margin: 0 0 6px; font-size: 1.35rem; font-weight: 500; letter-spacing: -0.03em; }
-.rz-panel p, .rz-modal p { margin: 0 0 12px; font-weight: 300; color: rgba(255, 255, 255, 0.72); font-size: 0.92rem; }
-.rz-panel label, .rz-modal label { display: grid; gap: 6px; margin: 10px 0; font-size: 13px; font-weight: 500; }
-.rz-panel input, .rz-panel textarea, .rz-panel select, .rz-modal select, .rz-modal textarea {
+.rz-lab .rz-panel { position: absolute; right: 96px; top: 24px; z-index: 6; }
+.rz-lab .rz-panel h2, .rz-lab .rz-modal h2 { margin: 0 0 6px; font-size: 1.35rem; font-weight: 500; letter-spacing: -0.03em; }
+.rz-lab .rz-panel p, .rz-lab .rz-modal p { margin: 0 0 12px; font-weight: 300; color: rgba(255, 255, 255, 0.72); font-size: 0.92rem; }
+.rz-lab .rz-panel label, .rz-lab .rz-modal label { display: grid; gap: 6px; margin: 10px 0; font-size: 13px; font-weight: 500; }
+.rz-lab .rz-panel input, .rz-lab .rz-panel textarea, .rz-lab .rz-panel select, .rz-lab .rz-modal select, .rz-lab .rz-modal textarea {
   width: 100%;
   box-sizing: border-box;
   border: 0;
@@ -274,9 +276,9 @@
   font: 300 15px/1.4 var(--rz-display), Inter, sans-serif;
   padding: 10px 12px;
 }
-.rz-panel textarea { min-height: 84px; resize: vertical; }
-.rz-panel .row, .rz-modal .row { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
-.rz-panel .done, .rz-modal .primary {
+.rz-lab .rz-panel textarea { min-height: 84px; resize: vertical; }
+.rz-lab .rz-panel .row, .rz-lab .rz-modal .row { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+.rz-lab .rz-panel .done, .rz-lab .rz-modal .primary {
   height: 40px;
   padding: 0 16px;
   border: 0;
@@ -286,7 +288,7 @@
   font: 500 14px/1 var(--rz-display), Inter, sans-serif;
   cursor: pointer;
 }
-.rz-modal .ghost {
+.rz-lab .rz-modal .ghost {
   height: 40px;
   padding: 0 16px;
   border: 0;
@@ -296,7 +298,7 @@
   font: 500 14px/1 var(--rz-display), Inter, sans-serif;
   cursor: pointer;
 }
-.rz-modal-back {
+.rz-lab .rz-modal-back {
   position: fixed;
   inset: 0;
   z-index: 40;
@@ -305,12 +307,12 @@
   background: rgba(20, 20, 20, 0.28);
   backdrop-filter: blur(16px);
 }
-.rz-modal { width: min(440px, calc(100vw - 32px)); max-height: min(82vh, 760px); overflow: auto; }
-.rz-modal-back { z-index: 400; display: flex; align-items: center; justify-content: center; }
-.rz-modal label:has(input[type="checkbox"]) { display: flex; align-items: center; justify-content: flex-start; gap: 10px; text-align: left; font-weight: 300; }
-.rz-modal label:not(:has(input[type="checkbox"])) { display: grid; text-align: left; }
-.rz-modal label input[type="checkbox"] { width: 16px; height: 16px; margin: 0; }
-.rz-modal pre {
+.rz-lab .rz-modal { width: min(440px, calc(100vw - 32px)); max-height: min(82vh, 760px); overflow: auto; }
+.rz-lab .rz-modal-back { z-index: 400; display: flex; align-items: center; justify-content: center; }
+.rz-lab .rz-modal label:has(input[type="checkbox"]) { display: flex; align-items: center; justify-content: flex-start; gap: 10px; text-align: left; font-weight: 300; }
+.rz-lab .rz-modal label:not(:has(input[type="checkbox"])) { display: grid; text-align: left; }
+.rz-lab .rz-modal label input[type="checkbox"] { width: 16px; height: 16px; margin: 0; }
+.rz-lab .rz-modal pre {
   max-height: 220px;
   overflow: auto;
   background: #0e0e0e;
@@ -393,7 +395,8 @@ html.dark .rz-road-plain .rz-road-kicker { color: #f3f1ec; }
 .rz-file figcaption { font-weight: 500; padding: 12px 14px 0; }
 .rz-file small { display: block; padding: 4px 14px 0; color: #756f70; }
 .rz-feed { width: min(720px, 100%); display: grid; gap: 12px; }
-.rz-status {
+/* Absolute board stamp only. Public milestone pills must stay in the row. */
+.rz-lab .rz-status {
   position: absolute;
   left: 16px;
   top: 14px;
@@ -417,7 +420,7 @@ html.dark .rz-road-plain .rz-road-kicker { color: #f3f1ec; }
   .rz-lab-page { padding: 16px 12px 108px; }
   .rz-artboard { width: calc(100vw - 24px); border-radius: 22px; }
   .rz-rail { right: 8px; width: 58px; gap: 10px; }
-  .rz-panel { right: 8px; left: 8px; width: auto; top: auto; bottom: 72px; }
+  .rz-lab .rz-panel { right: 8px; left: 8px; width: auto; top: auto; bottom: 72px; }
   .rz-gcard h3 { font-size: 2rem; }
 }
 @media (prefers-reduced-motion: reduce) {

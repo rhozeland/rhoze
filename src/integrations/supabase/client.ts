@@ -24,13 +24,36 @@ async function gatedFetch(input: RequestInfo | URL, init?: RequestInit) {
   return fetch(input, init);
 }
 
-export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-  auth: {
-    storage: brokeredPreviewStorage(),
-    persistSession: true,
-    autoRefreshToken: true,
-  },
-  global: {
-    fetch: gatedFetch,
-  },
-});
+type RhozeGlobal = typeof globalThis & {
+  __rhozeSupabase?: ReturnType<typeof createClient<Database>>;
+};
+
+function makeSupabase() {
+  return createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+    auth: {
+      storage: brokeredPreviewStorage(),
+      persistSession: true,
+      autoRefreshToken: true,
+    },
+    global: {
+      fetch: gatedFetch,
+    },
+  });
+}
+
+// One client for the tab. A second GoTrueClient on the same storage key fights the auth lock.
+const g = globalThis as RhozeGlobal;
+export const supabase = g.__rhozeSupabase ?? (g.__rhozeSupabase = makeSupabase());
+
+// Session reads take turns. Parallel getSession/getUser calls were stealing the navigator lock.
+let authTurn: Promise<unknown> = Promise.resolve();
+function takeAuthTurn<T>(work: () => Promise<T>) {
+  const next = authTurn.then(work, work);
+  authTurn = next.then(() => undefined, () => undefined);
+  return next;
+}
+
+const readSession = supabase.auth.getSession.bind(supabase.auth);
+const readUser = supabase.auth.getUser.bind(supabase.auth);
+supabase.auth.getSession = ((...args: Parameters<typeof readSession>) => takeAuthTurn(() => readSession(...args))) as typeof supabase.auth.getSession;
+supabase.auth.getUser = ((...args: Parameters<typeof readUser>) => takeAuthTurn(() => readUser(...args))) as typeof supabase.auth.getUser;

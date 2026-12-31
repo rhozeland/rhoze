@@ -23,7 +23,8 @@ export const PITCH_MAX = 140;
 const SOLANA_ADDRESS = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 
 export type HandoffForm = { pitch: string; goal: string; openForBackers: boolean; tokenOn: boolean; tokenAddress: string };
-export const defaultHandoffForm = (pitch = ""): HandoffForm => ({ pitch: pitch.slice(0, PITCH_MAX), goal: "", openForBackers: true, tokenOn: false, tokenAddress: "" });
+// Backers stay closed until the creator turns the switch on, including on a later update.
+export const defaultHandoffForm = (pitch = ""): HandoffForm => ({ pitch: pitch.slice(0, PITCH_MAX), goal: "", openForBackers: false, tokenOn: false, tokenAddress: "" });
 
 export type HandoffRow = { project_id: string; pitch: string; goal_cad: number | null; open_for_backers: boolean; token_address: string | null; status: "sent" };
 

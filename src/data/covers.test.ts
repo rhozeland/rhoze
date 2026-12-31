@@ -199,6 +199,9 @@ describe("cover manifest", () => {
     expect(readFileSync("public/shared.js", "utf8")).toContain("Play</a>");
     expect(readFileSync("public/shared.js", "utf8")).not.toContain("My submissions', '/submissions'");
     expect(readFileSync("src/components/SiteNav.tsx", "utf8")).not.toContain('href="/submissions"><FolderKanban size={24}');
+    // The spectrum sheet zeros stage margins, so the submissions column centres itself.
+    expect(readFileSync("src/create/submissions.css", "utf8")).toContain("margin-inline: auto");
+    expect(readFileSync("src/create/submissions.css", "utf8")).toContain("width: min(1120px, 100%)");
     expect(readFileSync("src/components/SiteNav.tsx", "utf8")).toContain('href="/play"');
     // Theme persists from the saved choice or the OS, and the review URL still forces dark.
     expect(readFileSync("public/rz-theme.js", "utf8")).toContain("theme-override");

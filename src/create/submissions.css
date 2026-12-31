@@ -8,12 +8,16 @@ html.dark.rz-submissions body {
   background: #161314;
 }
 .rz-subs-shell .rz-stage {
-  width: min(1120px, 100%);
-  margin: 0 auto;
+  /* The spectrum sheet zeros stage margins, so the stage stays full width. */
+  width: 100%;
+  margin: 0;
   padding: 108px 20px 48px;
   background: transparent;
 }
 .rz-subs {
+  /* Same centred column on the sign-in gate and the signed-in tile grid. */
+  width: min(1120px, 100%);
+  margin-inline: auto;
   color: #231f20;
 }
 .rz-subs-kicker {
@@ -181,5 +185,6 @@ html.dark .rz-subs-meta em { background: #f4f6f7; color: #231f20; }
 }
 @media (max-width: 560px) {
   .rz-subs-shell .rz-stage { padding: 92px 14px 36px; }
+  .rz-subs { width: 100%; }
   .rz-subs-grid { grid-template-columns: 1fr; }
 }

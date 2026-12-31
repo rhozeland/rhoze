@@ -284,7 +284,7 @@ function StepBody(props: {
       <button type="button" className="rz-start-skip" onClick={suggest}>Refine with AI</button>
       {ai && (
         <div>
-          <p className="rz-start-error" style={{ color: "rgba(35,31,32,.72)" }}>{ai}</p>
+          <p className="rz-start-ai">{ai}</p>
           <button type="button" className="rz-start-next" onClick={() => { patch({ making: ai }); setAi(""); }}>Use suggestion</button>
           <button type="button" className="rz-start-skip" onClick={() => setAi("")}>Keep my original</button>
         </div>

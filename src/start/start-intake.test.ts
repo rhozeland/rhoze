@@ -27,6 +27,9 @@ describe("start intake", () => {
     const css = readFileSync("src/start/start-intake.css", "utf8");
     const html = readFileSync("start.html", "utf8");
     expect(css).not.toContain("background: #000");
+    // Dark chips and Refine with AI must not keep the light-mode ink colour.
+    expect(css).toContain("html.dark .rz-start-chips button");
+    expect(css).toContain("html.dark .rz-start-skip");
     expect(css).not.toContain("rz-start-reel");
     expect(html).not.toContain("background:#000");
     expect(html).toContain("/rz-fx.js");

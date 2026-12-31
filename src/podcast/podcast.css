@@ -23,7 +23,14 @@
 .rz-pod-card:focus-visible,.rz-pod-turn a:focus-visible,.rz-pod a:focus-visible{outline:2px solid hsl(var(--ink));outline-offset:3px}
 .rz-pod-episode{max-width:980px}
 .rz-pod-episode h1{font:500 clamp(2rem,5vw,3.6rem)/.95 var(--rz-display, Georgia, serif);letter-spacing:-.035em;margin:8px 0 0;color:hsl(var(--ink))}
-/* Dark episode pages keep paper type on the ink canvas, including the back link and the next-episode cards. */
+/* Dark episode pages sit on solid ink. The moving mesh stays light, so it would wash out the paper type. */
+html.dark.rz-flux-public,
+html.dark.rz-flux-public body,
+html.dark.rz-flux-public #root,
+html.dark .rz-pod-shell,
+html.dark .rz-pod-shell .rz-stage{background:#161314!important;color:#F4F6F7}
+html.dark.rz-flux-public canvas.spectrum-bg{display:none!important}
+html.dark.rz-flux-public body::before{background:#161314}
 html.dark .rz-pod-shell .rz-stage,
 html.dark .rz-pod-episode,
 html.dark .rz-pod-episode h1,
@@ -34,6 +41,10 @@ html.dark .rz-pod-episode .rz-mono,
 html.dark .rz-pod-wait{color:#C8C2C3}
 html.dark .rz-pod-turn a{background:#221E1F;border-color:#3A3436}
 html.dark .rz-pod-shell .rz-pill{background:#F4F6F7;color:#231F20!important}
+/* Footer links stay paper-colored on the ink canvas. */
+html.dark .rz-pod-shell .rz-ft{background:#161314!important;color:#C8C2C3!important;border-top-color:#3A3436!important}
+html.dark .rz-pod-shell .rz-ft a,
+html.dark .rz-pod-shell .rz-ft .rz-brand{color:#F4F6F7!important}
 .rz-pod-episode .rz-mono a{color:inherit;text-decoration:none}
 .rz-pod-player{position:relative;aspect-ratio:16/9;border-radius:24px;overflow:hidden;background:#111;margin-top:18px}
 .rz-pod-player iframe,.rz-pod-poster{position:absolute;inset:0;width:100%;height:100%;border:0}

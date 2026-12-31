@@ -46,8 +46,10 @@ describe("about timeline", () => {
     expect(blob).toContain("Gotta Go");
     expect(blob).toContain("JulzMadeThisOne");
     expect(blob).toContain("open sessions");
-    expect(blob).toContain("The early crew on a Toronto sidewalk.");
-    expect(blob).toContain("Friends from the early crew at a Toronto park.");
+    expect(blob).toContain("The early crew in Toronto (2016).");
+    // The loop already shows the park, so the chapter does not repeat that still underneath.
+    expect(ERAS[0]?.media).toEqual([]);
+    expect(blob).not.toContain("Friends from the early crew at a Toronto park.");
     expect(blob).not.toContain("Friends from the early crew at a Toronto park and walking along a Toronto sidewalk.");
     expect(ERAS.map((era) => era.yearMark)).toEqual(["01", "02", "03", "04", "05", "06", "07"]);
     expect(new Set(ERAS.map((era) => era.yearMark)).size).toBe(ERAS.length);

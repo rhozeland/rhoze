@@ -46,5 +46,8 @@ describe("public podcast catalog", () => {
     expect(page).toContain('referrerPolicy="no-referrer"');
     expect(page).not.toContain("canEmbed");
     expect(css).toContain("aspect-ratio:16/9");
+    // Dark episode pages paint a solid ink canvas, so paper type stays readable.
+    expect(css).toContain("html.dark.rz-flux-public canvas.spectrum-bg");
+    expect(css).toContain("background:#161314!important");
   });
 });

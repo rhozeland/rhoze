@@ -43,7 +43,8 @@ html.tl-history{scroll-padding-top:0}
 .ab-page .tl-spine,.ab-page .tl-node{display:none}
 
 .ab-page .tl-story,.ab-page .tl-column{max-width:1120px;margin:0 auto;padding:0 28px 8px;box-sizing:border-box}
-.ab-chapter{padding:88px 0 40px;scroll-margin-top:128px}
+/* Extra air under the floating bar, so a chapter title never sits on the veil. */
+.ab-chapter{padding:104px 0 56px;scroll-margin-top:136px}
 .ab-chapter-copy{max-width:38rem;margin:0 0 28px}
 .ab-chapter-copy .tl-code{margin:0 0 12px;color:var(--ab-soft)}
 .ab-chapter-copy h2{margin:0;font:500 clamp(1.9rem,3.6vw,2.8rem)/1.02 Inter,sans-serif;letter-spacing:-.035em;color:var(--ab-ink)}
@@ -175,7 +176,7 @@ html.tl-history{scroll-padding-top:0}
   .ab-page .tl-story,.ab-close{padding-left:20px;padding-right:20px}
   .ab-page .tl-column{padding-left:0;padding-right:0;max-width:none}
   /* Land each chapter below the opaque indicator, so the year clears the bar. */
-  .ab-chapter{padding-top:48px;scroll-margin-top:calc(var(--ab-nav) + var(--ab-progress-h) + 40px)}
+  .ab-chapter{padding-top:56px;padding-bottom:48px;scroll-margin-top:calc(var(--ab-nav) + var(--ab-progress-h) + 48px)}
   /* Phone and tablet already show the chapter in the pinned bar, so the same line is not repeated under it. */
   .ab-chapter-copy .tl-code{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   /* Extra room under the podcast so the rail clears the indicator when the next chapter lands. */

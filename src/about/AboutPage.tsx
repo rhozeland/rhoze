@@ -20,10 +20,8 @@ import "./about.css";
 function carouselMedia(era: TlChapter): TlMedia[] {
   // Album chapters show every cover in the carousel, so the stage is not repeated above it.
   if (era.layout === "albums") return era.media;
-  // Chapter 01 keeps the park still beside the sidewalk loop. The two pictures are different.
-  if (era.id === "chapter-01") {
-    return era.media.filter((item) => item.kind === "still" && item.src.includes("park-friends"));
-  }
+  // Chapter 01 is the loop alone. A second park still would show the same picture twice.
+  if (era.id === "chapter-01") return [];
   const blocked = new Set<string>();
   blocked.add(era.stage.kind === "still" ? era.stage.src : era.stage.poster);
   for (const item of era.media) {

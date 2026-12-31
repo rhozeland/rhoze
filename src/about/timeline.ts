@@ -80,8 +80,8 @@ export const ORIGIN_FILM: TlFilm = {
   height: 1080,
 };
 
-// The chapter 01 poster is the sidewalk crew. The park still has its own caption.
-const CH01_LOOP_CAPTION = "The early crew on a Toronto sidewalk.";
+// The chapter 01 loop moves from the sidewalk to the park, so the caption covers both frames.
+const CH01_LOOP_CAPTION = "The early crew in Toronto (2016).";
 const CH04_LOOP_CAPTION = "A live performance from the Rhozeland documentary.";
 
 // Chapters render in this array order: community (start 2023) sits before the content house chapter.
@@ -106,17 +106,8 @@ export const ERAS: TlChapter[] = [
       width: 1920,
       height: 1080,
     },
-    media: [
-      {
-        kind: "still",
-        src: "/about/ch01-park-friends.webp",
-        alt: "Friends from the early crew at a Toronto park basketball court.",
-        caption: "Friends from the early crew at a Toronto park.",
-        width: 1920,
-        height: 1080,
-        fit: "cover",
-      },
-    ],
+    // One picture for this chapter. The loop already visits the park, so a second park still would repeat it.
+    media: [],
   },
   {
     id: "chapter-02",

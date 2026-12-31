@@ -40,6 +40,10 @@ describe("cover manifest", () => {
     // Runner's Club homepage card uses the portrait sprint so both faces stay in the 4:5 tile.
     expect(COVERS["runners-club"].poster).toBe("/covers/runners-club.webp");
     expect(readFileSync("public/home-work.js", "utf8")).toContain('poster: "/covers/runners-club.webp"');
+    // eBay Live homepage card uses the portrait Pikachu still so the holo fills the 4:5 tile.
+    expect(COVERS["ebay-live"].poster).toBe("/covers/ebay-live.webp");
+    expect(COVERS["ebay-live"].hero).toBe("/covers/ebay-live-16x9.webp");
+    expect(readFileSync("public/home-work.js", "utf8")).toContain('poster: "/covers/ebay-live.webp"');
     expect(COVERS["semiah-after-the-night-ends"].hero).toBe("/covers/semiah-after-the-night-ends-16x9.webp");
     // Cafe stays on the full-face still. The recipe hover clip is title cards.
     expect(COVERS["cafe-drambuie"].focal).toBe("72% 40%");

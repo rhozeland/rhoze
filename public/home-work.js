@@ -16,8 +16,8 @@
     { slug: "runners-club", title: "Runner's Club", who: "Runner's Club", poster: "/covers/runners-club.webp", loop: "/covers/runners-club.mp4", pos: "50% 42%" },
     { slug: "jsal-rising-phoenix", title: "Rising Phoenix", who: "JSAL", poster: "/covers/jsal-rising-phoenix-16x9.webp", pos: "50% 22%" },
     { slug: "fus", title: "FUS", who: "Rhozeland", poster: "/covers/fus-16x9.webp", pos: "50% 40%" },
-    // First frame of the card-pull loop. Center crop keeps hands and cards in the 4:5 tile.
-    { slug: "ebay-live", title: "eBay Live", who: "eBay", poster: "/covers/ebay-live-16x9.webp", loop: "/covers/ebay-live-16x9.mp4", pos: "50% 50%" },
+    // Portrait Pikachu still. The 16:9 crop is the card face, and the 4:5 tile needs the full card and thumb.
+    { slug: "ebay-live", title: "eBay Live", who: "eBay", poster: "/covers/ebay-live.webp", loop: "/covers/ebay-live-16x9.mp4", pos: "50% 50%" },
     { slug: "capital-conquest", title: "Capital Conquest", who: "Capital Conquest", poster: "/covers/capital-conquest-16x9.webp", pos: "50% 40%" },
     { slug: "holy-water-cozal", title: "Holy Water", who: "Cozal", poster: "/covers/holy-water-cozal-16x9.webp", loop: "/covers/holy-water-cozal-16x9.mp4", pos: "50% 34%" },
     { slug: "we-the-ones-monee-fingaz-1cuzzmn", title: "We The Ones", who: "Fingaz", poster: "/covers/we-the-ones-monee-fingaz-1cuzzmn-16x9.webp", loop: "/covers/we-the-ones-monee-fingaz-1cuzzmn-16x9.mp4", pos: "50% 36%" },

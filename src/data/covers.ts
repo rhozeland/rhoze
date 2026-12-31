@@ -324,7 +324,7 @@ export const COVERS: Record<string, CoverEntry> = {
     "focal": "72% 40%"
   },
   "ebay-live": {
-    // First frame of the card-pull loop. Hands and cards fill the still, so hover does not jump.
+    // Sharp Pikachu holo still. The hover loop stays on the card-pull clip, so the poster does not have to match frame one.
     "poster": "/covers/ebay-live.webp",
     "hero": "/covers/ebay-live-16x9.webp",
     "focal": "50% 50%",

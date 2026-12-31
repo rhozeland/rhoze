@@ -1,0 +1,96 @@
+/* Homepage Play card. Ink, white, yellow. Dark override keeps the type readable if the page flips. */
+.rz-play-entry {
+  width: min(1440px, calc(100% - 40px));
+  margin: 48px auto 56px;
+}
+.rz-play-entry-card {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 28px;
+  background: #231f20;
+  color: #ffffff;
+  text-decoration: none;
+  min-height: 280px;
+}
+.rz-play-entry-still {
+  display: block;
+  width: 100%;
+  height: clamp(240px, 42vw, 520px);
+  object-fit: cover;
+}
+.rz-play-entry-copy {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 28px 24px 24px;
+  background: linear-gradient(to top, rgba(35, 31, 32, 0.92), rgba(35, 31, 32, 0));
+  color: #ffffff;
+}
+.rz-play-entry-kicker {
+  margin: 0 0 6px;
+  width: 100%;
+  font: 500 0.75rem/1 Inter, Arial, sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+.rz-play-entry-copy h2 {
+  margin: 0;
+  font: 500 clamp(1.8rem, 4vw, 3rem)/1.05 Inter, Arial, sans-serif;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+}
+.rz-play-entry-go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: #fae704;
+  color: #231f20;
+  font: 500 0.95rem/1 Inter, Arial, sans-serif;
+}
+.rz-play-entry-card:focus-visible {
+  outline: 3px solid #231f20;
+  outline-offset: 4px;
+}
+html.dark .rz-play-entry-card:focus-visible {
+  outline-color: #fae704;
+}
+html.dark .rz-play-entry-card {
+  background: #161314;
+}
+@media (max-width: 719.98px) {
+  .rz-play-entry { width: calc(100% - 24px); margin: 32px auto 40px; }
+  .rz-play-entry-copy { padding: 20px 16px 16px; }
+}
+/* Dark homepage: keep the Play card and the shared footer readable if .dark is on. */
+html.dark.rz-paper,
+html.dark.rz-paper body {
+  background: #161314 !important;
+  color: #f4f6f7;
+}
+html.dark.rz-paper canvas.spectrum-bg {
+  filter: brightness(0.16);
+}
+html.dark .rz-ft {
+  background: #221e1f;
+  color: #f4f6f7;
+  border-color: rgba(244, 246, 247, 0.22);
+}
+html.dark .rz-ft .rz-brand,
+html.dark .rz-ft-mission,
+html.dark .rz-ft-links a,
+html.dark .rz-ft-mail,
+html.dark .rz-ft-copy,
+html.dark .rz-ft a.rz-ft-team {
+  color: #f4f6f7 !important;
+}

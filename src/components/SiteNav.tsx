@@ -117,7 +117,9 @@ export default function SiteNav({ extra, signIn, signedIn = false, flux = false 
   }, [signIn]);
   useEffect(() => {
     // One bright look for everyone; no light/dark switch on public pages (same rule as shared.js).
-    if (!location.pathname.startsWith("/team")) document.documentElement.classList.remove("dark"); // the team portal keeps its own switch
+    // Play keeps .dark if a contrast check or the host adds it, so both palettes can be verified.
+    const playPage = /^\/play(?:\.html)?\/?$/.test(location.pathname);
+    if (!location.pathname.startsWith("/team") && !playPage) document.documentElement.classList.remove("dark"); // the team portal keeps its own switch
   }, []);
   useEffect(() => {
     // Glass while the bar is still on the opening picture. A solid pill once that picture is gone.

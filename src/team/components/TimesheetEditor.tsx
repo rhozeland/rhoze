@@ -290,7 +290,6 @@ export default function TimesheetEditor({
         }
         if (!seq || seq === sheetSaveSeq.current) {
           qc.invalidateQueries({ queryKey: ["timesheet", periodId, userId] });
-          Object.keys(patch).forEach(clearWrapDraft);
         }
         return true;
       }),
@@ -306,7 +305,6 @@ export default function TimesheetEditor({
       trackSave(async () => {
         if (preview) {
           setLocalEntries((rows) => rows.map((row) => row.id === id ? { ...row, ...patch } as any : row));
-          clearEntryDraft(id);
           return true;
         }
         const payPatch: Record<string, unknown> = {};
@@ -330,7 +328,6 @@ export default function TimesheetEditor({
         // Skip the reload when a newer edit has already started its own save.
         if (!seq || seq === entrySaveSeq.current[id]) {
           qc.invalidateQueries({ queryKey: ["timesheet_entries", timesheet?.id] });
-          clearEntryDraft(id);
         }
         return true;
       }),
@@ -367,6 +364,7 @@ export default function TimesheetEditor({
   });
 
   const removeEntry = async (id: string) => {
+    clearEntryDraft(id);
     if (preview) { setLocalEntries((rows) => rows.filter((r) => r.id !== id)); return; }
     const { error } = await supabase.from("timesheet_entries").delete().eq("id", id);
     if (error) toast({ title: "Couldn't delete", description: error.message, variant: "destructive" });
@@ -486,6 +484,7 @@ export default function TimesheetEditor({
       deliverables: deliverableOpts.map((d: any) => ({ title: d.title })),
     });
     if (mode === "wrap_up" && result.wrap) {
+      Object.entries(result.wrap).forEach(([k, v]) => { if (typeof v === "string") noteWrapDraft(k, v); });
       await saveSheet(result.wrap as any);
       setWrapOpen(true);
     }

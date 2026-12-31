@@ -78,6 +78,10 @@ html.rz-spectrum .rz-flow.rz-release-view,html.rz-spectrum .rz-flow.rz-release-v
 .rz-release-view .rz-chip{background:var(--rz-card);border-color:var(--rz-line);color:var(--rz-ink)}
 .rz-release-view .rz-public-canvas-content>.rz-cover{width:100%;aspect-ratio:16/9;border-radius:var(--rz-r-card);margin:0 0 16px}
 .rz-release-view .rz-release-close{color:var(--rz-ink)}
+/* Milestone words stay beside the title. Board CSS used to pin them over the heading. */
+.rz-release-view .rz-status{position:static;left:auto;top:auto;z-index:auto;display:inline-block;margin-left:.3rem;border-radius:999px;padding:.08rem .5rem;font-size:.6rem;font-weight:500;letter-spacing:.04em;text-transform:uppercase;border:1px solid hsl(var(--line));color:hsl(var(--mut));text-shadow:none;vertical-align:middle;background:transparent}
+.rz-release-view .rz-status-funded{background:hsl(var(--yellow)/.6);border-color:hsl(var(--strong));color:hsl(var(--ink))}
+.rz-release-view .rz-status-delivered{background:hsl(var(--g));border-color:hsl(var(--g));color:hsl(var(--card))}
 @media(max-width:960px){
   .rz-release-view :is(.rz-portfolio-body,.rz-rd-layout){grid-template-columns:minmax(0,1fr)!important;gap:16px!important}
   .rz-release-view :is(.rz-portfolio-sidebar,.rz-board-side){position:static;order:0}

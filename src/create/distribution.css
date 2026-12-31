@@ -17,26 +17,29 @@
 .rz-dist-badge{margin-top:6px}
 .rz-feed-meta .rz-dist-badge{max-width:100%;white-space:normal;height:auto;min-height:28px;line-height:1.25}
 
-.rz-dist-modal{background:rgba(35,31,32,.4);z-index:120;animation:rz-dist-fade .3s both}
-.rz-dist-sheet{position:relative;width:min(520px,100%);max-height:90dvh;overflow:auto;display:flex;flex-direction:column;gap:20px;padding:24px;border-radius:var(--rz-r-card);background:hsl(var(--card));border:1px solid var(--rz-line);box-shadow:var(--rz-shadow-lift);color:hsl(var(--ink));animation:rz-dist-rise .3s var(--rz-ease-io,cubic-bezier(.65,0,.35,1)) both}
+/* Full viewport overlay. Do not reuse .rz-modal: board CSS used to shrink that class to 440px. */
+.rz-dist-modal{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:24px;display:grid;place-items:center;background:rgba(35,31,32,.45);z-index:1400;overflow:auto;animation:rz-dist-fade .3s both}
+.rz-dist-sheet{position:relative;width:min(520px,100%);max-height:90dvh;overflow:auto;display:flex;flex-direction:column;gap:20px;padding:24px;border-radius:var(--rz-r-card);background:#fff;border:1px solid var(--rz-line);box-shadow:var(--rz-shadow-lift);color:#231F20;animation:rz-dist-rise .3s var(--rz-ease-io,cubic-bezier(.65,0,.35,1)) both}
 .rz-dist-handle{display:none}
 .rz-dist-sheet>header{display:flex;align-items:center;gap:12px}
 .rz-dist-sheet>header>button{margin-left:auto;width:40px;height:40px;border-radius:50%}
 .rz-dist-steps{display:flex;gap:6px;flex:1}
 .rz-dist-steps span{font-size:.75rem;letter-spacing:.09em;text-transform:uppercase;color:hsl(var(--mut));padding-bottom:6px;border-bottom:2px solid var(--rz-line);flex:1;max-width:84px}
-.rz-dist-steps span.on{color:hsl(var(--ink));border-color:hsl(var(--ink))}
+.rz-dist-steps span.on{color:#231F20;border-color:#231F20}
 .rz-dist-step{display:flex;flex-direction:column;gap:16px;animation:rz-dist-rise .3s var(--rz-ease,ease) both}
 .rz-dist-step h3{margin:0;font-family:var(--rz-display);font-size:1.5rem;font-weight:500;letter-spacing:-.02em;line-height:1.15}
-.rz-dist-review{display:flex;gap:16px;align-items:center;padding:16px;border-radius:var(--rz-r-sm);background:hsl(var(--ink)/.04)}
+.rz-dist-review{display:flex;gap:16px;align-items:center;padding:16px;border-radius:var(--rz-r-sm);background:rgba(35,31,32,.04)}
 .rz-dist-review img,.rz-dist-nocover{width:72px;height:72px;border-radius:var(--rz-r-sm);object-fit:cover;flex:none}
-.rz-dist-nocover{display:grid;place-items:center;background:hsl(var(--card));border:1px solid var(--rz-line);font-family:var(--rz-display);font-size:1.5rem;font-weight:500}
+.rz-dist-nocover{display:grid;place-items:center;background:#fff;border:1px solid var(--rz-line);font-family:var(--rz-display);font-size:1.5rem;font-weight:500}
 .rz-dist-review b{display:block;font-size:1rem;font-weight:500}
 .rz-dist-review small{display:block;font-size:.75rem;color:hsl(var(--mut))}
 .rz-dist-review p{margin:4px 0 0;font-size:.875rem;line-height:1.4;color:hsl(var(--mut));display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .rz-dist-field{display:flex;flex-direction:column;gap:8px;font-size:.875rem;font-weight:500}
+/* Two visible lines so a full pitch is not clipped by the single-line input. */
+.rz-dist-pitch-in{min-height:72px;height:72px;padding:12px 16px;border-radius:var(--rz-r-sm);resize:none;line-height:1.4}
 .rz-dist-field>span{display:flex;justify-content:space-between;gap:12px}
 .rz-dist-field small{font-weight:400;color:hsl(var(--mut))}
-.rz-dist-toggle{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px;border-radius:var(--rz-r-sm);background:hsl(var(--ink)/.04);cursor:pointer}
+.rz-dist-toggle{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px;border-radius:var(--rz-r-sm);background:rgba(35,31,32,.04);cursor:pointer}
 .rz-dist-toggle b{display:block;font-size:.9375rem;font-weight:500}
 .rz-dist-toggle small{display:block;font-size:.8125rem;color:hsl(var(--mut))}
 .rz-dist-reveal{animation:rz-dist-rise .3s var(--rz-ease,ease) both}
@@ -50,19 +53,23 @@
 .rz-dist-err{margin:0;font-size:.875rem;color:hsl(var(--destructive,0 70% 45%))}
 .rz-dist-sheet>footer{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .rz-dist-sheet>footer:empty{display:none}
+/* One yellow accent on the sheet's main action, with ink text so the label stays readable. */
+.rz-dist-sheet .rz-btn.pri{background:#F5D000;color:#231F20;border-color:#F5D000}
+.rz-dist-sheet .rz-btn.pri:hover{background:#E6C400;color:#231F20;border-color:#E6C400}
 @keyframes rz-dist-fade{from{opacity:0}to{opacity:1}}
 @keyframes rz-dist-rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
 @keyframes rz-dist-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 @keyframes rz-dist-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-@media(max-width:560px){
-  .rz-dist-modal{place-items:end center;padding:0}
-  .rz-dist-sheet{width:100%;max-height:92dvh;border-radius:var(--rz-r-card) var(--rz-r-card) 0 0;border-bottom:0;padding:12px 20px 24px;animation-name:rz-dist-up}
+@media(max-width:640px){
+  /* Phone: the same dialog sits on the bottom edge like a sheet. */
+  .rz-dist-modal{place-items:end stretch;padding:0}
+  .rz-dist-sheet{width:100%;max-height:92dvh;border-radius:var(--rz-r-card) var(--rz-r-card) 0 0;border-bottom:0;padding:12px 20px calc(24px + env(safe-area-inset-bottom));animation-name:rz-dist-up}
   .rz-dist-handle{display:block;width:40px;height:4px;border-radius:4px;background:var(--rz-line);margin:0 auto;flex:none}
   .rz-dist-card .rz-btn,.rz-dist-sheet>footer .rz-btn{width:100%}
 }
 @keyframes rz-dist-up{from{transform:translateY(100%)}to{transform:none}}
 @media(prefers-reduced-motion:reduce){.rz-dist-modal,.rz-dist-sheet,.rz-dist-step,.rz-dist-reveal,.rz-dist-orb,.rz-dist-bar i{animation:rz-dist-fade .15s both}.rz-dist-bar i{transform:none}}
-.rz-dist-card .rz-tile,.rz-dist-sheet .rz-tile{background:hsl(var(--ink)/.04);border-color:hsl(var(--ink)/.08)}
-.rz-dist-card,.rz-dist-sheet,.rz-dist-tags span,.rz-dist-test,.rz-dist-badge{border-color:hsl(var(--ink)/.1)}
+.rz-dist-card .rz-tile,.rz-dist-sheet .rz-tile{background:rgba(35,31,32,.04);border-color:rgba(35,31,32,.08)}
+.rz-dist-card,.rz-dist-sheet,.rz-dist-tags span,.rz-dist-test,.rz-dist-badge{border-color:rgba(35,31,32,.1)}
 .rz-dist-confirm{margin:-4px 0 4px;font-size:.9375rem;line-height:1.5;color:hsl(var(--mut))}
 .rz-dist-bar i{animation-duration:1.5s}

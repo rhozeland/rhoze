@@ -24,7 +24,7 @@
 - Serialize project/form metadata with `pitchUrl`; open only through the user's success link even after record-save failure, so popup blocking and storage outages cannot prevent hand-off.
 - Use `hasProjectStoryContent` for public narrative sections, because placeholder-only content must not create empty-looking headings.
 - Keep shared shape rules (three radii, two shadows, pill controls, 48px inputs, `.rz-tile`, `.rz-stat`, icon tabs) in `src/create/rz-spec.css`, colour-neutral and loaded after `rz-paper.css`, so every page theme inherits one spec without per-page overrides.
-- Portal the Send to distribution sheet into the `.rz-flow` shell, because scaled project canvases trap fixed-position children.
+- Portal the Send to distribution sheet into `#release-root` (then `.rz-flow`), because scaled project canvases trap fixed-position children and release-mode hides other body children. The overlay is `.rz-dist-modal`, not `.rz-modal`, so board dialog CSS cannot shrink it.
 - Public project pages (archive and release) take their look from `src/create/project-paper.css` by re-pointing colour variables, and share `ProjectHero` for the media header and pills, so both stay in the white system without touching page logic.
 - Describe rewards only from `rewards-guide.ts` (earn actions that have a database trigger, ranks from `pass-logic`, redemptions marked live or soon), because the Rewards page must never show a perk the app cannot honour.
 - Keep the team roster (role, optional wallet, suggested split, pending/joined) in release `answers.team_roster` via `team-roster.ts`, keyed by the `release_team_members` row id and never by name or email, because published answers are publicly readable.

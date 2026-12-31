@@ -34,6 +34,7 @@ import PublicProjectCanvas from './PublicProjectCanvas';
 import { ProjectHeroMedia, ProjectPills } from './ProjectHero';
 import { Tag, CircleCheck } from 'lucide-react';
 import { ExclusiveFeed } from './ExclusivePage';
+import { RHOZEOS_APP_BASE } from './distribution';
 
 type Status = "Upcoming" | "Funded" | "Delivered";
 
@@ -393,7 +394,8 @@ function ReleaseInner({ slug, connErr, setConnErr }: { slug: string; connErr: bo
                 <div className="rz-funding-ways">
                   <div className="rz-funding-way"><b>Follow the journey</b><p>See updates, behind-the-scenes and progress in the project's workspace.</p><Button size="sm" variant="outline" className="rz-btn" onClick={openExclusive}>Open workspace</Button></div>
                   {r.coin_mint && <div className="rz-funding-way"><b>Coin holders</b><p>Already hold {ticker ? `$${ticker}` : "the project coin"}? Holders unlock exclusive posts and files.</p><Button size="sm" variant="outline" onClick={openExclusive}>Verify holder access</Button></div>}
-                  <div className="rz-funding-way"><b>RhozeOS</b><p>Coming soon.</p></div>
+                  {/* Public name is Rhoze. The card opens rhozeland.app instead of saying coming soon. */}
+                  <div className="rz-funding-way"><b>Rhoze</b><p>Open this project on Rhoze.</p><a className="rz-btn" href={RHOZEOS_APP_BASE} target="_blank" rel="noopener noreferrer">Open Rhoze</a></div>
                 </div>
                 {showMoney && goal > 0 && <>
                   <h2 className="rz-h2">Funding progress</h2>

@@ -24,7 +24,11 @@ Response: `{ snapshot, handoff_id }`.
 
 The row flips to `used`. A second call returns `409` and `token_reused`. A bad or expired token returns `401` and `token_expired`. A hash mismatch returns `400` and `validation`.
 
-Snapshot fields: `schema_version`, `source` (`rhozeland`), `source_ref` (release id), `project` (title, summary, creator_name, cover_url, categories), `pitch` (goal_cad, deadline_at, backers_get), `roadmap` (title, deliverable, due_on, status), `team` (name, role), `files`, `payments`, `account`.
+Snapshot fields: `schema_version`, `source` (`rhozeland`), `source_ref` (release id), `update` (true when this release was already imported), `project` (title, summary, creator_name, cover_url, video_url, cover_fallback, categories), `pitch` (goal_cad, deadline_at, backers_get), `roadmap` (title, deliverable, due_on, status, funded_percent, order), `team` (name, role), `roles` (name, count), `files`, `payments`, `account`.
+
+`project.summary` is `answers.description`, then `answers.making`. Roadmap rows come from `releases.milestones`, then `release_milestones`. `roles` are the public `answers.roles` openings. If the release has no cover, image, or video, `cover_url` and `video_url` are the public hero loop and `cover_fallback` is true.
+
+A later "Send an update" still issues a new token and snapshot. `source_ref` stays the release id, so Rhoze fills the same pitch.
 
 Files in the snapshot are `{ id, name, kind }` and an `https` url only when one already exists. Private storage paths stay on this server.
 

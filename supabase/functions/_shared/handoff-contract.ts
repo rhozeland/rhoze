@@ -154,24 +154,40 @@ type Source = {
   making: string;
   creator_name: string;
   cover_url: string | null;
+  video_url?: string | null;
+  cover_fallback?: boolean;
   categories: string[];
-  phases: { title: string; deliverable?: string | null; due_on?: string | null; status: string; amount_cents?: number }[];
+  phases: { title: string; deliverable?: string | null; due_on?: string | null; status: string; funded_percent?: number; order?: number; amount_cents?: number }[];
   team: { name: string; role?: string; email?: string | null }[];
+  roles?: { name: string; count?: number }[];
   files: { id: string; name: string; url?: string; kind: string }[];
   payments: { label: string; status: string; paid_at: string | null; amount_cents: number }[];
+  update?: boolean;
+};
+
+const httpsMedia = (value: string | null | undefined) => {
+  const raw = String(value || "").trim();
+  return /^https:\/\//i.test(raw) ? raw.slice(0, 500) : "";
 };
 
 /** Builds the payload RhozeOS imports. Unticked groups are omitted. Amounts stay out of public fields. */
 export function buildSnapshot(src: Source, ticks: HandoffTicks, account?: HandoffAccount) {
+  const cover = httpsMedia(src.cover_url);
+  const video = httpsMedia(src.video_url);
   const snapshot = {
     schema_version: HANDOFF_SCHEMA_VERSION,
     source: "rhozeland",
     source_ref: src.release_id,
+    // A later send for the same release is an update. The app reuses source_ref and fills the same pitch.
+    update: src.update === true,
     project: {
       title: src.title.slice(0, 120),
       summary: src.making.slice(0, 4000),
       creator_name: src.creator_name.slice(0, 80),
-      cover_url: src.cover_url && /^https:\/\//i.test(src.cover_url) ? src.cover_url : null,
+      cover_url: cover || null,
+      video_url: video || null,
+      // True when the public page had no project cover and the stock hero loop was sent instead.
+      cover_fallback: src.cover_fallback === true,
       categories: src.categories.slice(0, 8),
     },
     pitch: {
@@ -179,8 +195,17 @@ export function buildSnapshot(src: Source, ticks: HandoffTicks, account?: Handof
       deadline_at: ticks.deadline,
       backers_get: ticks.backersGet.slice(0, 2000),
     },
-    roadmap: ticks.roadmap ? src.phases.map(({ title, deliverable, due_on, status }) => ({ title, deliverable: deliverable || "", due_on, status })) : [],
+    roadmap: ticks.roadmap ? src.phases.map(({ title, deliverable, due_on, status, funded_percent, order }, index) => ({
+      title,
+      deliverable: deliverable || "",
+      due_on,
+      status,
+      funded_percent: Math.max(0, Math.min(100, Math.round(Number(funded_percent) || 0))),
+      order: Number.isFinite(Number(order)) ? Number(order) : index,
+    })) : [],
     team: ticks.team ? src.team.map(({ name, role }) => ({ name, role: role || "" })) : [],
+    // Open roles such as Model and Photographer. The app reads snapshot.roles.
+    roles: ticks.team ? (src.roles || []).map((role) => ({ name: String(role.name || "").slice(0, 120), count: Math.max(1, Math.trunc(Number(role.count) || 1)) })).filter((role) => role.name) : [],
     // File ids travel in the snapshot. Private storage paths stay on this server.
     files: src.files.filter((f) => ticks.files.includes(f.id)).map(({ id, name, url, kind }) => {
       const https = url && /^https:\/\//i.test(url) ? url : "";

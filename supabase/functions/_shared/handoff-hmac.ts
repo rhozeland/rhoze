@@ -53,6 +53,47 @@ export function isStoragePath(path: string | null | undefined) {
   return Boolean(value) && value !== "external" && !value.startsWith("drive:");
 }
 
+export const HANDOFF_FILE_LIMIT = 40;
+export const HANDOFF_FILE_MAX_BYTES = 200 * 1024 * 1024;
+
+export type StoredHandoffFile = {
+  id: string;
+  name?: string | null;
+  kind?: string | null;
+  storage_path?: string | null;
+  size_bytes?: number | null;
+  audience?: string | null;
+};
+
+/** Ticked, client-visible files. The caller signs storage paths; private paths never leave as urls. */
+export function listHandoffDownloads(
+  stored: StoredHandoffFile[] | null | undefined,
+  snapshotFiles: { id?: string | null }[] | null | undefined,
+  releaseId: string,
+  sign: (path: string) => string,
+) {
+  const ticked = new Set((snapshotFiles || []).map((file) => String(file.id || "")).filter(Boolean));
+  return (stored || [])
+    .filter((file) => ticked.has(file.id) && clientVisibleAudience(file.audience))
+    .slice(0, HANDOFF_FILE_LIMIT)
+    .map((file) => {
+      const size = Number(file.size_bytes) || 0;
+      const tooBig = size > HANDOFF_FILE_MAX_BYTES;
+      const path = String(file.storage_path || "");
+      const canSign = !tooBig && isStoragePath(path) && pathInProject(path, releaseId);
+      const signedUrl = canSign ? String(sign(path) || "") : "";
+      const https = /^https:\/\//i.test(signedUrl) ? signedUrl : "";
+      return {
+        id: file.id,
+        name: file.name || "File",
+        kind: file.kind || "file",
+        size: size || null,
+        url: https || null,
+        open_on_rhozeland: !https,
+      };
+    });
+}
+
 export function clientVisibleAudience(audience: string | null | undefined) {
   return audience === "team_and_client" || audience === "public";
 }

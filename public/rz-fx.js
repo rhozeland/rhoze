@@ -40,8 +40,29 @@
   '  gl_FragColor = vec4(col, 1.);',
   '}'].join('\n');
 
+  function softwareRenderer(gl){
+    // SwiftShader, llvmpipe and similar CPU rasterizers cannot keep a live mesh cheap.
+    try {
+      var ext = gl.getExtension('WEBGL_debug_renderer_info');
+      var name = String((ext && gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) || gl.getParameter(gl.RENDERER) || '');
+      return /swiftshader|llvmpipe|softpipe|software rasterizer|microsoft basic render/i.test(name);
+    } catch (e) { return false; }
+  }
+  function probeGl(){
+    // Probe on a throwaway canvas. Creating WebGL on the visible canvas hides the CSS gradient.
+    try {
+      var probe = document.createElement('canvas');
+      var gl = probe.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' });
+      if (!gl) return { ok: false, software: true };
+      var software = softwareRenderer(gl);
+      var lose = gl.getExtension('WEBGL_lose_context');
+      if (lose) lose.loseContext();
+      return { ok: true, software: software };
+    } catch (e) { return { ok: false, software: true }; }
+  }
   function createSpectrum(canvas){
-    var coarse = window.matchMedia('(pointer: coarse)').matches;
+    var probe = probeGl();
+    if (!probe.ok || probe.software) { canvas.dataset.fallback = 'true'; return { destroy: function(){}, fallback: true }; }
     var gl = null; try { gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' }); } catch(e) {}
     if (!gl) { canvas.dataset.fallback = 'true'; return { destroy: function(){}, fallback: true }; }
     function sh(type, src){ var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null; }
@@ -55,15 +76,25 @@
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     var loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     var uRes = gl.getUniformLocation(prog, 'uRes'), uTime = gl.getUniformLocation(prog, 'uTime');
-    var scale = coarse ? 0.75 : 0.85, fpsCap = coarse ? 30 : 45;
-    var raf = 0, last = 0, t0 = performance.now(), visible = true;
+    // Cap pixel density, then draw a smaller buffer and let CSS stretch it over the viewport.
+    var dprCap = Math.min(Math.max(window.devicePixelRatio || 1, 1), 1.25);
+    var internal = 0.75, fpsCap = 30;
+    var raf = 0, last = 0, t0 = performance.now(), visible = true, resizeTimer = 0, lastW = 0, lastH = 0;
     function resize(){
-      // Match the canvas to the full document, not just the first screen.
-      var pageH = Math.max(innerHeight, root.scrollHeight, document.body ? document.body.scrollHeight : 0);
-      canvas.style.height = pageH + 'px';
-      var w = Math.max(1, Math.round(innerWidth * scale)), hgt = Math.max(1, Math.round(pageH * scale));
+      // Viewport only. Document growth must never rebuild the GL drawing buffer.
+      var cssW = Math.max(1, innerWidth), cssH = Math.max(1, innerHeight);
+      canvas.style.width = cssW + 'px';
+      canvas.style.height = cssH + 'px';
+      var w = Math.max(1, Math.round(cssW * dprCap * internal)), hgt = Math.max(1, Math.round(cssH * dprCap * internal));
       if (canvas.width !== w || canvas.height !== hgt) { canvas.width = w; canvas.height = hgt; gl.viewport(0, 0, w, hgt); }
+      lastW = cssW; lastH = cssH;
       if (reduce) draw(t0 + 12000);
+    }
+    function onResize(){
+      // Ignore height-only layout noise; only a real window size change resizes the mesh.
+      if (innerWidth === lastW && innerHeight === lastH) return;
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(resize, 160);
     }
     function draw(now){
       gl.uniform2f(uRes, canvas.width, canvas.height);
@@ -71,15 +102,14 @@
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
     function loop(now){
-      raf = 0; if (!visible) return; raf = requestAnimationFrame(loop);
+      raf = 0; if (!visible || reduce) return; raf = requestAnimationFrame(loop);
       if (now - last < 1000 / fpsCap - 1) return; last = now; draw(now);
     }
     function onVis(){ visible = !document.hidden; if (visible && !reduce && !raf) loop(performance.now()); }
-    resize(); addEventListener('resize', resize); document.addEventListener('visibilitychange', onVis);
-    if (window.ResizeObserver) new ResizeObserver(resize).observe(document.body || root);
+    resize(); addEventListener('resize', onResize); document.addEventListener('visibilitychange', onVis);
     canvas.addEventListener('webglcontextlost', function(e){ e.preventDefault(); visible = false; canvas.dataset.fallback = 'true'; });
     if (reduce) draw(t0 + 12000); else loop(performance.now());
-    return { destroy: function(){ cancelAnimationFrame(raf); removeEventListener('resize', resize); document.removeEventListener('visibilitychange', onVis); }, fallback: false };
+    return { destroy: function(){ cancelAnimationFrame(raf); clearTimeout(resizeTimer); removeEventListener('resize', onResize); document.removeEventListener('visibilitychange', onVis); }, fallback: false };
   }
   window.createSpectrum = createSpectrum;
 
@@ -88,13 +118,46 @@
   }
 
   // One fixed canvas behind every public page, including Shop.
-  var spec = null;
+  var spec = null, specStarted = false;
+  function startSpectrum(cv){
+    if (specStarted) return; specStarted = true;
+    spec = createSpectrum(cv); window.rzSpectrum = spec;
+  }
+  function afterFirstPaint(fn){
+    // Let the profile (and every other page) finish first paint and its data reads before WebGL starts.
+    var ran = false;
+    function go(){ if (ran) return; ran = true; fn(); }
+    function idle(){
+      if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 1200 });
+      else setTimeout(go, 200);
+    }
+    function waitFcp(){
+      var seen = false;
+      try {
+        if (window.PerformanceObserver) {
+          var po = new PerformanceObserver(function(list){
+            if (list.getEntries().some(function(e){ return e.name === 'first-contentful-paint'; })) {
+              seen = true; try { po.disconnect(); } catch (e) {} idle();
+            }
+          });
+          po.observe({ type: 'paint', buffered: true });
+        }
+      } catch (e) {}
+      // Timeout fallback when the paint observer never fires.
+      setTimeout(function(){ if (!seen) idle(); }, 900);
+    }
+    if (document.readyState === 'complete') waitFcp();
+    else addEventListener('load', waitFcp);
+    setTimeout(function(){ if (!ran) idle(); }, 1800);
+  }
   function background(){
     if (spec || designedCanvas() || root.querySelector('canvas.spectrum-bg')) return;
     var cv = document.createElement('canvas'); cv.className = 'spectrum-bg'; cv.setAttribute('aria-hidden', 'true');
+    cv.style.width = '100%'; cv.style.height = '100%'; // viewport box even before the GL buffer exists
     root.appendChild(cv); // on <html>, so page shells that hide body children never hide it
     root.classList.add('rz-spectrum');
-    spec = createSpectrum(cv); window.rzSpectrum = spec;
+    spec = { destroy: function(){}, fallback: true, pending: true }; window.rzSpectrum = spec;
+    afterFirstPaint(function(){ startSpectrum(cv); });
   }
   var watchSections = function(){};
 

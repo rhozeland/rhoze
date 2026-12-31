@@ -43,4 +43,33 @@ describe("signed-in profile load guards", () => {
     expect(src).toContain("history.replaceState");
     expect(src).not.toContain("location.replace(`/${p.kind}/${p.slug}");
   });
+
+  it("keeps the spectrum canvas on the viewport and starts WebGL after first paint", () => {
+    const src = readFileSync("public/rz-fx.js", "utf8");
+    const css = readFileSync("public/rz-fx.css", "utf8");
+    expect(css).toContain(".spectrum-bg{position:fixed");
+    expect(src).not.toContain("scrollHeight");
+    expect(src).not.toContain("ResizeObserver(resize)");
+    expect(src).toContain("first-contentful-paint");
+    expect(src).toContain("requestIdleCallback");
+    expect(src).toContain("WEBGL_debug_renderer_info");
+    expect(src).toContain("swiftshader");
+    expect(src).toContain("throwaway canvas");
+    expect(src).toContain("fpsCap = 30");
+    expect(src).toContain("1.25");
+    expect(src).toContain("dataset.fallback = 'true'");
+  });
+
+  it("paints the cached nav face first and keeps it when the directory read misses", () => {
+    const nav = readFileSync("src/components/SiteNav.tsx", "utf8");
+    expect(nav).toContain('sessionStorage.getItem("rz-nav-avatar")');
+    expect(nav).toContain("useState<string | null>(cachedNav.photo)");
+    expect(nav).toContain("Keep the cached public name until the directory row arrives");
+    expect(nav).toContain("if (!hasSession) return");
+    expect(nav).toContain("Only a confirmed empty photo_url clears it");
+    const shared = readFileSync("public/shared.js", "utf8");
+    expect(shared).toContain("if (!row) return; // no row yet: keep the cached photo");
+    expect(shared).toContain("if (!r.ok) return;");
+    expect(shared).not.toMatch(/sessionStorage\.removeItem\('rz-nav-avatar'\)[\s\S]{0,80}if \(!row/);
+  });
 });

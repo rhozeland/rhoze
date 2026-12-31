@@ -17,46 +17,74 @@ const links = [
   { href: "/shop", label: "Shop", icon: ShoppingBag },
   { href: "/about.html", label: "About", icon: Info },
 ];
+// Last signed-in face, so the first paint can show the photo before the directory row returns.
+function readNavCache() {
+  try {
+    return { photo: sessionStorage.getItem("rz-nav-avatar"), name: sessionStorage.getItem("rz-nav-name") };
+  } catch {
+    return { photo: null, name: null };
+  }
+}
 export default function SiteNav({ extra, signIn, signedIn = false, flux = false }: Props) {
   const [open, setOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [hasSession, setHasSession] = useState(false);
-  const [avatar, setAvatar] = useState<string | null>(null);
-  const [name, setName] = useState<string | null>(null);
+  const cachedNav = readNavCache();
+  const [avatar, setAvatar] = useState<string | null>(cachedNav.photo);
+  const [name, setName] = useState<string | null>(cachedNav.name ? String(cachedNav.name).split(/\s|@/)[0] : null);
   const [stuck, setStuck] = useState(false);
   const [teamRole, setTeamRole] = useState<"admin" | "employee" | null>(null);
   useEffect(() => {
-    if (signIn || !hasSession) { setAvatar(null); setName(null); setTeamRole(null); return; }
+    if (signIn) { setAvatar(null); setName(null); setTeamRole(null); return; }
+    // First paint starts with hasSession false while the saved session is still restoring. Keep the cached face.
+    if (!hasSession) return;
     let on = true;
-    // Paint the last known photo immediately so the generic icon never sits in for a signed-in person.
-    try {
-      const cachedPhoto = sessionStorage.getItem("rz-nav-avatar");
-      const cachedName = sessionStorage.getItem("rz-nav-name");
-      if (cachedPhoto) setAvatar(cachedPhoto);
-      if (cachedName) setName(cachedName);
-    } catch { /* private mode */ }
     waitForAuthReady().then(() => supabase.auth.getSession()).then(async ({ data }) => {
       const user = data.session?.user;
       const uid = user?.id;
       if (!uid) return;
       const meta = user?.user_metadata as any;
       const fallback = String(meta?.display_name || meta?.full_name || user?.email || "").split(/\s|@/)[0] || null;
-      if (on && fallback) setName(fallback);
-      const [{ data: r }, { data: c }] = await Promise.all([
+      // Auth metadata is often the legal first name ("Michael"). Keep the cached public name until the directory row arrives.
+      if (on && fallback && !readNavCache().name) setName((current) => current || fallback);
+      const [{ data: r }, dir] = await Promise.all([
         supabase.from("user_roles").select("role").eq("user_id", uid),
         (supabase as any).from("creator_directory").select("photo_url,display_name").eq("user_id", uid).maybeSingle(),
       ]);
       if (!on) return;
       const roles = (r ?? []).map((x) => x.role as string);
       setTeamRole(roles.includes("admin") ? "admin" : hasTeamAccess(roles) ? "employee" : null);
-      setAvatar(c?.photo_url ?? null);
-      if (c?.display_name) setName(String(c.display_name).split(/\s|@/)[0]);
-      try {
-        if (c?.photo_url) sessionStorage.setItem("rz-nav-avatar", c.photo_url); else sessionStorage.removeItem("rz-nav-avatar");
-        if (c?.display_name || fallback) sessionStorage.setItem("rz-nav-name", String(c?.display_name || fallback));
-      } catch { /* private mode */ }
+      const c = dir?.data;
+      const dirFailed = !!dir?.error;
+      // A failed read or a missing row is not proof the person has no photo. Only a confirmed empty photo_url clears it.
+      if (!dirFailed && c) {
+        if (c.photo_url) {
+          setAvatar(c.photo_url);
+          try { sessionStorage.setItem("rz-nav-avatar", c.photo_url); } catch { /* private mode */ }
+        } else {
+          setAvatar(null);
+          try { sessionStorage.removeItem("rz-nav-avatar"); } catch { /* private mode */ }
+        }
+        if (c.display_name) {
+          setName(String(c.display_name).split(/\s|@/)[0]);
+          try { sessionStorage.setItem("rz-nav-name", String(c.display_name)); } catch { /* private mode */ }
+        } else if (fallback && !readNavCache().name) {
+          setName(fallback);
+        }
+      }
     });
     return () => { on = false; };
+  }, [hasSession, signIn]);
+  useEffect(() => {
+    if (signIn || hasSession) return;
+    let cancelled = false;
+    // Clear the face only after auth is ready and the visitor is confirmed signed out.
+    waitForAuthReady().then(() => supabase.auth.getSession()).then(({ data }) => {
+      if (cancelled || data.session) return;
+      setAvatar(null); setName(null); setTeamRole(null);
+      try { sessionStorage.removeItem("rz-nav-avatar"); sessionStorage.removeItem("rz-nav-name"); } catch { /* private mode */ }
+    });
+    return () => { cancelled = true; };
   }, [hasSession, signIn]);
   useEffect(() => {
     if (!document.querySelector('script[data-rz-fx]')) {

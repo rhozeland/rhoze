@@ -710,18 +710,28 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
         var t = document.createElement('a'); t.href = '/team.html#/'; t.innerHTML = ic('people', 16) + (roles.indexOf('admin') >= 0 ? 'Admin' : 'Team portal');
         var menu = h.querySelector('[data-rz-acct-menu]'); if (menu) menu.insertBefore(t, menu.lastChild);
       }).catch(function(){});
-      get('creator_directory?select=photo_url,display_name&user_id=eq.' + encodeURIComponent(fresh.user.id), fresh).then(function(rows){
-        var row = rows && rows[0];
-        var avatar = h.querySelector('[data-rz-avatar]'); if (!avatar) return;
-        if (row && row.photo_url) {
-          avatar.innerHTML = '<img src="' + esc(row.photo_url) + '" alt="" />';
-          try { sessionStorage.setItem('rz-nav-avatar', row.photo_url); } catch (e) {}
-        } else {
-          var letter = String((row && row.display_name) || initial).charAt(0).toUpperCase();
-          avatar.innerHTML = '<span class="rz-avatar-fallback" aria-hidden="true">' + esc(letter) + '</span>';
-          try { sessionStorage.removeItem('rz-nav-avatar'); } catch (e) {}
-        }
-        if (row && row.display_name) try { sessionStorage.setItem('rz-nav-name', row.display_name); } catch (e) {}
+      // Directory photo: a failed read or a missing row must keep the cached picture, not the initial.
+      window.rzAuthReady().then(function(ready){
+        var use = ready && tokenFresh(ready) ? ready : null;
+        if (!use) return;
+        return fetch(API + 'creator_directory?select=photo_url,display_name&user_id=eq.' + encodeURIComponent(fresh.user.id), { headers: { apikey: ANON, Authorization: 'Bearer ' + use.access_token } }).then(function(r){
+          if (!r.ok) return;
+          return r.json().then(function(rows){
+            var row = rows && rows[0];
+            var avatar = h.querySelector('[data-rz-avatar]'); if (!avatar) return;
+            if (!row) return; // no row yet: keep the cached photo
+            if (row.photo_url) {
+              avatar.innerHTML = '<img src="' + esc(row.photo_url) + '" alt="" />';
+              try { sessionStorage.setItem('rz-nav-avatar', row.photo_url); } catch (e) {}
+            } else {
+              // The row is here and photo_url is empty, so the initial is the confirmed face.
+              var letter = String(row.display_name || initial).charAt(0).toUpperCase();
+              avatar.innerHTML = '<span class="rz-avatar-fallback" aria-hidden="true">' + esc(letter) + '</span>';
+              try { sessionStorage.removeItem('rz-nav-avatar'); } catch (e) {}
+            }
+            if (row.display_name) try { sessionStorage.setItem('rz-nav-name', row.display_name); } catch (e) {}
+          });
+        });
       }).catch(function(){});
     });
   }

@@ -60,6 +60,8 @@ html.rz-home-page .rz-ib[aria-current="page"] .rz-nav-label,
 html.rz-home-page .rz-ib[aria-current="page"] svg,
 .rz-shop2-shell .rz-ib[aria-current="page"] svg{stroke:#fff!important;color:#fff!important}
 .rz-ib img{width:28px;height:28px;border-radius:var(--rz-r-ctrl);object-fit:cover}
+/* Signed-in fallback: ink initial on white, never the generic account icon. */
+.rz-ib .rz-avatar-fallback{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:var(--rz-r-ctrl);background:#fff;color:#111;font:500 12px/1 var(--rz-body);border:1px solid #111}
 :is(.rz-ib,.rz-cta,.rz-hd-signin,.rz-brand,.rz-room,.rz-sheet-row,.rz-ft a,.rz-tabbar a,.rz-acct-menu :is(a,button)):focus-visible{outline:2px solid var(--rz-focus);outline-offset:2px}
 .rz-ib[data-tip]::after{content:attr(data-tip);position:absolute;top:calc(100% + 8px);left:50%;z-index:5;transform:translate(-50%,-4px);padding:.35rem .65rem;border-radius:var(--rz-r-ctrl);background:var(--rz-ink);color:var(--rz-paper);font:500 .75rem/1 var(--rz-body);letter-spacing:0;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s ease,transform .15s ease}
 .rz-ib[data-tip]:hover::after,.rz-ib[data-tip]:focus-visible::after{opacity:1;transform:translate(-50%,0);transition-delay:.15s}

@@ -8,7 +8,7 @@ describe("signed-in profile load guards", () => {
     expect(src).toContain("tokenFresh");
     const readyAt = src.indexOf("window.rzAuthReady().then");
     const rolesAt = src.indexOf("user_roles?select=role");
-    const dirAt = src.indexOf("creator_directory?select=photo_url");
+    const dirAt = src.indexOf("creator_directory?select=photo_url,display_name");
     expect(readyAt).toBeGreaterThan(-1);
     expect(rolesAt).toBeGreaterThan(readyAt);
     expect(dirAt).toBeGreaterThan(readyAt);
@@ -36,5 +36,11 @@ describe("signed-in profile load guards", () => {
     const board = readFileSync("src/create/liquid-board.css", "utf8");
     expect(board).toContain(".rz-lab .rz-settings");
     expect(board).not.toMatch(/^\.rz-settings \{/m);
+  });
+
+  it("opens /me with a client-side route instead of a full-page redirect", () => {
+    const src = readFileSync("src/create/ProfilePages.tsx", "utf8");
+    expect(src).toContain("history.replaceState");
+    expect(src).not.toContain("location.replace(`/${p.kind}/${p.slug}");
   });
 });

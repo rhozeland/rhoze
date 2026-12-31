@@ -1,5 +1,5 @@
 (function () {
-  const url = 'https://hdlpvcsxyxirywjkhsui.supabase.co/rest/v1/creator_directory?select=id,slug,display_name,photo_url,disciplines,membership_tier,hourly_rate_cents,hourly_rate_max_cents,completed_projects,rating,trending,bio,portfolio_url,website_url&approved=eq.true&is_public=eq.true&account_kind=neq.supporter&order=created_at.desc&limit=500';
+  const url = 'https://hdlpvcsxyxirywjkhsui.supabase.co/rest/v1/creator_directory?select=id,slug,display_name,photo_url,disciplines,membership_tier,hourly_rate_cents,hourly_rate_max_cents,completed_projects,rating,trending,bio,portfolio_url,website_url&approved=eq.true&is_public=eq.true&account_kind=neq.supporter&order=created_at.desc&limit=500' + (window.RZ_PUBLIC_CREATOR_QS || '');
   const callsUrl = 'https://hdlpvcsxyxirywjkhsui.supabase.co/rest/v1/releases?select=slug,title,creator_name,answers&status=eq.published&order=published_at.desc&limit=200';
   const key = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhkbHB2Y3N4eXhpcnl3amtoc3VpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc0MTAwMzQsImV4cCI6MjA5Mjk4NjAzNH0.mfI7RcFIMUEH3QzxhtYI7Z2gkm-V2VdKAcGaF6p523w';
   const $ = id => document.getElementById(id);
@@ -114,7 +114,7 @@
     try {
       const [cr, rl] = await Promise.all([fetch(url, { headers }), fetch(callsUrl, { headers })]);
       if (!cr.ok) throw Error('Unable to load');
-      creators = (await cr.json() || []).filter(c => !(window.rzIsHiddenProfile && window.rzIsHiddenProfile(c.display_name)));
+      creators = (await cr.json() || []).filter(c => !(window.rzIsHiddenProfile && window.rzIsHiddenProfile(c.display_name, c.slug)));
       if (rl.ok) { const releases = await rl.json(); calls = (releases || []).filter(r => !(window.rzIsHiddenPublic && window.rzIsHiddenPublic(r)) && r.answers && r.answers.project_type === 'brand' && Array.isArray(r.answers.roles) && r.answers.roles.length); }
     } catch { failed = true; creators = []; }
     render();

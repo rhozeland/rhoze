@@ -4,6 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { Shell } from "./shared";
 import AuthModal from "./AuthModal";
 import MessagesInbox from "./MessagesInbox";
+import { isHiddenProfile } from "@/lib/hidden-public";
+import { hideTestCreators } from "@/lib/public-creators";
 
 const db = supabase as any;
 export type Kind = "creator" | "brand";
@@ -173,10 +175,11 @@ export function Lightbox({ children, onClose }: { children: React.ReactNode; onC
 export function MoreCreators({ slug, tags, Avatar }: { slug: string; tags: string[]; Avatar: any }) {
   const [list, setList] = useState<any[]>([]);
   useEffect(() => {
-    db.from("creator_directory").select("slug,display_name,photo_url,disciplines").eq("is_public", true).neq("slug", slug).limit(200)
+    // Same public listing rule as Suggested creators: drop test accounts in the query.
+    hideTestCreators(db.from("creator_directory").select("slug,display_name,photo_url,disciplines").eq("is_public", true).neq("slug", slug)).limit(200)
       .then(({ data }: any) => {
         const t = tags.map((x) => x.toLowerCase());
-        const scored = (data ?? []).map((c: any) => ({ c, n: (c.disciplines ?? []).filter((d: string) => t.includes(d.toLowerCase())).length }))
+        const scored = (data ?? []).filter((c: any) => !isHiddenProfile(c.display_name, c.slug)).map((c: any) => ({ c, n: (c.disciplines ?? []).filter((d: string) => t.includes(d.toLowerCase())).length }))
           .filter((x: any) => x.n > 0).sort((a: any, b: any) => b.n - a.n).slice(0, 4).map((x: any) => x.c);
         setList(scored);
       });

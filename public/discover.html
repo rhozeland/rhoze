@@ -936,9 +936,9 @@
     setTimeout(start, 3000);
     Promise.all([
       get('releases?select=slug,title,creator_name,cover_url,user_id,published_at,answers&status=eq.published&order=published_at.desc&limit=60'),
-      get('creator_directory?select=slug,display_name,user_id&is_public=eq.true&approved=eq.true&user_id=not.is.null&limit=1000')
+      get('creator_directory?select=slug,display_name,user_id&is_public=eq.true&approved=eq.true&user_id=not.is.null&limit=1000' + (window.RZ_PUBLIC_CREATOR_QS || ''))
     ]).then(function (res) {
-      var rels = res[0] || [], people = (res[1] || []).filter(function (p) { return !window.rzIsHiddenProfile(p.display_name); });
+      var rels = res[0] || [], people = (res[1] || []).filter(function (p) { return !window.rzIsHiddenProfile(p.display_name, p.slug); });
       var profiles = indexCreatorProfiles(people);
       var byUser = profiles.byUser, byName = profiles.byName;
       window.__rzProfiles = byName;

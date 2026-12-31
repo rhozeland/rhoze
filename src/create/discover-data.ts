@@ -1,14 +1,15 @@
 import { supabase } from '@/integrations/supabase/client';
 import { isHiddenProfile, isHiddenPublic } from '@/lib/hidden-public';
+import { hideTestCreators } from '@/lib/public-creators';
 export type DiscoveryWork = { id: string; title: string; artist: string; image: string | null; href: string; categories: string; source?: string; mediaLinks?: unknown; releaseId?: string; creatorHref?: string; video?: string };
 export async function loadDiscovery() {
  const [archive, releases, creators] = await Promise.all([
   fetch('/portfolio-projects.json').then(r => r.json()),
   supabase.from('releases').select('id,slug,title,creator_name,user_id,answers,cover_url,coin_image').eq('status','published'),
-  supabase.from('creator_directory').select('id,slug,display_name,user_id,city,country,photo_url,bio').eq('is_public',true).eq('approved',true).not('user_id','is',null),
+  hideTestCreators(supabase.from('creator_directory').select('id,slug,display_name,user_id,city,country,photo_url,bio').eq('is_public',true).eq('approved',true).not('user_id','is',null)),
  ]);
  if (releases.error || creators.error) throw Error('Public projects could not be loaded.');
- const profiles = (creators.data || []).filter(p => !isHiddenProfile(p.display_name));
+ const profiles = (creators.data || []).filter(p => !isHiddenProfile(p.display_name, p.slug));
  // No blank cards: a published release without any cover stays out of public lists.
  const shown = (releases.data || []).filter(r => !isHiddenPublic(r) && (r.cover_url || r.coin_image));
  const resolve = (name: string, userId?: string | null) => { const found=profiles.filter(p=>userId ? p.user_id===userId : p.display_name.normalize('NFC').trim().toLowerCase()===name.normalize('NFC').trim().toLowerCase());return found.length===1&&found[0].slug ? '/creator/'+found[0].slug : undefined; };

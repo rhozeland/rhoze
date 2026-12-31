@@ -1,3 +1,5 @@
+import { isTestPublicProfile } from "./public-creators";
+
 /** Public exclusion lists (owner ruling Dec 12 2026): HIDDEN_PUBLIC matches as a substring anywhere in a name, slug or
  *  link; HIDDEN_PUBLIC_EXACT matches a whole slug or id only, so short slugs never hide other work. Mirrors window.RZ_HIDDEN_PUBLIC in public/shared.js (hidden-public.test.ts keeps the two in step). */
 export const HIDDEN_PUBLIC: string[] = ["teelo", "steelo", "songwriting camp", "annabelle", "pump.fun", "pumpfun", "1st spliff", "1st-spliff", "toronto academy", "toronto-academy", "toronto emc", "toronto-emc"];
@@ -26,5 +28,5 @@ export function isArchiveOnly(...probes: Probe[]): boolean {
 }
 
 export const visiblePublic = <T extends Probe>(rows: T[] | null | undefined): T[] => (rows || []).filter((r) => !isHiddenPublic(r));
-/** Placeholder or email-named public profiles never show in public lists. */
-export const isHiddenProfile = (name?: string | null): boolean => /\(sample\)|@/i.test(String(name || "")) || HIDDEN_NAMES.includes(String(name || "").trim().toLowerCase());
+/** Placeholder, email-named, test, QA, preview and sample profiles never show in public lists. */
+export const isHiddenProfile = (name?: string | null, slug?: string | null): boolean => isTestPublicProfile(name, slug) || HIDDEN_NAMES.includes(String(name || "").trim().toLowerCase());

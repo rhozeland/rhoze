@@ -11,7 +11,8 @@ import { MUSIC_EMBEDS, MUSIC_NOTES, YOUTUBE_VIEWS, artistsOf, houseCopy, moreFro
 import { COVERS } from '@/data/covers';
 import "./portfolio.css";
 import { hasProjectStoryContent } from "./project-story-content";
-import { visiblePublic } from "@/lib/hidden-public";
+import { isHiddenProfile, visiblePublic } from "@/lib/hidden-public";
+import { hideTestCreators } from "@/lib/public-creators";
 import { workLabel } from "@/lib/work-buckets";
 import PortfolioHeart from './PortfolioHeart';
 import ProjectRewards from './ProjectRewards';
@@ -64,9 +65,9 @@ export default function PortfolioPage({ slug }: { slug: string }) {
     let active = true;
     fetch('/portfolio-projects.json').then(r => { if (!r.ok) throw Error(); return r.json(); }).then((rows: Entry[]) => { if (!active) return; const open = visiblePublic(rows); setArchive(open); setEntry(open.find(r => r.slug === slug) || null); }).catch(() => { if (active) setEntry(null); });
     fetch('/case-studies.json').then(r => { if (!r.ok) throw Error(); return r.json(); }).then((data: { caseStudies?: CaseStudy[] }) => { if (active) setStudy((data.caseStudies || []).find(c => c.slug === slug) || null); }).catch(() => { if (active) setStudy(null); });
-    supabase.from('creator_directory').select('slug,display_name,user_id').eq('is_public', true).eq('approved', true).not('user_id', 'is', null).then(({ data }) => {
+    hideTestCreators(supabase.from('creator_directory').select('slug,display_name,user_id').eq('is_public', true).eq('approved', true).not('user_id', 'is', null)).then(({ data }) => {
       const names: Record<string, string | null> = {};
-      for (const p of data || []) { const key = p.display_name.normalize('NFC').trim().toLowerCase(); names[key] = Object.prototype.hasOwnProperty.call(names, key) ? null : p.slug; }
+      for (const p of data || []) { if (isHiddenProfile(p.display_name, p.slug)) continue; const key = p.display_name.normalize('NFC').trim().toLowerCase(); names[key] = Object.prototype.hasOwnProperty.call(names, key) ? null : p.slug; }
       if (active) setProfiles(names);
     });
     return () => { active = false; };

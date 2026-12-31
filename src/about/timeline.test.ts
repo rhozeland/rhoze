@@ -149,5 +149,9 @@ describe("about timeline", () => {
     expect(readFileSync("src/about/about.css", "utf8")).toContain("html.dark .ab-page");
     // On-screen type must finish its fade, including a heading that only peeks in at the bottom.
     expect(readFileSync("src/about/motion.tsx", "utf8")).toContain('viewport={{ once: true, margin: "0px" }}');
+    // About headlines stay whole: no overflow-hidden word mask, and the line box clears the descenders.
+    expect(readFileSync("public/rz-fx.js", "utf8")).toContain("el.closest('.ab-page')");
+    expect(readFileSync("src/about/about.css", "utf8")).toContain("1.14 Inter");
+    expect(readFileSync("src/about/about.css", "utf8")).toContain("1.16 Inter");
   });
 });

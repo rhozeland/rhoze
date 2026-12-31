@@ -35,23 +35,66 @@ describe("cover manifest", () => {
     expect(COVERS["cafe-drambuie"].loop).toBeUndefined();
     expect(COVERS["recess"].focal).toBe("50% 50%");
   });
-  it("opens the homepage on one film and a standout grid, with no reel", () => {
+  it("opens the homepage on the Concept B reel and a work index", () => {
     const home = readFileSync("index.html", "utf8");
-    expect(home).toContain("data-hero-film");
-    expect(home).toContain("Make the");
-    expect(home).toContain("Stages, crowds and campaigns, cut in Toronto.");
-    expect(home).toContain("/covers/jsal-rising-phoenix-stage.mp4");
-    expect(home).toContain("Rising Phoenix · JSAL");
-    // The lower hero still uses the composed Holy Water portrait, not the orchard close-up.
-    expect(home).toContain("/covers/holy-water-cozal-16x9.webp");
-    expect(home).not.toContain("/covers/holy-water-hero.webp");
-    // Headline and subline must not repeat the same list of formats.
-    expect(home).not.toContain("Films, stills and live shows");
-    expect(home).not.toContain("Films, events and artist pictures");
-    expect(home).not.toContain("hero-reel");
+    // First screen is one cinema chapter, with a numbered scrubber and both homepage actions.
+    expect(home).toContain('id="cinema"');
+    expect(home).toContain('id="scrubber"');
+    expect(home).toContain("Start a project");
+    expect(home).toContain('href="#index"');
+    expect(home).toContain("/home/concept-b/sefra-night-drive.webp");
+    expect(home).toContain("/home/concept-b/sefra-night-drive-m.webp");
+    // Phone Sefra stays on the windshield and wheel, not the rejected ear close-up.
+    expect(home).toContain("windshield, city lights and hands on the wheel");
+    const reelCss = readFileSync("public/hero-stage.css", "utf8");
+    // Phone scrubber keeps chapter names and 44px tap targets.
+    expect(reelCss).toContain("min-height: 44px");
+    expect(reelCss).not.toMatch(/@media \(max-width: 900px\)[\s\S]*\.scrub-name \{ display: none; \}/);
+    // Right-side nav controls share a frosted pill so the account icon stays readable over the film.
+    expect(reelCss).toContain("html.rz-paper header.site-nav.rz-hd .rz-hd-right");
+    // Desktop brand over the film uses the same frost, so the wordmark is never pale type on a clear bar.
+    expect(reelCss).toContain("html.rz-paper.rz-reel-over header.site-nav.rz-hd .rz-brand");
+    expect(reelCss).toContain("background: rgba(255, 255, 255, 0.92) !important;");
+    // Index numbers stay readable on paper.
+    expect(reelCss).toContain("color: rgba(35, 31, 32, 0.72);");
+    expect(home).toContain("/home/concept-b/rising-phoenix.webp");
+    expect(home).toContain("/home/concept-b/rising-phoenix-m.webp");
+    expect(home).toContain("/home/concept-b/runners-club-m.webp");
+    expect(home).toContain("/home/concept-b/just-call-me-m.webp");
+    expect(home).toContain("/home/concept-b/house-of-horror.webp");
+    // The rejected short JSAL stage files stay off the homepage.
+    expect(home).not.toContain("rising-phoenix-stage");
+    // Night-drive footage is Sefra for Cozal, never the Rhoze app pitch.
+    expect(home).toContain('href="/project/sefra-cozal"');
+    expect(home).not.toContain("Cozal: Live Run");
+    expect(home).toContain('href="/project/jsal-rising-phoenix"');
+    expect(home).toContain('href="/project/runners-club"');
+    expect(home).toContain('href="/project/just-call-me-ess-b"');
+    // The rejected short JSAL loop stays off the homepage.
+    expect(home).not.toContain("/covers/jsal-rising-phoenix-stage.mp4");
+    expect(home).toContain("Gold campaign portrait and live show film with JSAL.");
+    // Featured cards give way to the unfolding index. Crypto stays off this page.
+    expect(home).toContain('id="index"');
+    expect(home).toContain("Work by name.");
+    expect(home).not.toContain("rz-picks-grid");
+    expect(home).not.toContain("toronto-blockchain-week");
+    expect(home).toContain('href="/waitlist"');
+    expect(home).toContain("Q1 2027 Rhozeland event");
+    expect(home).not.toContain("Make the");
     expect(home).not.toContain("hero-intro");
     expect(home).not.toContain("launches culture");
-    expect(home).toContain('href="/project/jsal-rising-phoenix"');
+    // Homepage carries no Play card. /play stays reachable from the menu and footer.
+    expect(home).not.toContain('id="play-slot"');
+    expect(home).not.toContain('id="play-entry-root"');
+    expect(home).not.toContain("Walk the house");
+    expect(readFileSync("src/homepage-workspace-main.tsx", "utf8")).not.toContain("play-entry-main");
+    expect(readFileSync("public/shared.js", "utf8")).toContain("['play', 'Play', '/play', false]");
+    expect(readFileSync("public/shared.js", "utf8")).toContain('<a href="/play">Play</a>');
+    expect(readFileSync("src/components/SiteNav.tsx", "utf8")).toContain('href="/play"');
+    expect(readFileSync("src/components/SiteFooter.tsx", "utf8")).toContain('href="/play"');
+    expect(home).not.toContain("/home/concept-b/cafe-drambuie.mp4");
+    // Homepage stills skip the crowd frame with hand signs.
+    expect(home).not.toContain("/covers/house-of-horror-2026-16x9.webp");
   });
   it("keeps weak stills and Saunoa out of the hero list", () => {
     expect(COVERS["saunoa" as keyof typeof COVERS]).toBeUndefined();

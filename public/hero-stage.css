@@ -1,260 +1,614 @@
-/* Homepage opening. Headline on the left, the JSAL stage loop and two stills on the right. No reel. */
-.hero-stage {
-  display: grid;
-  grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
-  gap: 40px 48px;
-  align-items: center;
-  width: min(1280px, calc(100% - 160px));
-  margin: 0 auto;
-  min-height: calc(100svh - 24px);
-  padding: 112px 0 40px;
-  background: transparent;
+/* Concept B homepage. One full-screen film at a time, then a work index that unfolds. */
+/* The shared 96px hash pad left the cinema buttons sitting on the pill. */
+html.rz-paper { scroll-padding-top: 0; }
+html.rz-paper #index,
+html.rz-paper #start,
+html.rz-paper .rz-house { scroll-margin-top: 96px; }
+/* The paper homepage keeps the shared mesh. The old solid wash would hide it. */
+html.rz-paper .rz-home::before { display: none; }
+/* The shared pill is already fixed, so the reel can fill the first screen from the top. */
+html.rz-paper .cinema {
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  min-height: 640px;
+  margin-top: 0;
+  overflow: hidden;
+  background: #231F20;
+  color: #F4F6F7;
 }
-/* The old homepage stylesheet still pads .hero-copy for a side panel. This opening already has its own film column. */
-html.rz-paper .paper .hero-stage .hero-copy,
-.hero-stage .hero-copy {
-  min-width: 0;
-  max-width: none;
-  padding-right: 0;
+
+.reel-layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  z-index: 1;
+  transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reel-layer.active { opacity: 1; z-index: 2; }
+
+.reel-layer picture,
+.cinema-strip picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.reel-layer img,
+.reel-layer video,
+.reel-layer picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--reel-pos, 50% 32%);
+  transform: scale(1.04);
+  transition: transform 7.5s linear;
+}
+.reel-layer.active img,
+.reel-layer.active video { transform: scale(1); }
+
+/* The poster stays visible until the muted clip is actually playing. */
+.reel-layer video {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.reel-layer.is-playing video { opacity: 1; }
+
+/* Ink fade on the lower left keeps the title readable. The upper frame stays clear. */
+.cinema .scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(35, 31, 32, 0.34) 0%, rgba(35, 31, 32, 0) 28%, rgba(35, 31, 32, 0.56) 72%, rgba(35, 31, 32, 0.88) 100%),
+    radial-gradient(ellipse 68% 58% at 18% 88%, rgba(35, 31, 32, 0.78) 0%, rgba(35, 31, 32, 0) 100%);
+}
+
+.cinema-ui {
+  position: relative;
+  z-index: 10;
+  height: 100%;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 112px clamp(24px, 5vw, 72px) 38px;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  pointer-events: auto;
+  justify-content: flex-end;
 }
-/* Small square mark, then the place. The eyebrow stays quiet so the headline leads. */
-.hero-kicker {
+.cinema-bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 40px;
+  flex-wrap: wrap;
+}
+.cinema-copy { max-width: 680px; }
+
+.cinema-eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  margin: 0;
-  color: #231F20;
-  font: 560 0.875rem/1.25 Inter, Arial, sans-serif;
-  letter-spacing: 0.005em;
+  margin: 0 0 16px;
+  font: 560 13px/1.2 Inter, Arial, sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(244, 246, 247, 0.88);
 }
-.hero-kicker-mark {
+.cinema-eyebrow .sq {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: #FAE704;
+}
+
+html.rz-paper .paper .cinema h1,
+html.rz-paper .paper .cinema #homepage-title,
+.cinema h1 {
+  margin: 0 0 16px;
+  max-width: none;
+  color: #F4F6F7;
+  font-family: Inter, "Helvetica Neue", Arial, sans-serif;
+  font-size: clamp(48px, 6.8vw, 102px);
+  font-weight: 520;
+  font-synthesis: none;
+  line-height: 0.94;
+  letter-spacing: -0.055em;
+  word-spacing: 0;
+  text-wrap: wrap;
+}
+.cinema h1 a {
+  color: inherit;
+  text-decoration: none;
+}
+.cinema h1 a:hover,
+.cinema h1 a:focus-visible { text-decoration: underline; text-underline-offset: 8px; }
+
+.cinema-note {
+  margin: 0 0 26px;
+  max-width: 34em;
+  color: rgba(244, 246, 247, 0.86);
+  font: 420 clamp(16px, 1.35vw, 19px)/1.46 Inter, Arial, sans-serif;
+}
+.cinema-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+
+.btn-yellow,
+.btn-light-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 26px;
+  border-radius: 999px;
+  text-decoration: none;
+  font: 590 15px/1 Inter, Arial, sans-serif;
+  letter-spacing: -0.015em;
+}
+.btn-yellow { background: #FAE704; color: #231F20 !important; }
+.btn-light-outline {
+  color: #F4F6F7 !important;
+  border: 1px solid rgba(244, 246, 247, 0.36);
+  background: rgba(35, 31, 32, 0.42);
+  backdrop-filter: blur(8px);
+}
+
+.scrubber {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(112px, 1fr));
+  gap: 12px;
+  width: min(520px, 100%);
+}
+.scrub-item {
+  background: none;
+  border: 0;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  padding: 10px 0 4px;
+  font-family: inherit;
+}
+.scrub-track {
+  height: 3px;
+  width: 100%;
+  margin-bottom: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  /* Track stays visible on the film so the active chapter progress can be read. */
+  background: rgba(244, 246, 247, 0.42);
+}
+.scrub-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: #FAE704;
+}
+.scrub-meta { display: flex; align-items: baseline; gap: 6px; font-size: 12px; }
+.scrub-num {
+  /* Inactive chapter numbers stay light enough to read on the film. */
+  color: rgba(244, 246, 247, 0.92);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.scrub-name {
+  color: rgba(244, 246, 247, 0.94);
+  font-weight: 520;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.scrub-item.active .scrub-num { color: #FAE704; }
+.scrub-item.active .scrub-name { color: #F4F6F7; }
+
+/* Work index. Names stay quiet until a row opens and the film sits under that title. */
+.index-section {
+  /* Paper stays clear so the shared mesh can sit behind the work index. */
+  background: transparent;
+  color: #231F20;
+  padding: clamp(72px, 8vw, 128px) clamp(24px, 5vw, 72px) 48px;
+}
+.index-inner { max-width: 1280px; margin: 0 auto; }
+.index-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 44px;
+}
+.index-top .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+  color: rgba(35, 31, 32, 0.72);
+  font: 580 13px/1.2 Inter, Arial, sans-serif;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.index-top .eyebrow .sq {
   width: 8px;
   height: 8px;
   border-radius: 2px;
   background: #231F20;
-  flex: none;
 }
-html.rz-paper .paper .hero-stage h1,
-html.rz-paper .paper .hero-stage #homepage-title,
-.hero-stage h1 {
-  margin: 22px 0 0;
-  /* "Make the" is the longest line. 9ch keeps it on one row without a wide rag. */
-  max-width: 9ch;
-  padding: 0;
+html.rz-paper .paper .index-section h2,
+.index-section h2 {
+  margin: 0;
   color: #231F20;
-  font-family: Inter, "Helvetica Neue", Arial, sans-serif;
-  font-size: clamp(64px, 7.6vw, 110px);
-  font-weight: 560;
-  font-synthesis: none;
-  line-height: 0.95;
-  letter-spacing: -0.055em;
+  font: 520 clamp(32px, 3.8vw, 52px)/1.04 Inter, Arial, sans-serif;
+  letter-spacing: -0.045em;
+}
+.index-top a {
+  color: #231F20;
+  font: 560 15px/1 Inter, Arial, sans-serif;
+  text-decoration: none;
+  border-bottom: 1px solid #231F20;
+  padding-bottom: 3px;
+  white-space: nowrap;
+}
+
+.accordion { border-top: 1px solid rgba(35, 31, 32, 0.14); }
+.acc-item { border-bottom: 1px solid rgba(35, 31, 32, 0.14); }
+.acc-trigger {
+  width: 100%;
+  background: none;
+  border: 0;
+  font-family: inherit;
+  color: #231F20;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 24px 0;
+  cursor: pointer;
   text-align: left;
-  opacity: 1;
-  transform: none;
-  animation: none;
+  transition: padding-left 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
-/* Each headline line is its own block so the rise can stagger. */
-.hero-stage h1 span {
-  display: block;
+.acc-trigger:hover { padding-left: 10px; }
+.acc-left { display: flex; align-items: baseline; gap: 20px; min-width: 0; }
+.acc-num {
+  font-size: 13px;
+  font-weight: 600;
+  /* Index numbers stay quiet, and still clear 4.5:1 on the paper. */
+  color: rgba(35, 31, 32, 0.72);
+  font-variant-numeric: tabular-nums;
 }
-.hero-lead {
-  margin: 28px 0 0;
-  /* Use the copy column, so "Toronto." does not sit alone on the next line. */
-  max-width: none;
-  color: rgb(35 31 32 / 0.72);
-  font: 420 1.25rem/1.5 Inter, Arial, sans-serif;
-  letter-spacing: -0.015em;
-  text-wrap: balance;
+.acc-item.open .acc-num { color: #231F20; }
+.acc-name {
+  font-size: clamp(30px, 4.2vw, 60px);
+  font-weight: 520;
+  letter-spacing: -0.05em;
+  line-height: 1.02;
+  /* Closed names stay quieter than the open row, but still readable on paper. */
+  color: rgba(35, 31, 32, 0.78);
+  transition: color 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.hero-actions {
+.acc-item.open .acc-name,
+.acc-trigger:hover .acc-name { color: #231F20; }
+.acc-right {
   display: flex;
   align-items: center;
-  gap: 26px;
-  margin-top: 36px;
+  gap: 18px;
+  font-size: 14px;
+  font-weight: 520;
+  color: rgba(35, 31, 32, 0.72);
+  white-space: nowrap;
 }
-.hero-cta {
+.acc-indicator {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid rgba(35, 31, 32, 0.22);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 56px;
-  padding: 0 22px;
-  border: 0;
-  border-radius: 999px;
-  background: #FAE704;
-  color: #231F20 !important;
-  text-decoration: none;
-  font: 550 1rem/1 Inter, Arial, sans-serif;
-  white-space: nowrap;
-}
-.hero-cta:hover,
-.hero-cta:focus-visible { filter: brightness(0.97); }
-/* Quiet second action. The underline is the only decoration. */
-.hero-quiet {
+  font-size: 16px;
   color: #231F20;
-  font: 550 1rem/1.2 Inter, Arial, sans-serif;
-  text-decoration: underline;
-  text-underline-offset: 5px;
-  text-decoration-thickness: 1px;
+  transition: background 0.25s cubic-bezier(0.22, 1, 0.36, 1), transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.hero-quiet:hover,
-.hero-quiet:focus-visible { text-decoration-thickness: 2px; }
-.hero-stage-media {
+.acc-item.open .acc-indicator {
+  background: #231F20;
+  color: #F4F6F7;
+  border-color: #231F20;
+  transform: rotate(45deg);
+}
+
+/* Closed rows stay names only. Opening a row unfolds the film under that title. */
+.acc-panel {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 150px;
-  gap: 16px;
-  height: min(720px, calc(100svh - 168px));
-  min-width: 0;
+  grid-template-rows: 0fr;
+  padding: 0;
+  transition: grid-template-rows 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.hero-film {
+.acc-item.open .acc-panel { grid-template-rows: 1fr; padding-bottom: 32px; }
+.acc-panel-inner { overflow: hidden; min-height: 0; }
+
+.cinema-strip {
   position: relative;
-  display: block;
-  overflow: hidden;
-  height: 100%;
-  border-radius: 32px;
-  background: #e7e9eb;
-  color: inherit;
-  text-decoration: none;
-  box-shadow: 0 30px 60px -24px rgb(35 31 32 / 0.35);
-}
-.hero-film img,
-.hero-film video {
-  display: block;
+  aspect-ratio: 21 / 8.5;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  /* Stage faces sit just below the middle of the vertical concert frame. */
-  object-position: 50% 46%;
+  overflow: hidden;
+  border-radius: 24px;
+  background: #231F20;
+  box-shadow: 0 28px 64px -26px rgba(35, 31, 32, 0.34);
 }
-.hero-film video {
+.cinema-strip img,
+.cinema-strip video,
+.cinema-strip picture img {
   position: absolute;
   inset: 0;
-}
-.hero-film-caption {
-  position: absolute;
-  left: 16px;
-  bottom: 16px;
-  z-index: 2;
-  margin: 0;
-  padding: 8px 12px;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.88);
-  color: #231F20;
-  font: 500 0.85rem/1 Inter, Arial, sans-serif;
-  backdrop-filter: blur(24px);
-}
-.hero-stills {
-  display: grid;
-  grid-template-rows: 1fr 1fr;
-  gap: 16px;
-  min-height: 0;
-}
-.hero-stills a {
-  display: block;
-  overflow: hidden;
-  border-radius: 20px;
-  background: #e7e9eb;
-  box-shadow: 0 18px 48px -12px rgb(35 31 32 / 0.20);
-}
-.hero-stills img {
-  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 28%;
+  object-position: var(--strip-pos, 50% 32%);
 }
-/* Holy Water portrait sits slightly left of center. 45% keeps both ears and the chin inside the narrow still. */
-.hero-stills a[href="/project/holy-water-cozal"] img {
-  object-position: 45% 40%;
+.cinema-strip video { opacity: 0; }
+.cinema-strip.is-playing video { opacity: 1; }
+
+.strip-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: 16px;
+  font-size: 15px;
+  color: rgba(35, 31, 32, 0.72);
 }
-/* Slow load. Copy rises line by line, then the stage tile, then the stills. */
-.hero-kicker,
-.hero-stage h1 span,
-.hero-lead,
-.hero-actions,
-.hero-film,
-.hero-stills a {
-  animation: hero-in 980ms cubic-bezier(.16, .84, .24, 1) both;
+.strip-foot p { margin: 0; max-width: 46em; }
+.strip-foot a {
+  color: #231F20;
+  font-weight: 580;
+  text-decoration: none;
+  border-bottom: 1px solid #231F20;
+  padding-bottom: 2px;
+  white-space: nowrap;
 }
-.hero-kicker { animation-delay: 60ms; }
-.hero-stage h1 span:nth-child(1) { animation-delay: 140ms; }
-.hero-stage h1 span:nth-child(2) { animation-delay: 220ms; }
-.hero-stage h1 span:nth-child(3) { animation-delay: 300ms; }
-.hero-lead { animation-delay: 380ms; }
-.hero-actions { animation-delay: 460ms; }
-.hero-film { animation-name: hero-film-in; animation-duration: 1100ms; animation-delay: 280ms; }
-.hero-stills a:nth-child(1) { animation-delay: 460ms; }
-.hero-stills a:nth-child(2) { animation-delay: 560ms; }
-@keyframes hero-in {
-  from { opacity: 0; transform: translateY(18px); }
-  to { opacity: 1; transform: none; }
+
+.index-note {
+  margin: 28px 0 0;
+  color: rgba(35, 31, 32, 0.72);
+  font: 420 15px/1.5 Inter, Arial, sans-serif;
 }
-@keyframes hero-film-in {
-  from { opacity: 0; transform: translateY(22px) scale(0.975); }
-  to { opacity: 1; transform: none; }
+.index-note a {
+  color: #231F20;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
-/* After the entrance, scroll nudges the tiles. The variables come from hero-stage.js. */
-.hero-film.is-settled,
-.hero-stills a.is-settled {
-  animation: none;
-  transform: translate3d(0, var(--hero-y, 0px), 0) scale(var(--hero-s, 1));
-  will-change: transform;
+
+/* The white word pill stays ink-on-white over the film, so Work, Shop and About stay readable. */
+html.rz-paper.rz-reel-over header.site-nav.rz-hd .rz-hd-pill {
+  background: #FFFFFF !important;
+  box-shadow: 0 10px 28px rgba(35, 31, 32, 0.16) !important;
+}
+html.rz-paper.rz-reel-over header.site-nav.rz-hd .rz-hd-pill .rz-ib,
+html.rz-paper.rz-reel-over header.site-nav.rz-hd .rz-hd-pill .rz-nav-label {
+  color: #231F20 !important;
+  -webkit-text-fill-color: #231F20 !important;
+}
+
+/* Desktop over the film: the brand gets the same frosted pill as the other controls,
+   so the word stays readable on any frame and axe can see a real background.
+   Phones keep the white capsule, so those marks stay ink. */
+@media (min-width: 1024px) {
+  html.rz-paper.rz-reel-over header.site-nav.rz-hd .rz-brand {
+    color: #231F20 !important;
+    -webkit-text-fill-color: #231F20 !important;
+    background: rgba(255, 255, 255, 0.92) !important;
+    border-radius: 999px !important;
+    padding: 8px 14px 8px 10px !important;
+    box-shadow: 0 10px 28px rgba(35, 31, 32, 0.16) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(160%) !important;
+    backdrop-filter: blur(16px) saturate(160%) !important;
+  }
+  html.rz-paper.rz-reel-over header.site-nav.rz-hd .rz-brand .rz-logo-l { display: block !important; }
+  html.rz-paper.rz-reel-over header.site-nav.rz-hd .rz-brand .rz-logo-d { display: none !important; }
+  html.dark.rz-paper.rz-reel-over header.site-nav.rz-hd .rz-brand {
+    color: #F4F6F7 !important;
+    -webkit-text-fill-color: #F4F6F7 !important;
+    background: rgba(34, 30, 31, 0.92) !important;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36) !important;
+  }
+  html.dark.rz-paper.rz-reel-over header.site-nav.rz-hd .rz-brand .rz-logo-l { display: none !important; }
+  html.dark.rz-paper.rz-reel-over header.site-nav.rz-hd .rz-brand .rz-logo-d { display: block !important; }
+  /* Account, Start and menu share one frosted pill, same idea as Work/Shop/About, so they stay readable on any frame. */
+  html.rz-paper header.site-nav.rz-hd .rz-hd-right {
+    background: rgba(255, 255, 255, 0.92) !important;
+    border-radius: 999px !important;
+    padding: 4px 4px 4px 6px !important;
+    box-shadow: 0 10px 28px rgba(35, 31, 32, 0.16) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(160%) !important;
+    backdrop-filter: blur(16px) saturate(160%) !important;
+  }
+  html.rz-paper header.site-nav.rz-hd .rz-hd-right .rz-ib,
+  html.rz-paper header.site-nav.rz-hd .rz-hd-right .rz-hd-menu,
+  html.rz-paper header.site-nav.rz-hd .rz-hd-right .rz-acct .rz-ib {
+    color: #231F20 !important;
+    -webkit-text-fill-color: #231F20 !important;
+  }
+  html.rz-paper header.site-nav.rz-hd .rz-hd-right .rz-cta {
+    background: #231F20 !important;
+    color: #FFFFFF !important;
+  }
+  html.dark.rz-paper header.site-nav.rz-hd .rz-hd-right {
+    background: rgba(34, 30, 31, 0.92) !important;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36) !important;
+  }
+  html.dark.rz-paper header.site-nav.rz-hd .rz-hd-right .rz-ib,
+  html.dark.rz-paper header.site-nav.rz-hd .rz-hd-right .rz-hd-menu,
+  html.dark.rz-paper header.site-nav.rz-hd .rz-hd-right .rz-acct .rz-ib {
+    color: #F4F6F7 !important;
+    -webkit-text-fill-color: #F4F6F7 !important;
+  }
+  html.dark.rz-paper header.site-nav.rz-hd .rz-hd-right .rz-cta {
+    background: #F4F6F7 !important;
+    color: #231F20 !important;
+  }
+  /* Paper sections can still slide photos under the bar. A filled capsule keeps the brand and Start readable. */
+  html.rz-paper:not(.rz-reel-over) header.site-nav.rz-hd {
+    background: rgba(244, 246, 247, 0.94) !important;
+    border-radius: 999px !important;
+    box-shadow: 0 10px 28px rgba(35, 31, 32, 0.12) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+    backdrop-filter: blur(16px) !important;
+  }
+  html.dark.rz-paper:not(.rz-reel-over) header.site-nav.rz-hd {
+    background: rgba(22, 19, 20, 0.94) !important;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36) !important;
+  }
+}
+
+/* rz-home.css clears the header fill. Phones need the white capsule back so ink marks stay readable. */
+@media (max-width: 1023.98px) {
+  html.rz-paper header.site-nav.rz-hd,
+  html.rz-paper header.site-nav.rz-hd.is-stuck {
+    background: #FFFFFF !important;
+    border-radius: 999px !important;
+    box-shadow: 0 10px 28px rgba(35, 31, 32, 0.16) !important;
+    padding: 0 8px 0 14px !important;
+  }
+  html.rz-paper header.site-nav.rz-hd .rz-brand,
+  html.rz-paper header.site-nav.rz-hd .rz-hd-menu {
+    color: #231F20 !important;
+  }
+  html.rz-paper header.site-nav.rz-hd .rz-brand .rz-logo-l { display: block !important; }
+  html.rz-paper header.site-nav.rz-hd .rz-brand .rz-logo-d { display: none !important; }
+  html.rz-paper header.site-nav.rz-hd .rz-cta {
+    background: #231F20 !important;
+    color: #FFFFFF !important;
+  }
+}
+
+/* Close panel sits on a dark photo. The yellow pill is the one action that stays readable. */
+html.rz-paper .rz-close .rz-pill {
+  background: #FAE704 !important;
+  color: #231F20 !important;
+}
+html.rz-paper .rz-close-copy {
+  background: linear-gradient(to bottom, rgba(35, 31, 32, 0.72), rgba(35, 31, 32, 0.18) 70%, transparent);
+}
+
+/* Dark review look. Paper turns to muted ink, and every label stays light enough to read. */
+html.dark.rz-paper,
+html.dark.rz-paper body {
+  color-scheme: dark;
+  color: #F4F6F7;
+  /* Solid ink under the mesh so light type never sits on a white page. */
+  background: #161314 !important;
+}
+html.dark.rz-paper .index-section,
+html.dark.rz-paper .rz-house { background: #161314; color: #F4F6F7; }
+html.dark.rz-paper .index-top .eyebrow,
+html.dark.rz-paper .index-note,
+html.dark.rz-paper .acc-right,
+html.dark.rz-paper .strip-foot,
+html.dark.rz-paper .rz-house-grid p { color: rgba(244, 246, 247, 0.78); }
+html.dark.rz-paper .index-section h2,
+html.dark.rz-paper .index-top a,
+html.dark.rz-paper .acc-trigger,
+html.dark.rz-paper .acc-item.open .acc-name,
+html.dark.rz-paper .acc-trigger:hover .acc-name,
+html.dark.rz-paper .strip-foot a,
+html.dark.rz-paper .index-note a,
+html.dark.rz-paper .rz-house h2,
+html.dark.rz-paper .rz-house-grid h3 { color: #F4F6F7 !important; }
+html.dark.rz-paper .paper { color: #F4F6F7; }
+html.dark.rz-paper :is(a, button):focus-visible { outline-color: #F4F6F7; }
+html.dark.rz-paper .index-top a,
+html.dark.rz-paper .strip-foot a { border-bottom-color: #F4F6F7; }
+html.dark.rz-paper .index-top .eyebrow .sq { background: #F4F6F7; }
+html.dark.rz-paper .accordion,
+html.dark.rz-paper .acc-item { border-color: rgba(244, 246, 247, 0.16); }
+html.dark.rz-paper .acc-num { color: rgba(244, 246, 247, 0.78); }
+/* Closed names stay light on the muted ink so the index stays readable in the dark review. */
+html.dark.rz-paper .acc-name { color: #F4F6F7; }
+html.dark.rz-paper .acc-right { color: rgba(244, 246, 247, 0.86); }
+html.dark.rz-paper .acc-indicator { border-color: rgba(244, 246, 247, 0.28); color: #F4F6F7; }
+html.dark.rz-paper .acc-item.open .acc-indicator { background: #F4F6F7; color: #231F20; border-color: #F4F6F7; }
+html.dark.rz-paper header.site-nav.rz-hd .rz-hd-pill { background: #221E1F !important; }
+html.dark.rz-paper header.site-nav.rz-hd .rz-hd-pill .rz-ib,
+html.dark.rz-paper header.site-nav.rz-hd .rz-hd-pill .rz-nav-label,
+html.dark.rz-paper header.site-nav.rz-hd .rz-brand,
+html.dark.rz-paper header.site-nav.rz-hd .rz-hd-menu { color: #F4F6F7 !important; -webkit-text-fill-color: #F4F6F7 !important; }
+html.dark.rz-paper header.site-nav.rz-hd .rz-brand .rz-logo-l { display: none !important; }
+html.dark.rz-paper header.site-nav.rz-hd .rz-brand .rz-logo-d { display: block !important; }
+html.dark.rz-paper header.site-nav.rz-hd .rz-cta { background: #F4F6F7 !important; color: #231F20 !important; }
+html.dark.rz-paper .spectrum-bg { background: #161314; }
+html.dark.rz-paper .rz-ft,
+html.dark.rz-paper .footer {
+  /* Shared footer rules paint white. Dark review needs the muted ink fill. */
+  background: #161314 !important;
+  color: #F4F6F7;
+  border-top-color: rgba(244, 246, 247, 0.12);
+}
+html.dark.rz-paper .rz-ft .rz-brand,
+html.dark.rz-paper .rz-ft-links a,
+html.dark.rz-paper .rz-ft-mail,
+html.dark.rz-paper .rz-ft-mission,
+html.dark.rz-paper .rz-ft-copy { color: #F4F6F7 !important; }
+html.dark.rz-paper .rz-ft .rz-logo-l { display: none !important; }
+html.dark.rz-paper .rz-ft .rz-logo-d { display: block !important; }
+html.dark.rz-paper .rz-ft .rz-ib { color: #F4F6F7 !important; }
+@media (max-width: 1023.98px) {
+  html.dark.rz-paper header.site-nav.rz-hd,
+  html.dark.rz-paper header.site-nav.rz-hd.is-stuck {
+    background: #221E1F !important;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36) !important;
+  }
 }
 
 @media (max-width: 900px) {
-  .hero-stage {
-    grid-template-columns: 1fr;
-    width: min(1280px, calc(100% - 40px));
-    min-height: 0;
-    gap: 28px;
-    padding: 96px 0 8px;
+  html.rz-paper .cinema { margin-top: 0; min-height: 640px; }
+  .cinema-ui { padding: 96px 20px 22px; }
+  /* Phone copy sits lower so the windshield, city lights and wheel stay in the open frame. */
+  html.rz-paper .paper .cinema h1,
+  html.rz-paper .paper .cinema #homepage-title,
+  .cinema h1 { font-size: 42px; line-height: 0.96; }
+  /* Phone pill sits over the first paper rows. Extra pad keeps Film index clear of the bar. */
+  .index-section { padding-top: 136px; }
+  html.rz-paper .rz-house { padding-top: 112px; }
+  .cinema-note { font-size: 15px; margin-bottom: 16px; }
+  .cinema-actions { width: 100%; }
+  .btn-yellow, .btn-light-outline { flex: 1; padding: 0 16px; font-size: 14px; }
+  /* Phone scrubber keeps the chapter names in a swipeable row. Each tap target stays at least 44px. */
+  .scrubber {
+    display: flex;
+    grid-template-columns: none;
+    gap: 8px;
+    width: 100%;
+    margin-top: 12px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 2px 0 4px;
   }
-  html.rz-paper .paper .hero-stage h1,
-  html.rz-paper .paper .hero-stage #homepage-title,
-  .hero-stage h1 {
-    margin-top: 16px;
-    font-size: min(15.5vw, 60px);
-    max-width: 9ch;
+  .scrubber::-webkit-scrollbar { display: none; }
+  .scrub-item {
+    flex: 0 0 auto;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 8px 10px 6px;
   }
-  .hero-lead { margin-top: 18px; max-width: none; font-size: 1.0625rem; line-height: 1.45; }
-  .hero-actions { margin-top: 24px; gap: 20px; }
-  .hero-cta { min-height: 48px; }
-  .hero-stage-media {
-    grid-template-columns: minmax(0, 1fr) 92px;
-    gap: 10px;
-    height: auto;
-  }
-  /* Taller phone tile so the concert frame keeps every face, instead of a short band. */
-  .hero-film { aspect-ratio: 4 / 5; height: auto; border-radius: 24px; }
-  .hero-film img,
-  .hero-film video { object-position: 50% 40%; }
-  .hero-stills { gap: 10px; }
-  .hero-stills a { border-radius: 16px; }
+  /* Phone progress stays a thin bar, bright enough to read on the film. */
+  .scrub-track { height: 4px; background: rgba(244, 246, 247, 0.55); }
+  .scrub-name { display: inline; font-size: 12px; }
+  .acc-name { font-size: 28px; }
+  .acc-right span:first-child { display: none; }
+  .cinema-strip { aspect-ratio: 16 / 10; border-radius: 18px; }
+  .strip-foot { flex-direction: column; align-items: flex-start; gap: 10px; }
+  /* Phone crops keep each face in the tall frame. */
+  .reel-layer { --reel-pos-phone: 1; }
+  .reel-layer img,
+  .reel-layer video { object-position: var(--reel-pos-m, var(--reel-pos, 50% 32%)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-kicker,
-  .hero-stage h1 span,
-  .hero-lead,
-  .hero-actions,
-  .hero-film,
-  .hero-stills a,
-  .hero-film.is-settled,
-  .hero-stills a.is-settled {
-    animation: none;
+  .reel-layer,
+  .reel-layer img,
+  .reel-layer video,
+  .acc-trigger,
+  .acc-name,
+  .acc-indicator,
+  .acc-panel {
+    transition: none;
     transform: none;
-    opacity: 1;
   }
 }
-
-/* Dark shells keep the same ink on the muted ground. */
-.dark .hero-stage h1,
-.dark .hero-kicker,
-.dark .hero-quiet,
-.dark .hero-film-caption { color: var(--rz-ink, #F4F6F7); }
-.dark .hero-lead { color: rgb(244 246 247 / 0.72); }
-.dark .hero-kicker-mark { background: var(--rz-ink, #F4F6F7); }
-.dark .hero-film-caption { background: rgba(35, 31, 32, 0.88); }

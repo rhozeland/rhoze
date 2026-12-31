@@ -25,6 +25,8 @@ export default function SiteFooter() {
         </div>
         <nav className="rz-ft-links" aria-label="Footer">
           {links.map(({ href, label, icon: Icon }) => <a key={href} href={href}><Icon {...ICON} />{label}</a>)}
+          {/* Quiet Play text link. The homepage no longer carries the Walk the house card. */}
+          <a href="/play">Play</a>
           <a href="https://rhozeland.app" target="_blank" rel="noopener">{appLabel}</a>
         </nav>
         <div className="rz-ft-contact">

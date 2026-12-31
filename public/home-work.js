@@ -5,11 +5,14 @@
 
   // Order: Carina, Cozal, Ess B, Fingaz, then Angels in the Snow. Names only.
   var pieces = [
+    // pos frames the still. loopPos frames the moving clip when the face sits somewhere else.
     { name: "Carina", title: "Lucky Charm", poster: "/covers/lucky-charm-carina-16x9.webp", loop: "/videos/carina-lucky-charm.mp4", play: "/videos/carina-lucky-charm.mp4", pos: "50% 28%" },
-    { name: "Cozal", title: "Sefra", poster: "/covers/sefra-cozal-16x9.webp", loop: "/covers/sefra-cozal-16x9.mp4", play: "/covers/sefra-cozal-16x9.mp4", pos: "50% 36%" },
-    { name: "Ess B", title: "Just Call Me", poster: "/covers/just-call-me-ess-b-16x9.webp", loop: "/covers/just-call-me-ess-b-16x9.mp4", play: "/covers/just-call-me-ess-b-16x9.mp4", pos: "48% 22%" },
+    // 50% keeps both eyes in the close-up. A right-shifted crop cuts the left side of the face.
+    { name: "Cozal", title: "Sefra", poster: "/covers/sefra-cozal-16x9.webp", loop: "/covers/sefra-cozal-16x9.mp4", play: "/covers/sefra-cozal-16x9.mp4", pos: "50% 36%", loopPos: "50% 42%" },
+    { name: "Ess B", title: "Just Call Me", poster: "/covers/just-call-me-ess-b-16x9.webp", loop: "/covers/just-call-me-ess-b-16x9.mp4", play: "/covers/just-call-me-ess-b-16x9.mp4", pos: "48% 22%", loopPos: "44% 42%" },
+    // Perfection has no local or Bunny film in the repo, so the tile stays a still and the player uses the official embed.
     { name: "Fingaz", title: "Perfection", poster: "/covers/perfection-monee-fingaz-1cuzzmn-16x9.webp", yt: "QBHdCtYxSLM", pos: "38% 28%" },
-    { name: "Angels in the Snow", title: "Angels in the Snow", poster: "/covers/angels-in-the-snow-cozal-16x9.webp", loop: "/home/concept-b/sefra-night-drive.mp4", play: "/home/concept-b/sefra-night-drive.mp4", yt: "VgO4GVnQhhI", pos: "50% 36%" }
+    { name: "Angels in the Snow", title: "Angels in the Snow", poster: "/covers/angels-in-the-snow-cozal-16x9.webp", loop: "/home/concept-b/sefra-night-drive.mp4", play: "/home/concept-b/sefra-night-drive.mp4", yt: "VgO4GVnQhhI", pos: "50% 36%", loopPos: "16% 40%" }
   ];
 
   var row = document.getElementById("home-tiles");
@@ -33,7 +36,8 @@
       if (piece.loop && !reduce) {
         video.poster = piece.poster;
         video.src = piece.loop;
-        video.style.objectPosition = piece.pos;
+        // The loop can sit on a different part of the frame than the still.
+        video.style.objectPosition = piece.loopPos || piece.pos;
         // Keep the still up until the loop actually paints, so a late first frame never blanks the face.
         video.addEventListener("playing", function () { video.hidden = false; });
       }

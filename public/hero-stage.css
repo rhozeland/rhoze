@@ -493,6 +493,12 @@ html.dark.rz-paper body {
   /* Solid ink under the mesh so light type never sits on a white page. */
   background: #161314 !important;
 }
+/* The pale page wash sits behind the footer gap. In dark review it reads as a gray band. */
+html.dark.rz-paper body::before,
+html.dark.rz-home-page body::before {
+  display: none !important;
+  content: none !important;
+}
 html.dark.rz-paper .index-section,
 html.dark.rz-paper .rz-house { background: #161314; color: #F4F6F7; }
 html.dark.rz-paper .index-top .eyebrow,

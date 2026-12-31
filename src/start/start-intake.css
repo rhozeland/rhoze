@@ -61,7 +61,8 @@ html.rz-start .spectrum-bg { position: fixed; height: 100% !important; min-heigh
 .rz-start-title em {
   display: block;
   margin-top: 4px;
-  color: rgba(35, 31, 32, 0.52);
+  /* Solid secondary ink. The old 52% wash sat near 3:1 on the pale mesh. */
+  color: #4A4546;
   font-style: italic;
   font-weight: 400;
 }
@@ -138,17 +139,29 @@ html.rz-start .spectrum-bg { position: fixed; height: 100% !important; min-heigh
   font: 500 15px/1 Inter, sans-serif;
   cursor: pointer;
 }
-.rz-start-next:disabled { opacity: 0.4; cursor: default; }
+.rz-start-next:disabled { opacity: 0.55; cursor: default; }
 .rz-start-skip {
   display: block;
   margin: 14px auto 0;
   border: 0;
   background: transparent;
-  color: rgba(35, 31, 32, 0.58);
+  /* 58% ink measured 4.08:1 on the mesh. Solid secondary ink clears AA. */
+  color: #3F3A3B;
   font: 400 14px/1 Inter, sans-serif;
   cursor: pointer;
 }
+.rz-start-skip:hover,
+.rz-start-skip:focus-visible { color: #231F20; }
+.rz-start-skip:focus-visible,
+.rz-start-chips button:focus-visible,
+.rz-start-choice:focus-visible,
+.rz-start-next:focus-visible {
+  outline: 2px solid #231F20;
+  outline-offset: 3px;
+}
 .rz-start-error { margin: 14px 0 0; color: #8a3030; font: 400 14px/1.4 Inter, sans-serif; }
+/* AI suggestion copy uses a class so dark mode can recolor it. The old inline ink stayed dark. */
+.rz-start-ai { margin: 14px 0 0; color: #3F3A3B; font: 400 15px/1.45 Inter, sans-serif; }
 
 .rz-start-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 22px; }
 .rz-start-book {
@@ -193,13 +206,17 @@ html.rz-start .spectrum-bg { position: fixed; height: 100% !important; min-heigh
   .rz-start-book .rz-start-days { justify-content: center; }
 }
 .rz-start-chips button, .rz-start-choice {
-  border: 1px solid rgba(35, 31, 32, 0.16);
+  border: 1px solid rgba(35, 31, 32, 0.42);
   border-radius: 999px;
-  background: transparent;
-  color: rgba(35, 31, 32, 0.82);
+  background: rgba(255, 255, 255, 0.55);
+  color: #231F20;
   font: 400 14px/1 Inter, sans-serif;
   padding: 10px 14px;
   cursor: pointer;
+}
+.rz-start-chips button:hover, .rz-start-choice:hover {
+  border-color: #231F20;
+  background: rgba(255, 255, 255, 0.86);
 }
 .rz-start-chips button[aria-pressed="true"], .rz-start-choice[aria-pressed="true"] {
   background: #231F20;
@@ -209,12 +226,13 @@ html.rz-start .spectrum-bg { position: fixed; height: 100% !important; min-heigh
 .rz-start-choices { display: grid; gap: 10px; width: min(100%, 420px); margin: 8px auto 0; }
 .rz-start-choice { border-radius: 18px; padding: 16px 18px; text-align: left; }
 .rz-start-choice b { display: block; font-weight: 500; }
-.rz-start-choice span { display: block; margin-top: 4px; color: rgba(35, 31, 32, 0.55); font-weight: 300; }
-.rz-start-choice[aria-pressed="true"] span { color: rgba(255, 255, 255, 0.72); }
+.rz-start-choice span { display: block; margin-top: 4px; color: #4A4546; font-weight: 400; }
+.rz-start-choice[aria-pressed="true"] span { color: #F4F6F7; }
 
 .rz-start-recap { list-style: none; margin: 8px auto 0; padding: 0; width: min(100%, 420px); text-align: left; }
 .rz-start-recap li { padding: 6px 0; border-top: 1px solid rgba(35, 31, 32, 0.12); }
-.rz-start-recap b { display: block; color: rgba(35, 31, 32, 0.58); font: 400 12px/1.3 Inter, sans-serif; }
+/* Recap labels are small, so they use solid secondary ink instead of a 58% wash. */
+.rz-start-recap b { display: block; color: #3F3A3B; font: 400 12px/1.3 Inter, sans-serif; }
 .rz-start-recap span { display: block; margin-top: 3px; color: #231F20; font: 400 16px/1.35 Inter, sans-serif; }
 .rz-start .rz-auth-inline-content { max-width: 420px; margin: 0 auto; }
 
@@ -303,6 +321,43 @@ html.dark .rz-start .rz-note,
 html.dark .rz-start-choice span,
 html.dark .rz-start-recap b,
 html.dark .rz-start-empty span { color: #C8C2C3; }
+/* Unselected chips kept ink type, so Music and the other labels vanished on the dark mesh. */
+html.dark .rz-start-chips button,
+html.dark .rz-start-choice {
+  color: #F4F6F7;
+  background: rgba(34, 30, 31, 0.72);
+  border-color: rgba(244, 246, 247, 0.46);
+}
+html.dark .rz-start-chips button:hover,
+html.dark .rz-start-choice:hover {
+  border-color: #F4F6F7;
+  background: rgba(244, 246, 247, 0.12);
+}
+html.dark .rz-start-chips button[aria-pressed="true"],
+html.dark .rz-start-choice[aria-pressed="true"] {
+  background: #F4F6F7;
+  color: #231F20;
+  border-color: #F4F6F7;
+}
+html.dark .rz-start-choice[aria-pressed="true"] span { color: #3F3A3B; }
+html.dark .rz-start-skip,
+html.dark .rz-start-ai { color: #F4F6F7; }
+html.dark .rz-start-skip:hover,
+html.dark .rz-start-skip:focus-visible { color: #FAE704; }
+html.dark .rz-start-skip:focus-visible,
+html.dark .rz-start-chips button:focus-visible,
+html.dark .rz-start-choice:focus-visible,
+html.dark .rz-start-next:focus-visible {
+  outline-color: #FAE704;
+}
+html.dark .rz-start-book {
+  background: rgba(34, 30, 31, 0.92);
+  box-shadow: inset 0 0 0 1px rgba(244, 246, 247, 0.2);
+}
+html.dark .rz-start-ask input:disabled {
+  color: #C8C2C3;
+  -webkit-text-fill-color: #C8C2C3;
+}
 html.dark .rz-start-ask input,
 html.dark .rz-start-ask textarea { caret-color: #F4F6F7; }
 html.dark .rz-start-ask input::placeholder,

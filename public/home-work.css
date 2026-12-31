@@ -143,18 +143,18 @@ html.dark .home-start {
   padding: clamp(28px, 6vw, 72px);
   text-align: center;
 }
-/* Soft veil keeps the headline readable while the mesh moves behind it. */
+/* Full-stage veil. A radial fade reaches zero before the edge, so no rectangle shows. */
 .home-start-inner::before {
   content: "";
   position: absolute;
-  inset: 12% 8%;
+  inset: 0;
   z-index: -1;
-  border-radius: 40px;
-  background: radial-gradient(ellipse at center, rgba(251, 252, 253, 0.72), rgba(251, 252, 253, 0));
+  border-radius: 0;
+  background: radial-gradient(ellipse 78% 62% at 50% 46%, rgba(251, 252, 253, 0.62) 0%, rgba(251, 252, 253, 0.28) 42%, rgba(251, 252, 253, 0) 74%);
   pointer-events: none;
 }
 html.dark .home-start-inner::before {
-  background: radial-gradient(ellipse at center, rgba(22, 19, 20, 0.62), rgba(22, 19, 20, 0));
+  background: radial-gradient(ellipse 78% 62% at 50% 46%, rgba(22, 19, 20, 0.55) 0%, rgba(22, 19, 20, 0.22) 42%, rgba(22, 19, 20, 0) 74%);
 }
 .home-start-kicker {
   margin: 0;

@@ -304,25 +304,42 @@
   window.addEventListener("resize", progress);
 
   if (!canvas) return;
-  var g = canvas.getContext("webgl", { alpha: false, antialias: false });
-  function paintFallback() {
-    // If WebGL is missing, keep a still field in the same ink, blue, and yellow family.
-    canvas.style.background = document.documentElement.classList.contains("dark")
-      ? "radial-gradient(120% 80% at 70% 80%, #3d4a38 0%, #1c2830 42%, #161314 100%)"
+  var coarse = window.matchMedia && matchMedia("(pointer: coarse)").matches;
+  var phone = coarse || (window.innerWidth || 0) < 720;
+  // A phone draws fewer pixels. Desktop stays sharper, still capped so a wide stage cannot flood the GPU.
+  var dprCap = phone ? 0.5 : 1.25;
+  var pixelCap = phone ? 180000 : 1100000;
+  var minGap = phone ? 32 : 0;
+  var lowEnd = (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) || (navigator.deviceMemory && navigator.deviceMemory <= 2);
+  function stillPaint() {
+    // Still field in the same white, blue, yellow, and ink family. Used when WebGL is missing or too slow.
+    var dark = document.documentElement.classList.contains("dark");
+    canvas.style.display = "none";
+    stage.style.background = dark
+      ? "radial-gradient(120% 80% at 70% 80%, #24343c 0%, #1c2830 42%, #161314 100%)"
       : "radial-gradient(120% 80% at 30% 20%, #FBFCFD 0%, #CAE2EF 46%, #F4E8B3 100%)";
   }
+  if (lowEnd || reduce) {
+    // Reduced motion and very small devices keep the still field. No live draw loop.
+    stillPaint();
+    new MutationObserver(stillPaint).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    return;
+  }
+  var g = canvas.getContext("webgl", { alpha: false, antialias: false, powerPreference: phone ? "low-power" : "default" });
   if (!g) {
-    paintFallback();
+    stillPaint();
     return;
   }
   var gv = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
   // Same white, blue, and yellow mesh as /work. Dark mode folds those colours into ink. No rainbow.
+  // Phones use three noise layers. Desktop keeps five, which costs more per pixel.
+  var octaves = phone ? 3 : 5;
   var gf = [
     "precision mediump float;",
     "uniform vec2 uRes;uniform float uTime;uniform vec2 uMouse;uniform float uScroll;uniform float uOpen;uniform float uDark;",
     "float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}",
     "float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}",
-    "float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*noise(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v;}",
+    "float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<" + octaves + ";i++){v+=a*noise(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v;}",
     "void main(){",
     "vec2 uv=gl_FragCoord.xy/uRes;float asp=uRes.x/uRes.y;",
     "vec2 p=(uv-.5)*vec2(asp,1.);",
@@ -371,7 +388,7 @@
   g.attachShader(prog, shader(g.FRAGMENT_SHADER, gf));
   g.linkProgram(prog);
   if (!g.getProgramParameter(prog, g.LINK_STATUS)) {
-    paintFallback();
+    stillPaint();
     return;
   }
   g.useProgram(prog);
@@ -380,43 +397,73 @@
   var loc = g.getAttribLocation(prog, "p");
   g.enableVertexAttribArray(loc);
   g.vertexAttribPointer(loc, 2, g.FLOAT, false, 0, 0);
+  var uRes = g.getUniformLocation(prog, "uRes");
+  var uTime = g.getUniformLocation(prog, "uTime");
+  var uMouse = g.getUniformLocation(prog, "uMouse");
+  var uScroll = g.getUniformLocation(prog, "uScroll");
+  var uOpen = g.getUniformLocation(prog, "uOpen");
+  var uDark = g.getUniformLocation(prog, "uDark");
   var mouse = [0.72, 0.48];
   var visible = true;
   var raf = 0;
-  var coarse = window.matchMedia && matchMedia("(pointer: coarse)").matches;
+  var still = false;
+  var scrolling = false;
+  var scrollTimer = 0;
+  var lastDraw = 0;
+  var samples = 0;
+  var sampleMs = 0;
   stage.addEventListener("pointermove", function (event) {
     var box = stage.getBoundingClientRect();
     mouse = [(event.clientX - box.left) / box.width, 1 - (event.clientY - box.top) / box.height];
   });
   function draw(now) {
-    var dpr = Math.min(devicePixelRatio || 1, coarse ? 1 : 1.25);
+    if (still) return;
+    var dpr = Math.min(devicePixelRatio || 1, dprCap);
     var w = Math.max(1, Math.floor(stage.clientWidth * dpr));
     var h = Math.max(1, Math.floor(stage.clientHeight * dpr));
+    var pixels = w * h;
+    if (pixels > pixelCap) {
+      var scale = Math.sqrt(pixelCap / pixels);
+      w = Math.max(1, Math.floor(w * scale));
+      h = Math.max(1, Math.floor(h * scale));
+    }
     if (canvas.width !== w || canvas.height !== h) {
       canvas.width = w;
       canvas.height = h;
     }
+    var t0 = performance.now();
     g.viewport(0, 0, canvas.width, canvas.height);
-    g.uniform2f(g.getUniformLocation(prog, "uRes"), canvas.width, canvas.height);
-    g.uniform1f(g.getUniformLocation(prog, "uTime"), reduce ? 0 : now * 0.001);
-    g.uniform2f(g.getUniformLocation(prog, "uMouse"), mouse[0], mouse[1]);
-    g.uniform1f(g.getUniformLocation(prog, "uScroll"), window.scrollY * 0.00045);
-    g.uniform1f(g.getUniformLocation(prog, "uOpen"), Number(stage.style.getPropertyValue("--open") || 0));
-    g.uniform1f(g.getUniformLocation(prog, "uDark"), document.documentElement.classList.contains("dark") ? 1 : 0);
+    g.uniform2f(uRes, canvas.width, canvas.height);
+    g.uniform1f(uTime, now * 0.001);
+    g.uniform2f(uMouse, mouse[0], mouse[1]);
+    g.uniform1f(uScroll, window.scrollY * 0.00045);
+    g.uniform1f(uOpen, Number(stage.style.getPropertyValue("--open") || 0));
+    g.uniform1f(uDark, document.documentElement.classList.contains("dark") ? 1 : 0);
     g.drawArrays(g.TRIANGLES, 0, 3);
+    // The first draws tell us if this device can keep the live mesh. Slow frames switch to the still field.
+    if (samples < 6) {
+      samples += 1;
+      sampleMs += performance.now() - t0;
+      if (samples === 6 && sampleMs / 6 > 12) {
+        still = true;
+        stillPaint();
+      }
+    }
   }
   function frame(now) {
     raf = 0;
-    if (!visible || document.hidden || reduce) return;
-    draw(now);
-    raf = requestAnimationFrame(frame);
-  }
-  function kick() {
-    if (reduce) {
-      draw(0);
+    if (still || !visible || document.hidden || scrolling) return;
+    if (minGap && now - lastDraw < minGap) {
+      raf = requestAnimationFrame(frame);
       return;
     }
-    if (!raf && visible && !document.hidden) raf = requestAnimationFrame(frame);
+    lastDraw = now;
+    draw(now);
+    if (!still) raf = requestAnimationFrame(frame);
+  }
+  function kick() {
+    if (still) return;
+    if (!raf && visible && !document.hidden && !scrolling) raf = requestAnimationFrame(frame);
   }
   if ("IntersectionObserver" in window) {
     var stageIo = new IntersectionObserver(function (entries) {
@@ -425,9 +472,24 @@
     }, { threshold: 0.05 });
     stageIo.observe(stage);
   }
+  if (phone) {
+    // Touch scroll already costs a frame. Hold the mesh still until the finger stops.
+    window.addEventListener("scroll", function () {
+      scrolling = true;
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(function () {
+        scrolling = false;
+        kick();
+      }, 140);
+    }, { passive: true });
+  }
   document.addEventListener("visibilitychange", function () { if (!document.hidden) kick(); });
   window.addEventListener("resize", function () { draw(performance.now()); });
-  // Theme can change after first paint. Reduced motion still redraws the still frame.
-  new MutationObserver(function () { draw(performance.now()); }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  // Theme can change after first paint. A still fallback repaints its CSS field too.
+  new MutationObserver(function () {
+    if (still) stillPaint();
+    else draw(performance.now());
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
   kick();
 })();

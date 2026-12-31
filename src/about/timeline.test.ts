@@ -4,6 +4,8 @@ import { PODCAST } from "../podcast/catalog";
 
 const banned = /creative house|\bstudio\b|music video|part 1|part 2|rhozeos|indolestic|catacombs|saunoa|toronto wholesale meats|songwriting camp|—/i;
 const removed = /vero media|after the night ends|haunted harbour|lucky charm|just call me|we the ones|ooak|flvmeland|mixer/i;
+// About tells the company journey. Named projects, releases, and artist credits stay on /work.
+const namedWork = /blast processing|sensimelia|julzmadethisone|gotta go|straightdizzy|\bmarv\b|sefra|runner'?s club|toronto blockchain week|server incognito|inter\/access|solstalgia|\b1998\b|cozal|rising phoenix|\bjsal\b|michael l[eé]|vanshika|ten years|original worlds/i;
 
 function walkMedia() {
   const stills = new Set<string>();
@@ -24,50 +26,55 @@ function walkMedia() {
 
 describe("about timeline", () => {
   it("tells the Rhozeland story in year order", () => {
-    expect(ERAS.map((era) => era.code)).toEqual(["01", "02", "03", "04", "05", "06", "07"]);
+    expect(ERAS.map((era) => era.code)).toEqual(["01", "02", "03", "04", "05", "06"]);
     expect(ERAS.map((era) => era.title)).toEqual([
       "A circle of friends",
-      "The first releases",
-      "First creative home",
-      "Building the community",
+      "Opening a space on College St",
+      "Growing a community",
       "Becoming a content house",
-      "In-house worlds",
+      "Becoming an online platform",
       "Where Rhozeland is now",
     ]);
     expect(ERAS[0]?.years.startsWith("2016")).toBe(true);
     expect(INTRO_LINES).toHaveLength(3);
     expect(TIMELINE_INTRO.toLowerCase()).toContain("toronto content house");
-    expect(TIMELINE_INTRO.toLowerCase()).toMatch(/artists|live events|worlds|brand/);
-    expect(ERAS.map((era) => era.layout)).toEqual(["bleed", "albums", "layers", "night", "ink", "worlds", "close"]);
-    const blob = TIMELINE_INTRO + JSON.stringify(ERAS);
+    expect(TIMELINE_INTRO.toLowerCase()).toContain("online platform");
+    expect(ERAS.map((era) => era.layout)).toEqual(["bleed", "space", "night", "ink", "platform", "close"]);
+    const blob = TIMELINE_INTRO + JSON.stringify(ERAS) + ORIGIN_FILM.caption;
     expect(blob).not.toMatch(banned);
     expect(blob).not.toMatch(removed);
-    expect(blob).toContain("Blast Processing");
-    expect(blob).toContain("Gotta Go");
-    expect(blob).toContain("JulzMadeThisOne");
-    expect(blob).toContain("open sessions");
-    expect(blob).toContain("The early crew in Toronto (2016).");
+    expect(blob).not.toMatch(namedWork);
+    expect(blob).toContain("Open sessions");
+    expect(blob).toContain("The Rhoze Podcast grew out of that community.");
+    expect(blob).toContain("The College St space.");
+    expect(blob).toContain("On set in Toronto.");
+    expect(blob).toContain("fans back artists");
+    expect(blob).toContain("Friends making things together in Toronto.");
     // The loop already shows the park, so the chapter does not repeat that still underneath.
     expect(ERAS[0]?.media).toEqual([]);
-    expect(blob).not.toContain("Friends from the early crew at a Toronto park.");
-    expect(blob).not.toContain("Friends from the early crew at a Toronto park and walking along a Toronto sidewalk.");
-    expect(ERAS.map((era) => era.yearMark)).toEqual(["01", "02", "03", "04", "05", "06", "07"]);
+    expect(ERAS.map((era) => era.yearMark)).toEqual(["01", "02", "03", "04", "05", "06"]);
     expect(new Set(ERAS.map((era) => era.yearMark)).size).toBe(ERAS.length);
-    expect(blob).toContain("A live performance from the Rhozeland documentary.");
-    expect(blob).toContain("Toronto Blockchain Week ran for two days, with 17 stage sessions and a same-day social edit.");
     expect(blob).not.toContain("ch01-crew-street");
-    expect(blob).not.toContain("early Rhozeland years");
+    expect(blob).not.toContain("ch02-blast-processing");
+    expect(blob).not.toContain("ch06-solstalgia");
+    expect(blob).not.toContain("ch03-julz-1998");
+    expect(blob).not.toContain("michael-vanshika");
     expect(ORIGIN_FILM.src).toContain("b-cdn.net");
     expect(ORIGIN_FILM.src).not.toContain("youtube");
     const { stills, videos } = walkMedia();
-    expect(stills.size).toBeGreaterThan(8);
+    expect(stills.size).toBeGreaterThan(6);
     for (const src of stills) expect(existsSync(`public${src}`), src).toBe(true);
     for (const src of videos) expect(src.startsWith("https://vz-4c4059c7-b21.b-cdn.net/")).toBe(true);
     expect(existsSync("public/about/ch01-crew-street.webp")).toBe(false);
-    expect(existsSync("public/about/ch05-community-loop.webp")).toBe(true);
-    expect(existsSync("public/about/ch04-sefra-night-drive.webp")).toBe(true);
-    expect(existsSync("public/about/ch04-rising-phoenix-stage.webp")).toBe(true);
-    expect(existsSync("public/about/ch06-solstalgia-storefront.webp")).toBe(true);
+    expect(existsSync("public/about/ch04-on-set.webp")).toBe(true);
+    expect(existsSync("public/about/ch05-start-project.webp")).toBe(true);
+    // Story stills stay full frames. Letterboxed loops and project covers stay off About.
+    for (const era of ERAS) {
+      for (const item of [era.stage, ...era.media]) {
+        if (item.kind === "still") expect(item.fit).toBe("cover");
+        expect(item.caption).not.toMatch(namedWork);
+      }
+    }
   });
 
   it("keeps the podcast off the pill and on the about page", () => {
@@ -82,7 +89,8 @@ describe("about timeline", () => {
     expect(about).toContain('id="podcast"');
     expect(about).toContain("OriginFilm");
     expect(about).toContain("INTRO_LINES");
-    expect(about).toContain("Ten years of making things together");
+    expect(about).toContain("Making things together since 2016");
+    expect(about).not.toContain("Ten years");
     expect(about).toContain("/podcast/${episode.slug}");
     expect(about).toContain("Newest first");
     expect(about).toContain("Oldest first");
@@ -100,12 +108,14 @@ describe("about timeline", () => {
     expect(about).not.toContain("Every episode");
     expect(about).not.toContain('href="/podcast"');
     expect(about).not.toContain("Watch all");
-    expect(about.indexOf('id="podcast"')).toBeGreaterThan(about.indexOf("chapter-04"));
-    expect(about.indexOf("PodcastSection")).toBeGreaterThan(about.indexOf('era.id === "chapter-04"'));
+    expect(about.indexOf('id="podcast"')).toBeGreaterThan(about.indexOf("chapter-03"));
+    expect(about.indexOf("PodcastSection")).toBeGreaterThan(about.indexOf('era.id === "chapter-03"'));
     expect(PODCAST.episodes).toHaveLength(20);
+    expect(PODCAST.episodes.find((episode) => episode.slug === "ep06-ooak")?.guest).toBe("Ooak");
     expect(page).toContain('href="/story.css"');
     expect(page).toContain('src="/story.js"');
     expect(about + page).not.toMatch(banned);
+    expect(page).not.toMatch(namedWork);
   });
 
   it("keeps both about addresses on one history page", () => {
@@ -123,10 +133,9 @@ describe("about timeline", () => {
     expect(about).toContain("StillFigure");
     expect(about).toContain("chapterLabel");
     expect(about).toContain("{chapterLabel(era)}");
-    // The College St. still is the chapter stage. The layered pair is the album and the cassette.
-    expect(about).toContain('stillBySrc(era, "/about/ch03-julz-1998.webp")');
-    expect(about).not.toContain('stillBySrc(era, "/about/ch03-first-home-college.webp")');
-    expect(readFileSync("src/about/about.css", "utf8")).toContain("scale(1.4)");
+    // Release art is gone. The College St room is the chapter stage, with no album pair under it.
+    expect(about).not.toContain("ch03-julz-1998");
+    expect(about).not.toContain("ab-layers");
     expect(story).toContain("data-tl-live");
     expect(css).toContain(".tl-spine");
     expect(css).toContain("overflow:visible");

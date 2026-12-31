@@ -4,7 +4,7 @@ import { Shell } from "@/create/shared";
 import { PODCAST } from "@/podcast/catalog";
 import { ChapterCarousel } from "./carousel";
 import { RailFill, Reveal, TimelineSpine } from "./motion";
-import { AmbientLoop, OriginFilm, StageMedia, StillFigure } from "./players";
+import { OriginFilm, StageMedia, StillFigure } from "./players";
 import {
   ERAS,
   INTRO_LINES,
@@ -12,26 +12,17 @@ import {
   chapterLabel,
   type TlChapter,
   type TlMedia,
-  type TlStill,
 } from "./timeline";
 import "./about.css";
 
 /** Keep the chapter stage, and any still that repeats a loop, out of the carousel. */
 function carouselMedia(era: TlChapter): TlMedia[] {
-  // Album chapters show every cover in the carousel, so the stage is not repeated above it.
-  if (era.layout === "albums") return era.media;
   // Chapter 01 is the loop alone. A second park still would show the same picture twice.
   if (era.id === "chapter-01") return [];
   const blocked = new Set<string>();
   blocked.add(era.stage.kind === "still" ? era.stage.src : era.stage.poster);
   for (const item of era.media) {
     if (item.kind === "loop") blocked.add(item.poster);
-  }
-  if (era.layout === "layers") {
-    // The room is the stage. The album and cassette are the layered pair below it.
-    blocked.add("/about/ch03-julz-1998-cassette.webp");
-    blocked.add("/about/ch03-julz-1998.webp");
-    blocked.add("/about/ch03-first-home-college.webp");
   }
   return era.media.filter((item) => {
     if (item.kind === "still") return !blocked.has(item.src);
@@ -132,11 +123,6 @@ function PhoneFill({ progress }: { progress: MotionValue<number> }) {
   return <motion.span className="ab-progress-fill" style={{ scaleX: progress, transformOrigin: "left center" }} />;
 }
 
-function stillBySrc(era: TlChapter, src: string): TlStill | undefined {
-  const hit = era.media.find((item) => item.kind === "still" && item.src === src);
-  return hit?.kind === "still" ? hit : undefined;
-}
-
 export default function AboutPage() {
   const storyRef = useRef<HTMLDivElement>(null);
   const progressSlotRef = useRef<HTMLDivElement>(null);
@@ -146,7 +132,7 @@ export default function AboutPage() {
     const ids: string[] = [];
     for (const era of ERAS) {
       ids.push(era.id);
-      if (era.id === "chapter-04") ids.push("podcast");
+      if (era.id === "chapter-03") ids.push("podcast");
     }
     return ids;
   }, []);
@@ -201,14 +187,15 @@ export default function AboutPage() {
 
   return (
     <Shell className="tl-shell">
-      <article className="tl-page ab-page" data-tl-live="" data-ink={active === "chapter-05" ? "true" : undefined}>
+      <article className="tl-page ab-page" data-tl-live="" data-ink={active === "chapter-04" ? "true" : undefined}>
         {/* Quiet opening: short lines, then the origin film with its play control in view. */}
         <header className="ab-hero">
           <Reveal>
-            <p className="tl-kicker">Toronto, 2016 to now</p>
+            {/* 2016 is the sourced start year. The headline does not claim a ten-year span. */}
+            <p className="tl-kicker">Toronto, since 2016</p>
           </Reveal>
           <Reveal>
-            <h1 id="story-title">Ten years of making things together</h1>
+            <h1 id="story-title">Making things together since 2016</h1>
           </Reveal>
           <Reveal>
             <div className="ab-hero-copy">
@@ -251,7 +238,7 @@ export default function AboutPage() {
                 <span className="ab-rail-name">{era.rail}</span>
               </a>,
             ];
-            if (era.id === "chapter-04") {
+            if (era.id === "chapter-03") {
               // Nested under Community so the show does not read as an eighth chapter.
               links.push(
                 <a
@@ -275,7 +262,7 @@ export default function AboutPage() {
             {ERAS.map((era) => (
               <div key={era.id}>
                 <ChapterBlock era={era} active={active === era.id} />
-                {era.id === "chapter-04" && <PodcastSection active={active === "podcast"} />}
+                {era.id === "chapter-03" && <PodcastSection active={active === "podcast"} />}
               </div>
             ))}
           </div>
@@ -316,9 +303,6 @@ function ChapterCopy({ era }: { era: TlChapter }) {
 
 function ChapterBlock({ era, active }: { era: TlChapter; active: boolean }) {
   const extras = carouselMedia(era);
-  // Chapter 03 layers the release art. The College St. room stays only on the stage above.
-  const album = stillBySrc(era, "/about/ch03-julz-1998.webp");
-  const cassette = stillBySrc(era, "/about/ch03-julz-1998-cassette.webp");
   const singleStill = extras.length === 1 && extras[0]?.kind === "still" ? extras[0] : null;
 
   return (
@@ -332,35 +316,7 @@ function ChapterBlock({ era, active }: { era: TlChapter; active: boolean }) {
       <ChapterCopy era={era} />
 
       <div className="ab-chapter-media">
-        {era.layout === "albums" ? (
-          <ChapterCarousel media={extras} label={`${era.title} pictures`} />
-        ) : era.layout === "layers" ? (
-          <>
-            <Reveal>
-              {era.stage.kind === "loop" ? (
-                <figure className="ab-stage-loop">
-                  <AmbientLoop item={era.stage} />
-                  <figcaption>{era.stage.caption}</figcaption>
-                </figure>
-              ) : (
-                <StageMedia media={era.stage} />
-              )}
-            </Reveal>
-            {album && cassette && (
-              <div className="ab-layers">
-                <figure className="ab-layer ab-layer-back is-art">
-                  {/* Keep the pair still so the album and cassette share one bottom edge. */}
-                  <img src={album.src} alt={album.alt} width={album.width} height={album.height} loading="lazy" decoding="async" />
-                  <figcaption>{album.caption}</figcaption>
-                </figure>
-                <figure className="ab-layer ab-layer-front">
-                  <img src={cassette.src} alt={cassette.alt} width={cassette.width} height={cassette.height} loading="lazy" decoding="async" />
-                  <figcaption>{cassette.caption}</figcaption>
-                </figure>
-              </div>
-            )}
-          </>
-        ) : era.layout === "close" && era.stage.kind === "still" ? (
+        {era.layout === "close" && era.stage.kind === "still" ? (
           <Reveal>
             {/* Closing photo fills the media column, with no heavy shadow. */}
             <figure className="ab-stage ab-close-still">

@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { waitForAuthReady } from "@/integrations/supabase/auth-ready";
 import AuthModal from "@/create/AuthModal";
 import { Menu, X, MessageCircle, Plus, LayoutGrid, FolderKanban, Users, Info, CircleUser, LogOut, ShoppingBag } from "lucide-react";
 import { hasTeamAccess } from "@/team/lib/adminRules";
@@ -27,7 +28,7 @@ export default function SiteNav({ extra, signIn, signedIn = false, flux = false 
   useEffect(() => {
     if (signIn || !hasSession) { setAvatar(null); setName(null); setTeamRole(null); return; }
     let on = true;
-    supabase.auth.getUser().then(async ({ data }) => {
+    waitForAuthReady().then(() => supabase.auth.getUser()).then(async ({ data }) => {
       const uid = data.user?.id;
       if (!uid) return;
       const meta = data.user?.user_metadata as any;
@@ -68,7 +69,7 @@ export default function SiteNav({ extra, signIn, signedIn = false, flux = false 
   }, []);
   useEffect(() => {
     if (signIn) return;
-    supabase.auth.getSession().then(({ data }) => setHasSession(!!data.session));
+    waitForAuthReady().then(() => supabase.auth.getSession()).then(({ data }) => setHasSession(!!data.session));
     const { data } = supabase.auth.onAuthStateChange((_e, s) => setHasSession(!!s));
     return () => data.subscription.unsubscribe();
   }, [signIn]);

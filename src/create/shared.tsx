@@ -14,8 +14,8 @@ export const money = (cents: number) =>
 export const uid = () => (crypto?.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2));
 
 export function Shell({ children, right, className = "" }: { children: React.ReactNode; right?: React.ReactNode; className?: string }) {
-  // The glass layer is proved on Runner's Club only. Other shells stay as they are.
-  const flux = typeof location !== "undefined" && /^\/project\/runners-club\/?$/.test(location.pathname);
+  // Every project page uses the same shell. Runner's Club no longer gets a separate full-bleed layout.
+  const flux = false;
   return (
     <div className={`rz-flow${flux ? " rz-flux" : ""} ${className}`}>
       <SiteNav flux={flux} />

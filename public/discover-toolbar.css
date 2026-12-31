@@ -15,6 +15,24 @@
 .page-projects .svc-chip.is-active,.page-projects .svc-strip-cta{background:hsl(0 0% 10%)!important;color:hsl(0 0% 100%)!important}
 .page-projects .svc-chip:not(.is-active):hover{background:hsl(0 0% 94%)}
 
+/* Phone Work chips wrap. The live page uses .rz-discovery-chips; the static strip stays as a fallback. */
+@media (max-width: 640px) {
+  .page-projects .svc-strip-chips,
+  .page-projects .rz-discovery-chips {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    overflow: visible;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding-right: 0;
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+  .page-projects .svc-chip,
+  .page-projects .rz-discovery-chips button { flex: 0 0 auto; }
+}
+
 /* Keep the artwork grid and hover treatment; add two compact editorial lines. */
 .page-projects { --discover-caption: 0 0% 100%; }
 .page-projects .work-card-details{display:flex;flex-direction:column;gap:3px;font-size:11px;line-height:1.35;color:hsl(var(--discover-caption));letter-spacing:0;margin-top:4px}

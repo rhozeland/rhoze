@@ -4008,6 +4008,7 @@ export type Database = {
           linked_at: string | null
           rhozeland_user_id: string
           rhozeos_user_id: string | null
+          status: string
         }
         ComputedFields: never
         Insert: {
@@ -4015,12 +4016,14 @@ export type Database = {
           linked_at?: string | null
           rhozeland_user_id: string
           rhozeos_user_id?: string | null
+          status?: string
         }
         Update: {
           email?: string | null
           linked_at?: string | null
           rhozeland_user_id?: string
           rhozeos_user_id?: string | null
+          status?: string
         }
         Relationships: []
       }
@@ -4444,6 +4447,7 @@ export type Database = {
           created_at: string | null
           expires_at: string
           id: string
+          pitch_id: string | null
           release_id: string
           pitch_id: string | null
           rhozeos_project_id: string | null
@@ -6267,6 +6271,19 @@ export type Database = {
         Args: { _project_id: string }
         Returns: undefined
       }
+      admin_award_rhoze_points: {
+        Args: {
+          p_kind: string
+          p_points: number
+          p_ref: string
+          p_user: string
+        }
+        Returns: undefined
+      }
+      admin_clear_pending_community_submissions: {
+        Args: { _notes?: string }
+        Returns: number
+      }
       admin_decide_rhoze_send: {
         Args: { p_approve: boolean; p_id: string; p_note: string; p_tx: string }
         Returns: undefined
@@ -6309,6 +6326,14 @@ export type Database = {
       admin_mark_payout_sent: {
         Args: { p_payout_id: string; p_reference: string }
         Returns: undefined
+      }
+      admin_pending_reward_counts: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      admin_reject_pending_rhoze_sends: {
+        Args: { _note?: string }
+        Returns: number
       }
       application_start_conversation: {
         Args: { p_application_id: string }
@@ -7105,6 +7130,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      rz_check_cron_secret: { Args: { candidate: string }; Returns: boolean }
       rz_deadline_reminders: {
         Args: Record<PropertyKey, never>
         Returns: number
@@ -7193,6 +7219,7 @@ export type Database = {
         }
         Returns: string
       }
+      rz_points_ref_id: { Args: { p_ref: string }; Returns: string }
       rz_post_deliverable: {
         Args: {
           p_kind: string

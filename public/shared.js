@@ -563,7 +563,57 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   }
   function cur(href){ return isActive(href) ? ' aria-current="page"' : ''; }
   function session(){ try { var s = JSON.parse(localStorage.getItem(KEY) || 'null'); return s && s.access_token ? s : null; } catch(e) { return null; } }
-  function get(path, sess){ return fetch(API + path, { headers: { apikey: ANON, Authorization: 'Bearer ' + sess.access_token } }).then(function(r){ return r.ok ? r.json() : []; }); }
+  function tokenFresh(s){ if (!s || !s.access_token) return false; var exp = Number(s.expires_at || 0); return !exp || exp * 1000 > Date.now() + 15000; }
+  function sleep(ms){ return new Promise(function(resolve){ setTimeout(resolve, ms); }); }
+  // One shared wait: restore the saved session and refresh it before any signed-in request.
+  window.rzAuthReady = window.rzAuthReady || function(){
+    if (window.__rzAuthReadyPromise) return window.__rzAuthReadyPromise;
+    window.__rzAuthReadyPromise = (async function(){
+      var s = session();
+      if (!s) return null;
+      if (tokenFresh(s)) return s;
+      var react = !!document.querySelector('script[type="module"]');
+      if (react) {
+        // React pages load supabase-js, which refreshes on boot. Wait for that write.
+        var t0 = Date.now();
+        while (Date.now() - t0 < 2500) {
+          await sleep(40);
+          s = session();
+          if (!s) return null;
+          if (tokenFresh(s)) return s;
+        }
+        s = session();
+        return tokenFresh(s) ? s : null;
+      }
+      if (!s.refresh_token) return null;
+      try {
+        var res = await fetch('https://hdlpvcsxyxirywjkhsui.supabase.co/auth/v1/token?grant_type=refresh_token', {
+          method: 'POST',
+          headers: { apikey: ANON, Authorization: 'Bearer ' + ANON, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ refresh_token: s.refresh_token })
+        });
+        if (!res.ok) return tokenFresh(session()) ? session() : null;
+        var next = await res.json();
+        if (!next || !next.access_token) return null;
+        var stored = Object.assign({}, s, next);
+        if (!stored.expires_at) stored.expires_at = Math.floor(Date.now() / 1000) + Number(next.expires_in || 3600);
+        try { localStorage.setItem(KEY, JSON.stringify(stored)); } catch (e) {}
+        return stored;
+      } catch (e) {
+        return tokenFresh(session()) ? session() : null;
+      }
+    })();
+    return window.__rzAuthReadyPromise;
+  };
+  window.rzAuthReady();
+  function get(path, sess){
+    // Never send a stale or missing user token. Wait for the refreshed session first.
+    return window.rzAuthReady().then(function(fresh){
+      var use = fresh && tokenFresh(fresh) ? fresh : null;
+      if (!use) return [];
+      return fetch(API + path, { headers: { apikey: ANON, Authorization: 'Bearer ' + use.access_token } }).then(function(r){ return r.ok ? r.json() : []; });
+    });
+  }
 
   function header(sess){
     var old = document.querySelector('nav.site-nav:not(.rz-hd)');
@@ -637,29 +687,24 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
     document.body.appendChild(bar);
     document.documentElement.classList.add('rz-has-tabbar');
     // Team members get the portal link; the portal itself re-checks access.
-    get('user_roles?select=role&user_id=eq.' + encodeURIComponent(sess.user.id), sess).then(function(rows){
-      var roles = (rows || []).map(function(x){ return x.role; });
-      if (roles.indexOf('admin') < 0 && roles.indexOf('employee') < 0 && roles.indexOf('marketing') < 0) return;
-      var t = document.createElement('a'); t.href = '/team.html#/'; t.innerHTML = ic('people', 16) + (roles.indexOf('admin') >= 0 ? 'Admin' : 'Team portal');
-      var menu = h.querySelector('[data-rz-acct-menu]'); menu.insertBefore(t, menu.lastChild);
-    }).catch(function(){});
-    get('creator_directory?select=photo_url&user_id=eq.' + encodeURIComponent(sess.user.id), sess).then(function(rows){
-      var row = rows && rows[0]; if (!row || !row.photo_url) return;
-      h.querySelector('[data-rz-avatar]').innerHTML = '<img src="' + esc(row.photo_url) + '" alt="" />';
-    }).catch(function(){});
+    // Header chrome can paint from the saved session, but role and avatar reads wait for a fresh token.
+    window.rzAuthReady().then(function(fresh){
+      if (!fresh || !fresh.user || !fresh.user.id) return;
+      get('user_roles?select=role&user_id=eq.' + encodeURIComponent(fresh.user.id), fresh).then(function(rows){
+        var roles = (rows || []).map(function(x){ return x.role; });
+        if (roles.indexOf('admin') < 0 && roles.indexOf('employee') < 0 && roles.indexOf('marketing') < 0) return;
+        var t = document.createElement('a'); t.href = '/team.html#/'; t.innerHTML = ic('people', 16) + (roles.indexOf('admin') >= 0 ? 'Admin' : 'Team portal');
+        var menu = h.querySelector('[data-rz-acct-menu]'); if (menu) menu.insertBefore(t, menu.lastChild);
+      }).catch(function(){});
+      get('creator_directory?select=photo_url&user_id=eq.' + encodeURIComponent(fresh.user.id), fresh).then(function(rows){
+        var row = rows && rows[0]; if (!row || !row.photo_url) return;
+        var avatar = h.querySelector('[data-rz-avatar]'); if (avatar) avatar.innerHTML = '<img src="' + esc(row.photo_url) + '" alt="" />';
+      }).catch(function(){});
+    });
   }
 
   function footer(){
-    // Homepage footer is one line: the copyright, and a jump back to the top.
-    if (document.documentElement.classList.contains('rz-paper')) {
-      document.querySelectorAll('footer.footer').forEach(function(old){
-        var f = document.createElement('footer');
-        f.className = 'rz-ft paper-ft';
-        f.innerHTML = '<span>\u00a9 Rhozeland</span><a href="#top">Back to top \u2191</a>';
-        old.replaceWith(f);
-      });
-      return;
-    }
+    // Homepage uses the same footer as Work, Shop and About, including the page links.
     document.querySelectorAll('footer.footer').forEach(function(old){
       var f = document.createElement('footer');
       f.className = 'rz-ft';
@@ -830,6 +875,9 @@ function rzApplyCovers(){
     if (img && !card.dataset.poster) {
       img.src = still;
       img.loading = 'eager';
+    }
+    // Apply the focal point even when the card already named its still. The crop still has to hold the face.
+    if (img) {
       var spot = cover.focal || cover.focus;
       if (spot) { card.setAttribute('data-focus', '1'); img.style.objectPosition = spot; }
     }
@@ -888,7 +936,8 @@ function rzPaintGems(){
   document.querySelectorAll('.work-card').forEach(function(card){
     if (card.querySelector('.cine-gem')) return;
     var kind = (card.getAttribute('data-kind') || '').toLowerCase();
-    var label = kind.indexOf('event') >= 0 ? 'Event' : (kind.indexOf('music') >= 0 || kind.indexOf('release') >= 0 ? 'Live' : 'Campaign');
+    // LIVE used to mark music cards and read like a livestream. The chip now names the kind of work.
+    var label = kind.indexOf('event') >= 0 ? 'Event' : (kind.indexOf('music') >= 0 || kind.indexOf('release') >= 0 ? 'Music' : 'Campaign');
     var gem = document.createElement('span');
     gem.className = 'cine-gem';
     gem.textContent = label;

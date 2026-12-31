@@ -1,25 +1,72 @@
 import { existsSync, readFileSync } from "node:fs";
-import { ERAS, TIMELINE_INTRO } from "./timeline";
+import { ERAS, INTRO_LINES, ORIGIN_FILM, PODCAST_FEATURED, TIMELINE_INTRO } from "./timeline";
+import { PODCAST } from "../podcast/catalog";
 
-const banned = /creative house|\bstudio\b|music video|part 1|part 2|rhozeos/i;
+const banned = /creative house|\bstudio\b|music video|part 1|part 2|rhozeos|indolestic|catacombs|saunoa|toronto wholesale meats|songwriting camp|—/i;
+const removed = /vero media|after the night ends|haunted harbour|lucky charm|just call me|we the ones|ooak|flvmeland|mixer/i;
 
-describe("about timeline", () => {
-  it("starts in 2016 and uses published pictures", () => {
-    expect(ERAS[0]?.years.startsWith("2016")).toBe(true);
-    expect(TIMELINE_INTRO.toLowerCase()).toContain("toronto content house");
-    expect(TIMELINE_INTRO.toLowerCase()).toMatch(/artists|live events|worlds|brand/);
-    const blob = TIMELINE_INTRO + JSON.stringify(ERAS);
-    expect(blob).not.toMatch(banned);
-    const srcs = new Set<string>();
-    for (const era of ERAS) {
-      for (const shot of era.media) srcs.add(shot.src);
-      for (const entry of era.entries) {
-        expect(entry.copy.length).toBeGreaterThan(20);
-        for (const shot of entry.media) srcs.add(shot.src);
+function walkMedia() {
+  const stills = new Set<string>();
+  const videos = new Set<string>([ORIGIN_FILM.src, ORIGIN_FILM.hls]);
+  for (const era of ERAS) {
+    const items = [era.stage, ...era.media];
+    for (const item of items) {
+      if (item.kind === "still") stills.add(item.src);
+      else {
+        stills.add(item.poster);
+        videos.add(item.src);
+        videos.add(item.hls);
       }
     }
-    expect(srcs.size).toBeGreaterThan(8);
-    for (const src of srcs) expect(existsSync(`public${src}`), src).toBe(true);
+  }
+  for (const card of PODCAST_FEATURED) stills.add(card.src);
+  return { stills, videos };
+}
+
+describe("about timeline", () => {
+  it("tells the Rhozeland story in year order", () => {
+    expect(ERAS.map((era) => era.code)).toEqual(["01", "02", "03", "04", "05", "06", "07"]);
+    expect(ERAS.map((era) => era.title)).toEqual([
+      "A circle of friends",
+      "The first releases",
+      "First creative home",
+      "Building the community",
+      "Becoming a content house",
+      "In-house worlds",
+      "Where Rhozeland is now",
+    ]);
+    expect(ERAS[0]?.years.startsWith("2016")).toBe(true);
+    expect(INTRO_LINES).toHaveLength(3);
+    expect(TIMELINE_INTRO.toLowerCase()).toContain("toronto content house");
+    expect(TIMELINE_INTRO.toLowerCase()).toMatch(/artists|live events|worlds|brand/);
+    expect(ERAS.map((era) => era.layout)).toEqual(["bleed", "albums", "layers", "night", "ink", "worlds", "close"]);
+    const blob = TIMELINE_INTRO + JSON.stringify(ERAS) + JSON.stringify(PODCAST_FEATURED);
+    expect(blob).not.toMatch(banned);
+    expect(blob).not.toMatch(removed);
+    expect(blob).toContain("Blast Processing");
+    expect(blob).toContain("Gotta Go");
+    expect(blob).toContain("JulzMadeThisOne");
+    expect(blob).toContain("open sessions");
+    expect(blob).toContain("The early crew on a Toronto sidewalk.");
+    expect(blob).toContain("Friends from the early crew at a Toronto park.");
+    expect(blob).not.toContain("Friends from the early crew at a Toronto park and walking along a Toronto sidewalk.");
+    expect(ERAS.map((era) => era.yearMark)).toEqual(["01", "02", "03", "04", "05", "06", "07"]);
+    expect(new Set(ERAS.map((era) => era.yearMark)).size).toBe(ERAS.length);
+    expect(blob).toContain("A live performance from the Rhozeland documentary.");
+    expect(blob).toContain("Toronto Blockchain Week ran for two days, with 17 stage sessions and a same-day social edit.");
+    expect(blob).not.toContain("ch01-crew-street");
+    expect(blob).not.toContain("early Rhozeland years");
+    expect(ORIGIN_FILM.src).toContain("b-cdn.net");
+    expect(ORIGIN_FILM.src).not.toContain("youtube");
+    const { stills, videos } = walkMedia();
+    expect(stills.size).toBeGreaterThan(8);
+    for (const src of stills) expect(existsSync(`public${src}`), src).toBe(true);
+    for (const src of videos) expect(src.startsWith("https://vz-4c4059c7-b21.b-cdn.net/")).toBe(true);
+    expect(existsSync("public/about/ch01-crew-street.webp")).toBe(false);
+    expect(existsSync("public/about/ch05-community-loop.webp")).toBe(true);
+    expect(existsSync("public/about/ch04-sefra-night-drive.webp")).toBe(true);
+    expect(existsSync("public/about/ch04-rising-phoenix-stage.webp")).toBe(true);
+    expect(existsSync("public/about/ch06-solstalgia-storefront.webp")).toBe(true);
   });
 
   it("keeps the podcast off the pill and on the about page", () => {
@@ -32,7 +79,17 @@ describe("about timeline", () => {
     expect(footer).not.toMatch(/href: "\/podcast"/);
     expect(shared).not.toMatch(/\['podcast', 'Podcast', '\/podcast'\]/);
     expect(about).toContain('id="podcast"');
-    expect(about).toContain("<PodcastBoard");
+    expect(about).toContain("OriginFilm");
+    expect(about).toContain("INTRO_LINES");
+    expect(about).toContain("Ten years of making things together");
+    expect(about).toContain("/podcast/${episode.slug}");
+    expect(about).toContain("All {episodeCount} episodes");
+    expect(about).not.toContain("Every episode");
+    expect(about).not.toContain('href="/podcast"');
+    expect(about).not.toContain("Watch all");
+    expect(about.indexOf('id="podcast"')).toBeGreaterThan(about.indexOf("chapter-04"));
+    expect(about.indexOf("PodcastSection")).toBeGreaterThan(about.indexOf('era.id === "chapter-04"'));
+    expect(PODCAST.episodes).toHaveLength(20);
     expect(page).toContain('href="/story.css"');
     expect(page).toContain('src="/story.js"');
     expect(about + page).not.toMatch(banned);
@@ -48,7 +105,13 @@ describe("about timeline", () => {
     expect(vite).toContain('path.join(aboutDir, "index.html")');
     expect(about).toContain('data-tl-live');
     expect(about).toContain("<TimelineSpine");
-    expect(about).toContain("<DepthFrame");
+    expect(about).toContain("carouselMedia");
+    expect(about).toContain("chapterLabel");
+    expect(about).toContain("{chapterLabel(era)}");
+    // The College St. still is the chapter stage. The layered pair is the album and the cassette.
+    expect(about).toContain('stillBySrc(era, "/about/ch03-julz-1998.webp")');
+    expect(about).not.toContain('stillBySrc(era, "/about/ch03-first-home-college.webp")');
+    expect(readFileSync("src/about/about.css", "utf8")).toContain("scale(1.4)");
     expect(story).toContain("data-tl-live");
     expect(css).toContain(".tl-spine");
     expect(css).toContain("overflow:visible");
@@ -59,11 +122,10 @@ describe("about timeline", () => {
     expect(readFileSync("public/story.css", "utf8")).toContain("html.tl-history{background:");
     expect(css).toContain("min-width:148px");
     expect(css).toContain("html.site-embedded .tl-rail{top:28px;transform:none}");
-    expect(readFileSync("index.html", "utf8")).toContain("routeKey === 'about'");
-    expect(about).toContain("rail.scrollWidth <= rail.clientWidth + 4");
     expect(readFileSync("src/create/liquid-board.css", "utf8")).toContain("background-image: none");
     expect(readFileSync("public/site-nav.css", "utf8")).toContain("html.release-mode:not(.site-embedded) body:has(.site-nav){padding:var(--site-page-gutter)!important");
     expect(css).toContain("prefers-reduced-motion");
     expect(about + css).not.toMatch(/rainbow|iridescent|conic-gradient/i);
+    expect(readFileSync("src/about/about.css", "utf8")).not.toMatch(/rainbow|iridescent|conic-gradient/i);
   });
 });

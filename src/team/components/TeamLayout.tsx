@@ -208,8 +208,8 @@ export default function TeamLayout() {
 
   return (
     <div className="team-layout min-h-screen bg-background text-foreground md:flex">
-      {/* Mobile top bar */}
-      <header className="md:hidden sticky top-0 z-30 flex items-center justify-between border-b border-border bg-card px-4 py-2.5">
+      {/* Mobile top bar. Title sits in the middle so the bell does not crowd it. */}
+      <header className="team-mobile-bar md:hidden sticky top-0 z-30 grid grid-cols-[auto_1fr_auto] items-center border-b border-border bg-card">
         <Button
           type="button" variant="ghost" size="icon"
           aria-expanded={mobileOpen} aria-controls="team-sidebar"
@@ -219,20 +219,20 @@ export default function TeamLayout() {
         >
           <Menu size={18} />
         </Button>
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-semibold">Team portal</span>
+        <span className="team-mobile-title truncate text-center text-xs font-semibold">Team portal</span>
+        <div className="team-mobile-actions flex items-center">
           <NotificationBell />
+          <NavLink
+            to={navTo("/settings")}
+            className="h-11 w-11 inline-flex items-center justify-center rounded-md"
+            aria-label="My account"
+          >
+            <Avatar className="h-7 w-7">
+              {profile?.avatar_url ? <AvatarImage src={profile.avatar_url} alt="" /> : null}
+              <AvatarFallback className="text-[10px]">{initials}</AvatarFallback>
+            </Avatar>
+          </NavLink>
         </div>
-        <NavLink
-          to={navTo("/settings")}
-          className="h-11 w-11 inline-flex items-center justify-center rounded-md"
-          aria-label="My account"
-        >
-          <Avatar className="h-7 w-7">
-            {profile?.avatar_url ? <AvatarImage src={profile.avatar_url} alt="" /> : null}
-            <AvatarFallback className="text-[10px]">{initials}</AvatarFallback>
-          </Avatar>
-        </NavLink>
       </header>
       {/* Mobile backdrop */}
       {mobileOpen && (

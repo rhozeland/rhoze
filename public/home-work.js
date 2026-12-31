@@ -16,7 +16,8 @@
     { slug: "runners-club", title: "Runner's Club", who: "Runner's Club", poster: "/covers/runners-club.webp", loop: "/covers/runners-club.mp4", pos: "50% 42%" },
     { slug: "jsal-rising-phoenix", title: "Rising Phoenix", who: "JSAL", poster: "/covers/jsal-rising-phoenix-16x9.webp", pos: "50% 22%" },
     { slug: "fus", title: "FUS", who: "Rhozeland", poster: "/covers/fus-16x9.webp", pos: "50% 40%" },
-    { slug: "ebay-live", title: "eBay Live", who: "eBay", poster: "/covers/ebay-live-16x9.webp", loop: "/covers/ebay-live-16x9.mp4", pos: "50% 38%" },
+    // Portrait Pikachu still. The 16:9 crop is the card face, and the 4:5 tile needs the full card and thumb.
+    { slug: "ebay-live", title: "eBay Live", who: "eBay", poster: "/covers/ebay-live.webp", loop: "/covers/ebay-live-16x9.mp4", pos: "50% 50%" },
     { slug: "capital-conquest", title: "Capital Conquest", who: "Capital Conquest", poster: "/covers/capital-conquest-16x9.webp", pos: "50% 40%" },
     { slug: "holy-water-cozal", title: "Holy Water", who: "Cozal", poster: "/covers/holy-water-cozal-16x9.webp", loop: "/covers/holy-water-cozal-16x9.mp4", pos: "50% 34%" },
     { slug: "we-the-ones-monee-fingaz-1cuzzmn", title: "We The Ones", who: "Fingaz", poster: "/covers/we-the-ones-monee-fingaz-1cuzzmn-16x9.webp", loop: "/covers/we-the-ones-monee-fingaz-1cuzzmn-16x9.mp4", pos: "50% 36%" },
@@ -27,44 +28,91 @@
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var coarse = window.matchMedia && matchMedia("(pointer: coarse)").matches;
 
-  function build() {
-    row.innerHTML = "";
-    pieces.forEach(function (piece) {
-      var card = document.createElement("a");
-      card.className = "home-card";
-      card.href = "/project/" + piece.slug;
-      card.setAttribute("aria-label", piece.title + ", " + piece.who);
-      card.innerHTML = '<span class="home-card-media"><img alt="" src="' + piece.poster + '"><video muted loop playsinline preload="none" hidden></video></span><span class="home-card-meta"><b>' + piece.title + "</b><i>" + piece.who + "</i></span>";
-      var img = card.querySelector("img");
-      var video = card.querySelector("video");
-      img.style.objectPosition = piece.pos;
-      if (piece.loop && !reduce) {
-        video.poster = piece.poster;
-        video.style.objectPosition = piece.pos;
-        card.addEventListener("pointerenter", function () {
-          if (!video.getAttribute("src")) video.src = piece.loop;
-          video.play().then(function () { video.hidden = false; }).catch(function () {});
-        });
-        card.addEventListener("pointerleave", function () {
-          video.pause();
-          video.hidden = true;
-        });
-      }
-      row.appendChild(card);
-    });
+  function makeCard(piece, clone) {
+    var card = document.createElement("a");
+    card.className = "home-card";
+    card.href = "/project/" + piece.slug;
+    card.setAttribute("aria-label", piece.title + ", " + piece.who);
+    // The second copy is only there so the loop can wrap. Hide it from keyboard and screen readers.
+    if (clone) {
+      card.setAttribute("aria-hidden", "true");
+      card.tabIndex = -1;
+    }
+    card.innerHTML = '<span class="home-card-media"><img alt="" src="' + piece.poster + '"><video muted loop playsinline preload="none" hidden></video></span><span class="home-card-meta"><b>' + piece.title + "</b><i>" + piece.who + "</i></span>";
+    var img = card.querySelector("img");
+    var video = card.querySelector("video");
+    img.style.objectPosition = piece.pos;
+    if (piece.loop && !reduce) {
+      video.poster = piece.poster;
+      video.style.objectPosition = piece.pos;
+      card.addEventListener("pointerenter", function () {
+        if (!video.getAttribute("src")) video.src = piece.loop;
+        video.play().then(function () { video.hidden = false; }).catch(function () {});
+      });
+      card.addEventListener("pointerleave", function () {
+        video.pause();
+        video.hidden = true;
+      });
+    }
+    return card;
   }
 
-  // Drag and swipe. A short tap still follows the project link.
+  function fillSet(set, clone) {
+    pieces.forEach(function (piece) { set.appendChild(makeCard(piece, clone)); });
+  }
+
+  var track = document.createElement("div");
+  track.className = "home-reel-track";
+  var lead = document.createElement("div");
+  lead.className = "home-reel-set";
+  fillSet(lead, false);
+  track.appendChild(lead);
+  // Reduced motion keeps one scrollable set. Motion duplicates the set so the drift can wrap without a jump.
+  if (!reduce) {
+    var copy = document.createElement("div");
+    copy.className = "home-reel-set";
+    copy.setAttribute("aria-hidden", "true");
+    fillSet(copy, true);
+    track.appendChild(copy);
+  }
+  row.innerHTML = "";
+  row.appendChild(track);
+  if (reduce) row.classList.add("is-static");
+
+  // Drag, swipe, and sideways trackpad. A short tap still follows the project link.
   var drag = null;
+  var offset = 0;
+  var loopWidth = 0;
+  function measure() {
+    loopWidth = lead.getBoundingClientRect().width;
+  }
+  function wrap() {
+    if (loopWidth <= 0) return;
+    offset = ((offset % loopWidth) + loopWidth) % loopWidth;
+  }
+  function paint() {
+    if (reduce) return;
+    track.style.transform = "translate3d(" + (-offset) + "px,0,0)";
+  }
+  measure();
+  window.addEventListener("resize", function () { measure(); wrap(); paint(); });
+
   row.addEventListener("pointerdown", function (event) {
     if (event.pointerType === "mouse" && event.button !== 0) return;
-    drag = { x: event.clientX, left: row.scrollLeft, moved: false };
+    // Do not capture the pointer. Capture retargets the click onto the row and the card link never opens.
+    drag = { x: event.clientX, start: reduce ? row.scrollLeft : offset, moved: false };
   });
-  row.addEventListener("pointermove", function (event) {
+  window.addEventListener("pointermove", function (event) {
     if (!drag) return;
     var dx = event.clientX - drag.x;
     if (Math.abs(dx) > 6) drag.moved = true;
-    if (drag.moved) row.scrollLeft = drag.left - dx;
+    if (!drag.moved) return;
+    if (reduce) row.scrollLeft = drag.start - dx;
+    else {
+      offset = drag.start - dx;
+      wrap();
+      paint();
+    }
   });
   function endDrag(event) {
     if (!drag) return;
@@ -75,38 +123,57 @@
     }
     drag = null;
   }
-  row.addEventListener("pointerup", endDrag);
-  row.addEventListener("pointercancel", function () { drag = null; });
+  window.addEventListener("pointerup", endDrag);
+  window.addEventListener("pointercancel", function () { drag = null; });
   row.addEventListener("click", function (event) {
     if (row.dataset.dragged) {
       event.preventDefault();
       event.stopPropagation();
     }
   }, true);
+  // Sideways trackpad swipes move the row. Vertical wheel stays with the page.
+  row.addEventListener("wheel", function (event) {
+    if (reduce) return;
+    if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+    event.preventDefault();
+    offset += event.deltaX;
+    wrap();
+    paint();
+  }, { passive: false });
 
-  // Slow drift, same idea as the August featured row. Hold at the Work heading until the row is on screen.
+  // Slow drift. Pause while a card is hovered or focused, and while its hover clip is playing.
   if (!reduce) {
-    var paused = true;
+    var hovering = false;
+    var focused = false;
+    var onScreen = false;
     var last = performance.now();
-    row.scrollLeft = 0;
-    row.addEventListener("pointerenter", function () { paused = true; });
-    row.addEventListener("pointerleave", function () { paused = false; });
-    row.addEventListener("focusin", function () { paused = true; });
-    row.addEventListener("touchstart", function () { paused = true; }, { passive: true });
+    row.addEventListener("pointerenter", function () { hovering = true; });
+    row.addEventListener("pointerleave", function () { hovering = false; });
+    row.addEventListener("focusin", function () { focused = true; });
+    row.addEventListener("focusout", function () {
+      window.setTimeout(function () { focused = row.contains(document.activeElement); }, 0);
+    });
     if ("IntersectionObserver" in window) {
       var driftIo = new IntersectionObserver(function (entries) {
-        var on = entries[0] && entries[0].isIntersecting;
-        if (on && row.scrollLeft < 2) row.scrollLeft = 0;
-        paused = !on;
-      }, { threshold: 0.35 });
+        onScreen = !!(entries[0] && entries[0].isIntersecting);
+      }, { threshold: 0.2 });
       driftIo.observe(root);
     } else {
-      paused = false;
+      onScreen = true;
+    }
+    function hoverClipPlaying() {
+      // Phone autoplay is not a hover. Only a pointed-at preview should hold the row still.
+      if (!hovering && !focused) return false;
+      return !!row.querySelector("video:not([hidden])");
     }
     function drift(now) {
       var dt = now - last;
       last = now;
-      if (!paused && !drag) row.scrollLeft += dt * 0.028;
+      if (onScreen && !hovering && !focused && !drag && !hoverClipPlaying()) {
+        offset += dt * 0.028;
+        wrap();
+        paint();
+      }
       requestAnimationFrame(drift);
     }
     requestAnimationFrame(drift);
@@ -129,8 +196,6 @@
     }, { threshold: 0.35 });
     io.observe(root);
   }
-
-  build();
 })();
 
 /* Start stage. Scroll opens the room. Choices are ready on the first screen. */

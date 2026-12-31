@@ -35,18 +35,34 @@ html.dark.rz-paper .home-work {
   text-underline-offset: 3px;
 }
 .home-reel {
-  display: flex;
-  gap: 12px;
-  overflow-x: auto;
-  padding: 4px max(16px, calc((100% - 1180px) / 2)) 12px;
-  /* First card lines up with the Work heading, even after a snap. */
-  scroll-padding-left: max(16px, calc((100% - 1180px) / 2));
-  scroll-snap-type: x proximity;
+  /* Full-bleed row. Cards run off both edges, with the same soft fade on the left and the right. */
+  overflow: hidden;
+  width: 100%;
+  padding: 4px 0 12px;
   cursor: grab;
   scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 48px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 48px), transparent);
 }
 .home-reel::-webkit-scrollbar { display: none; }
+.home-reel:active { cursor: grabbing; }
+.home-reel-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+.home-reel-set {
+  display: flex;
+  gap: 12px;
+  padding-right: 12px;
+}
+/* Less motion: one set, no drift, still a sideways scroll. */
+.home-reel.is-static {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.home-reel.is-static .home-reel-track { transform: none; }
 .home-card {
   flex: 0 0 min(72vw, 240px);
   scroll-snap-align: start;

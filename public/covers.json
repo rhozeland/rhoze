@@ -307,7 +307,7 @@
   "ebay-live": {
     "poster": "/covers/ebay-live.webp",
     "hero": "/covers/ebay-live-16x9.webp",
-    "focal": "50% 38%",
+    "focal": "50% 50%",
     "loop": "/covers/ebay-live.mp4",
     "loop16x9": "/covers/ebay-live-16x9.mp4"
   },

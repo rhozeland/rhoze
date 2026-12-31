@@ -324,10 +324,10 @@ export const COVERS: Record<string, CoverEntry> = {
     "focal": "72% 40%"
   },
   "ebay-live": {
-    // Graded Pikachu close-up. Cards and the hand stay in frame. The 6s cut is the hover and header loop.
+    // First frame of the card-pull loop. Hands and cards fill the still, so hover does not jump.
     "poster": "/covers/ebay-live.webp",
     "hero": "/covers/ebay-live-16x9.webp",
-    "focal": "50% 38%",
+    "focal": "50% 50%",
     "loop": "/covers/ebay-live.mp4",
     "loop16x9": "/covers/ebay-live-16x9.mp4"
   },

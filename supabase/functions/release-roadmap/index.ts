@@ -1,9 +1,13 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "npm:zod@3";
 
+// Counted by character, like the database, so emoji don't use up two.
+const written = (max: number) => z.string().refine((v) => Array.from(v).length <= max, `Max ${max} characters`).optional();
+
 const Body = z.object({
   title: z.string().trim().min(1).max(120),
-  answers: z.record(z.string().max(600)).default({}),
+  // Only these reach the prompt. The workspace also sends lists and settings, which are dropped.
+  answers: z.object({ making: written(4000), audience: written(600), description: written(2000) }).default({}),
   budget_cents: z.number().int().min(0).max(100_000_000_000),
   artist_pct: z.number().min(0).max(100),
 });

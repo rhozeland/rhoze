@@ -1,6 +1,7 @@
 // Cohort Create Project flow. One step is one screen.
 // The flow opens on the idea. Details keeps the budget. There is no team step.
 // No vibe picker, no SmartBoard, no extra category chips, no call credits.
+import { descriptionError } from "@/lib/description-limit";
 
 export const CATEGORIES = ["Music", "Film & Video", "Art & Design", "Fashion", "Brand campaigns"] as const;
 export const HELP = ["Equipment", "Locations", "Permits", "Collaborators", "Production support", "Other needs"] as const;
@@ -81,6 +82,7 @@ export function stepErrors(step: StepId, d: Draft): Record<string, string> {
     const out: Record<string, string> = {};
     if (!d.title.trim()) out.title = "Name your project.";
     if (!d.making.trim()) out.making = "Write a few sentences about your project.";
+    else if (descriptionError(d.making)) out.making = descriptionError(d.making);
     return out;
   }
   // Budget is optional. Visibility, timing, and place are no longer collected here.

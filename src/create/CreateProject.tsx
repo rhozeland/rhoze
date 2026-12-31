@@ -22,6 +22,7 @@ import { Pencil, Video, Paperclip, X as XIcon } from "lucide-react";
 import { completeDraftHandoff, PENDING_DRAFT_KEY } from "./draft-handoff";
 import RoleDetails from './RoleDetails';
 import { ROLE_DETAIL_FIELDS, firstRoleMissingDetails, roleDetails, type RoleDetails as RoleDetailValues } from './role-details';
+import { completeSentences, descriptionCount, descriptionError } from "@/lib/description-limit";
 
 const TOKEN_KEY = "rz_release_token";
 const DRAFT_KEY = "rz_release_draft";
@@ -301,6 +302,8 @@ export default function CreateProject() {
   });
 
   const save = async (s = step, includeTeam = true): Promise<string | null> => {
+    const tooLong = descriptionError(desc);
+    if (tooLong) { setErr(tooLong); return null; }
     setSaving(true); setErr("");
     try {
     const { data, error } = await (supabase.rpc as any)("release_save", { p_token: token, p_id: draftId, p_data: payload(s) });
@@ -380,7 +383,9 @@ export default function CreateProject() {
       const brief = (data as { brief?: string } | null)?.brief;
       if (!brief) throw new Error("The AI returned an empty description. Try again.");
       // The creator's own words stay in the field until they accept the suggestion.
-      if (desc.trim()) setDescSuggestion(brief.slice(0, 600)); else setDesc(brief.slice(0, 600));
+      const whole = completeSentences(brief);
+      if (!whole) throw new Error("The AI reply was too long. Try again.");
+      if (desc.trim()) setDescSuggestion(whole); else setDesc(whole);
     } catch (e) {
       setDescErr(e instanceof Error ? e.message : "Could not generate a description.");
     } finally {
@@ -702,11 +707,12 @@ export default function CreateProject() {
             </div>
             <label className="rzm-field">
               <span>About the project</span>
-              <textarea id="project-description" className="rz-in" value={desc} maxLength={600} rows={4} placeholder="What is it, and what's the story behind it?" onChange={(e) => setDesc(e.target.value)} />
+              <textarea id="project-description" className="rz-in" value={desc} aria-invalid={!!descriptionError(desc)} rows={4} placeholder="What is it, and what's the story behind it?" onChange={(e) => setDesc(e.target.value)} />
               <span className="rzm-ai">
                 <button type="button" onClick={generateDesc} disabled={descBusy}><Sparkles size={13} /> {descBusy ? "Writing…" : desc.trim() ? "Refine with AI" : "Write it with AI"}</button>
-                <small>{desc.length}/600</small>
+                <small>{descriptionCount(desc)}</small>
               </span>
+              {descriptionError(desc) && <p className="rz-brief-ai-err" role="alert">{descriptionError(desc)}</p>}
               {descErr && <p className="rz-brief-ai-err" role="alert">{descErr}</p>}
             </label>
             {descSuggestion && <div className="rzm-suggest" role="status">

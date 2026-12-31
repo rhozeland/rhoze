@@ -1,11 +1,13 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "npm:zod@3";
+import { completeSentences } from "./sentences.ts";
 
 const Body = z.object({
   title: z.string().trim().min(1).max(120),
   project_type: z.enum(["artist", "brand"]).default("artist"),
   audience: z.string().trim().max(300).default(""),
-  seed: z.string().trim().max(600).default(""),
+  // The notes and the description together, so larger than one description.
+  seed: z.string().trim().max(8000).default(""),
 });
 
 const json = (b: unknown, status = 200) =>
@@ -72,8 +74,8 @@ Rules:
       }
     }
 
-    const brief = text.replace(/\s+/g, " ").trim().slice(0, 600);
-    if (!brief) return json({ error: "The AI returned an empty brief. Try again." }, 502);
+    const brief = completeSentences(text.replace(/\s+/g, " "));
+    if (!brief) return json({ error: "The AI didn't return a usable brief. Try again." }, 502);
     return json({ brief });
   } catch (e) {
     console.error(e);

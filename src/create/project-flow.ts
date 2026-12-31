@@ -1,3 +1,4 @@
+import { descriptionError } from "@/lib/description-limit";
 export const IDEA_QUESTIONS = ["title", "name", "making", "description", "audience", "location", "category", "cover"] as const;
 // Screen 0 picks a goal (one tap); screen 1 holds every basic on one page.
 export const IDEA_SCREENS = [["goal"], ["title", "name", "making", "description", "audience", "location", "category", "cover"]] as const;
@@ -6,6 +7,7 @@ export const FLEXIBLE_TIMELINES = ["1 week", "2 weeks", "1 month", "3 months", "
 export type TeamPerson = { id?: string; creator_id: string | null; display_name: string; email: string | null };
 export function validateIdeaQuestion(key: string, value: string) {
   const required: Record<string, string> = { title: "Give your project a name.", name: "Add your name.", description: "Tell people what this project is." };
+  if (key === "description" && descriptionError(value)) return descriptionError(value);
   return !value.trim() ? required[key] || "" : "";
 }
 export function scopeError(budgetCents: number, estimate: boolean, mode: string, timeline: string, deadline: string) {

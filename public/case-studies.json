@@ -956,6 +956,12 @@
       },
       "video": "/media/cases/ebay-live/reel.mp4",
       "clip": "/media/cases/ebay-live/hover.mp4",
+      "films": [
+        {
+          "src": "/media/cases/ebay-live/reel.mp4",
+          "label": "Full 60s recap"
+        }
+      ],
       "gallery": "ebay-live",
       "process": [
         "Coverage planned as a 26-part shot list: footprint, branded plinths, displayed items, the eBay Live pack break, pack opening and reactions, recording-device entry, social contest, prize counter, mystery bags, QR scans, surveys, staff and guest atmosphere, and the wider expo.",

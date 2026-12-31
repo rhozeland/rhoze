@@ -4,7 +4,23 @@ html.rz-paper { scroll-padding-top: 0; }
 html.rz-paper #work,
 html.rz-paper #start { scroll-margin-top: 96px; }
 /* The paper homepage keeps the shared mesh. The old solid wash would hide it. */
-html.rz-paper .rz-home::before { display: none; }
+html.rz-paper .rz-home::before { display: none !important; }
+html.rz-paper #content.rz-home { background: transparent !important; }
+html.rz-home-page body::before { display: none !important; content: none !important; }
+/* Homepage footer lifts off the mesh with a rounded top, matching the carousel band. */
+/* Spectrum CSS zeros every footer radius, so this homepage rule has to win. */
+html.rz-spectrum.rz-home-page .rz-ft {
+  border-radius: 48px 48px 0 0 !important;
+  overflow: hidden !important;
+  /* Paper fill so the rounded top reads against the mesh. */
+  background: #F4F6F7 !important;
+}
+html.dark.rz-spectrum.rz-home-page .rz-ft {
+  background: #161314 !important;
+}
+@media (max-width: 900px) {
+  html.rz-spectrum.rz-home-page .rz-ft { border-radius: 28px 28px 0 0 !important; }
+}
 /* The shared pill is already fixed, so the reel can fill the first screen from the top. */
 html.rz-paper .cinema {
   position: relative;

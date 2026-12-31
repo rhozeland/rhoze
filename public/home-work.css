@@ -7,6 +7,14 @@
 }
 .home-work {
   padding: clamp(28px, 5vw, 48px) 0 12px;
+  /* Rounded top so the carousel band meets the studio with a curve, not a hard cut. */
+  border-radius: 48px 48px 0 0;
+  /* Soft paper so the curve reads, while the mesh still shows around the band. */
+  background: rgba(244, 246, 247, 0.78);
+}
+html.dark.rz-paper .home-work {
+  /* Dark review stays flat ink. No pale wash under the carousel. */
+  background: #161314;
 }
 .home-work-head {
   display: flex;
@@ -31,6 +39,8 @@
   gap: 12px;
   overflow-x: auto;
   padding: 4px max(16px, calc((100% - 1180px) / 2)) 12px;
+  /* First card lines up with the Work heading, even after a snap. */
+  scroll-padding-left: max(16px, calc((100% - 1180px) / 2));
   scroll-snap-type: x proximity;
   cursor: grab;
   scrollbar-width: none;
@@ -47,7 +57,7 @@
   position: relative;
   display: block;
   overflow: hidden;
-  border-radius: 18px;
+  border-radius: 32px;
   background: #161314;
   /* Portrait crop from the August featured row. Cover fills the card. */
   aspect-ratio: 4 / 5;
@@ -82,7 +92,7 @@
   margin: calc(28px - (var(--open) * 28px)) calc(20px - (var(--open) * 20px)) 0;
   min-height: calc(78vh + (var(--open) * 22vh));
   overflow: hidden;
-  border-radius: calc(28px - (var(--open) * 20px));
+  border-radius: calc(48px - (var(--open) * 48px));
   color: #F4F6F7;
   background: #161314;
 }
@@ -198,7 +208,7 @@ html.rz-paper .paper .home-start h2,
   min-height: 52px;
   padding: 0 14px;
   border: 1px solid rgba(244, 246, 247, 0.22);
-  border-radius: 14px;
+  border-radius: 999px;
   background: rgba(22, 19, 20, 0.72);
   color: #F4F6F7;
   font: 500 16px/1 Inter, Arial, sans-serif;
@@ -225,11 +235,18 @@ html.dark.rz-paper .home-card-meta b { color: #F4F6F7; }
 html.dark.rz-paper .home-card-meta i { color: rgba(244, 246, 247, 0.72); }
 
 @media (max-width: 900px) {
+  .home-work { border-radius: 28px 28px 0 0; }
   .home-card { flex-basis: 68vw; }
-  .home-start { min-height: calc(78vh + (var(--open) * 22vh)); }
+  .home-card-media { border-radius: 24px; }
+  .home-start {
+    min-height: calc(78vh + (var(--open) * 22vh));
+    border-radius: calc(28px - (var(--open) * 28px));
+  }
   html.rz-paper .paper .home-start h2,
   .home-start h2 { font-size: clamp(56px, 14vw, 72px); }
   .home-start-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Step 2 has four options. The desktop 4-column rule is more specific, so phones need this override. */
+  .home-start-step[data-step="when"] .home-start-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .home-start-choices button { min-height: 112px; }
   .home-start-step[data-step="make"] .home-start-choices button:last-child,
   .home-start-step[data-step="budget"] .home-start-choices button:last-child { grid-column: 1 / -1; }

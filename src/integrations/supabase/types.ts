@@ -4449,7 +4449,6 @@ export type Database = {
           id: string
           pitch_id: string | null
           release_id: string
-          pitch_id: string | null
           rhozeos_project_id: string | null
           rhozeos_url: string | null
           selected: NonNullable<Json>

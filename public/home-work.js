@@ -8,13 +8,15 @@
   // Order starts with the current standouts. Angels stays later. Rising Phoenix is never first.
   var pieces = [
     { slug: "lucky-charm-carina", title: "Lucky Charm", who: "Carina", poster: "/covers/lucky-charm-carina-16x9.webp", loop: "/videos/carina-lucky-charm.mp4", pos: "50% 28%" },
-    { slug: "sefra-cozal", title: "Sefra", who: "Cozal", poster: "/covers/sefra-cozal-16x9.webp", loop: "/covers/sefra-cozal-16x9.mp4", pos: "50% 42%" },
+    // Shelter loop keeps the person and the stop in frame. The face close-up filled the whole card.
+    { slug: "sefra-cozal", title: "Sefra", who: "Cozal", poster: "/covers/sefra-cozal-16x9.webp", loop: "/covers/sefra-shelter-16x9.mp4", pos: "50% 32%" },
     { slug: "just-call-me-ess-b", title: "Just Call Me", who: "Ess B", poster: "/covers/just-call-me-ess-b-16x9.webp", loop: "/covers/just-call-me-ess-b-16x9.mp4", pos: "48% 36%" },
     { slug: "perfection-monee-fingaz-1cuzzmn", title: "Perfection", who: "Fingaz", poster: "/covers/perfection-monee-fingaz-1cuzzmn-16x9.webp", pos: "42% 40%" },
-    { slug: "runners-club", title: "Runner's Club", who: "Runner's Club", poster: "/covers/runners-club-16x9.webp", loop: "/covers/runners-club-16x9.mp4", pos: "42% 42%" },
+    // Portrait sprint still and loop. The 16:9 crop cuts one face on the 4:5 card.
+    { slug: "runners-club", title: "Runner's Club", who: "Runner's Club", poster: "/covers/runners-club.webp", loop: "/covers/runners-club.mp4", pos: "50% 42%" },
     { slug: "jsal-rising-phoenix", title: "Rising Phoenix", who: "JSAL", poster: "/covers/jsal-rising-phoenix-16x9.webp", pos: "50% 22%" },
     { slug: "fus", title: "FUS", who: "Rhozeland", poster: "/covers/fus-16x9.webp", pos: "50% 40%" },
-    { slug: "ebay-live", title: "eBay Live", who: "eBay", poster: "/covers/ebay-live-16x9.webp", loop: "/covers/ebay-live-16x9.mp4", pos: "50% 40%" },
+    { slug: "ebay-live", title: "eBay Live", who: "eBay", poster: "/covers/ebay-live-16x9.webp", loop: "/covers/ebay-live-16x9.mp4", pos: "50% 38%" },
     { slug: "capital-conquest", title: "Capital Conquest", who: "Capital Conquest", poster: "/covers/capital-conquest-16x9.webp", pos: "50% 40%" },
     { slug: "holy-water-cozal", title: "Holy Water", who: "Cozal", poster: "/covers/holy-water-cozal-16x9.webp", loop: "/covers/holy-water-cozal-16x9.mp4", pos: "50% 34%" },
     { slug: "we-the-ones-monee-fingaz-1cuzzmn", title: "We The Ones", who: "Fingaz", poster: "/covers/we-the-ones-monee-fingaz-1cuzzmn-16x9.webp", loop: "/covers/we-the-ones-monee-fingaz-1cuzzmn-16x9.mp4", pos: "50% 36%" },
@@ -82,14 +84,25 @@
     }
   }, true);
 
-  // Slow drift, same idea as the August featured row. Pause while the visitor is looking.
+  // Slow drift, same idea as the August featured row. Hold at the Work heading until the row is on screen.
   if (!reduce) {
-    var paused = false;
+    var paused = true;
     var last = performance.now();
+    row.scrollLeft = 0;
     row.addEventListener("pointerenter", function () { paused = true; });
     row.addEventListener("pointerleave", function () { paused = false; });
     row.addEventListener("focusin", function () { paused = true; });
     row.addEventListener("touchstart", function () { paused = true; }, { passive: true });
+    if ("IntersectionObserver" in window) {
+      var driftIo = new IntersectionObserver(function (entries) {
+        var on = entries[0] && entries[0].isIntersecting;
+        if (on && row.scrollLeft < 2) row.scrollLeft = 0;
+        paused = !on;
+      }, { threshold: 0.35 });
+      driftIo.observe(root);
+    } else {
+      paused = false;
+    }
     function drift(now) {
       var dt = now - last;
       last = now;
@@ -191,8 +204,8 @@
     return;
   }
   var gv = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
-  // Ink ground in both themes. A yellow bloom follows the cursor, scroll moves a soft wave, and grain keeps the field from looking flat.
-  var gf = "precision mediump float;uniform vec2 uRes;uniform float uTime;uniform vec2 uMouse;uniform float uScroll;uniform float uOpen;float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}void main(){vec2 uv=gl_FragCoord.xy/uRes;float d=distance(uv,uMouse);float wave=sin((uv.x*2.4+uv.y*1.2+uTime*.14+uScroll*.9))*0.5+0.5;float glow=smoothstep(.72,.0,d);vec3 ink=vec3(.086,.075,.078);vec3 gold=vec3(.98,.906,.016);vec3 col=ink;col+=gold*glow*(.42+.28*uOpen);col+=gold*wave*.035;col+=(hash(gl_FragCoord.xy+uTime)-.5)*.07;gl_FragColor=vec4(col,1.);}";
+  // Ink ground in both themes. One soft yellow bloom rises from the bottom, a second follows the pointer, and grain keeps the field from looking flat.
+  var gf = "precision mediump float;uniform vec2 uRes;uniform float uTime;uniform vec2 uMouse;uniform float uScroll;uniform float uOpen;float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}void main(){vec2 uv=gl_FragCoord.xy/uRes;float rise=smoothstep(1.05,.12,uv.y+sin(uTime*.12+uScroll)*.04);float d=distance(uv,uMouse);float glow=smoothstep(.58,.0,d);vec3 ink=vec3(.086,.075,.078);vec3 gold=vec3(.98,.906,.016);vec3 col=ink;col+=gold*rise*(.22+.16*uOpen);col+=gold*glow*(.28+.14*uOpen);col+=(hash(gl_FragCoord.xy+uTime)-.5)*.06;gl_FragColor=vec4(col,1.);}";
   function shader(type, src) { var s = g.createShader(type); g.shaderSource(s, src); g.compileShader(s); return s; }
   var prog = g.createProgram();
   g.attachShader(prog, shader(g.VERTEX_SHADER, gv));

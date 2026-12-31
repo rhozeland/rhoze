@@ -11,8 +11,9 @@ html.rz-home-page .rz-home .rz-hl .rz-ln{overflow:visible!important}
 html.rz-home-page .rz-home .rz-hl .rz-ln>span{translate:none!important}
 .rz-home svg{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .rz-home a{text-decoration:none;color:inherit}
-html.rz-home-page:not(:has(body.r-inline-active,body.workspace-active)){background:var(--rz-paper)}
-html.rz-home-page:not(:has(body.r-inline-active,body.workspace-active)) .spectrum-veil{background:var(--rz-canvas)}
+/* Homepage ground stays clear so the shared mesh can show under the carousel. */
+html.rz-home-page:not(:has(body.r-inline-active,body.workspace-active)){background:transparent}
+html.rz-home-page:not(:has(body.r-inline-active,body.workspace-active)) .spectrum-veil{background:transparent}
 .page-shell>.nav-tabs{display:none!important}
 .rz-home h1{margin:0;font:500 clamp(3rem,7.4vw,6.75rem)/1.02 var(--rz-display);letter-spacing:-.02em;color:var(--rz-ink);text-wrap:balance}
 .rz-home h2{margin:0;font:500 clamp(2rem,4.4vw,4rem)/1.02 var(--rz-display);letter-spacing:-.02em;color:var(--rz-ink);text-wrap:balance}
@@ -101,8 +102,8 @@ html.rz-home-page:not(:has(body.r-inline-active,body.workspace-active)) .spectru
 .rz-filters button{height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--rz-line);background:var(--rz-card);color:var(--rz-ink);font:500 .875rem/1 var(--rz-body);cursor:pointer;transition:transform .5s cubic-bezier(.34,1.56,.64,1),background .2s,color .2s}
 .rz-filters button[aria-pressed="true"]{background:var(--rz-ink);color:var(--rz-paper);transform:scale(1.06)}
 .rz-filters button:focus-visible{outline:2px solid var(--rz-ink);outline-offset:3px}
-/* Solid paper behind the page. The old wash mixed pink, sky and orange. */
-html.rz-home-page body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:#F4F6F7;animation:none}
+/* The pale wash hid the site mesh. Leave the canvas visible under the homepage. */
+html.rz-home-page body::before{display:none;content:none}
 @keyframes rz-drift{0%{background-position:0% 40%}50%{background-position:100% 60%}100%{background-position:0% 40%}}
 .dark.rz-home-page body::before{opacity:.45}
 @media(max-width:700px){.rz-cyl-stage{height:min(78vw,340px);min-height:240px}.rz-cyl-hit{left:10%;right:10%;bottom:24%}.rz-home .rz-cyl-nav{bottom:14%}.rz-cyl-fallback .is-side{display:none}.rz-cyl-fallback .is-center{width:86%;height:86%;transform:none}}
@@ -263,7 +264,8 @@ html.rz-home-page body::before{content:"";position:fixed;inset:0;z-index:-1;poin
 @media(prefers-reduced-motion:reduce){.rz-hero-rise{animation:none;opacity:1;translate:none}.rz-reel-v,.rz-reel-prog{display:none}.rz-names{overflow-x:auto;-webkit-mask-image:none;mask-image:none}.rz-names-track{animation:none}.rz-names-set[aria-hidden]{display:none}}
 
 /* Homepage diorama. The page frame drops away so the photograph can run edge to edge. */
-html.rz-home-page body{padding:var(--site-page-gutter,1.5rem)!important;background:#F4F6F7!important}
+html.rz-home-page body{padding:var(--site-page-gutter,1.5rem)!important;background:transparent!important}
+html.rz-home-page #content.rz-home{background:transparent!important}
 html.rz-home-page .page-shell{max-width:none!important;border:0!important;border-radius:0!important;overflow:visible!important}
 html.rz-home-page header.site-nav.rz-hd{position:fixed!important;top:16px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 28px);z-index:50;height:64px!important;padding:0 8px 0 14px!important;border:0!important;border-radius:0;background:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.rz-home-page .rz-hd-pill{background:#fff;border:0;box-shadow:0 10px 28px rgba(35,31,32,.12);padding:6px;gap:2px}

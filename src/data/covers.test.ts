@@ -36,7 +36,10 @@ describe("cover manifest", () => {
     expect(COVERS["holy-water-cozal"].loop16x9).toBe("/covers/holy-water-cozal-16x9.mp4");
     // Liquid-wall portrait. The full head stays in the card and the face stays centred.
     expect(COVERS["holy-water-cozal"].focal).toBe("50% 34%");
-    expect(COVERS["sefra-cozal"].focal).toBe("50% 42%");
+    expect(COVERS["sefra-cozal"].focal).toBe("50% 32%");
+    // Runner's Club homepage card uses the portrait sprint so both faces stay in the 4:5 tile.
+    expect(COVERS["runners-club"].poster).toBe("/covers/runners-club.webp");
+    expect(readFileSync("public/home-work.js", "utf8")).toContain('poster: "/covers/runners-club.webp"');
     expect(COVERS["semiah-after-the-night-ends"].hero).toBe("/covers/semiah-after-the-night-ends-16x9.webp");
     // Cafe stays on the full-face still. The recipe hover clip is title cards.
     expect(COVERS["cafe-drambuie"].focal).toBe("72% 40%");
@@ -97,6 +100,8 @@ describe("cover manifest", () => {
     expect(phoenixAt).toBeGreaterThan(runnersAt);
     expect(angelsAt).toBeGreaterThan(phoenixAt);
     expect(work).toContain("/covers/sefra-cozal-16x9.webp");
+    // Homepage hover uses the shelter loop so Sefra's face does not fill the card.
+    expect(work).toContain("/covers/sefra-shelter-16x9.mp4");
     expect(work).toContain("/project/");
     expect(work).not.toContain("sefra-night-drive");
     expect(work).not.toContain("solstalgia-mall");
@@ -122,6 +127,7 @@ describe("cover manifest", () => {
     expect(workCss).not.toContain("object-fit: contain");
     // Dark review hides the pale wash that otherwise shows as gray bands around the footer.
     expect(readFileSync("public/hero-stage.css", "utf8")).toContain("html.dark.rz-paper body::before");
+    expect(readFileSync("public/hero-stage.css", "utf8")).toContain("html.rz-spectrum.rz-home-page .rz-ft");
     expect(workCss).toContain("scroll-snap-type: x proximity");
     expect(home).toContain('id="work"');
     expect(home).toContain('id="home-tiles"');
@@ -143,6 +149,20 @@ describe("cover manifest", () => {
     expect(home).not.toContain("—");
     expect(heroJs).toContain("New from ");
     expect(heroJs).toContain("cleanCopy");
+    // Signed-out card leads with project access. What's on rotates, and Cozal's newest is Angels in the Snow.
+    expect(home).toContain("Working with Rhozeland?");
+    expect(home).toContain("Sign in to check on your project.");
+    expect(home).toContain("New from Cozal: Angels in the Snow");
+    expect(home).not.toContain("New from Cozal: Sefra");
+    expect(heroJs).toContain("angels-in-the-snow-cozal");
+    expect(heroJs).toContain("lucky-charm-carina");
+    expect(home).toContain("What's on");
+    expect(heroCss).toContain("studio-card-ticker-label");
+    // The live ticker still leads with Sefra, so the card no longer reads news_ticker_items.
+    expect(heroJs).not.toContain("news_ticker_items");
+    expect(heroJs).toContain("5000");
+    expect(heroJs).toContain("prefers-reduced-motion");
+    expect(readFileSync("public/portfolio-projects.json", "utf8")).toContain("lucky-charm-carina");
     expect(home).toContain("data-make=\"Film\"");
     expect(readFileSync("public/home-work.css", "utf8")).toContain("clamp(56px, 8vw, 120px)");
     expect(heroCss).toContain("max-height: 120px");

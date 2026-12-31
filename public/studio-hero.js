@@ -170,31 +170,62 @@
         link.removeAttribute("rel");
       }
     }
-    function newsFallback() {
-      return fetch("/portfolio-projects.json").then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) {
-        var row = Array.isArray(rows) ? rows[0] : null;
-        if (!row) return;
-        applyNews(newsLine(row), "/project/" + row.slug);
-      }).catch(function () {});
+    // Hard-pin the signed-out rotation. The news ticker currently leads with Sefra, which is not Cozal's newest release.
+    var NEWS = [
+      { text: "New from Cozal: Angels in the Snow", href: "/project/angels-in-the-snow-cozal", slug: "angels-in-the-snow-cozal" },
+      { text: "New from Carina: Lucky Charm", href: "/project/lucky-charm-carina", slug: "lucky-charm-carina" }
+    ];
+    var newsAt = 0;
+    var newsTimer = 0;
+    var newsPaused = false;
+    function showNews(index) {
+      var item = NEWS[index];
+      var link = document.getElementById("studio-card-news");
+      if (!item || !link) return;
+      newsAt = index;
+      // Crossfade the line. Reduced motion swaps the text with no fade.
+      if (reduce) {
+        applyNews(item.text, item.href);
+        return;
+      }
+      link.classList.add("is-fading");
+      window.setTimeout(function () {
+        applyNews(item.text, item.href);
+        link.classList.remove("is-fading");
+      }, 220);
     }
-    // A YouTube news link opens the matching project page when that release is already on the site.
-    function localNews(href) {
-      var next = safeHref(href);
-      return fetch("/portfolio-projects.json").then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) {
-        var list = Array.isArray(rows) ? rows : [];
-        var hit = next ? list.find(function (row) { return row && row.source_url === next; }) : null;
-        return { href: hit && hit.slug ? "/project/" + hit.slug : next, row: hit || null };
-      }).catch(function () { return { href: next, row: null }; });
+    function startNews() {
+      if (card.classList.contains("is-signed") || !NEWS.length) return;
+      applyNews(NEWS[0].text, NEWS[0].href);
+      // Reduced motion still rotates, with no fade. One item has nothing to rotate.
+      if (NEWS.length < 2) return;
+      window.clearInterval(newsTimer);
+      newsTimer = window.setInterval(function () {
+        if (newsPaused || card.classList.contains("is-signed") || card.classList.contains("is-min")) return;
+        showNews((newsAt + 1) % NEWS.length);
+      }, 5000);
     }
-    fetch(API + "news_ticker_items?select=label,headline,href,sort_order&is_active=eq.true&order=sort_order.asc&limit=1", {
-      headers: { apikey: ANON, Authorization: "Bearer " + ANON }
-    }).then(function (r) { return r.ok ? r.json() : []; }).then(function (items) {
-      var item = Array.isArray(items) && items[0];
-      if (!item || card.classList.contains("is-signed")) return newsFallback();
-      return localNews(item.href).then(function (found) {
-        applyNews(newsLine(found.row, item.headline || item.label), found.href);
+    // First paint already names Angels in the Snow. Start the rotation before the archive check returns.
+    startNews();
+    function pauseNews(on) { newsPaused = on; }
+    card.addEventListener("pointerenter", function () { pauseNews(true); });
+    card.addEventListener("pointerleave", function () { pauseNews(false); });
+    card.addEventListener("focusin", function () { pauseNews(true); });
+    card.addEventListener("focusout", function (event) {
+      if (!card.contains(event.relatedTarget)) pauseNews(false);
+    });
+    // Keep only pinned items that still exist in the public archive.
+    fetch("/portfolio-projects.json").then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) {
+      var list = Array.isArray(rows) ? rows : [];
+      NEWS = NEWS.filter(function (item) {
+        return list.some(function (row) { return row && row.slug === item.slug; });
       });
-    }).catch(newsFallback);
+      if (!NEWS.length) {
+        var row = list[0];
+        if (row) NEWS = [{ text: newsLine(row), href: "/project/" + row.slug, slug: row.slug }];
+      }
+      startNews();
+    }).catch(startNews);
 
     function firstName(sess) {
       var meta = sess && sess.user && sess.user.user_metadata || {};
@@ -230,6 +261,8 @@
     }
     function paintSigned(sess, projects, points) {
       card.classList.add("is-signed");
+      card.setAttribute("aria-label", "Welcome back");
+      window.clearInterval(newsTimer);
       if (kicker) kicker.textContent = "Welcome back, " + firstName(sess);
       var html = "";
       // One project line. Phone CSS hides the next-step note so the card stays short over the studio.

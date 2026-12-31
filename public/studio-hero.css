@@ -172,13 +172,14 @@ html.dark.rz-paper .paper #homepage-title {
   z-index: 5;
   width: min(300px, calc(100% - 36px));
   padding: 12px 12px 10px;
-  border-radius: 16px;
+  /* Frosted glass stays on this card. 24px corners and a 22px blur match the homepage curve pass. */
+  border-radius: 24px;
   border: 1px solid rgba(255, 255, 255, 0.62);
   background: rgba(244, 246, 247, 0.82);
   color: #231F20;
   box-shadow: 0 16px 40px rgba(22, 19, 20, 0.18);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  backdrop-filter: blur(22px) saturate(140%);
   pointer-events: auto;
 }
 .studio-card-top {
@@ -201,6 +202,21 @@ html.dark.rz-paper .paper #homepage-title {
 .studio-card-body { display: grid; gap: 8px; margin-top: 8px; }
 .studio-card.is-min { width: auto; padding: 8px 12px; border-radius: 999px; }
 .studio-card.is-min .studio-card-body { display: none; }
+.studio-card-sub {
+  margin: 0;
+  color: rgba(35, 31, 32, 0.78);
+  font: 400 13px/1.3 Inter, Arial, sans-serif;
+}
+.studio-card-ticker {
+  display: grid;
+  gap: 2px;
+}
+.studio-card-ticker-label {
+  color: rgba(35, 31, 32, 0.62);
+  font: 500 11px/1.2 Inter, Arial, sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
 .studio-card-news,
 .studio-card-project,
 .studio-card-points {
@@ -209,6 +225,11 @@ html.dark.rz-paper .paper #homepage-title {
   font: 500 14px/1.35 Inter, Arial, sans-serif;
   text-decoration: none;
 }
+/* What's on crossfades between items. Hover and focus pause the timer in the script. */
+.studio-card-news {
+  transition: opacity 220ms ease;
+}
+.studio-card-news.is-fading { opacity: 0; }
 /* Points sit in a small chip beside the project action. */
 .studio-card.is-signed .studio-card-points {
   display: inline-flex;
@@ -256,12 +277,15 @@ html.dark.rz-paper .studio-card {
     right: 16px;
     bottom: 176px;
     width: auto;
+    /* Phone card stays under 120px so the lobby and the headline still show. */
     max-height: 120px;
-    padding: 8px 10px;
+    padding: 6px 10px 6px;
     overflow: hidden;
   }
-  .studio-card-body { gap: 6px; margin-top: 6px; }
+  .studio-card-body { gap: 4px; margin-top: 4px; }
   .studio-card-kicker { font-size: 12px; }
+  .studio-card-sub { font-size: 12px; line-height: 1.2; }
+  .studio-card-ticker-label { font-size: 10px; }
   .studio-card-news,
   .studio-card-project {
     font-size: 13px;
@@ -270,9 +294,9 @@ html.dark.rz-paper .studio-card {
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  /* Phone keeps one project line. The next step stays on the wider card. */
-  .studio-card-project .studio-card-next,
-  .studio-card-start { display: none; }
+  /* Phone keeps one project line. The next step stays on the wider card. Start a project stays as a small link. */
+  .studio-card-project .studio-card-next { display: none; }
+  .studio-card:not(.is-signed) .studio-card-start { display: inline; }
   .studio-card-signin { min-height: 28px; padding: 0 10px; font-size: 12px; }
   .studio-card.is-signed .studio-card-actions { justify-content: space-between; }
 }
@@ -342,6 +366,7 @@ html.dark.rz-paper .studio-card {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .studio-card-news { transition: none; }
   .studio-frame {
     display: none;
   }

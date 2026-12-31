@@ -21,10 +21,10 @@ export const COVERS: Record<string, CoverEntry> = {
     "focal": "42% 40%"
   },
   "runners-club": {
-    // Outdoor 16:9 still and loop. The old red portrait crop is off the public cards. This still is a clean outdoor frame, with no left-edge smear.
+    // Sprint toward camera. The poster is the 4:5 card crop so both faces stay in the homepage tile.
     "poster": "/covers/runners-club.webp",
     "hero": "/covers/runners-club-16x9.webp",
-    "focal": "42% 42%",
+    "focal": "50% 42%",
     "loop": "/covers/runners-club.mp4",
     "loop16x9": "/covers/runners-club-16x9.mp4"
   },
@@ -32,7 +32,7 @@ export const COVERS: Record<string, CoverEntry> = {
     // Shelter frame of Cozal, face fully in the card. The megaphone close-up cut the profile and hid the eyes.
     "poster": "/covers/sefra-cozal.webp",
     "hero": "/covers/sefra-cozal-16x9.webp",
-    "focal": "50% 42%",
+    "focal": "50% 32%",
     // Project header keeps the full Sefra film. The homepage hero plays the shorter shelter loop.
     "loop": "/covers/sefra-cozal-16x9.mp4",
     "loop16x9": "/covers/sefra-cozal-16x9.mp4"
@@ -324,8 +324,10 @@ export const COVERS: Record<string, CoverEntry> = {
     "focal": "72% 40%"
   },
   "ebay-live": {
+    // Graded Pikachu close-up. Cards and the hand stay in frame. The 6s cut is the hover and header loop.
     "poster": "/covers/ebay-live.webp",
     "hero": "/covers/ebay-live-16x9.webp",
+    "focal": "50% 38%",
     "loop": "/covers/ebay-live.mp4",
     "loop16x9": "/covers/ebay-live-16x9.mp4"
   },

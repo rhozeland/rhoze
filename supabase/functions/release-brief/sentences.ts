@@ -1,5 +1,6 @@
-// Copy of DESCRIPTION_MAX and completeSentences in src/lib/description-limit.ts: functions cannot import from src/.
-export const DESCRIPTION_MAX = 2000;
+// completeSentences mirrors src/lib/description-limit.ts; the limit comes from the backend copy.
+import { DESCRIPTION_MAX } from "../_shared/project-description.ts";
+export { DESCRIPTION_MAX };
 
 /** Generated text that runs long keeps only whole sentences. Returns "" when not even one fits. */
 export function completeSentences(text: string, max = DESCRIPTION_MAX) {

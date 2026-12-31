@@ -1,11 +1,10 @@
 /**
  * The one limit for a project's description (releases.answers.description).
- * The database holds the same number in releases_description_max_length, and
- * supabase/functions/release-brief/sentences.ts keeps a copy for generated text.
+ * supabase/functions/_shared/project-description.ts keeps the backend copy.
  */
-export const DESCRIPTION_MAX = 2000;
+export const DESCRIPTION_MAX = 4000;
 
-/** Counted like the database counts, so an emoji is one character. Ends are trimmed because saves trim them. */
+/** Count Unicode characters so an emoji is one character. Ends are trimmed because saves trim them. */
 export const descriptionLength = (text: string) => Array.from(text.trim()).length;
 
 export const descriptionCount = (text: string) =>

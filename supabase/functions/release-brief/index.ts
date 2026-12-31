@@ -1,13 +1,14 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "npm:zod@3";
 import { completeSentences } from "./sentences.ts";
+import { DESCRIPTION_SEED_MAX } from "../_shared/project-description.ts";
 
 const Body = z.object({
   title: z.string().trim().min(1).max(120),
   project_type: z.enum(["artist", "brand"]).default("artist"),
   audience: z.string().trim().max(300).default(""),
-  // The notes and the description together, so larger than one description.
-  seed: z.string().trim().max(8000).default(""),
+  // Up to 4,000 characters of notes + two newlines + a 4,000-character description.
+  seed: z.string().trim().max(DESCRIPTION_SEED_MAX).default(""),
 });
 
 const json = (b: unknown, status = 200) =>

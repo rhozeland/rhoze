@@ -301,12 +301,14 @@ window.rzIsArchiveOnly = function(){
 })();
 
 
-// One bright look for everyone (owner ruling Dec 13 2026): public pages have no light/dark switch. Only the team portal keeps one.
+// Public pages follow the saved theme, or the OS when nothing is saved. rz-theme.js paints that before first paint.
 (function() {
   function applyTheme() {
-    // Review URL keeps dark on public pages so contrast can be checked. There is still no public switch.
-    var reviewDark = /(?:^|[?&])theme=dark(?:&|$)/.test(location.search);
-    document.documentElement.classList.toggle('dark', reviewDark);
+    if (window.rzApplyTheme) window.rzApplyTheme();
+    else {
+      var reviewDark = /(?:^|[?&])theme=dark(?:&|$)/.test(location.search);
+      document.documentElement.classList.toggle('dark', reviewDark);
+    }
   }
   applyTheme();
   window.applyTheme = applyTheme;

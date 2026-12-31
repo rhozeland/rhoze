@@ -140,7 +140,10 @@ function CollectionCarousel({
         const off = wrapOffset(i, posRef.current, n);
         const pose = cardPose(off, phone);
         el.style.transform = `translate(-50%, -50%) translateX(${pose.shift}%) scale(${pose.scale}) rotateY(${pose.rotateY}deg)`;
-        el.style.opacity = String(pose.opacity);
+        // Fade the picture, not the title. Side-card labels still have to clear contrast.
+        el.style.opacity = "1";
+        const art = el.querySelector<HTMLElement>(".rz-store-art");
+        if (art) art.style.opacity = String(pose.opacity);
         el.style.zIndex = String(pose.z);
         el.style.pointerEvents = Math.abs(off) > 1.25 ? "none" : "auto";
       });
@@ -300,7 +303,7 @@ function CollectionCarousel({
                   draggable={false}
                   decoding="async"
                   loading={i === 0 ? "eager" : "lazy"}
-                  fetchPriority={i === 0 ? "high" : "auto"}
+                  {...{ fetchpriority: i === 0 ? "high" : "auto" }}
                 />
               </span>
               <span className="rz-store-title">{collection.title}</span>

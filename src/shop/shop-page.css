@@ -86,7 +86,7 @@ html:not(.site-embedded) body:has(.site-nav) .rz-flow.rz-shop2-shell{overflow:vi
   text-transform:uppercase;text-align:center;line-height:1;color:#fff;
 }
 /* Solid white plus a shadow so the count stays readable on pale product photos. */
-.rz-store-meta{font-size:13px;font-weight:600;letter-spacing:.06em;opacity:1;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.65)}
+.rz-store-meta{font-size:13px;font-weight:600;letter-spacing:.06em;opacity:1;color:#231F20;text-shadow:none}
 .rz-store-dots{position:absolute;left:50%;bottom:34px;translate:-50% 0;display:flex;gap:10px;z-index:20}
 .rz-store-dot{
   position:relative;width:36px;height:5px;padding:0;border:0;border-radius:5px;background:#ffffff47;
@@ -271,3 +271,39 @@ html.rz-spectrum:has(.rz-shop2-shell) :is(canvas.spectrum-bg, .spectrum-veil){di
 .rz-store-buy.is-line{background:rgba(255,255,255,.62);color:#231F20}
 .rz-shop2 :is(a,button):focus-visible{outline-color:#231F20}
 .rz-store-art img{filter:drop-shadow(0 24px 36px rgba(35,31,32,.18))}
+/* Dark shop keeps the same layout on ink, with light type and solid controls. */
+html.dark .rz-shop2,
+html.dark .rz-store-card,
+html.dark .rz-store-title,
+html.dark .rz-store-meta,
+html.dark .rz-store-collhead h1,
+html.dark .rz-store-collhead p,
+html.dark .rz-store-piece,
+html.dark .rz-store-empty,
+html.dark .rz-store-dialog,
+html.dark .rz-store-drawer,
+html.dark .rz-store-dialog-copy h2,
+html.dark .rz-store-link,
+html.dark .rz-store-lines p,
+html.dark .rz-store-drawer footer p,
+html.dark .rz-store-hud,
+html.dark .rz-shop2-shell.rz-flow{color:#F4F6F7}
+html.dark .rz-store-back,
+html.dark .rz-store-close,
+html.dark .rz-store-qty button,
+html.dark .rz-store-buy.is-line,
+html.dark .rz-store-field select{
+  background:rgba(34,30,31,.88);
+  color:#F4F6F7;
+}
+html.dark .rz-store-dialog,
+html.dark .rz-store-drawer{
+  background:rgba(34,30,31,.94);
+  color:#F4F6F7;
+  border-color:rgba(244,246,247,.2);
+}
+html.dark .rz-store-dot{background:rgba(244,246,247,.28)}
+html.dark .rz-store-dot::after{background:#F4F6F7}
+html.dark .rz-store-buy{background:#F4F6F7;color:#231F20}
+html.dark .rz-store-thumbs button.is-on{border-color:#F4F6F7;background:rgba(244,246,247,.16)}
+html.dark .rz-shop2 :is(a,button):focus-visible{outline-color:#FAE704}

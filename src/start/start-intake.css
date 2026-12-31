@@ -273,3 +273,51 @@ html.rz-start .spectrum-bg { position: fixed; height: 100% !important; min-heigh
 @media (prefers-reduced-motion: reduce) {
   .rz-start-title { transition: none; }
 }
+
+/* Dark Start sits on ink. Light type and controls stay above 4.5:1. */
+html.dark .rz-flow.rz-lab.rz-start,
+html.dark .rz-start-title,
+html.dark .rz-start-ask input,
+html.dark .rz-start-ask textarea,
+html.dark .rz-start-ask.is-filled .rz-start-mark,
+html.dark .rz-start-done h1,
+html.dark .rz-start-done .rz-pending,
+html.dark .rz-start-done .rz-pending h1,
+html.dark .rz-start-done .rz-pending p,
+html.dark .rz-start-done .rz-pending-brief,
+html.dark .rz-start .rz-auth-inline,
+html.dark .rz-start-recap span,
+html.dark .rz-start .rz-modal,
+html.dark .rz-start .rz-modal .ghost { color: #F4F6F7; }
+html.dark .rz-start-title em,
+html.dark .rz-start-mark,
+html.dark .rz-start-back,
+html.dark .rz-start-icon,
+html.dark .rz-start-count,
+html.dark .rz-start-quiet,
+html.dark .rz-start-done h1 em,
+html.dark .rz-start-done p,
+html.dark .rz-start .rz-auth-inline p,
+html.dark .rz-start .rz-auth-inline label,
+html.dark .rz-start .rz-note,
+html.dark .rz-start-choice span,
+html.dark .rz-start-recap b,
+html.dark .rz-start-empty span { color: #C8C2C3; }
+html.dark .rz-start-ask input,
+html.dark .rz-start-ask textarea { caret-color: #F4F6F7; }
+html.dark .rz-start-ask input::placeholder,
+html.dark .rz-start-ask textarea::placeholder,
+html.dark .rz-start-quiet::placeholder { color: #C8C2C3; }
+html.dark .rz-start-next,
+html.dark .rz-start .rz-btn.pri,
+html.dark .rz-start-done .rz-pill { background: #F4F6F7; color: #231F20; -webkit-text-fill-color: #231F20; }
+html.dark .rz-start .rz-in,
+html.dark .rz-start .rz-auth-inline input,
+html.dark .rz-start .rz-btn,
+html.dark .rz-start-done .rz-pending-brief {
+  background: rgba(34, 30, 31, 0.88);
+  color: #F4F6F7;
+  border-color: rgba(244, 246, 247, 0.28);
+}
+html.dark .rz-start .rz-modal { background: #221E1F; }
+html.dark .rz-start-error { color: #FFB4B4; }

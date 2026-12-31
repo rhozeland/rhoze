@@ -304,20 +304,76 @@
   window.addEventListener("resize", progress);
 
   if (!canvas) return;
-  var g = !reduce && canvas.getContext("webgl", { alpha: false });
+  var g = canvas.getContext("webgl", { alpha: false, antialias: false });
+  function paintFallback() {
+    // If WebGL is missing, keep a still field in the same ink, blue, and yellow family.
+    canvas.style.background = document.documentElement.classList.contains("dark")
+      ? "radial-gradient(120% 80% at 70% 80%, #3d4a38 0%, #1c2830 42%, #161314 100%)"
+      : "radial-gradient(120% 80% at 30% 20%, #FBFCFD 0%, #CAE2EF 46%, #F4E8B3 100%)";
+  }
   if (!g) {
-    // Both themes stay on the ink ground when the shader cannot run.
-    canvas.style.background = "#161314";
+    paintFallback();
     return;
   }
   var gv = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
-  // Ink ground in both themes. One soft yellow bloom rises from the bottom, a second follows the pointer, and grain keeps the field from looking flat.
-  var gf = "precision mediump float;uniform vec2 uRes;uniform float uTime;uniform vec2 uMouse;uniform float uScroll;uniform float uOpen;float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}void main(){vec2 uv=gl_FragCoord.xy/uRes;float rise=smoothstep(1.05,.12,uv.y+sin(uTime*.12+uScroll)*.04);float d=distance(uv,uMouse);float glow=smoothstep(.58,.0,d);vec3 ink=vec3(.086,.075,.078);vec3 gold=vec3(.98,.906,.016);vec3 col=ink;col+=gold*rise*(.22+.16*uOpen);col+=gold*glow*(.28+.14*uOpen);col+=(hash(gl_FragCoord.xy+uTime)-.5)*.06;gl_FragColor=vec4(col,1.);}";
-  function shader(type, src) { var s = g.createShader(type); g.shaderSource(s, src); g.compileShader(s); return s; }
+  // Same white, blue, and yellow mesh as /work. Dark mode folds those colours into ink. No rainbow.
+  var gf = [
+    "precision mediump float;",
+    "uniform vec2 uRes;uniform float uTime;uniform vec2 uMouse;uniform float uScroll;uniform float uOpen;uniform float uDark;",
+    "float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}",
+    "float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}",
+    "float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*noise(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v;}",
+    "void main(){",
+    "vec2 uv=gl_FragCoord.xy/uRes;float asp=uRes.x/uRes.y;",
+    "vec2 p=(uv-.5)*vec2(asp,1.);",
+    "float t=uTime*.045+uScroll*.08;",
+    // Cursor bends the field like glass, so the mesh follows the pointer without a hard spotlight.
+    "vec2 m=(uMouse-.5)*vec2(asp,1.);",
+    "float pull=smoothstep(.72,.0,distance(p,m));",
+    "p+=normalize(p-m+0.0001)*pull*.045;",
+    "vec2 q=vec2(fbm(p*.92+vec2(t,-t*.58)),fbm(p*.92+vec2(4.1,1.6)-t*.46));",
+    "vec2 r=vec2(fbm(p*.92+2.85*q+vec2(1.4,8.6)+t*.26),fbm(p*.92+2.85*q.yx+vec2(7.8,2.4)-t*.21));",
+    "float field=fbm(p*.70+3.15*r);",
+    "float fold=fbm(p*.52+2.35*r.yx+vec2(-t*.16,t*.12));",
+    "float silk=sin((p.x*1.55+p.y*1.05+r.x*2.8)*2.35+t*1.35);",
+    "float band=smoothstep(.18,.74,field+silk*.12);",
+    "float wash=smoothstep(.26,.78,fold+silk*.06);",
+    "vec3 white=vec3(.984,.988,.992);",
+    "vec3 blue=vec3(.690,.839,.918);",
+    "vec3 blueSoft=vec3(.792,.886,.937);",
+    "vec3 yellow=vec3(.957,.910,.702);",
+    "vec3 ink=vec3(.086,.075,.078);",
+    "vec3 light=white;",
+    "light=mix(light,blueSoft,band*.62);",
+    "light=mix(light,blue,smoothstep(.42,.90,field)*.40);",
+    "light=mix(light,yellow,wash*.46);",
+    "light=mix(light,blueSoft,smoothstep(.52,.92,field*.55+fold*.55)*.22);",
+    "vec3 dark=ink;",
+    "dark=mix(dark,vec3(.18,.28,.34),band*.72);",
+    "dark=mix(dark,blue*.62,smoothstep(.36,.90,field)*.55);",
+    "dark=mix(dark,yellow*.42,wash*.48);",
+    "dark+=yellow*pull*(.08+.05*uOpen);",
+    "vec3 col=mix(light,dark,uDark);",
+    "float glass=pow(pull,1.6)*(.10+.06*uOpen);",
+    "col+=mix(white,blueSoft,uDark)*glass;",
+    "col+=(hash(gl_FragCoord.xy+uTime)-.5)*.028;",
+    "gl_FragColor=vec4(col,1.);",
+    "}"
+  ].join("");
+  function shader(type, src) {
+    var s = g.createShader(type);
+    g.shaderSource(s, src);
+    g.compileShader(s);
+    return s;
+  }
   var prog = g.createProgram();
   g.attachShader(prog, shader(g.VERTEX_SHADER, gv));
   g.attachShader(prog, shader(g.FRAGMENT_SHADER, gf));
   g.linkProgram(prog);
+  if (!g.getProgramParameter(prog, g.LINK_STATUS)) {
+    paintFallback();
+    return;
+  }
   g.useProgram(prog);
   g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer());
   g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
@@ -325,22 +381,53 @@
   g.enableVertexAttribArray(loc);
   g.vertexAttribPointer(loc, 2, g.FLOAT, false, 0, 0);
   var mouse = [0.72, 0.48];
+  var visible = true;
+  var raf = 0;
+  var coarse = window.matchMedia && matchMedia("(pointer: coarse)").matches;
   stage.addEventListener("pointermove", function (event) {
     var box = stage.getBoundingClientRect();
     mouse = [(event.clientX - box.left) / box.width, 1 - (event.clientY - box.top) / box.height];
   });
-  function frame(now) {
-    var dpr = Math.min(devicePixelRatio || 1, 1.25);
-    canvas.width = Math.floor(stage.clientWidth * dpr);
-    canvas.height = Math.floor(stage.clientHeight * dpr);
+  function draw(now) {
+    var dpr = Math.min(devicePixelRatio || 1, coarse ? 1 : 1.25);
+    var w = Math.max(1, Math.floor(stage.clientWidth * dpr));
+    var h = Math.max(1, Math.floor(stage.clientHeight * dpr));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
     g.viewport(0, 0, canvas.width, canvas.height);
     g.uniform2f(g.getUniformLocation(prog, "uRes"), canvas.width, canvas.height);
-    g.uniform1f(g.getUniformLocation(prog, "uTime"), now * 0.001);
+    g.uniform1f(g.getUniformLocation(prog, "uTime"), reduce ? 0 : now * 0.001);
     g.uniform2f(g.getUniformLocation(prog, "uMouse"), mouse[0], mouse[1]);
     g.uniform1f(g.getUniformLocation(prog, "uScroll"), window.scrollY * 0.00045);
     g.uniform1f(g.getUniformLocation(prog, "uOpen"), Number(stage.style.getPropertyValue("--open") || 0));
+    g.uniform1f(g.getUniformLocation(prog, "uDark"), document.documentElement.classList.contains("dark") ? 1 : 0);
     g.drawArrays(g.TRIANGLES, 0, 3);
-    requestAnimationFrame(frame);
   }
-  requestAnimationFrame(frame);
+  function frame(now) {
+    raf = 0;
+    if (!visible || document.hidden || reduce) return;
+    draw(now);
+    raf = requestAnimationFrame(frame);
+  }
+  function kick() {
+    if (reduce) {
+      draw(0);
+      return;
+    }
+    if (!raf && visible && !document.hidden) raf = requestAnimationFrame(frame);
+  }
+  if ("IntersectionObserver" in window) {
+    var stageIo = new IntersectionObserver(function (entries) {
+      visible = !!(entries[0] && entries[0].isIntersecting);
+      if (visible) kick();
+    }, { threshold: 0.05 });
+    stageIo.observe(stage);
+  }
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) kick(); });
+  window.addEventListener("resize", function () { draw(performance.now()); });
+  // Theme can change after first paint. Reduced motion still redraws the still frame.
+  new MutationObserver(function () { draw(performance.now()); }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  kick();
 })();

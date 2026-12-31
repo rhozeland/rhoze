@@ -3,7 +3,7 @@
 <head>
   <!-- YouTube refuses a player with no Referer (error 153). Bunny clips set their own policy on the element. -->
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-<script>!function(){document.documentElement.classList.remove('dark');}();</script>
+<script src="/rz-theme.js"></script>
 <!--URL-CLEAN--><script>!function(){try{var p=location.pathname;if(/\.html$/i.test(p)){var clean=p.replace(/\.html$/i,"")||"/";history.replaceState(null,"",clean+location.search+location.hash);}}catch(e){}}();</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -79,7 +79,7 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><path d="M16 3h5v5"></path><path d="M4 20 21 3"></path><path d="M21 16v5h-5"></path><path d="m15 15 6 6"></path><path d="M4 4h5"></path><path d="m9 4 3 3"></path></svg>
             </button>
           <div class="svc-strip-chips" role="group" aria-label="Filter by service">
-            <button class="svc-chip is-active" type="button" data-svc="portfolio">
+            <button class="svc-chip is-active" type="button" data-svc="portfolio" aria-label="All projects">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
               <span>All</span>
             </button>

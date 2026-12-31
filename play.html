@@ -1,11 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script src="/rz-theme.js"></script>
   <script>
     (function () {
-      // Public Play stays on the bright look. ?theme=dark is the contrast review URL.
-      var reviewDark = /(?:^|[?&])theme=dark(?:&|$)/.test(location.search);
-      document.documentElement.classList.toggle("dark", reviewDark);
       document.documentElement.classList.add("rz-play-page");
     })();
   </script>

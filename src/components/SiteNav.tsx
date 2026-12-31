@@ -116,12 +116,9 @@ export default function SiteNav({ extra, signIn, signedIn = false, flux = false 
     return () => data.subscription.unsubscribe();
   }, [signIn]);
   useEffect(() => {
-    // Public pages stay light. About and the podcast keep the saved theme, Play keeps a host dark class, and ?theme=dark is the review URL.
-    const path = location.pathname;
-    const keepsStoryTheme = path.startsWith("/about") || path.startsWith("/podcast");
-    const playPage = /^\/play(?:\.html)?\/?$/.test(path);
-    const reviewDark = /(?:^|[?&])theme=dark(?:&|$)/.test(location.search);
-    if (!path.startsWith("/team") && !keepsStoryTheme && !playPage && !reviewDark) document.documentElement.classList.remove("dark"); // the team portal keeps its own switch
+    // Re-apply the saved or OS theme after mount so a client route cannot drop dark mode.
+    const apply = (window as Window & { rzApplyTheme?: () => void }).rzApplyTheme;
+    if (apply) apply();
   }, []);
   useEffect(() => {
     // Glass while the bar is still on the opening picture. A solid pill once that picture is gone.

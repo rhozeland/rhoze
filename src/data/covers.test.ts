@@ -140,6 +140,12 @@ describe("cover manifest", () => {
     expect(home).not.toContain("Indoléstic");
     expect(home).not.toContain("ROI");
     expect(home.toLowerCase()).not.toContain("music video");
+    expect(home).not.toContain("—");
+    expect(heroJs).toContain("New from ");
+    expect(heroJs).toContain("cleanCopy");
+    expect(home).toContain("data-make=\"Film\"");
+    expect(readFileSync("public/home-work.css", "utf8")).toContain("clamp(56px, 8vw, 120px)");
+    expect(heroCss).toContain("max-height: 120px");
     expect(readFileSync("public/portfolio-projects.json", "utf8")).toContain("angels-in-the-snow-cozal");
     expect(readFileSync("public/portfolio-projects.json", "utf8")).toContain("perfection-monee-fingaz-1cuzzmn");
     expect(readFileSync("src/create/case-study.ts", "utf8")).toContain("VgO4GVnQhhI");

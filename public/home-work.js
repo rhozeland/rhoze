@@ -176,20 +176,23 @@
     var t = Math.max(0, Math.min(1, raw));
     stage.style.setProperty("--open", reduce ? "1" : t.toFixed(3));
     stage.classList.toggle("is-open", t > 0.35 || reduce);
+    // Headline and tiles play once, the first time the stage is mostly on screen.
+    if (t > 0.35 || reduce) stage.classList.add("is-in");
   }
   progress();
   window.addEventListener("scroll", progress, { passive: true });
   window.addEventListener("resize", progress);
 
   if (!canvas) return;
-  var dark = function () { return document.documentElement.classList.contains("dark"); };
   var g = !reduce && canvas.getContext("webgl", { alpha: false });
   if (!g) {
-    canvas.style.background = dark() ? "#221E1F" : "#F7F1C8";
+    // Both themes stay on the ink ground when the shader cannot run.
+    canvas.style.background = "#161314";
     return;
   }
   var gv = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
-  var gf = "precision mediump float;uniform vec2 uRes;uniform float uTime;uniform vec2 uMouse;uniform float uScroll;uniform float uDark;uniform float uOpen;float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}void main(){vec2 uv=gl_FragCoord.xy/uRes;float d=distance(uv,uMouse);float wave=sin((uv.x*2.6+uv.y*1.3+uTime*.16+uScroll*.8))*0.5+0.5;float fold=sin((uv.y*3.4-uv.x*1.5-uTime*.11))*0.5+0.5;float glow=smoothstep(.58,.0,d);vec3 ink=vec3(.137,.122,.125);vec3 paper=vec3(.98,.98,.97);vec3 gold=vec3(.98,.906,.016);vec3 base=mix(paper,ink,uDark);vec3 col=base;col=mix(col,gold,(.12+.30*uOpen)*wave+.18*glow);col=mix(col,mix(ink,paper,uDark),.10*fold*(.35+.65*uOpen));col+=(hash(gl_FragCoord.xy)-.5)*.028;gl_FragColor=vec4(col,1.);}";
+  // Ink ground in both themes. A yellow bloom follows the cursor, scroll moves a soft wave, and grain keeps the field from looking flat.
+  var gf = "precision mediump float;uniform vec2 uRes;uniform float uTime;uniform vec2 uMouse;uniform float uScroll;uniform float uOpen;float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}void main(){vec2 uv=gl_FragCoord.xy/uRes;float d=distance(uv,uMouse);float wave=sin((uv.x*2.4+uv.y*1.2+uTime*.14+uScroll*.9))*0.5+0.5;float glow=smoothstep(.72,.0,d);vec3 ink=vec3(.086,.075,.078);vec3 gold=vec3(.98,.906,.016);vec3 col=ink;col+=gold*glow*(.42+.28*uOpen);col+=gold*wave*.035;col+=(hash(gl_FragCoord.xy+uTime)-.5)*.07;gl_FragColor=vec4(col,1.);}";
   function shader(type, src) { var s = g.createShader(type); g.shaderSource(s, src); g.compileShader(s); return s; }
   var prog = g.createProgram();
   g.attachShader(prog, shader(g.VERTEX_SHADER, gv));
@@ -215,7 +218,6 @@
     g.uniform1f(g.getUniformLocation(prog, "uTime"), now * 0.001);
     g.uniform2f(g.getUniformLocation(prog, "uMouse"), mouse[0], mouse[1]);
     g.uniform1f(g.getUniformLocation(prog, "uScroll"), window.scrollY * 0.00045);
-    g.uniform1f(g.getUniformLocation(prog, "uDark"), dark() ? 1 : 0);
     g.uniform1f(g.getUniformLocation(prog, "uOpen"), Number(stage.style.getPropertyValue("--open") || 0));
     g.drawArrays(g.TRIANGLES, 0, 3);
     requestAnimationFrame(frame);

@@ -563,7 +563,7 @@ export default function ClientDashboard() {
 
       {!activeProject ? (
         <div className="rounded-2xl border border-dashed border-border bg-card/40 p-4 sm:p-6 text-sm text-muted-foreground">
-          You don't have an active project yet. Pick a subscription tier or scope a project above to get started — your project ledger appears here the moment you book.
+          You don't have an active project yet. Pick a subscription tier or scope a project above to get started. Your project ledger appears here the moment you book.
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
@@ -1002,7 +1002,7 @@ export default function ClientDashboard() {
               </Button>
             </div>
             <p className="text-[10px] text-muted-foreground">
-              Attach images, PDFs, or audio (25 MB max) — or paste a Google Drive link to embed.
+              Attach images, PDFs, or audio (25 MB max), or paste a Google Drive link to embed.
             </p>
           </form>
         </DialogContent>

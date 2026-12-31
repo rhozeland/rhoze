@@ -204,7 +204,7 @@ export default function DiscoverGlobe({ pins }: { pins: GlobePin[] }) {
               opacity: depth > -0.1 ? 1 : 0.25,
               pointerEvents: depth > -0.1 ? "auto" : "none",
             }}
-            aria-label={`${pin.title} — open spotlight`}
+            aria-label={`${pin.title}, open spotlight`}
             onClick={() => setActiveId(pin.id)}
           />
         ))}

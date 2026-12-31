@@ -209,6 +209,16 @@ html.dark.rz-paper .paper #homepage-title {
   font: 500 14px/1.35 Inter, Arial, sans-serif;
   text-decoration: none;
 }
+/* Points sit in a small chip beside the project action. */
+.studio-card.is-signed .studio-card-points {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: rgba(35, 31, 32, 0.08);
+  font-size: 12px;
+}
 .studio-card-project span {
   display: block;
   margin-top: 2px;
@@ -246,10 +256,25 @@ html.dark.rz-paper .studio-card {
     right: 16px;
     bottom: 176px;
     width: auto;
-    padding: 10px 12px 10px;
+    max-height: 120px;
+    padding: 8px 10px;
+    overflow: hidden;
   }
-  /* Phone keeps the signed-in card short so the lobby stays the picture. */
-  .studio-card.is-signed .studio-card-project:nth-of-type(2) { display: none; }
+  .studio-card-body { gap: 6px; margin-top: 6px; }
+  .studio-card-kicker { font-size: 12px; }
+  .studio-card-news,
+  .studio-card-project {
+    font-size: 13px;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* Phone keeps one project line. The next step stays on the wider card. */
+  .studio-card-project .studio-card-next,
+  .studio-card-start { display: none; }
+  .studio-card-signin { min-height: 28px; padding: 0 10px; font-size: 12px; }
+  .studio-card.is-signed .studio-card-actions { justify-content: space-between; }
 }
 /* Phone homepage bar. Solid paper, logo left, menu right. Content starts under it. */
 @media (max-width: 900px) {

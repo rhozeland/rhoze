@@ -60,7 +60,7 @@ export default function SubscribeSection({
           <Coins className="w-4 h-4 text-muted-foreground shrink-0" />
           <span className="text-sm flex-1 min-w-0">
             Shooting regularly? A retainer refreshes credits monthly and skips the queue
-            {cheapest && <span className="text-muted-foreground"> — from ${(cheapest.price_cents / 100).toFixed(0)}/mo CAD</span>}
+            {cheapest && <span className="text-muted-foreground">, from ${(cheapest.price_cents / 100).toFixed(0)}/mo CAD</span>}
           </span>
           <span className="text-xs underline underline-offset-4 shrink-0">See plans</span>
         </button>

@@ -92,7 +92,7 @@ function SupportInfo({ creator, tk, nextMs }: { creator: string; tk: string; nex
   ];
   if (nextMs) gets.push({ icon: Clock, t: "New unlocks at each milestone", d: `More opens as the work lands. Next up: ${nextMs}.` });
   const rules = [
-    { icon: LockKeyhole, t: "What stays locked", d: `Anything tagged "Holders only" — updates, media and files — stays blurred and out of the feed until your wallet holds at least one ${tk}.` },
+    { icon: LockKeyhole, t: "What stays locked", d: `Anything tagged "Holders only", including updates, media and files, stays blurred and out of the feed until your wallet holds at least one ${tk}.` },
     { icon: Wallet, t: "How access is checked", d: `Connect the wallet that holds ${tk} and sign a free message. No funds move, and Rhozeland never asks for a payment here.` },
     { icon: Check, t: "What's always open", d: "The pinned \"Behind the scenes update\" below needs nothing at all." },
     { icon: Clock, t: "How long you keep it", d: `Access stays open while your wallet holds ${tk}. Let it go and the feed closes again.` },
@@ -287,7 +287,7 @@ function Inner({ slug, connErr, setConnErr, embedded = false, project, owner = f
               <figure className="rz-note-card">
                 <Quote size={22} aria-hidden="true" />
                 {r.owner_note ? <blockquote>{r.owner_note}</blockquote> : <blockquote className="rz-note-empty">Pin a short note for your supporters.</blockquote>}
-                <figcaption>— {r.creator_name || "The creator"}{isOwner && <button className="rz-textlink" onClick={() => { setNoteText(r.owner_note || ""); setNoteErr(""); setNoteOpen(true); }}>{r.owner_note ? "Edit note" : "Add note"}</button>}</figcaption>
+                <figcaption>{r.creator_name || "The creator"}{isOwner && <button className="rz-textlink" onClick={() => { setNoteText(r.owner_note || ""); setNoteErr(""); setNoteOpen(true); }}>{r.owner_note ? "Edit note" : "Add note"}</button>}</figcaption>
               </figure>
             )}
             <div className="rz-board-grid" aria-label="Project mood board">
@@ -377,7 +377,7 @@ function Inner({ slug, connErr, setConnErr, embedded = false, project, owner = f
                   <li><Check size={12} aria-hidden="true" />Stems and project files</li>
                   <li><Check size={12} aria-hidden="true" />A Member badge, while you hold {tk}</li>
                 </ul>
-                <p className="rz-si-fine">Connecting a wallet doesn't buy anything — it only checks whether your wallet holds {tk}.</p>
+                <p className="rz-si-fine">Connecting a wallet doesn't buy anything. It only checks whether your wallet holds {tk}.</p>
                 {bal === "none" && <p className="rz-note">Connected, but you don't hold {tk} yet. Just bought it? <button className="rz-textlink" onClick={() => setBalTry((n) => n + 1)}>Check again</button></p>}
                 {bal === "loading" && <p className="rz-note">Checking your wallet…</p>}
                 {bal === "error" && <p className="rz-note">We couldn't check your wallet right now. <button className="rz-textlink" onClick={() => setBalTry((n) => n + 1)}>Retry</button></p>}

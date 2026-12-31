@@ -113,7 +113,7 @@
 
   <main class="main">
     <section class="panel spotlight">
-      <div class="hd"><span class="kicker">Project Spotlight</span><span class="sub" id="spot-index">01 / —</span></div>
+      <div class="hd"><span class="kicker">Project Spotlight</span><span class="sub" id="spot-index">01 / -</span></div>
       <div class="spot-body"><div class="spot-hero" id="spot-hero"></div><div class="spot-rail" id="spot-rail"></div></div>
     </section>
 
@@ -266,7 +266,7 @@ function applyLiveContent(){var spot=LIVE_CONTENT.project_spotlight;if(spot&&Arr
 function renderSchedule(items){var defaults=[{day:'SUN',title:'New Release · Video',time:'20:00 UTC'},{day:'MON',title:'89-32 Podcast · Live',time:'18:00 UTC'},{day:'TUE',title:'Artist Sessions',time:'19:00 UTC'},{day:'WED',title:'Live Stream',time:'22:00 UTC'},{day:'THU',title:'Angry Mortgage',time:'20:00 UTC'},{day:'FRI',title:'Raid · $RHOZE',time:'17:00 UTC'}];var list=(items&&items.length?items:defaults).slice(0,8);document.getElementById('sched-list').innerHTML=list.map(function(s){return '<div class="sched-item"><span class="day">'+esc(s.day||'')+'</span><div><span class="what">'+esc(s.title||'')+'</span><span class="when">'+esc(s.time||'')+'</span></div></div>'}).join('')}
 renderSchedule();
 
-function fmtPrice(n){if(n==null||!isFinite(n))return'$—';if(n>=1)return'$'+n.toFixed(4);if(n>=.01)return'$'+n.toFixed(5);return'$'+n.toPrecision(3)}function fmtCompact(n){if(n==null||!isFinite(n)||n<=0)return'—';var u=['','K','M','B','T'],i=0,v=n;while(v>=1000&&i<u.length-1){v/=1000;i++}return'$'+(v>=10?v.toFixed(1):v.toFixed(2))+u[i]}function fmtPct(n){if(n==null||!isFinite(n))return'—';return(n>=0?'+':'')+n.toFixed(2)+'%'}var lastStats=null;
+function fmtPrice(n){if(n==null||!isFinite(n))return'$-';if(n>=1)return'$'+n.toFixed(4);if(n>=.01)return'$'+n.toFixed(5);return'$'+n.toPrecision(3)}function fmtCompact(n){if(n==null||!isFinite(n)||n<=0)return'-';var u=['','K','M','B','T'],i=0,v=n;while(v>=1000&&i<u.length-1){v/=1000;i++}return'$'+(v>=10?v.toFixed(1):v.toFixed(2))+u[i]}function fmtPct(n){if(n==null||!isFinite(n))return'-';return(n>=0?'+':'')+n.toFixed(2)+'%'}var lastStats=null;
 
 async function loadLeaderboard(){try{var url=SUPABASE_URL+'/rest/v1/community_leaderboard?select=username,points,weekly_points&published_at=not.is.null&order=points.desc&limit=5';var r=await fetch(url,{headers:{apikey:SUPABASE_ANON,Authorization:'Bearer '+SUPABASE_ANON,Accept:'application/json'},cache:'no-store'});if(!r.ok)return;var rows=await r.json(),el=document.getElementById('lb-list');if(!rows.length){el.innerHTML='<div class="lb-empty">Leaderboard snapshot pending.</div>';return}document.getElementById('lb-sub').textContent='Top '+Math.min(5,rows.length);el.innerHTML=rows.map(function(row,i){return '<div class="lb-row'+(i===0?' top':'')+'"><span class="rk">'+String(i+1).padStart(2,'0')+'</span><span class="nm">'+esc((row.username||'anon').slice(0,18))+'</span><span class="pts">'+((row.points||0).toLocaleString())+' pts</span></div>'}).join('')}catch(e){document.getElementById('lb-list').innerHTML='<div class="lb-empty">Leaderboard offline.</div>'}}
 loadLeaderboard();setInterval(loadLeaderboard,60000);

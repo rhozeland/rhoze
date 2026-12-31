@@ -308,7 +308,7 @@
         summaryProject:valueOf('bk_project'),summaryDescription:valueOf('bk_notes'),summaryTimeline:valueOf('bk_timeline'),
         summaryBudget:valueOf('bk_budget'),summaryServices:SERVICES.join(', '),summaryAddons:ADDONS.length?ADDONS.join(', '):'None'
       };
-      Object.keys(pairs).forEach(function(id){document.getElementById(id).textContent=pairs[id]||'—';});
+      Object.keys(pairs).forEach(function(id){document.getElementById(id).textContent=pairs[id]||'-';});
     }
 
     // ========= Render =========

@@ -143,10 +143,22 @@
       if (/^https:\/\//i.test(href)) return href;
       return "";
     }
+    // Visitor copy never keeps an em dash or the old film phrase. A matched release reads "New from Artist: Title".
+    function cleanCopy(text) {
+      return String(text || "")
+        .replace(/\u2014|\u2013/g, ":")
+        .replace(/\bmusic\s+videos?\b/gi, "film")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+    function newsLine(row, fallback) {
+      if (row && row.artist && row.title) return "New from " + row.artist + ": " + row.title;
+      return cleanCopy(fallback);
+    }
     function applyNews(text, href) {
       var link = document.getElementById("studio-card-news");
       if (!link || card.classList.contains("is-signed")) return;
-      if (text) link.textContent = text;
+      if (text) link.textContent = cleanCopy(text);
       var next = safeHref(href);
       if (!next) return;
       link.setAttribute("href", next);
@@ -162,25 +174,25 @@
       return fetch("/portfolio-projects.json").then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) {
         var row = Array.isArray(rows) ? rows[0] : null;
         if (!row) return;
-        applyNews(row.title + " is the latest release.", "/project/" + row.slug);
+        applyNews(newsLine(row), "/project/" + row.slug);
       }).catch(function () {});
     }
     // A YouTube news link opens the matching project page when that release is already on the site.
-    function localNewsHref(href) {
+    function localNews(href) {
       var next = safeHref(href);
-      if (!next || next.charAt(0) === "/") return Promise.resolve(next);
       return fetch("/portfolio-projects.json").then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) {
-        var hit = (Array.isArray(rows) ? rows : []).find(function (row) { return row && row.source_url === next; });
-        return hit && hit.slug ? "/project/" + hit.slug : next;
-      }).catch(function () { return next; });
+        var list = Array.isArray(rows) ? rows : [];
+        var hit = next ? list.find(function (row) { return row && row.source_url === next; }) : null;
+        return { href: hit && hit.slug ? "/project/" + hit.slug : next, row: hit || null };
+      }).catch(function () { return { href: next, row: null }; });
     }
     fetch(API + "news_ticker_items?select=label,headline,href,sort_order&is_active=eq.true&order=sort_order.asc&limit=1", {
       headers: { apikey: ANON, Authorization: "Bearer " + ANON }
     }).then(function (r) { return r.ok ? r.json() : []; }).then(function (items) {
       var item = Array.isArray(items) && items[0];
       if (!item || card.classList.contains("is-signed")) return newsFallback();
-      return localNewsHref(item.href).then(function (href) {
-        applyNews(item.headline || item.label, href);
+      return localNews(item.href).then(function (found) {
+        applyNews(newsLine(found.row, item.headline || item.label), found.href);
       });
     }).catch(newsFallback);
 
@@ -220,15 +232,17 @@
       card.classList.add("is-signed");
       if (kicker) kicker.textContent = "Welcome back, " + firstName(sess);
       var html = "";
-      (projects || []).slice(0, 2).forEach(function (row) {
-        var status = labels[row.client_status] || labels[row.status] || "In progress";
-        var step = next[row.client_status] || next[row.status] || "Open the workspace";
-        var due = dueLabel(row);
-        html += '<p class="studio-card-project"><b>' + esc(row.title || "Project") + "</b> · " + esc(status) + "<span>" + esc(step) + (due ? " · " + esc(due) : "") + "</span></p>";
-      });
-      if (!html) html = '<p class="studio-card-project">No active project yet.</p>';
-      html += '<p class="studio-card-points">' + Number(points || 0) + " Rhoze points</p>";
-      html += '<div class="studio-card-actions"><a class="studio-card-signin" href="/dashboard">Open my projects</a></div>';
+      // One project line. Phone CSS hides the next-step note so the card stays short over the studio.
+      var top = (projects || [])[0];
+      if (top) {
+        var status = labels[top.client_status] || labels[top.status] || "In progress";
+        var step = next[top.client_status] || next[top.status] || "Open the workspace";
+        var due = dueLabel(top);
+        html += '<p class="studio-card-project"><b>' + esc(top.title || "Project") + "</b> · " + esc(status) + '<span class="studio-card-next">' + esc(step) + (due ? " · " + esc(due) : "") + "</span></p>";
+      } else {
+        html = '<p class="studio-card-project">No active project yet.</p>';
+      }
+      html += '<div class="studio-card-actions"><span class="studio-card-points">' + Number(points || 0) + ' Rhoze points</span><a class="studio-card-signin" href="/dashboard">Open my projects</a></div>';
       body.innerHTML = html;
     }
     function loadSigned() {

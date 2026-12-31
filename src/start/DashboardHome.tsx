@@ -46,7 +46,7 @@ function StatusPill({ status }: { status: string }) {
 }
 
 const relTime = (iso?: string) => {
-  if (!iso) return "—";
+  if (!iso) return "-";
   const d = (Date.now() - new Date(iso).getTime()) / 86400000;
   if (d < 1) return "today";
   if (d < 2) return "yesterday";
@@ -179,13 +179,13 @@ export default function DashboardHome({
             <button onClick={onRoadmap} className="text-xs underline underline-offset-4 text-muted-foreground hover:text-foreground">Roadmap</button>
           </div>
           <p className="text-xs text-muted-foreground mb-4">
-            This is where your projects live — open one any time to review the brief, estimate and status.
+            This is where your projects live. Open one any time to review the brief, estimate and status.
           </p>
 
           {projects.length === 0 && requests.length === 0 ? (
             <button onClick={onBuild}
               className="w-full rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground hover:border-foreground/30 transition">
-              No projects yet — start your first brief
+              No projects yet. Start your first brief
             </button>
           ) : (
             <div className="grid gap-3 sm:grid-cols-2">

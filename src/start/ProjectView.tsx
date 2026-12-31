@@ -88,7 +88,7 @@ export default function ProjectView({
         </div>
       ) : !req ? (
         <div className="rounded-2xl border border-border bg-card p-10 text-center text-sm text-muted-foreground">
-          We couldn't find that project. It may belong to another account —{" "}
+          We couldn't find that project. It may belong to another account.{" "}
           <button onClick={onBack} className="underline underline-offset-4">back to dashboard</button>.
         </div>
       ) : (
@@ -101,7 +101,7 @@ export default function ProjectView({
               <div className="min-w-0">
                 <div className="text-sm font-medium">Your project is ready.</div>
                 <div className="text-xs text-muted-foreground">
-                  Saved to your dashboard — reopen it any time from “Your projects”.
+                  Saved to your dashboard. Reopen it any time from “Your projects”.
                 </div>
               </div>
             </div>
@@ -132,8 +132,8 @@ export default function ProjectView({
           {/* Brief */}
           <section className="rounded-2xl border border-border bg-card p-5 md:p-6 space-y-4">
             <div className="text-[11px] tracking-[0.25em] uppercase text-muted-foreground">Brief</div>
-            <Field label="Description" value={brief.summary || "—"} />
-            <Field label="Goals" value={brief.goals || "—"} />
+            <Field label="Description" value={brief.summary || "-"} />
+            <Field label="Goals" value={brief.goals || "-"} />
             {brief.notes && <Field label="Notes" value={brief.notes} />}
           </section>
 

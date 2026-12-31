@@ -304,7 +304,10 @@ window.rzIsArchiveOnly = function(){
 // One bright look for everyone (owner ruling Dec 13 2026): public pages have no light/dark switch. Only the team portal keeps one.
 (function() {
   function applyTheme() {
-    document.documentElement.classList.remove('dark');
+    // Homepage review URL keeps dark so contrast can be checked. Public pages still have no switch.
+    var home = location.pathname === '/' || location.pathname === '/index.html';
+    var reviewDark = /(?:^|[?&])theme=dark(?:&|$)/.test(location.search);
+    document.documentElement.classList.toggle('dark', home && reviewDark);
   }
   applyTheme();
   window.applyTheme = applyTheme;

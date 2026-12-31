@@ -6,6 +6,6 @@ if (path !== "/" && path !== "/index.html") {
   void import("./homepage-routes");
   void import("./home-workflow-previews");
 } else {
-  // Paper homepage stays HTML. This island only paints the Play card above the footer.
+  // Concept B stays HTML. This island paints the real PlayEntry card in the slot above the footer.
   void import("./play-entry-main");
 }

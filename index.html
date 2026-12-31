@@ -25,7 +25,9 @@
   <script>
     (function(){
       // One bright look for everyone: no manual light/dark switch on public pages.
-      document.documentElement.classList.remove('dark');
+      // ?theme=dark is a review URL only, so Michael can check contrast without a public switch.
+      var reviewDark = /(?:^|[?&])theme=dark(?:&|$)/.test(location.search);
+      document.documentElement.classList.toggle('dark', reviewDark);
       // The homepage film starts on the first paint, before the app script arrives.
       if (location.pathname === '/' || location.pathname === '/index.html') document.documentElement.classList.add('rz-home-page', 'rz-paper');
     })();
@@ -3017,11 +3019,12 @@
   <link rel="stylesheet" href="/site-nav.css" />
   <link rel="stylesheet" href="/src/design/cinema.css" />
   <link rel="stylesheet" href="/paper-home.css" />
-  <!-- Homepage opening: the headline, Start a project, and the Rising Phoenix stage loop. -->
+  <!-- Homepage opening: Concept B film reel, then the editorial work index. -->
   <link rel="stylesheet" href="/rz-home.css" />
   <link rel="stylesheet" href="/hero-stage.css" />
-  <!-- Poster paints first. Preload the stage still, not an older Sefra frame. -->
-  <link rel="preload" as="image" href="/covers/jsal-rising-phoenix-stage.webp" fetchpriority="high" />
+  <!-- Poster paints first. Desktop and phone each preload the still that fills that screen. -->
+  <link rel="preload" as="image" href="/home/concept-b/sefra-night-drive.webp" fetchpriority="high" media="(min-width: 901px)" />
+  <link rel="preload" as="image" href="/home/concept-b/sefra-night-drive-m.webp" fetchpriority="high" media="(max-width: 900px)" />
 </head>
 <body>
   <a class="paper-skip" href="#content">Skip to content</a>
@@ -3173,52 +3176,198 @@
 
 
       <div class="rz-home paper" id="content">
-        <!-- Opening: a live JSAL stage loop, two stills, and a line that does not repeat the subline. The poster paints first. -->
-        <section class="hero-stage" data-hero-stage aria-labelledby="homepage-title">
-          <div class="hero-copy">
-            <p class="hero-kicker"><span class="hero-kicker-mark" aria-hidden="true"></span>Toronto content house</p>
-            <!-- Three lines so each word can rise on its own. The subline names the work, not the same list again. -->
-            <h1 id="homepage-title"><span>Make the</span><span>room</span><span>move.</span></h1>
-            <p class="hero-lead">Stages, crowds and campaigns, cut in Toronto.</p>
-            <div class="hero-actions">
-              <a class="hero-cta" href="/start">Start a project</a>
-              <a class="hero-quiet" href="/discover.html">See the work</a>
-            </div>
+        <!-- Concept B reel. One HD chapter fills the first screen. The poster paints before any clip loads. -->
+        <section class="cinema" id="cinema" aria-labelledby="homepage-title">
+          <div class="reel-layer active" data-num="01" data-title="Sefra" data-note="Night film and artist rollout for Cozal, shot across downtown Toronto." data-href="/project/sefra-cozal" data-mp4="/home/concept-b/sefra-night-drive.mp4" data-webm="/home/concept-b/sefra-night-drive.webm" data-mp4-m="/home/concept-b/sefra-night-drive-m.mp4" data-webm-m="/home/concept-b/sefra-night-drive-m.webm" style="--reel-pos:50% 32%;--reel-pos-m:50% 32%">
+            <!-- Phone uses the tall night-drive crop so the driver's face stays in the first screen. -->
+            <picture>
+              <source media="(max-width: 900px)" srcset="/home/concept-b/sefra-night-drive-m.webp" width="780" height="1688" />
+              <img src="/home/concept-b/sefra-night-drive.webp" alt="Sefra night drive through downtown Toronto, for Cozal" width="1920" height="1080" fetchpriority="high" />
+            </picture>
+            <video muted loop playsinline preload="none" poster="/home/concept-b/sefra-night-drive.webp" aria-hidden="true"></video>
           </div>
-          <div class="hero-stage-media">
-            <a class="hero-film" data-hero-film href="/project/jsal-rising-phoenix">
-              <img src="/covers/jsal-rising-phoenix-stage.webp" alt="JSAL on stage for Rising Phoenix, dancers in front of the crowd" width="1080" height="1920" />
-              <!-- Poster first. The shared loop helper starts this muted 1080p clip when the panel is on screen. No autoplay in the first document. -->
-              <video data-rz-loop="view" muted loop playsinline preload="none" poster="/covers/jsal-rising-phoenix-stage.webp" src="/covers/jsal-rising-phoenix-stage.mp4" aria-hidden="true"></video>
-              <span class="hero-film-caption">Rising Phoenix · JSAL</span>
-            </a>
-            <div class="hero-stills" data-hero-stills>
-              <a href="/project/lucky-charm-carina"><img src="/covers/lucky-charm-rooftop.webp" alt="Lucky Charm by Carina, on a Toronto rooftop" width="1600" height="2400" /></a>
-              <!-- Same composed Holy Water portrait as the Featured card. The narrow tile crops to the face. -->
-              <a href="/project/holy-water-cozal"><img src="/covers/holy-water-cozal-16x9.webp" alt="Cozal in sunglasses and a white hoodie, Holy Water" width="1600" height="900" /></a>
+          <!-- Gold JSAL portrait. The short stage loop and the bystander-heavy concert crop stay off this chapter. -->
+          <div class="reel-layer" data-num="02" data-title="Rising Phoenix" data-note="Gold campaign portrait and live show film with JSAL." data-href="/project/jsal-rising-phoenix" style="--reel-pos:42% 36%;--reel-pos-m:50% 28%">
+            <!-- Phone uses the tall gold crop so JSAL's face stays in the first screen. -->
+            <picture>
+              <source media="(max-width: 900px)" srcset="/home/concept-b/rising-phoenix-m.webp" width="780" height="1386" />
+              <img src="/home/concept-b/rising-phoenix.webp" alt="JSAL in the gold Rising Phoenix campaign portrait" width="1920" height="1080" loading="lazy" />
+            </picture>
+          </div>
+          <!-- The Runner's Club montage cuts to sky and fabric. This chapter holds the sharp outdoor portrait instead. -->
+          <div class="reel-layer" data-num="03" data-title="Runner's Club" data-note="Editorial athletics campaign and lookbook produced in Toronto." data-href="/project/runners-club" style="--reel-pos:42% 40%;--reel-pos-m:50% 28%">
+            <!-- Phone uses the tall outdoor crop so the full face stays in frame. -->
+            <picture>
+              <source media="(max-width: 900px)" srcset="/home/concept-b/runners-club-m.webp" width="780" height="1386" />
+              <img src="/home/concept-b/runners-club.webp" alt="Runner's Club athlete outdoors in Toronto, hair in motion" width="1920" height="1080" loading="lazy" />
+            </picture>
+          </div>
+          <div class="reel-layer" data-num="04" data-title="Just Call Me" data-note="Artist film and campaign with Ess B, shot in Toronto." data-href="/project/just-call-me-ess-b" data-mp4="/home/concept-b/just-call-me.mp4" data-webm="/home/concept-b/just-call-me.webm" data-mp4-m="/home/concept-b/just-call-me-m.mp4" data-webm-m="/home/concept-b/just-call-me-m.webm" style="--reel-pos:48% 36%;--reel-pos-m:50% 28%">
+            <!-- Phone uses the tall crop so Ess B's face and the mic stay in the first screen. -->
+            <picture>
+              <source media="(max-width: 900px)" srcset="/home/concept-b/just-call-me-m.webp" width="780" height="1688" />
+              <img src="/home/concept-b/just-call-me.webp" alt="Ess B singing into a microphone for Just Call Me" width="1920" height="1080" loading="lazy" />
+            </picture>
+            <video muted loop playsinline preload="none" poster="/home/concept-b/just-call-me.webp" aria-hidden="true"></video>
+          </div>
+          <div class="scrim" aria-hidden="true"></div>
+          <div class="cinema-ui">
+            <div class="cinema-bottom">
+              <div class="cinema-copy">
+                <p class="cinema-eyebrow"><span class="sq" aria-hidden="true"></span><span id="reelEyebrow">Toronto content house · Reel 01 / 04</span></p>
+                <h1 id="homepage-title"><a id="reelTitleLink" href="/project/sefra-cozal">Sefra</a></h1>
+                <p class="cinema-note" id="reelNote">Night film and artist rollout for Cozal, shot across downtown Toronto.</p>
+                <div class="cinema-actions">
+                  <a class="btn-yellow" href="/start">Start a project</a>
+                  <a class="btn-light-outline" href="#index">See the work</a>
+                </div>
+              </div>
+              <div class="scrubber" id="scrubber" role="tablist" aria-label="Featured reel chapters">
+                <button class="scrub-item active" type="button" role="tab" aria-selected="true"><span class="scrub-track"><span class="scrub-fill"></span></span><span class="scrub-meta"><span class="scrub-num">01</span><span class="scrub-name">Sefra</span></span></button>
+                <button class="scrub-item" type="button" role="tab" aria-selected="false"><span class="scrub-track"><span class="scrub-fill"></span></span><span class="scrub-meta"><span class="scrub-num">02</span><span class="scrub-name">Rising Phoenix</span></span></button>
+                <button class="scrub-item" type="button" role="tab" aria-selected="false"><span class="scrub-track"><span class="scrub-fill"></span></span><span class="scrub-meta"><span class="scrub-num">03</span><span class="scrub-name">Runner's Club</span></span></button>
+                <button class="scrub-item" type="button" role="tab" aria-selected="false"><span class="scrub-track"><span class="scrub-fill"></span></span><span class="scrub-meta"><span class="scrub-num">04</span><span class="scrub-name">Just Call Me</span></span></button>
+              </div>
             </div>
           </div>
         </section>
-        <!-- Featured work is six standout projects, two full rows of three, so the last row is never a single leftover card. -->
-        <section class="rz-picks" aria-labelledby="featured-title">
-          <h2 id="featured-title">Featured work</h2>
-          <div class="rz-picks-grid">
-            <a href="/project/sefra-cozal"><span class="rz-still"><img src="/covers/sefra-cozal-16x9.webp" alt="" width="800" height="450" style="object-position:50% 42%" /></span><b>Sefra</b><em>Cozal</em></a>
-            <a href="/project/holy-water-cozal"><span class="rz-still"><img src="/covers/holy-water-cozal-16x9.webp" alt="" width="800" height="450" style="object-position:50% 34%" /></span><b>Holy Water</b><em>Cozal</em></a>
-            <a href="/project/jsal-rising-phoenix"><span class="rz-still"><img src="/covers/jsal-rising-phoenix-16x9.webp" alt="" width="800" height="450" style="object-position:50% 22%" /></span><b>Rising Phoenix</b><em>JSAL</em></a>
-            <a href="/project/runners-club"><span class="rz-still"><img src="/covers/runners-club-16x9.webp" alt="" width="800" height="450" style="object-position:42% 42%" /></span><b>Runner's Club</b><em>Runner's Club</em></a>
-            <a href="/project/toronto-blockchain-week"><span class="rz-still"><img src="/covers/toronto-blockchain-week-16x9.webp" alt="" width="800" height="450" style="object-position:50% 42%" /></span><b>Toronto Blockchain Week</b><em>Web3 TO</em></a>
-            <a href="/project/ooak"><span class="rz-still"><img src="/covers/ooak-cover.webp" alt="" width="800" height="450" style="object-position:54% 42%" /></span><b>Ooak</b><em>Ooak</em></a>
+        <!-- Full-width work index. A closed row is only the name. Opening it unfolds the film under that title. -->
+        <section class="index-section" id="index" aria-labelledby="featured-title">
+          <div class="index-inner">
+            <div class="index-top">
+              <div>
+                <p class="eyebrow"><span class="sq" aria-hidden="true"></span>Film index</p>
+                <h2 id="featured-title">Work by name.</h2>
+              </div>
+              <a href="/discover.html">View full archive</a>
+            </div>
+            <div class="accordion">
+              <article class="acc-item">
+                <button class="acc-trigger" type="button" aria-expanded="false">
+                  <span class="acc-left"><span class="acc-num">01</span><span class="acc-name">Sefra</span></span>
+                  <span class="acc-right"><span>Artist campaign · 2026</span><span class="acc-indicator" aria-hidden="true">+</span></span>
+                </button>
+                <div class="acc-panel">
+                  <div class="acc-panel-inner">
+                    <!-- Phone strip stays on the left of the night drive so the face is not cropped out. -->
+                    <div class="cinema-strip" style="--strip-pos:18% 32%">
+                      <img src="/home/concept-b/sefra-night-drive.webp" alt="Sefra night drive for Cozal" width="1920" height="1080" loading="lazy" />
+                      <video muted loop playsinline preload="none" poster="/home/concept-b/sefra-night-drive.webp" data-mp4="/home/concept-b/sefra-night-drive.mp4" aria-hidden="true"></video>
+                    </div>
+                    <div class="strip-foot">
+                      <p>Night film, portraits and a Toronto rollout for Cozal, directed from concept to final cut.</p>
+                      <a href="/project/sefra-cozal">View the project</a>
+                    </div>
+                  </div>
+                </div>
+              </article>
+              <article class="acc-item">
+                <button class="acc-trigger" type="button" aria-expanded="false">
+                  <span class="acc-left"><span class="acc-num">02</span><span class="acc-name">Rising Phoenix</span></span>
+                  <span class="acc-right"><span>Live show film · 2026</span><span class="acc-indicator" aria-hidden="true">+</span></span>
+                </button>
+                <div class="acc-panel">
+                  <div class="acc-panel-inner">
+                    <div class="cinema-strip" style="--strip-pos:42% 32%">
+                      <!-- Index row uses the same gold still as the reel, with a tall crop on phones. -->
+                      <picture>
+                        <source media="(max-width: 900px)" srcset="/home/concept-b/rising-phoenix-m.webp" width="780" height="1386" />
+                        <img src="/home/concept-b/rising-phoenix.webp" alt="JSAL in the gold Rising Phoenix campaign portrait" width="1920" height="1080" loading="lazy" />
+                      </picture>
+                    </div>
+                    <div class="strip-foot">
+                      <p>Gold campaign portrait, multi-camera concert film, and the short cuts that followed the same week.</p>
+                      <a href="/project/jsal-rising-phoenix">View the project</a>
+                    </div>
+                  </div>
+                </div>
+              </article>
+              <article class="acc-item">
+                <button class="acc-trigger" type="button" aria-expanded="false">
+                  <span class="acc-left"><span class="acc-num">03</span><span class="acc-name">Runner's Club</span></span>
+                  <span class="acc-right"><span>Brand campaign · 2026</span><span class="acc-indicator" aria-hidden="true">+</span></span>
+                </button>
+                <div class="acc-panel">
+                  <div class="acc-panel-inner">
+                    <div class="cinema-strip" style="--strip-pos:38% 42%">
+                      <!-- Phone strip uses the tall crop so the face is not cut off. -->
+                      <picture>
+                        <source media="(max-width: 900px)" srcset="/home/concept-b/runners-club-m.webp" width="780" height="1386" />
+                        <img src="/home/concept-b/runners-club.webp" alt="Runner's Club campaign portrait in Toronto" width="1920" height="1080" loading="lazy" />
+                      </picture>
+                    </div>
+                    <div class="strip-foot">
+                      <p>Editorial athletics lookbook and campaign film produced in Toronto.</p>
+                      <a href="/project/runners-club">View the project</a>
+                    </div>
+                  </div>
+                </div>
+              </article>
+              <article class="acc-item">
+                <button class="acc-trigger" type="button" aria-expanded="false">
+                  <span class="acc-left"><span class="acc-num">04</span><span class="acc-name">House of Horror</span></span>
+                  <span class="acc-right"><span>Live event · 2026</span><span class="acc-indicator" aria-hidden="true">+</span></span>
+                </button>
+                <div class="acc-panel">
+                  <div class="acc-panel-inner">
+                    <div class="cinema-strip" style="--strip-pos:50% 38%">
+                      <!-- DJ booth still. The crowd frame with hand signs stays off the homepage. -->
+                      <img src="/home/concept-b/house-of-horror.webp" alt="DJ at the decks during House of Horror 2026 in Toronto" width="1920" height="1080" loading="lazy" />
+                    </div>
+                    <div class="strip-foot">
+                      <p>Stage pictures, booth coverage and a packed-room recap from the Toronto night.</p>
+                      <a href="/project/house-of-horror-2026">View the project</a>
+                    </div>
+                  </div>
+                </div>
+              </article>
+              <article class="acc-item">
+                <button class="acc-trigger" type="button" aria-expanded="false">
+                  <span class="acc-left"><span class="acc-num">05</span><span class="acc-name">Café Drambuie</span></span>
+                  <span class="acc-right"><span>Commercial film · 2025</span><span class="acc-indicator" aria-hidden="true">+</span></span>
+                </button>
+                <div class="acc-panel">
+                  <div class="acc-panel-inner">
+                    <!-- Cafe stays on the still. The short clip jumps at 2.4s, so it never plays here. -->
+                    <div class="cinema-strip" style="--strip-pos:72% 40%">
+                      <img src="/covers/cafe-drambuie-16x9.webp" alt="Café Drambuie tasting in Toronto" width="1280" height="720" loading="lazy" />
+                    </div>
+                    <div class="strip-foot">
+                      <p>Hospitality campaign built around the pour, the glass and the room.</p>
+                      <a href="/project/cafe-drambuie">View the project</a>
+                    </div>
+                  </div>
+                </div>
+              </article>
+              <article class="acc-item">
+                <button class="acc-trigger" type="button" aria-expanded="false">
+                  <span class="acc-left"><span class="acc-num">06</span><span class="acc-name">Just Call Me</span></span>
+                  <span class="acc-right"><span>Artist film · 2026</span><span class="acc-indicator" aria-hidden="true">+</span></span>
+                </button>
+                <div class="acc-panel">
+                  <div class="acc-panel-inner">
+                    <div class="cinema-strip" style="--strip-pos:48% 36%">
+                      <img src="/home/concept-b/just-call-me.webp" alt="Ess B performing Just Call Me" width="1920" height="1080" loading="lazy" />
+                      <video muted loop playsinline preload="none" poster="/home/concept-b/just-call-me.webp" data-mp4="/home/concept-b/just-call-me.mp4" aria-hidden="true"></video>
+                    </div>
+                    <div class="strip-foot">
+                      <p>Artist film and campaign pictures for Ess B, shot in Toronto.</p>
+                      <a href="/project/just-call-me-ess-b">View the project</a>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+            <!-- Waitlist stays a click. The form lives on /waitlist and never opens by itself. -->
+            <p class="index-note"><a href="/discover.html">See all the work</a> · <a href="/waitlist">Join the list for the Q1 2027 Rhozeland event</a></p>
           </div>
-          <!-- Waitlist stays a click. The form lives on /waitlist and never opens by itself. -->
-          <p class="rz-make-note"><a href="/discover.html">See all the work</a> · <a href="/waitlist">Join the list for the Q1 2027 Rhozeland event</a></p>
         </section>
         <section class="rz-house" aria-labelledby="services-title">
           <div class="rz-house-inner">
             <h2 id="services-title">What we make</h2>
             <div class="rz-house-grid">
               <article><img src="/covers/runners-club-16x9.webp" alt="" width="800" height="450" /><h3>Brand campaigns</h3><p>Films, stills and the pieces a brand can post.</p></article>
-              <article><img src="/covers/toronto-blockchain-week-16x9.webp" alt="" width="800" height="450" /><h3>Events and live coverage</h3><p>The night, the room, and the cut that follows.</p></article>
+              <article><img src="/home/concept-b/house-of-horror.webp" alt="" width="800" height="450" loading="lazy" /><h3>Events and live coverage</h3><p>The night, the room, and the cut that follows.</p></article>
               <article><img src="/covers/sefra-cozal-16x9.webp" alt="" width="800" height="450" /><h3>Music and artist films</h3><p>Records, performances and the pictures around them.</p></article>
               <article><img src="/covers/jsal-rising-phoenix-16x9.webp" alt="" width="800" height="450" /><h3>Interviews and stages</h3><p>Talking heads, live sets, and same-week edits.</p></article>
               <article><img src="/covers/solstalgia-mall-16x9.webp" alt="" width="800" height="450" /><h3>Worlds and IP</h3><p>In-house stories, games and the merch around them.</p></article>
@@ -3228,7 +3377,8 @@
         </section>
         <!-- Closing panel matches project pages: real footage behind a glass card, one action. -->
         <section class="rz-close" id="start" aria-labelledby="start-title">
-          <img src="/covers/toronto-blockchain-week-16x9.webp" alt="" />
+          <!-- Closing panel uses the DJ still so the homepage never shows the crowd hand signs. -->
+          <img src="/home/concept-b/house-of-horror.webp" alt="" loading="lazy" style="object-position:50% 28%" />
           <div class="rz-close-copy">
             <h2 id="start-title">Start a project.</h2>
             <p>Tell us what you want to make. We shoot, edit and deliver it from Toronto.</p>
@@ -3237,9 +3387,11 @@
             </div>
           </div>
         </section>
+        <!-- Play slot sits just above the footer. PlayEntry paints the Walk the house card here. -->
+        <section class="play-slot" id="play-slot">
+          <div id="play-entry-root"></div>
+        </section>
       </div>
-        <!-- Play card sits last, just above the footer. The island fills this slot. -->
-        <div id="play-entry-root"></div>
     </main>
 
     <style>
@@ -3250,6 +3402,12 @@
       }
       .footer-links a:hover, .footer-contact a:hover { color: hsl(var(--ink)) !important; }
       .footer-heading { color: hsl(var(--ink)); }
+      /* Dark review look: footer ink would vanish on the muted ground, so the labels switch to paper. */
+      html.dark .footer-links a, html.dark .footer-contact a, html.dark .footer-contact p, html.dark .footer-copy {
+        color: rgba(244, 246, 247, 0.86) !important;
+      }
+      html.dark .footer-links a:hover, html.dark .footer-contact a:hover { color: #F4F6F7 !important; }
+      html.dark .footer-heading, html.dark .footer-brand-header span { color: #F4F6F7 !important; }
       /* Seamless cross-fade when an inline section takes over the dashboard. */
       #rInlineView:not([hidden]) { animation: rInlineIn 320ms ease both; }
       @keyframes rInlineIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }

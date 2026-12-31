@@ -16,6 +16,8 @@
   }
   if (path === "/shop") location.replace("/shop.html" + location.search + location.hash);
   if (path === "/auth") location.replace("/auth.html" + location.search + location.hash);
+  // /play is its own entry. Opening it from the homepage shell would paint the magazine first.
+  if (path === "/play") location.replace("/play.html" + location.search + location.hash);
 })();
 </script>
 <script>if(/^\/release\/[^/]+/.test(location.pathname)||/^\/discover\/?$/.test(location.pathname)||/^\/project\/[^/]+/.test(location.pathname)||/^\/workspace(\/[^/]+)?\/?$/.test(location.pathname)||/^\/product\/[^/]+/.test(location.pathname)||/^\/(creator|brand)\/[^/]+/.test(location.pathname)||/^\/(saved|messages|rewards|waitlist|me|dashboard|start|shop)\/?$/.test(location.pathname)||/^\/start\//.test(location.pathname)||/^\/podcast(\/[^/]+)?\/?$/.test(location.pathname)){document.documentElement.classList.add("release-mode");}</script><style>html.release-mode{background:#0d0d10}html.release-mode body>*:not(#release-root):not(#discover-root):not(#profile-root):not(.wallet-adapter-modal):not(.rz-os-back):not(script){display:none!important}</style>
@@ -46,7 +48,8 @@
         '/events':'/events.html',
         '/contact':'/contact.html',
         '/live':'/live.html',
-        '/team':'/team.html'
+        '/team':'/team.html',
+        '/play':'/play.html'
       };
       if(staticRoutes[path]) location.replace(staticRoutes[path] + location.search + location.hash);
     })();
@@ -3235,6 +3238,8 @@
           </div>
         </section>
       </div>
+        <!-- Play card sits last, just above the footer. The island fills this slot. -->
+        <div id="play-entry-root"></div>
     </main>
 
     <style>

@@ -48,6 +48,11 @@ export default defineConfig(({ mode }) => ({
           const query = req.url.includes("?") ? req.url.slice(req.url.indexOf("?")) : "";
           req.url = "/shop.html" + query;
         }
+        // /play is a dedicated entry so the game page never loads the homepage shell.
+        if (req.url && /^\/play\/?(?:\?|$)/.test(req.url)) {
+          const query = req.url.includes("?") ? req.url.slice(req.url.indexOf("?")) : "";
+          req.url = "/play.html" + query;
+        }
         if (req.url && /^\/book(?:\.html)?\/?(?:\?|$)/.test(req.url)) {
           res.statusCode = 302;
           res.setHeader("Location", "/start");
@@ -119,6 +124,7 @@ export default defineConfig(({ mode }) => ({
         create: path.resolve(__dirname, "create.html"),
         discover: path.resolve(__dirname, "discover.html"),
         pitch: path.resolve(__dirname, "pitch.html"),
+        play: path.resolve(__dirname, "play.html"),
       },
     },
   },

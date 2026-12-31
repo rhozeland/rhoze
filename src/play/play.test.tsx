@@ -1,0 +1,80 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import PlayEntry from "@/components/home/PlayEntry";
+import PlayPage from "./PlayPage";
+import { DESKTOP_HINT, playHint, playSrc, PLAY_ORIGIN, TOUCH_HINT } from "./play-url";
+
+vi.mock("@/components/SiteNav", () => ({
+  default: () => <header className="site-nav rz-hd">Rhozeland</header>,
+}));
+
+afterEach(() => cleanup());
+
+describe("play url", () => {
+  it("loads the hall by default and the city flyover only when asked", () => {
+    expect(playSrc(false)).toBe(PLAY_ORIGIN);
+    expect(playSrc(true)).toBe(`${PLAY_ORIGIN}?intro=1`);
+  });
+
+  it("names the controls for the device in hand", () => {
+    expect(playHint(false)).toBe(DESKTOP_HINT);
+    expect(playHint(true)).toBe(TOUCH_HINT);
+    expect(DESKTOP_HINT).toBe("WASD to walk. Drag to look. Click people to talk.");
+    expect(TOUCH_HINT).toBe("Drag the joystick to walk. Swipe to look. Tap people to talk.");
+  });
+});
+
+describe("Play page", () => {
+  it("keeps the game unloaded until the visitor taps", () => {
+    render(<PlayPage />);
+    expect(screen.getByRole("heading", { name: "Walk the house" })).toBeTruthy();
+    expect(screen.getByText("Step inside Rhozeland. Meet the team, try on the merch, see the latest work.")).toBeTruthy();
+    expect(screen.getByText(DESKTOP_HINT)).toBeTruthy();
+    expect(document.querySelector("iframe")).toBeNull();
+  });
+
+  it("opens the hall on Enter and the flyover on the city button", () => {
+    const { unmount } = render(<PlayPage />);
+    fireEvent.click(screen.getByRole("button", { name: "Enter" }));
+    const hall = document.querySelector("iframe");
+    expect(hall?.getAttribute("src")).toBe(PLAY_ORIGIN);
+    expect(hall?.getAttribute("title")).toBe("Rhozeland space");
+    expect(hall?.getAttribute("allow")).toBe("fullscreen; autoplay; xr-spatial-tracking; gyroscope; accelerometer");
+    unmount();
+
+    render(<PlayPage />);
+    fireEvent.click(screen.getByRole("button", { name: "Fly in from the city" }));
+    expect(document.querySelector("iframe")?.getAttribute("src")).toBe(`${PLAY_ORIGIN}?intro=1`);
+  });
+});
+
+describe("Play entry and public files", () => {
+  it("sends the homepage card to /play", () => {
+    render(<PlayEntry />);
+    expect(screen.getByRole("heading", { name: "Walk the house" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Walk the house/ })).toHaveAttribute("href", "/play");
+  });
+
+  it("lists /play, ships meta tags, and keeps the homepage mount above the footer", () => {
+    const play = readFileSync("play.html", "utf8");
+    const home = readFileSync("index.html", "utf8");
+    const sitemap = readFileSync("public/sitemap.xml", "utf8");
+    const vite = readFileSync("vite.config.ts", "utf8");
+    const redirects = readFileSync("public/_redirects", "utf8");
+    expect(play).toContain("Walk the house | Rhozeland");
+    expect(play).toContain('property="og:title"');
+    expect(play).toContain("https://www.rhozeland.com/play/og.jpg");
+    expect(play).not.toMatch(/studio/i);
+    expect(play).not.toContain("—");
+    expect(sitemap).toContain("https://www.rhozeland.com/play");
+    expect(vite).toContain('req.url = "/play.html" + query');
+    expect(redirects).toContain("/play /play.html 200");
+    expect(home).toContain('id="play-entry-root"');
+    expect(home.indexOf('id="play-entry-root"')).toBeLessThan(home.indexOf('<footer class="footer">'));
+    expect(readFileSync("src/components/home/PlayEntry.tsx", "utf8")).not.toContain("—");
+    expect(readFileSync("src/play/PlayPage.tsx", "utf8")).not.toMatch(/studio/i);
+    expect(readFileSync("src/play/play.css", "utf8")).toContain("safe-area-inset-bottom");
+    expect(readFileSync("src/play/PlayPage.tsx", "utf8")).toContain("rz-play-hint-catch");
+  });
+});

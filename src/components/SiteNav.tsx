@@ -116,10 +116,11 @@ export default function SiteNav({ extra, signIn, signedIn = false, flux = false 
     return () => data.subscription.unsubscribe();
   }, [signIn]);
   useEffect(() => {
-    // Most public pages stay light. About and the podcast keep the saved theme so both modes stay readable.
+    // Most public pages stay light. About, the podcast, and Play keep .dark so both palettes stay readable.
     const path = location.pathname;
     const keepsStoryTheme = path.startsWith("/about") || path.startsWith("/podcast");
-    if (!path.startsWith("/team") && !keepsStoryTheme) document.documentElement.classList.remove("dark"); // the team portal keeps its own switch
+    const playPage = /^\/play(?:\.html)?\/?$/.test(path);
+    if (!path.startsWith("/team") && !keepsStoryTheme && !playPage) document.documentElement.classList.remove("dark"); // the team portal keeps its own switch
   }, []);
   useEffect(() => {
     // Glass while the bar is still on the opening picture. A solid pill once that picture is gone.

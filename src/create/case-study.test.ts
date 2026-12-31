@@ -47,6 +47,19 @@ describe("verified counts and credits", () => {
     const raw = readFileSync("public/case-studies.json", "utf8");
     expect(raw).not.toMatch(/Kid Logi|World Cup Anthem/i);
   });
+  it("credits FUS to Rhozeland only", () => {
+    // The Work card and the project page both read this archive credit.
+    const archive = JSON.parse(readFileSync("public/portfolio-projects.json", "utf8"));
+    expect(archive.find((row: { slug: string }) => row.slug === "fus")?.artist).toBe("Rhozeland");
+    expect(JSON.parse(readFileSync("public/home-projects.json", "utf8")).find((row: { title: string }) => row.title === "FUS")?.artist).toBe("Rhozeland");
+    for (const file of ["discover.html", "public/discover.html", "public/discover/index.html", "public/work/index.html"]) {
+      const html = readFileSync(file, "utf8");
+      const card = html.match(/href="\/project\/fus"[\s\S]*?<\/a>/)?.[0] || "";
+      expect(card).toContain('data-artist="Rhozeland"');
+      expect(card).toContain(">Rhozeland</p>");
+      expect(card).not.toMatch(/Straightdizzy|Roosevelth|MARV|Michael/);
+    }
+  });
   it("keeps The Catacombs off the public case file and sends the old address to Discover", () => {
     // The session, its episode titles, and the cover path must not remain in the case file.
     const raw = readFileSync("public/case-studies.json", "utf8");

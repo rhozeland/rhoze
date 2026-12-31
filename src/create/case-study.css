@@ -14,7 +14,7 @@
 .rz-cs-tags{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:6px 0 0;padding:0}
 .rz-portfolio.rz-cs .rz-cs-tags li{padding:7px 12px;border-radius:999px;border:1px solid var(--rz-line);background:var(--rz-glass);-webkit-backdrop-filter:var(--rz-glass-blur);backdrop-filter:var(--rz-glass-blur);box-shadow:var(--rz-glass-edge);color:var(--rz-ink)}
 .rz-cs-palette{display:inline-flex;align-items:center;gap:8px}
-.rz-cs-palette i{width:34px;height:8px;border-radius:999px;background:#231F20}
+.rz-cs-palette i{width:34px;height:8px;border-radius:999px;background:var(--rz-ink)}
 /* The film uses the whole content width. Its ratio follows the file, so an ultrawide reel is not squeezed into 16:9. */
 .rz-cs-cover{order:0;justify-self:stretch;display:block;width:100%;margin:0;padding:0;border:0;background:transparent;overflow:hidden}
 /* True 16:9, no max-height crop, so baked-in titles such as Holy Water stay in the frame. */
@@ -46,7 +46,7 @@
 .rz-cs-index{position:sticky;top:104px}
 .rz-cs-index ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
 .rz-portfolio.rz-cs .rz-cs-index a{display:flex;gap:12px;align-items:baseline;padding:9px 0;border-top:1px solid var(--rz-line);font:500 11px/1.3 var(--rz-mono);letter-spacing:.12em;text-transform:uppercase;text-decoration:none;color:var(--rz-mute);transition:color .3s var(--rz-ease),padding .3s var(--rz-ease)}
-.rz-cs-index a i{font-style:normal;opacity:.6}
+.rz-cs-index a i{font-style:normal;opacity:1;color:var(--rz-mute)}
 .rz-portfolio.rz-cs .rz-cs-index a:hover,.rz-portfolio.rz-cs .rz-cs-index a[aria-current]{color:var(--rz-ink);padding-left:8px}
 .rz-cs-main{display:grid;gap:clamp(36px,5vw,64px);min-width:0;max-width:820px}
 .rz-cs-sec{display:grid;gap:16px;scroll-margin-top:168px;opacity:0;transform:translateY(18px);transition:opacity .8s var(--rz-ease),transform .8s var(--rz-ease)}
@@ -60,7 +60,7 @@ html:has(.rz-portfolio.rz-cs){scroll-padding-top:168px}
 .rz-cs-chips li{padding:9px 16px;border-radius:999px;border:1px solid var(--rz-line);background:var(--rz-card);box-shadow:var(--rz-bezel);font:500 .875rem/1 var(--rz-body);color:var(--rz-ink)}
 
 .rz-cs-steps{position:relative;list-style:none;margin:0;padding:22px 0 4px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(190px,1fr);gap:16px;overflow-x:auto;scrollbar-width:thin}
-.rz-cs-steps::before{content:"";position:absolute;left:0;top:5px;height:2px;width:max(100%,calc(var(--n) * 206px));border-radius:2px;background:#231F20}
+.rz-cs-steps::before{content:"";position:absolute;left:0;top:5px;height:2px;width:max(100%,calc(var(--n) * 206px));border-radius:2px;background:var(--rz-ink)}
 .rz-cs-steps li{position:relative;display:grid;gap:8px;align-content:start;padding:16px 16px 18px;border-radius:14px;border:1px solid var(--rz-line);background:var(--rz-card);box-shadow:var(--rz-bezel)}
 .rz-cs-steps li::before{content:"";position:absolute;left:16px;top:-22px;width:10px;height:10px;border-radius:50%;background:var(--rz-card);border:2px solid var(--rz-ink)}
 .rz-portfolio.rz-cs .rz-cs-steps b{color:var(--rz-ink);letter-spacing:.06em;text-transform:none;font-size:12px;overflow-wrap:anywhere}
@@ -105,7 +105,7 @@ html:has(.rz-portfolio.rz-cs){scroll-padding-top:168px}
 /* Small seal beside the title. Muted on purpose so it never reads as a button. */
 .rz-cs-titleline{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
 /* Ink follows the page, so the seal stays readable on the paper project header. */
-.rz-token-stamp{display:inline-flex;align-items:center;gap:4px;flex:none;height:22px;padding:0 8px;border:1px solid currentColor;border-radius:999px;color:var(--rz-ink,#231F20);opacity:.6;font:500 12px/1 Inter,Helvetica,sans-serif;letter-spacing:.01em;text-decoration:none;text-transform:none}
+.rz-token-stamp{display:inline-flex;align-items:center;gap:4px;flex:none;height:22px;padding:0 8px;border:1px solid currentColor;border-radius:999px;color:var(--rz-ink,#231F20);opacity:1;font:500 12px/1 Inter,Helvetica,sans-serif;letter-spacing:.01em;text-decoration:none;text-transform:none}
 .rz-token-stamp svg{width:12px;height:12px;display:block}
 .rz-token-stamp:hover{opacity:.85}
 .rz-portfolio.rz-cs .rz-cs-cta h2{font-size:clamp(2.25rem,6vw,4.75rem);line-height:.92;letter-spacing:-.04em;margin:0 0 10px;max-width:14ch;text-wrap:balance}
@@ -119,9 +119,9 @@ html:has(.rz-portfolio.rz-cs){scroll-padding-top:168px}
 .rz-cs-films figure{margin:0;display:grid;gap:8px;min-width:0}
 .rz-cs-films video,.rz-cs-films iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:16px;background:#161214;object-fit:cover}
 .rz-cs-films figure.is-tall video{aspect-ratio:9/16;max-height:70vh}
-.rz-cs-films figcaption{display:grid;gap:4px;color:#231F20}
+.rz-cs-films figcaption{display:grid;gap:4px;color:var(--rz-ink)}
 .rz-cs-films figcaption b{font:500 1.05rem/1.25 "Neue Haas Grotesk Display Pro","Helvetica Neue",Inter,sans-serif;letter-spacing:-.02em}
-.rz-cs-films figcaption span{font:400 .95rem/1.4 Inter,Helvetica,sans-serif;color:#4A4546}
+.rz-cs-films figcaption span{font:400 .95rem/1.4 Inter,Helvetica,sans-serif;color:var(--rz-ink-2)}
 /* Live films sit three across. Interviews put the lead on the left and stack the other three on the right, so the block is one rectangle. */
 /* Three across, including a set of four. The fourth tile, a sign, then sits on the next row under the people. */
 .rz-iv-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
@@ -160,7 +160,7 @@ html:has(.rz-portfolio.rz-cs){scroll-padding-top:168px}
 }
 @media(prefers-reduced-motion:reduce){.rz-iv-card,.rz-iv-play img{transition:none}.rz-iv-card:hover,.rz-iv-card:hover .rz-iv-play img{transform:none}}
 .rz-cs-interviews{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
-.rz-cs-interviews li{font:500 1rem/1.4 Inter,Helvetica,sans-serif;color:#231F20}
+.rz-cs-interviews li{font:500 1rem/1.4 Inter,Helvetica,sans-serif;color:var(--rz-ink)}
 @media(max-width:760px){.rz-cs-films{grid-template-columns:minmax(0,1fr)}}
 .rz-portfolio.rz-cs .rz-cs-results b{font:500 clamp(1.75rem,3vw,2.6rem)/1 var(--rz-display);letter-spacing:-.03em;color:var(--rz-ink)}
 .rz-portfolio.rz-cs .rz-cs-results span:last-child{font:400 1rem/1.4 var(--rz-body);color:var(--rz-ink-2)}
@@ -285,3 +285,10 @@ html:has(.rz-portfolio.rz-cs){scroll-padding-top:168px}
 .rz-cs-player-note{display:flex;align-items:center;gap:12px;padding:8px;border-radius:16px;border:1px solid var(--rz-line);background:var(--rz-card);color:var(--rz-ink);text-decoration:none}
 .rz-cs-player-note img{width:72px;height:72px;object-fit:cover;border-radius:12px}
 .rz-cs-player-note span{font:500 .95rem/1.3 var(--rz-display)}
+/* Dark review: project pitch pages keep ink type on the ink ground. */
+html.dark .rz-portfolio.rz-cs,
+html.dark .rz-portfolio.rz-cs .rz-cs-head h1,
+html.dark .rz-portfolio.rz-cs .rz-cs-client{color:var(--rz-ink)}
+html.dark .rz-cs-gallery.is-product,
+html.dark .rz-cs-gallery.is-product button,
+html.dark .rz-cs-gallery.is-product img{background:var(--rz-card)}

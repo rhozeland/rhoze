@@ -88,7 +88,7 @@
   function paintCopy(idx) {
     var reel = reels[idx];
     if (!reel) return;
-    eyebrow.textContent = "Toronto content house · Reel " + reel.num + " / 04";
+    eyebrow.textContent = "Toronto content house · Reel " + reel.num + " / 0" + layers.length;
     titleLink.textContent = reel.title;
     titleLink.setAttribute("href", reel.href);
     note.textContent = reel.note;
@@ -232,23 +232,23 @@
   function syncNav() {
     var cinemaBox = cinema.getBoundingClientRect();
     var overFilm = cinemaBox.bottom > 72;
-    var closeBox = closeSec && closeSec.getBoundingClientRect();
-    var overClose = !!(closeBox && closeBox.top < 88 && closeBox.bottom > 72);
-    document.documentElement.classList.toggle("rz-reel-over", overFilm || overClose);
+    // The start band is paper and gold, so the brand returns to ink once the film leaves.
+    document.documentElement.classList.toggle("rz-reel-over", overFilm);
   }
   window.addEventListener("scroll", syncNav, { passive: true });
   syncNav();
 
   /* See the work lands on the index itself, so the cinema buttons never sit under the pill. */
-  var seeWork = document.querySelector('.cinema-actions a[href="#index"]');
+  var seeWork = document.querySelector('.cinema-actions a[href="#work"]');
   if (seeWork) {
     seeWork.addEventListener("click", function (event) {
-      if (!indexSec) return;
+      var workSec = document.getElementById("work");
+      if (!workSec) return;
       event.preventDefault();
-      /* Land on the index itself. Phone pad already clears the pill, so no extra offset. */
-      var top = indexSec.getBoundingClientRect().top + window.scrollY;
+      /* Land on the portfolio browser. Phone pad already clears the pill, so no extra offset. */
+      var top = workSec.getBoundingClientRect().top + window.scrollY;
       window.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" });
-      if (history.replaceState) history.replaceState(null, "", "#index");
+      if (history.replaceState) history.replaceState(null, "", "#work");
       window.setTimeout(syncNav, reduce ? 0 : 420);
     });
   }

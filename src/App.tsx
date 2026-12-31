@@ -7,6 +7,14 @@ function useSystemTheme() {
   useEffect(() => {
     // Saved choice wins. Otherwise the team portal follows the OS.
     function applyTheme() {
+      const path = window.location.pathname;
+      const team = path.startsWith("/team");
+      // Public pages stay light unless the review URL asks for dark. OS dark used to leak in after SiteNav and paint light type on the pale mesh.
+      if (!team) {
+        const reviewDark = /(?:^|[?&])theme=dark(?:&|$)/.test(window.location.search);
+        document.documentElement.classList.toggle("dark", reviewDark);
+        return;
+      }
       const saved = localStorage.getItem("theme-override");
       const dark = saved === "dark" || (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
       document.documentElement.classList.toggle("dark", dark);

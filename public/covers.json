@@ -1,4 +1,16 @@
 {
+  "angels-in-the-snow-cozal": {
+    "poster": "/covers/angels-in-the-snow-cozal.webp",
+    "hero": "/covers/angels-in-the-snow-cozal-16x9.webp",
+    "focal": "50% 42%",
+    "loop": "/home/concept-b/sefra-night-drive.mp4",
+    "loop16x9": "/home/concept-b/sefra-night-drive.mp4"
+  },
+  "perfection-monee-fingaz-1cuzzmn": {
+    "poster": "/covers/perfection-monee-fingaz-1cuzzmn.webp",
+    "hero": "/covers/perfection-monee-fingaz-1cuzzmn-16x9.webp",
+    "focal": "42% 40%"
+  },
   "runners-club": {
     "poster": "/covers/runners-club.webp",
     "hero": "/covers/runners-club-16x9.webp",

@@ -181,8 +181,8 @@ html.tl-history{scroll-padding-top:0}
   .ab-chapter{padding-top:56px;padding-bottom:48px;scroll-margin-top:calc(var(--ab-nav) + var(--ab-progress-h) + 48px)}
   /* Phone and tablet already show the chapter in the pinned bar, so the same line is not repeated under it. */
   .ab-chapter-copy .tl-code{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-  /* Extra room under the podcast so the rail clears the indicator when the next chapter lands. */
-  .ab-podcast{scroll-margin-top:calc(var(--ab-nav) + var(--ab-progress-h) + 40px);padding-bottom:64px}
+  /* Extra room under the podcast so the next chapter title is not sliced by the phone edge. */
+  .ab-podcast{scroll-margin-top:calc(var(--ab-nav) + var(--ab-progress-h) + 40px);padding-bottom:88px}
   /* Paper gap after the ink chapter, so its dark edge does not sit under the phone indicator. */
   .ab-chapter.is-ink{margin:0 -20px 36px;padding:56px 20px 40px;border-radius:0}
   .ab-card{flex:0 0 84%;max-width:84%}

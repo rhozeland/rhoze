@@ -34,7 +34,8 @@ export function Reveal({ children, className, delay = 0 }: { children: ReactNode
       className={className}
       initial={{ opacity: 0, y: 8 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "0px 0px -6% 0px" }}
+      // Start as soon as any edge is on screen, so a heading at the bottom is never left half faded.
+      viewport={{ once: true, margin: "0px" }}
       transition={{ ...settle, delay: Math.min(delay, 0.04) }}
     >
       {children}

@@ -147,5 +147,7 @@ describe("about timeline", () => {
     expect(readFileSync("podcast.html", "utf8")).toContain("theme-override");
     expect(readFileSync("src/components/SiteNav.tsx", "utf8")).toContain("keepsStoryTheme");
     expect(readFileSync("src/about/about.css", "utf8")).toContain("html.dark .ab-page");
+    // On-screen type must finish its fade, including a heading that only peeks in at the bottom.
+    expect(readFileSync("src/about/motion.tsx", "utf8")).toContain('viewport={{ once: true, margin: "0px" }}');
   });
 });

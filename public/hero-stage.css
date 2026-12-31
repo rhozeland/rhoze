@@ -471,61 +471,10 @@ html.rz-paper .rz-close-copy {
   background: linear-gradient(to bottom, rgba(35, 31, 32, 0.72), rgba(35, 31, 32, 0.18) 70%, transparent);
 }
 
-/* Play slot. A quiet paper card near the bottom, ready for the walkable 3D space. */
+/* Play slot. Empty paper around the real PlayEntry card, so the mesh still shows. */
 .play-slot {
-  /* Same clear paper as the index, so the mesh continues under the Play card. */
   background: transparent;
-  color: #231F20;
-  padding: 24px clamp(24px, 5vw, 72px) 88px;
-}
-.play-slot-inner {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: clamp(36px, 5vw, 56px);
-  border: 1px solid rgba(35, 31, 32, 0.12);
-  border-radius: 28px;
-  background: #FFFFFF;
-}
-.play-slot .eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0 0 14px;
-  color: rgba(35, 31, 32, 0.72);
-  font: 580 13px/1.2 Inter, Arial, sans-serif;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-.play-slot .eyebrow .sq {
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
-  background: #231F20;
-}
-html.rz-paper .paper .play-slot h2,
-.play-slot h2 {
-  margin: 0 0 12px;
-  color: #231F20;
-  font: 520 clamp(32px, 3.8vw, 52px)/1.04 Inter, Arial, sans-serif;
-  letter-spacing: -0.045em;
-}
-.play-slot p {
-  margin: 0 0 24px;
-  max-width: 36em;
-  color: rgba(35, 31, 32, 0.78);
-  font: 420 17px/1.5 Inter, Arial, sans-serif;
-}
-.play-slot-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 48px;
-  padding: 0 26px;
-  border-radius: 999px;
-  background: #231F20;
-  color: #F4F6F7 !important;
-  text-decoration: none;
-  font: 590 15px/1 Inter, Arial, sans-serif;
+  padding: 8px 0 24px;
 }
 
 /* Dark review look. Paper turns to muted ink, and every label stays light enough to read. */
@@ -543,8 +492,6 @@ html.dark.rz-paper .index-top .eyebrow,
 html.dark.rz-paper .index-note,
 html.dark.rz-paper .acc-right,
 html.dark.rz-paper .strip-foot,
-html.dark.rz-paper .play-slot .eyebrow,
-html.dark.rz-paper .play-slot p,
 html.dark.rz-paper .rz-house-grid p { color: rgba(244, 246, 247, 0.78); }
 html.dark.rz-paper .index-section h2,
 html.dark.rz-paper .index-top a,
@@ -553,15 +500,13 @@ html.dark.rz-paper .acc-item.open .acc-name,
 html.dark.rz-paper .acc-trigger:hover .acc-name,
 html.dark.rz-paper .strip-foot a,
 html.dark.rz-paper .index-note a,
-html.dark.rz-paper .play-slot h2,
 html.dark.rz-paper .rz-house h2,
 html.dark.rz-paper .rz-house-grid h3 { color: #F4F6F7 !important; }
 html.dark.rz-paper .paper { color: #F4F6F7; }
 html.dark.rz-paper :is(a, button):focus-visible { outline-color: #F4F6F7; }
 html.dark.rz-paper .index-top a,
 html.dark.rz-paper .strip-foot a { border-bottom-color: #F4F6F7; }
-html.dark.rz-paper .index-top .eyebrow .sq,
-html.dark.rz-paper .play-slot .eyebrow .sq { background: #F4F6F7; }
+html.dark.rz-paper .index-top .eyebrow .sq { background: #F4F6F7; }
 html.dark.rz-paper .accordion,
 html.dark.rz-paper .acc-item { border-color: rgba(244, 246, 247, 0.16); }
 html.dark.rz-paper .acc-num { color: rgba(244, 246, 247, 0.78); }
@@ -570,8 +515,6 @@ html.dark.rz-paper .acc-name { color: #F4F6F7; }
 html.dark.rz-paper .acc-right { color: rgba(244, 246, 247, 0.86); }
 html.dark.rz-paper .acc-indicator { border-color: rgba(244, 246, 247, 0.28); color: #F4F6F7; }
 html.dark.rz-paper .acc-item.open .acc-indicator { background: #F4F6F7; color: #231F20; border-color: #F4F6F7; }
-html.dark.rz-paper .play-slot-inner { background: #221E1F; border-color: rgba(244, 246, 247, 0.12); }
-html.dark.rz-paper .play-slot-link { background: #F4F6F7; color: #231F20 !important; }
 html.dark.rz-paper header.site-nav.rz-hd .rz-hd-pill { background: #221E1F !important; }
 html.dark.rz-paper header.site-nav.rz-hd .rz-hd-pill .rz-ib,
 html.dark.rz-paper header.site-nav.rz-hd .rz-hd-pill .rz-nav-label,

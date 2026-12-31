@@ -80,14 +80,16 @@ describe("cover manifest", () => {
     expect(home).not.toContain("Make the");
     expect(home).not.toContain("hero-intro");
     expect(home).not.toContain("launches culture");
-    // Play stays a quiet slot just above the footer. PlayEntry mounts there when that file exists.
+    // Play stays a quiet slot just above the footer. The real PlayEntry card mounts there.
     expect(home).toContain('id="play-slot"');
-    expect(home).toContain('href="/play"');
+    expect(home).toContain('id="play-entry-root"');
+    expect(home).not.toContain("data-play-fallback");
+    expect(home).not.toContain("play-slot-inner");
     expect(home.indexOf('id="play-slot"')).toBeLessThan(home.indexOf('<footer class="footer">'));
-    const playMount = readFileSync("src/homepage-play-mount.tsx", "utf8");
-    expect(playMount).toContain('import.meta.glob("./components/home/PlayEntry.tsx")');
-    expect(playMount).toContain('getElementById("play-slot")');
-    expect(readFileSync("src/homepage-workspace-main.tsx", "utf8")).toContain("homepage-play-mount");
+    expect(home.indexOf('id="play-entry-root"')).toBeGreaterThan(home.indexOf('id="play-slot"'));
+    expect(readFileSync("src/homepage-workspace-main.tsx", "utf8")).toContain("play-entry-main");
+    expect(readFileSync("src/play-entry-main.tsx", "utf8")).toContain("PlayEntry");
+    expect(readFileSync("src/components/home/PlayEntry.tsx", "utf8")).toContain('href="/play"');
     expect(home).not.toContain("/home/concept-b/cafe-drambuie.mp4");
     // Homepage stills skip the crowd frame with hand signs.
     expect(home).not.toContain("/covers/house-of-horror-2026-16x9.webp");

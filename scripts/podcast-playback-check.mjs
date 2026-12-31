@@ -36,9 +36,17 @@ async function checkEpisode(episode, from) {
   let frameTitle = "";
   let frameHasPlayer = false;
   let frame403 = false;
-  const frame = page.frames().find((item) => item.url().includes(episode.guid));
+  // The iframe tag appears before Bunny's document does. Wait for that child frame.
+  let frame = page.frames().find((item) => item.url().includes(episode.guid));
+  const frameDeadline = Date.now() + 20000;
+  while (!frame && Date.now() < frameDeadline) {
+    await page.waitForTimeout(200);
+    frame = page.frames().find((item) => item.url().includes(episode.guid));
+  }
   if (frame) {
     await frame.waitForLoadState("domcontentloaded").catch(() => {});
+    // Bunny leaves the embed title empty, so the player controls are the proof it loaded.
+    await frame.locator("video, .plyr, button, [class*='play']").first().waitFor({ state: "attached", timeout: 15000 }).catch(() => {});
     frameTitle = await frame.title().catch(() => "");
     const body = (await frame.locator("body").innerText().catch(() => "")) || "";
     frame403 = /^\s*403\s*$/.test(frameTitle) || /\b403\b/.test(body.slice(0, 200));

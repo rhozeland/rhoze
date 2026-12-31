@@ -180,7 +180,10 @@ html.rz-home-page body::before{content:"";position:fixed;inset:0;z-index:-1;poin
 .rz-make div{position:absolute;left:0;right:0;bottom:0;z-index:1;display:grid;gap:6px;padding:18px 16px 16px;background:linear-gradient(to top,rgba(35,31,32,.78),transparent);color:#fff}
 .rz-make h3{margin:0;font:500 1.35rem/1.1 var(--rz-display);letter-spacing:-.02em}
 .rz-make p{margin:0;font:400 .9rem/1.35 var(--rz-body);color:rgba(255,255,255,.86)}
-.rz-make-note{margin:18px 0 0;font:400 .9rem/1.4 var(--rz-body);color:var(--rz-mute)}
+/* Two quiet links under Featured work, with a gap so they do not run together. */
+.rz-make-note{display:flex;flex-wrap:wrap;gap:8px 14px;margin:18px 0 0;font:400 .9rem/1.4 var(--rz-body);color:var(--rz-mute)}
+/* The homepage reset sets paragraph margins to 0. Keep a clear gap under the last Featured card. */
+.rz-home .rz-make-note{margin-top:28px}
 .rz-close{position:relative;width:min(1400px,calc(100% - 2 * var(--pad)));margin:clamp(72px,11vh,128px) auto 0;min-height:min(78vh,760px);border-radius:28px;overflow:hidden;background:#161214;display:grid;align-items:start}
 .rz-close img,.rz-close video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center bottom}
 .rz-close-plain{min-height:0;background:transparent;align-items:start}
@@ -192,6 +195,9 @@ html.rz-home-page body::before{content:"";position:fixed;inset:0;z-index:-1;poin
 .rz-close-plain .rz-pill{display:inline-flex;align-items:center;height:46px;padding:0 18px;border-radius:999px;background:#231F20;color:#fff!important;text-decoration:none}
 .rz-close-copy{position:relative;z-index:1;display:grid;gap:22px;justify-items:start;padding:clamp(28px,6vw,72px);background:linear-gradient(to bottom,rgba(35,31,32,.62),transparent 75%);color:#fff}
 .rz-close h2{max-width:12ch;font-size:clamp(3.5rem,8vw,7rem);color:#fff}
+/* Homepage close copy stays white on the photograph. */
+.rz-close-copy p{margin:0;max-width:36ch;color:#fff;font:400 1.05rem/1.45 Inter,Helvetica,sans-serif}
+.rz-picks-more, .rz-make-note a{color:#231F20;text-decoration:underline;text-underline-offset:4px}
 .rz-close-quiet{color:#fff;font:500 1rem/1 var(--rz-body);text-decoration:underline;text-underline-offset:4px}
 .rz-duo-rewards{position:relative;overflow:hidden;min-height:420px;padding:0;color:#fff}
 .rz-duo-rewards img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -319,11 +325,17 @@ html.rz-home-page header.is-on-light .rz-logo-l{display:block}
 .rz-cols h2{margin:0 0 8px;font:500 1.35rem/1.15 Inter,Helvetica,sans-serif;letter-spacing:-.03em}
 .rz-cols p{margin:0;font:400 1rem/1.5 Inter,Helvetica,sans-serif;color:#3c3834}
 /* Selected work is a still grid. No liquid slide, so the title cannot lag the picture. */
-.rz-picks{width:min(1400px,calc(100% - 2 * var(--pad)));margin:96px auto;box-sizing:border-box}
-.rz-picks h2{margin:0 0 28px;font:500 clamp(2rem,4vw,3.2rem)/1.05 "Neue Haas Grotesk Display Pro","Helvetica Neue",Inter,sans-serif;letter-spacing:-.035em;color:#231F20}
+/* Featured work follows the opening with a short gap, so the first screen does not end in empty paper. */
+.rz-picks{width:min(1280px,calc(100% - 2 * var(--pad)));margin:56px auto 96px;box-sizing:border-box}
+/* paper-home.css sets html.rz-paper .paper h2 { margin: 0 } later in the cascade, so this heading needs the paper classes too. */
+html.rz-paper .rz-home.paper .rz-picks > h2{margin:0 0 36px;font:500 clamp(2rem,4vw,3.2rem)/1.05 "Neue Haas Grotesk Display Pro","Helvetica Neue",Inter,sans-serif;letter-spacing:-.035em;color:#231F20}
 .rz-picks-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .rz-picks-grid a{display:grid;gap:10px;color:#231F20;text-decoration:none}
-.rz-picks-grid img,.rz-picks-grid .rz-still{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:20px;display:block;background:#e7e9eb}
+/* Dark mode keeps the Featured work title and captions on the muted ink, not the light-page brown. */
+.dark .rz-home.paper .rz-picks > h2,.dark .rz-picks-grid a{color:var(--rz-ink)}
+/* The still is the 16:9 window. The picture fills it with cover, and height:auto stops the HTML height="450" from stretching the card. */
+.rz-picks-grid .rz-still{position:relative;width:100%;height:auto;aspect-ratio:16/9;overflow:hidden;border-radius:20px;display:block;background:#e7e9eb}
+.rz-picks-grid img,.rz-picks-grid .rz-still img{width:100%;height:100%;aspect-ratio:auto;object-fit:cover;object-position:center 30%;border-radius:20px;display:block;background:#e7e9eb}
 .rz-picks-grid b{display:block;font:500 .95rem/1.2 Inter,Helvetica,sans-serif;letter-spacing:-.02em}
 .rz-picks-grid em{display:block;margin-top:2px;font:400 .8rem/1.3 Inter,Helvetica,sans-serif;font-style:normal;opacity:.6}
 .rz-house{background:transparent;padding:96px 0;margin:96px 0 0}
@@ -348,7 +360,9 @@ html.rz-home-page header.is-on-light .rz-logo-l{display:block}
   .rz-plain-row{grid-template-columns:1fr 1fr;gap:12px;margin-top:40px}
   .rz-picks,.rz-house{margin-top:48px}
   .rz-house{padding:64px 0}
-  .rz-picks-grid,.rz-house-grid{grid-template-columns:1fr}
+  /* One column on phones. Two columns made every Featured card too small and cropped the faces. */
+  .rz-picks-grid{grid-template-columns:1fr}
+  .rz-house-grid{grid-template-columns:1fr}
   .rz-cols{grid-template-columns:1fr}
   .rz-workgrid{grid-template-columns:1fr}
   html.rz-home-page .rz-hd-pill{display:none}

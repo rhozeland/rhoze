@@ -3014,10 +3014,11 @@
   <link rel="stylesheet" href="/site-nav.css" />
   <link rel="stylesheet" href="/src/design/cinema.css" />
   <link rel="stylesheet" href="/paper-home.css" />
-  <!-- Homepage hero: logo intro, title, Start a project, then the project reel. -->
+  <!-- Homepage opening: the headline, Start a project, and the Rising Phoenix stage loop. -->
   <link rel="stylesheet" href="/rz-home.css" />
   <link rel="stylesheet" href="/hero-stage.css" />
-  <link rel="preload" as="image" href="/covers/sefra-cozal-16x9.webp" fetchpriority="high" />
+  <!-- Poster paints first. Preload the stage still, not an older Sefra frame. -->
+  <link rel="preload" as="image" href="/covers/jsal-rising-phoenix-stage.webp" fetchpriority="high" />
 </head>
 <body>
   <a class="paper-skip" href="#content">Skip to content</a>
@@ -3169,15 +3170,45 @@
 
 
       <div class="rz-home paper" id="content">
-        <section class="hero-intro" data-hero-intro aria-label="Rhozeland projects forming the toy box logo">
-          <div class="hero-logo" data-hero-logo></div>
-          <button class="hero-skip" type="button" data-hero-skip>Skip intro</button>
-        </section>
+        <!-- Opening: a live JSAL stage loop, two stills, and a line that does not repeat the subline. The poster paints first. -->
         <section class="hero-stage" data-hero-stage aria-labelledby="homepage-title">
-          <h1 id="homepage-title">We make content that launches culture.</h1>
-          <a class="hero-cta" href="/start">Start a project <span aria-hidden="true">↗</span></a>
-          <div class="hero-reel" data-hero-reel aria-label="Projects. Drag to turn the reel. Open a card to see the project."></div>
-          <p class="hero-reel-title" data-hero-reel-title>Sefra</p>
+          <div class="hero-copy">
+            <p class="hero-kicker"><span class="hero-kicker-mark" aria-hidden="true"></span>Toronto content house</p>
+            <!-- Three lines so each word can rise on its own. The subline names the work, not the same list again. -->
+            <h1 id="homepage-title"><span>Make the</span><span>room</span><span>move.</span></h1>
+            <p class="hero-lead">Stages, crowds and campaigns, cut in Toronto.</p>
+            <div class="hero-actions">
+              <a class="hero-cta" href="/start">Start a project</a>
+              <a class="hero-quiet" href="/discover.html">See the work</a>
+            </div>
+          </div>
+          <div class="hero-stage-media">
+            <a class="hero-film" data-hero-film href="/project/jsal-rising-phoenix">
+              <img src="/covers/jsal-rising-phoenix-stage.webp" alt="JSAL on stage for Rising Phoenix, dancers in front of the crowd" width="1080" height="1920" />
+              <!-- Poster first. The shared loop helper starts this muted 1080p clip when the panel is on screen. No autoplay in the first document. -->
+              <video data-rz-loop="view" muted loop playsinline preload="none" poster="/covers/jsal-rising-phoenix-stage.webp" src="/covers/jsal-rising-phoenix-stage.mp4" aria-hidden="true"></video>
+              <span class="hero-film-caption">Rising Phoenix · JSAL</span>
+            </a>
+            <div class="hero-stills" data-hero-stills>
+              <a href="/project/lucky-charm-carina"><img src="/covers/lucky-charm-rooftop.webp" alt="Lucky Charm by Carina, on a Toronto rooftop" width="1600" height="2400" /></a>
+              <!-- Same composed Holy Water portrait as the Featured card. The narrow tile crops to the face. -->
+              <a href="/project/holy-water-cozal"><img src="/covers/holy-water-cozal-16x9.webp" alt="Cozal in sunglasses and a white hoodie, Holy Water" width="1600" height="900" /></a>
+            </div>
+          </div>
+        </section>
+        <!-- Featured work is six standout projects, two full rows of three, so the last row is never a single leftover card. -->
+        <section class="rz-picks" aria-labelledby="featured-title">
+          <h2 id="featured-title">Featured work</h2>
+          <div class="rz-picks-grid">
+            <a href="/project/sefra-cozal"><span class="rz-still"><img src="/covers/sefra-cozal-16x9.webp" alt="" width="800" height="450" style="object-position:50% 42%" /></span><b>Sefra</b><em>Cozal</em></a>
+            <a href="/project/holy-water-cozal"><span class="rz-still"><img src="/covers/holy-water-cozal-16x9.webp" alt="" width="800" height="450" style="object-position:50% 34%" /></span><b>Holy Water</b><em>Cozal</em></a>
+            <a href="/project/jsal-rising-phoenix"><span class="rz-still"><img src="/covers/jsal-rising-phoenix-16x9.webp" alt="" width="800" height="450" style="object-position:50% 22%" /></span><b>Rising Phoenix</b><em>JSAL</em></a>
+            <a href="/project/runners-club"><span class="rz-still"><img src="/covers/runners-club-16x9.webp" alt="" width="800" height="450" style="object-position:42% 42%" /></span><b>Runner's Club</b><em>Runner's Club</em></a>
+            <a href="/project/toronto-blockchain-week"><span class="rz-still"><img src="/covers/toronto-blockchain-week-16x9.webp" alt="" width="800" height="450" style="object-position:50% 42%" /></span><b>Toronto Blockchain Week</b><em>Web3 TO</em></a>
+            <a href="/project/ooak"><span class="rz-still"><img src="/covers/ooak-cover.webp" alt="" width="800" height="450" style="object-position:54% 42%" /></span><b>Ooak</b><em>Ooak</em></a>
+          </div>
+          <!-- Waitlist stays a click. The form lives on /waitlist and never opens by itself. -->
+          <p class="rz-make-note"><a href="/discover.html">See all the work</a> · <a href="/waitlist">Join the list for the Q1 2027 Rhozeland event</a></p>
         </section>
         <section class="rz-house" aria-labelledby="services-title">
           <div class="rz-house-inner">
@@ -3192,13 +3223,14 @@
             </div>
           </div>
         </section>
-        <section class="rz-close rz-close-plain" id="start" aria-labelledby="start-title">
+        <!-- Closing panel matches project pages: real footage behind a glass card, one action. -->
+        <section class="rz-close" id="start" aria-labelledby="start-title">
+          <img src="/covers/toronto-blockchain-week-16x9.webp" alt="" />
           <div class="rz-close-copy">
             <h2 id="start-title">Start a project.</h2>
             <p>Tell us what you want to make. We shoot, edit and deliver it from Toronto.</p>
             <div class="rz-start-actions">
               <a class="rz-pill" href="/start">Start a project</a>
-              <a class="rz-close-quiet" href="/discover.html">See the work</a>
             </div>
           </div>
         </section>
@@ -4459,8 +4491,8 @@
       else start();
     })();
   </script>
-  <script src="/hero-stage.js" defer></script>
   <script src="/rz-fx.js" defer></script>
+  <script src="/hero-stage.js" defer></script>
   <script type="module" src="/src/homepage-workspace-main.tsx"></script>
   <!-- Workflow stills, same hook main uses. No-op when this page has no data-workflow images. -->
   <script>

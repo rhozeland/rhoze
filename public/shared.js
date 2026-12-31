@@ -650,16 +650,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   }
 
   function footer(){
-    // Homepage footer is one line: the copyright, and a jump back to the top.
-    if (document.documentElement.classList.contains('rz-paper')) {
-      document.querySelectorAll('footer.footer').forEach(function(old){
-        var f = document.createElement('footer');
-        f.className = 'rz-ft paper-ft';
-        f.innerHTML = '<span>\u00a9 Rhozeland</span><a href="#top">Back to top \u2191</a>';
-        old.replaceWith(f);
-      });
-      return;
-    }
+    // Homepage uses the same footer as Work, Shop and About, including the page links.
     document.querySelectorAll('footer.footer').forEach(function(old){
       var f = document.createElement('footer');
       f.className = 'rz-ft';
@@ -830,6 +821,9 @@ function rzApplyCovers(){
     if (img && !card.dataset.poster) {
       img.src = still;
       img.loading = 'eager';
+    }
+    // Apply the focal point even when the card already named its still. The crop still has to hold the face.
+    if (img) {
       var spot = cover.focal || cover.focus;
       if (spot) { card.setAttribute('data-focus', '1'); img.style.objectPosition = spot; }
     }
@@ -888,7 +882,8 @@ function rzPaintGems(){
   document.querySelectorAll('.work-card').forEach(function(card){
     if (card.querySelector('.cine-gem')) return;
     var kind = (card.getAttribute('data-kind') || '').toLowerCase();
-    var label = kind.indexOf('event') >= 0 ? 'Event' : (kind.indexOf('music') >= 0 || kind.indexOf('release') >= 0 ? 'Live' : 'Campaign');
+    // LIVE used to mark music cards and read like a livestream. The chip now names the kind of work.
+    var label = kind.indexOf('event') >= 0 ? 'Event' : (kind.indexOf('music') >= 0 || kind.indexOf('release') >= 0 ? 'Music' : 'Campaign');
     var gem = document.createElement('span');
     gem.className = 'cine-gem';
     gem.textContent = label;

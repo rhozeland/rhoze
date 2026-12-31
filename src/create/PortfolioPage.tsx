@@ -21,7 +21,6 @@ import InterviewClips from './InterviewClips';
 import './leaderboard.css';
 import './board.css';
 import PublicProjectCanvas from './PublicProjectCanvas';
-import { RunnerFilm } from '@/design/RunnerFilm';
 type Entry = { slug: string; title: string; artist: string; image: string; source_url: string; tag: string; date: string; categories: string; video?: string; ratio?: string; rhozeos?: RhozeosRecord; story?: string; cultural_context?: string; rhozeland_contribution?: string };
 /** Project folders that really have a poster or a loop. Anything else is not requested. */
 const PROJECT_FILES: Record<string, { poster?: string; loop?: string }> = {
@@ -142,8 +141,8 @@ export default function PortfolioPage({ slug }: { slug: string }) {
   const btsClips = (study?.btsMedia || []).filter(item => item.bunnyId);
   const index = ([['listen', 'Listen', !!listen], ['results', 'Results', views != null || facts.length], ['brief', 'Brief', brief], ['role', 'Our role', role || study?.deliverables?.length], ['process', 'Process', !study?.short && (approach || study?.process?.length)], ['timeline', 'Timeline', !study?.short && study?.timeline?.length], ['outcome', 'Outcome', outcome], ['interviews', 'Interviews', study?.interviews?.length || study?.films?.length || interviewClips.length], ['live', 'Live performance', liveClips.length], ['made', 'How we made it', study?.bts_media?.length], ['versions', 'Versions', study?.versions?.length], ['bts', 'Behind the scenes', study?.bts?.length], ['credits', 'Credits', true]] as [string, string, unknown][]).filter(([, , has]) => has).map(([id, label]) => [id, label] as [string, string]);
   const names = (linked: boolean) => artists.map((name, i) => { const profile = linked ? profileOf(name) : null; return <span key={name}>{i > 0 && ' · '}{profile ? <a href={`/creator/${profile}`}>{name}</a> : name}</span>; });
-  // These four pages already have a pitch. The link is only the name, with no explanation.
-  const pitch = ({ "solstalgia-mall": "solstalgia-mall", "server-incognito": "server-incognito", "holy-water-cozal": "cozal-live-run", fus: "fus-freestyles-season-2" } as Record<string, string>)[slug];
+  // These pages already have a pitch. Sefra uses the same Cozal live-run page as Holy Water, so backing him stays one quiet link.
+  const pitch = ({ "solstalgia-mall": "solstalgia-mall", "server-incognito": "server-incognito", "sefra-cozal": "cozal-live-run", "holy-water-cozal": "cozal-live-run", fus: "fus-freestyles-season-2" } as Record<string, string>)[slug];
   const credits = <>
     <dl className="rz-cs-facts">
       {people.map((p) => <div key={p.role + p.name}><dt className="rz-mono">{say(p.role)}</dt><dd>{say(p.name)}</dd></div>)}
@@ -177,12 +176,11 @@ export default function PortfolioPage({ slug }: { slug: string }) {
           {study ? (say(study.client) && say(study.client) !== title ? <p className="rz-cs-client">{say(study.client)}</p> : null) : <p className="rz-cs-client">{names(true)}</p>}
           {(views != null || facts.length > 0) && <div id="results">{views != null && <p className="rz-cs-results"><span className="rz-mono">Results</span><b>{views.toLocaleString("en-CA")}</b><span>{viewsLabel(views).replace(/^\S+\s/, "")}</span></p>}{facts.length > 0 && <ul className="rz-cs-facts-list">{facts.map((f) => <li key={f.metric}><span className="rz-mono">{say(f.metric)}</span><b>{say(f.value)}</b></li>)}</ul>}</div>}
           {tags.length > 0 && <ul className="rz-cs-tags" aria-label={study ? 'Deliverables' : 'Project details'}>{tags.map(t => <li className="rz-mono" key={t}>{t}</li>)}</ul>}
-          {(source || eventUrl || slug === "solstalgia-mall" || !!study?.links?.length) && <div className="rz-cs-actions">{source && !(slug === "solstalgia-mall" && source.includes("/shop")) && <SourceLink url={source} />}{eventUrl && <a className="rz-pill" href={eventUrl} target="_blank" rel="noopener noreferrer">Event page</a>}{study?.links?.map((l) => <a key={l.href} className="rz-pill" href={l.href} target="_blank" rel="noopener noreferrer">{l.label}</a>)}{slug === "solstalgia-mall" && <a className="rz-pill" href="https://solstalgia.online" target="_blank" rel="noopener noreferrer">Play the game</a>}{slug === "solstalgia-mall" && <a className="rz-pill" href="/shop?collection=Solstalgia%20Mall">Shop the collection</a>}</div>}
+          {(source || eventUrl || slug === "solstalgia-mall" || !!study?.links?.length || slug === "sefra-cozal" || slug === "holy-water-cozal") && <div className="rz-cs-actions">{source && !(slug === "solstalgia-mall" && source.includes("/shop")) && <SourceLink url={source} />}{eventUrl && <a className="rz-pill" href={eventUrl} target="_blank" rel="noopener noreferrer">Event page</a>}{study?.links?.map((l) => <a key={l.href} className="rz-pill" href={l.href} target="_blank" rel="noopener noreferrer">{l.label}</a>)}{/* Quiet path to the existing Live Run page. The Tokenized seal stays the small mark. */}{(slug === "sefra-cozal" || slug === "holy-water-cozal") && <a className="rz-pill rz-pill--glass" href="https://rhozeland.app/pitch/cozal-live-run" target="_blank" rel="noopener noreferrer">Back Cozal</a>}{slug === "solstalgia-mall" && <a className="rz-pill" href="https://solstalgia.online" target="_blank" rel="noopener noreferrer">Play the game</a>}{slug === "solstalgia-mall" && <a className="rz-pill" href="/shop?collection=Solstalgia%20Mall">Shop the collection</a>}</div>}
         </div>
+        {/* Film sits under the title so the first screen names the project. */}
         <CaseMedia youtube={headerYt} video={headerYt ? "" : film} cover={poster} ratio={spec?.fit === "contain" ? "3/2" : (study?.ratio || entry?.ratio)} title={title} fit={spec?.fit} focus={spec?.focal || spec?.focus} />
       </header>
-      {/* The portrait stays the first screen. The film, with the glass scrubber, is the one under it. */}
-      {slug === "runners-club" && <RunnerFilm />}
       {slug === "solstalgia-mall" && pack.game && <iframe className="rz-cs-game" src={`/projects/${slug}/index.html`} title="Solstalgia Mall" />}
       {!!study?.chapters?.length && <CaseChapters chapters={study.chapters} />}
       {!!study?.packshots?.length && <CaseGallery images={study.packshots} title={`${title} products`} product />}

@@ -41,7 +41,8 @@ header.site-nav.rz-hd.is-stuck{background:color-mix(in srgb,var(--rz-paper) 80%,
 .rz-brand .rz-logo-d,.dark .rz-brand .rz-logo-l{display:none}
 .dark .rz-brand .rz-logo-d{display:block}
 .rz-hd-pill{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:2px;padding:4px;border-radius:var(--rz-r-ctrl);background:color-mix(in srgb,var(--rz-card) 70%,transparent);border:1px solid var(--rz-line)}
-.rz-hd-pill .rz-ib:not([aria-current]){color:var(--rz-mute)!important}
+/* Unused nav labels stay ink, not mute, so Work, Shop and About stay readable on the homepage mesh. */
+.rz-hd-pill .rz-ib:not([aria-current]){color:var(--rz-ink)!important}
 .rz-hd-pill .rz-ib:not([aria-current]):hover{color:var(--rz-ink)!important}
 .rz-hd-div{width:1px;height:20px;margin:0 4px;background:var(--rz-line)}
 .rz-ib{position:relative;display:inline-grid;place-items:center;width:40px;height:40px;padding:0;flex:none;border:0;border-radius:var(--rz-r-ctrl);background:transparent;color:var(--rz-ink)!important;cursor:pointer;text-decoration:none!important;transition:background-color .15s ease,color .15s ease}

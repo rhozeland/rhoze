@@ -112,11 +112,34 @@ function useUser() {
   const [uid, setUid] = useState<string | null | undefined>(undefined);
   const [team, setTeam] = useState(false);
   useEffect(() => {
-    supabase.auth.getSession().then(async ({ data }) => {
-      const id = data.session?.user?.id ?? null;
+    let live = true;
+    let heard = false;
+    // Session storage can finish after the first paint. Listen, so the owner id is not stuck on the empty first read.
+    const apply = async (id: string | null) => {
+      if (!live) return;
       setUid(id);
-      if (id) { const { data: t } = await db.rpc("is_team_member", { _user_id: id }); setTeam(!!t); }
+      if (!id) { setTeam(false); return; }
+      const { data: t } = await db.rpc("is_team_member", { _user_id: id });
+      if (live) setTeam(!!t);
+    };
+    // Listen first. A missing session from getSession can land before the saved token is restored.
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      heard = true;
+      const id = session?.user?.id ?? null;
+      if (id) { apply(id); return; }
+      // The first auth event can be empty while the saved session is still restoring. Recheck before treating the visitor as signed out.
+      window.setTimeout(() => {
+        if (!live) return;
+        supabase.auth.getSession().then(({ data: snap }) => { if (live) apply(snap.session?.user?.id ?? null); });
+      }, 400);
     });
+    supabase.auth.getSession().then(({ data: snap }) => {
+      const id = snap.session?.user?.id ?? null;
+      // A found session is ready now. An empty read waits for the auth event.
+      if (id) apply(id);
+    });
+    const wait = window.setTimeout(() => { if (live && !heard) apply(null); }, 1200);
+    return () => { live = false; window.clearTimeout(wait); data.subscription.unsubscribe(); };
   }, []);
   return { uid, team };
 }
@@ -171,12 +194,17 @@ export function CreatorProfile({ slug }: { slug: string }) {
   const [projects, setProjects] = useState<any[]>([]);
   const { uid, team } = useUser();
 
-  const load = async () => {
+  const load = async (attempt = 0) => {
     // Wait for the saved session so owners can open their own private profile.
-    await supabase.auth.getSession();
+    const { data: auth } = await supabase.auth.getSession();
     const { data } = await db.from("creator_directory")
       .select("id,slug,display_name,photo_url,disciplines,membership_tier,hourly_rate_cents,hourly_rate_max_cents,rating,bio,website_url,portfolio_url,instagram_url,user_id,work_samples,account_kind,is_public,city,country")
       .eq("slug", slug).maybeSingle();
+    // A signed-in owner can get an empty private read if the token landed a beat late.
+    if (!data && auth.session && attempt < 3) {
+      window.setTimeout(() => load(attempt + 1), 250);
+      return;
+    }
     setC(data ?? null);
     if (data) document.title = `${data.display_name} | Rhozeland Creators`;
     if (data) {
@@ -185,7 +213,8 @@ export function CreatorProfile({ slug }: { slug: string }) {
       setProjects(visiblePublic((rs ?? []) as any[]).filter((x: any) => (data.user_id && x.user_id === data.user_id) || slugify(x.creator_name || "") === nm));
     }
   };
-  useEffect(() => { load(); }, [slug]);
+  // Reload when the signed-in id arrives. A private profile read as a visitor comes back empty.
+  useEffect(() => { if (uid !== undefined) load(); }, [slug, uid]);
 
   const isOwner = !!c && !!uid && (c.user_id === uid || team);
   const isSelf = !!c && !!uid && c.user_id === uid;
@@ -425,7 +454,8 @@ export function BrandProfile({ slug }: { slug: string }) {
     setRels(mine); setBrand(b ?? null); setCanEdit(!!ce);
     document.title = `${b?.name || mine[0]?.creator_name || "Brand"} | Rhozeland Creators`;
   };
-  useEffect(() => { load(); }, [slug]);
+  // Same late session as creator pages. Owner tools stay hidden until this reload sees the signed-in id.
+  useEffect(() => { if (uid !== undefined) load(); }, [slug, uid]);
 
   const name = brand?.name || rels?.[0]?.creator_name || (slug === "rhozeland" ? "Rhozeland" : "");
   const exists = !!brand || (rels?.length ?? 0) > 0 || collabs.length > 0;
@@ -555,11 +585,42 @@ export function MyProfile() {
     location.replace(`/${p.kind}/${p.slug}${query.size ? `?${query}` : ""}`);
   };
   useEffect(() => {
-    supabase.auth.getSession().then(async ({ data }) => {
-      if (!data.session) return setState("out");
+    let live = true;
+    let tries = 0;
+    const load = async () => {
+      const { data } = await supabase.auth.getSession();
+      if (!live) return;
+      // An empty first read is not proof the visitor is signed out. The auth event decides that.
+      if (!data.session) return;
       const { data: p } = await db.rpc("my_profile", {});
-      if (p) go(p); else setState("pick");
+      if (!live) return;
+      if (p) { go(p); return; }
+      // The token can land a beat after the session. Retry before treating the account as having no profile.
+      if (tries < 3) { tries += 1; window.setTimeout(load, 250); return; }
+      setState("pick");
+    };
+    load();
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!live) return;
+      if (session) { tries = 0; setState("load"); load(); return; }
+      // An empty first event is not a sign-out. The saved session can land a moment later.
+      window.setTimeout(async () => {
+        if (!live) return;
+        const { data: snap } = await supabase.auth.getSession();
+        if (!live) return;
+        if (snap.session) { tries = 0; setState("load"); load(); }
+        else setState("out");
+      }, 400);
     });
+    // If the profile is still loading, recheck the session before showing the signed-out page.
+    const wait = window.setTimeout(async () => {
+      if (!live) return;
+      const { data: snap } = await supabase.auth.getSession();
+      if (!live) return;
+      if (snap.session) { load(); return; }
+      setState((s) => s === "load" ? "out" : s);
+    }, 1600);
+    return () => { live = false; window.clearTimeout(wait); data.subscription.unsubscribe(); };
   }, []);
   const create = async (useKind?: typeof kind) => {
     setBusy(true); setErr("");

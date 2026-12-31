@@ -24,7 +24,34 @@ describe("cover manifest", () => {
     expect(COVERS["runners-club"].hero).toBe("/covers/runners-club-16x9.webp");
     // The Sefra header plays the verified local loop, not a YouTube frame that can cover the still.
     expect(COVERS["sefra-cozal"].loop16x9).toBe("/covers/sefra-cozal-16x9.mp4");
+    // Holy Water now carries the orchard loop, so the project header is real footage.
+    expect(COVERS["holy-water-cozal"].loop16x9).toBe("/covers/holy-water-cozal-16x9.mp4");
+    // Liquid-wall portrait. The full head stays in the card and the face stays centred.
+    expect(COVERS["holy-water-cozal"].focal).toBe("50% 34%");
+    expect(COVERS["sefra-cozal"].focal).toBe("50% 42%");
     expect(COVERS["semiah-after-the-night-ends"].hero).toBe("/covers/semiah-after-the-night-ends-16x9.webp");
+    // Cafe stays on the full-face still. The recipe hover clip is title cards.
+    expect(COVERS["cafe-drambuie"].focal).toBe("72% 40%");
+    expect(COVERS["cafe-drambuie"].loop).toBeUndefined();
+    expect(COVERS["recess"].focal).toBe("50% 50%");
+  });
+  it("opens the homepage on one film and a standout grid, with no reel", () => {
+    const home = readFileSync("index.html", "utf8");
+    expect(home).toContain("data-hero-film");
+    expect(home).toContain("Make the");
+    expect(home).toContain("Stages, crowds and campaigns, cut in Toronto.");
+    expect(home).toContain("/covers/jsal-rising-phoenix-stage.mp4");
+    expect(home).toContain("Rising Phoenix · JSAL");
+    // The lower hero still uses the composed Holy Water portrait, not the orchard close-up.
+    expect(home).toContain("/covers/holy-water-cozal-16x9.webp");
+    expect(home).not.toContain("/covers/holy-water-hero.webp");
+    // Headline and subline must not repeat the same list of formats.
+    expect(home).not.toContain("Films, stills and live shows");
+    expect(home).not.toContain("Films, events and artist pictures");
+    expect(home).not.toContain("hero-reel");
+    expect(home).not.toContain("hero-intro");
+    expect(home).not.toContain("launches culture");
+    expect(home).toContain('href="/project/jsal-rising-phoenix"');
   });
   it("keeps weak stills and Saunoa out of the hero list", () => {
     expect(COVERS["saunoa" as keyof typeof COVERS]).toBeUndefined();

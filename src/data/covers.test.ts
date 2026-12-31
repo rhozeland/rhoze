@@ -41,54 +41,86 @@ describe("cover manifest", () => {
     expect(COVERS["cafe-drambuie"].loop).toBeUndefined();
     expect(COVERS["recess"].focal).toBe("50% 50%");
   });
-  it("opens the homepage on the Concept B reel and a work index", () => {
+  it("opens the homepage on the Virtual Studio, then a films row", () => {
     const home = readFileSync("index.html", "utf8");
-    // First screen is one cinema chapter, with a numbered scrubber and both homepage actions.
-    expect(home).toContain('id="cinema"');
-    expect(home).toContain('id="scrubber"');
+    const work = readFileSync("public/home-work.js", "utf8");
+    const heroJs = readFileSync("public/studio-hero.js", "utf8");
+    const heroCss = readFileSync("public/studio-hero.css", "utf8");
+    // First screen is the studio. The lobby still paints before the game iframe.
+    expect(home).toContain('id="studio"');
+    expect(home).toContain("/home/studio-lobby.webp");
+    expect(home).toContain("/home/studio-lobby-m.webp");
+    expect(home).toContain("studio-frame-mount");
+    expect(heroJs).toContain('frame.title = "Rhozeland Virtual Studio"');
+    expect(heroJs).toContain("fullscreen; autoplay; xr-spatial-tracking; gyroscope; accelerometer");
+    // The ready listener is registered before the iframe is created.
+    expect(heroJs.indexOf('addEventListener("message"')).toBeLessThan(heroJs.indexOf("document.createElement(\"iframe\")"));
+    expect(home).toContain("Toronto content house. Walk in.");
+    expect(home).toContain("Enter the studio");
+    expect(home).toContain('href="/play"');
     expect(home).toContain("Start a project");
-    expect(home).toContain('href="#work"');
-    expect(home).toContain("/home/concept-b/sefra-night-drive.webp");
-    expect(home).toContain("/home/concept-b/sefra-night-drive-m.webp");
-    // The opening chapter is Angels in the Snow, not the old Sefra label.
-    expect(home).toContain("Angels in the Snow");
-    expect(home).toContain('href="/project/angels-in-the-snow-cozal"');
-    // Phone crop stays on the windshield and wheel, not the rejected ear close-up.
-    expect(home).toContain("windshield, city lights and hands on the wheel");
+    expect(home).toContain("Tap to look around");
+    expect(home).not.toContain("studio-tap");
+    expect(heroJs).toContain("enableLook");
+    expect(home).not.toContain('id="cinema"');
+    expect(home).not.toContain('id="scrubber"');
+    expect(heroJs).toContain("https://rhozeland-play.b-cdn.net/?mode=hero");
+    expect(heroJs).toContain("rhoze-play-ready");
+    expect(heroJs).toContain("rhoze-play-visibility");
+    expect(heroJs).toContain("IntersectionObserver");
+    expect(heroJs).not.toContain("rhozeland.com/play");
+    expect(heroJs).toContain("8000");
+    expect(heroJs).toContain("prefers-reduced-motion");
+    expect(heroCss).toContain("pointer-events: none");
+    expect(heroCss).toContain("touch-action: pan-y");
+    expect(heroCss).toContain("min-height: 44px");
     const reelCss = readFileSync("public/hero-stage.css", "utf8");
-    // Phone scrubber keeps chapter names and 44px tap targets.
-    expect(reelCss).toContain("min-height: 44px");
-    expect(reelCss).not.toMatch(/@media \(max-width: 900px\)[\s\S]*\.scrub-name \{ display: none; \}/);
-    // Right-side nav controls share a frosted pill so the account icon stays readable over the film.
+    // Right-side nav controls share a frosted pill so the account icon stays readable over the studio.
     expect(reelCss).toContain("html.rz-paper header.site-nav.rz-hd .rz-hd-right");
-    // Desktop brand over the film uses the same frost, so the wordmark is never pale type on a clear bar.
     expect(reelCss).toContain("html.rz-paper.rz-reel-over header.site-nav.rz-hd .rz-brand");
     expect(reelCss).toContain("background: rgba(255, 255, 255, 0.92) !important;");
-    // Index numbers stay readable on paper.
-    expect(reelCss).toContain("color: rgba(35, 31, 32, 0.72);");
-    expect(home).toContain("/home/final/perfection.webp");
-    expect(home).toContain('href="/project/perfection-monee-fingaz-1cuzzmn"');
-    expect(home).toContain("/home/concept-b/rising-phoenix.webp");
-    expect(home).toContain("/home/concept-b/rising-phoenix-m.webp");
-    expect(home).toContain("/home/final/runners-club-m.webp");
-    expect(home).toContain("/home/concept-b/just-call-me-m.webp");
-    // The rejected short JSAL stage files stay off the homepage.
-    expect(home).not.toContain("rising-phoenix-stage");
-    // Night-drive footage is Angels in the Snow, never the Rhoze app pitch.
-    expect(home).not.toContain("Cozal: Live Run");
-    expect(home).toContain('href="/project/jsal-rising-phoenix"');
-    expect(home).toContain('href="/project/runners-club"');
-    expect(home).toContain("/home/final/runners-club.mp4");
-    expect(home).toContain('href="/project/just-call-me-ess-b"');
-    // The rejected short JSAL loop stays off the homepage.
-    expect(home).not.toContain("/covers/jsal-rising-phoenix-stage.mp4");
-    expect(home).toContain("Gold campaign portrait and live show film with JSAL.");
-    // The name list and photo grid give way to the portfolio browser. Crypto stays off this page.
+    // Artist tiles: Carina, Cozal, Ess B, Fingaz, then Angels. No slider chrome.
+    const carinaAt = work.indexOf("lucky-charm-carina");
+    const sefraAt = work.indexOf("sefra-cozal");
+    const essAt = work.indexOf("just-call-me-ess-b");
+    const fingazAt = work.indexOf("perfection-monee-fingaz");
+    const angelsAt = work.indexOf("angels-in-the-snow-cozal");
+    expect(carinaAt).toBeGreaterThan(-1);
+    expect(sefraAt).toBeGreaterThan(carinaAt);
+    expect(essAt).toBeGreaterThan(sefraAt);
+    expect(fingazAt).toBeGreaterThan(essAt);
+    expect(angelsAt).toBeGreaterThan(fingazAt);
+    expect(work).toContain("/covers/sefra-cozal-16x9.webp");
+    expect(work).toContain("objectPosition");
+    expect(work).not.toContain("solstalgia-mall");
+    expect(work).not.toContain("The Rhoze Podcast");
+    expect(work).not.toContain("jsal-rising-phoenix");
+    const workCss = readFileSync("public/home-work.css", "utf8");
+    // Small tiles keep a portrait crop, and cover never stretches the face.
+    expect(workCss).toContain("aspect-ratio: 4 / 5");
+    expect(workCss).toContain("object-fit: cover");
+    expect(workCss).toContain("object-fit: contain");
+    expect(workCss).toContain("scroll-snap-type: x mandatory");
+    expect(home).toContain('class="home-player-close"');
+    expect(workCss).toContain(".home-player-close");
+    expect(work).toContain('e.key === "Escape"');
     expect(home).toContain('id="work"');
+    expect(home).toContain('id="home-tiles"');
+    expect(home).not.toContain("Move through the films.");
+    expect(home).not.toContain("home-stage");
+    expect(home).not.toContain("home-thumbs");
+    expect(home).not.toContain("home-cats");
+    // Phone homepage bar is a solid strip, with content starting under it.
+    expect(heroCss).toContain("Phone homepage bar");
+    expect(heroCss).toContain("padding-top: calc(52px + env(safe-area-inset-top))");
     expect(home).not.toContain('id="index"');
     expect(home).not.toContain("Work by name.");
     expect(home).not.toContain("What we make");
-    expect(home).toContain("Visit the house");
+    expect(home).not.toContain("Visit the house");
+    expect(home).not.toContain("Solstalgia Mall");
+    expect(home).not.toContain("Indoléstic");
+    expect(home).not.toContain("ROI");
+    expect(home.toLowerCase()).not.toContain("music video");
     expect(readFileSync("public/portfolio-projects.json", "utf8")).toContain("angels-in-the-snow-cozal");
     expect(readFileSync("public/portfolio-projects.json", "utf8")).toContain("perfection-monee-fingaz-1cuzzmn");
     expect(readFileSync("src/create/case-study.ts", "utf8")).toContain("VgO4GVnQhhI");
@@ -96,11 +128,10 @@ describe("cover manifest", () => {
     expect(home).not.toContain("rz-picks-grid");
     expect(home).not.toContain("toronto-blockchain-week");
     expect(home).toContain('href="/waitlist"');
-    expect(home).toContain("Q1 2027 Rhozeland event");
     expect(home).not.toContain("Make the");
     expect(home).not.toContain("hero-intro");
     expect(home).not.toContain("launches culture");
-    // Homepage carries no Play card. /play stays reachable from the menu and footer.
+    // The old Play card stays off. Enter the studio opens /play full screen.
     expect(home).not.toContain('id="play-slot"');
     expect(home).not.toContain('id="play-entry-root"');
     expect(home).not.toContain("Walk the house");

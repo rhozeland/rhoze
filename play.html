@@ -3,8 +3,9 @@
 <head>
   <script>
     (function () {
-      // Public Play stays on the bright look. Dark tokens still ship for contrast checks.
-      document.documentElement.classList.remove("dark");
+      // Public Play stays on the bright look. ?theme=dark is the contrast review URL.
+      var reviewDark = /(?:^|[?&])theme=dark(?:&|$)/.test(location.search);
+      document.documentElement.classList.toggle("dark", reviewDark);
       document.documentElement.classList.add("rz-play-page");
     })();
   </script>
@@ -24,7 +25,8 @@
   <meta name="twitter:image" content="https://www.rhozeland.com/play/og.jpg" />
   <link rel="icon" href="/favicon.ico" />
   <link rel="stylesheet" href="/site-nav.css" />
-  <link rel="preload" as="image" href="/play/house.webp" />
+  <!-- Tour poster paints first. The lobby still is only the fallback if that file fails. -->
+  <link rel="preload" as="image" href="https://rhozeland-play.b-cdn.net/media/tour-poster.jpg" />
 </head>
 <body>
   <div id="root"></div>

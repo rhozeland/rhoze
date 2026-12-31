@@ -19,19 +19,37 @@ html.dark.rz-play-page body {
 html.rz-play-page:not(.site-embedded) body:has(.site-nav) {
   padding: 0 !important;
 }
+/* The shared site bar stays off /play. The game already has its own top UI. */
 html.rz-play-page header.site-nav.rz-hd,
-html.rz-play-page header.site-nav.rz-hd.is-stuck {
-  position: fixed !important;
-  top: max(12px, env(safe-area-inset-top)) !important;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 40;
-  transition: transform 220ms ease, opacity 220ms ease;
+html.rz-play-page .rz-sheet,
+html.rz-play-page .rz-acct-menu {
+  display: none !important;
 }
-html.rz-play-page .rz-play.is-nav-hidden header.site-nav.rz-hd {
-  transform: translateX(-50%) translateY(-120%);
-  opacity: 0;
-  pointer-events: none;
+.rz-play-back {
+  position: fixed;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  z-index: 42;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: rgba(244, 246, 247, 0.92);
+  color: #231f20 !important;
+  font: 500 0.75rem/1 Inter, Arial, sans-serif;
+  text-decoration: none;
+}
+html.dark .rz-play-back {
+  background: rgba(22, 19, 20, 0.88);
+  color: #f4f6f7 !important;
+}
+.rz-play.is-playing .rz-play-controls {
+  /* Lift the hint so the back link keeps the bottom-right corner. */
+  bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+}
+.rz-play.is-playing .rz-play-fallback {
+  bottom: calc(56px + env(safe-area-inset-bottom, 0px));
 }
 
 .rz-play {
@@ -53,17 +71,20 @@ html.dark .rz-play {
   place-items: center;
   height: 100%;
   padding:
-    calc(88px + env(safe-area-inset-top))
+    calc(24px + env(safe-area-inset-top))
     max(20px, env(safe-area-inset-right))
     calc(24px + env(safe-area-inset-bottom))
     max(20px, env(safe-area-inset-left));
   box-sizing: border-box;
 }
+.rz-play-gate picture,
 .rz-play-still {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+}
+.rz-play-still {
   object-fit: cover;
   filter: saturate(0.92);
 }
@@ -121,9 +142,7 @@ html.dark .rz-play-copy { color: #f4f6f7; }
   margin-top: 22px;
 }
 .rz-play-enter,
-.rz-play-fly,
-.rz-play-controls button,
-.rz-play-nav-reveal {
+.rz-play-controls button {
   appearance: none;
   border-radius: 999px;
   min-height: 48px;
@@ -135,15 +154,6 @@ html.dark .rz-play-copy { color: #f4f6f7; }
   border: 0;
   background: #fae704;
   color: #231f20;
-}
-.rz-play-fly {
-  border: 1.5px solid #231f20;
-  background: transparent;
-  color: #231f20;
-}
-html.dark .rz-play-fly {
-  border-color: #f4f6f7;
-  color: #f4f6f7;
 }
 .rz-play-hint {
   margin: 16px 0 0;
@@ -238,19 +248,6 @@ html.dark .rz-play-fallback {
   background: #221e1f;
   color: #f4f6f7;
 }
-.rz-play-nav-reveal {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: max(28px, env(safe-area-inset-top));
-  z-index: 41;
-  border: 0;
-  padding: 0;
-  background: transparent;
-  cursor: pointer;
-}
-
 .rz-play :is(a, button):focus-visible {
   outline: 3px solid #231f20;
   outline-offset: 3px;
@@ -277,8 +274,8 @@ html.dark .rz-play :is(a, button):focus-visible {
   .rz-play-copy { font-size: 0.92rem; margin-top: 8px; }
   .rz-play-actions { margin-top: 12px; }
   .rz-play-hint { margin-top: 10px; }
-  .rz-play-enter, .rz-play-fly { min-height: 42px; }
+  .rz-play-enter { min-height: 42px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  html.rz-play-page header.site-nav.rz-hd { transition: none; }
+  .rz-play-still { filter: none; }
 }

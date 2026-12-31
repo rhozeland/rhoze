@@ -1,0 +1,247 @@
+/* Studio hero. The lobby still paints first. The game fades in only after the first frame. */
+html.rz-paper #studio {
+  scroll-margin-top: 0;
+}
+.studio-hero {
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  min-height: 640px;
+  overflow: hidden;
+  background: #2a241c;
+  color: #F4F6F7;
+  /* Phone scroll stays with the page until the visitor taps in. */
+  touch-action: pan-y;
+}
+.studio-hero.is-live {
+  touch-action: none;
+}
+.studio-poster,
+.studio-poster img,
+.studio-frame-mount,
+.studio-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.studio-poster {
+  z-index: 1;
+  margin: 0;
+}
+.studio-poster img {
+  object-fit: cover;
+  object-position: 50% 48%;
+  display: block;
+}
+@media (max-width: 900px) {
+  /* Phone poster is the live hero frame at 390 by 844, so it matches the iframe. */
+  .studio-poster img {
+    object-fit: cover;
+    object-position: 50% 50%;
+  }
+}
+.studio-frame-mount {
+  z-index: 2;
+  pointer-events: none;
+}
+.studio-frame {
+  z-index: 2;
+  border: 0;
+  opacity: 0;
+  background: transparent;
+  /* The iframe stays inert until the game is ready, and on touch until a tap. */
+  pointer-events: none;
+  transition: opacity 0.7s ease;
+}
+.studio-hero.is-ready .studio-frame {
+  opacity: 1;
+}
+.studio-hero.is-ready:not(.is-touch) .studio-frame,
+.studio-hero.is-ready.is-live .studio-frame {
+  pointer-events: auto;
+}
+.studio-hero.is-ready .studio-poster {
+  opacity: 0;
+  transition: opacity 0.7s ease;
+}
+.studio-hero.is-fallback .studio-frame {
+  opacity: 0;
+  pointer-events: none;
+}
+/* Soft ink at the foot keeps the one line and the pills readable on the lobby. */
+.studio-scrim {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 3;
+  height: 42%;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(22, 19, 20, 0) 0%, rgba(22, 19, 20, 0.62) 52%, rgba(22, 19, 20, 0.9) 100%);
+}
+.studio-ui {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 28px clamp(20px, 5vw, 56px) 32px;
+  pointer-events: none;
+}
+/* Paper homepage rules paint h1 as ink. The studio line stays paper so it reads on the lobby. */
+html.rz-paper .paper .studio-ui h1,
+html.rz-paper .paper #homepage-title,
+html.dark.rz-paper .paper .studio-ui h1,
+html.dark.rz-paper .paper #homepage-title {
+  margin: 0;
+  max-width: 16em;
+  color: #F4F6F7 !important;
+  -webkit-text-fill-color: #F4F6F7 !important;
+  font: 500 clamp(22px, 3vw, 34px)/1.15 Inter, Arial, sans-serif;
+  letter-spacing: -0.03em;
+}
+.studio-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  pointer-events: auto;
+}
+.studio-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 246, 247, 0.28);
+  background: rgba(22, 19, 20, 0.42);
+  color: #F4F6F7 !important;
+  text-decoration: none;
+  font: 500 14px/1 Inter, Arial, sans-serif;
+  backdrop-filter: blur(12px);
+}
+.studio-pill-accent {
+  border-color: #FAE704;
+  background: #FAE704;
+  color: #231F20 !important;
+}
+/* Tiny phone hint. It is type, not a third pill. */
+.studio-hint {
+  display: none;
+  margin: 0;
+  color: rgba(244, 246, 247, 0.82);
+  font: 500 12px/1.2 Inter, Arial, sans-serif;
+  letter-spacing: 0.01em;
+  pointer-events: none;
+}
+.studio-hero.is-touch:not(.is-live) .studio-hint {
+  display: block;
+}
+.studio-hero.is-reduced .studio-frame,
+.studio-hero.is-reduced .studio-hint {
+  display: none;
+}
+@media (max-width: 720px) {
+  .studio-hero {
+    min-height: 100svh;
+  }
+  .studio-ui {
+    flex-direction: column;
+    align-items: flex-start;
+    padding-bottom: 28px;
+  }
+  .studio-actions {
+    width: 100%;
+    flex-wrap: nowrap;
+  }
+  /* Two pills share one row. Enter stays yellow, Start stays quiet. */
+  .studio-pill {
+    flex: 1 1 0;
+  }
+}
+/* Phone homepage bar. Solid paper, logo left, menu right. Content starts under it. */
+@media (max-width: 900px) {
+  html.rz-home-page header.site-nav.rz-hd,
+  html.rz-home-page header.site-nav.rz-hd.is-stuck,
+  html.rz-paper header.site-nav.rz-hd,
+  html.rz-paper header.site-nav.rz-hd.is-stuck {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    transform: none !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: calc(52px + env(safe-area-inset-top)) !important;
+    min-height: calc(52px + env(safe-area-inset-top)) !important;
+    margin: 0 !important;
+    padding: env(safe-area-inset-top) 12px 0 !important;
+    border-radius: 0 !important;
+    background: #F4F6F7 !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    justify-content: space-between !important;
+  }
+  html.dark.rz-home-page header.site-nav.rz-hd,
+  html.dark.rz-paper header.site-nav.rz-hd,
+  html.dark.rz-paper header.site-nav.rz-hd.is-stuck {
+    background: #161314 !important;
+  }
+  html.rz-paper header.site-nav.rz-hd .rz-brand,
+  html.rz-paper header.site-nav.rz-hd .rz-hd-menu {
+    color: #231F20 !important;
+    -webkit-text-fill-color: #231F20 !important;
+  }
+  html.dark.rz-paper header.site-nav.rz-hd .rz-brand,
+  html.dark.rz-paper header.site-nav.rz-hd .rz-hd-menu {
+    color: #F4F6F7 !important;
+    -webkit-text-fill-color: #F4F6F7 !important;
+  }
+  html.rz-paper header.site-nav.rz-hd .rz-brand img {
+    width: 22px !important;
+    height: 22px !important;
+  }
+  html.rz-paper header.site-nav.rz-hd .rz-brand .rz-logo-l { display: block !important; }
+  html.rz-paper header.site-nav.rz-hd .rz-brand .rz-logo-d { display: none !important; }
+  html.dark.rz-paper header.site-nav.rz-hd .rz-brand .rz-logo-l { display: none !important; }
+  html.dark.rz-paper header.site-nav.rz-hd .rz-brand .rz-logo-d { display: block !important; }
+  /* One menu button on the right. Start, account and the word pill stay in the sheet. */
+  html.rz-paper header.site-nav.rz-hd .rz-hd-pill,
+  html.rz-paper header.site-nav.rz-hd .rz-cta,
+  html.rz-paper header.site-nav.rz-hd .rz-acct,
+  html.rz-paper header.site-nav.rz-hd .rz-hd-signin {
+    display: none !important;
+  }
+  html.rz-paper header.site-nav.rz-hd .rz-hd-menu {
+    display: inline-grid !important;
+  }
+  html.rz-paper #content {
+    padding-top: calc(52px + env(safe-area-inset-top));
+  }
+  html.rz-paper .studio-hero {
+    height: calc(100svh - 52px - env(safe-area-inset-top));
+    min-height: 520px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-frame {
+    display: none;
+  }
+  .studio-poster,
+  .studio-hero.is-ready .studio-poster {
+    opacity: 1;
+    transition: none;
+  }
+}
+/* Dark review look. The lobby stays, and the line stays paper on ink. */
+html.dark.rz-paper .studio-hero {
+  background: #161314;
+}
+html.dark.rz-paper .studio-ui h1 {
+  color: #F4F6F7;
+}

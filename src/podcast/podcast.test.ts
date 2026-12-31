@@ -46,5 +46,11 @@ describe("public podcast catalog", () => {
     expect(page).toContain('referrerPolicy="no-referrer"');
     expect(page).not.toContain("canEmbed");
     expect(css).toContain("aspect-ratio:16/9");
+    // Dark episode pages paint a solid ink canvas, so paper type stays readable.
+    expect(css).toContain("html.dark.rz-flux-public canvas.spectrum-bg");
+    expect(css).toContain("background:#161314!important");
+    // Episode titles keep their descenders above the guest line.
+    expect(css).toContain("1.15 var(--rz-display");
+    expect(css).toContain(".rz-pod-episode .rz-pod-guest{margin:10px 0 0}");
   });
 });

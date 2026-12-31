@@ -3,7 +3,11 @@
 <head>
   <script>
     (function () {
-      document.documentElement.classList.remove("dark");
+      // About follows the saved theme, or the OS when nothing is saved, so light and dark both stay readable.
+      var saved = null;
+      try { saved = localStorage.getItem("theme-override"); } catch (e) { saved = null; }
+      var dark = saved === "dark" || (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.classList.toggle("dark", dark);
       document.documentElement.classList.add("tl-history");
     })();
   </script>
@@ -12,13 +16,13 @@
   <!-- Hosted films reject unknown page addresses, so this page sends no referrer. -->
   <meta name="referrer" content="no-referrer" />
   <title>About · Rhozeland</title>
-  <meta name="description" content="Rhozeland started in Toronto in 2016 as a circle of friends. Ten years later it is a Toronto content house with its own community and original worlds." />
+  <meta name="description" content="Rhozeland started in Toronto in 2016 as a circle of friends. Since then it has grown into a content house, a community, and an online platform." />
   <link rel="canonical" href="https://www.rhozeland.com/about" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="About · Rhozeland" />
-  <meta property="og:description" content="The story of Rhozeland, from a Toronto circle of friends in 2016 to a content house with its own community and original worlds." />
+  <meta property="og:description" content="The story of Rhozeland, from a Toronto circle of friends in 2016 to a content house, a community, and an online platform." />
   <meta property="og:url" content="https://www.rhozeland.com/about" />
-  <meta property="og:image" content="https://www.rhozeland.com/about/how-rhozeland-started-poster.webp" />
+  <meta property="og:image" content="https://www.rhozeland.com/about/ch01-park-friends.webp" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="/favicon.ico" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -27,7 +31,7 @@
   <link rel="stylesheet" href="/site-nav.css" />
   <link rel="stylesheet" href="/story.css" />
   <link rel="stylesheet" href="/rz-fx.css" data-rz-fx />
-  <link rel="preload" as="image" href="/about/how-rhozeland-started-poster.webp" />
+  <link rel="preload" as="image" href="/about/ch01-park-friends.webp" />
 </head>
 <body class="story-page">
   <div id="root"></div>

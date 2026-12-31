@@ -1,5 +1,5 @@
-// Public About story: seven chapters in year order, with hosted Bunny loops and local stills.
-// Dates, titles, and captions stay inside the published record. Nothing here is invented.
+// Public About story: the company journey only. Project names stay on /work.
+// Dates stay inside the published record. Nothing here is invented.
 
 export type TlStill = {
   kind: "still";
@@ -37,7 +37,7 @@ export type TlFilm = {
 
 export type TlMedia = TlStill | TlLoop | TlFilm;
 
-export type TlLayout = "bleed" | "albums" | "layers" | "night" | "ink" | "worlds" | "close";
+export type TlLayout = "bleed" | "space" | "night" | "ink" | "platform" | "close";
 
 export type TlChapter = {
   id: string;
@@ -48,23 +48,23 @@ export type TlChapter = {
   copy: string;
   rail: string;
   layout: TlLayout;
-  flip?: boolean;
   stage: TlMedia;
   media: TlMedia[];
 };
 
 const bunny = "https://vz-4c4059c7-b21.b-cdn.net";
 
-// Combined chapter label, such as "02 / 2018 to 2020". The years stay in this small line.
+// Combined chapter label, such as "02 / 2021". Years stay in this small line.
+// A short word is used when the repo has no later year for that chapter.
 export function chapterLabel(era: Pick<TlChapter, "code" | "years">) {
   return `${era.code} / ${era.years}`;
 }
 
-// Three short lines for the opening. The joined string stays available for tests and metadata.
+// Three short lines for the opening. 2016 is the sourced start year. "Ten years" is not in the repo.
 export const INTRO_LINES = [
   "Rhozeland started in Toronto in 2016 as a circle of friends.",
   "Hip-hop, basketball, and late-night sessions came first.",
-  "Ten years later, that same spirit drives a Toronto content house for artists, brands, and original worlds.",
+  "That same circle grew into a Toronto content house and an online platform.",
 ] as const;
 
 export const TIMELINE_INTRO = INTRO_LINES.join(" ");
@@ -73,385 +73,146 @@ export const ORIGIN_FILM: TlFilm = {
   kind: "film",
   src: `${bunny}/14588438-9575-4a14-873b-e18efb34a682/play_1080p.mp4`,
   hls: `${bunny}/14588438-9575-4a14-873b-e18efb34a682/playlist.m3u8`,
-  poster: "/about/how-rhozeland-started-poster.webp",
-  alt: "Three friends from the early crew smiling on a Toronto sidewalk.",
-  caption: "How Rhozeland started: friends, freestyles, and ten years of building together in Toronto.",
+  // Park still keeps the friends in frame. The sidewalk poster cuts the nearest person at the chest.
+  poster: "/about/ch01-park-friends.webp",
+  alt: "Friends from the early crew at a Toronto basketball court.",
+  caption: "How Rhozeland started: friends and freestyles in Toronto.",
   width: 1920,
   height: 1080,
 };
 
-// The chapter 01 poster is the sidewalk crew. The park still has its own caption.
-const CH01_LOOP_CAPTION = "The early crew on a Toronto sidewalk.";
-const CH04_LOOP_CAPTION = "A live performance from the Rhozeland documentary.";
-
-// Chapters render in this array order: community (start 2023) sits before the content house chapter.
+// Six chapters follow the company journey. The podcast sits under the community chapter.
 export const ERAS: TlChapter[] = [
   {
     id: "chapter-01",
     code: "01",
-    years: "2016 to 2017",
-    // Giant marks are chapter numbers, so 04 and 05 do not both show 2023.
+    // 2016 is the sourced start year in the homepage and pitch story.
+    years: "2016",
     yearMark: "01",
     title: "A circle of friends",
     rail: "Friends",
     layout: "bleed",
-    copy: "Before there was a company or a lease, there was a neighbourhood group in Toronto. Hip-hop, basketball, and freestyle sessions held them together. Making things side by side became the routine.",
+    copy: "A circle of friends in Toronto, making things together. Hip-hop, basketball, and freestyle sessions held the group.",
     stage: {
-      kind: "loop",
-      src: `${bunny}/0c686880-5d8a-4b79-be48-12c2ca383339/play_1080p.mp4`,
-      hls: `${bunny}/0c686880-5d8a-4b79-be48-12c2ca383339/playlist.m3u8`,
-      poster: "/about/ch01-sidewalk-crew.webp",
-      alt: CH01_LOOP_CAPTION,
-      caption: CH01_LOOP_CAPTION,
+      kind: "still",
+      // Park still keeps the friends in frame. The sidewalk loop cuts the nearest person at the chest.
+      src: "/about/ch01-park-friends.webp",
+      alt: "Friends from the early crew at a Toronto basketball court.",
+      caption: "Friends making things together in Toronto.",
       width: 1920,
       height: 1080,
+      fit: "cover",
     },
-    media: [
-      {
-        kind: "still",
-        src: "/about/ch01-park-friends.webp",
-        alt: "Friends from the early crew at a Toronto park basketball court.",
-        caption: "Friends from the early crew at a Toronto park.",
-        width: 1920,
-        height: 1080,
-        fit: "cover",
-      },
-    ],
+    // One picture for this chapter. A second park still would repeat the same frame.
+    media: [],
   },
   {
     id: "chapter-02",
     code: "02",
-    years: "2018 to 2020",
+    // 2021 is the sourced College St year in the pitch story.
+    years: "2021",
     yearMark: "02",
-    title: "The first releases",
-    rail: "Releases",
-    layout: "albums",
-    flip: true,
-    copy: "Sessions turned into finished records. In 2018, JulzMadeThisOne released Blast Processing and Sensimelia with the crew. On July 9, 2020, the group incorporated as Rhozeland Manifesto Design Inc. That October, Straightdizzy released Gotta Go featuring MARV.",
+    title: "Opening a space on College St",
+    rail: "College St",
+    layout: "space",
+    copy: "In 2021 the crew opened its first space on College St, a room where the work could happen in one place.",
     stage: {
       kind: "still",
-      src: "/about/ch02-blast-processing.webp",
-      alt: "Official cover artwork for Blast Processing by JulzMadeThisOne.",
-      caption: "Blast Processing, full-length album by JulzMadeThisOne (March 2018).",
-      width: 1600,
-      height: 1600,
-      fit: "contain",
+      // The wide still shows the whole room. The pan loop tightens onto a door frame and splits the space.
+      src: "/about/ch03-first-home-college.webp",
+      alt: "Inside the College St space, with acoustic panels, speakers, a desk, and cloud lights.",
+      caption: "The College St space.",
+      width: 1920,
+      height: 1079,
+      fit: "cover",
     },
-    media: [
-      {
-        kind: "still",
-        src: "/about/ch02-blast-processing.webp",
-        alt: "Official cover artwork for Blast Processing by JulzMadeThisOne.",
-        caption: "Blast Processing, full-length album by JulzMadeThisOne (March 2018).",
-        width: 1600,
-        height: 1600,
-        fit: "contain",
-      },
-      {
-        kind: "still",
-        src: "/about/ch02-sensimelia.webp",
-        alt: "Official cover artwork for Sensimelia by JulzMadeThisOne.",
-        caption: "Sensimelia, full-length album by JulzMadeThisOne (2018).",
-        width: 1600,
-        height: 1600,
-        fit: "contain",
-      },
-      {
-        kind: "still",
-        src: "/about/ch02-gotta-go.webp",
-        alt: "Official widescreen title artwork for Gotta Go by Straightdizzy featuring MARV.",
-        caption: "Gotta Go by Straightdizzy featuring MARV, Track 1 on Collection, Vol. 2 (October 2020).",
-        width: 1920,
-        height: 1080,
-        fit: "contain",
-      },
-    ],
+    media: [],
   },
   {
     id: "chapter-03",
     code: "03",
-    years: "2021",
+    // 2023 is the sourced community year in the homepage and pitch story.
+    years: "2023",
     yearMark: "03",
-    title: "First creative home",
-    rail: "First home",
-    layout: "layers",
-    copy: "In 2021 the crew opened its first dedicated space on College St. Acoustic panels, monitors, and cloud lights made one room a shared home. That same year JulzMadeThisOne released 1998, with a yellow cassette run.",
+    title: "Growing a community",
+    rail: "Community",
+    layout: "night",
+    copy: "Open sessions brought Toronto artists, engineers, and founders together. The Rhoze Podcast grew out of that community.",
     stage: {
-      kind: "loop",
-      src: `${bunny}/409f5811-dda9-4e19-b02c-2447bbbd2580/play_720p.mp4`,
-      hls: `${bunny}/409f5811-dda9-4e19-b02c-2447bbbd2580/playlist.m3u8`,
-      poster: "/about/ch03-first-home-college.webp",
-      alt: "Inside the 2021 College St. space with acoustic wall panels, white reference monitors, desk, and glowing cloud lights.",
-      caption: "The first dedicated Rhozeland space on College St., Toronto (2021).",
+      kind: "still",
+      src: "/about/ch05-community-room.webp",
+      alt: "Guests and crew talking in a pink-lit room during a community night.",
+      caption: "A community night in Toronto.",
       width: 1920,
-      height: 1079,
+      height: 1080,
+      fit: "cover",
     },
-    media: [
-      {
-        kind: "still",
-        src: "/about/ch03-first-home-college.webp",
-        alt: "Inside the 2021 College St. space with acoustic wall panels, white reference monitors, desk, and glowing cloud lights.",
-        caption: "The first dedicated Rhozeland space on College St., Toronto (2021).",
-        width: 1920,
-        height: 1079,
-        fit: "cover",
-      },
-      {
-        kind: "still",
-        src: "/about/ch03-julz-1998.webp",
-        alt: "Official cover artwork for 1998 by JulzMadeThisOne.",
-        caption: "1998, full-length album by JulzMadeThisOne (2021).",
-        width: 1600,
-        height: 1595,
-        fit: "contain",
-      },
-      {
-        kind: "still",
-        src: "/about/ch03-julz-1998-cassette.webp",
-        alt: "Yellow 90-minute cassette tape inside a clear case for JulzMadeThisOne's 1998 release.",
-        caption: "Physical 90-minute cassette edition for 1998 (2021).",
-        width: 1600,
-        height: 1600,
-        fit: "contain",
-      },
-    ],
+    // One community still. Extra night frames cut guests at the edge.
+    media: [],
   },
   {
     id: "chapter-04",
     code: "04",
-    years: "2023 to 2026",
+    // 2026 is the sourced content-house year in the pitch story.
+    years: "2026",
     yearMark: "04",
-    title: "Building the community",
-    rail: "Community",
-    layout: "night",
-    copy: "From 2023, open sessions and live rooms brought Toronto artists, engineers, and founders together. In May 2026 that community took a weekly shape with The Rhoze Podcast.",
-    // The 2026 community room matches this chapter's years. The documentary loop stays in the carousel.
+    title: "Becoming a content house",
+    rail: "Content house",
+    layout: "ink",
+    copy: "The work grew into a Toronto content house, making campaigns, events, and podcasts for brands, artists, and culture.",
     stage: {
       kind: "still",
-      src: "/about/ch05-community-room.webp",
-      alt: "Guests and crew inside a pink-lit Rhozeland community night, with a RHOZE backdrop in the room.",
-      caption: "Inside a Rhozeland community night (2026).",
-      width: 1920,
-      height: 1080,
+      src: "/about/ch04-on-set.webp",
+      // Widest set frame keeps both people in view, with the cameras and lights beside them.
+      alt: "Two people working together on a green-screen set, with cameras and lights beside them.",
+      caption: "Behind the scenes on set in Toronto.",
+      width: 1280,
+      height: 720,
       fit: "cover",
     },
-    media: [
-      {
-        kind: "loop",
-        src: `${bunny}/74fa2e61-8caf-4daa-bfeb-10588f55d4b4/play_1080p.mp4`,
-        hls: `${bunny}/74fa2e61-8caf-4daa-bfeb-10588f55d4b4/playlist.m3u8`,
-        poster: "/about/ch05-community-loop.webp",
-        alt: CH04_LOOP_CAPTION,
-        caption: CH04_LOOP_CAPTION,
-        width: 1920,
-        height: 1080,
-        cropFilm: true,
-      },
-      {
-        kind: "still",
-        src: "/about/ch05-community-room.webp",
-        alt: "Guests and crew inside a pink-lit Rhozeland community night, with a RHOZE backdrop in the room.",
-        caption: "Inside a Rhozeland community night (2026).",
-        width: 1920,
-        height: 1080,
-        fit: "cover",
-      },
-      {
-        kind: "still",
-        src: "/about/ch05-community-night-entrance.webp",
-        alt: "A laptop station and speaker looking into a pink-lit Rhozeland community night.",
-        caption: "A laptop station looking into a Rhozeland community night (2026).",
-        width: 1920,
-        height: 1080,
-        fit: "cover",
-      },
-      {
-        kind: "still",
-        src: "/about/ch05-community-night-guests.webp",
-        alt: "Guests seated and standing together under red lighting at a Rhozeland community night.",
-        caption: "Guests seated and standing under red light at a Rhozeland community night (2026).",
-        width: 1920,
-        height: 1080,
-        fit: "cover",
-      },
-    ],
+    // One set still. A second studio frame cut the camera operator at the edge.
+    media: [],
   },
   {
     id: "chapter-05",
     code: "05",
-    years: "2023 to 2026",
+    // 2020 and 2021 both sit earlier than this chapter, so the rail uses a short label.
+    years: "The app",
     yearMark: "05",
-    title: "Becoming a content house",
-    rail: "Content house",
-    layout: "ink",
-    copy: "The in-house records grew into a Toronto content house. Runner's Club has four years of seasonal campaigns. Sefra for Cozal was shot in one day and passed 101,000 views. JSAL's concert used more than one camera. Toronto Blockchain Week ran for two days, with 17 stage sessions and a same-day social edit.",
+    title: "Becoming an online platform",
+    rail: "Platform",
+    layout: "platform",
+    copy: "The Rhoze app and the site are where clients start and manage projects, and where fans back artists.",
     stage: {
-      kind: "loop",
-      src: `${bunny}/b8001745-d0c3-4a36-8d45-e9af7d101ba4/play_720p.mp4`,
-      hls: `${bunny}/b8001745-d0c3-4a36-8d45-e9af7d101ba4/playlist.m3u8`,
-      poster: "/about/ch04-runners-club.webp",
-      alt: "Sunlit portrait from a Rhozeland campaign shoot for Toronto apparel brand Runner's Club.",
-      caption: "A sunlit Runner's Club campaign portrait.",
-      width: 1600,
+      kind: "still",
+      src: "/about/ch05-start-project.webp",
+      alt: "The Rhoze site asking a visitor to start a project and tell us the name.",
+      caption: "Starting a project on the Rhoze site.",
+      width: 1440,
       height: 900,
-      holdPoster: true,
+      fit: "cover",
     },
-    media: [
-      {
-        kind: "still",
-        src: "/about/ch04-runners-club.webp",
-        alt: "Sunlit portrait from a Rhozeland campaign shoot for Toronto apparel brand Runner's Club.",
-        caption: "A sunlit Runner's Club campaign portrait.",
-        width: 1600,
-        height: 900,
-        fit: "cover",
-      },
-      {
-        kind: "loop",
-        src: `${bunny}/99898bac-409b-4fa8-a03e-24c5d543693b/play_720p.mp4`,
-        hls: `${bunny}/99898bac-409b-4fa8-a03e-24c5d543693b/playlist.m3u8`,
-        poster: "/about/ch04-sefra-night-drive.webp",
-        alt: "A driver at the wheel during a night drive from Sefra for Cozal.",
-        caption: "A night drive from Sefra for Cozal (February 2026).",
-        width: 1920,
-        height: 1080,
-      },
-      {
-        kind: "still",
-        src: "/about/ch04-sefra-cozal.webp",
-        alt: "A person standing in a Toronto streetcar shelter in a frame from Sefra for Cozal.",
-        caption: "Sefra for Cozal at a Toronto streetcar shelter (February 2026).",
-        width: 1920,
-        height: 1080,
-        fit: "cover",
-      },
-      {
-        kind: "loop",
-        src: `${bunny}/de0f7460-cb8f-40df-b4a7-9b87427615da/play_720p.mp4`,
-        hls: `${bunny}/de0f7460-cb8f-40df-b4a7-9b87427615da/playlist.m3u8`,
-        poster: "/about/ch04-rising-phoenix-stage.webp",
-        alt: "JSAL singing on stage with dancers at the Rising Phoenix concert.",
-        caption: "JSAL performing on stage at the Rising Phoenix concert (May 2026).",
-        width: 1600,
-        height: 893,
-      },
-      {
-        kind: "still",
-        src: "/about/ch04-rising-phoenix.webp",
-        alt: "JSAL in a gold portrait from the Rising Phoenix coverage.",
-        caption: "JSAL in a gold portrait from the Rising Phoenix coverage (May 2026).",
-        width: 1600,
-        height: 893,
-        fit: "cover",
-      },
-      {
-        kind: "still",
-        src: "/about/ch04-toronto-blockchain-week.webp",
-        alt: "Four panelists on stools at Toronto Blockchain Week, with a camera at the side of the room.",
-        caption: "A panel on stools at Toronto Blockchain Week (November 2026).",
-        width: 1920,
-        height: 1080,
-        fit: "cover",
-      },
-    ],
+    media: [],
   },
   {
     id: "chapter-06",
     code: "06",
-    years: "2025 to 2026",
-    yearMark: "06",
-    title: "In-house worlds",
-    rail: "Worlds",
-    layout: "worlds",
-    flip: true,
-    copy: "Rhozeland also builds original worlds it owns. In July 2025, Michael Lé showed Server Incognito at Inter/Access for Vector Festival. In 2026 the team built Solstalgia Mall, a playable liminal horror game set in a 1990s department-store mall.",
-    stage: {
-      kind: "loop",
-      src: `${bunny}/ccebb470-cf86-4034-a49a-40a0f3fae0ab/play_720p.mp4`,
-      hls: `${bunny}/ccebb470-cf86-4034-a49a-40a0f3fae0ab/playlist.m3u8`,
-      poster: "/about/ch06-solstalgia-storefront.webp",
-      alt: "The Solstalgia Mall storefront at night, with a closing-sale sign over the doors.",
-      caption: "The Solstalgia Mall storefront at night (2026).",
-      width: 1920,
-      height: 1080,
-    },
-    media: [
-      {
-        kind: "still",
-        src: "/about/ch06-server-incognito.webp",
-        alt: "Street-facing gallery window installation for Server Incognito with printed artwork and a wall screen.",
-        caption: "Server Incognito in the Inter/Access gallery window (July 2025).",
-        width: 1600,
-        height: 900,
-        fit: "cover",
-      },
-      {
-        kind: "still",
-        src: "/about/ch06-solstalgia-mall.webp",
-        alt: "Inside Solstalgia Mall showing checkered tile floors, a small robot, and the glowing pink Solstalgia sign.",
-        caption: "Inside Solstalgia Mall, with a robot and the glowing pink sign (2026).",
-        width: 1920,
-        height: 1080,
-        fit: "cover",
-      },
-    ],
-  },
-  {
-    id: "chapter-07",
-    code: "07",
+    // Today is a sourced close label on the homepage story, not a new year.
     years: "Today",
-    yearMark: "07",
+    yearMark: "06",
     title: "Where Rhozeland is now",
     rail: "Now",
     layout: "close",
-    copy: "Ten years in, Rhozeland is a mobile Toronto content house. The team shoots, cuts, and delivers across the city, and still builds its own community and original worlds.",
+    copy: "Since 2016, Rhozeland still shoots, cuts, and gathers its community in Toronto.",
     stage: {
       kind: "still",
-      src: "/about/ch07-michael-vanshika-podcast.webp",
-      alt: "Michael Lé and Vanshika Khanna seated with microphones at The Rhoze Podcast table.",
-      caption: "Michael Lé and Vanshika Khanna recording The Rhoze Podcast (2026).",
+      src: "/about/ch06-podcast-table.webp",
+      alt: "Two people seated with microphones, recording The Rhoze Podcast.",
+      caption: "Recording The Rhoze Podcast.",
       width: 1920,
       height: 1080,
       fit: "cover",
     },
-    media: [
-      {
-        kind: "still",
-        src: "/about/ch07-michael-vanshika-podcast.webp",
-        alt: "Michael Lé and Vanshika Khanna seated with microphones at The Rhoze Podcast table.",
-        caption: "Michael Lé and Vanshika Khanna recording The Rhoze Podcast (2026).",
-        width: 1920,
-        height: 1080,
-        fit: "cover",
-      },
-    ],
+    media: [],
   },
 ];
-
-// Featured cards name only the episode and the guest, so the compact row stays short.
-export const PODCAST_FEATURED = [
-  {
-    slug: "ep01-michael-vanshika",
-    src: "/about/pod-ep01-michael-vanshika.webp",
-    caption: "Ep. 01, Michael Lé and Vanshika Khanna",
-    alt: "Podcast thumbnail showing Vanshika Khanna and Michael Lé during the premiere episode of The Rhoze Podcast.",
-    width: 1600,
-    height: 900,
-  },
-  {
-    slug: "ep17-meesch",
-    src: "/about/pod-ep17-meesch.webp",
-    caption: "Ep. 17, Meesch",
-    alt: "Podcast thumbnail showing Meesch and Michael Lé for Episode 17 of The Rhoze Podcast.",
-    width: 1600,
-    height: 900,
-  },
-  {
-    slug: "ep20-carina",
-    src: "/about/pod-ep20-carina.webp",
-    caption: "Ep. 20, Carina",
-    alt: "Podcast thumbnail showing Michael Lé and Carina for Episode 20 of The Rhoze Podcast.",
-    width: 1600,
-    height: 900,
-  },
-] as const;

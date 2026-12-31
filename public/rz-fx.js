@@ -340,6 +340,8 @@
   function split(){
     if (reduce) return;
     document.querySelectorAll(SPLIT).forEach(function(el){
+      // About is a React page. Splitting its headline wraps each word in overflow:hidden and cuts descenders.
+      if (el.closest('.ab-page')) return;
       if (el.__rzSplit || el.children.length || !el.textContent.trim()) return; el.__rzSplit = true;
       var words = el.textContent.trim().split(/\s+/); el.textContent = '';
       words.forEach(function(w, i){

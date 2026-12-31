@@ -36,9 +36,17 @@ async function checkEpisode(episode, from) {
   let frameTitle = "";
   let frameHasPlayer = false;
   let frame403 = false;
-  const frame = page.frames().find((item) => item.url().includes(episode.guid));
+  // The iframe tag appears before Bunny's document does. Wait for that child frame.
+  let frame = page.frames().find((item) => item.url().includes(episode.guid));
+  const frameDeadline = Date.now() + 20000;
+  while (!frame && Date.now() < frameDeadline) {
+    await page.waitForTimeout(200);
+    frame = page.frames().find((item) => item.url().includes(episode.guid));
+  }
   if (frame) {
     await frame.waitForLoadState("domcontentloaded").catch(() => {});
+    // Bunny leaves the embed title empty, so the player controls are the proof it loaded.
+    await frame.locator("video, .plyr, button, [class*='play']").first().waitFor({ state: "attached", timeout: 15000 }).catch(() => {});
     frameTitle = await frame.title().catch(() => "");
     const body = (await frame.locator("body").innerText().catch(() => "")) || "";
     frame403 = /^\s*403\s*$/.test(frameTitle) || /\b403\b/.test(body.slice(0, 200));
@@ -98,44 +106,53 @@ for (const item of neighborCases) {
   if (!episode) results.ok = false;
 }
 
-// About featured cards and the full episode list must open a working player.
+// The About rail holds all 20 episodes. Newest first is the default, and each card opens its player.
 await page.goto(`${BASE}/about#podcast`, { waitUntil: "domcontentloaded", timeout: 45000 });
-await page.locator("#podcast").waitFor({ timeout: 20000 });
-const featured = await page.locator("#podcast .ab-pod-card").evaluateAll((nodes) =>
-  nodes.map((node) => ({ href: node.getAttribute("href") || "", caption: (node.textContent || "").trim() })),
+await page.locator("#podcast .ab-pod-rail").waitFor({ timeout: 20000 });
+const newest = await page.locator("#podcast .ab-pod-card").evaluateAll((nodes) =>
+  nodes.map((node) => ({ href: node.getAttribute("href") || "", label: (node.textContent || "").replace(/\s+/g, " ").trim() })),
 );
-for (const card of featured) {
+if (newest.length !== 20) results.ok = false;
+const newestOrder = [...catalog.episodes].reverse();
+for (const [index, card] of newest.entries()) {
   const slug = card.href.replace(/^\/podcast\//, "");
-  const episode = catalog.episodes.find((row) => row.slug === slug);
-  if (!episode) {
-    fail(results.about.featured, { ...card, reason: "slug missing from catalog" });
+  const episode = newestOrder[index];
+  const numbered = card.label.includes(`Ep. ${String(episode?.number ?? 0).padStart(2, "0")}`);
+  if (!episode || episode.slug !== slug || !numbered) {
+    fail(results.about.featured, { ...card, expected: episode?.slug, numbered, reason: "newest order or slug mismatch" });
     continue;
   }
-  const played = await checkEpisode(episode, "about-featured");
-  results.about.featured.push({ ...card, slug, ok: played.ok, guid: episode.guid });
+  results.about.featured.push({ ...card, slug, numbered, ok: true, guid: episode.guid });
 }
 
-await page.goto(`${BASE}/about#podcast`, { waitUntil: "domcontentloaded", timeout: 45000 });
-await page.locator("#podcast details.ab-pod-all").waitFor({ timeout: 20000 });
-await page.locator("#podcast details.ab-pod-all").evaluate((node) => { node.open = true; });
-const listed = await page.locator("#podcast details.ab-pod-all a").evaluateAll((nodes) =>
-  nodes.map((node) => ({
-    href: node.getAttribute("href") || "",
-    label: (node.textContent || "").replace(/\s+/g, " ").trim(),
-  })),
+await page.getByRole("button", { name: "Oldest first" }).click();
+await page.waitForTimeout(200);
+const oldest = await page.locator("#podcast .ab-pod-card").evaluateAll((nodes) =>
+  nodes.map((node) => ({ href: node.getAttribute("href") || "", label: (node.textContent || "").replace(/\s+/g, " ").trim() })),
 );
-if (listed.length !== 20) results.ok = false;
-for (const [index, card] of listed.entries()) {
+if (oldest.length !== 20) results.ok = false;
+for (const [index, card] of oldest.entries()) {
   const slug = card.href.replace(/^\/podcast\//, "");
   const episode = catalog.episodes[index];
-  const numbered = card.label.startsWith(`Ep. ${String(index + 1).padStart(2, "0")}`);
+  const numbered = card.label.includes(`Ep. ${String(index + 1).padStart(2, "0")}`);
   if (!episode || episode.slug !== slug || !numbered) {
-    fail(results.about.all, { ...card, expected: episode?.slug, numbered, reason: "order or slug mismatch" });
+    fail(results.about.all, { ...card, expected: episode?.slug, numbered, reason: "oldest order or slug mismatch" });
     continue;
   }
   const played = results.episodes.find((row) => row.slug === slug && row.from === "direct");
   results.about.all.push({ ...card, slug, numbered, ok: !!played?.ok, guid: episode.guid });
   if (!played?.ok) results.ok = false;
+}
+
+// A card click has to land on the matching on-site player.
+const firstOldest = oldest[0];
+if (firstOldest?.href) {
+  await page.locator("#podcast .ab-pod-card").first().click();
+  await page.waitForURL(/\/podcast\/ep01-michael-vanshika/, { timeout: 15000 }).catch(() => {});
+  const opened = await checkEpisode(catalog.episodes[0], "about-rail");
+  if (!opened.ok || !page.url().includes("/podcast/ep01-michael-vanshika")) results.ok = false;
+} else {
+  results.ok = false;
 }
 
 await browser.close();
@@ -145,8 +162,8 @@ console.log(JSON.stringify({
   ok: results.ok,
   episodePages: results.episodes.length,
   failedEpisodes: failedEpisodes.map((row) => ({ slug: row.slug, http: row.http, src: row.src, frameTitle: row.frameTitle, frame403: row.frame403 })),
-  featured: results.about.featured.length,
-  listed: results.about.all.length,
+  newest: results.about.featured.length,
+  oldest: results.about.all.length,
   neighbors: results.neighbors,
 }, null, 2));
 if (!results.ok) process.exit(1);

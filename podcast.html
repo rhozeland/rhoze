@@ -3,8 +3,11 @@
 <head>
   <script>
     (function(){
-      // One bright look for everyone: no manual light/dark switch on public pages.
-      document.documentElement.classList.remove('dark');
+      // Episode pages follow the saved theme, or the OS when nothing is saved.
+      var saved = null;
+      try { saved = localStorage.getItem("theme-override"); } catch (e) { saved = null; }
+      var dark = saved === "dark" || (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.classList.toggle("dark", dark);
       document.documentElement.classList.add('rz-flux-public');
     })();
   </script>

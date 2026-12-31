@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 import type { TlFilm, TlLoop, TlMedia, TlStill } from "./timeline";
 
@@ -102,33 +102,43 @@ export function OriginFilm({ film, featured = false }: { film: TlFilm; featured?
   const [started, setStarted] = useState(false);
   const hosted = useHostedSrc(film.src, film.hls);
 
-  const play = () => {
-    const video = videoRef.current;
-    if (!video) return;
-    setStarted(true);
-    video.play().catch(() => undefined);
-  };
+  // Start playback in the same turn the video mounts, so the click still counts as a user gesture.
+  useLayoutEffect(() => {
+    if (!started) return;
+    videoRef.current?.play().catch(() => undefined);
+  }, [started, hosted.src]);
 
   return (
     <figure className={`ab-film${featured ? " is-hero" : ""}${started ? " is-started" : ""}`}>
       <div className="ab-film-frame">
-        <video
-          ref={videoRef}
-          src={hosted.src}
-          controls={started}
-          playsInline
-          preload="metadata"
-          poster={film.poster}
-          width={film.width}
-          height={film.height}
-          {...NO_REFERRER}
-          aria-label={film.caption}
-          onPlay={() => setStarted(true)}
-          onError={hosted.onError}
-        />
+        {started ? (
+          <video
+            ref={videoRef}
+            src={hosted.src}
+            controls
+            playsInline
+            preload="metadata"
+            poster={film.poster}
+            width={film.width}
+            height={film.height}
+            {...NO_REFERRER}
+            aria-label={film.caption}
+            onError={hosted.onError}
+          />
+        ) : (
+          // A still poster stays in the frame. A mounted video can paint its layer over the chapter photo while the page scrolls.
+          <img
+            className="ab-film-poster"
+            src={film.poster}
+            alt={film.alt}
+            width={film.width}
+            height={film.height}
+            decoding="async"
+          />
+        )}
         {!started && (
           // Yellow play control is the one accent on the opening film.
-          <button type="button" className="ab-film-play" onClick={play}>
+          <button type="button" className="ab-film-play" onClick={() => setStarted(true)}>
             <span className="ab-film-play-mark" aria-hidden="true" />
             <span className="ab-film-play-label">Play the film</span>
           </button>

@@ -116,12 +116,12 @@ export default function SiteNav({ extra, signIn, signedIn = false, flux = false 
     return () => data.subscription.unsubscribe();
   }, [signIn]);
   useEffect(() => {
-    // One bright look for everyone; no light/dark switch on public pages (same rule as shared.js).
-    // Play keeps .dark if a contrast check or the host adds it, so both palettes can be verified.
-    // ?theme=dark is the review URL. Release and project pages must keep it, or light type sits on the pale mesh.
-    const playPage = /^\/play(?:\.html)?\/?$/.test(location.pathname);
+    // Public pages stay light. About and the podcast keep the saved theme, Play keeps a host dark class, and ?theme=dark is the review URL.
+    const path = location.pathname;
+    const keepsStoryTheme = path.startsWith("/about") || path.startsWith("/podcast");
+    const playPage = /^\/play(?:\.html)?\/?$/.test(path);
     const reviewDark = /(?:^|[?&])theme=dark(?:&|$)/.test(location.search);
-    if (!location.pathname.startsWith("/team") && !playPage && !reviewDark) document.documentElement.classList.remove("dark"); // the team portal keeps its own switch
+    if (!path.startsWith("/team") && !keepsStoryTheme && !playPage && !reviewDark) document.documentElement.classList.remove("dark"); // the team portal keeps its own switch
   }, []);
   useEffect(() => {
     // Glass while the bar is still on the opening picture. A solid pill once that picture is gone.

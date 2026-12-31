@@ -107,6 +107,9 @@ html.rz-start .spectrum-bg { position: fixed; height: 100% !important; min-heigh
 /* Placeholder ink at 68% clears 4.5:1 on paper. 32% was about 2:1. */
 .rz-start-ask input::placeholder, .rz-start-ask textarea::placeholder { color: rgba(35, 31, 32, 0.68); }
 .rz-start-ask.is-filled .rz-start-mark { color: #231F20; }
+/* Over the limit, the whole text has to be reachable so it can be shortened. */
+.rz-start-ask textarea[aria-invalid="true"] { overflow-y: auto; }
+.rz-start-count { margin: 10px 0 0; color: rgba(35, 31, 32, 0.72); font: 400 13px/1.4 Inter, sans-serif; }
 
 .rz-start-quiet {
   display: block;

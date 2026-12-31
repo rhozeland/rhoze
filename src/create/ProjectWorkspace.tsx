@@ -12,6 +12,7 @@ import type { TeamPerson } from "./project-flow";
 import { money, uid } from "./shared";
 import "./workspace.css";
 import "./create-flow.css";
+import { descriptionCount, descriptionError } from "@/lib/description-limit";
 import LiquidBoard from "./liquid-board";
 import ProjectContent from "./ProjectContent";
 import { tokenPairingError, TOKEN_PAIRING_NOTICE } from "./token-pairing";
@@ -93,7 +94,7 @@ export default function ProjectWorkspace({ r, onSaved, activeTab, onTabChange, e
   });
 
   const save = async (overrides: Record<string, any> = {}, team: { people: TeamPerson[]; roster: unknown } = { people, roster }): Promise<boolean> => {
-    const invalid = tokenPairingError(mint) || normalizeRoster(team.roster, team.people.map((p) => p.id!)).map((e) => walletError(e.wallet)).find(Boolean) || "";
+    const invalid = descriptionError(description) || tokenPairingError(mint) || normalizeRoster(team.roster, team.people.map((p) => p.id!)).map((e) => walletError(e.wallet)).find(Boolean) || "";
     if (invalid) { setErr(invalid); return false; }
     if (source.trim() && !/^https?:\/\/\S+$/i.test(source.trim())) { setErr("Use a complete https:// link for the original work."); return false; }
     setBusy(true); setErr("");
@@ -126,12 +127,15 @@ export default function ProjectWorkspace({ r, onSaved, activeTab, onTabChange, e
   const publicSlug = r.status === "published" && r.slug ? String(r.slug) : null;
 
   const setPublic = (key: keyof PublicSections, value: boolean) => {
+    // Leave the switch as it was when the save would be refused.
+    if (descriptionError(description)) { setErr(descriptionError(description)); return; }
     const next = { ...pub, [key]: value };
     setPub(next);
     save({ answers: { ...buildPayload().answers, public_sections: next } });
   };
 
   const generateRoadmap = async () => {
+    if (descriptionError(description)) { setErr(descriptionError(description)); return; }
     setBusy(true); setErr("");
     const { data, error } = await supabase.functions.invoke("release-roadmap", { body: { title, answers: { ...r.answers, description }, budget_cents: Math.round(Number(budget) * 100), artist_pct: artistPct } });
     setBusy(false);
@@ -181,7 +185,9 @@ export default function ProjectWorkspace({ r, onSaved, activeTab, onTabChange, e
         <div>
           <div className="rz-ws-panel-head"><h3>Overview</h3><PublicSwitch sectionKey="overview" label="Overview" /></div>
           <label>Project name<input className="rz-in" value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} /></label>
-          <label>Brief description<textarea className="rz-in" value={description} maxLength={600} rows={4} onChange={(e) => setDescription(e.target.value)} /></label>
+          <label>Brief description<textarea className="rz-in" value={description} aria-invalid={!!descriptionError(description)} aria-describedby="ws-description-count" rows={6} onChange={(e) => setDescription(e.target.value)} /></label>
+          <p id="ws-description-count" className="rz-ws-count">{descriptionCount(description)} characters</p>
+          {descriptionError(description) && <p className="rz-ws-count is-over" role="alert">{descriptionError(description)}</p>}
           <label>The story<textarea className="rz-in" value={story} maxLength={10000} rows={5} onChange={(e) => setStory(e.target.value)} /></label>
           <label>Cultural context<textarea className="rz-in" value={context} maxLength={10000} rows={4} onChange={(e) => setContext(e.target.value)} /></label>
           <label>Rhozeland's contribution<textarea className="rz-in" value={contribution} maxLength={10000} rows={4} onChange={(e) => setContribution(e.target.value)} /></label>

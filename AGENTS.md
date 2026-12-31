@@ -48,3 +48,4 @@
 - Share PublicProjectCanvas across archive and release presentation using existing public records only; private ProjectBoard remains owner-only and holder sharing stays signature-gated, so matching layouts cannot expose private workspace content.
 - Keep the Create team roster in RhozelandTeam with contact links addressed through the official team inbox, because individual private contact addresses must never be inferred.
 - Keep payroll tax tables year-keyed in `src/team/lib/taxYears.ts` (code wins over `payroll_tax_years`) and read the employer name and CRA account from `payroll_settings`, because rates change yearly and the legal entity may change; never hardcode either.
+- Keep the project description limit in `src/lib/description-limit.ts` (copied to `release-brief/sentences.ts` and the database rule) and never cap those inputs with `maxLength`, because a cap silently cuts pasted text.

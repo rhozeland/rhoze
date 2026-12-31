@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Shell } from "@/create/shared";
 import { callDays, fmtDay, fmtTime, slotsForDay } from "@/create/call-slots";
 import { calendarReady } from "@/create/calendar-ready";
+import { completeSentences, descriptionCount, descriptionError } from "@/lib/description-limit";
 import {
   CALL_LINE, CATEGORIES, CURRENCIES, HELP, SKIP_LINE,
   briefMessage, demoDraft, publicAnswers, readSaved, stepErrors, stepsFor,
@@ -120,7 +121,7 @@ export default function StartIntake() {
   const suggest = async () => {
     const { data, error } = await supabase.functions.invoke("release-brief", { body: { title: d.title || "Project", project_type: "artist", seed: d.making } });
     if (error || !data?.text && !data?.brief) { setAi(d.making); return; }
-    setAi(String(data.text || data.brief || data.description || ""));
+    setAi(completeSentences(String(data.text || data.brief || data.description || "")));
   };
 
   const finish = async () => {
@@ -133,6 +134,8 @@ export default function StartIntake() {
       location.assign("/auth?redirect=" + encodeURIComponent("/start?submit=1"));
       return;
     }
+    // A draft saved on this device before the limit can still be longer.
+    if (descriptionError(d.making)) { setErrors({ form: descriptionError(d.making) }); return; }
     if (submitting.current) return;
     submitting.current = true;
     setBusy(true); setErrors({});
@@ -251,8 +254,9 @@ function StepBody(props: {
     <>
       <h1 className="rz-start-title">Tell us what you're making.<em>A few sentences is enough.</em></h1>
       <label className={`rz-start-ask${d.making.trim() ? " is-filled" : ""}`}>
-        <textarea aria-label="What are you creating, and what do you hope to achieve?" autoFocus value={d.making} placeholder="your idea" maxLength={4000} rows={2} onChange={(e) => patch({ making: e.target.value })} />
+        <textarea aria-label="What are you creating, and what do you hope to achieve?" autoFocus value={d.making} placeholder="your idea" aria-invalid={!!descriptionError(d.making)} rows={2} onChange={(e) => patch({ making: e.target.value })} />
       </label>
+      <p className="rz-start-count">{descriptionCount(d.making)} characters</p>
       <div className="rz-start-chips">{CATEGORIES.map((c) => <button type="button" key={c} aria-pressed={d.categories.includes(c)} onClick={() => patch({ categories: d.categories.includes(c) ? d.categories.filter((x) => x !== c) : [...d.categories, c] })}>{c}</button>)}</div>
       <button type="button" className="rz-start-skip" onClick={suggest}>Refine with AI</button>
       {ai && (
@@ -262,7 +266,7 @@ function StepBody(props: {
           <button type="button" className="rz-start-skip" onClick={() => setAi("")}>Keep my original</button>
         </div>
       )}
-      {errors.making && <p className="rz-start-error" role="alert">{errors.making}</p>}
+      {(descriptionError(d.making) || (!d.making.trim() && errors.making)) && <p className="rz-start-error" role="alert">{descriptionError(d.making) || errors.making}</p>}
       {d.making.trim() && <button type="button" className="rz-start-next" onClick={onAdvance}>Okay, next</button>}
     </>
   );

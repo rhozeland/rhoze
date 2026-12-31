@@ -41,3 +41,7 @@
 .rz-pay-person{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap}
 .rz-pay-person .rz-in{width:4.5rem}
 .rz-pay-payouts{margin:0;padding-left:1rem;font-size:.85rem}
+
+.rz-ws .rz-ws-count{margin:0 0 .5rem;font-size:.8rem;text-align:right;color:hsl(var(--wst))}
+.rz-ws .rz-ws-count.is-over{text-align:left;font-weight:600;color:#b3261e}
+.dark .rz-ws .rz-ws-count.is-over{color:#ff9a92}

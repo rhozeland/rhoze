@@ -42,6 +42,10 @@ html.dark.rz-paper .home-work {
   cursor: grab;
   scrollbar-width: none;
   touch-action: pan-y;
+  /* Stop text selection and native image drag so a mouse pull tracks the row 1:1. */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 48px), transparent);
   mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 48px), transparent);
 }
@@ -68,6 +72,9 @@ html.dark.rz-paper .home-work {
   scroll-snap-align: start;
   color: inherit;
   text-decoration: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
 }
 .home-card-media {
   position: relative;
@@ -86,6 +93,9 @@ html.dark.rz-paper .home-work {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
 }
 .home-card video[hidden] { display: none; }
 .home-card-meta {

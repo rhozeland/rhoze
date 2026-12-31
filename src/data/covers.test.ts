@@ -136,6 +136,13 @@ describe("cover manifest", () => {
     // The Work row runs edge to edge, with the same fade on both sides.
     expect(workCss).toContain("mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 48px), transparent)");
     expect(work).toContain("home-reel-set");
+    // Mouse drag must beat native image drag, then resume unless a keyboard user is tabbing the row.
+    expect(work).toContain("card.draggable = false");
+    expect(work).toContain("img.draggable = false");
+    expect(work).toContain("setPointerCapture");
+    expect(work).toContain(":focus-visible");
+    expect(workCss).toContain("-webkit-user-drag: none");
+    expect(workCss).toContain("user-select: none");
     expect(home).toContain('id="work"');
     expect(home).toContain('id="home-tiles"');
     expect(home).not.toContain("Move through the films.");

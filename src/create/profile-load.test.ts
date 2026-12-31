@@ -26,7 +26,11 @@ describe("signed-in profile load guards", () => {
     expect(src).toContain("skipTransition");
     expect(src).toContain("pagereveal");
     expect(src).toContain("pageswap");
-    expect(src).toContain("finished.catch");
+    expect(src).toContain("promise.catch");
+    // Mobile card taps skip the cross-document transition; ready and updateCallbackDone abort too.
+    expect(src).toContain("vt.finished");
+    expect(src).toContain("vt.ready");
+    expect(src).toContain("vt.updateCallbackDone");
   });
 
   it("keeps the phone settings button off the profile name", () => {

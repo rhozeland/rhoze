@@ -35,7 +35,7 @@ describe("public podcast catalog", () => {
       expect(episode.duration).toMatch(/^\d+:\d{2}$/);
       expect(episode.status).toBe("finished");
     }
-    // Ep 18's card uses the cropped still, so the baked-in black title band stays off About and the player poster.
+    // Ep 18 uses the original YouTube artwork, including the title text, at the same 1280x720 card size as the other episodes.
     expect(PODCAST.episodes.find((episode) => episode.slug === "ep18-sk-twxll")?.thumbnail).toBe("/podcast/thumbs/ep18-sk-twxll.jpg");
     const ep18 = readFileSync("public/podcast/thumbs/ep18-sk-twxll.jpg");
     // JPEG size lives in the start-of-frame marker. 1280x720 matches the other episode cards.

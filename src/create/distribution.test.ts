@@ -2,14 +2,14 @@ import { describe, it, expect } from "vitest";
 import { buildHandoff, defaultHandoffForm, pitchUrl, RHOZEOS_APP_BASE } from "./distribution";
 
 describe("send to distribution", () => {
-  it("defaults to open for backers with the token link off", () => {
+  it("defaults to backers closed with the token link off", () => {
     const f = defaultHandoffForm("A film about Toronto");
-    expect(f.openForBackers).toBe(true);
+    expect(f.openForBackers).toBe(false);
     expect(f.tokenOn).toBe(false);
   });
   it("treats the funding goal as optional", () => {
     const { row } = buildHandoff("p1", defaultHandoffForm("A film about Toronto"));
-    expect(row).toMatchObject({ project_id: "p1", goal_cad: null, open_for_backers: true, token_address: null, status: "sent" });
+    expect(row).toMatchObject({ project_id: "p1", goal_cad: null, open_for_backers: false, token_address: null, status: "sent" });
   });
   it("saves a CAD goal when given", () => {
     expect(buildHandoff("p1", { ...defaultHandoffForm("Pitch"), goal: "12,500" }).row?.goal_cad).toBe(12500);

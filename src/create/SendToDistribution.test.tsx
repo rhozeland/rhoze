@@ -29,7 +29,15 @@ describe("click-only distribution hand-off", () => {
     fireEvent.click(button);
     await vi.waitFor(() => expect(mocks.invoke).toHaveBeenCalledWith("handoff-create", expect.objectContaining({ body: expect.objectContaining({ release_id: "project-id" }) })));
     expect(assign).toHaveBeenCalledWith("https://rhozeland.app/handoff?token=abc");
-    expect(mocks.insert).toHaveBeenCalledWith(expect.objectContaining({ project_id: "project-id", pitch: "A Toronto session." }));
+    expect(mocks.insert).toHaveBeenCalledWith(expect.objectContaining({ project_id: "project-id", pitch: "A Toronto session.", open_for_backers: false }));
+  });
+  it("leaves Open for backers off until the creator turns it on", () => {
+    render(<SendToDistribution project={project} isOwner />);
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    expect(screen.getByRole("switch", { name: "Open for backers" })).not.toBeChecked();
+    fireEvent.click(screen.getByRole("switch", { name: "Open for backers" }));
+    expect(screen.getByRole("switch", { name: "Open for backers" })).toBeChecked();
   });
   it("keeps the pitch step available when the record cannot be saved", async () => {
     mocks.insert.mockRejectedValue(new Error("Offline"));

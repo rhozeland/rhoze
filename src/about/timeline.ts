@@ -73,15 +73,13 @@ export const ORIGIN_FILM: TlFilm = {
   kind: "film",
   src: `${bunny}/14588438-9575-4a14-873b-e18efb34a682/play_1080p.mp4`,
   hls: `${bunny}/14588438-9575-4a14-873b-e18efb34a682/playlist.m3u8`,
-  poster: "/about/how-rhozeland-started-poster.webp",
-  alt: "Three friends from the early crew smiling on a Toronto sidewalk.",
+  // Park still keeps the friends in frame. The sidewalk poster cuts the nearest person at the chest.
+  poster: "/about/ch01-park-friends.webp",
+  alt: "Friends from the early crew at a Toronto basketball court.",
   caption: "How Rhozeland started: friends and freestyles in Toronto.",
   width: 1920,
   height: 1080,
 };
-
-// The chapter 01 loop moves from the sidewalk to the park, so the caption covers both frames.
-const CH01_LOOP_CAPTION = "Friends making things together in Toronto.";
 
 // Six chapters follow the company journey. The podcast sits under the community chapter.
 export const ERAS: TlChapter[] = [
@@ -95,16 +93,16 @@ export const ERAS: TlChapter[] = [
     layout: "bleed",
     copy: "A circle of friends in Toronto, making things together. Hip-hop, basketball, and freestyle sessions held the group.",
     stage: {
-      kind: "loop",
-      src: `${bunny}/0c686880-5d8a-4b79-be48-12c2ca383339/play_1080p.mp4`,
-      hls: `${bunny}/0c686880-5d8a-4b79-be48-12c2ca383339/playlist.m3u8`,
-      poster: "/about/ch01-sidewalk-crew.webp",
-      alt: CH01_LOOP_CAPTION,
-      caption: CH01_LOOP_CAPTION,
+      kind: "still",
+      // Park still keeps the friends in frame. The sidewalk loop cuts the nearest person at the chest.
+      src: "/about/ch01-park-friends.webp",
+      alt: "Friends from the early crew at a Toronto basketball court.",
+      caption: "Friends making things together in Toronto.",
       width: 1920,
       height: 1080,
+      fit: "cover",
     },
-    // One picture for this chapter. The loop already visits the park, so a second park still would repeat it.
+    // One picture for this chapter. A second park still would repeat the same frame.
     media: [],
   },
   {
@@ -147,26 +145,8 @@ export const ERAS: TlChapter[] = [
       height: 1080,
       fit: "cover",
     },
-    media: [
-      {
-        kind: "still",
-        src: "/about/ch05-community-night-guests.webp",
-        alt: "Guests seated and standing together under red light at a community night.",
-        caption: "Guests at a community night in Toronto.",
-        width: 1920,
-        height: 1080,
-        fit: "cover",
-      },
-      {
-        kind: "still",
-        src: "/about/ch05-community-night-entrance.webp",
-        alt: "A laptop station looking into a community night, with people in the room beyond.",
-        caption: "Behind the scenes at a community night.",
-        width: 1920,
-        height: 1080,
-        fit: "cover",
-      },
-    ],
+    // One community still. Extra night frames cut guests at the edge.
+    media: [],
   },
   {
     id: "chapter-04",
@@ -180,32 +160,15 @@ export const ERAS: TlChapter[] = [
     stage: {
       kind: "still",
       src: "/about/ch04-on-set.webp",
-      alt: "Two people working together on a green-screen set, with lights and a camera beside them.",
+      // Widest set frame keeps both people in view, with the cameras and lights beside them.
+      alt: "Two people working together on a green-screen set, with cameras and lights beside them.",
       caption: "Behind the scenes on set in Toronto.",
       width: 1280,
       height: 720,
       fit: "cover",
     },
-    media: [
-      {
-        kind: "still",
-        src: "/about/ch04-on-set.webp",
-        alt: "Two people working together on a green-screen set, with lights and a camera beside them.",
-        caption: "Behind the scenes on set in Toronto.",
-        width: 1280,
-        height: 720,
-        fit: "cover",
-      },
-      {
-        kind: "still",
-        src: "/about/ch04-on-set-toronto.webp",
-        alt: "A person standing in a Toronto streetcar shelter during a shoot.",
-        caption: "On set in Toronto.",
-        width: 1920,
-        height: 1080,
-        fit: "cover",
-      },
-    ],
+    // One set still. A second studio frame cut the camera operator at the edge.
+    media: [],
   },
   {
     id: "chapter-05",

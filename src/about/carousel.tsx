@@ -79,7 +79,8 @@ export function ChapterCarousel({ media, label }: { media: TlMedia[]; label: str
                     alt={item.alt}
                     width={item.width}
                     height={item.height}
-                    loading="lazy"
+                    // Load with the chapter, so the picture is there instead of an empty dark frame.
+                    loading="eager"
                     decoding="async"
                   />
                 )}

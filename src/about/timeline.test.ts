@@ -47,11 +47,16 @@ describe("about timeline", () => {
     expect(blob).toContain("Open sessions");
     expect(blob).toContain("The Rhoze Podcast grew out of that community.");
     expect(blob).toContain("The College St space.");
-    expect(blob).toContain("On set in Toronto.");
+    expect(blob).toContain("Behind the scenes on set in Toronto.");
     expect(blob).toContain("fans back artists");
     expect(blob).toContain("Friends making things together in Toronto.");
-    // The loop already shows the park, so the chapter does not repeat that still underneath.
+    // Chapter 01 stays a still. The sidewalk loop cuts the nearest person at the chest.
+    expect(ERAS[0]?.stage.kind).toBe("still");
     expect(ERAS[0]?.media).toEqual([]);
+    expect(blob).not.toContain("0c686880-5d8a-4b79-be48-12c2ca383339");
+    expect(blob).not.toContain("ch05-community-night-guests");
+    expect(blob).not.toContain("ch05-community-night-entrance");
+    expect(ERAS[2]?.media).toEqual([]);
     expect(ERAS.map((era) => era.yearMark)).toEqual(["01", "02", "03", "04", "05", "06"]);
     expect(new Set(ERAS.map((era) => era.yearMark)).size).toBe(ERAS.length);
     expect(blob).not.toContain("ch01-crew-street");
@@ -62,12 +67,31 @@ describe("about timeline", () => {
     expect(ORIGIN_FILM.src).toContain("b-cdn.net");
     expect(ORIGIN_FILM.src).not.toContain("youtube");
     const { stills, videos } = walkMedia();
-    expect(stills.size).toBeGreaterThan(6);
+    expect(stills.size).toBeGreaterThanOrEqual(6);
     for (const src of stills) expect(existsSync(`public${src}`), src).toBe(true);
     for (const src of videos) expect(src.startsWith("https://vz-4c4059c7-b21.b-cdn.net/")).toBe(true);
     expect(existsSync("public/about/ch01-crew-street.webp")).toBe(false);
     expect(existsSync("public/about/ch04-on-set.webp")).toBe(true);
     expect(existsSync("public/about/ch05-start-project.webp")).toBe(true);
+    expect(existsSync("public/about/ch01-park-friends.webp")).toBe(true);
+    // Named project stills stay off About, including Solstalgia and the streetcar frame.
+    for (const gone of [
+      "ch06-solstalgia-mall.webp",
+      "ch06-solstalgia-storefront.webp",
+      "ch04-on-set-toronto.webp",
+      "ch04-set-lights.webp",
+      "ch02-blast-processing.webp",
+      "ch02-sensimelia.webp",
+      "ch03-julz-1998.webp",
+      "ch04-runners-club.webp",
+      "ch04-sefra-cozal.webp",
+      "ch04-toronto-blockchain-week.webp",
+      "ch06-server-incognito.webp",
+    ]) {
+      expect(existsSync(`public/about/${gone}`), gone).toBe(false);
+    }
+    expect(blob).toContain("/about/ch01-park-friends.webp");
+    expect(blob).not.toContain("/about/ch04-set-lights.webp");
     // Story stills stay full frames. Letterboxed loops and project covers stay off About.
     for (const era of ERAS) {
       for (const item of [era.stage, ...era.media]) {
@@ -115,7 +139,8 @@ describe("about timeline", () => {
     expect(page).toContain('href="/story.css"');
     expect(page).toContain('src="/story.js"');
     expect(about + page).not.toMatch(banned);
-    expect(page).not.toMatch(namedWork);
+    expect(about + page).not.toMatch(namedWork);
+    expect(about).not.toContain("ch05-community-night-entrance");
   });
 
   it("keeps both about addresses on one history page", () => {
@@ -136,6 +161,9 @@ describe("about timeline", () => {
     // Release art is gone. The College St room is the chapter stage, with no album pair under it.
     expect(about).not.toContain("ch03-julz-1998");
     expect(about).not.toContain("ab-layers");
+    expect(about).not.toContain("ch06-solstalgia");
+    expect(about).not.toContain("ch04-on-set-toronto");
+    expect(about).not.toContain("ch04-set-lights");
     expect(story).toContain("data-tl-live");
     expect(css).toContain(".tl-spine");
     expect(css).toContain("overflow:visible");

@@ -17,7 +17,7 @@ import "./about.css";
 
 /** Keep the chapter stage, and any still that repeats a loop, out of the carousel. */
 function carouselMedia(era: TlChapter): TlMedia[] {
-  // Chapter 01 is the loop alone. A second park still would show the same picture twice.
+  // Chapter 01 is the park still alone. A second park picture would show the same frame twice.
   if (era.id === "chapter-01") return [];
   const blocked = new Set<string>();
   blocked.add(era.stage.kind === "still" ? era.stage.src : era.stage.poster);

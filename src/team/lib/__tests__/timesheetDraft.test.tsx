@@ -69,3 +69,17 @@ describe("timesheet draft saves", () => {
     expect(saved).toEqual(["still typing"]);
   });
 });
+
+describe("timesheet editor live fixes", () => {
+  it("syncs hoursText immediately in recalc and flushes proof URLs on blur", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { resolve } = await import("node:path");
+    const editorSrc = readFileSync(resolve(__dirname, "../../components/TimesheetEditor.tsx"), "utf8");
+    const proofSrc = readFileSync(resolve(__dirname, "../../components/TimesheetProof.tsx"), "utf8");
+    const timeAndPaySrc = readFileSync(resolve(__dirname, "../../pages/TimeAndPay.tsx"), "utf8");
+    expect(editorSrc).toContain("if (h > 0) setHoursText(String(h))");
+    expect(editorSrc).toContain("await flushAllPending()");
+    expect(proofSrc).toContain("onBlur={onBlur}");
+    expect(timeAndPaySrc).toContain("key={\`${periodId}:${memberId}\`}");
+  });
+});

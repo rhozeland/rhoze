@@ -20,6 +20,7 @@ export default function TimesheetProof({
   locked,
   onProofUrl,
   onDriveUrl,
+  onBlur,
   onUpload,
   onRemoveFile,
 }: {
@@ -29,6 +30,7 @@ export default function TimesheetProof({
   locked: boolean;
   onProofUrl: (value: string) => void;
   onDriveUrl: (value: string) => void;
+  onBlur?: () => void;
   onUpload?: (file: File) => Promise<void>;
   onRemoveFile?: (file: ProofFile) => Promise<void>;
 }) {
@@ -45,12 +47,14 @@ export default function TimesheetProof({
           value={proofUrl}
           placeholder="Link to the work"
           onChange={(e) => onProofUrl(e.target.value)}
+          onBlur={onBlur}
         />
         <Input
           disabled={locked}
           value={driveUrl}
           placeholder="Drive file link"
           onChange={(e) => onDriveUrl(e.target.value)}
+          onBlur={onBlur}
         />
       </div>
       <div className="flex flex-wrap items-center gap-2">

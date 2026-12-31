@@ -340,6 +340,7 @@ export default function TimeAndPay() {
         <PayrollRun period={activePeriod} />
       ) : (
         <TimesheetEditor
+          key={`${periodId}:${memberId}`}
           periodId={periodId}
           userId={memberId}
           preview={preview}

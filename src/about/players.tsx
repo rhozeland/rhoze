@@ -178,7 +178,7 @@ export function StageMedia({ media }: { media: TlMedia }) {
   return <StillFigure item={media} eager />;
 }
 
-/** Closing 2026 montage. Poster stays up until the frame is on screen, and reduced motion never autoplays. */
+/** Closing 2026 montage. Poster stays up until the frame is on screen, and reduced motion never autoplays. The v2 files are the recut. */
 export function TodayMontage({ item }: { item: TlLoop }) {
   const frameRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);

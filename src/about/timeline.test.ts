@@ -85,7 +85,10 @@ describe("about timeline", () => {
     }
     expect(ERAS[5]?.stage.kind).toBe("loop");
     expect(ERAS[5]?.stage.caption).toBe("Rhozeland, 2026.");
-    expect(existsSync("public/about/rhozeland-today-poster.jpg")).toBe(true);
+    // v2 names keep the recut off the cached first-cut URLs.
+    expect(ERAS[5]?.stage.kind === "loop" && ERAS[5].stage.src).toBe("/about/rhozeland-today-v2-1080p.mp4");
+    expect(existsSync("public/about/rhozeland-today-v2-poster.jpg")).toBe(true);
+    expect(existsSync("public/about/rhozeland-today-poster.jpg")).toBe(false);
     expect(existsSync("public/about/ch01-crew-street.webp")).toBe(false);
     expect(existsSync("public/about/ch04-on-set.webp")).toBe(true);
     expect(existsSync("public/about/ch05-start-project.webp")).toBe(true);

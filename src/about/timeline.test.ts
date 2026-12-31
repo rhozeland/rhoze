@@ -153,6 +153,9 @@ describe("about timeline", () => {
     expect(readFileSync("public/rz-fx.js", "utf8")).toContain("el.closest('.ab-page')");
     expect(readFileSync("src/about/about.css", "utf8")).toContain("1.14 Inter");
     expect(readFileSync("src/about/about.css", "utf8")).toContain("1.16 Inter");
+    // The year rail lifts off the footer, so the close of the story does not cover those words.
+    expect(readFileSync("src/about/AboutPage.tsx", "utf8")).toContain("useRailClearance");
+    expect(readFileSync("src/about/about.css", "utf8")).toContain("ab-rail.is-shifted");
     // The rail and the closing block leave room so the next headline is not cut by the screen edge.
     expect(readFileSync("src/about/about.css", "utf8")).toContain("padding:56px 0 120px");
     expect(readFileSync("src/about/about.css", "utf8")).toContain("padding-bottom:200px");

@@ -49,6 +49,60 @@ function useStoryProgress(target: RefObject<HTMLDivElement | null>) {
   return scrollYProgress;
 }
 
+/** Lift the year rail when the footer rises, so the last chapter never covers the footer words. */
+function useRailClearance() {
+  useEffect(() => {
+    const rail = document.querySelector<HTMLElement>(".ab-page .tl-rail.ab-rail");
+    const footer = document.querySelector<HTMLElement>(".rz-ft");
+    if (!rail || !footer) return;
+    const place = () => {
+      const clear = () => {
+        rail.classList.remove("is-shifted", "is-away");
+        rail.style.removeProperty("--ab-rail-top");
+      };
+      if (document.documentElement.classList.contains("site-embedded")) {
+        clear();
+        return;
+      }
+      if (!window.matchMedia("(min-width: 1100px)").matches) {
+        clear();
+        return;
+      }
+      const nav = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--ab-nav")) || 112;
+      const gap = 16;
+      // Height stays the same whether the rail is centered or lifted, so this measure does not jump.
+      const height = rail.getBoundingClientRect().height;
+      const footerTop = footer.getBoundingClientRect().top;
+      const minTop = nav + 12;
+      const centeredTop = (window.innerHeight - height) / 2;
+      const maxTop = footerTop - height - gap;
+      if (maxTop >= centeredTop - 0.5) {
+        clear();
+        return;
+      }
+      // No room left between the bar and the footer, so the rail steps aside.
+      if (maxTop < minTop) {
+        rail.classList.remove("is-shifted");
+        rail.classList.add("is-away");
+        rail.style.removeProperty("--ab-rail-top");
+        return;
+      }
+      rail.classList.remove("is-away");
+      rail.classList.add("is-shifted");
+      rail.style.setProperty("--ab-rail-top", `${Math.round(maxTop)}px`);
+    };
+    place();
+    window.addEventListener("scroll", place, { passive: true });
+    window.addEventListener("resize", place);
+    return () => {
+      window.removeEventListener("scroll", place);
+      window.removeEventListener("resize", place);
+      rail.classList.remove("is-shifted", "is-away");
+      rail.style.removeProperty("--ab-rail-top");
+    };
+  }, []);
+}
+
 function useActiveEra(ids: readonly string[]) {
   const [active, setActive] = useState(ids[0] ?? "");
   useEffect(() => {
@@ -97,6 +151,8 @@ export default function AboutPage() {
     return ids;
   }, []);
   const [active, setActive] = useActiveEra(eraIds);
+  // Keep the fixed year rail off the footer once the close of the story is on screen.
+  useRailClearance();
   const activeEra = ERAS.find((era) => era.id === active);
   const progressLabel = active === "podcast"
     ? "The Rhoze Podcast"

@@ -136,6 +136,9 @@ html.tl-history{scroll-padding-top:0}
   .ab-page,html.tl-history{--ab-nav:112px}
   /* Wider rail labels, such as 04 / 2023 to 2026, stay inside the viewport. */
   .ab-page .tl-rail.ab-rail{display:grid;position:fixed;left:16px;top:50%;transform:translateY(-50%);z-index:24;gap:8px;width:188px;max-width:188px;margin:0;padding:12px 10px;background:#F4F6F7;border-radius:18px;overflow:visible;box-sizing:border-box}
+  /* The footer wins the bottom of the screen. The rail lifts, or steps aside, so it cannot cover those words. */
+  .ab-page .tl-rail.ab-rail.is-shifted{top:var(--ab-rail-top);transform:none}
+  .ab-page .tl-rail.ab-rail.is-away{visibility:hidden;pointer-events:none}
   .ab-page .tl-rail.ab-rail a{display:grid;grid-template-columns:1fr;gap:2px;padding:7px 10px;border-radius:999px;background:transparent;color:var(--ab-soft);text-decoration:none;letter-spacing:0;text-transform:none;white-space:nowrap}
   .ab-page .tl-rail.ab-rail a[aria-current="true"]{background:#231F20;color:#FAE704;-webkit-text-fill-color:#FAE704}
   .ab-page .tl-rail.ab-rail a:focus-visible{outline:2px solid #231F20;outline-offset:3px}

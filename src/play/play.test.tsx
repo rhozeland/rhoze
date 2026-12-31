@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import PlayEntry from "@/components/home/PlayEntry";
 import PlayPage from "./PlayPage";
-import { playSrc, PLAY_ORIGIN } from "./play-url";
+import { DESKTOP_HINT, playHint, playSrc, PLAY_ORIGIN, TOUCH_HINT } from "./play-url";
 
 vi.mock("@/components/SiteNav", () => ({
   default: () => <header className="site-nav rz-hd">Rhozeland</header>,
@@ -16,6 +16,13 @@ describe("play url", () => {
     expect(playSrc(false)).toBe(PLAY_ORIGIN);
     expect(playSrc(true)).toBe(`${PLAY_ORIGIN}?intro=1`);
   });
+
+  it("names the controls for the device in hand", () => {
+    expect(playHint(false)).toBe(DESKTOP_HINT);
+    expect(playHint(true)).toBe(TOUCH_HINT);
+    expect(DESKTOP_HINT).toBe("WASD to walk. Drag to look. Click people to talk.");
+    expect(TOUCH_HINT).toBe("Drag the joystick to walk. Swipe to look. Tap people to talk.");
+  });
 });
 
 describe("Play page", () => {
@@ -23,6 +30,7 @@ describe("Play page", () => {
     render(<PlayPage />);
     expect(screen.getByRole("heading", { name: "Walk the house" })).toBeTruthy();
     expect(screen.getByText("Step inside Rhozeland. Meet the team, try on the merch, see the latest work.")).toBeTruthy();
+    expect(screen.getByText(DESKTOP_HINT)).toBeTruthy();
     expect(document.querySelector("iframe")).toBeNull();
   });
 
@@ -66,5 +74,7 @@ describe("Play entry and public files", () => {
     expect(home.indexOf('id="play-entry-root"')).toBeLessThan(home.indexOf('<footer class="footer">'));
     expect(readFileSync("src/components/home/PlayEntry.tsx", "utf8")).not.toContain("—");
     expect(readFileSync("src/play/PlayPage.tsx", "utf8")).not.toMatch(/studio/i);
+    expect(readFileSync("src/play/play.css", "utf8")).toContain("safe-area-inset-bottom");
+    expect(readFileSync("src/play/PlayPage.tsx", "utf8")).toContain("rz-play-hint-catch");
   });
 });

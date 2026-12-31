@@ -181,11 +181,18 @@ html.dark .rz-play-hint { color: #d9d3d4; }
   color: #fae704;
   font-weight: 500;
 }
+.rz-play-hint-catch {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: transparent;
+}
 .rz-play-controls {
   position: absolute;
   left: max(12px, env(safe-area-inset-left));
   right: max(12px, env(safe-area-inset-right));
-  bottom: calc(12px + env(safe-area-inset-bottom));
+  /* Keep the sheet above the home indicator on iPhone. */
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
   z-index: 3;
   display: flex;
   flex-wrap: wrap;
@@ -218,7 +225,7 @@ html.dark .rz-play-controls a { color: #f4f6f7; }
 .rz-play-fallback {
   position: absolute;
   left: max(12px, env(safe-area-inset-left));
-  bottom: calc(12px + env(safe-area-inset-bottom));
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
   z-index: 3;
   padding: 8px 12px;
   border-radius: 999px;
@@ -252,6 +259,16 @@ html.dark .rz-play :is(a, button):focus-visible {
   outline-color: #fae704;
 }
 
+/* Phone hint sits above the home bar, with a little extra room under the sheet. */
+@media (pointer: coarse) {
+  .rz-play-controls {
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: max(10px, env(safe-area-inset-bottom, 0px));
+  }
+  .rz-play-fallback {
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+}
 /* Landscape phones: keep the card short so nothing scrolls. */
 @media (max-height: 430px) {
   .rz-play-gate { padding-top: calc(72px + env(safe-area-inset-top)); padding-bottom: calc(12px + env(safe-area-inset-bottom)); }

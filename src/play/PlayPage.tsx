@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import SiteNav from "@/components/SiteNav";
-import { playSrc, PLAY_ORIGIN } from "./play-url";
+import { isTouchPlay, playHint, playSrc, PLAY_ORIGIN } from "./play-url";
 import "./play.css";
 
 type Gate = "idle" | "loading" | "ready" | "failed";
@@ -13,17 +13,25 @@ export default function PlayPage() {
   const [gate, setGate] = useState<Gate>("idle");
   const [hintOpen, setHintOpen] = useState(true);
   const [navHidden, setNavHidden] = useState(false);
+  const [touch, setTouch] = useState(() => isTouchPlay());
   const hideTimer = useRef<number>(0);
   const loadTimer = useRef<number>(0);
   const playing = intro !== null;
+  const hint = playHint(touch);
 
   useEffect(() => {
     document.title = "Walk the house | Rhozeland";
     document.documentElement.classList.add("rz-play-page");
     document.body.classList.add("rz-play-page");
+    // Read the pointer once on mount, then follow later changes such as a paired mouse.
+    const sync = () => setTouch(isTouchPlay());
+    sync();
+    const coarse = window.matchMedia?.("(pointer: coarse)");
+    coarse?.addEventListener?.("change", sync);
     return () => {
       document.documentElement.classList.remove("rz-play-page");
       document.body.classList.remove("rz-play-page");
+      coarse?.removeEventListener?.("change", sync);
     };
   }, []);
 
@@ -101,7 +109,7 @@ export default function PlayPage() {
               <button type="button" className="rz-play-enter" onClick={() => start(false)}>Enter</button>
               <button type="button" className="rz-play-fly" onClick={() => start(true)}>Fly in from the city</button>
             </div>
-            <p className="rz-play-hint">WASD or drag on a desktop. Joystick on a phone.</p>
+            <p className="rz-play-hint">{hint}</p>
           </section>
         </main>
       )}
@@ -126,9 +134,22 @@ export default function PlayPage() {
             title="Rhozeland space"
             onLoad={onFrameLoad}
           />
+          {/* Phone: the first tap or drag on the house closes the hint so it does not sit on the joystick. */}
+          {gate === "ready" && hintOpen && touch && (
+            <div
+              className="rz-play-hint-catch"
+              aria-hidden="true"
+              onPointerDown={() => setHintOpen(false)}
+              onTouchStart={() => setHintOpen(false)}
+              onPointerMove={(event) => {
+                // A drag counts. A stray hover does not.
+                if (event.pointerType === "touch" || event.buttons > 0) setHintOpen(false);
+              }}
+            />
+          )}
           {gate === "ready" && hintOpen && (
             <div className="rz-play-controls" role="status">
-              <span>WASD or drag on a desktop. Joystick on a phone.</span>
+              <span>{hint}</span>
               <a href={src || PLAY_ORIGIN} target="_blank" rel="noopener noreferrer">Open in a new tab</a>
               <button type="button" onClick={() => setHintOpen(false)}>Got it</button>
             </div>

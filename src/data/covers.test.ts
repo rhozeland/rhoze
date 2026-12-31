@@ -96,10 +96,17 @@ describe("cover manifest", () => {
     expect(work).not.toContain("The Rhoze Podcast");
     expect(work).not.toContain("jsal-rising-phoenix");
     const workCss = readFileSync("public/home-work.css", "utf8");
-    // Small tiles keep a portrait crop, and cover never stretches the face.
+    // Small tiles keep a portrait crop. Stills and loops both cover the tile so no dark bars show.
     expect(workCss).toContain("aspect-ratio: 4 / 5");
-    expect(workCss).toContain("object-fit: cover");
+    expect(workCss).toContain(".home-tile img,\n.home-tile video { object-fit: cover; }");
+    expect(workCss).not.toContain(".home-tile video {\n  object-fit: contain;");
+    expect(work).toContain('loopPos: "50% 42%"');
+    expect(work).toContain('loopPos: "44% 42%"');
+    expect(work).toContain('loopPos: "16% 40%"');
+    // The fullscreen player still letterboxes the film itself.
     expect(workCss).toContain("object-fit: contain");
+    // Dark review hides the pale wash that otherwise shows as gray bands around the footer.
+    expect(readFileSync("public/hero-stage.css", "utf8")).toContain("html.dark.rz-paper body::before");
     expect(workCss).toContain("scroll-snap-type: x mandatory");
     expect(home).toContain('class="home-player-close"');
     expect(workCss).toContain(".home-player-close");

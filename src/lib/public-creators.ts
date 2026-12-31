@@ -43,10 +43,21 @@ export function isTestPublicProfile(name?: string | null, slug?: string | null):
   return TEST_WORD.test(label) || TEST_WORD.test(handle);
 }
 
-/** Chain the public listing filters onto a Supabase query. Owner and team reads skip this. */
-export function hideTestCreators<T extends { not: (column: string, operator: string, value: string) => T }>(query: T): T {
-  let next = query;
+/** Chain the public listing filters onto a Supabase query. Owner and team reads skip this.
+ *  The type parameter is deliberately unconstrained: Supabase's chained builder types are
+ *  already deep, and a self-referential `T extends { not: (...) => T }` check makes TypeScript
+ *  give up with "Type instantiation is excessively deep" at every call site. The runtime
+ *  behaviour is unchanged - the same filters are chained in the same order. */
+export function hideTestCreators<T>(query: T): T {
+  // Held as `unknown` so no Supabase builder type is ever re-inferred through this loop.
+  let next: unknown = query;
   // Each `.not(..., "ilike", ...)` drops matching rows in the database, before the browser sees them.
-  for (const [column, pattern] of PUBLIC_CREATOR_NOT_ILIKE) next = next.not(column, "ilike", pattern);
-  return next;
+  for (const [column, pattern] of PUBLIC_CREATOR_NOT_ILIKE) {
+    next = (next as { not: (column: string, operator: string, value: string) => unknown }).not(
+      column,
+      "ilike",
+      pattern,
+    );
+  }
+  return next as T;
 }

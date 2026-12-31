@@ -4,7 +4,7 @@ import { Shell } from "@/create/shared";
 import { PODCAST } from "@/podcast/catalog";
 import { ChapterCarousel } from "./carousel";
 import { RailFill, Reveal, TimelineSpine } from "./motion";
-import { OriginFilm, StageMedia, StillFigure } from "./players";
+import { OriginFilm, StageMedia, StillFigure, TodayMontage } from "./players";
 import {
   ERAS,
   INTRO_LINES,
@@ -316,20 +316,10 @@ function ChapterBlock({ era, active }: { era: TlChapter; active: boolean }) {
       <ChapterCopy era={era} />
 
       <div className="ab-chapter-media">
-        {era.layout === "close" && era.stage.kind === "still" ? (
+        {era.layout === "close" && era.stage.kind === "loop" ? (
           <Reveal>
-            {/* Closing photo fills the wide frame under the copy, with no heavy shadow. */}
-            <figure className="ab-stage ab-close-still">
-              <img
-                src={era.stage.src}
-                alt={era.stage.alt}
-                width={era.stage.width}
-                height={era.stage.height}
-                loading="eager"
-                decoding="async"
-              />
-              <figcaption>{era.stage.caption}</figcaption>
-            </figure>
+            {/* Closing montage fills the same wide rounded frame the still used. */}
+            <TodayMontage item={era.stage} />
           </Reveal>
         ) : (
           <>

@@ -22,6 +22,9 @@ export type TlLoop = {
   height: number;
   holdPoster?: boolean;
   cropFilm?: boolean;
+  // Local montage files. Phones take the 720p MP4; larger screens prefer WebM, then the 1080p MP4.
+  webm?: string;
+  src720?: string;
 };
 
 export type TlFilm = {
@@ -205,13 +208,17 @@ export const ERAS: TlChapter[] = [
     layout: "close",
     copy: "Since 2016, Rhozeland still shoots, cuts, and gathers its community in Toronto.",
     stage: {
-      kind: "still",
-      src: "/about/ch06-podcast-table.webp",
-      alt: "Two people seated with microphones, recording The Rhoze Podcast.",
-      caption: "Recording The Rhoze Podcast.",
+      kind: "loop",
+      // Silent 16:9 highlight of 2026 footage. The files live in the repo, like the other short site videos.
+      src: "/about/rhozeland-today-1080p.mp4",
+      hls: "/about/rhozeland-today-1080p.mp4",
+      webm: "/about/rhozeland-today-1080p.webm",
+      src720: "/about/rhozeland-today-720p.mp4",
+      poster: "/about/rhozeland-today-poster.jpg",
+      alt: "Podcast moments and the Toronto skyline from 2026.",
+      caption: "Rhozeland, 2026.",
       width: 1920,
       height: 1080,
-      fit: "cover",
     },
     media: [],
   },

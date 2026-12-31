@@ -16,14 +16,15 @@ type Preset = {
 };
 
 const PRESETS: Preset[] = [
-  { id: "mint",     name: "Mint (default)", hsl: "170 60% 55%",  fg: "0 0% 100%" },
-  { id: "indigo",   name: "Indigo",         hsl: "243 75% 65%",  fg: "0 0% 100%" },
-  { id: "rose",     name: "Rose",           hsl: "340 80% 60%",  fg: "0 0% 100%" },
+  // Light fills use ink letters. White on mint, sky, or coral drops below 4.5:1.
+  { id: "mint",     name: "Mint (default)", hsl: "170 60% 42%",  fg: "0 0% 100%" },
+  { id: "indigo",   name: "Indigo",         hsl: "243 75% 48%",  fg: "0 0% 100%" },
+  { id: "rose",     name: "Rose",           hsl: "340 80% 42%",  fg: "0 0% 100%" },
   { id: "amber",    name: "Amber",          hsl: "38 95% 55%",   fg: "0 0% 10%"  },
-  { id: "emerald",  name: "Emerald",        hsl: "152 70% 45%",  fg: "0 0% 100%" },
-  { id: "sky",      name: "Sky",            hsl: "200 90% 55%",  fg: "0 0% 100%" },
-  { id: "violet",   name: "Violet",         hsl: "270 75% 65%",  fg: "0 0% 100%" },
-  { id: "coral",    name: "Coral",          hsl: "12 85% 60%",   fg: "0 0% 100%" },
+  { id: "emerald",  name: "Emerald",        hsl: "152 70% 32%",  fg: "0 0% 100%" },
+  { id: "sky",      name: "Sky",            hsl: "200 90% 38%",  fg: "0 0% 100%" },
+  { id: "violet",   name: "Violet",         hsl: "270 75% 48%",  fg: "0 0% 100%" },
+  { id: "coral",    name: "Coral",          hsl: "12 85% 42%",   fg: "0 0% 100%" },
   // High-contrast options
   { id: "hc-yellow", name: "High contrast — yellow", hsl: "52 100% 55%", fg: "0 0% 0%",   contrast: true },
   { id: "hc-cyan",   name: "High contrast — cyan",   hsl: "190 100% 50%", fg: "0 0% 0%",   contrast: true },

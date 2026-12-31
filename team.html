@@ -5,6 +5,8 @@
     (function(){
       var o=localStorage.getItem('theme-override');
       if(o==='dark'||o==='light'){document.documentElement.classList.toggle('dark',o==='dark');return;}
+      // No saved choice: follow the OS so a dark laptop does not open a light portal.
+      if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){document.documentElement.classList.add('dark');}
     })();
   </script>
   <meta charset="UTF-8" />

@@ -15,7 +15,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/shared.css" />
   <style>
-    .page-community{--book-green:159 58% 49%;--book-aqua:181 70% 72%;--book-coral:13 92% 74%;--book-yellow:43 96% 76%;--surface:0 0% 97%;--surface-card:0 0% 100%;--surface-alt:0 0% 95%;--ink:0 0% 10%;--muted:0 0% 43%;--line:0 0% 86%;--line-strong:0 0% 32%;--shadow:0 0% 0%;padding:0;background:hsl(var(--surface));color:hsl(var(--ink));}
+    .page-community{--book-green:159 58% 32%;--book-aqua:181 70% 72%;--book-coral:13 92% 74%;--book-yellow:43 96% 76%;--surface:0 0% 97%;--surface-card:0 0% 100%;--surface-alt:0 0% 95%;--ink:0 0% 10%;--muted:0 0% 32%;--line:0 0% 72%;--line-strong:0 0% 32%;--shadow:0 0% 0%;padding:0;background:hsl(var(--surface));color:hsl(var(--ink));}
+    /* Dark community keeps off-white type on ink, including the check marks. */
+    html.dark .page-community{--surface:0 6% 8%;--surface-card:345 5% 13%;--surface-alt:345 5% 16%;--ink:180 8% 96%;--muted:345 6% 78%;--line:345 6% 42%;--book-green:159 45% 62%;background:hsl(var(--surface));color:hsl(var(--ink));}
     .page-community .page-shell{max-width:none;border:0;border-radius:0;box-shadow:none;background:hsl(var(--surface));overflow:visible}
     .page-community .navbar{position:relative;z-index:3;min-height:4.25rem;padding:.75rem 1.25rem;background:hsl(var(--surface-card));border-bottom:1px solid hsl(var(--line))}
     .page-community .brand{gap:.5rem}.page-community .brand img{width:1.6rem;height:1.6rem}.page-community .brand-text{font-size:.92rem}.page-community .logo-dark{display:block!important}.page-community .logo-light{display:none!important}

@@ -5,17 +5,21 @@ import { useEffect } from "react";
 
 function useSystemTheme() {
   useEffect(() => {
-    // Light by default; dark only when the visitor chose it.
+    // Saved choice wins. Otherwise the team portal follows the OS.
     function applyTheme() {
-      document.documentElement.classList.toggle("dark", localStorage.getItem("theme-override") === "dark");
+      const saved = localStorage.getItem("theme-override");
+      const dark = saved === "dark" || (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.classList.toggle("dark", dark);
     }
     applyTheme();
 
-    // Listen for manual toggle events
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
     const handler = () => applyTheme();
     window.addEventListener("theme-changed", handler);
+    media.addEventListener("change", handler);
     return () => {
       window.removeEventListener("theme-changed", handler);
+      media.removeEventListener("change", handler);
     };
   }, []);
 }

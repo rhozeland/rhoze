@@ -1,7 +1,7 @@
 .rz-flow{--g:159 58% 49%;--aqua:181 70% 72%;--coral:13 92% 74%;--yellow:43 96% 76%;--surface:0 0% 97%;--card:0 0% 100%;--alt:0 0% 95%;--ink:0 0% 10%;--mut:0 0% 43%;--line:0 0% 86%;--strong:0 0% 32%;--bad:346 72% 44%;
   min-height:100vh;color:hsl(var(--ink));background:hsl(var(--surface));font-family:var(--rz-body);display:flex;flex-direction:column}
 /* Dark mode darkens the editorial palette too: muted peach/yellow/aqua glows over a dark surface. */
-.dark .rz-flow{--g:159 45% 42%;--aqua:174 28% 24%;--coral:18 30% 29%;--yellow:48 26% 25%;--surface:240 10% 7%;--card:240 10% 11%;--alt:240 10% 14%;--ink:0 0% 95%;--mut:0 0% 66%;--line:240 8% 20%;--strong:0 0% 62%;--bad:346 60% 58%}
+.dark .rz-flow{--g:159 45% 42%;--aqua:174 28% 24%;--coral:18 30% 29%;--yellow:48 26% 25%;--surface:0 6% 8%;--card:345 5% 13%;--alt:345 5% 16%;--ink:180 8% 96%;--mut:345 6% 78%;--line:345 6% 42%;--strong:345 6% 72%;--bad:346 60% 68%}
 .rz-flow *{box-sizing:border-box}
 /* Editorial project view, shared by direct links and the listing pop-up. */
 .rz-release-view{background:hsl(var(--card));position:relative}

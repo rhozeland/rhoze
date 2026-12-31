@@ -1,7 +1,7 @@
 /* Shared Rhoze design tokens and type scale (Brand Guide 2025: one grotesque, weights 300/400/500 only, five swatches + text). Same names on rhozeland.com and RhozeOS. The one brand accent gradient lives here so every surface shares it. */
 /* Inter is loaded from a link in the page. A CSS @import of the variable font URL made Google return 400 and stopped the production CSS from loading. */
 :root{
-  --rz-paper:#F4F6F7;--rz-card:#FFFFFF;--rz-ink:#231F20;--rz-ink-2:#4A4546;--rz-mute:#756F70;--rz-line:rgba(35,31,32,.08);
+  --rz-paper:#F4F6F7;--rz-card:#FFFFFF;--rz-ink:#231F20;--rz-ink-2:#4A4546;--rz-mute:#5C5657;--rz-line:rgba(35,31,32,.22);
   --rz-pink:#F24CAE;--rz-sky:#7CD5F0;--rz-orange:#F78D11;--rz-mint:#70CDA9;--rz-text:#231F20;--rz-magenta:var(--rz-pink);--rz-aqua:var(--rz-sky);--rz-green:var(--rz-mint);--rz-canvas:#F4F6F7;--rz-focus:#231F20;
   /* Pearlescent liquid glass. Frosted white with a whisper of ice, blush, lavender and warm pearl. rz-liquid.js moves --mx/--my. */
   --mx:36%;--my:28%;--pointer-active:0;
@@ -13,7 +13,8 @@
   --rhoze-rim:linear-gradient(rgba(35,31,32,.12),rgba(35,31,32,.12));
   --rhoze-accent-sheen:inset 0 1px 0 rgba(255,255,255,.18),0 0 0 1px rgba(35,31,32,.08);
   --rz-yellow:var(--rhoze-accent-gradient);
-  --rz-paper-d:#0D0D10;--rz-card-d:#151519;--rz-ink-d:#F4F4F5;--rz-line-d:rgba(255,255,255,.08);
+  /* Dark palette: ink ground, off-white type, yellow accent. */
+  --rz-paper-d:#161314;--rz-card-d:#221E1F;--rz-ink-d:#F4F6F7;--rz-line-d:rgba(244,246,247,.28);
   --rz-grad:#231F20;
   /* Soft brand tints for section surfaces only (owner ruling Dec 8 2026). Never for text, buttons or gradients. */
   --rz-tint-magenta:#FCE4F2;--rz-tint-aqua:#E3F5FB;--rz-tint-orange:#FDECD6;--rz-tint-green:#E2F4EC;--rz-tint-yellow:#FDF9D0;
@@ -23,8 +24,14 @@
   --rz-display:"Neue Haas Grotesk Display Pro","Helvetica Neue","Inter",system-ui,sans-serif;
   --rz-body:"Neue Haas Grotesk Display Pro","Helvetica Neue","Inter",system-ui,sans-serif;
 }
-/* Dark mode resolves the working tokens to their -d values; no shadows, hairline borders instead. */
-.dark{--rz-tint-magenta:color-mix(in srgb,#F24CAE 12%,#151519);--rz-tint-aqua:color-mix(in srgb,#7CD5F0 10%,#151519);--rz-tint-orange:color-mix(in srgb,#F78D11 12%,#151519);--rz-tint-green:color-mix(in srgb,#70CDA9 14%,#151519);--rz-tint-yellow:color-mix(in srgb,#FDE68A 14%,#151519);--rz-paper:var(--rz-paper-d);--rz-card:var(--rz-card-d);--rz-ink:var(--rz-ink-d);--rz-ink-2:#C8C8CD;--rz-mute:#9A9AA0;--rz-line:var(--rz-line-d);--rz-shadow:none;--rz-shadow-lift:none}
+/* Dark mode resolves the working tokens to their -d values; no shadows, visible borders instead. */
+.dark{--rz-tint-magenta:color-mix(in srgb,#F24CAE 12%,#221E1F);--rz-tint-aqua:color-mix(in srgb,#7CD5F0 10%,#221E1F);--rz-tint-orange:color-mix(in srgb,#F78D11 12%,#221E1F);--rz-tint-green:color-mix(in srgb,#70CDA9 14%,#221E1F);--rz-tint-yellow:color-mix(in srgb,#FAE704 16%,#221E1F);--rz-paper:var(--rz-paper-d);--rz-card:var(--rz-card-d);--rz-ink:var(--rz-ink-d);--rz-ink-2:#D9D3D4;--rz-mute:#C8C2C3;--rz-line:var(--rz-line-d);--rz-shadow:none;--rz-shadow-lift:none;--rz-focus:#FAE704;--rhoze-accent-gradient:linear-gradient(#FAE704,#FAE704);--rhoze-accent-gradient-soft:linear-gradient(rgba(250,231,4,.22),rgba(250,231,4,.22));--rhoze-glass-fill:#221E1F;--rhoze-rim:linear-gradient(rgba(244,246,247,.28),rgba(244,246,247,.28));--rz-canvas:#161314;--rz-text:#F4F6F7}
+/* Dark pages sit on ink so off-white type never lands on leftover paper. */
+html.dark,html.dark body{background:var(--rz-paper);color:var(--rz-ink)}
+/* Leaked dark mode must darken the page ground. Shop keeps its own light stage. */
+html.dark:not(:has(.rz-shop2-shell)) body{background:#161314!important;color:#F4F6F7}
+/* Yellow fill needs ink letters. White on yellow fails, and yellow on white is unreadable. */
+.dark .rhoze-gradient,.dark .rhoze-gradient *{color:#231F20;-webkit-text-fill-color:#231F20}
 
 /* Shared accent fill. Ink stays #231F20. The rim is a 1.5px specular edge; the sheen does not replace a focus ring. */
 .rhoze-gradient{background:var(--rhoze-accent-gradient);color:#fff;-webkit-text-fill-color:#fff;position:relative;box-shadow:var(--rhoze-accent-sheen)}

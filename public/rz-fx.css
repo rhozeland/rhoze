@@ -58,6 +58,18 @@ html.rz-spectrum{position:relative}
   radial-gradient(52% 58% at 86% 78%, rgba(244,232,178,.46), transparent 68%),
   radial-gradient(48% 54% at 62% 48%, rgba(202,226,238,.36), transparent 72%),
   #FCFDFE}
+/* Dark review: the pale mesh stays light, so ink type would vanish. Hide it and paint the ink ground. */
+html.dark.rz-spectrum,
+html.dark.rz-spectrum body,
+html.dark.rz-spectrum.release-mode,
+html.dark.rz-spectrum.release-mode body{background:#161314!important;background-image:none!important;color:#F4F6F7}
+html.dark canvas.spectrum-bg{opacity:0;visibility:hidden}
+html.dark .spectrum-bg,
+html.dark .spectrum-bg[data-fallback="true"]{background:#161314}
+html.dark.rz-spectrum .rz-flow,
+html.dark.rz-spectrum .rz-flow .rz-stage,
+html.dark.rz-spectrum .rz-flow.rz-release-view,
+html.dark.rz-spectrum .rz-flow.rz-release-view .rz-stage{background:#161314!important;color:var(--rz-ink,#F4F6F7)}
 html.rz-spectrum :is(.page-shell,.rz-flow:not(.rz-release-view),.rz-flow:not(.rz-release-view) .rz-stage){background:transparent!important}
 html.rz-spectrum .rz-flow.rz-release-view,
 html.rz-spectrum .rz-flow.rz-release-view .rz-stage{background:transparent!important}

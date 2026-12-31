@@ -304,10 +304,9 @@ window.rzIsArchiveOnly = function(){
 // One bright look for everyone (owner ruling Dec 13 2026): public pages have no light/dark switch. Only the team portal keeps one.
 (function() {
   function applyTheme() {
-    // Homepage review URL keeps dark so contrast can be checked. Public pages still have no switch.
-    var home = location.pathname === '/' || location.pathname === '/index.html';
+    // Review URL keeps dark on public pages so contrast can be checked. There is still no public switch.
     var reviewDark = /(?:^|[?&])theme=dark(?:&|$)/.test(location.search);
-    document.documentElement.classList.toggle('dark', home && reviewDark);
+    document.documentElement.classList.toggle('dark', reviewDark);
   }
   applyTheme();
   window.applyTheme = applyTheme;
@@ -885,7 +884,7 @@ window.rzMatchesWork = function(card, filter){
     window.dispatchEvent(new Event('rz-work-painted'));
   }).catch(function(){});
 })();
-// Work cards borrow the 16:10 still from covers.json. The homepage uses the 16:9 hero still instead.
+// Work cards use the 16:9 hero still. The Discover frame is 16:9, so the taller 16:10 poster would crop the subject.
 function rzDedupeWork(){
   var grid = document.getElementById('projectsGrid');
   if (!grid) return;
@@ -908,7 +907,8 @@ function rzApplyCovers(){
     slug = decodeURIComponent(slug.split(/[?#]/)[0].replace(/\/$/, ''));
     var cover = window.RZ_COVERS[slug];
     if (!cover) return;
-    var still = cover.cover || cover.poster;
+    // Prefer the 16:9 hero so a wide card never slices the top and bottom off a 16:10 poster.
+    var still = cover.cover || cover.hero || cover.poster;
     if (!still) return;
     var img = card.querySelector('img');
     // A montage card already has its own still. Leave that picture in place.

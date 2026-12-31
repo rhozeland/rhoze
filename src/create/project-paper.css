@@ -82,6 +82,25 @@ html.rz-spectrum .rz-flow.rz-release-view,html.rz-spectrum .rz-flow.rz-release-v
 .rz-release-view .rz-status{position:static;left:auto;top:auto;z-index:auto;display:inline-block;margin-left:.3rem;border-radius:999px;padding:.08rem .5rem;font-size:.6rem;font-weight:500;letter-spacing:.04em;text-transform:uppercase;border:1px solid hsl(var(--line));color:hsl(var(--mut));text-shadow:none;vertical-align:middle;background:transparent}
 .rz-release-view .rz-status-funded{background:hsl(var(--yellow)/.6);border-color:hsl(var(--strong));color:hsl(var(--ink))}
 .rz-release-view .rz-status-delivered{background:hsl(var(--g));border-color:hsl(var(--g));color:hsl(var(--card))}
+/* Dark review: ink ground and solid chips. Light type on the pale mesh failed contrast. */
+html.dark .rz-flow.rz-release-view,
+html.dark .rz-flow.rz-release-view .rz-stage,
+html.dark.rz-spectrum .rz-flow.rz-release-view,
+html.dark.rz-spectrum .rz-flow.rz-release-view .rz-stage{background:#161314!important;color:var(--rz-ink)}
+html.dark .rz-release-view :is(.rz-pp-head h1,.rz-head h1.rz-ws-title,.rz-h2,.rz-bylink){color:var(--rz-ink)!important}
+html.dark .rz-pp-head .rz-pp-by,
+html.dark .rz-release-view .rz-head>p{color:var(--rz-ink-2)!important}
+html.dark .rz-metric-badge{color:var(--rz-ink);background:var(--rz-card);border-color:var(--rz-line)}
+html.dark .rz-metric-badge b{color:var(--rz-ink)}
+html.dark .rz-release-view .rz-note,
+html.dark .rz-release-view .rz-textlink{color:var(--rz-ink)!important}
+html.dark .rz-release-view .rz-chip,
+html.dark .rz-ph-pills li{background:var(--rz-card);color:var(--rz-ink);border-color:var(--rz-line)}
+html.dark .rz-release-view :is(.rz-btn,[data-button-variant="outline"],.rz-ws-tab){background:var(--rz-card)!important;color:var(--rz-ink)!important;border-color:var(--rz-line)!important}
+html.dark .rz-release-view :is(.rz-btn.pri,.rz-ws-tab[aria-selected="true"]){background:var(--rz-ink)!important;color:var(--rz-paper)!important;border-color:var(--rz-ink)!important}
+html.dark .rz-release-view .rz-public-canvas-content>section,
+html.dark .rz-release-view .rz-side-card,
+html.dark .rz-release-view .rz-pp-side{background:var(--rz-card)!important;color:var(--rz-ink);border-color:var(--rz-line)!important}
 @media(max-width:960px){
   .rz-release-view :is(.rz-portfolio-body,.rz-rd-layout){grid-template-columns:minmax(0,1fr)!important;gap:16px!important}
   .rz-release-view :is(.rz-portfolio-sidebar,.rz-board-side){position:static;order:0}

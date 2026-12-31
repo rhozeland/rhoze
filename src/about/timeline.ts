@@ -281,8 +281,9 @@ export const ERAS: TlChapter[] = [
       src: `${bunny}/b8001745-d0c3-4a36-8d45-e9af7d101ba4/play_720p.mp4`,
       hls: `${bunny}/b8001745-d0c3-4a36-8d45-e9af7d101ba4/playlist.m3u8`,
       poster: "/about/ch04-runners-club.webp",
-      alt: "Sunlit portrait from a Rhozeland campaign shoot for Toronto apparel brand Runner's Club.",
-      caption: "A sunlit Runner's Club campaign portrait.",
+      // The loop moves past the opening portrait, so the caption names the shoot, not one frame.
+      alt: "Frames from a Rhozeland campaign shoot for Toronto apparel brand Runner's Club.",
+      caption: "A Runner's Club campaign shoot.",
       width: 1600,
       height: 900,
       holdPoster: true,

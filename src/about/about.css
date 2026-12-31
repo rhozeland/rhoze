@@ -27,6 +27,8 @@ html.tl-history{scroll-padding-top:0}
 .ab-hero-copy p{margin:0;font:400 1.05rem/1.55 Inter,sans-serif;color:var(--ab-ink)}
 
 .ab-film,.ab-stage,.ab-stage-loop,.ab-still{margin:0}
+/* Jumping to the film keeps the title and the picture below the floating bar. */
+.ab-film{scroll-margin-top:calc(var(--ab-nav) + 24px)}
 .ab-film-frame{position:relative;overflow:hidden;border-radius:16px;background:#231F20}
 .ab-film video{display:block;width:100%;aspect-ratio:16/9;height:auto;background:#231F20}
 .ab-film.is-hero .ab-film-frame{border-radius:16px}

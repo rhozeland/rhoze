@@ -57,6 +57,44 @@ export function isStoragePath(path: string | null | undefined) {
   return Boolean(value) && value !== "external" && !value.startsWith("drive:");
 }
 
+export type StoredHandoffFile = {
+  id: string;
+  name?: string | null;
+  kind?: string | null;
+  storage_path?: string | null;
+  size_bytes?: number | null;
+  audience?: string | null;
+};
+
+/** Fixture-friendly copy of the handoff-files filter: ticked ids, client-visible rows, signed https links. */
+export function listHandoffDownloads(
+  stored: StoredHandoffFile[] | null | undefined,
+  snapshotFiles: { id?: string | null }[] | null | undefined,
+  releaseId: string,
+  sign: (path: string) => string,
+) {
+  const ticked = new Set((snapshotFiles || []).map((file) => String(file.id || "")).filter(Boolean));
+  return (stored || [])
+    .filter((file) => ticked.has(file.id) && clientVisibleAudience(file.audience))
+    .slice(0, HANDOFF_FILE_LIMIT)
+    .map((file) => {
+      const size = Number(file.size_bytes) || 0;
+      const tooBig = size > HANDOFF_FILE_MAX_BYTES;
+      const path = String(file.storage_path || "");
+      const canSign = !tooBig && isStoragePath(path) && pathInProject(path, releaseId);
+      const signedUrl = canSign ? String(sign(path) || "") : "";
+      const https = /^https:\/\//i.test(signedUrl) ? signedUrl : "";
+      return {
+        id: file.id,
+        name: file.name || "File",
+        kind: file.kind || "file",
+        size: size || null,
+        url: https || null,
+        open_on_rhozeland: !https,
+      };
+    });
+}
+
 /** Hex HMAC-SHA256 of the exact bytes the Rhoze app signed. */
 export async function hmacHex(secret: string, raw: string) {
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);

@@ -14,7 +14,7 @@ const ticks: HandoffTicks = { roadmap: true, team: true, files: ["f2"], payments
 describe("rhozeos handoff contract", () => {
   it("copies only ticked fields and drops pay from the roadmap", () => {
     const snap = buildSnapshot(src, ticks);
-    expect(snap.roadmap).toEqual([{ title: "Edit", deliverable: "Cut", due_on: "2026-12-01", status: "planned" }]);
+    expect(snap.roadmap).toEqual([{ title: "Edit", deliverable: "Cut", due_on: "2026-12-01", status: "planned", funded_percent: 0, order: 0 }]);
     expect(JSON.stringify(snap.roadmap)).not.toContain("90000");
     expect(snap.team).toEqual([{ name: "Sam", role: "Editor" }]);
     expect(JSON.stringify(snap.team)).not.toContain("sam@example.com");

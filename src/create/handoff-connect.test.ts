@@ -73,6 +73,8 @@ describe("rhoze app handoff connect", () => {
     const points = readFileSync("supabase/functions/points-snapshot/index.ts", "utf8");
     expect(create).toContain("user_rewards_ledger");
     expect(create).not.toContain("rz_points_ledger");
+    // Send an update must mint a new token instead of bouncing back to the old pitch URL.
+    expect(create).not.toContain("already: true");
     expect(files).toContain("verifyHandoff");
     expect(files).toContain("createSignedUrl");
     expect(complete).toContain("X-Rhozeos-Signature");

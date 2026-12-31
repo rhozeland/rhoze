@@ -37,7 +37,7 @@ Deno.serve(async (req) => {
 
   const snapshot = row.snapshot as {
     source_ref?: string;
-    project?: { title?: string; summary?: string; cover_url?: string | null };
+    project?: { title?: string; summary?: string; cover_url?: string | null; video_url?: string | null; cover_fallback?: boolean };
     files?: { id?: string; name?: string; kind?: string }[];
   };
   const ticked = new Set((snapshot.files || []).map((file) => String(file.id || "")).filter(Boolean));

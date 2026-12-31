@@ -4,6 +4,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { buildAccount, buildSnapshot, handoffRedirect, sha256Hex, signHandoff, type HandoffClaims } from "../_shared/handoff-contract.ts";
 import { clientVisibleAudience, mapRewardsLedger } from "../_shared/handoff-hmac.ts";
+import { mapAttachmentFiles, mapOpenRoles, mapReleaseMilestones, mapTeamMembers, pickReleaseHero, releaseSummary } from "../_shared/handoff-snapshot.ts";
 
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
@@ -18,7 +19,8 @@ Deno.serve(async (req) => {
     const body = await req.json();
     const releaseId = String(body.release_id || "");
     const sb = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-    const { data: release } = await sb.from("releases").select("id,title,creator_name,cover_url,answers,user_id,kind,client_status,status").eq("id", releaseId).maybeSingle();
+    // Public page fields: milestones JSON, coin image, and answers (description, roles, media, attachments).
+    const { data: release } = await sb.from("releases").select("id,title,creator_name,cover_url,coin_image,milestones,answers,user_id,kind,client_status,status").eq("id", releaseId).maybeSingle();
     if (!release) return json({ error: "Project not found" }, 404);
     const { data: team } = await sb.rpc("is_team_member", { _user_id: user.id });
     const owner = release.user_id === user.id;
@@ -31,13 +33,16 @@ Deno.serve(async (req) => {
       return json({ error: waiting ? "Rhozeland still needs to approve this project." : "This project is not ready to distribute." }, 409);
     }
 
-    const { data: existing } = await sb.from("rz_handoffs").select("status,rhozeos_url").eq("release_id", releaseId).eq("status", "imported").maybeSingle();
-    if (existing?.rhozeos_url) return json({ redirect: existing.rhozeos_url, already: true });
+    // An imported pitch still needs a fresh token. Returning the old URL skipped export, so the app never filled the draft.
+    const { data: imported } = await sb.from("rz_handoffs").select("id,rhozeos_url").eq("release_id", releaseId).eq("status", "imported").order("created_at", { ascending: false }).limit(1);
+    const isUpdate = Boolean(imported?.[0]?.rhozeos_url);
 
     const ticks = body.ticks || {};
-    const [{ data: phases }, { data: members }, { data: files }, { data: payments }, { data: profile }, { data: creator }, { data: ledger }] = await Promise.all([
-      sb.from("rz_milestones").select("title,deliverable,due_on,status,amount_cents").eq("release_id", releaseId),
-      sb.from("release_team_members").select("display_name,email").eq("release_id", releaseId),
+    const [{ data: paymentMilestones }, { data: workspaceMilestones }, { data: members }, { data: files }, { data: payments }, { data: profile }, { data: creator }, { data: ledger }] = await Promise.all([
+      // Payment status and funded state live here. Titles on the public page still come from releases.milestones.
+      sb.from("release_milestones").select("title,position,status,due_date").eq("release_id", releaseId).order("position"),
+      sb.from("rz_milestones").select("title,deliverable,due_on,status,position").eq("release_id", releaseId).order("position"),
+      sb.from("release_team_members").select("id,display_name").eq("release_id", releaseId),
       sb.from("rz_files").select("id,name,storage_path,kind,audience,size_bytes,drive_file_id,web_view_link").eq("release_id", releaseId),
       sb.from("rz_invoices").select("kind,status,paid_at,amount_cents").eq("release_id", releaseId),
       sb.from("profiles").select("display_name,avatar_url,bio,website,portfolio_url,social_handle").eq("id", user.id).maybeSingle(),
@@ -47,8 +52,18 @@ Deno.serve(async (req) => {
     ]);
     // Team-only files stay on rhozeland.com. Drive rows the client can see still travel as ids.
     const fileRows = (files || []).filter((f) => clientVisibleAudience(f.audience));
+    const attachmentFiles = mapAttachmentFiles(release.answers?.attachments);
+    const packedFiles = [
+      ...fileRows.map((f) => ({
+        id: f.id,
+        name: f.name || "File",
+        url: /^https:\/\//i.test(String(f.web_view_link || "")) ? String(f.web_view_link) : "",
+        kind: f.kind,
+      })),
+      ...attachmentFiles,
+    ];
     // `files: true` means every visible file. An id list still means only those files.
-    const wantedFiles = ticks.files === true ? fileRows.map((f) => f.id) : Array.isArray(ticks.files) ? ticks.files.filter((id: string) => fileRows.some((f) => f.id === id)) : [];
+    const wantedFiles = ticks.files === true ? packedFiles.map((f) => f.id) : Array.isArray(ticks.files) ? ticks.files.filter((id: string) => packedFiles.some((f) => f.id === id)) : [];
     const rewards = mapRewardsLedger(ledger || []);
     const account = buildAccount({
       user_id: user.id,
@@ -63,23 +78,33 @@ Deno.serve(async (req) => {
       // Map the member ledger onto the handoff packet. amount is the Rhoze points value.
       ledger: rewards.ledger,
     });
+    const hero = pickReleaseHero({
+      release_id: releaseId,
+      cover_url: release.cover_url,
+      coin_image: release.coin_image,
+      answers: release.answers,
+    });
     const snapshot = buildSnapshot({
       release_id: releaseId,
       title: release.title || "",
-      making: String(release.answers?.making || release.answers?.description || ""),
+      // Same order as the public release page: description first, then making.
+      making: releaseSummary(release.answers),
       creator_name: release.creator_name || "",
-      cover_url: release.cover_url,
+      cover_url: hero.cover_url,
+      video_url: hero.video_url,
+      cover_fallback: hero.cover_fallback,
       categories: Array.isArray(release.answers?.categories) ? release.answers.categories : [],
-      phases: phases || [],
-      team: (members || []).map((m) => ({ name: m.display_name, email: m.email })),
+      phases: mapReleaseMilestones({
+        jsonMilestones: release.milestones,
+        paymentMilestones: paymentMilestones || [],
+        workspaceMilestones: workspaceMilestones || [],
+      }),
+      team: mapTeamMembers(members || [], release.answers?.team_roster),
+      roles: mapOpenRoles(release.answers?.roles),
       // Ids only. handoff-files later signs short download links for the ticked rows.
-      files: fileRows.map((f) => ({
-        id: f.id,
-        name: f.name || "File",
-        url: /^https:\/\//i.test(String(f.web_view_link || "")) ? String(f.web_view_link) : "",
-        kind: f.kind,
-      })),
+      files: packedFiles,
       payments: (payments || []).map((p) => ({ label: p.kind, status: p.status, paid_at: p.paid_at, amount_cents: p.amount_cents })),
+      update: isUpdate,
     }, {
       roadmap: !!ticks.roadmap,
       team: !!ticks.team,
@@ -111,7 +136,8 @@ Deno.serve(async (req) => {
     }
     const rawBase = Deno.env.get("RHOZEOS_APP_BASE") || "https://rhozeland.app";
     const base = /lovable\.app|atlas/i.test(rawBase) ? "https://rhozeland.app" : rawBase;
-    return json({ redirect: handoffRedirect(base, token), handoff_id: row.id });
+    // Always send a token. The app matches source_ref and fills the existing pitch instead of opening a second one.
+    return json({ redirect: handoffRedirect(base, token), handoff_id: row.id, update: isUpdate });
   } catch (e) {
     console.error("handoff-create", e);
     return json({ error: "We couldn't take this over. Nothing was sent." }, 500);

@@ -46,10 +46,13 @@ function ProfileSkeleton() {
   );
 }
 
-function ProfileProjects({ projects: unfilteredProjects, owner }: { projects: any[]; owner: boolean }) {
+function ProfileProjects({ projects: unfilteredProjects, owner, initialDrafts }: { projects: any[]; owner: boolean; initialDrafts?: any[] }) {
   const projects = visiblePublic(unfilteredProjects);
   const [open, setOpen] = useState(() => new URLSearchParams(location.search).get("drafts") === "1");
-  const [drafts, setDrafts] = useState<any[] | undefined>(undefined);
+  const [drafts, setDrafts] = useState<any[] | undefined>(initialDrafts);
+  useEffect(() => {
+    if (initialDrafts) setDrafts(initialDrafts);
+  }, [initialDrafts]);
   useEffect(() => {
     if (!owner || drafts !== undefined) return;
     supabase.rpc("my_releases").then(({ data }) => setDrafts((data || []).filter(r => r.status !== "published" && r.status !== "archived")));
@@ -62,7 +65,7 @@ function ProfileProjects({ projects: unfilteredProjects, owner }: { projects: an
       setDrafts(((data ?? []) as any[]).filter((r) => r.status !== "published" && r.status !== "archived"));
     }
   };
-  if (!projects.length && !drafts?.length) return null;
+  // Always mount Projects so the profile can open on that tab, even with an empty list.
   return (
     <section className="rz-pf-sec">
       <h2>Projects
@@ -83,6 +86,7 @@ function ProfileProjects({ projects: unfilteredProjects, owner }: { projects: an
         </div>
       )}
       <ProjectGrid rels={projects} />
+      {!projects.length && !drafts?.length && <p className="rz-pf-empty">{owner && drafts === undefined ? "Loading projects…" : "No projects yet."}</p>}
     </section>
   );
 }
@@ -213,13 +217,15 @@ export function CreatorProfile({ slug }: { slug: string }) {
   const [editing, setEditing] = useState(false);
   const [view, setView] = useState<Sample | null>(null);
   const [projects, setProjects] = useState<any[]>([]);
+  const [drafts, setDrafts] = useState<any[] | undefined>(undefined);
   const { uid, team } = useUser();
 
   const load = async () => {
-    // One wait, then the profile row and published work load together.
+    // One wait, then the profile row, published work, team check and drafts load together.
     const session = await waitForAuthReady();
     const authId = session?.user?.id || "anon";
-    const [{ data }, { data: rs }] = await Promise.all([
+    const signedIn = session?.user?.id || null;
+    const [{ data }, { data: rs }, teamRes, draftRes] = await Promise.all([
       once(`creator:${slug}:${authId}`, async () => {
         const res = await db.from("creator_directory")
           .select("id,slug,display_name,photo_url,disciplines,membership_tier,hourly_rate_cents,hourly_rate_max_cents,rating,bio,website_url,portfolio_url,instagram_url,user_id,work_samples,account_kind,is_public,city,country")
@@ -227,12 +233,16 @@ export function CreatorProfile({ slug }: { slug: string }) {
         return res;
       }),
       once(`releases:${authId}`, async () => db.from("releases").select("id,slug,title,creator_name,answers,coin_image,cover_url,user_id,published_at").eq("status", "published").order("published_at", { ascending: false }).limit(500)),
+      signedIn ? db.rpc("is_team_member", { _user_id: signedIn }) : Promise.resolve({ data: false }),
+      signedIn ? once(`drafts:${authId}`, async () => supabase.rpc("my_releases")) : Promise.resolve({ data: [] }),
     ]);
     setC(data ?? null);
     if (data) document.title = `${data.display_name} | Rhozeland Creators`;
     if (data) {
       const nm = slugify(data.display_name);
       setProjects(visiblePublic((rs ?? []) as any[]).filter((x: any) => (data.user_id && x.user_id === data.user_id) || slugify(x.creator_name || "") === nm));
+      const mine = !!signedIn && (data.user_id === signedIn || !!teamRes?.data);
+      setDrafts(mine ? ((draftRes?.data || []) as any[]).filter((r) => r.status !== "published" && r.status !== "archived") : []);
     }
   };
   // Start the read as soon as the page mounts. Auth-ready inside load() keeps the token fresh.
@@ -301,7 +311,7 @@ export function CreatorProfile({ slug }: { slug: string }) {
             {editing && isOwner && uid && <CreatorEditor c={c} uid={uid} onSaved={() => { setEditing(false); load(); }} />}
 
             <ProfileSections>
-            <ProfileProjects projects={projects} owner={isSelf} />
+            <ProfileProjects projects={projects} owner={isSelf} initialDrafts={isSelf ? drafts : []} />
             {c.user_id && <LikedProjects userId={c.user_id} />}
 
             {!fan && samples.length > 0 && <section className="rz-pf-sec"><h2>Work samples</h2>
@@ -467,6 +477,7 @@ export function BrandProfile({ slug }: { slug: string }) {
   const [canEdit, setCanEdit] = useState(false);
   const [editing, setEditing] = useState(false);
   const [collabs, setCollabs] = useState<any[]>([]);
+  const [drafts, setDrafts] = useState<any[] | undefined>(undefined);
   const { uid } = useUser();
 
   useEffect(() => {
@@ -477,11 +488,14 @@ export function BrandProfile({ slug }: { slug: string }) {
   const load = async () => {
     const session = await waitForAuthReady();
     const authId = session?.user?.id || "anon";
-    const [{ data: r }, { data: b }, { data: ce }] = await Promise.all([
+    const signedIn = session?.user?.id || null;
+    const [{ data: r }, { data: b }, { data: ce }, draftRes] = await Promise.all([
       once(`releases:${authId}`, async () => db.from("releases").select("id,slug,title,creator_name,answers,coin_image,cover_url,user_id,published_at").eq("status", "published").order("published_at", { ascending: false }).limit(500)).then((res: any) => res),
       once(`brand:${slug}:${authId}`, async () => db.from("brand_profiles").select("slug,name,logo_url,category,bio,user_id").eq("slug", slug).maybeSingle()).then((res: any) => res),
       db.rpc("brand_can_edit", { p_slug: slug }),
+      signedIn ? once(`drafts:${authId}`, async () => supabase.rpc("my_releases")) : Promise.resolve({ data: [] }),
     ]);
+    setDrafts(signedIn ? ((draftRes?.data || []) as any[]).filter((row: any) => row.status !== "published" && row.status !== "archived") : []);
     const mine = visiblePublic((r ?? []) as Rel[]).filter((x: any) => slugify(x.creator_name || "") === slug || (b?.user_id && x.user_id === b.user_id));
     setRels(mine); setBrand(b ?? null); setCanEdit(!!ce);
     document.title = `${b?.name || mine[0]?.creator_name || "Brand"} | Rhozeland Creators`;
@@ -532,7 +546,7 @@ export function BrandProfile({ slug }: { slug: string }) {
             {editing && canEdit && <BrandEditor slug={slug} initial={{ slug, name, logo_url: brand?.logo_url ?? null, category: brand?.category ?? null, bio: brand?.bio ?? null }} onSaved={() => { setEditing(false); load(); }} />}
 
             <ProfileSections>
-            <ProfileProjects projects={rels} owner={isSelf} />
+            <ProfileProjects projects={rels} owner={isSelf} initialDrafts={isSelf ? drafts : []} />
             {collabs.length > 0 && <section className="rz-pf-sec" id="collaborations"><h2>Collaborations</h2>
               <div className="rz-feed">{collabs.map((c) => (
                 <a key={c.slug} className="rz-feed-card" href={`/project/${c.slug}`}>
@@ -618,11 +632,16 @@ export function MyProfile() {
   const [country, setCountry] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
-  const go = (p: any) => {
+  const [dest, setDest] = useState<{ kind: string; slug: string } | null>(null);
+  const go = (p: any, uid?: string | null) => {
     const query = new URLSearchParams();
     const current = new URLSearchParams(location.search);
     for (const key of ["settings", "drafts", "saved"]) if (current.get(key) === "1") query.set(key, "1");
-    location.replace(`/${p.kind}/${p.slug}${query.size ? `?${query}` : ""}`);
+    const href = `/${p.kind}/${p.slug}${query.size ? `?${query}` : ""}`;
+    // Client-side route: swap the address without a full document reload.
+    history.replaceState(null, "", href);
+    try { if (uid) sessionStorage.setItem("rz-my-profile", JSON.stringify({ uid, kind: p.kind, slug: p.slug })); } catch { /* private mode */ }
+    setDest({ kind: p.kind, slug: p.slug });
   };
   useEffect(() => {
     let live = true;
@@ -633,10 +652,26 @@ export function MyProfile() {
       const { data } = await supabase.auth.getSession();
       if (!live) return;
       restored = true;
-      if (!data.session) { setState("out"); return; }
-      const { data: p } = await once("my_profile", async () => db.rpc("my_profile", {}));
+      if (!data.session) {
+        try { sessionStorage.removeItem("rz-my-profile"); } catch { /* ignore */ }
+        setDest(null);
+        setState("out");
+        return;
+      }
+      const uid = data.session.user.id;
+      try {
+        const cached = JSON.parse(sessionStorage.getItem("rz-my-profile") || "null");
+        // Warm session: open the last known profile immediately while my_profile confirms it.
+        if (cached?.uid === uid && cached.slug) go(cached, uid);
+      } catch { /* ignore a bad cache */ }
+      const [{ data: p }, dir] = await Promise.all([
+        once("my_profile", async () => db.rpc("my_profile", {})),
+        db.from("creator_directory").select("slug,account_kind").eq("user_id", uid).maybeSingle(),
+      ]);
       if (!live) return;
-      if (p) { go(p); return; }
+      if (p) { go(p, uid); return; }
+      if (dir.data?.slug) { go({ kind: "creator", slug: dir.data.slug }, uid); return; }
+      setDest(null);
       setState("pick");
     };
     load();
@@ -660,6 +695,8 @@ export function MyProfile() {
     go(p);
   };
   const chooseSupport = () => { setPath("support"); setKind("supporter"); };
+  if (dest?.kind === "brand") return <BrandProfile slug={dest.slug} />;
+  if (dest?.slug) return <CreatorProfile slug={dest.slug} />;
   return (
     <Shell>
       <div className="rz-card">

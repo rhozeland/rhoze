@@ -3,6 +3,8 @@ import { Plus, Search, X, UserRound } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import type { TeamPerson } from "./project-flow";
+import { isHiddenProfile } from "@/lib/hidden-public";
+import { hideTestCreators } from "@/lib/public-creators";
 
 /** `searchOnly` keeps just the creator search, for the workspace where the roster lists people and the invite sheet takes emails. */
 export default function TeamPlanner({ people, onChange, searchOnly = false }: { people: TeamPerson[]; onChange: (people: TeamPerson[]) => void; searchOnly?: boolean }) {
@@ -15,8 +17,8 @@ export default function TeamPlanner({ people, onChange, searchOnly = false }: { 
     const timer = setTimeout(async () => {
       const term = search.trim().replace(/^@/, "").replace(/[^a-zA-Z0-9 _-]/g, "");
       if (term.length < 2) { setResults([]); return; }
-      const { data, error } = await supabase.from("creator_directory").select("id,slug,display_name,photo_url").eq("is_public", true).or(`display_name.ilike.%${term}%,slug.ilike.%${term}%`).limit(6);
-      if (alive) { setResults(data || []); setError(error ? "Couldn't search creators. Try again." : ""); }
+      const { data, error } = await hideTestCreators(supabase.from("creator_directory").select("id,slug,display_name,photo_url").eq("is_public", true).or(`display_name.ilike.%${term}%,slug.ilike.%${term}%`)).limit(6);
+      if (alive) { setResults((data || []).filter((c) => !isHiddenProfile(c.display_name, c.slug))); setError(error ? "Couldn't search creators. Try again." : ""); }
     }, 250);
     return () => { alive = false; clearTimeout(timer); };
   }, [search]);

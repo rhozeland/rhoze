@@ -35,6 +35,12 @@ describe("archive visibility", () => {
     expect(isHiddenProfile("brandybelt@gmail.com")).toBe(true);
     expect(isHiddenProfile("Cozal")).toBe(false);
   });
+  it("hides test, QA and preview profiles from public lists", () => {
+    // Profile Fix Preview is a live preview account and must stay off Suggested creators.
+    expect(isHiddenProfile("Profile Fix Preview", "profile-fix-preview-67ff6e")).toBe(true);
+    expect(isHiddenProfile("QA Tester")).toBe(true);
+    expect(isHiddenProfile("Contest Winner")).toBe(false);
+  });
   it("never shows the ruled-out names, projects or figures on public lists", () => {
     expect(publicArtists("Yeriim, Straightdizzy, Indoléstic")).toEqual(["Yeriim", "Straightdizzy"]);
     expect(isHiddenPublic({ artist: "Indoléstic" })).toBe(true);

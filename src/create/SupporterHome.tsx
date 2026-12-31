@@ -4,7 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { SolanaWalletProvider, fetchTokenBalance } from "./SolanaWallet";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { RewardsCard } from "./Rewards";
-import { visiblePublic } from "@/lib/hidden-public";
+import { isHiddenProfile, visiblePublic } from "@/lib/hidden-public";
+import { hideTestCreators } from "@/lib/public-creators";
 
 const db = supabase as any;
 
@@ -78,9 +79,10 @@ function WalletCoins({ heading }: { heading: string }) {
 function Suggested({ userId }: { userId: string }) {
   const [rows, setRows] = useState<any[] | null>(null);
   useEffect(() => {
-    db.from("creator_directory").select("slug,display_name,photo_url,disciplines,account_kind").eq("is_public", true).neq("account_kind", "supporter")
+    // Query-level filter: test, QA, preview and sample accounts never enter Suggested creators.
+    hideTestCreators(db.from("creator_directory").select("slug,display_name,photo_url,disciplines,account_kind").eq("is_public", true).neq("account_kind", "supporter"))
       .order("created_at", { ascending: false }).limit(6)
-      .then(({ data }: any) => setRows(data ?? []));
+      .then(({ data }: any) => setRows((data ?? []).filter((c: any) => !isHiddenProfile(c.display_name, c.slug))));
   }, [userId]);
   if (!rows?.length) return null;
   return (

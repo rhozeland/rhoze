@@ -28,19 +28,33 @@ export default function SiteNav({ extra, signIn, signedIn = false, flux = false 
   useEffect(() => {
     if (signIn || !hasSession) { setAvatar(null); setName(null); setTeamRole(null); return; }
     let on = true;
-    waitForAuthReady().then(() => supabase.auth.getUser()).then(async ({ data }) => {
-      const uid = data.user?.id;
+    // Paint the last known photo immediately so the generic icon never sits in for a signed-in person.
+    try {
+      const cachedPhoto = sessionStorage.getItem("rz-nav-avatar");
+      const cachedName = sessionStorage.getItem("rz-nav-name");
+      if (cachedPhoto) setAvatar(cachedPhoto);
+      if (cachedName) setName(cachedName);
+    } catch { /* private mode */ }
+    waitForAuthReady().then(() => supabase.auth.getSession()).then(async ({ data }) => {
+      const user = data.session?.user;
+      const uid = user?.id;
       if (!uid) return;
-      const meta = data.user?.user_metadata as any;
-      const fallback = String(meta?.display_name || meta?.full_name || data.user?.email || "").split(/\s|@/)[0] || null;
+      const meta = user?.user_metadata as any;
+      const fallback = String(meta?.display_name || meta?.full_name || user?.email || "").split(/\s|@/)[0] || null;
       if (on && fallback) setName(fallback);
-      const { data: r } = await supabase.from("user_roles").select("role").eq("user_id", uid);
-      const roles = (r ?? []).map((x) => x.role as string);
-      if (on) setTeamRole(roles.includes("admin") ? "admin" : hasTeamAccess(roles) ? "employee" : null);
-      const { data: c } = await (supabase as any).from("creator_directory").select("photo_url,display_name").eq("user_id", uid).maybeSingle();
+      const [{ data: r }, { data: c }] = await Promise.all([
+        supabase.from("user_roles").select("role").eq("user_id", uid),
+        (supabase as any).from("creator_directory").select("photo_url,display_name").eq("user_id", uid).maybeSingle(),
+      ]);
       if (!on) return;
+      const roles = (r ?? []).map((x) => x.role as string);
+      setTeamRole(roles.includes("admin") ? "admin" : hasTeamAccess(roles) ? "employee" : null);
       setAvatar(c?.photo_url ?? null);
       if (c?.display_name) setName(String(c.display_name).split(/\s|@/)[0]);
+      try {
+        if (c?.photo_url) sessionStorage.setItem("rz-nav-avatar", c.photo_url); else sessionStorage.removeItem("rz-nav-avatar");
+        if (c?.display_name || fallback) sessionStorage.setItem("rz-nav-name", String(c?.display_name || fallback));
+      } catch { /* private mode */ }
     });
     return () => { on = false; };
   }, [hasSession, signIn]);
@@ -114,7 +128,7 @@ export default function SiteNav({ extra, signIn, signedIn = false, flux = false 
   const brand = <a className="rz-brand" href="/" aria-label="Rhozeland home"><img className="rz-logo-l" src="/images/logo-black.webp" width={1099} height={1049} alt="" /><img className="rz-logo-d" src="/images/logo-white.webp" width={1099} height={1049} alt="" /><span>Rhozeland</span></a>;
   const account = isSignedIn
     ? !signIn && <div className="rz-acct">
-        <a className="rz-ib" href="/me" aria-label="Profile">{avatar ? <img src={avatar} alt="" /> : <CircleUser {...ICON} />}</a>
+        <a className="rz-ib" href="/me" aria-label="Profile">{avatar ? <img src={avatar} alt="" /> : <span className="rz-avatar-fallback" aria-hidden="true">{(name || "You").charAt(0).toUpperCase()}</span>}</a>
         <div className="rz-acct-menu"><div>
           <a href="/me"><CircleUser size={16} strokeWidth={1.75} aria-hidden="true" />My profile</a>
           <a href={CREATE}><Plus size={16} strokeWidth={1.75} aria-hidden="true" />Start a project</a>

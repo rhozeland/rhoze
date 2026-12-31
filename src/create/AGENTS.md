@@ -1,6 +1,6 @@
 # Creation and release views
 - Control embedded owner workspace navigation from ReleasePage with public-section extensions, so private editors and public views share one menu without sharing private data.
-- Share ProfileSections across creator and brand profiles; discover tabs from mounted nonempty sections so asynchronous owner drafts and private liked-list checks remain authoritative without duplicate data reads.
+- Share ProfileSections across creator and brand profiles; always mount Projects and open that tab first, then discover the other tabs from mounted nonempty sections so asynchronous owner drafts and private liked-list checks remain authoritative without duplicate data reads.
 - Keep optional role details in release answers using role-details normalization for save/restore, and share the display across Review and public openings; this preserves the existing owner-checked save path without new storage.
 - Role links use release-navigation to select and scroll to advertised openings without auto-opening applications; open-role visibility is independent of private team details so links never reach a hidden section.
 

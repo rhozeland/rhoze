@@ -14,7 +14,14 @@ window.rzIsHiddenPublic = function(){
   if (args.some(function(v){ return v && typeof v === 'object' && [v.artist, v.name, v.client].some(function(f){ return typeof f === 'string' && f.trim() && !window.rzPublicArtists(f).length; }); })) return true;
   return args.some(function(v){ return v && typeof v === 'object' && [String(v.slug || '').toLowerCase(), String(v.id || '').toLowerCase(), last(v.href)].some(function(s){ return s && window.RZ_HIDDEN_PUBLIC_EXACT.indexOf(s) >= 0; }); });
 };
-window.rzIsHiddenProfile = function(name){ return /\(sample\)|@/i.test(String(name || '')) || window.RZ_HIDDEN_NAMES.indexOf(String(name || '').trim().toLowerCase()) >= 0; };
+// Test, QA, preview and sample accounts stay off public lists. Direct profile URLs still open.
+window.RZ_PUBLIC_CREATOR_QS = '&display_name=not.ilike.%25preview%25&display_name=not.ilike.%25(sample)%25&display_name=not.ilike.%25%40%25&slug=not.ilike.%25preview%25&slug=not.ilike.%25sample%25&display_name=not.ilike.test&display_name=not.ilike.test%20%25&display_name=not.ilike.%25%20test&display_name=not.ilike.%25%20test%20%25&display_name=not.ilike.qa&display_name=not.ilike.qa%20%25&display_name=not.ilike.%25%20qa&display_name=not.ilike.%25%20qa%20%25&slug=not.ilike.test&slug=not.ilike.test-%25&slug=not.ilike.%25-test&slug=not.ilike.%25-test-%25&slug=not.ilike.qa&slug=not.ilike.qa-%25&slug=not.ilike.%25-qa&slug=not.ilike.%25-qa-%25';
+window.rzIsHiddenProfile = function(name, slug){
+  var label = String(name || ''), handle = String(slug || '');
+  if (/\(sample\)|@/i.test(label) || /preview|sample/i.test(label) || /preview|sample/i.test(handle)) return true;
+  if (/(^|[^a-z0-9])(test|qa|preview|sample)([^a-z0-9]|$)/i.test(label) || /(^|[^a-z0-9])(test|qa|preview|sample)([^a-z0-9]|$)/i.test(handle)) return true;
+  return window.RZ_HIDDEN_NAMES.indexOf(label.trim().toLowerCase()) >= 0;
+};
 // Archive-only work: real projects that stay in the archive but never take a home, hero, flagship or story spot.
 window.RZ_ARCHIVE_ONLY = ["toronto academy of emc", "toronto-academy-of-emc", "teelo", "steelo", "indoléstic", "indolestic", "flaundy", "summer daydream", "summer-daydream"];
 // Old public addresses that still name someone who is off the site.
@@ -622,8 +629,15 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
       return '<a class="rz-ib rz-ib-text" href="' + n[2] + '"' + cur(n[2]) + '>' + ic(n[0], 16) + '<span class="rz-nav-label">' + n[1] + '</span></a>';
     }).join('');
     var projectStart = rzCinemaHome ? '/start' : '/create.html?new=1';
+    var cachedPhoto = '';
+    var cachedName = '';
+    try { cachedPhoto = sessionStorage.getItem('rz-nav-avatar') || ''; cachedName = sessionStorage.getItem('rz-nav-name') || ''; } catch (e) {}
+    var initial = String((sess && sess.user && (sess.user.user_metadata && (sess.user.user_metadata.display_name || sess.user.user_metadata.full_name) || sess.user.email)) || cachedName || 'You').charAt(0).toUpperCase();
+    var signedAvatar = cachedPhoto
+      ? '<img src="' + esc(cachedPhoto) + '" alt="" />'
+      : '<span class="rz-avatar-fallback" aria-hidden="true">' + esc(initial) + '</span>';
     var account = sess
-      ? '<div class="rz-acct"><a class="rz-ib" href="/me" aria-label="Profile" data-rz-avatar>' + ic('profile', 20) + '</a>'
+      ? '<div class="rz-acct"><a class="rz-ib" href="/me" aria-label="Profile" data-rz-avatar>' + signedAvatar + '</a>'
         + '<div class="rz-acct-menu"><div data-rz-acct-menu><a href="/me">' + ic('profile', 16) + 'My profile</a><a href="' + projectStart + '">' + ic('create', 16) + 'Start a project</a><a href="/messages">' + ic('messages', 16) + 'Messages</a><a href="/submissions">' + ic('projects', 16) + 'My submissions</a><button type="button" data-rz-signout>' + ic('signout', 16) + 'Sign out</button></div></div></div>'
       : '<div class="rz-acct"><a class="rz-ib" href="/me" aria-label="Sign in">' + ic('profile', 20) + '</a></div>';
     var h = document.createElement('header');
@@ -696,9 +710,18 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
         var t = document.createElement('a'); t.href = '/team.html#/'; t.innerHTML = ic('people', 16) + (roles.indexOf('admin') >= 0 ? 'Admin' : 'Team portal');
         var menu = h.querySelector('[data-rz-acct-menu]'); if (menu) menu.insertBefore(t, menu.lastChild);
       }).catch(function(){});
-      get('creator_directory?select=photo_url&user_id=eq.' + encodeURIComponent(fresh.user.id), fresh).then(function(rows){
-        var row = rows && rows[0]; if (!row || !row.photo_url) return;
-        var avatar = h.querySelector('[data-rz-avatar]'); if (avatar) avatar.innerHTML = '<img src="' + esc(row.photo_url) + '" alt="" />';
+      get('creator_directory?select=photo_url,display_name&user_id=eq.' + encodeURIComponent(fresh.user.id), fresh).then(function(rows){
+        var row = rows && rows[0];
+        var avatar = h.querySelector('[data-rz-avatar]'); if (!avatar) return;
+        if (row && row.photo_url) {
+          avatar.innerHTML = '<img src="' + esc(row.photo_url) + '" alt="" />';
+          try { sessionStorage.setItem('rz-nav-avatar', row.photo_url); } catch (e) {}
+        } else {
+          var letter = String((row && row.display_name) || initial).charAt(0).toUpperCase();
+          avatar.innerHTML = '<span class="rz-avatar-fallback" aria-hidden="true">' + esc(letter) + '</span>';
+          try { sessionStorage.removeItem('rz-nav-avatar'); } catch (e) {}
+        }
+        if (row && row.display_name) try { sessionStorage.setItem('rz-nav-name', row.display_name); } catch (e) {}
       }).catch(function(){});
     });
   }

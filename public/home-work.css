@@ -46,12 +46,9 @@
   width: 100%;
   height: 100%;
 }
-/* Stills keep a face-safe cover crop. Loops show the whole frame so a close-up never cuts a person. */
-.home-tile img { object-fit: cover; }
-.home-tile video {
-  object-fit: contain;
-  background: #161314;
-}
+/* Stills and loops both fill the portrait tile. Cover crops the sides, never letterboxes. */
+.home-tile img,
+.home-tile video { object-fit: cover; }
 .home-tile video[hidden] { display: none; }
 .home-tile-name {
   display: block;

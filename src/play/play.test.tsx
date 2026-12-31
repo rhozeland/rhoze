@@ -4,10 +4,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import PlayPage from "./PlayPage";
 import { DESKTOP_HINT, playHint, playSrc, PLAY_ORIGIN, TOUCH_HINT } from "./play-url";
 
-vi.mock("@/components/SiteNav", () => ({
-  default: () => <header className="site-nav rz-hd">Rhozeland</header>,
-}));
-
 afterEach(() => cleanup());
 
 describe("play url", () => {
@@ -28,23 +24,21 @@ describe("Play page", () => {
   it("keeps the game unloaded until the visitor taps", () => {
     render(<PlayPage />);
     expect(screen.getByRole("heading", { name: "Walk the house" })).toBeTruthy();
-    expect(screen.getByText("Step inside Rhozeland. Meet the team, try on the merch, see the latest work.")).toBeTruthy();
-    expect(screen.getByText(DESKTOP_HINT)).toBeTruthy();
+    expect(screen.getByText("Step inside and look around.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Fly in from the city" })).toBeNull();
+    expect(screen.getByRole("link", { name: "Back to site" })).toBeTruthy();
+    expect(document.querySelector("header.site-nav")).toBeNull();
     expect(document.querySelector("iframe")).toBeNull();
   });
 
-  it("opens the hall on Enter and the flyover on the city button", () => {
-    const { unmount } = render(<PlayPage />);
+  it("opens the hall on Enter, with no city fly-in button", () => {
+    render(<PlayPage />);
     fireEvent.click(screen.getByRole("button", { name: "Enter" }));
     const hall = document.querySelector("iframe");
     expect(hall?.getAttribute("src")).toBe(PLAY_ORIGIN);
     expect(hall?.getAttribute("title")).toBe("Rhozeland space");
     expect(hall?.getAttribute("allow")).toBe("fullscreen; autoplay; xr-spatial-tracking; gyroscope; accelerometer");
-    unmount();
-
-    render(<PlayPage />);
-    fireEvent.click(screen.getByRole("button", { name: "Fly in from the city" }));
-    expect(document.querySelector("iframe")?.getAttribute("src")).toBe(`${PLAY_ORIGIN}?intro=1`);
+    expect(screen.queryByRole("button", { name: "Fly in from the city" })).toBeNull();
   });
 });
 
@@ -73,7 +67,16 @@ describe("Play entry and public files", () => {
     expect(readFileSync("src/components/SiteNav.tsx", "utf8")).toContain('href="/play"');
     expect(readFileSync("src/components/SiteFooter.tsx", "utf8")).toContain('href="/play"');
     expect(readFileSync("src/play/PlayPage.tsx", "utf8")).not.toMatch(/studio/i);
+    expect(readFileSync("src/play/PlayPage.tsx", "utf8")).not.toContain("SiteNav");
+    expect(readFileSync("src/play/PlayPage.tsx", "utf8")).toContain("https://rhozeland-play.b-cdn.net/media/tour.mp4");
+    expect(readFileSync("src/play/PlayPage.tsx", "utf8")).toContain("https://rhozeland-play.b-cdn.net/media/tour-poster.jpg");
+    expect(readFileSync("src/play/PlayPage.tsx", "utf8")).toContain("/play/lobby.webp");
+    expect(play).toContain("https://rhozeland-play.b-cdn.net/media/tour-poster.jpg");
+    expect(readFileSync("src/play/PlayPage.tsx", "utf8")).toContain("Back to site");
+    expect(readFileSync("src/play/PlayPage.tsx", "utf8")).not.toContain("Fly in from the city");
+    expect(readFileSync("src/play/PlayPage.tsx", "utf8")).toContain("autoPlay");
     expect(readFileSync("src/play/play.css", "utf8")).toContain("safe-area-inset-bottom");
     expect(readFileSync("src/play/PlayPage.tsx", "utf8")).toContain("rz-play-hint-catch");
+    expect(play).not.toContain("/play/house.webp");
   });
 });

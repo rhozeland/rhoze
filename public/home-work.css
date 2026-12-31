@@ -1,4 +1,4 @@
-/* Final homepage fold. White or ink paper, one yellow accent, glass cards like the Rhoze app. */
+/* Artist tiles under the studio. Five equal faces, names only. */
 .home-work,
 .home-start,
 .home-visit {
@@ -7,166 +7,57 @@
   background: transparent;
 }
 .home-work {
-  padding: clamp(64px, 8vw, 112px) clamp(20px, 5vw, 72px) 28px;
+  /* Tight band. No heading, chips, or slider chrome. */
+  padding: clamp(28px, 5vw, 48px) clamp(16px, 4vw, 56px) 12px;
 }
-.home-work-inner,
-.home-start-inner,
-.home-visit-inner {
+.home-tiles {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
   width: min(1180px, 100%);
   margin: 0 auto;
 }
-.home-kicker {
-  margin: 0 0 10px;
-  color: rgba(35, 31, 32, 0.72);
-  font: 500 13px/1.2 Inter, Arial, sans-serif;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.home-work h2,
-.home-start h2 {
-  margin: 0;
-  color: #231F20;
-  font: 500 clamp(32px, 4.4vw, 56px)/1.02 Inter, Arial, sans-serif;
-  letter-spacing: -0.045em;
-}
-.home-work-lead {
-  margin: 12px 0 0;
-  max-width: 38em;
-  color: rgba(35, 31, 32, 0.78);
-  font: 400 17px/1.5 Inter, Arial, sans-serif;
-}
-.home-cats {
+.home-tile {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 8px;
-  margin: 28px 0 18px;
-}
-.home-cat {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 14px;
-  border: 1px solid rgba(35, 31, 32, 0.14);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.72);
-  color: #231F20;
-  font: 500 14px/1 Inter, Arial, sans-serif;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
   cursor: pointer;
-  backdrop-filter: blur(16px);
 }
-.home-cat[aria-pressed="true"] {
-  background: #231F20;
-  color: #F4F6F7;
-  border-color: #231F20;
-}
-.home-cat svg {
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.75;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.home-stage {
+.home-tile-media {
   position: relative;
+  display: block;
   overflow: hidden;
-  border-radius: 28px;
+  border-radius: 18px;
   background: #161314;
-  min-height: min(68vh, 640px);
-  box-shadow: 0 24px 60px rgba(35, 31, 32, 0.16);
-  touch-action: pan-y;
+  /* Portrait crop keeps a head in a small tile. Cover never stretches the photo. */
+  aspect-ratio: 4 / 5;
 }
-.home-stage canvas,
-.home-stage img,
-.home-stage video {
+.home-tile img,
+.home-tile video {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
-  height: min(68vh, 640px);
-  object-fit: cover;
+  height: 100%;
 }
-.home-stage.is-contain img,
-.home-stage.is-contain video {
+/* Stills keep a face-safe cover crop. Loops show the whole frame so a close-up never cuts a person. */
+.home-tile img { object-fit: cover; }
+.home-tile video {
   object-fit: contain;
   background: #161314;
 }
-.home-stage-copy {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  align-items: flex-end;
-  padding: 28px 24px 22px;
-  background: linear-gradient(to top, rgba(22, 19, 20, 0.88), rgba(22, 19, 20, 0));
-  color: #F4F6F7;
-  pointer-events: none;
-}
-.home-stage-copy h3 {
-  margin: 0 0 4px;
-  font: 500 clamp(24px, 3vw, 36px)/1.05 Inter, Arial, sans-serif;
-  letter-spacing: -0.03em;
-}
-.home-stage-copy p {
-  margin: 0;
-  color: rgba(244, 246, 247, 0.86);
-  font: 400 15px/1.4 Inter, Arial, sans-serif;
-}
-.home-stage-nav {
-  display: flex;
-  gap: 8px;
-  pointer-events: auto;
-}
-.home-stage-nav button,
-.home-play {
-  min-width: 44px;
-  min-height: 44px;
-  border: 0;
-  border-radius: 999px;
-  background: #FAE704;
+.home-tile video[hidden] { display: none; }
+.home-tile-name {
+  display: block;
+  padding: 0 2px;
   color: #231F20;
-  font: 500 14px/1 Inter, Arial, sans-serif;
-  cursor: pointer;
-}
-.home-stage-nav button {
-  background: rgba(255, 255, 255, 0.92);
-}
-.home-play { padding: 0 16px; }
-.home-thumbs {
-  display: flex;
-  gap: 10px;
-  margin-top: 14px;
-  overflow-x: auto;
-  padding-bottom: 6px;
-  scrollbar-width: none;
-}
-.home-thumb {
-  flex: 0 0 auto;
-  width: 132px;
-  min-height: 44px;
-  padding: 0;
-  border: 2px solid transparent;
-  border-radius: 16px;
-  overflow: hidden;
-  background: #161314;
-  cursor: pointer;
-}
-.home-thumb[aria-current="true"] { border-color: #FAE704; }
-.home-thumb img {
-  display: block;
-  width: 132px;
-  height: 84px;
-  object-fit: cover;
-}
-.home-thumb span {
-  display: block;
-  padding: 6px 8px 8px;
-  color: #F4F6F7;
-  font: 500 12px/1.2 Inter, Arial, sans-serif;
-  text-align: left;
+  font: 500 14px/1.2 Inter, Arial, sans-serif;
 }
 .home-start {
   margin: 28px clamp(20px, 5vw, 72px) 0;
@@ -190,6 +81,12 @@
   gap: 18px;
   padding: 36px clamp(22px, 4vw, 40px);
 }
+.home-start h2 {
+  margin: 0;
+  color: #231F20;
+  font: 500 clamp(32px, 4.4vw, 56px)/1.02 Inter, Arial, sans-serif;
+  letter-spacing: -0.045em;
+}
 .home-start p {
   margin: 8px 0 0;
   max-width: 34em;
@@ -208,47 +105,24 @@
   text-decoration: none;
   font: 500 15px/1 Inter, Arial, sans-serif;
 }
-.home-visit {
-  padding: 22px clamp(20px, 5vw, 72px) 56px;
-}
-.home-visit a {
-  color: #231F20;
-  font: 500 15px/1.3 Inter, Arial, sans-serif;
-  text-underline-offset: 4px;
-}
 .home-player {
   position: fixed;
   inset: 0;
-  z-index: 80;
+  z-index: 90;
   display: grid;
   place-items: center;
-  padding: 24px;
-  background: rgba(22, 19, 20, 0.78);
+  padding: 72px 24px 24px;
+  background: rgba(22, 19, 20, 0.96);
 }
 .home-player[hidden] { display: none; }
-.home-player-card {
-  width: min(960px, 100%);
-  border-radius: 24px;
-  overflow: hidden;
-  background: #161314;
-}
-.home-player video,
-.home-player iframe {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  border: 0;
-  background: #000;
-}
-.home-player-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
-  color: #F4F6F7;
-}
-.home-player-bar button {
+/* Author display rules must not override the hidden film, or the card grows past the screen. */
+.home-player video[hidden],
+.home-player iframe[hidden] { display: none !important; }
+.home-player-close {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+  z-index: 92;
   min-height: 44px;
   padding: 0 16px;
   border: 0;
@@ -258,39 +132,62 @@
   font: 500 14px/1 Inter, Arial, sans-serif;
   cursor: pointer;
 }
+.home-player-card {
+  width: min(960px, 100%);
+  max-height: calc(100svh - 96px);
+  border-radius: 24px;
+  overflow: hidden;
+  background: #161314;
+}
+.home-player video,
+.home-player iframe {
+  display: block;
+  width: 100%;
+  max-height: calc(100svh - 160px);
+  aspect-ratio: 16 / 9;
+  border: 0;
+  background: #000 !important;
+  object-fit: contain;
+}
+.home-player-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  color: #F4F6F7;
+}
 
 /* Dark review look. Type stays light on muted ink. */
 html.dark.rz-paper .home-work,
-html.dark.rz-paper .home-visit,
 html.dark.rz-paper .home-start {
-  /* Solid ink so light type never sits on the default white page. */
   background: #161314;
   color: #F4F6F7;
 }
-html.dark.rz-paper .home-kicker,
-html.dark.rz-paper .home-work-lead,
+html.dark.rz-paper .home-tile-name,
+html.dark.rz-paper .home-start h2 { color: #F4F6F7; }
 html.dark.rz-paper .home-start p { color: rgba(244, 246, 247, 0.8); }
-html.dark.rz-paper .home-work h2,
-html.dark.rz-paper .home-start h2,
-html.dark.rz-paper .home-visit a { color: #F4F6F7; }
-html.dark.rz-paper .home-cat {
-  background: rgba(34, 30, 31, 0.82);
-  color: #F4F6F7;
-  border-color: rgba(244, 246, 247, 0.18);
-}
-html.dark.rz-paper .home-cat[aria-pressed="true"] {
-  background: #FAE704;
-  color: #231F20;
-  border-color: #FAE704;
-}
 html.dark.rz-paper .home-start .rz-pill {
   background: #FAE704;
   color: #231F20 !important;
 }
-@media (max-width: 720px) {
-  .home-stage,
-  .home-stage canvas,
-  .home-stage img,
-  .home-stage video { min-height: 420px; height: 420px; }
-  .home-stage-copy { flex-direction: column; align-items: flex-start; }
+@media (max-width: 900px) {
+  .home-tiles {
+    /* Phone row swipes sideways. Equal tiles stay wide enough that a face is not cropped out. */
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .home-tile {
+    flex: 0 0 42vw;
+    max-width: 180px;
+    scroll-snap-align: start;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-tile video { display: none; }
 }

@@ -56,6 +56,11 @@
     if (!video.getAttribute("src") && !video.querySelector("source")) {
       var webm = clipSrc(layer, "webm");
       var mp4 = clipSrc(layer, "mp4");
+      /* Phone poster matches the tall crop, so a paused clip never flashes the wide frame. */
+      if (phoneReel()) {
+        var phonePoster = layer.querySelector("picture source");
+        if (phonePoster && phonePoster.getAttribute("srcset")) video.poster = phonePoster.getAttribute("srcset");
+      }
       if (webm && canPlayType(video, 'video/webm; codecs="vp9"')) video.src = webm;
       else if (mp4) video.src = mp4;
       video.muted = true;
@@ -112,7 +117,17 @@
     fills.forEach(function (fill, i) {
       fill.style.width = i < idx ? "100%" : "0%";
     });
+    /* Keep the active chapter name in the phone scrubber without scrolling the page. */
+    revealScrub(idx);
     preloadNext(idx);
+  }
+
+  function revealScrub(idx) {
+    var bar = document.getElementById("scrubber");
+    var btn = buttons[idx];
+    if (!bar || !btn || !phoneReel()) return;
+    var left = btn.offsetLeft - (bar.clientWidth - btn.offsetWidth) / 2;
+    bar.scrollTo({ left: Math.max(0, left), behavior: reduce ? "auto" : "smooth" });
   }
 
   layers.forEach(function (layer) {

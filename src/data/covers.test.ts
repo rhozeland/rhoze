@@ -44,6 +44,16 @@ describe("cover manifest", () => {
     expect(home).toContain('href="#index"');
     expect(home).toContain("/home/concept-b/sefra-night-drive.webp");
     expect(home).toContain("/home/concept-b/sefra-night-drive-m.webp");
+    // Phone Sefra stays on the windshield and wheel, not the rejected ear close-up.
+    expect(home).toContain("windshield, city lights and hands on the wheel");
+    const reelCss = readFileSync("public/hero-stage.css", "utf8");
+    // Phone scrubber keeps chapter names and 44px tap targets.
+    expect(reelCss).toContain("min-height: 44px");
+    expect(reelCss).not.toMatch(/@media \(max-width: 900px\)[\s\S]*\.scrub-name \{ display: none; \}/);
+    // Right-side nav controls share a frosted pill so the account icon stays readable over the film.
+    expect(reelCss).toContain("html.rz-paper header.site-nav.rz-hd .rz-hd-right");
+    // Index numbers stay readable on paper.
+    expect(reelCss).toContain("color: rgba(35, 31, 32, 0.72);");
     expect(home).toContain("/home/concept-b/rising-phoenix.webp");
     expect(home).toContain("/home/concept-b/rising-phoenix-m.webp");
     expect(home).toContain("/home/concept-b/runners-club-m.webp");

@@ -174,7 +174,8 @@ html.rz-paper .paper .cinema #homepage-title,
   margin-bottom: 10px;
   overflow: hidden;
   border-radius: 999px;
-  background: rgba(244, 246, 247, 0.26);
+  /* Track stays visible on the film so the active chapter progress can be read. */
+  background: rgba(244, 246, 247, 0.42);
 }
 .scrub-fill {
   height: 100%;
@@ -268,7 +269,8 @@ html.rz-paper .paper .index-section h2,
 .acc-num {
   font-size: 13px;
   font-weight: 600;
-  color: rgba(35, 31, 32, 0.50);
+  /* Index numbers stay quiet, and still clear 4.5:1 on the paper. */
+  color: rgba(35, 31, 32, 0.72);
   font-variant-numeric: tabular-nums;
 }
 .acc-item.open .acc-num { color: #231F20; }
@@ -384,17 +386,45 @@ html.rz-paper.rz-reel-over header.site-nav.rz-hd .rz-hd-pill .rz-nav-label {
   -webkit-text-fill-color: #231F20 !important;
 }
 
-/* Desktop over the film: brand and Start sit on the picture, so they switch to paper and white.
+/* Desktop over the film: brand sits on the picture, so it switches to paper.
    Phones keep the white capsule, so those marks stay ink. */
 @media (min-width: 1024px) {
-  html.rz-paper.rz-reel-over header.site-nav.rz-hd .rz-brand,
-  html.rz-paper.rz-reel-over header.site-nav.rz-hd .rz-hd-menu {
+  html.rz-paper.rz-reel-over header.site-nav.rz-hd .rz-brand {
     color: #F4F6F7 !important;
   }
   html.rz-paper.rz-reel-over header.site-nav.rz-hd .rz-brand .rz-logo-l { display: none !important; }
   html.rz-paper.rz-reel-over header.site-nav.rz-hd .rz-brand .rz-logo-d { display: block !important; }
-  html.rz-paper.rz-reel-over header.site-nav.rz-hd .rz-cta {
-    background: #FFFFFF !important;
+  /* Account, Start and menu share one frosted pill, same idea as Work/Shop/About, so they stay readable on any frame. */
+  html.rz-paper header.site-nav.rz-hd .rz-hd-right {
+    background: rgba(255, 255, 255, 0.92) !important;
+    border-radius: 999px !important;
+    padding: 4px 4px 4px 6px !important;
+    box-shadow: 0 10px 28px rgba(35, 31, 32, 0.16) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(160%) !important;
+    backdrop-filter: blur(16px) saturate(160%) !important;
+  }
+  html.rz-paper header.site-nav.rz-hd .rz-hd-right .rz-ib,
+  html.rz-paper header.site-nav.rz-hd .rz-hd-right .rz-hd-menu,
+  html.rz-paper header.site-nav.rz-hd .rz-hd-right .rz-acct .rz-ib {
+    color: #231F20 !important;
+    -webkit-text-fill-color: #231F20 !important;
+  }
+  html.rz-paper header.site-nav.rz-hd .rz-hd-right .rz-cta {
+    background: #231F20 !important;
+    color: #FFFFFF !important;
+  }
+  html.dark.rz-paper header.site-nav.rz-hd .rz-hd-right {
+    background: rgba(34, 30, 31, 0.92) !important;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36) !important;
+  }
+  html.dark.rz-paper header.site-nav.rz-hd .rz-hd-right .rz-ib,
+  html.dark.rz-paper header.site-nav.rz-hd .rz-hd-right .rz-hd-menu,
+  html.dark.rz-paper header.site-nav.rz-hd .rz-hd-right .rz-acct .rz-ib {
+    color: #F4F6F7 !important;
+    -webkit-text-fill-color: #F4F6F7 !important;
+  }
+  html.dark.rz-paper header.site-nav.rz-hd .rz-hd-right .rz-cta {
+    background: #F4F6F7 !important;
     color: #231F20 !important;
   }
   /* Paper sections can still slide photos under the bar. A filled capsule keeps the brand and Start readable. */
@@ -500,7 +530,12 @@ html.rz-paper .paper .play-slot h2,
 
 /* Dark review look. Paper turns to muted ink, and every label stays light enough to read. */
 html.dark.rz-paper,
-html.dark.rz-paper body { color-scheme: dark; color: #F4F6F7; }
+html.dark.rz-paper body {
+  color-scheme: dark;
+  color: #F4F6F7;
+  /* Solid ink under the mesh so light type never sits on a white page. */
+  background: #161314 !important;
+}
 html.dark.rz-paper .index-section,
 html.dark.rz-paper .play-slot,
 html.dark.rz-paper .rz-house { background: #161314; color: #F4F6F7; }
@@ -548,7 +583,8 @@ html.dark.rz-paper header.site-nav.rz-hd .rz-cta { background: #F4F6F7 !importan
 html.dark.rz-paper .spectrum-bg { background: #161314; }
 html.dark.rz-paper .rz-ft,
 html.dark.rz-paper .footer {
-  background: #161314;
+  /* Shared footer rules paint white. Dark review needs the muted ink fill. */
+  background: #161314 !important;
   color: #F4F6F7;
   border-top-color: rgba(244, 246, 247, 0.12);
 }
@@ -570,18 +606,39 @@ html.dark.rz-paper .rz-ft .rz-ib { color: #F4F6F7 !important; }
 
 @media (max-width: 900px) {
   html.rz-paper .cinema { margin-top: 0; min-height: 640px; }
-  .cinema-ui { padding: 96px 20px 28px; }
+  .cinema-ui { padding: 96px 20px 22px; }
+  /* Phone copy sits lower so the windshield, city lights and wheel stay in the open frame. */
+  html.rz-paper .paper .cinema h1,
+  html.rz-paper .paper .cinema #homepage-title,
+  .cinema h1 { font-size: 42px; line-height: 0.96; }
   /* Phone pill sits over the first paper rows. Extra pad keeps Film index clear of the bar. */
   .index-section { padding-top: 136px; }
   html.rz-paper .rz-house { padding-top: 112px; }
-  html.rz-paper .paper .cinema h1,
-  html.rz-paper .paper .cinema #homepage-title,
-  .cinema h1 { font-size: 46px; line-height: 0.96; }
-  .cinema-note { font-size: 15px; margin-bottom: 20px; }
+  .cinema-note { font-size: 15px; margin-bottom: 16px; }
   .cinema-actions { width: 100%; }
   .btn-yellow, .btn-light-outline { flex: 1; padding: 0 16px; font-size: 14px; }
-  .scrubber { grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
-  .scrub-name { display: none; }
+  /* Phone scrubber keeps the chapter names in a swipeable row. Each tap target stays at least 44px. */
+  .scrubber {
+    display: flex;
+    grid-template-columns: none;
+    gap: 8px;
+    width: 100%;
+    margin-top: 12px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 2px 0 4px;
+  }
+  .scrubber::-webkit-scrollbar { display: none; }
+  .scrub-item {
+    flex: 0 0 auto;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 8px 10px 6px;
+  }
+  /* Phone progress stays a thin bar, bright enough to read on the film. */
+  .scrub-track { height: 4px; background: rgba(244, 246, 247, 0.55); }
+  .scrub-name { display: inline; font-size: 12px; }
   .acc-name { font-size: 28px; }
   .acc-right span:first-child { display: none; }
   .cinema-strip { aspect-ratio: 16 / 10; border-radius: 18px; }

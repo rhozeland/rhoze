@@ -35,6 +35,10 @@ describe("about timeline", () => {
       "Becoming an online platform",
       "Where Rhozeland is now",
     ]);
+    expect(ERAS.map((era) => era.years)).toEqual(["2016", "2021", "2023", "2026", "The app", "Today"]);
+    // Dated chapters only move forward. A later chapter with no sourced year uses a short label.
+    expect(ERAS.map((era) => era.years).filter((years) => /^\d{4}$/.test(years))).toEqual(["2016", "2021", "2023", "2026"]);
+    expect(new Set(ERAS.map((era) => era.years)).size).toBe(ERAS.length);
     expect(ERAS[0]?.years.startsWith("2016")).toBe(true);
     expect(INTRO_LINES).toHaveLength(3);
     expect(TIMELINE_INTRO.toLowerCase()).toContain("toronto content house");
@@ -53,6 +57,9 @@ describe("about timeline", () => {
     // Chapter 01 stays a still. The sidewalk loop cuts the nearest person at the chest.
     expect(ERAS[0]?.stage.kind).toBe("still");
     expect(ERAS[0]?.media).toEqual([]);
+    // Chapter 02 stays the wide College St still. The pan loop splits the room on a door frame.
+    expect(ERAS[1]?.stage.kind).toBe("still");
+    expect(ERAS[1]?.stage.kind === "still" ? ERAS[1].stage.src : "").toBe("/about/ch03-first-home-college.webp");
     expect(blob).not.toContain("0c686880-5d8a-4b79-be48-12c2ca383339");
     expect(blob).not.toContain("ch05-community-night-guests");
     expect(blob).not.toContain("ch05-community-night-entrance");
@@ -158,6 +165,19 @@ describe("about timeline", () => {
     expect(about).toContain("StillFigure");
     expect(about).toContain("chapterLabel");
     expect(about).toContain("{chapterLabel(era)}");
+    // Chapters stay stacked: copy on top, picture below. No left/right split and no flipped columns.
+    expect(about).not.toContain("is-flip");
+    expect(about).not.toContain("era.flip");
+    expect(readFileSync("src/about/about.css", "utf8")).not.toContain("is-flip");
+    expect(readFileSync("src/about/about.css", "utf8")).not.toContain("minmax(280px,5fr) minmax(0,7fr)");
+    expect(readFileSync("src/about/about.css", "utf8")).toContain("grid-template-columns:minmax(0,1fr)");
+    expect(readFileSync("src/about/about.css", "utf8")).toContain("object-fit:cover");
+    expect(readFileSync("src/about/about.css", "utf8")).toContain("aspect-ratio:16/9");
+    // Active rail type stays paper-on-ink in light mode, including the nested podcast link.
+    expect(readFileSync("src/about/about.css", "utf8")).toContain("color:#F4F6F7;-webkit-text-fill-color:#F4F6F7");
+    expect(readFileSync("src/about/about.css", "utf8")).not.toContain("color:#FAE704;-webkit-text-fill-color:#FAE704");
+    expect(readFileSync("src/about/timeline.ts", "utf8")).not.toContain("2023 to 2026");
+    expect(readFileSync("src/about/timeline.ts", "utf8")).not.toContain("2021 to now");
     // Release art is gone. The College St room is the chapter stage, with no album pair under it.
     expect(about).not.toContain("ch03-julz-1998");
     expect(about).not.toContain("ab-layers");

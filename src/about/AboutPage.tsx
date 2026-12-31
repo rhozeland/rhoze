@@ -187,7 +187,7 @@ export default function AboutPage() {
 
   return (
     <Shell className="tl-shell">
-      <article className="tl-page ab-page" data-tl-live="" data-ink={active === "chapter-04" ? "true" : undefined}>
+      <article className="tl-page ab-page" data-tl-live="">
         {/* Quiet opening: short lines, then the origin film with its play control in view. */}
         <header className="ab-hero">
           <Reveal>
@@ -288,7 +288,7 @@ function ChapterCopy({ era }: { era: TlChapter }) {
   return (
     <div className="ab-chapter-copy">
       <Reveal>
-        {/* One line holds the chapter number and the years. The giant mark is gone so the title can lead. */}
+        {/* Small chapter label sits above the headline, then the short copy, then the wide picture. */}
         <p className="tl-code">{chapterLabel(era)}</p>
       </Reveal>
       <Reveal>
@@ -307,7 +307,7 @@ function ChapterBlock({ era, active }: { era: TlChapter; active: boolean }) {
 
   return (
     <section
-      className={`tl-era ab-chapter is-${era.layout}${era.flip ? " is-flip" : ""}${active ? " is-on" : ""}`}
+      className={`tl-era ab-chapter is-${era.layout}${active ? " is-on" : ""}`}
       id={era.id}
       data-tl-era={era.id}
       aria-labelledby={`${era.id}-title`}
@@ -318,7 +318,7 @@ function ChapterBlock({ era, active }: { era: TlChapter; active: boolean }) {
       <div className="ab-chapter-media">
         {era.layout === "close" && era.stage.kind === "still" ? (
           <Reveal>
-            {/* Closing photo fills the media column, with no heavy shadow. */}
+            {/* Closing photo fills the wide frame under the copy, with no heavy shadow. */}
             <figure className="ab-stage ab-close-still">
               <img
                 src={era.stage.src}
@@ -336,7 +336,7 @@ function ChapterBlock({ era, active }: { era: TlChapter; active: boolean }) {
             <Reveal>
               <StageMedia media={era.stage} />
             </Reveal>
-            {/* A single extra still fills the media column, so it matches the stage above it. */}
+            {/* A single extra still fills the wide frame, so it matches the stage above it. */}
             {singleStill ? (
               <Reveal>
                 <StillFigure item={singleStill} />

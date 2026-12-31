@@ -1,4 +1,4 @@
-/* About story: quiet opening, year rail, two-column chapters. Ink on off-white, yellow accent. */
+/* About story: quiet opening, year rail, stacked chapters. Ink on off-white, yellow accent. */
 html.tl-history{background:#F4F6F7;--ab-nav:112px;--ab-progress-h:40px}
 /* The shared mesh canvas stretches down a long page and goes black. Keep this story on solid paper. */
 html.rz-spectrum.tl-history canvas.spectrum-bg{display:none!important}
@@ -49,14 +49,19 @@ html.tl-history{scroll-padding-top:0}
 
 .ab-page .tl-story,.ab-page .tl-column{max-width:1120px;margin:0 auto;padding:0 28px 8px;box-sizing:border-box}
 /* Extra air under the floating bar, so a chapter title never sits on the veil. */
-.ab-chapter{padding:104px 0 56px;scroll-margin-top:136px}
-.ab-chapter-copy{max-width:38rem;margin:0 0 28px}
+.ab-chapter{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;padding:104px 0 56px;scroll-margin-top:136px}
+/* Copy stays above the picture on every width, so the chapter reads as one stacked column. */
+.ab-chapter-copy{max-width:42rem;margin:0}
 .ab-chapter-copy .tl-code{margin:0 0 12px;color:var(--ab-soft)}
-.ab-chapter-copy h2{margin:0;font:500 clamp(1.9rem,3.6vw,2.8rem)/1.16 Inter,sans-serif;letter-spacing:-.035em;color:var(--ab-ink)}
-.ab-chapter-copy .tl-copy{margin-top:16px;max-width:46ch;font:400 1.05rem/1.55 Inter,sans-serif;color:var(--ab-ink)}
-.ab-chapter-media{min-width:0;display:grid;gap:28px}
+.ab-chapter-copy h2{margin:0;font:500 clamp(1.9rem,3.6vw,3.1rem)/1.16 Inter,sans-serif;letter-spacing:-.035em;color:var(--ab-ink)}
+.ab-chapter-copy .tl-copy{margin-top:16px;max-width:52ch;font:400 1.05rem/1.55 Inter,sans-serif;color:var(--ab-ink)}
+.ab-chapter-media{min-width:0;display:grid;gap:28px;width:100%}
 
-.ab-stage img,.ab-still img,.ab-card img,.ab-close-still img{display:block;width:100%;height:auto;object-fit:cover;border-radius:16px}
+.ab-card img{display:block;width:100%;height:auto;object-fit:cover;border-radius:16px}
+/* Chapter stills fill a wide rounded frame. Cover keeps the picture edge to edge, with no black bars. */
+.ab-stage img,.ab-still img,.ab-close-still img{display:block;width:100%;aspect-ratio:16/9;height:auto;object-fit:cover;object-position:center;border-radius:16px;background:#231F20}
+/* The site screenshot is a little taller than 16:9. Keep that frame so the page UI is not cropped. */
+.ab-chapter.is-platform .ab-still img{aspect-ratio:16/10}
 /* Album covers and the cassette stay fully visible inside the square frame. */
 .ab-stage.is-art,.ab-card.is-art .ab-frame,.ab-still.is-art{background:#F4F6F7}
 .ab-stage.is-art img,.ab-card.is-art img,.ab-stage.is-art .tl-face img,.ab-still.is-art img{object-fit:contain;background:#F4F6F7;aspect-ratio:1/1;height:auto}
@@ -97,14 +102,8 @@ html.tl-history{scroll-padding-top:0}
 .ab-arrow:hover{background:#231F20;color:#F4F6F7}
 .ab-arrow:focus-visible{outline:2px solid #231F20;outline-offset:3px}
 
-/* One ink chapter, so the production years read as a different room. */
-.ab-chapter.is-ink{padding:72px 28px 48px;background:#231F20;color:#F4F6F7;border-radius:24px;box-sizing:border-box}
-.ab-chapter.is-ink .ab-chapter-copy h2,.ab-chapter.is-ink .tl-copy{color:#F4F6F7}
-.ab-chapter.is-ink .tl-code,.ab-chapter.is-ink figcaption,.ab-chapter.is-ink .ab-caption{color:#D5D0D1}
-.ab-chapter.is-ink .tl-code::before{background:#FAE704}
-.ab-chapter.is-ink .ab-arrow{background:transparent;border-color:#8A8486;color:#F4F6F7}
-.ab-chapter.is-ink .ab-arrow:hover{background:#F4F6F7;color:#231F20}
-.ab-chapter.is-ink .ab-arrow:focus-visible{outline-color:#FAE704}
+/* All six chapters share the same paper stack, so none of them becomes a side-by-side split. */
+.ab-chapter.is-ink{background:transparent;color:inherit}
 
 /* Extra room under the rail so the next chapter title is not sliced by the desktop edge. */
 .ab-podcast{margin-top:28px;padding:56px 0 120px;border-top:1px solid var(--ab-line);scroll-margin-top:128px}
@@ -135,35 +134,30 @@ html.tl-history{scroll-padding-top:0}
 
 @media(min-width:1100px){
   .ab-page,html.tl-history{--ab-nav:112px}
-  /* Wider rail labels, such as 04 / 2023 to 2026, stay inside the viewport. */
-  .ab-page .tl-rail.ab-rail{display:grid;position:fixed;left:16px;top:50%;transform:translateY(-50%);z-index:24;gap:8px;width:188px;max-width:188px;margin:0;padding:12px 10px;background:#F4F6F7;border-radius:18px;overflow:visible;box-sizing:border-box}
+  /* Short rail labels, such as 04 / 2026, stay inside the viewport. */
+  .ab-page .tl-rail.ab-rail{display:grid;position:fixed;left:16px;top:50%;transform:translateY(-50%);z-index:24;gap:8px;width:168px;max-width:168px;margin:0;padding:12px 10px;background:#F4F6F7;border-radius:18px;overflow:visible;box-sizing:border-box}
   /* The footer wins the bottom of the screen. The rail lifts, or steps aside, so it cannot cover those words. */
   .ab-page .tl-rail.ab-rail.is-shifted{top:var(--ab-rail-top);transform:none}
   .ab-page .tl-rail.ab-rail.is-away{visibility:hidden;pointer-events:none}
   .ab-page .tl-rail.ab-rail a{display:grid;grid-template-columns:1fr;gap:2px;padding:7px 10px;border-radius:999px;background:transparent;color:var(--ab-soft);text-decoration:none;letter-spacing:0;text-transform:none;white-space:nowrap}
-  .ab-page .tl-rail.ab-rail a[aria-current="true"]{background:#231F20;color:#FAE704;-webkit-text-fill-color:#FAE704}
+  /* Active rail uses paper-on-ink, including the nested podcast link. Yellow type on a dark pill is hard to read. */
+  .ab-page .tl-rail.ab-rail a[aria-current="true"]{background:#231F20;color:#F4F6F7;-webkit-text-fill-color:#F4F6F7}
   .ab-page .tl-rail.ab-rail a:focus-visible{outline:2px solid #231F20;outline-offset:3px}
   .ab-rail-year{font:500 13px/1.15 Inter,sans-serif;letter-spacing:.02em}
   .ab-rail-name{font:400 13px/1.2 Inter,sans-serif;color:inherit}
-  .ab-page .tl-rail.ab-rail a[aria-current="true"] .ab-rail-name{color:#FAE704}
+  .ab-page .tl-rail.ab-rail a[aria-current="true"] .ab-rail-name{color:#F4F6F7}
   .ab-rail-nested{margin-left:10px;padding-top:2px!important;padding-bottom:2px!important}
   .ab-rail-nested .ab-rail-name{font-size:13px}
   .ab-page .tl-rail-line{display:block;position:absolute;left:4px;top:12px;bottom:12px;width:2px;background:var(--ab-line);border-radius:99px}
   .ab-page .tl-rail-line>span{display:block;width:100%;height:100%;background:#FAE704;transform-origin:top center;border-radius:99px}
-  /* Keep 32px of clear space after the rail before the story starts. */
-  .ab-hero,.ab-page .tl-story,.ab-page .tl-column,.ab-close{padding-left:236px;padding-right:40px;max-width:1320px}
+  /* Keep clear space after the narrower rail before the story starts. */
+  .ab-hero,.ab-page .tl-story,.ab-page .tl-column,.ab-close{padding-left:216px;padding-right:40px;max-width:1320px}
   .ab-page .tl-column{padding-left:0;padding-right:0;max-width:none}
   .ab-hero{padding-top:88px}
   .ab-hero h1{max-width:18ch;font-size:clamp(2.8rem,4.4vw,4.1rem)}
-  /* Two-column chapter: sticky copy wide enough for about 48 characters, large media in the rest. */
-  .ab-chapter{display:grid;grid-template-columns:minmax(280px,5fr) minmax(0,7fr);gap:48px;align-items:start;padding:96px 0 48px}
-  .ab-chapter-copy{position:sticky;top:132px;max-width:none;margin:0}
-  .ab-chapter-copy .tl-copy{max-width:46ch}
-  .ab-chapter.is-flip{grid-template-columns:minmax(0,7fr) minmax(280px,5fr)}
-  .ab-chapter.is-flip .ab-chapter-copy{order:2}
-  .ab-chapter.is-flip .ab-chapter-media{order:1}
-  /* Ink chapter padding narrows the copy, so give that column a 430px floor for a 45-character line. */
-  .ab-chapter.is-ink{grid-template-columns:minmax(430px,5fr) minmax(0,7fr);padding:72px 32px;margin:36px 0}
+  /* Desktop keeps the same stack: label, headline, copy, then the wide picture. */
+  .ab-chapter{padding:96px 0 48px}
+  .ab-chapter-copy .tl-copy{max-width:52ch}
   .ab-chapter.is-albums .ab-card{flex-basis:min(46%,280px)}
   .ab-pod-slot{flex-basis:min(46%,280px)}
 }
@@ -188,14 +182,12 @@ html.tl-history{scroll-padding-top:0}
   .ab-page .tl-column{padding-left:0;padding-right:0;max-width:none}
   /* Land each chapter below the opaque indicator, so the year clears the bar. */
   .ab-chapter{padding-top:56px;padding-bottom:48px;scroll-margin-top:calc(var(--ab-nav) + var(--ab-progress-h) + 48px)}
-  /* Phone and tablet already show the chapter in the pinned bar, so the same line is not repeated under it. */
-  .ab-chapter-copy .tl-code{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  /* Phone and tablet keep the small chapter label above the headline, matching the desktop stack. */
+  .ab-chapter-copy .tl-code{position:static;width:auto;height:auto;overflow:visible;clip:auto}
   /* Extra room under the podcast so the next chapter title sits fully below the phone and tablet edge. */
   .ab-podcast{scroll-margin-top:calc(var(--ab-nav) + var(--ab-progress-h) + 40px);padding-bottom:200px}
   /* Closing block starts below the pinned indicator, so the line above it is not sliced. */
   .ab-close{scroll-margin-top:calc(var(--ab-nav) + var(--ab-progress-h) + 36px);margin-top:48px}
-  /* Paper gap after the ink chapter, so its dark edge does not sit under the phone indicator. */
-  .ab-chapter.is-ink{margin:0 -20px 36px;padding:56px 20px 40px;border-radius:0}
   .ab-card{flex:0 0 84%;max-width:84%}
   .ab-stage-loop figcaption,.ab-stage figcaption,.ab-still figcaption{padding:0}
   .ab-layers{width:100%;column-gap:16px}
@@ -261,5 +253,6 @@ html.dark .ab-chapter.is-albums .ab-card.is-wide .ab-frame,
 html.dark .ab-chapter.is-albums .ab-card.is-wide .ab-frame img{background:#231F20}
 html.dark .ab-progress-track{background:#3A3436}
 html.dark .ab-page .tl-rail.ab-rail a{color:#C8C2C3}
-html.dark .ab-page .tl-rail.ab-rail a[aria-current="true"]{background:#FAE704;color:#231F20;-webkit-text-fill-color:#231F20}
+/* Dark mode keeps the nested podcast item on the same light pill and dark type as the chapters. */
+html.dark .ab-page .tl-rail.ab-rail a[aria-current="true"]{background:#F4F6F7;color:#231F20;-webkit-text-fill-color:#231F20}
 html.dark .ab-page .tl-rail.ab-rail a[aria-current="true"] .ab-rail-name{color:#231F20}

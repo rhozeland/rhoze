@@ -48,14 +48,14 @@ export type TlChapter = {
   copy: string;
   rail: string;
   layout: TlLayout;
-  flip?: boolean;
   stage: TlMedia;
   media: TlMedia[];
 };
 
 const bunny = "https://vz-4c4059c7-b21.b-cdn.net";
 
-// Combined chapter label, such as "02 / 2021". The years stay in this small line.
+// Combined chapter label, such as "02 / 2021". Years stay in this small line.
+// A short word is used when the repo has no later year for that chapter.
 export function chapterLabel(era: Pick<TlChapter, "code" | "years">) {
   return `${era.code} / ${era.years}`;
 }
@@ -86,6 +86,7 @@ export const ERAS: TlChapter[] = [
   {
     id: "chapter-01",
     code: "01",
+    // 2016 is the sourced start year in the homepage and pitch story.
     years: "2016",
     yearMark: "01",
     title: "A circle of friends",
@@ -108,29 +109,30 @@ export const ERAS: TlChapter[] = [
   {
     id: "chapter-02",
     code: "02",
+    // 2021 is the sourced College St year in the pitch story.
     years: "2021",
     yearMark: "02",
     title: "Opening a space on College St",
     rail: "College St",
     layout: "space",
-    flip: true,
     copy: "In 2021 the crew opened its first space on College St, a room where the work could happen in one place.",
     stage: {
-      kind: "loop",
-      src: `${bunny}/409f5811-dda9-4e19-b02c-2447bbbd2580/play_720p.mp4`,
-      hls: `${bunny}/409f5811-dda9-4e19-b02c-2447bbbd2580/playlist.m3u8`,
-      poster: "/about/ch03-first-home-college.webp",
+      kind: "still",
+      // The wide still shows the whole room. The pan loop tightens onto a door frame and splits the space.
+      src: "/about/ch03-first-home-college.webp",
       alt: "Inside the College St space, with acoustic panels, speakers, a desk, and cloud lights.",
       caption: "The College St space.",
       width: 1920,
       height: 1079,
+      fit: "cover",
     },
     media: [],
   },
   {
     id: "chapter-03",
     code: "03",
-    years: "2023 to 2026",
+    // 2023 is the sourced community year in the homepage and pitch story.
+    years: "2023",
     yearMark: "03",
     title: "Growing a community",
     rail: "Community",
@@ -151,7 +153,8 @@ export const ERAS: TlChapter[] = [
   {
     id: "chapter-04",
     code: "04",
-    years: "2023 to 2026",
+    // 2026 is the sourced content-house year in the pitch story.
+    years: "2026",
     yearMark: "04",
     title: "Becoming a content house",
     rail: "Content house",
@@ -173,12 +176,12 @@ export const ERAS: TlChapter[] = [
   {
     id: "chapter-05",
     code: "05",
-    years: "2021 to now",
+    // 2020 and 2021 both sit earlier than this chapter, so the rail uses a short label.
+    years: "The app",
     yearMark: "05",
     title: "Becoming an online platform",
     rail: "Platform",
     layout: "platform",
-    flip: true,
     copy: "The Rhoze app and the site are where clients start and manage projects, and where fans back artists.",
     stage: {
       kind: "still",
@@ -194,6 +197,7 @@ export const ERAS: TlChapter[] = [
   {
     id: "chapter-06",
     code: "06",
+    // Today is a sourced close label on the homepage story, not a new year.
     years: "Today",
     yearMark: "06",
     title: "Where Rhozeland is now",

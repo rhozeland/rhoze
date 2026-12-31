@@ -22,7 +22,9 @@
 .rz-pod-guest{color:hsl(var(--mut));font:400 .95rem/1.3 var(--rz-body, sans-serif)}
 .rz-pod-card:focus-visible,.rz-pod-turn a:focus-visible,.rz-pod a:focus-visible{outline:2px solid hsl(var(--ink));outline-offset:3px}
 .rz-pod-episode{max-width:980px}
-.rz-pod-episode h1{font:500 clamp(2rem,5vw,3.6rem)/.95 var(--rz-display, Georgia, serif);letter-spacing:-.035em;margin:8px 0 0;color:hsl(var(--ink))}
+/* Line box clears the y in Journey, and the guest line sits below that tail. */
+.rz-pod-episode h1{font:500 clamp(2rem,5vw,3.6rem)/1.15 var(--rz-display, Georgia, serif);letter-spacing:-.035em;margin:8px 0 0;padding-bottom:.12em;overflow:visible;color:hsl(var(--ink))}
+.rz-pod-episode .rz-pod-guest{margin:10px 0 0}
 /* Dark episode pages sit on solid ink. The moving mesh stays light, so it would wash out the paper type. */
 html.dark.rz-flux-public,
 html.dark.rz-flux-public body,

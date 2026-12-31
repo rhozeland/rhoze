@@ -31,8 +31,9 @@ html.tl-history{scroll-padding-top:0}
 .ab-film,.ab-stage,.ab-stage-loop,.ab-still{margin:0}
 /* Jumping to the film keeps the title and the picture below the floating bar. */
 .ab-film{scroll-margin-top:calc(var(--ab-nav) + 24px)}
-.ab-film-frame{position:relative;overflow:hidden;border-radius:16px;background:#231F20}
-.ab-film video{display:block;width:100%;aspect-ratio:16/9;height:auto;background:#231F20}
+/* Paint stays inside the frame, so the origin picture cannot cover the chapter photo below. */
+.ab-film-frame{position:relative;overflow:hidden;border-radius:16px;background:#231F20;isolation:isolate;contain:paint}
+.ab-film video,.ab-film-poster{display:block;width:100%;aspect-ratio:16/9;height:auto;object-fit:cover;background:#231F20}
 .ab-film.is-hero .ab-film-frame{border-radius:16px}
 .ab-film-play{position:absolute;inset:0;display:grid;place-content:center;gap:12px;border:0;background:rgba(35,31,32,.28);color:#231F20;font:500 15px/1 Inter,sans-serif;letter-spacing:.04em;cursor:pointer}
 .ab-film-play-mark{display:block;width:74px;height:74px;margin:0 auto;border-radius:999px;background:#FAE704;box-shadow:0 10px 30px rgba(35,31,32,.28)}

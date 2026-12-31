@@ -157,5 +157,8 @@ describe("about timeline", () => {
     expect(readFileSync("src/about/about.css", "utf8")).toContain("padding:56px 0 120px");
     expect(readFileSync("src/about/about.css", "utf8")).toContain("padding-bottom:200px");
     expect(readFileSync("src/about/about.css", "utf8")).toContain("scroll-margin-top:136px");
+    // The origin film stays a still until play, so its video layer cannot cover the chapter photo.
+    expect(readFileSync("src/about/players.tsx", "utf8")).toContain("ab-film-poster");
+    expect(readFileSync("src/about/about.css", "utf8")).toContain("contain:paint");
   });
 });

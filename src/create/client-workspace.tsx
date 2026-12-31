@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import ClientMoodBoard from "./ClientMoodBoard";
 import DistributeButton from "./DistributeButton";
+import OnRhozeLink from "./OnRhozeLink";
 import RhozeosLink from "./RhozeosLink";
 import { PendingApproval } from "./PendingApproval";
 import { canDistribute, isPendingApproval } from "./workspace-gate";
@@ -355,12 +356,16 @@ export default function ClientWorkspace({ project, preview = false }: { project:
         {/* The connection pill belongs with finished work, not on every client tab. */}
         {distribute && <RhozeosLink preview={preview ? "linked" : undefined} />}
         {distribute && (
-          <article className="rz-next" style={{ width: "min(1100px, calc(100vw - 32px))", marginBottom: 14 }}>
+          <article className="rz-next" style={{ width: "min(1100px, 100%)", marginBottom: 14 }}>
             <div>
               <p>Next</p>
               <h2>Distribute</h2>
             </div>
-            <DistributeButton project={project} preview={preview} />
+            <div>
+              <DistributeButton project={project} preview={preview} />
+              {/* After Rhoze publishes, the pitch URL lands on this project's handoff row. */}
+              <OnRhozeLink releaseId={project.id} preview={preview} />
+            </div>
           </article>
         )}
         {tab === "overview" && (

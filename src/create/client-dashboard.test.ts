@@ -11,6 +11,8 @@ describe("client dashboard and routes", () => {
     expect(page).toContain("Loading your projects");
     expect(page).toContain("is-empty");
     expect(page).toContain("rz_notifications");
+    expect(page).toContain("my_rewards");
+    expect(page).not.toContain("rz_points_ledger");
     expect(page).not.toContain('.eq("kind", "client")');
   });
 

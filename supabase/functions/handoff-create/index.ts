@@ -1,7 +1,9 @@
 // Issues a one-time signed handoff. The browser only receives a short token, not the snapshot.
+// Rhoze points come from user_rewards_ledger. Files travel as ids, not private storage paths.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { buildAccount, buildSnapshot, handoffRedirect, sha256Hex, signHandoff, type HandoffClaims } from "../_shared/handoff-contract.ts";
+import { clientVisibleAudience, mapRewardsLedger } from "../_shared/handoff-hmac.ts";
 
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
@@ -12,7 +14,7 @@ Deno.serve(async (req) => {
     const url = Deno.env.get("SUPABASE_URL")!;
     const userClient = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: auth } } });
     const { data: { user } } = await userClient.auth.getUser();
-    if (!user?.email || !user.email_confirmed_at) return json({ error: "Confirm your email before linking RhozeOS" }, 401);
+    if (!user?.email || !user.email_confirmed_at) return json({ error: "Confirm your email before linking Rhoze" }, 401);
     const body = await req.json();
     const releaseId = String(body.release_id || "");
     const sb = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
@@ -22,7 +24,7 @@ Deno.serve(async (req) => {
     const owner = release.user_id === user.id;
     if (!owner && !(team && body.owner_consent)) return json({ error: "Only the owner can send this" }, 403);
     // Finished projects distribute. Earlier active states still use the older Continue path.
-    // A published project can open its RhozeOS draft even while the client pipeline is still moving.
+    // A published project can open its Rhoze draft even while the client pipeline is still moving.
     const ready = release.status === "published" || release.kind !== "client" || ["active", "paused", "completed", "complete", "in_production", "delivered", "deposit_paid"].includes(release.client_status);
     if (!ready) {
       const waiting = release.client_status === "pending_approval";
@@ -36,15 +38,18 @@ Deno.serve(async (req) => {
     const [{ data: phases }, { data: members }, { data: files }, { data: payments }, { data: profile }, { data: creator }, { data: ledger }] = await Promise.all([
       sb.from("rz_milestones").select("title,deliverable,due_on,status,amount_cents").eq("release_id", releaseId),
       sb.from("release_team_members").select("display_name,email").eq("release_id", releaseId),
-      sb.from("rz_files").select("id,name,storage_path,kind").eq("release_id", releaseId),
+      sb.from("rz_files").select("id,name,storage_path,kind,audience,size_bytes,drive_file_id,web_view_link").eq("release_id", releaseId),
       sb.from("rz_invoices").select("kind,status,paid_at,amount_cents").eq("release_id", releaseId),
       sb.from("profiles").select("display_name,avatar_url,bio,website,portfolio_url,social_handle").eq("id", user.id).maybeSingle(),
       sb.from("creator_directory").select("display_name,photo_url,bio,instagram_url,website_url,portfolio_url").eq("user_id", user.id).maybeSingle(),
-      sb.from("rz_points_ledger").select("kind,points,reference,created_at").eq("user_id", user.id).order("created_at", { ascending: false }),
+      // Member rewards live in user_rewards_ledger, the same ledger as the Rewards page.
+      sb.from("user_rewards_ledger").select("kind,amount,ref_id,created_at").eq("user_id", user.id).order("created_at", { ascending: false }),
     ]);
-    const fileRows = files || [];
-    // `files: true` means every file. An id list still means only those files.
-    const wantedFiles = ticks.files === true ? fileRows.map((f) => f.id) : Array.isArray(ticks.files) ? ticks.files : [];
+    // Team-only files stay on rhozeland.com. Drive rows the client can see still travel as ids.
+    const fileRows = (files || []).filter((f) => clientVisibleAudience(f.audience));
+    // `files: true` means every visible file. An id list still means only those files.
+    const wantedFiles = ticks.files === true ? fileRows.map((f) => f.id) : Array.isArray(ticks.files) ? ticks.files.filter((id: string) => fileRows.some((f) => f.id === id)) : [];
+    const rewards = mapRewardsLedger(ledger || []);
     const account = buildAccount({
       user_id: user.id,
       email: user.email,
@@ -55,7 +60,8 @@ Deno.serve(async (req) => {
       portfolio: profile?.portfolio_url || creator?.portfolio_url,
       handle: profile?.social_handle,
       instagram: creator?.instagram_url,
-      ledger: ledger || [],
+      // Map the member ledger onto the handoff packet. amount is the Rhoze points value.
+      ledger: rewards.ledger,
     });
     const snapshot = buildSnapshot({
       release_id: releaseId,
@@ -66,7 +72,13 @@ Deno.serve(async (req) => {
       categories: Array.isArray(release.answers?.categories) ? release.answers.categories : [],
       phases: phases || [],
       team: (members || []).map((m) => ({ name: m.display_name, email: m.email })),
-      files: (files || []).map((f) => ({ id: f.id, name: f.name || "File", url: f.storage_path, kind: f.kind })),
+      // Ids only. handoff-files later signs short download links for the ticked rows.
+      files: fileRows.map((f) => ({
+        id: f.id,
+        name: f.name || "File",
+        url: /^https:\/\//i.test(String(f.web_view_link || "")) ? String(f.web_view_link) : "",
+        kind: f.kind,
+      })),
       payments: (payments || []).map((p) => ({ label: p.kind, status: p.status, paid_at: p.paid_at, amount_cents: p.amount_cents })),
     }, {
       roadmap: !!ticks.roadmap,
@@ -90,7 +102,7 @@ Deno.serve(async (req) => {
       points_balance: account.points_balance,
     };
     const token = await signHandoff(secret, claims);
-    // Remember that this account traveled with a project. Do not wipe a link RhozeOS already confirmed.
+    // Remember that this account traveled with a project. Do not wipe a link Rhoze already confirmed.
     const { data: link } = await sb.from("rhozeos_links").select("rhozeos_user_id,status").eq("rhozeland_user_id", user.id).maybeSingle();
     if (!link) {
       await sb.from("rhozeos_links").insert({ rhozeland_user_id: user.id, email: user.email, status: "sent" });

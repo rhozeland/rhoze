@@ -93,11 +93,12 @@ export default function DashboardHome({
           map[id] = mine.length ? Math.round((mine.filter((m: any) => m.status === "approved" || m.status === "complete").length / mine.length) * 100) : 0;
         });
         setProgress(map);
-        const { data: bals } = await supabase.from("rhoze_balances").select("balance").in("project_id", ids);
-        setBalance((bals ?? []).reduce((a, r: any) => a + Number(r.balance ?? 0), 0));
-        const { data: led } = await supabase.from("rhoze_ledger").select("delta").in("project_id", ids);
-        setEarned((led ?? []).filter((l: any) => Number(l.delta) > 0).reduce((a, l: any) => a + Number(l.delta), 0));
       }
+      // Rhoze points live on the member ledger, even when the person has no project row yet.
+      const { data: rewards } = await (supabase as any).rpc("my_rewards");
+      const rewardRow = Array.isArray(rewards) ? rewards[0] : rewards;
+      setBalance(Number(rewardRow?.balance ?? 0));
+      setEarned(Number(rewardRow?.balance ?? 0));
       const { data: lb } = await supabase.from("community_leaderboard").select("username,points")
         .not("published_at", "is", null).order("points", { ascending: false }).limit(5);
       setBoard((lb ?? []) as Row[]);
@@ -132,7 +133,7 @@ export default function DashboardHome({
             <div className="text-sm font-medium truncate">{name}</div>
             <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
               <Star className="w-3 h-3" /> Level {level} · {xp.toLocaleString()}/{nextXp.toLocaleString()} XP
-              <span className="hidden sm:inline">· {balance.toLocaleString()} credits</span>
+              <span className="hidden sm:inline">· {balance.toLocaleString()} points</span>
               <span className="hidden sm:inline">· {completed} done</span>
               <span className="hidden sm:inline">· {rank >= 0 ? `#${rank + 1}` : "unranked"}</span>
             </div>
@@ -245,11 +246,11 @@ export default function DashboardHome({
       {/* RAIL — secondary */}
       <aside className="flex flex-col gap-3 min-w-0">
         <div className="rounded-2xl border border-border bg-card p-4">
-          <div className="text-[11px] tracking-[0.25em] uppercase text-muted-foreground">Session credits</div>
+          <div className="text-[11px] tracking-[0.25em] uppercase text-muted-foreground">Rhoze points</div>
           <div className="mt-1 text-2xl tabular-nums">{balance.toLocaleString()}</div>
           <button onClick={onTokens}
             className="mt-3 w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-border py-2 text-xs hover:border-foreground/30">
-            <Coins className="w-3.5 h-3.5" /> Manage $RHOZE
+            <Coins className="w-3.5 h-3.5" /> See Rhoze points
           </button>
         </div>
 

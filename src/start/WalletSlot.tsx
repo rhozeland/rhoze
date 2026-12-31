@@ -1,10 +1,7 @@
-// Auto-provisions a custodial Solana wallet for signed-in users, and lets
-// them swap in their own address. Display-only for now — outbound transfers
-// are gated behind a proper key-management pass.
+// Shows a linked external wallet. Site-made custodial wallets stay hidden.
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { toast } from "@/hooks/use-toast";
 import { Coins, Copy, KeyRound, Loader2 } from "lucide-react";
 import { linkWalletWithProof } from "@/lib/walletProof";
@@ -16,7 +13,6 @@ export default function WalletSlot({ session }: { session: Session | null }) {
   const [wallet, setWallet] = useState<Wallet | null>(null);
   const [loading, setLoading] = useState(true);
   const [replacing, setReplacing] = useState(false);
-  const [addr, setAddr] = useState("");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -24,42 +20,19 @@ export default function WalletSlot({ session }: { session: Session | null }) {
     let cancelled = false;
     (async () => {
       setLoading(true);
-      // Try view first
+      // Read the public view only. Custodial rows stay off this screen.
       const { data: existing } = await supabase
         .from("user_wallet_pubkeys")
         .select("pubkey,is_custodial")
         .eq("user_id", session.user.id)
         .maybeSingle();
-      if (existing && !cancelled) {
-        setWallet({ pubkey: existing.pubkey, is_custodial: existing.is_custodial });
-        setLoading(false);
-        return;
-      }
-      // Provision one — the stored session can be revoked server-side (signed
-      // out elsewhere), which made the function return 401. Confirm the token
-      // is still valid first; if not, clear it and stay quiet.
-      const { data: fresh } = await supabase.auth.getSession();
-      const token = fresh.session?.access_token;
-      if (!token) { if (!cancelled) setLoading(false); return; }
-      const { data: check, error: checkErr } = await supabase.auth.getUser();
-      if (checkErr || !check?.user) {
-        await supabase.auth.signOut({ scope: "local" }).catch(() => {});
-        if (!cancelled) { setWallet(null); setLoading(false); }
-        return;
-      }
-      const { data, error } = await supabase.functions.invoke("wallet-provision", {
-        body: {},
-        headers: { Authorization: `Bearer ${token}` },
-      });
       if (cancelled) return;
-      if (error || !data?.pubkey) {
-        toast({ title: "Couldn't set up your wallet", description: error?.message ?? "Try again shortly.", variant: "destructive" });
+      if (existing && !existing.is_custodial) {
+        setWallet({ pubkey: existing.pubkey, is_custodial: false });
       } else {
-        setWallet({ pubkey: data.pubkey, is_custodial: !!data.is_custodial });
+        setWallet(null);
       }
       setLoading(false);
-
-
     })();
     return () => { cancelled = true; };
   }, [session?.user?.id]);
@@ -87,11 +60,10 @@ export default function WalletSlot({ session }: { session: Session | null }) {
   if (loading) {
     return (
       <div className="rounded-2xl border border-border bg-card p-4 flex items-center gap-2 text-xs text-muted-foreground">
-        <Loader2 className="w-3.5 h-3.5 animate-spin" /> Setting up your Rhoze wallet…
+        <Loader2 className="w-3.5 h-3.5 animate-spin" /> Checking your wallet…
       </div>
     );
   }
-  if (!wallet) return null;
 
   return (
     <div className="rounded-2xl border border-border bg-card p-4">
@@ -99,19 +71,21 @@ export default function WalletSlot({ session }: { session: Session | null }) {
         <div className="min-w-0">
           <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
             <Coins className="w-3 h-3" />
-            {wallet.is_custodial ? "Rhoze Wallet · managed for you" : "External wallet"}
+            {wallet ? "External wallet" : "No wallet linked"}
           </div>
-          <div className="mt-1 font-mono text-sm truncate">{short(wallet.pubkey)}</div>
+          <div className="mt-1 font-mono text-sm truncate">{wallet ? short(wallet.pubkey) : "Link your own wallet if you want holder access."}</div>
           <div className="mt-1 text-[11px] text-muted-foreground">
-            $RHOZE accrual only for now. Outbound transfers coming after security review.
+            Rhoze points stay on your account. They are not stored in a wallet.
           </div>
         </div>
         <div className="flex flex-col gap-1 shrink-0">
-          <Button size="sm" variant="ghost" className="h-7 px-2 text-[11px]" onClick={copy}>
-            <Copy className="w-3 h-3 mr-1" /> Copy
-          </Button>
+          {wallet && (
+            <Button size="sm" variant="ghost" className="h-7 px-2 text-[11px]" onClick={copy}>
+              <Copy className="w-3 h-3 mr-1" /> Copy
+            </Button>
+          )}
           <Button size="sm" variant="ghost" className="h-7 px-2 text-[11px]" onClick={() => setReplacing((r) => !r)}>
-            <KeyRound className="w-3 h-3 mr-1" /> {replacing ? "Cancel" : "Use my own"}
+            <KeyRound className="w-3 h-3 mr-1" /> {replacing ? "Cancel" : wallet ? "Use my own" : "Link wallet"}
           </Button>
         </div>
       </div>

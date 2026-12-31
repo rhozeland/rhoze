@@ -1,6 +1,6 @@
-# Handoff to RhozeOS
+# Handoff to Rhoze
 
-rhozeland.com and RhozeOS keep separate accounts. A person is matched by a verified email and a one-time signed token. This is the contract the RhozeOS import should follow. `docs/ACCOUNTS_AND_HANDOFF.md` was not on the RhozeOS repo when this was written, so this file is the source until that doc lands. If the two disagree later, the RhozeOS doc wins and this side should change.
+rhozeland.com and the Rhoze app keep separate accounts. A person is matched by a verified email and a one-time signed token.
 
 ## Token
 
@@ -14,7 +14,7 @@ Claims:
 - `email`, `email_verified` (must be true)
 - `handoff_id`, `snapshot_hash`, `schema_version` (1), `exp` (15 minutes), `jti`
 
-Browser redirect: `{RHOZEOS_APP_BASE}/handoff?token=...` (default `https://rhozeland.app/handoff`). `VITE_RHOZEOS_APP_BASE` on the site and `RHOZEOS_APP_BASE` on the handoff function override that host. A set value is kept as given, including an older `app.rhozeland.com` host.
+Browser redirect: `{RHOZEOS_APP_BASE}/handoff?token=...` (default `https://rhozeland.app/handoff`). `VITE_RHOZEOS_APP_BASE` on the site and `RHOZEOS_APP_BASE` on the handoff function override that host.
 
 ## Export
 
@@ -26,10 +26,42 @@ The row flips to `used`. A second call returns `409` and `token_reused`. A bad o
 
 Snapshot fields: `schema_version`, `source` (`rhozeland`), `source_ref` (release id), `project` (title, summary, creator_name, cover_url, categories), `pitch` (goal_cad, deadline_at, backers_get), `roadmap` (title, deliverable, due_on, status), `team` (name, role), `files`, `payments`, `account`.
 
-`account` is the link between the two sites. It carries `user_id`, `email`, `email_verified`, `name`, `avatar_url`, `bio`, `socials` (`website`, `portfolio`, `handle`, `instagram`), `points_balance`, and `rewards` (`total` plus up to 8 recent `rz_points_ledger` rows: `kind`, `points`, `reference`, `created_at`). Payroll, phone, and address are not included. `points_balance` is also a claim on the token. The same handoff writes `rhozeos_links` as `sent` until RhozeOS stores `rhozeos_user_id`, which this site shows as connected.
+Files in the snapshot are `{ id, name, kind }` and an `https` url only when one already exists. Private storage paths stay on this server.
+
+`account` is the link between the two sites. It carries `user_id`, `email`, `email_verified`, `name`, `avatar_url`, `bio`, `socials` (`website`, `portfolio`, `handle`, `instagram`), `points_balance`, and `rewards` (`total` plus up to 8 recent `user_rewards_ledger` rows mapped as `kind`, `points`, `reference`, `created_at`). Payroll, phone, and address are not included. Rhoze points have no cash value. The same handoff writes `rhozeos_links` as `sent` until Rhoze stores `rhozeos_user_id`, which this site shows as connected.
 
 Payments are included only when the owner ticks them, and each row has `visibility: "owner"` and `source: "square"`. Roadmap rows do not include amounts. Team rows do not include email.
 
+## Files
+
+`GET /functions/v1/handoff-files?token=...`
+
+The Rhoze receive function calls this after export, with the same token. The token may already be `used`. The JWT still has to be unexpired and match the snapshot hash.
+
+Response: `{ files, projects, project, handoff_id, source_ref }`.
+
+Each file has `id`, `name`, `kind`, `size`, and a 10 minute signed `url` when the bytes can be copied. Files over 200 MB stay listed with `open_on_rhozeland: true`. Team-only files are omitted. `projects` lists only the token owner's projects: id, title, cover, status.
+
+## Points
+
+`POST /functions/v1/points-snapshot`
+
+Header `X-Rhozeos-Signature` is lowercase hex HMAC-SHA256 of the raw body, using `RHOZEOS_HANDOFF_SECRET`.
+
+Body: `{ "email": "person@example.com" }`
+
+Answer: `{ "ok": true, "balance": 510, "recent": [{ "kind", "points", "reference", "created_at" }], "unit": "Rhoze points", "cash_value": false }`
+
+The balance comes from `user_rewards_ledger`. An unknown or unconfirmed email returns a zero balance and no account details.
+
 ## Complete
 
-After a successful import, RhozeOS may store the pitch URL on its side. rhozeland.com shows "On RhozeOS" from `rz_handoffs.rhozeos_url` once that column is set by a later update. Re-running Take this to RhozeOS returns the existing URL when status is `imported`.
+`POST /functions/v1/handoff-complete`
+
+Same HMAC header and secret as points-snapshot.
+
+The live Rhoze publish call sends `{ "pitch_id", "pitch_url" }`. This function also accepts `handoff_id`, `source_ref`, `release_id`, `email`, `token`, `rhozeland_user_id`, and `rhozeos_user_id` when the app includes them.
+
+On success it sets `rz_handoffs.status` to `imported`, stores `rhozeos_url`, `rhozeos_project_id`, and `pitch_id`, and marks `rhozeos_links` as `linked`. The workspace then shows On Rhoze with the pitch link.
+
+`pitch_url` must be an https Rhoze pitch path.

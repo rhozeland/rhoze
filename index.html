@@ -3187,18 +3187,22 @@
           <!-- The iframe is inserted after the ready listener is attached, and only after the poster paints. -->
           <div class="studio-frame-mount"></div>
           <div class="studio-scrim" aria-hidden="true"></div>
-          <!-- Glass card sits on the hero from the first paint. It is not a popup and it does not cover the studio. -->
-          <aside class="studio-card" id="studio-card" aria-label="What's on">
+          <!-- Glass card sits on the hero from the first paint. Signed-out visitors get project access first, then a short What's on line. -->
+          <aside class="studio-card" id="studio-card" aria-label="Working with Rhozeland?">
             <div class="studio-card-top">
-              <p class="studio-card-kicker" id="studio-card-kicker">What's on</p>
+              <p class="studio-card-kicker" id="studio-card-kicker">Working with Rhozeland?</p>
               <button type="button" class="studio-card-min" id="studio-card-min" aria-expanded="true" aria-controls="studio-card-body">Hide</button>
             </div>
             <div class="studio-card-body" id="studio-card-body">
-              <!-- First paint stays clean. The ticker rewrite fills this with New from Artist: Title. -->
-              <a class="studio-card-news" id="studio-card-news" href="/project/sefra-cozal">New from Cozal: Sefra</a>
+              <p class="studio-card-sub">Sign in to check on your project.</p>
               <div class="studio-card-actions">
                 <a class="studio-card-signin" id="studio-card-signin" href="/auth?redirect=%2Fdashboard">Sign in</a>
                 <a class="studio-card-start" href="/start">Start a project</a>
+              </div>
+              <!-- What's on rotates through real releases. Angels in the Snow is Cozal's newest, not Sefra. -->
+              <div class="studio-card-ticker">
+                <span class="studio-card-ticker-label">What's on</span>
+                <a class="studio-card-news" id="studio-card-news" href="/project/angels-in-the-snow-cozal">New from Cozal: Angels in the Snow</a>
               </div>
             </div>
           </aside>

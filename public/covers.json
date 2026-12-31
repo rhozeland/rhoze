@@ -12,14 +12,14 @@
   "runners-club": {
     "poster": "/covers/runners-club.webp",
     "hero": "/covers/runners-club-16x9.webp",
-    "focal": "42% 42%",
+    "focal": "50% 42%",
     "loop": "/covers/runners-club.mp4",
     "loop16x9": "/covers/runners-club-16x9.mp4"
   },
   "sefra-cozal": {
     "poster": "/covers/sefra-cozal.webp",
     "hero": "/covers/sefra-cozal-16x9.webp",
-    "focal": "50% 42%",
+    "focal": "50% 32%",
     "loop": "/covers/sefra-cozal-16x9.mp4",
     "loop16x9": "/covers/sefra-cozal-16x9.mp4"
   },
@@ -307,6 +307,7 @@
   "ebay-live": {
     "poster": "/covers/ebay-live.webp",
     "hero": "/covers/ebay-live-16x9.webp",
+    "focal": "50% 38%",
     "loop": "/covers/ebay-live.mp4",
     "loop16x9": "/covers/ebay-live-16x9.mp4"
   },

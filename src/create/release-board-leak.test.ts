@@ -20,5 +20,13 @@ describe("release page board CSS leaks", () => {
     expect(page).toContain('className="rz-dist-modal"');
     expect(page).not.toContain("rz-modal rz-dist-modal");
     expect(page).not.toMatch(/fungible/i);
+    expect(page).toContain("Send to Rhoze");
+    expect(page).not.toContain("Send to RhozeOS");
+    expect(page).not.toContain("Test network");
+    const release = readFileSync("src/create/ReleasePage.tsx", "utf8");
+    expect(release).toContain("<b>Rhoze</b>");
+    expect(release).toContain("RHOZEOS_APP_BASE");
+    expect(release).not.toContain("Coming soon.");
+    expect(release).toContain("Connect wallet");
   });
 });

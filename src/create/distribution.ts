@@ -17,7 +17,8 @@ export function pitchUrl(project: PitchProject, form: HandoffForm) {
   // Every pitch CTA opens the one RhozeOS pitch page; the project travels in the query.
   return `${RHOZEOS_APP_BASE}/pitch?${params}`;
 }
-export const HANDOFF_CONFIRM = "Open this project in RhozeOS. Your project page and credits go with it.";
+// Public name is Rhoze. Rewards travel as Rhoze points, not credits.
+export const HANDOFF_CONFIRM = "Open this project on Rhoze. Your project page and Rhoze points come with you.";
 export const PITCH_MAX = 140;
 const SOLANA_ADDRESS = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 

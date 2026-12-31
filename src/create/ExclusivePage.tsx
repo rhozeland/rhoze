@@ -346,7 +346,7 @@ function Inner({ slug, connErr, setConnErr, embedded = false, project, owner = f
                     <div className="rz-actions" style={{ marginTop: ".8rem" }}>
                       {bal === "holds"
                         ? <button className="rz-btn pri" onClick={unlockFeed} disabled={feedState === "signing"}>{feedState === "signing" ? "Confirm in your wallet…" : "Open the feed"}</button>
-                        : <a className="rz-btn pri" href="/about.html#rhozeos">RhozeOS</a>}
+                        : <a className="rz-btn pri" href="https://rhozeland.app" target="_blank" rel="noopener noreferrer">Rhoze</a>}
                       {!walletAddr && <button className="rz-btn" onClick={openConnect} disabled={connecting}>{connecting ? "Connecting…" : "Connect wallet"}</button>}
                     </div>
                     {bal === "holds" && <p className="rz-note" style={{ marginTop: ".6rem" }}>Your wallet will ask you to sign a message. It's free and doesn't move any funds.</p>}
@@ -386,7 +386,7 @@ function Inner({ slug, connErr, setConnErr, embedded = false, project, owner = f
                 <div className="rz-actions" style={{ marginTop: ".8rem" }}>
                   {bal === "holds"
                     ? <button className="rz-btn pri" onClick={() => { unlockFeed(); }} disabled={feedState === "signing"}>{feedState === "signing" ? "Confirm in your wallet…" : "Open the feed"}</button>
-                    : <a className="rz-btn pri" href="/about.html#rhozeos">RhozeOS</a>}
+                    : <a className="rz-btn pri" href="https://rhozeland.app" target="_blank" rel="noopener noreferrer">Rhoze</a>}
                   {!walletAddr && <button className="rz-btn" onClick={openConnect} disabled={connecting}>{connecting ? "Connecting…" : "Connect wallet"}</button>}
                   <button className="rz-btn" onClick={() => setSupportOpen(false)}>Not now</button>
                 </div>

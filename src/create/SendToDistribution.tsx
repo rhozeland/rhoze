@@ -31,10 +31,10 @@ export function useHandoffs(projectIds: string[]) {
   return map;
 }
 
-export function HandoffBadge({ projectId, sent, network }: { projectId?: string; sent?: boolean; network?: boolean }) {
+export function HandoffBadge({ projectId, sent }: { projectId?: string; sent?: boolean; network?: boolean }) {
   const map = useHandoffs(projectId && sent === undefined ? [projectId] : []);
   if (!(sent ?? (projectId && map[projectId]))) return null;
-  return <span className="rz-dist-badge" title="Sent to distribution on RhozeOS (test network)"><Megaphone size={14} aria-hidden /> Pitch on RhozeOS{network ? " · Test network" : ""}</span>;
+  return <span className="rz-dist-badge" title="Sent to distribution on Rhoze"><Megaphone size={14} aria-hidden /> Pitch on Rhoze</span>;
 }
 
 /** Keep Tab inside the open sheet, close on Esc, and freeze the page behind it. */
@@ -163,11 +163,11 @@ export default function SendToDistribution({ project, isOwner }: { project: any;
     <div className="rz-dist-pitch">
       {project.cover_url && <img src={project.cover_url} alt="" />}
       <div>
-        <span className="rz-dist-eyebrow"><Megaphone size={16} aria-hidden /> Pitch on RhozeOS</span>
+        <span className="rz-dist-eyebrow"><Megaphone size={16} aria-hidden /> Pitch on Rhoze</span>
         <b>{project.title}</b>
         <p>{h.pitch}</p>
         <div className="rz-dist-tags">
-          <span><i className="rz-dist-dot" aria-hidden />Test network</span>
+          {/* Crypto status stays off the public card. */}
           <span>{h.open_for_backers ? "Open for backers" : "Backers closed"}</span>
         </div>
         {(h.goal_cad != null || h.token_address) && <small className="rz-dist-meta">{[h.goal_cad != null && `Goal ${Number(h.goal_cad).toLocaleString("en-CA", { style: "currency", currency: "CAD", maximumFractionDigits: 0 })}`, h.token_address && "Token link, test only"].filter(Boolean).join(" · ")}</small>}
@@ -180,7 +180,7 @@ export default function SendToDistribution({ project, isOwner }: { project: any;
       <section className="rz-dist-card is-sent" aria-label="Sent to distribution">
         {pitchCard(handoff)}
         <div className="rz-dist-actions">
-          <Button className="rz-btn pri" disabled={opening} onClick={() => openRhozeOS(handoff.pitch, handoff.goal_cad)}>{opening ? "Opening" : "Open in RhozeOS"} <ArrowUpRight size={18} /></Button>
+          <Button className="rz-btn pri" disabled={opening} onClick={() => openRhozeOS(handoff.pitch, handoff.goal_cad)}>{opening ? "Opening" : "Open in Rhoze"} <ArrowUpRight size={18} /></Button>
           <Button variant="outline" className="rz-btn" onClick={start}>Send an update</Button>
         </div>
         {err && <p className="rz-dist-err" role="alert">{err}</p>}
@@ -190,7 +190,7 @@ export default function SendToDistribution({ project, isOwner }: { project: any;
         <span className="rz-tile" aria-hidden="true"><Send size={24} /></span>
         <div className="rz-dist-copy">
           <h2>Send to distribution</h2>
-          <p>Turn this project into a pitch on RhozeOS. Only you and the team see this.</p>
+          <p>Turn this project into a pitch on Rhoze. Only you and the team see this.</p>
         </div>
         <Button className="rz-btn pri" onClick={start}><Send size={18} /> Send</Button>
       </section>
@@ -202,19 +202,19 @@ export default function SendToDistribution({ project, isOwner }: { project: any;
           <i className="rz-dist-handle" aria-hidden="true" />
           <header>
             <div className="rz-dist-steps" aria-hidden="true">{["Review", "Choose", "Send"].map((l, i) => <span key={l} className={Math.min(step, 2) >= i ? "on" : ""}>{l}</span>)}</div>
-            <span className="rz-dist-test"><i className="rz-dist-dot" aria-hidden />Test network</span>
             {step !== 2 && <Button variant="ghost" size="icon" aria-label="Close" onClick={() => setOpen(false)}><X size={20} /></Button>}
           </header>
 
           {step === 0 && <div className="rz-dist-step" key="s0">
-            <h3>Send to RhozeOS</h3>
+            <h3>Send to Rhoze</h3>
             <p className="rz-dist-confirm">{HANDOFF_CONFIRM}</p>
             <div className="rz-dist-review">
               {project.cover_url ? <img src={project.cover_url} alt="" /> : <div className="rz-dist-nocover" aria-hidden="true">{String(project.title || "R").slice(0, 1)}</div>}
               <div><b>{project.title}</b>{project.creator_name && <small>By {project.creator_name}</small>}{summary && <p>{summary}</p>}</div>
             </div>
             <label className="rz-dist-field"><span>One-line pitch <small>{form.pitch.length}/{PITCH_MAX}</small></span>
-              <input className="rz-in" maxLength={PITCH_MAX} value={form.pitch} onChange={(e) => set({ pitch: e.target.value })} placeholder="What is it, and why should people care?" /></label>
+              {/* Two lines so the pitch stays readable instead of clipping in a single-line field. */}
+              <textarea className="rz-in rz-dist-pitch-in" rows={2} maxLength={PITCH_MAX} value={form.pitch} onChange={(e) => set({ pitch: e.target.value })} placeholder="What is it, and why should people care?" /></label>
             <label className="rz-dist-field"><span>Funding goal in CAD <small>Optional</small></span>
               <input className="rz-in" inputMode="decimal" value={form.goal} onChange={(e) => set({ goal: e.target.value })} placeholder="e.g. 5000" /></label>
           </div>}
@@ -222,9 +222,9 @@ export default function SendToDistribution({ project, isOwner }: { project: any;
           {step === 1 && <div className="rz-dist-step" key="s1">
             <h3>Choose how it goes out</h3>
             <p className="rz-dist-confirm">{HANDOFF_CONFIRM}</p>
-            <label className="rz-dist-toggle"><div><b>Open for backers</b><small>People on RhozeOS can back this pitch.</small></div><Switch checked={form.openForBackers} onCheckedChange={(v) => set({ openForBackers: v })} aria-label="Open for backers" /></label>
+            <label className="rz-dist-toggle"><div><b>Open for backers</b><small>People on Rhoze can back this pitch.</small></div><Switch checked={form.openForBackers} onCheckedChange={(v) => set({ openForBackers: v })} aria-label="Open for backers" /></label>
             <label className="rz-dist-toggle"><div><b>Optional token link</b><small>Off by default. Most projects don't need one.</small></div><Switch checked={form.tokenOn} onCheckedChange={(v) => set({ tokenOn: v })} aria-label="Optional token link" /></label>
-            {form.tokenOn && <label className="rz-dist-field rz-dist-reveal"><span>Token address <small>Optional. Test network only</small></span>
+            {form.tokenOn && <label className="rz-dist-field rz-dist-reveal"><span>Token address <small>Optional</small></span>
               <input className="rz-in" value={form.tokenAddress} onChange={(e) => set({ tokenAddress: e.target.value })} placeholder="Paste the token address" /></label>}
           </div>}
 
@@ -247,8 +247,8 @@ export default function SendToDistribution({ project, isOwner }: { project: any;
           <footer>
             {step === 1 && <Button variant="outline" className="rz-btn" onClick={() => { setErr(""); setStep(0); }}>Back</Button>}
             {step === 0 && <Button className="rz-btn pri" onClick={next}>Continue <ArrowRight size={18} /></Button>}
-            {step === 1 && <Button className="rz-btn pri" onClick={send}><Send size={18} /> Send to RhozeOS</Button>}
-            {step === 3 && <><Button variant="outline" className="rz-btn" onClick={() => setOpen(false)}>Done</Button><Button className="rz-btn pri" disabled={opening} onClick={() => openRhozeOS(form.pitch, buildHandoff(project.id, form).row?.goal_cad ?? null)}>{opening ? "Opening" : "Open in RhozeOS"} <ArrowUpRight size={18} /></Button></>}
+            {step === 1 && <Button className="rz-btn pri" onClick={send}><Send size={18} /> Send to Rhoze</Button>}
+            {step === 3 && <><Button variant="outline" className="rz-btn" onClick={() => setOpen(false)}>Done</Button><Button className="rz-btn pri" disabled={opening} onClick={() => openRhozeOS(form.pitch, buildHandoff(project.id, form).row?.goal_cad ?? null)}>{opening ? "Opening" : "Open in Rhoze"} <ArrowUpRight size={18} /></Button></>}
           </footer>
         </div>
       </div>,

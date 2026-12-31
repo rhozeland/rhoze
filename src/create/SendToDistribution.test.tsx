@@ -15,8 +15,8 @@ async function send() {
   render(<SendToDistribution project={project} isOwner />);
   fireEvent.click(screen.getByRole("button", { name: "Send" }));
   fireEvent.click(screen.getByRole("button", { name: "Continue" }));
-  fireEvent.click(screen.getByRole("button", { name: "Send to RhozeOS" }));
-  return screen.findByRole("button", { name: "Open in RhozeOS" });
+  fireEvent.click(screen.getByRole("button", { name: "Send to Rhoze" }));
+  return screen.findByRole("button", { name: "Open in Rhoze" });
 }
 
 describe("click-only distribution hand-off", () => {
@@ -48,6 +48,10 @@ describe("click-only distribution hand-off", () => {
     expect(screen.queryByText(/fungible/i)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Send" }));
     expect(screen.getByRole("dialog", { name: "Send to distribution" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Send to Rhoze" })).toBeInTheDocument();
+    expect(screen.getByText("Open this project on Rhoze. Your project page and Rhoze points come with you.")).toBeInTheDocument();
+    expect(screen.queryByText(/test network/i)).toBeNull();
+    expect(screen.getByRole("textbox", { name: /one-line pitch/i }).tagName).toBe("TEXTAREA");
     fireEvent.keyDown(document, { key: "Escape" });
     expect(screen.queryByRole("dialog", { name: "Send to distribution" })).toBeNull();
   });

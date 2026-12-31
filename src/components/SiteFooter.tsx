@@ -14,6 +14,8 @@ const socials = [
 ];
 
 export default function SiteFooter() {
+  // Release pages use the public app name. Other pages keep the existing footer label.
+  const appLabel = typeof location !== "undefined" && /^\/release\//.test(location.pathname) ? "Rhoze" : "RhozeOS";
   return (
     <footer className="rz-ft">
       <div className="rz-ft-cols">
@@ -23,7 +25,7 @@ export default function SiteFooter() {
         </div>
         <nav className="rz-ft-links" aria-label="Footer">
           {links.map(({ href, label, icon: Icon }) => <a key={href} href={href}><Icon {...ICON} />{label}</a>)}
-          <a href="https://rhozeland.app" target="_blank" rel="noopener">RhozeOS</a>
+          <a href="https://rhozeland.app" target="_blank" rel="noopener">{appLabel}</a>
         </nav>
         <div className="rz-ft-contact">
           <div className="rz-ft-social">

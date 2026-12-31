@@ -35,6 +35,8 @@
 .rz-dist-review small{display:block;font-size:.75rem;color:hsl(var(--mut))}
 .rz-dist-review p{margin:4px 0 0;font-size:.875rem;line-height:1.4;color:hsl(var(--mut));display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .rz-dist-field{display:flex;flex-direction:column;gap:8px;font-size:.875rem;font-weight:500}
+/* Two visible lines so a full pitch is not clipped by the single-line input. */
+.rz-dist-pitch-in{min-height:72px;height:72px;padding:12px 16px;border-radius:var(--rz-r-sm);resize:none;line-height:1.4}
 .rz-dist-field>span{display:flex;justify-content:space-between;gap:12px}
 .rz-dist-field small{font-weight:400;color:hsl(var(--mut))}
 .rz-dist-toggle{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px;border-radius:var(--rz-r-sm);background:rgba(35,31,32,.04);cursor:pointer}

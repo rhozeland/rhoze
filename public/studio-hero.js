@@ -7,7 +7,7 @@
   var ORIGIN = "https://rhozeland-play.b-cdn.net";
   var poster = hero.querySelector(".studio-poster img");
   var mount = hero.querySelector(".studio-frame-mount");
-  var tap = hero.querySelector(".studio-tap");
+  var hint = hero.querySelector(".studio-hint");
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var coarse = window.matchMedia && matchMedia("(pointer: coarse)").matches;
   var frame = null;
@@ -71,12 +71,17 @@
     frame.src = GAME;
   }
 
-  if (tap) {
-    tap.addEventListener("click", function () {
-      hero.classList.add("is-live");
-      tap.hidden = true;
-    });
+  function enableLook() {
+    if (!coarse || hero.classList.contains("is-live")) return;
+    hero.classList.add("is-live");
+    if (hint) hint.hidden = true;
   }
+  // One tap on the lobby, not the pills, turns look-around on. Scroll still works until then.
+  hero.addEventListener("pointerup", function (event) {
+    if (!coarse) return;
+    if (event.target.closest && event.target.closest("a, button")) return;
+    enableLook();
+  });
 
   if ("IntersectionObserver" in window) {
     var io = new IntersectionObserver(function (entries) {

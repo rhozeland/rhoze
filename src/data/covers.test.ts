@@ -59,6 +59,9 @@ describe("cover manifest", () => {
     expect(home).toContain("Enter the studio");
     expect(home).toContain('href="/play"');
     expect(home).toContain("Start a project");
+    expect(home).toContain("Tap to look around");
+    expect(home).not.toContain("studio-tap");
+    expect(heroJs).toContain("enableLook");
     expect(home).not.toContain('id="cinema"');
     expect(home).not.toContain('id="scrubber"');
     expect(heroJs).toContain("https://rhozeland-play.b-cdn.net/?mode=hero");

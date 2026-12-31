@@ -129,24 +129,20 @@ html.dark.rz-paper .paper #homepage-title {
   background: #FAE704;
   color: #231F20 !important;
 }
-.studio-tap {
+/* Tiny phone hint. It is type, not a third pill. */
+.studio-hint {
   display: none;
-  pointer-events: auto;
-  min-height: 44px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 999px;
-  background: #FAE704;
-  color: #231F20;
-  font: 500 14px/1 Inter, Arial, sans-serif;
-  cursor: pointer;
+  margin: 0;
+  color: rgba(244, 246, 247, 0.82);
+  font: 500 12px/1.2 Inter, Arial, sans-serif;
+  letter-spacing: 0.01em;
+  pointer-events: none;
 }
-.studio-hero.is-touch:not(.is-live) .studio-tap {
-  display: inline-flex;
-  align-items: center;
+.studio-hero.is-touch:not(.is-live) .studio-hint {
+  display: block;
 }
 .studio-hero.is-reduced .studio-frame,
-.studio-hero.is-reduced .studio-tap {
+.studio-hero.is-reduced .studio-hint {
   display: none;
 }
 @media (max-width: 720px) {
@@ -160,11 +156,11 @@ html.dark.rz-paper .paper #homepage-title {
   }
   .studio-actions {
     width: 100%;
+    flex-wrap: nowrap;
   }
-  /* Keep the three phone actions on their own rows so they never cover each other. */
-  .studio-tap,
+  /* Two pills share one row. Enter stays yellow, Start stays quiet. */
   .studio-pill {
-    flex: 1 1 calc(50% - 8px);
+    flex: 1 1 0;
   }
 }
 /* Phone homepage bar. Solid paper, logo left, menu right. Content starts under it. */

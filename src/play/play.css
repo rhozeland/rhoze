@@ -142,7 +142,6 @@ html.dark .rz-play-copy { color: #f4f6f7; }
   margin-top: 22px;
 }
 .rz-play-enter,
-.rz-play-fly,
 .rz-play-controls button {
   appearance: none;
   border-radius: 999px;
@@ -155,15 +154,6 @@ html.dark .rz-play-copy { color: #f4f6f7; }
   border: 0;
   background: #fae704;
   color: #231f20;
-}
-.rz-play-fly {
-  border: 1.5px solid #231f20;
-  background: transparent;
-  color: #231f20;
-}
-html.dark .rz-play-fly {
-  border-color: #f4f6f7;
-  color: #f4f6f7;
 }
 .rz-play-hint {
   margin: 16px 0 0;
@@ -284,7 +274,7 @@ html.dark .rz-play :is(a, button):focus-visible {
   .rz-play-copy { font-size: 0.92rem; margin-top: 8px; }
   .rz-play-actions { margin-top: 12px; }
   .rz-play-hint { margin-top: 10px; }
-  .rz-play-enter, .rz-play-fly { min-height: 42px; }
+  .rz-play-enter { min-height: 42px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .rz-play-still { filter: none; }

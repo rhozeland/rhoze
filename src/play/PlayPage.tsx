@@ -55,8 +55,9 @@ export default function PlayPage() {
     };
   }, []);
 
-  const start = (withIntro: boolean) => {
-    setIntro(withIntro);
+  const start = () => {
+    // Enter opens the hall. The game plays its own short fly-in, with Skip.
+    setIntro(false);
     setGate("loading");
     window.clearTimeout(loadTimer.current);
     // Cross-origin frames rarely fire onError, so a quiet timeout is the fallback.
@@ -113,14 +114,11 @@ export default function PlayPage() {
             </picture>
           )}
           <section className="rz-play-card" aria-labelledby="play-title">
-            <p className="rz-play-kicker">Rhozeland</p>
             <h1 id="play-title">Walk the house</h1>
-            <p className="rz-play-copy">Step inside Rhozeland. Meet the team, try on the merch, see the latest work.</p>
+            <p className="rz-play-copy">Step inside and look around.</p>
             <div className="rz-play-actions">
-              <button type="button" className="rz-play-enter" onClick={() => start(false)}>Enter</button>
-              <button type="button" className="rz-play-fly" onClick={() => start(true)}>Fly in from the city</button>
+              <button type="button" className="rz-play-enter" onClick={() => start()}>Enter</button>
             </div>
-            <p className="rz-play-hint">{hint}</p>
           </section>
         </main>
       )}
@@ -136,7 +134,7 @@ export default function PlayPage() {
               <a href={src || PLAY_ORIGIN} target="_blank" rel="noopener noreferrer">Open the space in a new tab</a>
             </div>
           )}
-          {/* Lazy: this frame is mounted only after Enter or Fly in. */}
+          {/* Lazy: this frame is mounted only after Enter. */}
           <iframe
             className="rz-play-frame"
             src={src}

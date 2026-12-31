@@ -1,4 +1,4 @@
-/* Homepage opening. Headline on the left, one Sefra film and two stills on the right. No reel. */
+/* Homepage opening. Headline on the left, the JSAL stage loop and two stills on the right. No reel. */
 .hero-stage {
   display: grid;
   grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
@@ -42,7 +42,8 @@ html.rz-paper .paper .hero-stage h1,
 html.rz-paper .paper .hero-stage #homepage-title,
 .hero-stage h1 {
   margin: 22px 0 0;
-  max-width: 8ch;
+  /* "Make the" is the longest line. 9ch keeps it on one row without a wide rag. */
+  max-width: 9ch;
   padding: 0;
   color: #231F20;
   font-family: Inter, "Helvetica Neue", Arial, sans-serif;
@@ -56,12 +57,18 @@ html.rz-paper .paper .hero-stage #homepage-title,
   transform: none;
   animation: none;
 }
+/* Each headline line is its own block so the rise can stagger. */
+.hero-stage h1 span {
+  display: block;
+}
 .hero-lead {
   margin: 28px 0 0;
-  max-width: 28ch;
+  /* Use the copy column, so "Toronto." does not sit alone on the next line. */
+  max-width: none;
   color: rgb(35 31 32 / 0.72);
   font: 420 1.25rem/1.5 Inter, Arial, sans-serif;
   letter-spacing: -0.015em;
+  text-wrap: balance;
 }
 .hero-actions {
   display: flex;
@@ -119,8 +126,8 @@ html.rz-paper .paper .hero-stage #homepage-title,
   width: 100%;
   height: 100%;
   object-fit: cover;
-  /* Face sits in the middle of the shelter frame. A tall panel crops the sides, not the head. */
-  object-position: 50% 42%;
+  /* Stage faces sit just below the middle of the vertical concert frame. */
+  object-position: 50% 46%;
 }
 .hero-film video {
   position: absolute;
@@ -159,36 +166,42 @@ html.rz-paper .paper .hero-stage #homepage-title,
   object-fit: cover;
   object-position: 50% 28%;
 }
-/* Slow load. Copy rises, the film settles, then the two stills follow. */
+/* Holy Water is a wide orchard frame. Keep Cozal's face in the narrow still. */
+.hero-stills a[href="/project/holy-water-cozal"] img {
+  object-position: 50% 42%;
+}
+/* Slow load. Copy rises line by line, then the stage tile, then the stills. */
 .hero-kicker,
-.hero-stage h1,
+.hero-stage h1 span,
 .hero-lead,
 .hero-actions,
 .hero-film,
-.hero-stills {
-  animation: hero-in 700ms cubic-bezier(.16, .84, .24, 1) both;
+.hero-stills a {
+  animation: hero-in 980ms cubic-bezier(.16, .84, .24, 1) both;
 }
-.hero-kicker { animation-delay: 80ms; }
-.hero-stage h1 { animation-delay: 150ms; }
-.hero-lead { animation-delay: 220ms; }
-.hero-actions { animation-delay: 290ms; }
-.hero-film { animation-name: hero-film-in; animation-duration: 820ms; animation-delay: 220ms; }
-.hero-stills { animation-delay: 380ms; }
+.hero-kicker { animation-delay: 60ms; }
+.hero-stage h1 span:nth-child(1) { animation-delay: 140ms; }
+.hero-stage h1 span:nth-child(2) { animation-delay: 220ms; }
+.hero-stage h1 span:nth-child(3) { animation-delay: 300ms; }
+.hero-lead { animation-delay: 380ms; }
+.hero-actions { animation-delay: 460ms; }
+.hero-film { animation-name: hero-film-in; animation-duration: 1100ms; animation-delay: 280ms; }
+.hero-stills a:nth-child(1) { animation-delay: 460ms; }
+.hero-stills a:nth-child(2) { animation-delay: 560ms; }
 @keyframes hero-in {
-  from { opacity: 0; transform: translateY(14px); }
+  from { opacity: 0; transform: translateY(18px); }
   to { opacity: 1; transform: none; }
 }
 @keyframes hero-film-in {
-  from { opacity: 0; transform: scale(0.98); }
+  from { opacity: 0; transform: translateY(22px) scale(0.975); }
   to { opacity: 1; transform: none; }
 }
-/* A very slow push on the film once it is playing. The poster stays still until then. */
-.hero-film video {
-  animation: hero-ken 18s cubic-bezier(.45, 0, .25, 1) infinite alternate;
-}
-@keyframes hero-ken {
-  from { transform: scale(1); }
-  to { transform: scale(1.04); }
+/* After the entrance, scroll nudges the tiles. The variables come from hero-stage.js. */
+.hero-film.is-settled,
+.hero-stills a.is-settled {
+  animation: none;
+  transform: translate3d(0, var(--hero-y, 0px), 0) scale(var(--hero-s, 1));
+  will-change: transform;
 }
 
 @media (max-width: 900px) {
@@ -204,9 +217,9 @@ html.rz-paper .paper .hero-stage #homepage-title,
   .hero-stage h1 {
     margin-top: 16px;
     font-size: min(15.5vw, 60px);
-    max-width: 8ch;
+    max-width: 9ch;
   }
-  .hero-lead { margin-top: 18px; font-size: 1.0625rem; line-height: 1.45; }
+  .hero-lead { margin-top: 18px; max-width: none; font-size: 1.0625rem; line-height: 1.45; }
   .hero-actions { margin-top: 24px; gap: 20px; }
   .hero-cta { min-height: 48px; }
   .hero-stage-media {
@@ -214,19 +227,27 @@ html.rz-paper .paper .hero-stage #homepage-title,
     gap: 10px;
     height: auto;
   }
-  .hero-film { aspect-ratio: 4 / 3.4; height: auto; border-radius: 24px; }
+  /* Taller phone tile so the concert frame keeps every face, instead of a short band. */
+  .hero-film { aspect-ratio: 4 / 5; height: auto; border-radius: 24px; }
+  .hero-film img,
+  .hero-film video { object-position: 50% 40%; }
   .hero-stills { gap: 10px; }
   .hero-stills a { border-radius: 16px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .hero-kicker,
-  .hero-stage h1,
+  .hero-stage h1 span,
   .hero-lead,
   .hero-actions,
   .hero-film,
-  .hero-stills,
-  .hero-film video { animation: none; }
+  .hero-stills a,
+  .hero-film.is-settled,
+  .hero-stills a.is-settled {
+    animation: none;
+    transform: none;
+    opacity: 1;
+  }
 }
 
 /* Dark shells keep the same ink on the muted ground. */

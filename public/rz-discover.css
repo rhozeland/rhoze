@@ -64,8 +64,17 @@
   .page-projects .projects-grid{grid-template-columns:minmax(0,1fr)!important}
   .page-projects #discoverWorkSection{padding:8px 20px 72px!important}
   .page-projects .rz-discovery-hub{padding-inline:20px!important}
-  .page-projects .rz-discovery-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
-  .page-projects .rz-discovery-chips::-webkit-scrollbar{display:none}
+  /* Phone chips wrap onto a second row. A sideways scroller hid Design & Brand and sliced Experiences. */
+  .page-projects .rz-discovery-chips{
+    flex-wrap:wrap;
+    overflow:visible;
+    width:100%;
+    max-width:100%;
+    min-width:0;
+    padding-right:0;
+    mask-image:none;
+    -webkit-mask-image:none;
+  }
   .page-projects .rz-discovery-chips button{flex:none}
 }
 @media(prefers-reduced-motion:reduce){.page-projects .projects-grid .work-card,.page-projects .projects-grid .work-card>*{transition:none!important;transform:none!important}}

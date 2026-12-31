@@ -3014,10 +3014,11 @@
   <link rel="stylesheet" href="/site-nav.css" />
   <link rel="stylesheet" href="/src/design/cinema.css" />
   <link rel="stylesheet" href="/paper-home.css" />
-  <!-- Homepage opening: the headline, Start a project, and the Sefra shelter film. -->
+  <!-- Homepage opening: the headline, Start a project, and the Rising Phoenix stage loop. -->
   <link rel="stylesheet" href="/rz-home.css" />
   <link rel="stylesheet" href="/hero-stage.css" />
-  <link rel="preload" as="image" href="/covers/sefra-cozal-16x9.webp" fetchpriority="high" />
+  <!-- Poster paints first. Preload the stage still, not an older Sefra frame. -->
+  <link rel="preload" as="image" href="/covers/jsal-rising-phoenix-stage.webp" fetchpriority="high" />
 </head>
 <body>
   <a class="paper-skip" href="#content">Skip to content</a>
@@ -3169,27 +3170,28 @@
 
 
       <div class="rz-home paper" id="content">
-        <!-- Opening: the line, the yellow action, the Sefra film, and two stills. The poster paints first. -->
+        <!-- Opening: a live JSAL stage loop, two stills, and a line that does not repeat the subline. The poster paints first. -->
         <section class="hero-stage" data-hero-stage aria-labelledby="homepage-title">
           <div class="hero-copy">
             <p class="hero-kicker"><span class="hero-kicker-mark" aria-hidden="true"></span>Toronto content house</p>
-            <h1 id="homepage-title">Films, stills<br>and live<br>shows.</h1>
-            <p class="hero-lead">Films, events and artist pictures, made in Toronto.</p>
+            <!-- Three lines so each word can rise on its own. The subline names the work, not the same list again. -->
+            <h1 id="homepage-title"><span>Make the</span><span>room</span><span>move.</span></h1>
+            <p class="hero-lead">Stages, crowds and campaigns, cut in Toronto.</p>
             <div class="hero-actions">
               <a class="hero-cta" href="/start">Start a project</a>
               <a class="hero-quiet" href="/discover.html">See the work</a>
             </div>
           </div>
           <div class="hero-stage-media">
-            <a class="hero-film" data-hero-film href="/project/sefra-cozal">
-              <img src="/covers/sefra-cozal-16x9.webp" alt="Cozal in the Sefra film, at a Toronto shelter" width="1600" height="900" />
+            <a class="hero-film" data-hero-film href="/project/jsal-rising-phoenix">
+              <img src="/covers/jsal-rising-phoenix-stage.webp" alt="JSAL on stage for Rising Phoenix, dancers in front of the crowd" width="1080" height="1920" />
               <!-- Poster first. The shared loop helper starts this muted 1080p clip when the panel is on screen. No autoplay in the first document. -->
-              <video data-rz-loop="view" muted loop playsinline preload="none" poster="/covers/sefra-cozal-16x9.webp" src="/covers/sefra-shelter-16x9.mp4" aria-hidden="true"></video>
-              <span class="hero-film-caption">Sefra · Cozal</span>
+              <video data-rz-loop="view" muted loop playsinline preload="none" poster="/covers/jsal-rising-phoenix-stage.webp" src="/covers/jsal-rising-phoenix-stage.mp4" aria-hidden="true"></video>
+              <span class="hero-film-caption">Rising Phoenix · JSAL</span>
             </a>
-            <div class="hero-stills">
-              <a href="/project/lucky-charm-carina"><img src="/covers/lucky-charm-rooftop.webp" alt="Lucky Charm by Carina, on a Toronto rooftop" width="720" height="1080" /></a>
-              <a href="/project/jsal-rising-phoenix"><img src="/covers/jsal-rising-phoenix-16x9.webp" alt="JSAL in the Rising Phoenix portrait" width="800" height="450" /></a>
+            <div class="hero-stills" data-hero-stills>
+              <a href="/project/lucky-charm-carina"><img src="/covers/lucky-charm-rooftop.webp" alt="Lucky Charm by Carina, on a Toronto rooftop" width="1600" height="2400" /></a>
+              <a href="/project/holy-water-cozal"><img src="/covers/holy-water-hero.webp" alt="Cozal in the Holy Water orchard" width="1920" height="1080" /></a>
             </div>
           </div>
         </section>

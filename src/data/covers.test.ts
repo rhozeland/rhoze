@@ -38,12 +38,17 @@ describe("cover manifest", () => {
   it("opens the homepage on one film and a standout grid, with no reel", () => {
     const home = readFileSync("index.html", "utf8");
     expect(home).toContain("data-hero-film");
-    expect(home).toContain("Films, stills");
-    expect(home).toContain("/covers/sefra-shelter-16x9.mp4");
+    expect(home).toContain("Make the");
+    expect(home).toContain("Stages, crowds and campaigns, cut in Toronto.");
+    expect(home).toContain("/covers/jsal-rising-phoenix-stage.mp4");
+    expect(home).toContain("Rising Phoenix · JSAL");
+    // Headline and subline must not repeat the same list of formats.
+    expect(home).not.toContain("Films, stills and live shows");
+    expect(home).not.toContain("Films, events and artist pictures");
     expect(home).not.toContain("hero-reel");
     expect(home).not.toContain("hero-intro");
     expect(home).not.toContain("launches culture");
-    expect(home).toContain('href="/project/sefra-cozal"');
+    expect(home).toContain('href="/project/jsal-rising-phoenix"');
   });
   it("keeps weak stills and Saunoa out of the hero list", () => {
     expect(COVERS["saunoa" as keyof typeof COVERS]).toBeUndefined();

@@ -8,7 +8,7 @@ export type CoverEntry = { cover?: string; focal?: string; poster: string; hero:
 
 export const COVERS: Record<string, CoverEntry> = {
   "runners-club": {
-    // Outdoor 16:9 still and loop. The old red portrait crop is off the public cards.
+    // Outdoor 16:9 still and loop. The old red portrait crop is off the public cards. This still is a clean outdoor frame, with no left-edge smear.
     "poster": "/covers/runners-club.webp",
     "hero": "/covers/runners-club-16x9.webp",
     "focal": "42% 42%",

@@ -198,9 +198,11 @@ describe("cover manifest", () => {
     expect(readFileSync("public/shared.js", "utf8")).toContain("['play', 'Play', '/play', false]");
     expect(readFileSync("public/shared.js", "utf8")).toContain('<a href="/play">Play</a>');
     expect(readFileSync("src/components/SiteNav.tsx", "utf8")).toContain('href="/play"');
-    // Release and project pages keep the dark review URL, then paint an ink ground under light type.
-    expect(readFileSync("src/components/SiteNav.tsx", "utf8")).toContain("reviewDark");
-    expect(readFileSync("public/shared.js", "utf8")).toContain("document.documentElement.classList.toggle('dark', reviewDark)");
+    // Theme persists from the saved choice or the OS, and the review URL still forces dark.
+    expect(readFileSync("public/rz-theme.js", "utf8")).toContain("theme-override");
+    expect(readFileSync("public/rz-theme.js", "utf8")).toContain("prefers-color-scheme: dark");
+    expect(readFileSync("src/components/SiteNav.tsx", "utf8")).toContain("rzApplyTheme");
+    expect(readFileSync("public/shared.js", "utf8")).toContain("window.rzApplyTheme");
     expect(readFileSync("src/create/project-paper.css", "utf8")).toContain("html.dark .rz-flow.rz-release-view");
     expect(readFileSync("public/rz-fx.css", "utf8")).toContain("html.dark canvas.spectrum-bg");
     expect(readFileSync("public/site-nav.css", "utf8")).toContain("html.dark.release-mode header.site-nav.rz-hd.is-stuck::before");

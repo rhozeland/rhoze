@@ -367,11 +367,13 @@ html.dark:has(.rz-shop2-shell) body{background:transparent !important}
   width:100% !important;max-width:none !important;padding:12px 16px !important;
 }
 .rz-shop2-shell > header.site-nav.rz-hd .rz-brand{color:#231F20 !important}
-/* Shop header stays a light pill, so its words stay ink even if dark tokens leak in. */
+/* Dark shop sits on ink, so the header words and mark switch to the light pair. */
 html.dark .rz-shop2-shell > header.site-nav.rz-hd .rz-brand,
 html.dark .rz-shop2-shell > header.site-nav.rz-hd .rz-hd-menu,
 html.dark .rz-shop2-shell > header.site-nav.rz-hd .rz-hd-menu svg,
-html.dark .rz-shop2-shell .rz-nav-label{color:#231F20 !important;stroke:#231F20 !important}
+html.dark .rz-shop2-shell .rz-nav-label{color:#F4F6F7 !important;stroke:#F4F6F7 !important}
+html.dark .rz-shop2-shell > header.site-nav.rz-hd .rz-logo-l{display:none !important}
+html.dark .rz-shop2-shell > header.site-nav.rz-hd .rz-logo-d{display:block !important}
 .rz-shop2-shell > header.site-nav.rz-hd .rz-logo-l{display:block !important}
 .rz-shop2-shell > header.site-nav.rz-hd .rz-logo-d{display:none !important}
 .rz-shop2-shell > header.site-nav.rz-hd .rz-hd-menu,

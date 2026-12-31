@@ -276,6 +276,10 @@ html.rz-home-page .rz-brand{display:inline-flex!important;color:#231F20!importan
 html.rz-home-page .rz-brand span{display:inline!important}
 html.rz-home-page .rz-brand .rz-logo-d{display:none}
 html.rz-home-page .rz-brand .rz-logo-l{display:block!important}
+/* The menu sheet brand sits outside the header, so dark mode has to recolor it here. */
+html.dark.rz-home-page .rz-brand{color:#F4F6F7!important}
+html.dark.rz-home-page .rz-brand .rz-logo-l{display:none!important}
+html.dark.rz-home-page .rz-brand .rz-logo-d{display:block!important}
 html.rz-home-page header.is-on-light .rz-brand{color:#231F20!important;text-shadow:none}
 html.rz-home-page header.is-on-light .rz-logo-d{display:none}
 html.rz-home-page header.is-on-light .rz-logo-l{display:block}

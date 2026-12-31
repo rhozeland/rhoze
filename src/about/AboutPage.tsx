@@ -508,6 +508,7 @@ function PodcastSection({ active }: { active: boolean }) {
               <a
                 className="ab-pod-card"
                 href={`/podcast/${episode.slug}`}
+                aria-label={`Episode ${episode.number}, ${episode.guest}`}
                 draggable={false}
                 onDragStart={(event) => event.preventDefault()}
                 onClick={(event) => {

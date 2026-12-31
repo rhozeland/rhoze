@@ -1,13 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script src="/rz-theme.js"></script>
   <script>
     (function(){
-      // Episode pages follow the saved theme, or the OS when nothing is saved.
-      var saved = null;
-      try { saved = localStorage.getItem("theme-override"); } catch (e) { saved = null; }
-      var dark = saved === "dark" || (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
-      document.documentElement.classList.toggle("dark", dark);
       document.documentElement.classList.add('rz-flux-public');
     })();
   </script>

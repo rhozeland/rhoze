@@ -200,9 +200,10 @@ describe("about timeline", () => {
     expect(about + css).not.toMatch(/rainbow|iridescent|conic-gradient/i);
     expect(readFileSync("src/about/about.css", "utf8")).not.toMatch(/rainbow|iridescent|conic-gradient/i);
     // About and episode pages keep the saved theme, so light and dark can both be checked.
-    expect(readFileSync("about.html", "utf8")).toContain("theme-override");
-    expect(readFileSync("podcast.html", "utf8")).toContain("theme-override");
-    expect(readFileSync("src/components/SiteNav.tsx", "utf8")).toContain("keepsStoryTheme");
+    expect(readFileSync("about.html", "utf8")).toContain("/rz-theme.js");
+    expect(readFileSync("podcast.html", "utf8")).toContain("/rz-theme.js");
+    expect(readFileSync("public/rz-theme.js", "utf8")).toContain("theme-override");
+    expect(readFileSync("src/components/SiteNav.tsx", "utf8")).toContain("rzApplyTheme");
     expect(readFileSync("src/about/about.css", "utf8")).toContain("html.dark .ab-page");
     // On-screen type must finish its fade, including a heading that only peeks in at the bottom.
     expect(readFileSync("src/about/motion.tsx", "utf8")).toContain('viewport={{ once: true, margin: "0px" }}');

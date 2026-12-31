@@ -21,6 +21,9 @@ describe("workspace approval gate", () => {
     expect(linkState(null)).toBe("none");
     expect(linkState({ status: "sent" })).toBe("sent");
     expect(linkState({ status: "linked", rhozeos_user_id: "os-1" })).toBe("linked");
+    // Live rows have no status column. A RhozeOS user id still means connected.
+    expect(linkState({ rhozeos_user_id: "os-1" })).toBe("linked");
+    expect(linkState({ rhozeos_user_id: null })).toBe("sent");
     expect(linkLabel("linked")).toBe("Connected to rhozeland.app");
     expect(linkLabel("none")).toContain("Not connected");
   });

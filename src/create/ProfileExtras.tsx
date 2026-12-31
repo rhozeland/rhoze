@@ -130,7 +130,7 @@ function InvitePicker({ slug, name, onClose }: { slug: string; name: string; onC
           </>
         ) : rows && rows.length === 0 ? (
           <><p className="rz-pf-empty">You don't have a published project with open roles yet.</p>
-            <div className="rz-actions"><a className="rz-btn pri" href="/create.html?new=1">Start a project</a><button className="rz-btn" onClick={onClose}>Cancel</button></div></>
+            <div className="rz-actions"><a className="rz-btn pri" href="/start">Start a project</a><button className="rz-btn" onClick={onClose}>Cancel</button></div></>
         ) : rows && (
           <ul className="rz-pf-credits">
             {rows.flatMap((r) => r.answers.roles.map((role: any, i: number) => String(role?.name || "").trim() ? (

@@ -1,0 +1,185 @@
+/* My submissions. Full-width tiles on the site ground, in light and dark. */
+html.rz-submissions,
+html.rz-submissions body {
+  background: #f7f9fa;
+}
+html.dark.rz-submissions,
+html.dark.rz-submissions body {
+  background: #161314;
+}
+.rz-subs-shell .rz-stage {
+  width: min(1120px, 100%);
+  margin: 0 auto;
+  padding: 108px 20px 48px;
+  background: transparent;
+}
+.rz-subs {
+  color: #231f20;
+}
+.rz-subs-kicker {
+  margin: 0 0 8px;
+  color: #3f3a3b;
+  font: 500 12px/1 Inter, sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.rz-subs h1,
+.rz-subs-head h1,
+.rz-subs-gate h1 {
+  margin: 0;
+  color: #231f20;
+  font: 500 clamp(2rem, 4vw, 3.2rem)/1.02 Inter, sans-serif;
+  letter-spacing: -0.04em;
+}
+.rz-subs-head p,
+.rz-subs-gate p,
+.rz-subs-empty p {
+  margin: 10px 0 0;
+  max-width: 38rem;
+  color: #3f3a3b;
+  font: 400 16px/1.45 Inter, sans-serif;
+}
+.rz-subs-gate,
+.rz-subs-empty {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  padding: 48px 16px;
+}
+.rz-subs-gate p,
+.rz-subs-empty p { margin-left: auto; margin-right: auto; }
+.rz-subs-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-top: 18px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: #231f20;
+  color: #fff;
+  font: 500 15px/1 Inter, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+}
+.rz-subs-pill.is-quiet {
+  background: transparent;
+  color: #231f20;
+  box-shadow: inset 0 0 0 1px rgba(35, 31, 32, 0.28);
+}
+.rz-subs-sec { margin-top: 28px; }
+.rz-subs-sec h2 {
+  margin: 0 0 12px;
+  color: #231f20;
+  font: 500 15px/1.2 Inter, sans-serif;
+}
+.rz-subs-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.rz-subs-tile {
+  display: grid;
+  overflow: hidden;
+  border-radius: 22px;
+  background: #fff;
+  color: inherit;
+  text-decoration: none;
+  box-shadow: inset 0 0 0 1px rgba(35, 31, 32, 0.08);
+}
+.rz-subs-art {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 10;
+  background: radial-gradient(120% 90% at 20% 10%, #fbfcfd 0%, #cae2ef 48%, #f4e8b3 100%);
+  color: #231f20;
+  overflow: hidden;
+}
+.rz-subs-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.rz-subs-art b {
+  font: 500 42px/1 Inter, sans-serif;
+}
+.rz-subs-copy {
+  display: grid;
+  gap: 6px;
+  padding: 14px 14px 16px;
+}
+.rz-subs-copy small {
+  color: #3f3a3b;
+  font: 500 12px/1.2 Inter, sans-serif;
+}
+.rz-subs-copy strong {
+  color: #231f20;
+  font: 500 18px/1.2 Inter, sans-serif;
+}
+.rz-subs-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.rz-subs-meta em {
+  font: 500 12px/1 Inter, sans-serif;
+  font-style: normal;
+  border-radius: 999px;
+  padding: 6px 10px;
+  background: #231f20;
+  color: #fff;
+}
+.rz-subs-meta time {
+  color: #3f3a3b;
+  font: 400 13px/1 Inter, sans-serif;
+}
+.rz-subs-note,
+.rz-subs-links {
+  display: grid;
+  gap: 8px;
+  color: #3f3a3b;
+  font: 400 14px/1.4 Inter, sans-serif;
+}
+.rz-subs-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.rz-subs-empty h2 { margin: 0; color: #231f20; font: 500 28px/1.1 Inter, sans-serif; }
+
+html.dark .rz-subs,
+html.dark .rz-subs h1,
+html.dark .rz-subs-head h1,
+html.dark .rz-subs-gate h1,
+html.dark .rz-subs-sec h2,
+html.dark .rz-subs-empty h2,
+html.dark .rz-subs-copy strong { color: #f4f6f7; }
+html.dark .rz-subs-kicker,
+html.dark .rz-subs-head p,
+html.dark .rz-subs-gate p,
+html.dark .rz-subs-empty p,
+html.dark .rz-subs-copy small,
+html.dark .rz-subs-meta time,
+html.dark .rz-subs-note,
+html.dark .rz-subs-links { color: #c8c2c3; }
+html.dark .rz-subs-tile {
+  background: #221e1f;
+  box-shadow: inset 0 0 0 1px rgba(244, 246, 247, 0.12);
+}
+html.dark .rz-subs-pill { background: #f4f6f7; color: #231f20; }
+html.dark .rz-subs-pill.is-quiet {
+  background: transparent;
+  color: #f4f6f7;
+  box-shadow: inset 0 0 0 1px rgba(244, 246, 247, 0.36);
+}
+html.dark .rz-subs-meta em { background: #f4f6f7; color: #231f20; }
+
+@media (max-width: 860px) {
+  .rz-subs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .rz-subs-shell .rz-stage { padding: 92px 14px 36px; }
+  .rz-subs-grid { grid-template-columns: 1fr; }
+}

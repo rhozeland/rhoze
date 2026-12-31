@@ -7,6 +7,7 @@ import { FEATURED_CATEGORIES, CATEGORY_FIELDS, STATUS_LABELS, MAX_SUPPORTING, ab
 import { statusLabel } from "./portal-model";
 import { isClientProject } from "./client-access";
 import "./get-featured.css";
+import "./submissions.css";
 
 const db = supabase as any;
 const BUCKET = "featured-submissions";
@@ -145,8 +146,11 @@ function ApplyForm({ uid, onCancel, onDone }: { uid: string; onCancel: () => voi
 }
 
 /* ---------------- /submissions (account area) ---------------- */
-type Sub = { id: string; name: string; category: string; status: FeaturedStatus; created_at: string; info_request: string | null; applicant_reply: string | null; decision_message: string | null; scheduled_for: string | null; published_at: string | null; instagram_url: string | null; facebook_url: string | null };
-type ProjectSub = { id: string; title: string; status: string; client_status: string | null; slug: string | null; created_at: string; updated_at: string; kind?: string | null; answers?: { flow?: string | null } | null };
+type Sub = { id: string; name: string; category: string; status: FeaturedStatus; created_at: string; info_request: string | null; applicant_reply: string | null; decision_message: string | null; scheduled_for: string | null; published_at: string | null; instagram_url: string | null; facebook_url: string | null; primary_image: string | null; cover?: string };
+type ProjectSub = { id: string; title: string; status: string; client_status: string | null; slug: string | null; created_at: string; updated_at: string; cover_url?: string | null; coin_image?: string | null; kind?: string | null; answers?: { flow?: string | null } | null };
+function sentOn(value: string) {
+  return new Date(value).toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric" });
+}
 export function MySubmissionsPage() {
   const uid = useSession();
   const [rows, setRows] = useState<Sub[] | undefined>(undefined);
@@ -156,7 +160,7 @@ export function MySubmissionsPage() {
   const load = async () => {
     setErr("");
     const [featured, mine] = await Promise.all([
-      db.from("featured_applications").select("id,name,category,status,created_at,info_request,applicant_reply,decision_message,scheduled_for,published_at,instagram_url,facebook_url").eq("user_id", uid).order("created_at", { ascending: false }),
+      db.from("featured_applications").select("id,name,category,status,created_at,info_request,applicant_reply,decision_message,scheduled_for,published_at,instagram_url,facebook_url,primary_image").eq("user_id", uid).order("created_at", { ascending: false }),
       supabase.rpc("my_releases"),
     ]);
     if (featured.error || mine.error) {
@@ -165,32 +169,67 @@ export function MySubmissionsPage() {
       setProjects([]);
       return;
     }
-    setRows(featured.data ?? []);
+    const apps = (featured.data ?? []) as Sub[];
+    // Featured photos live in a private bucket, so each tile gets a short signed link.
+    const signed = await Promise.all(apps.map(async (row) => {
+      if (!row.primary_image) return row;
+      const { data } = await db.storage.from(BUCKET).createSignedUrl(row.primary_image, 3600);
+      return { ...row, cover: data?.signedUrl || "" };
+    }));
+    setRows(signed);
     setProjects(((mine.data || []) as ProjectSub[]).filter((row) => row.status !== "archived" && isClientProject(row)));
   };
-  useEffect(() => { document.title = "My submissions | Rhozeland"; if (uid) load(); }, [uid]);
+  useEffect(() => {
+    document.title = "My submissions | Rhozeland";
+    // The homepage shell paints this route. Mark it so the page uses the site ground, not a black void.
+    document.documentElement.classList.add("rz-submissions");
+    if (uid) load();
+    return () => document.documentElement.classList.remove("rz-submissions");
+  }, [uid]);
   const empty = rows?.length === 0 && projects?.length === 0;
   return (
-    <Shell>
-      <div className="rz-card">
-        {uid === null ? <div className="rz-head"><h1>My submissions</h1><p>Sign in to see the projects and Get Featured applications you sent.</p><div className="rz-actions"><button className="rz-btn pri" onClick={() => setAuth(true)}>Sign in</button></div></div> : <>
-          <div className="rz-head"><h1>My submissions</h1><p>Projects you sent to Rhozeland, and Get Featured applications.</p></div>
+    <Shell className="rz-subs-shell">
+      <div className="rz-subs">
+        {uid === null ? <div className="rz-subs-gate">
+          <p className="rz-subs-kicker">Account</p>
+          <h1>My submissions</h1>
+          <p>Sign in to see the projects and Get Featured applications you sent.</p>
+          <button type="button" className="rz-subs-pill" onClick={() => setAuth(true)}>Sign in</button>
+        </div> : <>
+          <header className="rz-subs-head">
+            <p className="rz-subs-kicker">Account</p>
+            <h1>My submissions</h1>
+            <p>Projects you sent to Rhozeland, and Get Featured applications.</p>
+          </header>
           {(rows === undefined || projects === undefined) && !err && <div className="rz-skel" />}
           {err && <p className="rz-err" role="alert">{err} <button type="button" className="rz-link" onClick={load}>Try again</button></p>}
-          {!!projects?.length && <section className="gf-subs-sec" aria-label="Project submissions">
-            <h2>Projects</h2>
-            <ul className="gf-subs">{projects.map((p) => <li key={p.id} className="gf-sub">
-              <header><div><b>{p.title || "Untitled project"}</b><br /><small>Sent {new Date(p.created_at || p.updated_at).toLocaleDateString()}</small></div>
-                <span className="gf-badge">{p.status === "published" ? "Published" : statusLabel(p.client_status || "pending_approval")}</span></header>
-              <p><a href={`/workspace/${p.id}`}>Open workspace</a>{p.slug && p.status === "published" ? <> · <a href={`/release/${p.slug}`}>View project</a></> : null}</p>
-            </li>)}</ul>
+          {!!projects?.length && <section className="rz-subs-sec" aria-label="Project submissions">
+            <h2>Start a project</h2>
+            <ul className="rz-subs-grid">{projects.map((p) => {
+              const cover = p.cover_url || p.coin_image || "";
+              const href = p.slug && p.status === "published" ? `/release/${p.slug}` : `/workspace/${p.id}`;
+              return <li key={p.id}>
+                <a className="rz-subs-tile" href={href}>
+                  <span className="rz-subs-art">{cover ? <img src={cover} alt="" /> : <b>{(p.title || "Project").slice(0, 1)}</b>}</span>
+                  <span className="rz-subs-copy">
+                    <small>Start a project</small>
+                    <strong>{p.title || "Untitled project"}</strong>
+                    <span className="rz-subs-meta"><em>{p.status === "published" ? "Published" : statusLabel(p.client_status || "pending_approval")}</em><time dateTime={p.created_at || p.updated_at}>{sentOn(p.created_at || p.updated_at)}</time></span>
+                  </span>
+                </a>
+              </li>;
+            })}</ul>
           </section>}
-          {!!rows?.length && <section className="gf-subs-sec" aria-label="Get Featured applications">
+          {!!rows?.length && <section className="rz-subs-sec" aria-label="Get Featured applications">
             <h2>Get Featured</h2>
-            <ul className="gf-subs">{rows.map((s) => <SubCard key={s.id} s={s} onChange={load} />)}</ul>
+            <ul className="rz-subs-grid">{rows.map((s) => <SubCard key={s.id} s={s} onChange={load} />)}</ul>
           </section>}
-          {empty && !err && <p className="rz-pf-empty">Nothing submitted yet. <a href="/start">Start a project</a> or <a href="/get-featured">apply to Get Featured</a>.</p>}
-          {!!rows?.length && <div className="rz-actions"><a className="rz-btn" href="/get-featured">Submit another</a></div>}
+          {empty && !err && <div className="rz-subs-empty">
+            <h2>Nothing submitted yet</h2>
+            <p>Start a project, or apply to Get Featured. Both show up here.</p>
+            <div className="rz-subs-actions"><a className="rz-subs-pill" href="/start">Start a project</a><a className="rz-subs-pill is-quiet" href="/get-featured">Get Featured</a></div>
+          </div>}
+          {!!rows?.length && <div className="rz-subs-actions"><a className="rz-subs-pill is-quiet" href="/get-featured">Submit another</a></div>}
         </>}
         {auth && <AuthModal action="" redirectTo={location.href} onClose={() => setAuth(false)} onDone={() => setAuth(false)} />}
       </div>
@@ -200,18 +239,24 @@ export function MySubmissionsPage() {
 function SubCard({ s, onChange }: { s: Sub; onChange: () => void }) {
   const [reply, setReply] = useState(""); const [busy, setBusy] = useState(false); const [err, setErr] = useState("");
   const send = async () => { setBusy(true); setErr(""); const { error } = await db.rpc("featured_reply", { p_id: s.id, p_reply: reply }); setBusy(false); if (error) setErr("Your reply couldn't be sent. Please try again."); else onChange(); };
+  const kind = s.category ? s.category[0].toUpperCase() + s.category.slice(1) : "Get Featured";
   return (
-    <li className="gf-sub">
-      <header><div><b>{s.name}</b><br /><small>{s.category[0].toUpperCase() + s.category.slice(1)} · sent {new Date(s.created_at).toLocaleDateString()}</small></div>
-        <span className={`gf-badge ${s.status}`}>{STATUS_LABELS[s.status]}</span></header>
-      {s.status === "more_info" && s.info_request && <div><p><b>The team asked:</b> {s.info_request}</p>
-        <textarea className="rz-in" style={{ marginTop: ".4rem" }} maxLength={2000} value={reply} onChange={(e) => setReply(e.target.value)} placeholder="Your answer" />
-        <div className="rz-actions"><button className="rz-btn pri" disabled={busy || !reply.trim()} onClick={send}>{busy ? "Sending…" : "Send reply"}</button></div>
-        {err && <p className="rz-err">{err}</p>}</div>}
-      {s.status !== "more_info" && s.applicant_reply && <p><small>Your reply: {s.applicant_reply}</small></p>}
-      {s.decision_message && <p>{s.decision_message}</p>}
-      {s.status === "scheduled" && s.scheduled_for && <p>Scheduled for {new Date(s.scheduled_for).toLocaleDateString()}.</p>}
-      {(s.instagram_url || s.facebook_url) && <div className="gf-links">{s.instagram_url && <a href={s.instagram_url} target="_blank" rel="noreferrer">View on Instagram</a>}{s.facebook_url && <a href={s.facebook_url} target="_blank" rel="noreferrer">View on Facebook</a>}</div>}
+    <li className="rz-subs-tile is-static">
+      <span className="rz-subs-art">{s.cover ? <img src={s.cover} alt="" /> : <b>{(s.name || "F").slice(0, 1)}</b>}</span>
+      <span className="rz-subs-copy">
+        <small>Get Featured · {kind}</small>
+        <strong>{s.name}</strong>
+        <span className="rz-subs-meta"><em className={s.status}>{STATUS_LABELS[s.status]}</em><time dateTime={s.created_at}>{sentOn(s.created_at)}</time></span>
+        {s.status === "more_info" && s.info_request && <span className="rz-subs-note"><b>The team asked:</b> {s.info_request}
+          <textarea className="rz-in" maxLength={2000} value={reply} onChange={(e) => setReply(e.target.value)} placeholder="Your answer" />
+          <button type="button" className="rz-subs-pill" disabled={busy || !reply.trim()} onClick={send}>{busy ? "Sending…" : "Send reply"}</button>
+          {err && <span className="rz-err">{err}</span>}
+        </span>}
+        {s.status !== "more_info" && s.applicant_reply && <span className="rz-subs-note">Your reply: {s.applicant_reply}</span>}
+        {s.decision_message && <span className="rz-subs-note">{s.decision_message}</span>}
+        {s.status === "scheduled" && s.scheduled_for && <span className="rz-subs-note">Scheduled for {sentOn(s.scheduled_for)}.</span>}
+        {(s.instagram_url || s.facebook_url) && <span className="rz-subs-links">{s.instagram_url && <a href={s.instagram_url} target="_blank" rel="noreferrer">View on Instagram</a>}{s.facebook_url && <a href={s.facebook_url} target="_blank" rel="noreferrer">View on Facebook</a>}</span>}
+      </span>
     </li>
   );
 }

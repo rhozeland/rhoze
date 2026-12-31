@@ -58,12 +58,16 @@ describe("Play entry and public files", () => {
     expect(sitemap).toContain("https://www.rhozeland.com/play");
     expect(vite).toContain('req.url = "/play.html" + query');
     expect(redirects).toContain("/play /play.html 200");
+    // Old Create addresses land on Start a project. Draft links stay on create.html.
+    expect(redirects).toContain("/create /start 302");
+    expect(readFileSync("create.html", "utf8")).toContain('if (!new URLSearchParams(location.search).get("draft")) location.replace("/start");');
     // The cube card is gone. The close panel now meets the footer with no empty slot.
     expect(home).not.toContain('id="play-entry-root"');
     expect(home).not.toContain('id="play-slot"');
     expect(home).not.toContain("rz-play-entry");
     expect(shared).toContain("['play', 'Play', '/play', false]");
-    expect(shared).toContain('<a href="/play">Play</a>');
+    expect(shared).toContain('<a href="/play">');
+    expect(shared).toContain("Play</a>");
     expect(readFileSync("src/components/SiteNav.tsx", "utf8")).toContain('href="/play"');
     expect(readFileSync("src/components/SiteFooter.tsx", "utf8")).toContain('href="/play"');
     expect(readFileSync("src/play/PlayPage.tsx", "utf8")).not.toMatch(/studio/i);

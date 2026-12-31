@@ -13,6 +13,9 @@
 /book /start 302
 /book/ /start 302
 /book.html /start 302
+# Old Create addresses start a project. Draft editing stays on create.html?draft=.
+/create /start 302
+/create/ /start 302
 /workspace /dashboard 302
 /workspace/ /dashboard 302
 /project/server-incognito-indolestic /project/server-incognito 301

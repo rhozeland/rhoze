@@ -224,7 +224,7 @@
   // App routes hide the homepage shell and mount React after first paint. A cross-document
   // view transition can abort in that swap, so skip it and swallow the abort.
   (function(){
-    function appRoute(path){ return /^\/(me|creator|brand|release|project|workspace|messages|saved|rewards|dashboard|start|shop|waitlist|podcast|product|get-featured|submissions)(\/|$)/.test(path || ''); }
+    function appRoute(path){ return /^\/(me|creator|brand|release|project|workspace|messages|saved|rewards|dashboard|start|shop|waitlist|podcast|product|get-featured|submissions|play)(\/|$)/.test(path || ''); }
     function settle(e){
       if (!e || !e.viewTransition) return;
       try {

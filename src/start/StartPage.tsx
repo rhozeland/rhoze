@@ -122,11 +122,11 @@ export default function StartPage({ embedded = false }: { embedded?: boolean }) 
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
   const backToDashboard = () => { setActiveProject(null); setTab("dashboard"); window.scrollTo({ top: 0, behavior: "smooth" }); };
-  const goBuild = () => { window.location.assign("/create.html"); };
+  const goBuild = () => { window.location.assign("/start"); };
 
   // The old in-workspace Build wizard was replaced by the dedicated Create project flow.
   useEffect(() => {
-    if (tab === "build") window.location.assign("/create.html");
+    if (tab === "build") window.location.assign("/start");
   }, [tab]);
 
   const projectPane = activeProject && (

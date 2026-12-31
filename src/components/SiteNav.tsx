@@ -9,7 +9,7 @@ import { GlassSurface } from "@/design/GlassSurface";
 
 // Shared header (design spec section 5). public/shared.js builds the same markup for static pages.
 const ICON = { size: 20, strokeWidth: 1.75, "aria-hidden": true } as const;
-const CREATE = "/create.html?new=1";
+const CREATE = "/start";
 type Props = { extra?: ReactNode; signIn?: () => void; signedIn?: boolean; flux?: boolean };
 // Work, Shop and About. The podcast lives on the About page. RhozeOS stays in the footer, not this bar.
 const links = [
@@ -162,6 +162,7 @@ export default function SiteNav({ extra, signIn, signedIn = false, flux = false 
           <a href="/me"><CircleUser size={16} strokeWidth={1.75} aria-hidden="true" />My profile</a>
           <a href={CREATE}><Plus size={16} strokeWidth={1.75} aria-hidden="true" />Start a project</a>
           <a href="/messages"><MessageCircle size={16} strokeWidth={1.75} aria-hidden="true" />Messages</a>
+          {/* Submissions live in the account menu, not the public sheet. */}
           <a href="/submissions"><FolderKanban size={16} strokeWidth={1.75} aria-hidden="true" />My submissions</a>
           {teamRole && <a href="/team.html#/"><Users size={16} strokeWidth={1.75} aria-hidden="true" />{teamRole === "admin" ? "Admin" : "Team portal"}</a>}
           <button type="button" onClick={signOut}><LogOut size={16} strokeWidth={1.75} aria-hidden="true" />Sign out</button>
@@ -173,7 +174,7 @@ export default function SiteNav({ extra, signIn, signedIn = false, flux = false 
     // Quiet Play row. The walkable house stays a menu link, not a homepage card.
     { key: "play", node: (i) => <a className="rz-sheet-row" style={{ "--i": i } as CSSProperties} href="/play" onClick={() => setOpen(false)}><Play size={24} strokeWidth={1.75} aria-hidden="true" />Play</a> },
     { key: "start", node: (i) => <a className="rz-sheet-row" style={{ "--i": i } as CSSProperties} href="/start" onClick={() => setOpen(false)}><Plus size={24} strokeWidth={1.75} aria-hidden="true" />Start a project</a> },
-    { key: "submissions", node: (i) => <a className="rz-sheet-row" style={{ "--i": i } as CSSProperties} href="/submissions"><FolderKanban size={24} strokeWidth={1.75} aria-hidden="true" />My submissions</a> },
+    // Signed-in people open submissions from the account menu or their profile, not this sheet.
     ...(isSignedIn ? [
       { key: "profile", node: (i: number) => <a className="rz-sheet-row" style={{ "--i": i } as CSSProperties} href="/me"><CircleUser size={24} strokeWidth={1.75} aria-hidden="true" />Profile</a> },
     ] : []),
@@ -184,7 +185,7 @@ export default function SiteNav({ extra, signIn, signedIn = false, flux = false 
   const tabs = [
     { href: "/discover.html", label: "Work", icon: LayoutGrid },
     { href: "/about.html", label: "About", icon: Info },
-    { href: CREATE, label: "Create", icon: Plus },
+    { href: CREATE, label: "Start", icon: Plus },
     { href: "/messages", label: "Messages", icon: MessageCircle },
     { href: "/me", label: "Profile", icon: CircleUser },
   ];

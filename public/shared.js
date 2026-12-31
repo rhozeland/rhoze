@@ -633,7 +633,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
     var pill = NAV.map(function(n){
       return '<a class="rz-ib rz-ib-text" href="' + n[2] + '"' + cur(n[2]) + '>' + ic(n[0], 16) + '<span class="rz-nav-label">' + n[1] + '</span></a>';
     }).join('');
-    var projectStart = rzCinemaHome ? '/start' : '/create.html?new=1';
+    var projectStart = '/start';
     var cachedPhoto = '';
     var cachedName = '';
     try { cachedPhoto = sessionStorage.getItem('rz-nav-avatar') || ''; cachedName = sessionStorage.getItem('rz-nav-name') || ''; } catch (e) {}
@@ -660,9 +660,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
     // Quiet Play row. The walkable house stays a menu link, not a homepage card.
     rows.push(['play', 'Play', '/play', false]);
     rows.push(['create', 'Start a project', '/start', false]);
-    rows.push(['projects', 'My submissions', '/submissions', false]);
-    // The homepage sheet lists the project button, then Create, and stops there. No second bar at the bottom.
-    if (document.documentElement.classList.contains('rz-paper')) rows.push(['projects', 'Create', '/create.html', false]);
+    // Signed-out visitors do not see My submissions. Signed-in people open it from the account menu.
     if (sess) rows.push(['profile', 'Profile', '/me', false]);
     var sheet = document.createElement('div');
     sheet.className = 'rz-sheet'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-label', 'Menu');
@@ -701,7 +699,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
     if (!sess) return;
     // The paper homepage already has a menu. A second bar along the bottom would repeat it.
     if (document.documentElement.classList.contains('rz-paper')) return;
-    var tabs = [['work', 'Work', '/discover.html'], ['about', 'Story', '/about.html'], ['create', 'Create', '/create.html?new=1'], ['messages', 'Messages', '/messages'], ['profile', 'Profile', '/me']];
+    var tabs = [['work', 'Work', '/discover.html'], ['about', 'Story', '/about.html'], ['create', 'Start', '/start'], ['messages', 'Messages', '/messages'], ['profile', 'Profile', '/me']];
     var bar = document.createElement('nav');
     bar.className = 'rz-tabbar'; bar.setAttribute('aria-label', 'Quick navigation');
     bar.innerHTML = tabs.map(function(t){ return '<a href="' + t[2] + '"' + cur(t[2]) + '>' + ic(t[0], 20) + '<span>' + t[1] + '</span></a>'; }).join('');
@@ -751,8 +749,8 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
       f.innerHTML = '<div class="rz-ft-cols">'
         + '<div><a class="rz-brand" href="/" aria-label="Rhozeland home"><img class="rz-logo-l" src="/images/logo-black.webp" width="1099" height="1049" alt="" /><img class="rz-logo-d" src="/images/logo-white.webp" width="1099" height="1049" alt="" /><span>Rhozeland</span></a><p class="rz-ft-mission">Toronto content house. Video and content for brands, artists and culture.</p></div>'
         + '<nav class="rz-ft-links" aria-label="Footer">' + FOOT.map(function(n){ return '<a href="' + n[2] + '">' + ic(n[0], 20) + n[1] + '</a>'; }).join('')
-        + '<a href="/play">Play</a>'
-        + '<a href="https://rhozeland.app" target="_blank" rel="noopener">RhozeOS</a></nav>'
+        + '<a href="/play">' + ic('play', 20) + 'Play</a>'
+        + '<a href="https://rhozeland.app" target="_blank" rel="noopener">' + ic('rhozeos', 20) + 'RhozeOS</a></nav>'
         + '<div class="rz-ft-contact"><div class="rz-ft-social"><a class="rz-ib" href="https://www.instagram.com/rhozeland/" target="_blank" rel="noopener" aria-label="Instagram">' + ic('instagram', 20) + '</a><a class="rz-ib" href="https://www.youtube.com/@Rhozeland" target="_blank" rel="noopener" aria-label="YouTube">' + ic('youtube', 20) + '</a><a class="rz-ib" href="https://www.tiktok.com/@rhozeland" target="_blank" rel="noopener" aria-label="TikTok">' + ic('music', 20) + '</a></div>'
         + '<a class="rz-ft-mail" href="mailto:collab@rhozeland.com">collab@rhozeland.com</a></div></div>'
         + '<div class="rz-ft-bottom"><span class="rz-ft-copy">\u00a9 2026 Rhozeland</span><a class="rz-ft-team" href="/team.html#/portal">Team</a></div>';
@@ -782,7 +780,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
     if (/^\/work\/?$/.test(location.pathname) && !document.getElementById('projectsGrid')) { location.replace('/discover.html' + location.search); return; } // /work alias when the host serves the home page for it
     document.querySelectorAll('a[href="/projects.html"]').forEach(function(a){ a.href='/discover.html'; if (/^(Featured Projects|Projects|Work)$/.test(a.textContent.trim())) a.textContent='Discover'; });
     // A leftover nav label is pointed at the intake form and renamed on screen.
-    document.querySelectorAll('a').forEach(function(a){ if (/^Book a project$/i.test(a.textContent.trim())) { a.href='/create.html?new=1'; a.textContent='Start a project'; } });
+    document.querySelectorAll('a').forEach(function(a){ if (/^Book a project$/i.test(a.textContent.trim())) { a.href='/start'; a.textContent='Start a project'; } });
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',normalize); else normalize();
 })();

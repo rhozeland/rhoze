@@ -18,6 +18,11 @@
   if (path === "/auth") location.replace("/auth.html" + location.search + location.hash);
   // /play is its own entry. Opening it from the homepage shell would paint the magazine first.
   if (path === "/play") location.replace("/play.html" + location.search + location.hash);
+  // Old Create links start a project. A draft id still opens the editor.
+  if ((path === "/create" || path === "/create.html") && !new URLSearchParams(location.search).get("draft")) {
+    location.replace("/start");
+    return;
+  }
 })();
 </script>
 <script>if(/^\/release\/[^/]+/.test(location.pathname)||/^\/discover\/?$/.test(location.pathname)||/^\/project\/[^/]+/.test(location.pathname)||/^\/workspace(\/[^/]+)?\/?$/.test(location.pathname)||/^\/product\/[^/]+/.test(location.pathname)||/^\/(creator|brand)\/[^/]+/.test(location.pathname)||/^\/(saved|messages|rewards|waitlist|me|dashboard|start|shop)\/?$/.test(location.pathname)||/^\/start\//.test(location.pathname)||/^\/podcast(\/[^/]+)?\/?$/.test(location.pathname)){document.documentElement.classList.add("release-mode");}</script><style>html.release-mode{background:#0d0d10}html.release-mode body>*:not(#release-root):not(#discover-root):not(#profile-root):not(.wallet-adapter-modal):not(.rz-os-back):not(script){display:none!important}</style>
@@ -3035,7 +3040,7 @@
       </a>
       <div class="figma-nav-links" aria-label="Homepage sections">
         <a href="/discover.html">Discover</a>
-        <a href="/create.html">Create</a>
+        <a href="/start">Start a project</a>
         <a href="/rewards">Rewards</a>
       </div>
 
@@ -3075,8 +3080,8 @@
     </div>
 
     <div class="nav-tabs" role="navigation" aria-label="Rhozeland sections">
-      <a class="nav-tab" href="#" data-inline-nav="__home">Create</a>
-      <a class="nav-tab" href="/create.html">Build</a>
+      <a class="nav-tab" href="#" data-inline-nav="__home">Home</a>
+      <a class="nav-tab" href="/start">Start a project</a>
       <a class="nav-tab nav-tab-staff" id="rTeamTab" href="#team" data-inline-nav="team" hidden>Admin</a>
     </div>
 

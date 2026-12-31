@@ -196,7 +196,9 @@ describe("cover manifest", () => {
     expect(home).not.toContain("Walk the house");
     expect(readFileSync("src/homepage-workspace-main.tsx", "utf8")).not.toContain("play-entry-main");
     expect(readFileSync("public/shared.js", "utf8")).toContain("['play', 'Play', '/play', false]");
-    expect(readFileSync("public/shared.js", "utf8")).toContain('<a href="/play">Play</a>');
+    expect(readFileSync("public/shared.js", "utf8")).toContain("Play</a>");
+    expect(readFileSync("public/shared.js", "utf8")).not.toContain("My submissions', '/submissions'");
+    expect(readFileSync("src/components/SiteNav.tsx", "utf8")).not.toContain('href="/submissions"><FolderKanban size={24}');
     expect(readFileSync("src/components/SiteNav.tsx", "utf8")).toContain('href="/play"');
     // Theme persists from the saved choice or the OS, and the review URL still forces dark.
     expect(readFileSync("public/rz-theme.js", "utf8")).toContain("theme-override");
@@ -207,6 +209,11 @@ describe("cover manifest", () => {
     expect(readFileSync("public/rz-fx.css", "utf8")).toContain("html.dark canvas.spectrum-bg");
     expect(readFileSync("public/site-nav.css", "utf8")).toContain("html.dark.release-mode header.site-nav.rz-hd.is-stuck::before");
     expect(readFileSync("src/components/SiteFooter.tsx", "utf8")).toContain('href="/play"');
+    // Play and RhozeOS carry the same footer icons as Work, Shop, and About.
+    expect(readFileSync("src/components/SiteFooter.tsx", "utf8")).toContain("<Play {...ICON} />Play");
+    expect(readFileSync("src/components/SiteFooter.tsx", "utf8")).toContain("<Orbit {...ICON} />");
+    expect(readFileSync("public/shared.js", "utf8")).toContain("ic('play', 20) + 'Play</a>'");
+    expect(readFileSync("public/shared.js", "utf8")).toContain("ic('rhozeos', 20) + 'RhozeOS</a></nav>'");
     expect(home).not.toContain("/home/concept-b/cafe-drambuie.mp4");
     // Homepage stills skip the crowd frame with hand signs.
     expect(home).not.toContain("/covers/house-of-horror-2026-16x9.webp");

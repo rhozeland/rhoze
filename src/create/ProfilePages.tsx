@@ -312,6 +312,8 @@ export function CreatorProfile({ slug }: { slug: string }) {
 
             <ProfileSections>
             <ProfileProjects projects={projects} owner={isSelf} initialDrafts={isSelf ? drafts : []} />
+            {/* Owner tab sits with Projects and Liked projects. The full list stays on /submissions. */}
+            {isSelf && <section className="rz-pf-sec"><h2>My submissions</h2><p>Projects and Get Featured applications you sent.</p><a className="rz-btn pri" href="/submissions">Open my submissions</a></section>}
             {c.user_id && <LikedProjects userId={c.user_id} />}
 
             {!fan && samples.length > 0 && <section className="rz-pf-sec"><h2>Work samples</h2>
@@ -547,6 +549,7 @@ export function BrandProfile({ slug }: { slug: string }) {
 
             <ProfileSections>
             <ProfileProjects projects={rels} owner={isSelf} initialDrafts={isSelf ? drafts : []} />
+            {isSelf && <section className="rz-pf-sec"><h2>My submissions</h2><p>Projects and Get Featured applications you sent.</p><a className="rz-btn pri" href="/submissions">Open my submissions</a></section>}
             {collabs.length > 0 && <section className="rz-pf-sec" id="collaborations"><h2>Collaborations</h2>
               <div className="rz-feed">{collabs.map((c) => (
                 <a key={c.slug} className="rz-feed-card" href={`/project/${c.slug}`}>

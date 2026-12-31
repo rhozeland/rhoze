@@ -22,7 +22,7 @@ export default function SpotlightCard({ pin, onClose }: { pin: GlobePin; onClose
           <Button variant="outline" asChild><a href={pin.href}>
             View {pin.kind === "release" ? "project" : "profile"}
           </a></Button>
-          <Button variant="outline" asChild><a href="/create.html?new=1">
+          <Button variant="outline" asChild><a href="/start">
             Start a project
           </a></Button>
         </div>

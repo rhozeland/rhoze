@@ -29,7 +29,7 @@ export const PASS_BADGES = [
 
 export type RedeemRow = { title: string; note: string; status: "live" | "soon"; href?: string; cta?: string };
 export const REDEEM: RedeemRow[] = [
-  { title: "Project call credits", note: "Points turn into credits that cover a 20-minute project call with the team, booked from your project.", status: "live", href: "/create.html", cta: "Open your projects" },
+  { title: "Project call credits", note: "Points turn into credits that cover a 20-minute project call with the team, booked from your project.", status: "live", href: "/start", cta: "Open your projects" },
   { title: "Merch discounts", note: "Points toward pieces in the shop. Checkout is card payment for now.", status: "soon" },
   { title: "Referral rewards", note: "Points for bringing collaborators in.", status: "soon" },
 ];

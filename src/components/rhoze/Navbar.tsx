@@ -165,7 +165,7 @@ const Navbar = () => {
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-mint text-sm font-semibold text-primary-foreground hover:opacity-90 transition-opacity"
           >
             <Sparkles size={15} />
-            <span>Build</span>
+            <span>Start a project</span>
           </a>
         </div>
 
@@ -201,7 +201,7 @@ const Navbar = () => {
             className="mt-3 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-mint text-sm font-semibold text-primary-foreground"
           >
             <Sparkles size={15} />
-            Build
+            Start a project
           </a>
         </motion.div>
       )}

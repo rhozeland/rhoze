@@ -1,4 +1,4 @@
-import { LayoutGrid, ShoppingBag, Info, Instagram, Youtube, Music } from "lucide-react";
+import { LayoutGrid, ShoppingBag, Info, Instagram, Youtube, Music, Play, Orbit } from "lucide-react";
 
 // Shared footer (design spec section 6). public/shared.js builds the same markup for static pages.
 const ICON = { size: 20, strokeWidth: 1.75, "aria-hidden": true } as const;
@@ -25,9 +25,9 @@ export default function SiteFooter() {
         </div>
         <nav className="rz-ft-links" aria-label="Footer">
           {links.map(({ href, label, icon: Icon }) => <a key={href} href={href}><Icon {...ICON} />{label}</a>)}
-          {/* Quiet Play text link. The homepage no longer carries the Walk the house card. */}
-          <a href="/play">Play</a>
-          <a href="https://rhozeland.app" target="_blank" rel="noopener">{appLabel}</a>
+          {/* Play and RhozeOS use the same icon row as Work, Shop, and About. */}
+          <a href="/play"><Play {...ICON} />Play</a>
+          <a href="https://rhozeland.app" target="_blank" rel="noopener"><Orbit {...ICON} />{appLabel}</a>
         </nav>
         <div className="rz-ft-contact">
           <div className="rz-ft-social">

@@ -154,7 +154,7 @@ export default function ProjectWorkspace({ r, onSaved, activeTab, onTabChange, e
     try {
       const { data } = await supabase.functions.invoke("pumpfun-coin", { body: { mint: m } });
       if (data?.ticker) setTicker((t) => t || data.ticker);
-      else setCoinErr("Coin not found yet — you can still save the address.");
+      else setCoinErr("Coin not found yet. You can still save the address.");
     } catch { setCoinErr("Couldn't look up that coin right now."); }
     setCoinBusy(false);
   };
@@ -192,14 +192,14 @@ export default function ProjectWorkspace({ r, onSaved, activeTab, onTabChange, e
           <label>Cultural context<textarea className="rz-in" value={context} maxLength={10000} rows={4} onChange={(e) => setContext(e.target.value)} /></label>
           <label>Rhozeland's contribution<textarea className="rz-in" value={contribution} maxLength={10000} rows={4} onChange={(e) => setContribution(e.target.value)} /></label>
           <label>Original work / source link<input className="rz-in" type="url" value={source} onChange={(e) => setSource(e.target.value)} placeholder="https://" /></label>
-          <label>Media &amp; links <small>— one per line: YouTube, Vimeo, Spotify, SoundCloud, images, Instagram, TikTok, Eventbrite, Luma, your site</small><textarea className="rz-in" value={mediaLinks} rows={4} onChange={(e) => setMediaLinks(e.target.value)} placeholder={"https://youtu.be/…\nhttps://lu.ma/…"} /></label>
+          <label>Media &amp; links <small>One per line: YouTube, Vimeo, Spotify, SoundCloud, images, Instagram, TikTok, Eventbrite, Luma, your site</small><textarea className="rz-in" value={mediaLinks} rows={4} onChange={(e) => setMediaLinks(e.target.value)} placeholder={"https://youtu.be/…\nhttps://lu.ma/…"} /></label>
           <div className="rz-ws-save"><Button variant="outline" className="rz-btn pri" disabled={busy || !title.trim()} onClick={() => save()}>Save details</Button><Button variant="outline" className="rz-btn" asChild><a href={`/create.html?draft=${r.id}`}>Edit all details</a></Button></div>
         </div>
       )}
 
       {tab === "plan" && (
         <div>
-          <div className="rz-ws-panel-head"><h3>Plan — roadmap &amp; deliverables</h3><PublicSwitch sectionKey="plan" label="Plan" /></div>
+          <div className="rz-ws-panel-head"><h3>Plan, roadmap and deliverables</h3><PublicSwitch sectionKey="plan" label="Plan" /></div>
           {milestones.map((m, i) => (
             <div className="rz-ws-milestone" key={m.id ?? i}>
               <input type="checkbox" checked={!!m.done} onChange={(e) => updateMilestone(i, { done: e.target.checked })} aria-label={`Mark milestone ${i + 1} done`} style={{ marginTop: ".4rem" }} />

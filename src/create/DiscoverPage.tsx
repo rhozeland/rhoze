@@ -36,7 +36,7 @@ type Filter = (typeof FILTERS)[number];
 
 const EMPTY_LABEL: Record<Filter, string> = {
   "Open roles": "No open roles yet.",
-  "All": "No projects yet — create one",
+  "All": "No projects yet. Create one",
   "Music": "No music projects yet.",
   "Film & Video": "No film or video projects yet.",
   "Art & Design": "No art or design projects yet.",

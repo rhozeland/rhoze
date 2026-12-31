@@ -57,6 +57,7 @@ html.tl-history{scroll-padding-top:0}
 .ab-chapter-media{min-width:0;display:grid;gap:28px}
 
 .ab-stage img,.ab-still img,.ab-card img,.ab-close-still img{display:block;width:100%;height:auto;object-fit:cover;border-radius:16px}
+/* Album covers and the cassette stay fully visible inside the square frame. */
 .ab-stage.is-art,.ab-card.is-art .ab-frame,.ab-still.is-art{background:#F4F6F7}
 .ab-stage.is-art img,.ab-card.is-art img,.ab-stage.is-art .tl-face img,.ab-still.is-art img{object-fit:contain;background:#F4F6F7;aspect-ratio:1/1;height:auto}
 .ab-close-still{max-width:none}

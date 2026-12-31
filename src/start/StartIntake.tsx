@@ -33,11 +33,34 @@ export default function StartIntake() {
     const index = wanted && steps.includes(wanted) ? steps.indexOf(wanted) : 0;
     return { draft, index, done: "" as const };
   }, []);
-  const saved = useMemo(() => demoBoot ?? (function () { try { return { ...readSaved(localStorage.getItem(KEY)), done: "" as const }; } catch { return { ...readSaved(null), done: "" as const }; } })(), [demoBoot]);
+  const saved = useMemo(() => demoBoot ?? (function () {
+    try {
+      const base = readSaved(localStorage.getItem(KEY));
+      // Homepage starter writes the first answers here, then this flow continues them.
+      const raw = sessionStorage.getItem("rz-home-start");
+      if (!raw) return { ...base, done: "" as const };
+      const home = JSON.parse(raw) as { make?: string; when?: string; budget?: string; amount?: string; name?: string; email?: string };
+      sessionStorage.removeItem("rz-home-start");
+      const category = home.make === "Film" ? "Film & Video" : home.make === "Campaign" ? "Brand campaigns" : home.make === "Merch" ? "Fashion" : "";
+      const draft = {
+        ...base.draft,
+        title: base.draft.title || home.make || "",
+        creatorName: home.name || base.draft.creatorName,
+        making: base.draft.making || [home.make, home.when, home.budget].filter(Boolean).join(". "),
+        categories: category ? [category] : base.draft.categories,
+        timing: home.when || base.draft.timing,
+        budget: home.amount || base.draft.budget,
+        budgetUnsure: home.budget === "Not sure",
+      };
+      if (home.email) sessionStorage.setItem("rz-home-email", home.email);
+      localStorage.setItem(KEY, JSON.stringify({ draft, index: 0, flow: 2 }));
+      return { draft, index: 0, done: "" as const };
+    } catch { return { ...readSaved(null), done: "" as const }; }
+  })(), [demoBoot]);
   const sentPath = typeof location !== "undefined" && (location.pathname.includes("brief-sent") || location.hash.includes("brief-sent"));
   const [d, setD] = useState<Draft>(saved.draft);
   const [index, setIndex] = useState(saved.index);
-  const [ideaPart, setIdeaPart] = useState<"title" | "making">(saved.draft.title.trim() && !saved.draft.making.trim() ? "making" : "title");
+  const [ideaPart, setIdeaPart] = useState<"title" | "making">(saved.draft.title.trim() && saved.draft.making.trim() ? "making" : saved.draft.title.trim() && !saved.draft.making.trim() ? "making" : "title");
   const [dir, setDir] = useState(1);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [help, setHelp] = useState(false);
@@ -141,7 +164,7 @@ export default function StartIntake() {
     setBusy(true); setErrors({});
     const token = localStorage.getItem("rz_release_token") || crypto.randomUUID().replace(/-/g, "") + crypto.randomUUID().replace(/-/g, "").slice(0, 8);
     localStorage.setItem("rz_release_token", token);
-    const email = sessionEmail;
+    const email = sessionEmail || sessionStorage.getItem("rz-home-email") || "";
     const answers = publicAnswers(d);
     const payload = {
       intent: d.intent || "create",

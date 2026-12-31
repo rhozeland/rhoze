@@ -54,7 +54,7 @@ export default function CheckoutReturn() {
     <div className="min-h-screen bg-background text-foreground flex items-center justify-center p-6">
       <div className="max-w-md w-full text-center space-y-5">
         <div className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Rhozeland</div>
-        <h1 className="text-2xl font-semibold">Payment received — thank you.</h1>
+        <h1 className="text-2xl font-semibold">Payment received. Thank you.</h1>
 
         {outcome?.project_code ? (
           <div className="rounded-2xl border border-border bg-card p-5 space-y-3 text-left">
@@ -67,7 +67,7 @@ export default function CheckoutReturn() {
               {copied ? <Check size={16} className="text-emerald-500" /> : <Copy size={16} className="text-muted-foreground" />}
             </button>
             <p className="text-xs text-muted-foreground">
-              Save this code. Create a free account, then redeem it to access your project portal — see invoices, manage your subscription, and track credits.
+              Save this code. Create a free account, then redeem it to access your project portal to see invoices, manage your subscription, and track credits.
             </p>
             <a href="/team.html#/client?code=" onClick={(e) => { e.preventDefault(); window.location.href = `/team.html#/client?code=${encodeURIComponent(outcome.project_code!)}`; }} className="block text-center bg-primary text-primary-foreground rounded-lg py-2 text-sm font-medium">
               Open client portal

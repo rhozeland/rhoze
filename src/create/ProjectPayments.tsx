@@ -35,7 +35,7 @@ export default function ProjectPayments({ r }: { r: any }) {
   useEffect(() => {
     load().then(() => {
       if (new URLSearchParams(location.search).get("paid") === "1") {
-        setMsg("Payment received — confirming…");
+        setMsg("Payment received. Confirming…");
         let n = 0;
         const t = setInterval(async () => { n++; await load(); if (n >= 5) { clearInterval(t); setMsg(""); } }, 3000);
       }
@@ -62,7 +62,7 @@ export default function ProjectPayments({ r }: { r: any }) {
     setBusy(true);
     const { error } = await (supabase.rpc as any)("release_approve_milestone", { p_milestone_id: m.id });
     setBusy(false);
-    setMsg(error ? (error.message.includes("assign") ? "Assign collaborators and save before approving." : "Couldn't approve this milestone.") : "Approved — payouts are queued for Rhozeland.");
+    setMsg(error ? (error.message.includes("assign") ? "Assign collaborators and save before approving." : "Couldn't approve this milestone.") : "Approved. Payouts are queued for Rhozeland.");
     load();
   };
   const fetchClientSecret = async () => {
@@ -122,7 +122,7 @@ export default function ProjectPayments({ r }: { r: any }) {
 
       <div className="rz-pay-card">
         <div className="rz-pay-head"><strong>Schedule</strong></div>
-        {dated.length ? <ul className="rz-pay-payouts">{dated.map((m) => <li key={m.id}>{new Date(m.due_date + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" })} — {m.title || `Milestone ${m.position + 1}`}</li>)}</ul>
+        {dated.length ? <ul className="rz-pay-payouts">{dated.map((m) => <li key={m.id}>{new Date(m.due_date + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" })}, {m.title || `Milestone ${m.position + 1}`}</li>)}</ul>
           : <p className="rz-ws-note">Set due dates above to build the schedule.</p>}
         {dated.length > 0 && <Button variant="outline" className="rz-btn" onClick={downloadIcs}>Add to calendar (Google, Apple, Outlook)</Button>}
       </div>

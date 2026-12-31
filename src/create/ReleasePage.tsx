@@ -443,7 +443,7 @@ function ReleaseInner({ slug, connErr, setConnErr }: { slug: string; connErr: bo
             {show("unlocks") && <>
             {holdMsg === "holds" && (
               <p className="rz-note" style={{ marginTop: "1.2rem", padding: ".8rem 1rem", border: "1px solid hsl(var(--line))", borderRadius: 12 }}>
-                You hold {ticker ? "$" + ticker : "the coin"} — your unlocks are below
+                You hold {ticker ? "$" + ticker : "the coin"}. Your unlocks are below
               </p>
             )}
             {holdMsg === "none" && (

@@ -38,7 +38,7 @@ export function CreatorPass({ userId }: { userId: string }) {
       <div className="rz-pass-level"><span>{level.title} <b>Level {level.level}</b></span><strong>{p ? Number(p.xp).toLocaleString() : "…"} XP</strong></div>
       <progress max={100} value={p ? level.progress : 0} aria-label="Progress to next level" />
       <small>{p ? level.next === null ? "Highest level reached" : `${level.remaining} XP to Level ${level.level + 1}` : "Loading your progress…"}</small>
-      <div className="rz-pass-stats"><div><Folder size={19}/><b>{p?.projects ?? "—"}</b><span>Projects</span></div><div><Heart size={19}/><b>{p?.likes ?? "—"}</b><span>Supported</span></div><div><Users size={19}/><b>{p?.applications ?? "—"}</b><span>Applications</span></div><div><Zap size={19}/><b>{p?.contributions ?? "—"}</b><span>Contributions</span></div></div>
+      <div className="rz-pass-stats"><div><Folder size={19}/><b>{p?.projects ?? "-"}</b><span>Projects</span></div><div><Heart size={19}/><b>{p?.likes ?? "-"}</b><span>Supported</span></div><div><Users size={19}/><b>{p?.applications ?? "-"}</b><span>Applications</span></div><div><Zap size={19}/><b>{p?.contributions ?? "-"}</b><span>Contributions</span></div></div>
       <div className="rz-pass-badges">{p && earnedBadges(p).map(b => <span key={b}><Sparkles size={13}/>{b}</span>)}{p && !p.contributions && <small>Your first contribution starts your collection.</small>}</div>
     </>}
     <footer><a href="/me?settings=1">Edit profile <ArrowUpRight size={14}/></a><a href="/discover.html">Discover projects <ArrowUpRight size={14}/></a></footer>

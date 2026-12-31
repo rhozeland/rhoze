@@ -52,6 +52,9 @@ describe("cover manifest", () => {
     expect(reelCss).not.toMatch(/@media \(max-width: 900px\)[\s\S]*\.scrub-name \{ display: none; \}/);
     // Right-side nav controls share a frosted pill so the account icon stays readable over the film.
     expect(reelCss).toContain("html.rz-paper header.site-nav.rz-hd .rz-hd-right");
+    // Desktop brand over the film uses the same frost, so the wordmark is never pale type on a clear bar.
+    expect(reelCss).toContain("html.rz-paper.rz-reel-over header.site-nav.rz-hd .rz-brand");
+    expect(reelCss).toContain("background: rgba(255, 255, 255, 0.92) !important;");
     // Index numbers stay readable on paper.
     expect(reelCss).toContain("color: rgba(35, 31, 32, 0.72);");
     expect(home).toContain("/home/concept-b/rising-phoenix.webp");

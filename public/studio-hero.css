@@ -158,10 +158,123 @@ html.dark.rz-paper .paper #homepage-title {
     width: 100%;
     flex-wrap: nowrap;
   }
-  /* Two pills share one row. Enter stays yellow, Start stays quiet. */
+  /* Enter the studio is the only hero pill. The glass card carries Sign in. */
   .studio-pill {
-    flex: 1 1 0;
+    flex: 0 1 auto;
   }
+}
+/* Frosted card. Light glass, ink type, one yellow accent. Readable on the lobby in both reviews. */
+.studio-card {
+  position: absolute;
+  /* Far corner, above the headline, so the lobby and the person stay visible. */
+  right: 18px;
+  bottom: 112px;
+  z-index: 5;
+  width: min(300px, calc(100% - 36px));
+  padding: 12px 12px 10px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.62);
+  background: rgba(244, 246, 247, 0.82);
+  color: #231F20;
+  box-shadow: 0 16px 40px rgba(22, 19, 20, 0.18);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  pointer-events: auto;
+}
+.studio-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.studio-card-kicker {
+  margin: 0;
+  font: 500 13px/1.2 Inter, Arial, sans-serif;
+}
+.studio-card-min {
+  border: 0;
+  background: transparent;
+  color: #231F20;
+  font: 500 12px/1 Inter, Arial, sans-serif;
+  cursor: pointer;
+}
+.studio-card-body { display: grid; gap: 8px; margin-top: 8px; }
+.studio-card.is-min { width: auto; padding: 8px 12px; border-radius: 999px; }
+.studio-card.is-min .studio-card-body { display: none; }
+.studio-card-news,
+.studio-card-project,
+.studio-card-points {
+  margin: 0;
+  color: #231F20;
+  font: 500 14px/1.35 Inter, Arial, sans-serif;
+  text-decoration: none;
+}
+/* Points sit in a small chip beside the project action. */
+.studio-card.is-signed .studio-card-points {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: rgba(35, 31, 32, 0.08);
+  font-size: 12px;
+}
+.studio-card-project span {
+  display: block;
+  margin-top: 2px;
+  font: 400 12px/1.3 Inter, Arial, sans-serif;
+  color: rgba(35, 31, 32, 0.72);
+}
+.studio-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.studio-card-signin {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: #FAE704;
+  color: #231F20 !important;
+  font: 500 13px/1 Inter, Arial, sans-serif;
+  text-decoration: none;
+}
+.studio-card-start {
+  color: #231F20;
+  font: 500 12px/1 Inter, Arial, sans-serif;
+}
+html.dark.rz-paper .studio-card {
+  background: rgba(244, 246, 247, 0.88);
+  color: #231F20;
+}
+@media (max-width: 900px) {
+  /* Compact card sits above the headline row, not over the middle of the studio. */
+  .studio-card {
+    left: 16px;
+    right: 16px;
+    bottom: 176px;
+    width: auto;
+    max-height: 120px;
+    padding: 8px 10px;
+    overflow: hidden;
+  }
+  .studio-card-body { gap: 6px; margin-top: 6px; }
+  .studio-card-kicker { font-size: 12px; }
+  .studio-card-news,
+  .studio-card-project {
+    font-size: 13px;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* Phone keeps one project line. The next step stays on the wider card. */
+  .studio-card-project .studio-card-next,
+  .studio-card-start { display: none; }
+  .studio-card-signin { min-height: 28px; padding: 0 10px; font-size: 12px; }
+  .studio-card.is-signed .studio-card-actions { justify-content: space-between; }
 }
 /* Phone homepage bar. Solid paper, logo left, menu right. Content starts under it. */
 @media (max-width: 900px) {

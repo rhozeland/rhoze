@@ -260,7 +260,7 @@ export default function StartPage({ embedded = false }: { embedded?: boolean }) 
                 Scope it in a form. Refine it with the concierge.
               </h1>
               <p className="mt-2 text-muted-foreground text-sm md:text-base">
-                Free scoping — no account needed. Drop the basics, unlock 5 AI concierge turns to sharpen the brief, then send it to the team.
+                Free scoping, no account needed. Drop the basics, unlock 5 AI concierge turns to sharpen the brief, then send it to the team.
               </p>
             </div>
           </section>

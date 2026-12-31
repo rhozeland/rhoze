@@ -28,7 +28,7 @@ const STEPS: StepDef[] = [
   {
     key: "desc",
     ask: (label) =>
-      `Hey — I'm your Rhozeland co-pilot. I already know you're looking to create ${label}. Tell me a little about what you have in mind.`,
+      `Hey, I'm your Rhozeland co-pilot. I already know you're looking to create ${label}. Tell me a little about what you have in mind.`,
     ack: "Got it, that gives me a picture to work from.",
     placeholder: "Tell your co-pilot about your project…",
     chips: (s) => [s],
@@ -37,7 +37,7 @@ const STEPS: StepDef[] = [
   {
     key: "goals",
     ask: () => "What are you hoping this project actually accomplishes?",
-    ack: "Noted — I'll keep that as the north star.",
+    ack: "Noted. I'll keep that as the north star.",
     placeholder: "What does success look like?",
     chips: (s) => [s],
     summary: "Goals",
@@ -53,7 +53,7 @@ const STEPS: StepDef[] = [
   {
     key: "budget",
     ask: () => "And roughly what budget are you working with? A range is fine.",
-    ack: "Thanks — that helps me right-size the build.",
+    ack: "Thanks. That helps me right-size the build.",
     placeholder: "e.g. around $3,000 CAD",
     chips: () => ["Flexible", "Under $2,000", "$2,000–$5,000", "$5,000+"],
     summary: "Budget",
@@ -61,7 +61,7 @@ const STEPS: StepDef[] = [
   {
     key: "notes",
     ask: () =>
-      "Last one: anything else I should know — references, locations, people involved, must-haves?",
+      "Last one: anything else I should know, like references, locations, people involved, must-haves?",
     ack: "Great. I've got everything I need to put an estimate together.",
     placeholder: "Anything else, or just say 'nothing else'",
     chips: () => ["Nothing else", "I have references to share", "Not sure yet"],
@@ -127,7 +127,7 @@ export default function CopilotQuestionnaire({
     if (editing) {
       onChange({ ...value, [editing]: text });
       push("user", text);
-      push("copilot", "Updated — I've swapped that into the brief.");
+      push("copilot", "Updated. I've swapped that into the brief.");
       setEditing(null);
       return;
     }
@@ -145,7 +145,7 @@ export default function CopilotQuestionnaire({
     const step = STEPS.find((s) => s.key === key)!;
     setEditing(key);
     setDraft(value[key]);
-    push("copilot", `Sure — let's revisit that. ${step.ask(label.toLowerCase())}`);
+    push("copilot", `Sure, let's revisit that. ${step.ask(label.toLowerCase())}`);
   };
 
   const filled = STEPS.filter((s) => value[s.key].trim());
@@ -267,7 +267,7 @@ export default function CopilotQuestionnaire({
       </div>
       {!done && value.desc.trim() && (
         <p className="text-xs text-muted-foreground text-center">
-          You can continue any time — I'll use what we've covered so far.
+          You can continue any time. I'll use what we've covered so far.
         </p>
       )}
     </div>

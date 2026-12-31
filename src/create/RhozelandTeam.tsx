@@ -15,7 +15,7 @@ export default function RhozelandTeam({ projectTitle }: { projectTitle: string }
       {TEAM.map(person => <article className="rz-studio-person" key={person.name}>
         <img src={`/images/team-${person.photo}.webp`} alt={person.name} />
         <div className="rz-studio-person-info"><h3>{person.name}</h3><p>{person.role}</p>{person.alias && <small>{person.alias}</small>}</div>
-        <Button asChild variant="outline" size="sm" className="rz-btn"><a aria-label={`Contact ${person.name}`} href={`mailto:collab@rhozeland.com?subject=${encodeURIComponent(`For ${person.name}${projectTitle.trim() ? ` — ${projectTitle.trim()}` : " — Project inquiry"}`)}`}><Mail size={14} />Contact</a></Button>
+        <Button asChild variant="outline" size="sm" className="rz-btn"><a aria-label={`Contact ${person.name}`} href={`mailto:collab@rhozeland.com?subject=${encodeURIComponent(`For ${person.name}${projectTitle.trim() ? `: ${projectTitle.trim()}` : ": Project inquiry"}`)}`}><Mail size={14} />Contact</a></Button>
       </article>)}
     </div>
   </section>;

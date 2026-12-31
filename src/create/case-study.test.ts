@@ -101,12 +101,13 @@ describe("RhozeOS stamp", () => {
 });
 
 describe("work grid", () => {
-  const rows = [{ slug: "a", category: "Commercials", sort: "2025-08-22" }, { slug: "b", category: "Music Videos", sort: "2026-07-01" }, { slug: "c", category: "Events & Experiences", sort: "2026-11-25" }, { slug: "d", category: "Events & Experiences", sort: "2023-06-23" }];
+  const rows = [{ slug: "a", category: "Commercials", sort: "2025-08-22" }, { slug: "b", category: "Films", sort: "2026-07-01" }, { slug: "c", category: "Events & Experiences", sort: "2026-11-25" }, { slug: "d", category: "Events & Experiences", sort: "2023-06-23" }];
   it("shows everything under All, newest first, and only the chosen category otherwise", () => {
     expect(filterWork(rows, "All").map((r) => r.slug)).toEqual(["c", "b", "a", "d"]);
     expect(filterWork(rows, "Events & Experiences").map((r) => r.slug)).toEqual(["c", "d"]);
     expect(filterWork(rows, "Commercials").map((r) => r.slug)).toEqual(["a"]);
-    expect([...WORK_CATEGORIES]).toEqual(["Commercials", "Music Videos", "Events & Experiences"]);
+    expect([...WORK_CATEGORIES]).toEqual(["Commercials", "Films", "Events & Experiences"]);
+    expect(filterWork([{ slug: "m", category: "music", sort: "2026-01-01" }], "Films").map((r) => r.slug)).toEqual(["m"]);
   });
   it("plays a hover clip only when the project has one, and renders only https event links", () => {
     expect(hoverClip({ video: "/videos/x.mp4", loop: true })).toBe("/videos/x.mp4");

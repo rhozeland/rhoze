@@ -410,7 +410,7 @@ function ProductDialog({
               >
                 {product.variants.map((row) => (
                   <option key={row.id} value={row.id}>
-                    {variantLabel(row.title) || product.title}{row.available ? "" : " — Sold out"}
+                    {variantLabel(row.title) || product.title}{row.available ? "" : ", Sold out"}
                   </option>
                 ))}
               </select>

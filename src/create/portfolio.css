@@ -18,7 +18,7 @@
 .rz-portfolio dd{margin-top:.25rem;overflow-wrap:anywhere}
 .rz-portfolio a{text-underline-offset:3px}.rz-portfolio header a{text-decoration:underline}
 .rz-portfolio-sidebar{min-width:0;border-left:1px solid hsl(var(--border));padding-left:24px}
-.rz-portfolio-media iframe,.rz-portfolio-cover{display:block;width:100%;aspect-ratio:16/9;border:0;object-fit:contain;background:hsl(var(--card));border-radius:6px;margin-bottom:12px}
+.rz-portfolio-media iframe,.rz-portfolio-cover{display:block;width:100%;aspect-ratio:16/9;border:0;object-fit:cover;background:hsl(var(--card));border-radius:6px;margin-bottom:12px}
 .rz-portfolio-sidebar .rz-project-points{display:flex;align-items:flex-start;flex-direction:column;gap:8px;border:0;padding:12px 0;margin:0;background:transparent}
 .rz-portfolio-token{border-top:1px solid hsl(var(--border));padding-top:1rem;margin-top:1rem}
 .rz-portfolio-token header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0}.rz-portfolio-token header span{font-size:.75rem;color:hsl(var(--mut))}

@@ -14,7 +14,7 @@ function ProductItem({product,detail=false}:{product:Product;detail?:boolean}){
  return <article className={detail?'rz-shop-detail':'rz-shop-product'}>
   <a href={`/product/${product.handle}`} className="rz-shop-image">{image&&<img src={image.url} alt={image.altText||product.title} loading="lazy"/>}</a>
   <div><a href={`/product/${product.handle}`}><h2>{product.title}</h2></a><p className={detail?'':'rz-shop-description'}>{product.description}</p>
-   <label className="rz-shop-option">{product.variants.nodes.length>1?'Choose an option':'Option'}<select aria-label={`Options for ${product.title}`} value={selected} onChange={e=>setSelected(e.target.value)}>{product.variants.nodes.map(v=><option key={v.id} value={v.id}>{v.title}{!v.availableForSale?' — Sold out':''}</option>)}</select></label>
+   <label className="rz-shop-option">{product.variants.nodes.length>1?'Choose an option':'Option'}<select aria-label={`Options for ${product.title}`} value={selected} onChange={e=>setSelected(e.target.value)}>{product.variants.nodes.map(v=><option key={v.id} value={v.id}>{v.title}{!v.availableForSale?', Sold out':''}</option>)}</select></label>
    <div className="rz-shop-buy"><strong>{variant&&money(variant.price)}</strong><Button variant="outline" className="rz-btn pri" disabled={busy||!variant?.availableForSale} onClick={()=>{if(variant)void add(variant.id);}}><Plus size={15}/>{variant?.availableForSale?'Add to cart':'Sold out'}</Button></div>
   </div>
  </article>;

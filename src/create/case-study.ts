@@ -107,10 +107,18 @@ export type CaseStudy = {
   eventLinks?: { label: string; href: string }[];
 };
 export type MoreCovered = { title: string; date?: string; venue?: string; href?: string };
-export const WORK_CATEGORIES = ["Commercials", "Music Videos", "Events & Experiences"] as const;
+export const WORK_CATEGORIES = ["Commercials", "Films", "Events & Experiences"] as const;
+/** Stored case-study keys and the old film label all land on the same public filter. */
+function workCategory(value?: string) {
+  const key = String(value || "").trim().toLowerCase();
+  if (key === "films" || key === "music" || /music\s*videos?/.test(key)) return "Films";
+  if (key === "commercials" || key === "commercial") return "Commercials";
+  if (key.includes("event")) return "Events & Experiences";
+  return String(value || "");
+}
 /** Work grid rows for one filter ("All" or a category), newest first. */
 export function filterWork<T extends { category?: string; sort?: string }>(rows: T[], filter: string): T[] {
-  return rows.filter((r) => filter === "All" || r.category === filter).sort((a, b) => String(b.sort || "").localeCompare(String(a.sort || "")));
+  return rows.filter((r) => filter === "All" || workCategory(r.category) === filter).sort((a, b) => String(b.sort || "").localeCompare(String(a.sort || "")));
 }
 /** The clip a Work card plays on hover: its landscape clip, or its own loop. Nothing when the project has neither. */
 export const hoverClip = (c: { clip?: string; video?: string; loop?: boolean }): string => c.clip || (c.loop && c.video) || "";

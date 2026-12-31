@@ -1,4 +1,4 @@
-// Home "Work" grid: commercials, music videos and events in one filterable grid, read from /case-studies.json as written.
+// Home "Work" grid: commercials, films and events in one filterable grid, read from /case-studies.json as written.
 import { forwardRef, useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { AnimatePresence, LayoutGroup, MotionConfig, motion } from "framer-motion";

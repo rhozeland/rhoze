@@ -278,7 +278,7 @@
 
         <div class="lb-info-grid">
           <div>
-            <div class="lb-tb-label" style="margin-bottom:8px;">Ways to earn <span style="text-transform:none; letter-spacing:0; color:hsl(var(--muted)); font-weight:500;">— tap a tier, hover any action</span></div>
+            <div class="lb-tb-label" style="margin-bottom:8px;">Ways to earn <span style="text-transform:none; letter-spacing:0; color:hsl(var(--muted)); font-weight:500;">Tap a tier, hover any action</span></div>
             <div class="lb-rules-tabs" role="tablist" id="lb-rules-tabs" style="margin-bottom:10px;">
               <button type="button" class="active" data-tier="quick">Quick wins</button>
               <button type="button" data-tier="create">Create</button>
@@ -326,7 +326,7 @@
               </tbody>
             </table>
             <div class="lb-pager" id="lb-pager" style="display:none;">
-              <span id="lb-pager-count">—</span>
+              <span id="lb-pager-count">-</span>
               <div class="pbtns">
                 <button type="button" id="lb-prev">Prev</button>
                 <button type="button" id="lb-next">Next</button>
@@ -424,7 +424,7 @@
             <div>
               <div class="lb-tb-label" style="margin-bottom:6px;">Your rank</div>
               <div class="lb-stats" id="lb-stats">
-                <div class="lb-stat"><div class="k">Rank</div><div class="v" id="lb-st-rank">—</div><div class="s" id="lb-st-rank-sub">of 0</div></div>
+                <div class="lb-stat"><div class="k">Rank</div><div class="v" id="lb-st-rank">-</div><div class="s" id="lb-st-rank-sub">of 0</div></div>
                 <div class="lb-stat"><div class="k">Weekly</div><div class="v" id="lb-st-weekly">0</div><div class="s">pts this week</div></div>
                 <div class="lb-stat"><div class="k">All-time</div><div class="v" id="lb-st-alltime">0</div><div class="s">pts total</div></div>
               </div>
@@ -548,7 +548,7 @@
         });
       }
       function fmtDate(d) {
-        if (!d) return "—";
+        if (!d) return "-";
         try { return new Date(d).toLocaleDateString(undefined, { month: "short", day: "numeric" }); } catch (e) { return d; }
       }
       function escapeHtml(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[c]; }); }
@@ -1146,7 +1146,7 @@
                 if ((sorted[i].username || "").toLowerCase() === handle.toLowerCase()) { idx = i; row = sorted[i]; break; }
               }
             }
-            $("lb-st-rank").textContent = idx >= 0 ? "#" + (idx + 1) : "—";
+            $("lb-st-rank").textContent = idx >= 0 ? "#" + (idx + 1) : "-";
             $("lb-st-rank-sub").textContent = "of " + total;
             $("lb-st-weekly").textContent = ((row && row.weekly_points) || 0).toLocaleString();
             $("lb-st-alltime").textContent = ((row && row.points) || 0).toLocaleString();

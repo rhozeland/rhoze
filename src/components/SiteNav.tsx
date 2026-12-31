@@ -116,8 +116,10 @@ export default function SiteNav({ extra, signIn, signedIn = false, flux = false 
     return () => data.subscription.unsubscribe();
   }, [signIn]);
   useEffect(() => {
-    // One bright look for everyone; no light/dark switch on public pages (same rule as shared.js).
-    if (!location.pathname.startsWith("/team")) document.documentElement.classList.remove("dark"); // the team portal keeps its own switch
+    // Most public pages stay light. About and the podcast keep the saved theme so both modes stay readable.
+    const path = location.pathname;
+    const keepsStoryTheme = path.startsWith("/about") || path.startsWith("/podcast");
+    if (!path.startsWith("/team") && !keepsStoryTheme) document.documentElement.classList.remove("dark"); // the team portal keeps its own switch
   }, []);
   useEffect(() => {
     // Glass while the bar is still on the opening picture. A solid pill once that picture is gone.

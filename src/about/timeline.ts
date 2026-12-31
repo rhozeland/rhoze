@@ -64,7 +64,7 @@ export function chapterLabel(era: Pick<TlChapter, "code" | "years">) {
 export const INTRO_LINES = [
   "Rhozeland started in Toronto in 2016 as a circle of friends.",
   "Hip-hop, basketball, and late-night sessions came first.",
-  "Ten years later, that same spirit drives a Toronto content house for artists, brands, and original worlds.",
+  "That same spirit now drives a Toronto content house for artists, brands, and original worlds.",
 ] as const;
 
 export const TIMELINE_INTRO = INTRO_LINES.join(" ");
@@ -95,7 +95,7 @@ export const ERAS: TlChapter[] = [
     title: "A circle of friends",
     rail: "Friends",
     layout: "bleed",
-    copy: "Before there was a company or a lease, there was a neighbourhood group in Toronto. Hip-hop, basketball, and freestyle sessions held them together. Making things side by side became the routine.",
+    copy: "A neighbourhood group in Toronto, held together by hip-hop, basketball, and freestyle sessions.",
     stage: {
       kind: "loop",
       src: `${bunny}/0c686880-5d8a-4b79-be48-12c2ca383339/play_1080p.mp4`,
@@ -127,7 +127,7 @@ export const ERAS: TlChapter[] = [
     rail: "Releases",
     layout: "albums",
     flip: true,
-    copy: "Sessions turned into finished records. In 2018, JulzMadeThisOne released Blast Processing and Sensimelia with the crew. On July 9, 2020, the group incorporated as Rhozeland Manifesto Design Inc. That October, Straightdizzy released Gotta Go featuring MARV.",
+    copy: "In 2018, JulzMadeThisOne released Blast Processing and Sensimelia. In 2020 the group incorporated, and Straightdizzy released Gotta Go featuring MARV.",
     stage: {
       kind: "still",
       src: "/about/ch02-blast-processing.webp",
@@ -175,7 +175,7 @@ export const ERAS: TlChapter[] = [
     title: "First creative home",
     rail: "First home",
     layout: "layers",
-    copy: "In 2021 the crew opened its first dedicated space on College St. Acoustic panels, monitors, and cloud lights made one room a shared home. That same year JulzMadeThisOne released 1998, with a yellow cassette run.",
+    copy: "In 2021 the crew opened its first space on College St. That same year JulzMadeThisOne released 1998.",
     stage: {
       kind: "loop",
       src: `${bunny}/409f5811-dda9-4e19-b02c-2447bbbd2580/play_720p.mp4`,
@@ -224,7 +224,7 @@ export const ERAS: TlChapter[] = [
     title: "Building the community",
     rail: "Community",
     layout: "night",
-    copy: "From 2023, open sessions and live rooms brought Toronto artists, engineers, and founders together. In May 2026 that community took a weekly shape with The Rhoze Podcast.",
+    copy: "From 2023, open sessions brought Toronto artists, engineers, and founders together. In 2026 that became The Rhoze Podcast.",
     // The 2026 community room matches this chapter's years. The documentary loop stays in the carousel.
     stage: {
       kind: "still",
@@ -284,7 +284,7 @@ export const ERAS: TlChapter[] = [
     title: "Becoming a content house",
     rail: "Content house",
     layout: "ink",
-    copy: "The in-house records grew into a Toronto content house. Runner's Club has four years of seasonal campaigns. Sefra for Cozal was shot in one day and passed 101,000 views. JSAL's concert used more than one camera. Toronto Blockchain Week ran for two days, with 17 stage sessions and a same-day social edit.",
+    copy: "The records grew into a Toronto content house. Toronto Blockchain Week ran for two days, with 17 stage sessions and a same-day social edit.",
     stage: {
       kind: "loop",
       src: `${bunny}/b8001745-d0c3-4a36-8d45-e9af7d101ba4/play_720p.mp4`,
@@ -364,7 +364,7 @@ export const ERAS: TlChapter[] = [
     rail: "Worlds",
     layout: "worlds",
     flip: true,
-    copy: "Rhozeland also builds original worlds it owns. In July 2025, Michael Lé showed Server Incognito at Inter/Access for Vector Festival. In 2026 the team built Solstalgia Mall, a playable liminal horror game set in a 1990s department-store mall.",
+    copy: "Rhozeland also builds original worlds. Server Incognito showed at Inter/Access in 2025. Solstalgia Mall followed in 2026.",
     stage: {
       kind: "loop",
       src: `${bunny}/ccebb470-cf86-4034-a49a-40a0f3fae0ab/play_720p.mp4`,
@@ -404,7 +404,7 @@ export const ERAS: TlChapter[] = [
     title: "Where Rhozeland is now",
     rail: "Now",
     layout: "close",
-    copy: "Ten years in, Rhozeland is a mobile Toronto content house. The team shoots, cuts, and delivers across the city, and still builds its own community and original worlds.",
+    copy: "Ten years in, Rhozeland still shoots, cuts, and builds its own community and original worlds in Toronto.",
     stage: {
       kind: "still",
       src: "/about/ch07-michael-vanshika-podcast.webp",
@@ -427,31 +427,3 @@ export const ERAS: TlChapter[] = [
     ],
   },
 ];
-
-// Featured cards name only the episode and the guest, so the compact row stays short.
-export const PODCAST_FEATURED = [
-  {
-    slug: "ep01-michael-vanshika",
-    src: "/about/pod-ep01-michael-vanshika.webp",
-    caption: "Ep. 01, Michael Lé and Vanshika Khanna",
-    alt: "Podcast thumbnail showing Vanshika Khanna and Michael Lé during the premiere episode of The Rhoze Podcast.",
-    width: 1600,
-    height: 900,
-  },
-  {
-    slug: "ep17-meesch",
-    src: "/about/pod-ep17-meesch.webp",
-    caption: "Ep. 17, Meesch",
-    alt: "Podcast thumbnail showing Meesch and Michael Lé for Episode 17 of The Rhoze Podcast.",
-    width: 1600,
-    height: 900,
-  },
-  {
-    slug: "ep20-carina",
-    src: "/about/pod-ep20-carina.webp",
-    caption: "Ep. 20, Carina",
-    alt: "Podcast thumbnail showing Michael Lé and Carina for Episode 20 of The Rhoze Podcast.",
-    width: 1600,
-    height: 900,
-  },
-] as const;

@@ -9,7 +9,7 @@ import {
   type MotionValue,
 } from "framer-motion";
 
-const settle = { duration: 0.55, ease: [0.16, 1, 0.3, 1] as const };
+const settle = { duration: 0.32, ease: [0.22, 1, 0.36, 1] as const };
 const tiltSpring = { stiffness: 280, damping: 26, mass: 0.32 };
 const enterSpring = { stiffness: 220, damping: 28, mass: 0.42 };
 
@@ -25,17 +25,17 @@ export function RailFill({ progress }: { progress: MotionValue<number> }) {
   return <motion.span style={{ scaleY: progress, transformOrigin: "top center" }} />;
 }
 
-/** Choreographed entrance: vertical glide and fade. Scale is skipped so full-bleed pictures stay edge to edge. */
+/** Quiet entrance: a short fade, with almost no travel, so the story stays still while you read. */
 export function Reveal({ children, className, delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
   const reduce = useReducedMotion();
   if (reduce) return <div className={className}>{children}</div>;
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y: 22 }}
+      initial={{ opacity: 0, y: 8 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "0px 0px -8% 0px" }}
-      transition={{ ...settle, delay }}
+      viewport={{ once: true, margin: "0px 0px -6% 0px" }}
+      transition={{ ...settle, delay: Math.min(delay, 0.04) }}
     >
       {children}
     </motion.div>

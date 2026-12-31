@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
-import { ERAS, INTRO_LINES, ORIGIN_FILM, PODCAST_FEATURED, TIMELINE_INTRO } from "./timeline";
+import { ERAS, INTRO_LINES, ORIGIN_FILM, TIMELINE_INTRO } from "./timeline";
 import { PODCAST } from "../podcast/catalog";
 
 const banned = /creative house|\bstudio\b|music video|part 1|part 2|rhozeos|indolestic|catacombs|saunoa|toronto wholesale meats|songwriting camp|—/i;
@@ -19,7 +19,6 @@ function walkMedia() {
       }
     }
   }
-  for (const card of PODCAST_FEATURED) stills.add(card.src);
   return { stills, videos };
 }
 
@@ -40,7 +39,7 @@ describe("about timeline", () => {
     expect(TIMELINE_INTRO.toLowerCase()).toContain("toronto content house");
     expect(TIMELINE_INTRO.toLowerCase()).toMatch(/artists|live events|worlds|brand/);
     expect(ERAS.map((era) => era.layout)).toEqual(["bleed", "albums", "layers", "night", "ink", "worlds", "close"]);
-    const blob = TIMELINE_INTRO + JSON.stringify(ERAS) + JSON.stringify(PODCAST_FEATURED);
+    const blob = TIMELINE_INTRO + JSON.stringify(ERAS);
     expect(blob).not.toMatch(banned);
     expect(blob).not.toMatch(removed);
     expect(blob).toContain("Blast Processing");
@@ -83,7 +82,19 @@ describe("about timeline", () => {
     expect(about).toContain("INTRO_LINES");
     expect(about).toContain("Ten years of making things together");
     expect(about).toContain("/podcast/${episode.slug}");
-    expect(about).toContain("All {episodeCount} episodes");
+    expect(about).toContain("Newest first");
+    expect(about).toContain("Oldest first");
+    expect(about).toContain("ab-pod-rail");
+    expect(about).toContain("is-dragging");
+    // A half-visible card hides its guest name, so the rail edge cannot cut the words.
+    expect(about).toContain("is-peek");
+    expect(readFileSync("src/about/about.css", "utf8")).toContain(".ab-pod-slot.is-peek");
+    // Pointer capture waits until the hand moves, so a card click can still open the player.
+    expect(about).toContain("setPointerCapture");
+    expect(about.indexOf("drag.moved = true")).toBeLessThan(about.indexOf("setPointerCapture"));
+    expect(readFileSync("src/about/about.css", "utf8")).toContain(".ab-pod-rail.is-dragging");
+    expect(about).not.toContain("PODCAST_FEATURED");
+    expect(about).not.toContain("ab-pod-all");
     expect(about).not.toContain("Every episode");
     expect(about).not.toContain('href="/podcast"');
     expect(about).not.toContain("Watch all");
@@ -106,6 +117,8 @@ describe("about timeline", () => {
     expect(about).toContain('data-tl-live');
     expect(about).toContain("<TimelineSpine");
     expect(about).toContain("carouselMedia");
+    expect(about).toContain("extras.length === 1");
+    expect(about).toContain("StillFigure");
     expect(about).toContain("chapterLabel");
     expect(about).toContain("{chapterLabel(era)}");
     // The College St. still is the chapter stage. The layered pair is the album and the cassette.
@@ -127,5 +140,10 @@ describe("about timeline", () => {
     expect(css).toContain("prefers-reduced-motion");
     expect(about + css).not.toMatch(/rainbow|iridescent|conic-gradient/i);
     expect(readFileSync("src/about/about.css", "utf8")).not.toMatch(/rainbow|iridescent|conic-gradient/i);
+    // About and episode pages keep the saved theme, so light and dark can both be checked.
+    expect(readFileSync("about.html", "utf8")).toContain("theme-override");
+    expect(readFileSync("podcast.html", "utf8")).toContain("theme-override");
+    expect(readFileSync("src/components/SiteNav.tsx", "utf8")).toContain("keepsStoryTheme");
+    expect(readFileSync("src/about/about.css", "utf8")).toContain("html.dark .ab-page");
   });
 });

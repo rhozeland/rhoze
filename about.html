@@ -3,7 +3,11 @@
 <head>
   <script>
     (function () {
-      document.documentElement.classList.remove("dark");
+      // About follows the saved theme, or the OS when nothing is saved, so light and dark both stay readable.
+      var saved = null;
+      try { saved = localStorage.getItem("theme-override"); } catch (e) { saved = null; }
+      var dark = saved === "dark" || (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.classList.toggle("dark", dark);
       document.documentElement.classList.add("tl-history");
     })();
   </script>

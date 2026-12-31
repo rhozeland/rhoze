@@ -22,7 +22,18 @@
 .rz-pod-guest{color:hsl(var(--mut));font:400 .95rem/1.3 var(--rz-body, sans-serif)}
 .rz-pod-card:focus-visible,.rz-pod-turn a:focus-visible,.rz-pod a:focus-visible{outline:2px solid hsl(var(--ink));outline-offset:3px}
 .rz-pod-episode{max-width:980px}
-.rz-pod-episode h1{font:500 clamp(2rem,5vw,3.6rem)/.95 var(--rz-display, Georgia, serif);letter-spacing:-.035em;margin:8px 0 0}
+.rz-pod-episode h1{font:500 clamp(2rem,5vw,3.6rem)/.95 var(--rz-display, Georgia, serif);letter-spacing:-.035em;margin:8px 0 0;color:hsl(var(--ink))}
+/* Dark episode pages keep paper type on the ink canvas, including the back link and the next-episode cards. */
+html.dark .rz-pod-shell .rz-stage,
+html.dark .rz-pod-episode,
+html.dark .rz-pod-episode h1,
+html.dark .rz-pod-copy,
+html.dark .rz-pod-guest,
+html.dark .rz-pod-turn a{color:#F4F6F7}
+html.dark .rz-pod-episode .rz-mono,
+html.dark .rz-pod-wait{color:#C8C2C3}
+html.dark .rz-pod-turn a{background:#221E1F;border-color:#3A3436}
+html.dark .rz-pod-shell .rz-pill{background:#F4F6F7;color:#231F20!important}
 .rz-pod-episode .rz-mono a{color:inherit;text-decoration:none}
 .rz-pod-player{position:relative;aspect-ratio:16/9;border-radius:24px;overflow:hidden;background:#111;margin-top:18px}
 .rz-pod-player iframe,.rz-pod-poster{position:absolute;inset:0;width:100%;height:100%;border:0}

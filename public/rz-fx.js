@@ -225,14 +225,22 @@
   // view transition can abort in that swap, so skip it and swallow the abort.
   (function(){
     function appRoute(path){ return /^\/(me|creator|brand|release|project|workspace|messages|saved|rewards|dashboard|start|shop|waitlist|podcast|product|get-featured|submissions|play)(\/|$)/.test(path || ''); }
+    function swallow(promise){
+      // skipTransition rejects these with AbortError. Catch all three so a card tap is not a page error.
+      if (promise && promise.catch) promise.catch(function(){});
+    }
     function settle(e){
       if (!e || !e.viewTransition) return;
+      var vt = e.viewTransition;
+      swallow(vt.finished);
+      swallow(vt.ready);
+      swallow(vt.updateCallbackDone);
       try {
         var dest = '';
         try { dest = (e.activation && e.activation.entry && new URL(e.activation.entry.url).pathname) || location.pathname; } catch (err) { dest = location.pathname; }
-        if (root.classList.contains('release-mode') || appRoute(location.pathname) || appRoute(dest)) e.viewTransition.skipTransition();
+        // Only skip when a transition object is actually active on this navigation.
+        if (typeof vt.skipTransition === 'function' && (root.classList.contains('release-mode') || appRoute(location.pathname) || appRoute(dest))) vt.skipTransition();
       } catch (err) {}
-      if (e.viewTransition.finished && e.viewTransition.finished.catch) e.viewTransition.finished.catch(function(){});
     }
     addEventListener('pageswap', settle);
     addEventListener('pagereveal', settle);

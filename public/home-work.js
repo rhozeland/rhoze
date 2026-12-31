@@ -41,6 +41,13 @@
     card.innerHTML = '<span class="home-card-media"><img alt="" src="' + piece.poster + '"><video muted loop playsinline preload="none" hidden></video></span><span class="home-card-meta"><b>' + piece.title + "</b><i>" + piece.who + "</i></span>";
     var img = card.querySelector("img");
     var video = card.querySelector("video");
+    // Native image/link drag steals the pointer, so a mouse pull barely moves the row.
+    card.draggable = false;
+    card.setAttribute("draggable", "false");
+    img.draggable = false;
+    img.setAttribute("draggable", "false");
+    video.draggable = false;
+    video.setAttribute("draggable", "false");
     img.style.objectPosition = piece.pos;
     if (piece.loop && !reduce) {
       video.poster = piece.poster;
@@ -81,8 +88,14 @@
 
   // Drag, swipe, and sideways trackpad. A short tap still follows the project link.
   var drag = null;
+  var hovering = false;
   var offset = 0;
   var loopWidth = 0;
+  function setHoverFromPoint(event) {
+    if (!event) return;
+    var box = row.getBoundingClientRect();
+    hovering = event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom;
+  }
   function measure() {
     loopWidth = lead.getBoundingClientRect().width;
   }
@@ -97,34 +110,64 @@
   measure();
   window.addEventListener("resize", function () { measure(); wrap(); paint(); });
 
+  row.addEventListener("dragstart", function (event) {
+    // Block the browser's ghost-image drag so the pointer stays with our carousel drag.
+    event.preventDefault();
+  });
   row.addEventListener("pointerdown", function (event) {
     if (event.pointerType === "mouse" && event.button !== 0) return;
-    // Do not capture the pointer. Capture retargets the click onto the row and the card link never opens.
-    drag = { x: event.clientX, start: reduce ? row.scrollLeft : offset, moved: false };
+    drag = { x: event.clientX, start: reduce ? row.scrollLeft : offset, moved: false, pointerId: event.pointerId };
   });
-  window.addEventListener("pointermove", function (event) {
-    if (!drag) return;
+  function onPointerMove(event) {
+    if (!drag || event.pointerId !== drag.pointerId) return;
     var dx = event.clientX - drag.x;
     if (Math.abs(dx) > 6) drag.moved = true;
     if (!drag.moved) return;
+    // Capture after the tap threshold so a short click still lands on the card link.
+    if (!drag.captured) {
+      try { row.setPointerCapture(event.pointerId); drag.captured = true; } catch (err) {}
+    }
+    event.preventDefault();
     if (reduce) row.scrollLeft = drag.start - dx;
     else {
       offset = drag.start - dx;
       wrap();
       paint();
     }
-  });
+  }
+  row.addEventListener("pointermove", onPointerMove);
+  window.addEventListener("pointermove", onPointerMove);
   function endDrag(event) {
     if (!drag) return;
+    if (event && event.pointerId !== drag.pointerId) return;
     if (drag.moved) {
-      event.preventDefault();
+      if (event) event.preventDefault();
       row.dataset.dragged = "1";
       window.setTimeout(function () { delete row.dataset.dragged; }, 0);
     }
+    if (drag.captured) {
+      try { if (row.hasPointerCapture(drag.pointerId)) row.releasePointerCapture(drag.pointerId); } catch (err) {}
+    }
     drag = null;
+    // Capture can swallow pointerleave, so re-check whether the pointer is still over the row.
+    setHoverFromPoint(event);
+    // Mouse clicks leave focus on the card. Only keyboard :focus-visible should keep the drift paused.
+    var active = document.activeElement;
+    if (active && row.contains(active) && !(active.matches && active.matches(":focus-visible"))) active.blur();
   }
+  row.addEventListener("pointerup", endDrag);
   window.addEventListener("pointerup", endDrag);
-  window.addEventListener("pointercancel", function () { drag = null; });
+  function cancelDrag(event) {
+    if (!drag) return;
+    if (event && event.pointerId !== drag.pointerId) return;
+    if (drag.captured) {
+      try { if (row.hasPointerCapture(drag.pointerId)) row.releasePointerCapture(drag.pointerId); } catch (err) {}
+    }
+    drag = null;
+    setHoverFromPoint(event);
+  }
+  row.addEventListener("pointercancel", cancelDrag);
+  window.addEventListener("pointercancel", cancelDrag);
   row.addEventListener("click", function (event) {
     if (row.dataset.dragged) {
       event.preventDefault();
@@ -141,18 +184,17 @@
     paint();
   }, { passive: false });
 
-  // Slow drift. Pause while a card is hovered or focused, and while its hover clip is playing.
+  // Slow drift. Pause while a card is hovered or keyboard-focused, and while its hover clip is playing.
   if (!reduce) {
-    var hovering = false;
-    var focused = false;
     var onScreen = false;
     var last = performance.now();
+    function keyboardFocusInRow() {
+      var el = document.activeElement;
+      // Mouse focus after a click or drag must not freeze the row. Tab focus uses :focus-visible.
+      return !!(el && row.contains(el) && el.matches && el.matches(":focus-visible"));
+    }
     row.addEventListener("pointerenter", function () { hovering = true; });
     row.addEventListener("pointerleave", function () { hovering = false; });
-    row.addEventListener("focusin", function () { focused = true; });
-    row.addEventListener("focusout", function () {
-      window.setTimeout(function () { focused = row.contains(document.activeElement); }, 0);
-    });
     if ("IntersectionObserver" in window) {
       var driftIo = new IntersectionObserver(function (entries) {
         onScreen = !!(entries[0] && entries[0].isIntersecting);
@@ -163,13 +205,13 @@
     }
     function hoverClipPlaying() {
       // Phone autoplay is not a hover. Only a pointed-at preview should hold the row still.
-      if (!hovering && !focused) return false;
+      if (!hovering && !keyboardFocusInRow()) return false;
       return !!row.querySelector("video:not([hidden])");
     }
     function drift(now) {
       var dt = now - last;
       last = now;
-      if (onScreen && !hovering && !focused && !drag && !hoverClipPlaying()) {
+      if (onScreen && !hovering && !keyboardFocusInRow() && !drag && !hoverClipPlaying()) {
         offset += dt * 0.028;
         wrap();
         paint();

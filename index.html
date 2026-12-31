@@ -3019,7 +3019,7 @@
   <link rel="stylesheet" href="/site-nav.css" />
   <link rel="stylesheet" href="/src/design/cinema.css" />
   <link rel="stylesheet" href="/paper-home.css" />
-  <!-- Homepage opening: Virtual Studio hero, then five artist tiles. -->
+  <!-- Homepage opening: Virtual Studio hero, then the portfolio carousel. -->
   <link rel="stylesheet" href="/rz-home.css" />
   <link rel="stylesheet" href="/hero-stage.css" />
   <link rel="stylesheet" href="/studio-hero.css" />
@@ -3187,40 +3187,80 @@
           <!-- The iframe is inserted after the ready listener is attached, and only after the poster paints. -->
           <div class="studio-frame-mount"></div>
           <div class="studio-scrim" aria-hidden="true"></div>
+          <!-- Glass card sits on the hero from the first paint. It is not a popup and it does not cover the studio. -->
+          <aside class="studio-card" id="studio-card" aria-label="What's on">
+            <div class="studio-card-top">
+              <p class="studio-card-kicker" id="studio-card-kicker">What's on</p>
+              <button type="button" class="studio-card-min" id="studio-card-min" aria-expanded="true" aria-controls="studio-card-body">Hide</button>
+            </div>
+            <div class="studio-card-body" id="studio-card-body">
+              <a class="studio-card-news" id="studio-card-news" href="/project/angels-in-the-snow-cozal">Angels in the Snow is out now.</a>
+              <div class="studio-card-actions">
+                <a class="studio-card-signin" id="studio-card-signin" href="/auth?redirect=%2Fdashboard">Sign in</a>
+                <a class="studio-card-start" href="/start">Start a project</a>
+              </div>
+            </div>
+          </aside>
           <div class="studio-ui">
             <h1 id="homepage-title">Toronto content house. Walk in.</h1>
-            <!-- Phone: one tap on the lobby turns look-around on. The two pills stay in one row. -->
+            <!-- Phone: one tap on the lobby turns look-around on. Enter the studio stays the yellow pill. -->
             <p class="studio-hint">Tap to look around</p>
             <div class="studio-actions">
               <a class="studio-pill studio-pill-accent" href="/play">Enter the studio</a>
-              <a class="studio-pill" href="/start">Start a project</a>
             </div>
           </div>
         </section>
-        <!-- People first. Five equal tiles, Carina through Angels. No heading, chips, or slider. -->
-        <section class="home-work" id="work" aria-label="Artists">
-          <div class="home-tiles" id="home-tiles"></div>
+        <!-- Portfolio carousel, after the August 2026 featured-work row. Cards open the project page. -->
+        <section class="home-work" id="work" aria-labelledby="work-title">
+          <div class="home-work-head">
+            <h2 id="work-title">Work</h2>
+            <a class="home-work-all" href="/work">See all work</a>
+          </div>
+          <div class="home-reel" id="home-tiles" tabindex="0" aria-label="Standout projects"></div>
         </section>
-        <!-- Compact start band. No photo. The yellow accent sits on a live ink and gold field. -->
+        <!-- Scroll-driven start stage. The first choices are tappable as soon as the stage opens. -->
         <section class="home-start" id="start" aria-labelledby="start-title">
           <canvas aria-hidden="true"></canvas>
           <div class="home-start-inner">
-            <div>
-              <h2 id="start-title">Start a project.</h2>
-              <p>Tell us what you want to make.</p>
+            <p class="home-start-kicker">Start a project</p>
+            <h2 id="start-title">What are we making?</h2>
+            <div class="home-start-step" data-step="make">
+              <div class="home-start-choices" role="group" aria-label="What are we making?">
+                <button type="button" data-make="Film">Film</button>
+                <button type="button" data-make="Campaign">Campaign</button>
+                <button type="button" data-make="Podcast">Podcast</button>
+                <button type="button" data-make="Merch">Merch</button>
+                <button type="button" data-make="Something else">Something else</button>
+              </div>
             </div>
-            <a class="rz-pill" href="/start">Start a project</a>
+            <div class="home-start-step" data-step="when" hidden>
+              <p class="home-start-ask">When do you need it?</p>
+              <div class="home-start-choices" role="group" aria-label="Timeline">
+                <button type="button" data-when="As soon as possible">As soon as possible</button>
+                <button type="button" data-when="Within a month">Within a month</button>
+                <button type="button" data-when="1 to 3 months">1 to 3 months</button>
+                <button type="button" data-when="Flexible">Flexible</button>
+              </div>
+            </div>
+            <div class="home-start-step" data-step="budget" hidden>
+              <p class="home-start-ask">What budget range fits?</p>
+              <div class="home-start-choices" role="group" aria-label="Budget range">
+                <button type="button" data-budget="Under 1k" data-amount="1000">Under 1k</button>
+                <button type="button" data-budget="1-5k" data-amount="3000">1-5k</button>
+                <button type="button" data-budget="5-15k" data-amount="10000">5-15k</button>
+                <button type="button" data-budget="15k+" data-amount="15000">15k+</button>
+                <button type="button" data-budget="Not sure" data-amount="">Not sure</button>
+              </div>
+            </div>
+            <form class="home-start-step home-start-form" data-step="who" hidden>
+              <p class="home-start-ask">Where should we reply?</p>
+              <label>Name<input name="name" autocomplete="name" maxlength="100" required></label>
+              <label>Email<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+              <button type="submit">Continue</button>
+              <p class="home-start-error" hidden></p>
+            </form>
           </div>
         </section>
-        <div class="home-player" id="home-player" hidden>
-          <!-- Close stays in the top-right of the viewport, even when the film is tall. Esc closes too. -->
-          <button class="home-player-close" type="button" data-close>Close</button>
-          <div class="home-player-card">
-            <video playsinline controls hidden></video>
-            <iframe title="Film player" hidden allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-            <div class="home-player-bar"><span data-player-title></span></div>
-          </div>
-        </div>
       </div>
     </main>
 

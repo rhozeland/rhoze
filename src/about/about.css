@@ -47,7 +47,7 @@ html.tl-history{scroll-padding-top:0}
 
 .ab-stage img,.ab-still img,.ab-card img,.ab-close-still img{display:block;width:100%;height:auto;object-fit:cover;border-radius:16px}
 .ab-stage.is-art,.ab-card.is-art .ab-frame{background:#F4F6F7}
-.ab-stage.is-art img,.ab-card.is-art img,.ab-stage.is-art .tl-face img{object-fit:contain;background:#F4F6F7;aspect-ratio:1/1;height:auto}
+.ab-stage.is-art img,.ab-card.is-art img,.ab-stage.is-art .tl-face img{object-fit:cover;background:#F4F6F7;aspect-ratio:1/1;height:auto}
 .ab-close-still{max-width:none}
 .ab-loop{position:relative;width:100%;aspect-ratio:16/9;background:#231F20;overflow:hidden;border-radius:16px}
 .ab-loop img,.ab-loop video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -60,7 +60,7 @@ html.tl-history{scroll-padding-top:0}
 /* Album and cassette sit as one pair. Subgrid keeps both images on one bottom edge and both captions on one line. */
 .ab-layers{display:grid;grid-template-columns:minmax(0,420px) minmax(140px,220px);grid-template-rows:auto auto;column-gap:32px;row-gap:10px;align-items:end;justify-content:start;width:min(100%,680px);margin:28px 0 8px}
 .ab-layer{display:grid;grid-template-rows:subgrid;grid-row:span 2;margin:0;min-width:0}
-.ab-layer img{display:block;width:100%;height:auto;object-fit:contain;border-radius:16px;background:#F4F6F7;align-self:end}
+.ab-layer img{display:block;width:100%;height:auto;object-fit:cover;border-radius:16px;background:#F4F6F7;align-self:end}
 .ab-layer-back img{aspect-ratio:1/1}
 .ab-layer-front img{aspect-ratio:1/1;box-shadow:0 8px 20px rgba(35,31,32,.08)}
 
@@ -71,11 +71,11 @@ html.tl-history{scroll-padding-top:0}
 .ab-card.is-art{flex-basis:min(72%,320px)}
 .ab-card.is-art .ab-frame{aspect-ratio:1/1;background:#F4F6F7}
 .ab-card .ab-frame img,.ab-card .ab-loop{position:absolute;inset:0;width:100%;height:100%;border-radius:16px}
-.ab-card.is-art .ab-frame img{object-fit:contain;background:#F4F6F7}
+.ab-card.is-art .ab-frame img{object-fit:cover;background:#F4F6F7}
 /* Album row: square covers and the widescreen title card share one frame, so captions sit on one line and nothing is cropped. */
 .ab-chapter.is-albums .ab-card{flex-basis:min(72%,320px)}
 .ab-chapter.is-albums .ab-card .ab-frame{aspect-ratio:1/1;background:#F4F6F7;border-radius:16px;overflow:hidden}
-.ab-chapter.is-albums .ab-card .ab-frame img{object-fit:contain;background:#F4F6F7;border-radius:16px}
+.ab-chapter.is-albums .ab-card .ab-frame img{object-fit:cover;background:#F4F6F7;border-radius:16px}
 .ab-chapter.is-albums .ab-card.is-wide .ab-frame,
 .ab-chapter.is-albums .ab-card.is-wide .ab-frame img{background:#231F20}
 .ab-card .ab-caption{margin-top:10px;min-height:2.9em}

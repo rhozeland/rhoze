@@ -9,11 +9,10 @@ export type CoverEntry = { cover?: string; focal?: string; poster: string; hero:
 export const COVERS: Record<string, CoverEntry> = {
   "angels-in-the-snow-cozal": {
     // Official still, cropped above the title so both faces stay whole.
+    // The night-drive clip is Sefra footage, so cards keep this still until Angels has its own loop.
     "poster": "/covers/angels-in-the-snow-cozal.webp",
     "hero": "/covers/angels-in-the-snow-cozal-16x9.webp",
-    "focal": "50% 42%",
-    "loop": "/home/concept-b/sefra-night-drive.mp4",
-    "loop16x9": "/home/concept-b/sefra-night-drive.mp4"
+    "focal": "50% 42%"
   },
   "perfection-monee-fingaz-1cuzzmn": {
     // Official still. The full film plays on the project page.

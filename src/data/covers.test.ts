@@ -24,10 +24,12 @@ describe("cover manifest", () => {
     expect(COVERS["runners-club"].hero).toBe("/covers/runners-club-16x9.webp");
     // The Sefra header plays the verified local loop, not a YouTube frame that can cover the still.
     expect(COVERS["sefra-cozal"].loop16x9).toBe("/covers/sefra-cozal-16x9.mp4");
-    // Sefra keeps the shelter still from Cozal's Sefra film. The night-drive loop belongs to Angels in the Snow.
+    // Sefra keeps the shelter still from Cozal's Sefra film. Angels keeps its own still, not the night-drive clip.
     expect(COVERS["sefra-cozal"].poster).toBe("/covers/sefra-cozal.webp");
     expect(COVERS["sefra-cozal"].hero).toBe("/covers/sefra-cozal-16x9.webp");
     expect(COVERS["sefra-cozal"].hero).not.toContain("sefra-night-drive");
+    expect(COVERS["angels-in-the-snow-cozal"].loop).toBeUndefined();
+    expect(COVERS["angels-in-the-snow-cozal"].hero).toBe("/covers/angels-in-the-snow-cozal-16x9.webp");
     // Work cards sit in a 16:9 frame, so they take the hero still and leave the taller poster uncropped.
     expect(readFileSync("public/shared.js", "utf8")).toContain("cover.hero || cover.poster");
     // Holy Water now carries the orchard loop, so the project header is real footage.
@@ -41,7 +43,7 @@ describe("cover manifest", () => {
     expect(COVERS["cafe-drambuie"].loop).toBeUndefined();
     expect(COVERS["recess"].focal).toBe("50% 50%");
   });
-  it("opens the homepage on the Virtual Studio, then a films row", () => {
+  it("opens the homepage on the Virtual Studio, then the portfolio carousel", () => {
     const home = readFileSync("index.html", "utf8");
     const work = readFileSync("public/home-work.js", "utf8");
     const heroJs = readFileSync("public/studio-hero.js", "utf8");
@@ -79,38 +81,48 @@ describe("cover manifest", () => {
     expect(reelCss).toContain("html.rz-paper header.site-nav.rz-hd .rz-hd-right");
     expect(reelCss).toContain("html.rz-paper.rz-reel-over header.site-nav.rz-hd .rz-brand");
     expect(reelCss).toContain("background: rgba(255, 255, 255, 0.92) !important;");
-    // Artist tiles: Carina, Cozal, Ess B, Fingaz, then Angels. No slider chrome.
+    // Carousel order: Carina, Cozal, Ess B, Fingaz, then the wider portfolio. Angels stays later. Rising Phoenix is not first.
     const carinaAt = work.indexOf("lucky-charm-carina");
     const sefraAt = work.indexOf("sefra-cozal");
     const essAt = work.indexOf("just-call-me-ess-b");
     const fingazAt = work.indexOf("perfection-monee-fingaz");
+    const runnersAt = work.indexOf("runners-club");
+    const phoenixAt = work.indexOf("jsal-rising-phoenix");
     const angelsAt = work.indexOf("angels-in-the-snow-cozal");
     expect(carinaAt).toBeGreaterThan(-1);
     expect(sefraAt).toBeGreaterThan(carinaAt);
     expect(essAt).toBeGreaterThan(sefraAt);
     expect(fingazAt).toBeGreaterThan(essAt);
-    expect(angelsAt).toBeGreaterThan(fingazAt);
+    expect(runnersAt).toBeGreaterThan(fingazAt);
+    expect(phoenixAt).toBeGreaterThan(runnersAt);
+    expect(angelsAt).toBeGreaterThan(phoenixAt);
     expect(work).toContain("/covers/sefra-cozal-16x9.webp");
-    expect(work).toContain("objectPosition");
+    expect(work).toContain("/project/");
+    expect(work).not.toContain("sefra-night-drive");
     expect(work).not.toContain("solstalgia-mall");
     expect(work).not.toContain("The Rhoze Podcast");
-    expect(work).not.toContain("jsal-rising-phoenix");
+    expect(home).toContain('href="/work"');
+    expect(home).toContain("See all work");
+    expect(home).toContain("What are we making?");
+    expect(home).toContain('id="studio-card"');
+    expect(home).not.toContain('id="studio-account"');
+    // Sign in lives on the glass card. The hero row keeps only Enter the studio.
+    const heroActions = home.slice(home.indexOf('class="studio-actions"'), home.indexOf('class="studio-actions"') + 280);
+    expect(heroActions).toContain("Enter the studio");
+    expect(heroActions).not.toContain("Sign in");
+    expect(heroJs).toContain("rz-hero-card");
+    expect(heroJs).toContain("Welcome back, ");
+    expect(heroJs).toContain("Rhoze points");
+    expect(heroJs).toContain('href="/dashboard"');
+    expect(heroCss).toContain("rgba(244, 246, 247, 0.82)");
     const workCss = readFileSync("public/home-work.css", "utf8");
-    // Small tiles keep a portrait crop. Stills and loops both cover the tile so no dark bars show.
+    // Cards keep a portrait crop. Stills and loops both cover the card so no dark bars show.
     expect(workCss).toContain("aspect-ratio: 4 / 5");
-    expect(workCss).toContain(".home-tile img,\n.home-tile video { object-fit: cover; }");
-    expect(workCss).not.toContain(".home-tile video {\n  object-fit: contain;");
-    expect(work).toContain('loopPos: "50% 42%"');
-    expect(work).toContain('loopPos: "44% 42%"');
-    expect(work).toContain('loopPos: "16% 40%"');
-    // The fullscreen player still letterboxes the film itself.
-    expect(workCss).toContain("object-fit: contain");
+    expect(workCss).toContain("object-fit: cover");
+    expect(workCss).not.toContain("object-fit: contain");
     // Dark review hides the pale wash that otherwise shows as gray bands around the footer.
     expect(readFileSync("public/hero-stage.css", "utf8")).toContain("html.dark.rz-paper body::before");
-    expect(workCss).toContain("scroll-snap-type: x mandatory");
-    expect(home).toContain('class="home-player-close"');
-    expect(workCss).toContain(".home-player-close");
-    expect(work).toContain('e.key === "Escape"');
+    expect(workCss).toContain("scroll-snap-type: x proximity");
     expect(home).toContain('id="work"');
     expect(home).toContain('id="home-tiles"');
     expect(home).not.toContain("Move through the films.");

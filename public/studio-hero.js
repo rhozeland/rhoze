@@ -98,6 +98,160 @@
   window.addEventListener("scroll", syncNav, { passive: true });
   syncNav();
 
+  // Glass card. Present on load, minimizable, and remembered. Sign in lives here, not in the hero row.
+  (function heroCard() {
+    var card = document.getElementById("studio-card");
+    var body = document.getElementById("studio-card-body");
+    var min = document.getElementById("studio-card-min");
+    var kicker = document.getElementById("studio-card-kicker");
+    if (!card || !body || !min) return;
+    var KEY = "rz-hero-card";
+    var labels = {
+      pending_approval: "Waiting", brief: "Waiting", submitted: "Brief received", in_review: "In review",
+      proposal_sent: "Estimate ready", accepted: "Ready to pay", deposit_paid: "Paid", paid: "Paid",
+      active: "In edit", in_production: "In edit", delivered: "Ready for review", complete: "Complete", completed: "Complete"
+    };
+    var next = {
+      pending_approval: "Rhozeland reviews the brief", brief: "Rhozeland reviews the brief",
+      submitted: "Your estimate arrives here", in_review: "Your estimate arrives here",
+      proposal_sent: "Approve the estimate", accepted: "Pay in full to start",
+      deposit_paid: "Review the next cut when it arrives", paid: "Review the next cut when it arrives",
+      active: "Open the workspace", in_production: "Review the next cut when it arrives",
+      delivered: "Approve the cut or ask for a change", complete: "Complete", completed: "Complete"
+    };
+    function setMin(on) {
+      card.classList.toggle("is-min", on);
+      body.hidden = on;
+      min.setAttribute("aria-expanded", on ? "false" : "true");
+      min.textContent = on ? "Show" : "Hide";
+      try { localStorage.setItem(KEY, on ? "min" : "open"); } catch (e) {}
+    }
+    var saved = "";
+    try { saved = localStorage.getItem(KEY) || ""; } catch (e) {}
+    setMin(saved === "min");
+    min.addEventListener("click", function () { setMin(!card.classList.contains("is-min")); });
+
+    var ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhkbHB2Y3N4eXhpcnl3amtoc3VpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc0MTAwMzQsImV4cCI6MjA5Mjk4NjAzNH0.mfI7RcFIMUEH3QzxhtYI7Z2gkm-V2VdKAcGaF6p523w";
+    var API = "https://hdlpvcsxyxirywjkhsui.supabase.co/rest/v1/";
+    function esc(value) {
+      return String(value == null ? "" : value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+    }
+    function safeHref(href) {
+      href = String(href || "").trim();
+      // Site paths and https links only. A bare host or javascript: URL never becomes the card link.
+      if (href.charAt(0) === "/" && href.charAt(1) !== "/") return href;
+      if (/^https:\/\//i.test(href)) return href;
+      return "";
+    }
+    function applyNews(text, href) {
+      var link = document.getElementById("studio-card-news");
+      if (!link || card.classList.contains("is-signed")) return;
+      if (text) link.textContent = text;
+      var next = safeHref(href);
+      if (!next) return;
+      link.setAttribute("href", next);
+      if (/^https:/i.test(next)) {
+        link.setAttribute("target", "_blank");
+        link.setAttribute("rel", "noopener");
+      } else {
+        link.removeAttribute("target");
+        link.removeAttribute("rel");
+      }
+    }
+    function newsFallback() {
+      return fetch("/portfolio-projects.json").then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) {
+        var row = Array.isArray(rows) ? rows[0] : null;
+        if (!row) return;
+        applyNews(row.title + " is the latest release.", "/project/" + row.slug);
+      }).catch(function () {});
+    }
+    // A YouTube news link opens the matching project page when that release is already on the site.
+    function localNewsHref(href) {
+      var next = safeHref(href);
+      if (!next || next.charAt(0) === "/") return Promise.resolve(next);
+      return fetch("/portfolio-projects.json").then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) {
+        var hit = (Array.isArray(rows) ? rows : []).find(function (row) { return row && row.source_url === next; });
+        return hit && hit.slug ? "/project/" + hit.slug : next;
+      }).catch(function () { return next; });
+    }
+    fetch(API + "news_ticker_items?select=label,headline,href,sort_order&is_active=eq.true&order=sort_order.asc&limit=1", {
+      headers: { apikey: ANON, Authorization: "Bearer " + ANON }
+    }).then(function (r) { return r.ok ? r.json() : []; }).then(function (items) {
+      var item = Array.isArray(items) && items[0];
+      if (!item || card.classList.contains("is-signed")) return newsFallback();
+      return localNewsHref(item.href).then(function (href) {
+        applyNews(item.headline || item.label, href);
+      });
+    }).catch(newsFallback);
+
+    function firstName(sess) {
+      var meta = sess && sess.user && sess.user.user_metadata || {};
+      var raw = meta.display_name || meta.full_name || (sess.user && sess.user.email) || "there";
+      return String(raw).split(/\s|@/)[0];
+    }
+    function asJson(value) {
+      if (!value) return null;
+      if (typeof value === "string") {
+        try { return JSON.parse(value); } catch (e) { return null; }
+      }
+      return value;
+    }
+    // Next open date on the brief, if the project already has one. No invented deadline.
+    function dueLabel(row) {
+      var dates = [];
+      var answers = asJson(row.answers) || {};
+      if (answers.deadline_at) dates.push(answers.deadline_at);
+      if (answers.deadline) dates.push(answers.deadline);
+      var marks = asJson(row.milestones) || row.milestones;
+      if (Array.isArray(marks)) marks.forEach(function (mark) {
+        if (mark && !mark.done && (mark.due_on || mark.due_date)) dates.push(mark.due_on || mark.due_date);
+      });
+      dates = dates.map(function (day) { return String(day).slice(0, 10); }).filter(function (day) {
+        return /^\d{4}-\d{2}-\d{2}$/.test(day);
+      }).sort();
+      if (!dates.length) return "";
+      var today = new Date().toISOString().slice(0, 10);
+      var pick = dates.filter(function (day) { return day >= today; })[0] || dates[dates.length - 1];
+      var when = new Date(pick + "T00:00:00");
+      if (isNaN(when.getTime())) return "";
+      return "Due " + when.toLocaleDateString("en-CA", { month: "short", day: "numeric" });
+    }
+    function paintSigned(sess, projects, points) {
+      card.classList.add("is-signed");
+      if (kicker) kicker.textContent = "Welcome back, " + firstName(sess);
+      var html = "";
+      (projects || []).slice(0, 2).forEach(function (row) {
+        var status = labels[row.client_status] || labels[row.status] || "In progress";
+        var step = next[row.client_status] || next[row.status] || "Open the workspace";
+        var due = dueLabel(row);
+        html += '<p class="studio-card-project"><b>' + esc(row.title || "Project") + "</b> · " + esc(status) + "<span>" + esc(step) + (due ? " · " + esc(due) : "") + "</span></p>";
+      });
+      if (!html) html = '<p class="studio-card-project">No active project yet.</p>';
+      html += '<p class="studio-card-points">' + Number(points || 0) + " Rhoze points</p>";
+      html += '<div class="studio-card-actions"><a class="studio-card-signin" href="/dashboard">Open my projects</a></div>';
+      body.innerHTML = html;
+    }
+    function loadSigned() {
+      if (!window.rzAuthReady) return;
+      window.rzAuthReady().then(function (sess) {
+        if (!sess || !sess.access_token) return;
+        var headers = { apikey: ANON, Authorization: "Bearer " + sess.access_token, "Content-Type": "application/json" };
+        Promise.all([
+          fetch(API + "rpc/my_releases", { method: "POST", headers: headers, body: "{}" }).then(function (r) { return r.ok ? r.json() : []; }),
+          fetch(API + "rpc/my_rewards", { method: "POST", headers: headers, body: "{}" }).then(function (r) { return r.ok ? r.json() : null; })
+        ]).then(function (pair) {
+          var rows = (Array.isArray(pair[0]) ? pair[0] : []).filter(function (row) {
+            return row && row.status !== "archived" && row.status !== "complete" && row.status !== "completed";
+          }).sort(function (a, b) { return String(b.updated_at || "").localeCompare(String(a.updated_at || "")); });
+          var reward = Array.isArray(pair[1]) ? pair[1][0] : pair[1];
+          paintSigned(sess, rows, Number(reward && reward.balance || 0));
+        }).catch(function () { paintSigned(sess, [], 0); });
+      }).catch(function () {});
+    }
+    if (window.rzAuthReady) loadSigned();
+    else window.addEventListener("load", loadSigned);
+  })();
+
   // Poster is the LCP image. The game starts only after that still has painted.
   if (reduce) return;
   if (poster && !poster.complete) {

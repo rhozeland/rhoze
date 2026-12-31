@@ -42,6 +42,9 @@ describe("cover manifest", () => {
     expect(home).toContain("Stages, crowds and campaigns, cut in Toronto.");
     expect(home).toContain("/covers/jsal-rising-phoenix-stage.mp4");
     expect(home).toContain("Rising Phoenix · JSAL");
+    // The lower hero still uses the composed Holy Water portrait, not the orchard close-up.
+    expect(home).toContain("/covers/holy-water-cozal-16x9.webp");
+    expect(home).not.toContain("/covers/holy-water-hero.webp");
     // Headline and subline must not repeat the same list of formats.
     expect(home).not.toContain("Films, stills and live shows");
     expect(home).not.toContain("Films, events and artist pictures");

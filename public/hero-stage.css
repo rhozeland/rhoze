@@ -166,9 +166,9 @@ html.rz-paper .paper .hero-stage #homepage-title,
   object-fit: cover;
   object-position: 50% 28%;
 }
-/* Holy Water is a wide orchard frame. Keep Cozal's face in the narrow still. */
+/* Holy Water portrait sits slightly left of center. 45% keeps both ears and the chin inside the narrow still. */
 .hero-stills a[href="/project/holy-water-cozal"] img {
-  object-position: 50% 42%;
+  object-position: 45% 40%;
 }
 /* Slow load. Copy rises line by line, then the stage tile, then the stills. */
 .hero-kicker,

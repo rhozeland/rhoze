@@ -6,7 +6,7 @@ import { Shell } from "@/create/shared";
 import SpotMap from "./SpotMap";
 import ListSpace from "./ListSpace";
 import Lightbox, { type LightboxItem } from "./Lightbox";
-import { loadCatalog } from "./catalog";
+import { displayCatalog, loadCatalog } from "./catalog";
 import { sessionDb } from "./session-db";
 import { SHOWCASE, SPOT_SOCIAL, showcaseFor, type ShowcaseItem } from "./showcase";
 import {
@@ -21,7 +21,7 @@ const DRAFT = "rz-content-day-draft";
 const spring = { type: "spring" as const, stiffness: 380, damping: 34 };
 
 type Draft = {
-  spotId: string; onLocation?: boolean; roomHours?: number; packageId: string; creatorId: string;
+  spotId: string; onLocation?: boolean; locationAddress?: string; roomHours?: number; packageId: string; creatorId: string;
   reelQty?: number; audioHours?: number; rush?: boolean;
   day: string; slot: string; name: string; email: string; notes: string; stage?: Stage; picked?: boolean; packageChosen?: boolean;
 };
@@ -35,6 +35,7 @@ export default function BookPage() {
   const [stage, setStage] = useState<Stage>(saved?.stage || "spot");
   const [picked, setPicked] = useState(Boolean(saved?.picked));
   const [onLocation, setOnLocation] = useState(Boolean(saved?.onLocation));
+  const [locationAddress, setLocationAddress] = useState(saved?.locationAddress || "");
   const [spotId, setSpotId] = useState(saved?.spotId || STARTER_CATALOG.spots[0].id);
   const [packageId, setPackageId] = useState(saved?.packageId || STARTER_CATALOG.packages[0].id);
   const [creatorId, setCreatorId] = useState(saved?.creatorId || STARTER_CATALOG.creators[0].id);
@@ -67,7 +68,7 @@ export default function BookPage() {
 
   useEffect(() => {
     document.title = "Book a content session: Rhozeland";
-    loadCatalog().then((next) => {
+    loadCatalog().then((next) => displayCatalog(next)).then((next) => {
       setCatalog(next);
       setSpotId((cur) => next.spots.some((row) => row.id === cur) ? cur : next.spots[0]?.id || "");
       setPackageId((cur) => next.packages.some((row) => row.id === cur) ? cur : next.packages[0]?.id || "");
@@ -85,9 +86,9 @@ export default function BookPage() {
   }, []);
 
   useEffect(() => {
-    const draft: Draft = { spotId, onLocation, roomHours, packageId, creatorId, reelQty, audioHours, rush, day, slot, name, email, notes, stage, picked, packageChosen };
+    const draft: Draft = { spotId, onLocation, locationAddress, roomHours, packageId, creatorId, reelQty, audioHours, rush, day, slot, name, email, notes, stage, picked, packageChosen };
     localStorage.setItem(DRAFT, JSON.stringify(draft));
-  }, [spotId, onLocation, roomHours, packageId, creatorId, reelQty, audioHours, rush, day, slot, name, email, notes, stage, picked, packageChosen]);
+  }, [spotId, onLocation, locationAddress, roomHours, packageId, creatorId, reelQty, audioHours, rush, day, slot, name, email, notes, stage, picked, packageChosen]);
 
   const spot = onLocation ? null : (catalog.spots.find((row) => row.id === spotId) || catalog.spots[0] || null);
   const pack = catalog.packages.find((row) => row.id === packageId) || catalog.packages[0];
@@ -112,7 +113,7 @@ export default function BookPage() {
   }, [stage, picked, slot, reelQty, audioHours, rush]);
   const audioDay = audioHours > 0;
   const work = showcaseFor({ event: stage === "spot", audio: audioDay, full: pack?.slug === "full-day" });
-  const placeName = !picked ? "Pick a spot" : onLocation ? "your space" : spot?.name || "a partner space";
+  const placeName = !picked ? "Pick a spot" : onLocation ? (locationAddress.trim() || "your space") : spot?.name || "a partner space";
   const social = spot ? SPOT_SOCIAL[spot.slug] : null;
   const motionProps = reduce ? { duration: 0.01 } : spring;
 
@@ -147,7 +148,7 @@ export default function BookPage() {
         extra_ids: choices.map((row) => row.id), slot_start: start.toISOString(), slot_end: new Date(start.getTime() + pack.hours * 3600000).toISOString(),
         hours: pack.hours, price_cents: quote.total_cents, deposit_cents: quote.deposit_cents, breakdown: quote.lines,
         price_note: quote.note, status: "requested", client_name: name || "Demo client", client_email: email || "demo@rhozeland.com",
-        notes, decline_note: "", prep: defaultPrep(), reference_links: [], spot_name: onLocation ? "On location" : spot?.name || "On location",
+        notes, decline_note: "", prep: defaultPrep(), reference_links: [], spot_name: onLocation ? (locationAddress.trim() || "Your space") : spot?.name || "Your space",
         creator_name: creator.name, package_name: pack.name,
       });
       localStorage.removeItem(DRAFT);
@@ -164,6 +165,7 @@ export default function BookPage() {
       p_data: {
         spot_id: onLocation ? "" : spot?.id,
         on_location: onLocation,
+        location_address: onLocation ? locationAddress.trim() : "",
         room_hours: onLocation ? 0 : roomHours,
         creator_id: creator.id,
         package_id: pack.id,
@@ -198,12 +200,12 @@ export default function BookPage() {
   };
 
   const google = async () => {
-    localStorage.setItem(DRAFT, JSON.stringify({ spotId, onLocation, roomHours, packageId, creatorId, reelQty, audioHours, rush, day, slot, name, email, notes, stage: "request", picked: true, packageChosen: true }));
+    localStorage.setItem(DRAFT, JSON.stringify({ spotId, onLocation, locationAddress, roomHours, packageId, creatorId, reelQty, audioHours, rush, day, slot, name, email, notes, stage: "request", picked: true, packageChosen: true }));
     const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: location.origin + "/session" });
     if (result.error) setError("Google sign-in didn't work. Try email.");
   };
 
-  const canAdvance = stage === "spot" ? picked : stage === "time" ? !!slot && !!pack && packageChosen : true;
+  const canAdvance = stage === "spot" ? picked && (!onLocation || locationAddress.trim().length >= 4) : stage === "time" ? !!slot && !!pack && packageChosen : true;
   const nextStage = () => {
     if (stage === "time") setPackageChosen(true);
     const index = STAGES.indexOf(stage);
@@ -251,7 +253,7 @@ export default function BookPage() {
               layout={!reduce}
             >
               <div className="rz-session-chips" aria-label="Your choices" ref={chipsRef}>
-                <button type="button" onClick={() => setStage("spot")}>{onLocation ? "Your space" : spot?.name || "Spot"}</button>
+                <button type="button" onClick={() => setStage("spot")}>{onLocation ? (locationAddress.trim() || "Your space") : spot?.name || "Spot"}</button>
                 {slot && <button type="button" onClick={() => setStage("time")}>{formatDayLabel(day)} · {formatTime(new Date(slot))}</button>}
                 {STAGES.indexOf(stage) > 1 && creator && <button type="button" onClick={() => setStage("creator")}>{creator.name}</button>}
                 {(reelQty > 0 || audioHours > 0 || rush) && <button type="button" onClick={() => setStage("extras")}>Add-ons</button>}
@@ -269,6 +271,8 @@ export default function BookPage() {
                   {stage === "spot" && (
                     <SpotStage
                       onLocation={onLocation}
+                      locationAddress={locationAddress}
+                      onAddress={setLocationAddress}
                       spot={spot}
                       social={social}
                       onOpen={(index) => spot && setLightbox({
@@ -439,9 +443,11 @@ export default function BookPage() {
 }
 
 function SpotStage({
-  onLocation, spot, social, onOpen,
+  onLocation, locationAddress, onAddress, spot, social, onOpen,
 }: {
   onLocation: boolean;
+  locationAddress: string;
+  onAddress: (value: string) => void;
   spot: Catalog["spots"][number] | null;
   social: { instagram: string; site: string } | null;
   onOpen: (index: number) => void;
@@ -451,7 +457,8 @@ function SpotStage({
       <div className="rz-session-stack">
         <p className="rz-session-kicker">On location</p>
         <h2>Your space</h2>
-        <p>Shoot where you already are. No studio room fee.</p>
+        <p>Shoot at your own address. No studio room, and no room charge.</p>
+        <label>Shoot address<input value={locationAddress} onChange={(e) => onAddress(e.target.value)} autoComplete="street-address" placeholder="Street, city" /></label>
       </div>
     );
   }

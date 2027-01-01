@@ -25,6 +25,8 @@ describe("content day showcase", () => {
     expect(page).toContain("Founder · Director & content shooter");
     expect(page).toContain("From ${cad(fromCents)}");
     expect(page).toContain("Pick a package to see open times.");
+    expect(page).toContain("Shoot at your own address. No studio room, and no room charge.");
+    expect(page).toContain("location_address");
     expect(page).not.toContain("More creators can be added here later");
     expect(page).not.toContain("Shoots the content session");
     expect(page.toLowerCase()).not.toContain("music video");

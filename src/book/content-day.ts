@@ -389,6 +389,7 @@ export type DemoBooking = {
   client_name: string;
   client_email: string;
   notes: string;
+  location_address?: string;
   decline_note: string;
   prep: { id: string; label: string; done: boolean }[];
   reference_links: string[];

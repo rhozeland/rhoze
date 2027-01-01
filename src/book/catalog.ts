@@ -1,6 +1,21 @@
 import { STARTER_CATALOG, type Catalog, type Creator, type Extra, type Hours, type Pack, type Spot } from "./content-day";
 import { sessionDb } from "./session-db";
 
+export async function displayCatalog(catalog: Catalog): Promise<Catalog> {
+  const { signMediaUrl, signMediaUrls } = await import("./media");
+  return {
+    ...catalog,
+    spots: await Promise.all(catalog.spots.map(async (spot) => ({
+      ...spot,
+      photos: (await signMediaUrls(spot.photos || [])).filter(Boolean),
+    }))),
+    creators: await Promise.all(catalog.creators.map(async (creator) => ({
+      ...creator,
+      photo_url: creator.photo_url ? await signMediaUrl(creator.photo_url) : creator.photo_url,
+    }))),
+  };
+}
+
 export async function loadCatalog(team = false): Promise<Catalog> {
   const [spots, creators, packages, extras, hours, settings] = await Promise.all([
     sessionDb.from("content_day_spots").select("*").order("sort_order"),

@@ -14,7 +14,9 @@ describe("content day pricing and slots", () => {
     expect(base?.deposit_cents).toBe(12995);
     const onLocation = quotePrice(STARTER_CATALOG, pack.id, null, creator.id, []);
     expect(onLocation?.lines.some((line) => line.label.includes("on location"))).toBe(true);
+    expect(onLocation?.lines.some((line) => /studio room/i.test(line.label))).toBe(false);
     expect(onLocation?.subtotal_cents).toBe(15000);
+    expect(onLocation?.lines.find((line) => line.label.includes("on location"))?.cents).toBe(0);
     const reel = STARTER_CATALOG.extras.find((row) => row.pricing === "reel")!;
     const withReels = quotePrice(STARTER_CATALOG, pack.id, spot.id, creator.id, [{ id: reel.id, qty: 4 }]);
     expect(withReels?.subtotal_cents).toBe(15000 + 8000 + 3 * 7500 + 6000);

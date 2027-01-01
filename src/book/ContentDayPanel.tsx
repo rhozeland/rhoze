@@ -34,6 +34,7 @@ export default function ContentDayPanel({ releaseId, preview, onPay }: { release
     <section className="rz-book-panel" aria-label="Content session">
       <p className="rz-book-kicker">Content session</p>
       <h2>{booking.package_name} at {booking.spot_name}</h2>
+      {booking.location_address && <p>{booking.location_address}</p>}
       <p>{when} Toronto · {booking.creator_name}</p>
       <p>Status: {label(booking.status)}</p>
       <p>{cad(booking.price_cents)} total · {cad(booking.deposit_cents)} deposit</p>

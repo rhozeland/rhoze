@@ -1,8 +1,9 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { TORONTO_PIN, type Spot } from "./content-day";
 import { addSessionTiles } from "./map-tiles";
+import { pinOffsets } from "./pin-layout";
 
 function escapeHtml(value: string) {
   return value.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char] || char));
@@ -11,6 +12,26 @@ function escapeHtml(value: string) {
 function pinHtml(spot: Spot, selected: boolean) {
   const photo = spot.photos[0] ? `<img src="${escapeHtml(spot.photos[0])}" alt="" />` : `<i>${escapeHtml(spot.name.slice(0, 1))}</i>`;
   return `<button type="button" class="rz-map-pin${selected ? " is-on" : ""}">${photo}<span>${escapeHtml(spot.name)}</span></button>`;
+}
+
+function pinNodes(markers: L.Marker[]) {
+  return markers.map((marker) => marker.getElement()?.querySelector<HTMLElement>(".rz-map-pin") || null);
+}
+
+function separatePins(markers: L.Marker[]) {
+  const pins = pinNodes(markers);
+  pins.forEach((pin) => { if (pin) pin.style.transform = ""; });
+  const boxes = pins.map((pin) => {
+    const rect = pin?.getBoundingClientRect();
+    return rect && rect.width ? { x: rect.x, y: rect.y, w: rect.width, h: rect.height } : null;
+  });
+  if (boxes.some((box) => !box)) return;
+  const offsets = pinOffsets(boxes as { x: number; y: number; w: number; h: number }[]);
+  pins.forEach((pin, index) => {
+    if (!pin) return;
+    const offset = offsets[index];
+    pin.style.transform = offset.x || offset.y ? `translate(${offset.x}px, ${offset.y}px)` : "";
+  });
 }
 
 export default function SpotMap({
@@ -26,8 +47,11 @@ export default function SpotMap({
   const host = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const markers = useRef<L.Marker[]>([]);
+  const tilesRef = useRef<L.TileLayer | null>(null);
+  const fitRef = useRef<() => void>(() => undefined);
   const selectRef = useRef(onSelect);
   const locationRef = useRef(onPickLocation);
+  const [tilesReady, setTilesReady] = useState(false);
   selectRef.current = onSelect;
   locationRef.current = onPickLocation;
 
@@ -40,17 +64,32 @@ export default function SpotMap({
       zoomAnimation: false,
       fadeAnimation: false,
     }).setView([43.72, -79.42], 10);
-    addSessionTiles(map);
+    setTilesReady(false);
+    tilesRef.current = addSessionTiles(map);
+    tilesRef.current.on("tileload", () => setTilesReady(true));
+    tilesRef.current.on("load", () => setTilesReady(true));
     L.control.zoom({ position: "bottomleft" }).addTo(map);
     mapRef.current = map;
-    const resize = () => map.invalidateSize();
-    window.addEventListener("resize", resize);
-    const timer = window.setTimeout(resize, 60);
+    const refresh = () => {
+      map.invalidateSize();
+      fitRef.current();
+    };
+    const settle = () => separatePins(markers.current);
+    const observer = new ResizeObserver(refresh);
+    observer.observe(host.current);
+    window.addEventListener("resize", refresh);
+    map.on("zoomend moveend", settle);
+    const frame = window.requestAnimationFrame(refresh);
+    const timer = window.setTimeout(refresh, 80);
     return () => {
+      window.cancelAnimationFrame(frame);
       window.clearTimeout(timer);
-      window.removeEventListener("resize", resize);
+      observer.disconnect();
+      window.removeEventListener("resize", refresh);
+      map.off("zoomend moveend", settle);
       map.remove();
       mapRef.current = null;
+      tilesRef.current = null;
     };
   }, []);
 
@@ -84,18 +123,35 @@ export default function SpotMap({
     markers.current.push(homeMarker);
     bounds.push([TORONTO_PIN.lat, TORONTO_PIN.lng]);
 
-    const chosen = onLocation ? TORONTO_PIN : spots.find((spot) => spot.id === selectedId);
-    if (chosen && "lat" in chosen && chosen.lat != null && chosen.lng != null && (selectedId || onLocation)) {
-      map.flyTo([chosen.lat, chosen.lng], 13, { duration: reduce ? 0 : 0.85 });
-    } else if (bounds.length) {
-      const mobile = window.matchMedia("(max-width: 820px)").matches;
-      map.fitBounds(L.latLngBounds(bounds), {
-        animate: !reduce,
-        paddingTopLeft: mobile ? [28, 330] : [360, 110],
-        paddingBottomRight: mobile ? [28, 150] : [80, 120],
-      });
-    }
+    const fit = () => {
+      map.invalidateSize();
+      const chosen = onLocation ? TORONTO_PIN : spots.find((spot) => spot.id === selectedId);
+      if (chosen && "lat" in chosen && chosen.lat != null && chosen.lng != null && (selectedId || onLocation)) {
+        map.flyTo([chosen.lat, chosen.lng], 13, { duration: reduce ? 0 : 0.85 });
+      } else if (bounds.length) {
+        const mobile = window.matchMedia("(max-width: 820px)").matches;
+        map.fitBounds(L.latLngBounds(bounds), {
+          animate: false,
+          paddingTopLeft: mobile ? [28, 330] : [360, 110],
+          paddingBottomRight: mobile ? [28, 150] : [80, 120],
+        });
+      }
+      separatePins(markers.current);
+    };
+    fitRef.current = fit;
+    fit();
+    const frame = window.requestAnimationFrame(fit);
+    const timer = window.setTimeout(fit, 120);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+    };
   }, [spots, selectedId, onLocation, reduce]);
 
-  return <div ref={host} className="rz-session-map" role="application" aria-label="Partner studio map" />;
+  return (
+    <>
+      <div ref={host} className="rz-session-map" role="application" aria-label="Partner studio map" />
+      {!tilesReady && <div className="rz-session-map-skel" role="status" aria-label="Loading map" />}
+    </>
+  );
 }

@@ -91,6 +91,15 @@ html.dark .rz-flow.rz-session-shell header.site-nav.rz-hd.is-stuck {
   background: #F4F6F7;
 }
 .rz-session-map { position: absolute; inset: 0; z-index: 0; isolation: isolate; background: #F4F6F7; }
+.rz-session-map-skel {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(90deg, #e7eaec 0%, #f7f8f9 45%, #e7eaec 90%);
+  background-size: 200% 100%;
+  animation: rz-skel 1.2s linear infinite;
+}
 .rz-session-map .leaflet-tile-pane { filter: saturate(0.28) contrast(0.94) brightness(1.05); }
 .rz-session-map .leaflet-overlay-pane { filter: saturate(0.2) opacity(0.86); }
 .rz-session-map .leaflet-control-attribution { font-size: 10px; background: rgba(244, 246, 247, 0.88); color: #4A4546; }
@@ -111,7 +120,7 @@ html.dark .rz-flow.rz-session-shell header.site-nav.rz-hd.is-stuck {
   box-shadow: 0 10px 24px rgba(35, 31, 32, 0.18);
   font: 500 13px/1 Inter, sans-serif;
 }
-.rz-map-pin img, .rz-map-pin i {
+.rz-map-pin img, .rz-map-pin i, .rz-map-thumb {
   width: 44px;
   height: 44px;
   border-radius: 50%;
@@ -120,7 +129,24 @@ html.dark .rz-flow.rz-session-shell header.site-nav.rz-hd.is-stuck {
   place-items: center;
   background: #F4F6F7;
   font-style: normal;
+  flex: none;
 }
+.rz-map-thumb {
+  overflow: hidden;
+  background: linear-gradient(90deg, #e7eaec 0%, #f7f8f9 45%, #e7eaec 90%);
+  background-size: 200% 100%;
+  animation: rz-skel 1.2s linear infinite;
+}
+.rz-map-thumb img {
+  width: 44px;
+  height: 44px;
+  opacity: 0;
+}
+.rz-map-thumb.is-loaded {
+  animation: none;
+  background: #F4F6F7;
+}
+.rz-map-thumb.is-loaded img { opacity: 1; }
 .rz-map-pin.is-on { background: #FAE704; box-shadow: 0 12px 28px rgba(35, 31, 32, 0.22); }
 .rz-map-pin.is-home {
   background: rgba(255, 255, 255, 0.92);
@@ -490,6 +516,7 @@ html.dark .rz-flow.rz-session-shell header.site-nav.rz-hd.is-stuck {
   .rz-map-pin, .rz-session-choice, .rz-work-card { transition: none; }
 }
 html.dark .rz-session, html.dark .rz-session-map { background: #161314; }
+html.dark .rz-session-map-skel { background: linear-gradient(90deg, #221e1f 0%, #2c2829 45%, #221e1f 90%); background-size: 200% 100%; }
 html.dark .rz-session-map .leaflet-tile-pane { filter: saturate(0.35) brightness(0.92); }
 html.dark .rz-session-panel, html.dark .rz-session-intro, html.dark .rz-price-pill, html.dark .rz-profile-sheet {
   background: rgba(34, 30, 31, 0.86);

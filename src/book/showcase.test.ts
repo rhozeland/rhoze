@@ -27,6 +27,7 @@ describe("content day showcase", () => {
     expect(page).toContain("Pick a package to see open times.");
     expect(page).toContain("Shoot at your own address. No studio room, and no room charge.");
     expect(page).toContain("Create account & send request");
+    expect(readFileSync("src/book/SpotMap.tsx", "utf8")).toContain("rz-map-thumb");
     expect(page).toContain("Already have an account? Sign in");
     expect(page).toContain("awaitingConfirm");
     expect(page).not.toContain("Sign in to send this. Your choices stay here.");

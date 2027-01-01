@@ -10,12 +10,27 @@ function escapeHtml(value: string) {
 }
 
 function pinHtml(spot: Spot, selected: boolean) {
-  const photo = spot.photos[0] ? `<img src="${escapeHtml(spot.photos[0])}" alt="" />` : `<i>${escapeHtml(spot.name.slice(0, 1))}</i>`;
+  const photo = spot.photos[0]
+    ? `<span class="rz-map-thumb"><img src="${escapeHtml(spot.photos[0])}" alt="" onload="this.parentElement.classList.add('is-loaded')" onerror="this.remove()" /></span>`
+    : `<i>${escapeHtml(spot.name.slice(0, 1))}</i>`;
   return `<button type="button" class="rz-map-pin${selected ? " is-on" : ""}">${photo}<span>${escapeHtml(spot.name)}</span></button>`;
 }
 
 function pinNodes(markers: L.Marker[]) {
   return markers.map((marker) => marker.getElement()?.querySelector<HTMLElement>(".rz-map-pin") || null);
+}
+
+function watchPinPhotos(markers: L.Marker[], onReady: () => void) {
+  pinNodes(markers).forEach((pin) => {
+    pin?.querySelectorAll("img").forEach((img) => {
+      const thumb = img.parentElement;
+      if (img.complete && img.naturalWidth) thumb?.classList.add("is-loaded");
+      img.addEventListener("load", () => {
+        thumb?.classList.add("is-loaded");
+        onReady();
+      });
+    });
+  });
 }
 
 function separatePins(markers: L.Marker[]) {
@@ -138,6 +153,7 @@ export default function SpotMap({
       }
       separatePins(markers.current);
     };
+    watchPinPhotos(markers.current, () => separatePins(markers.current));
     fitRef.current = fit;
     fit();
     const frame = window.requestAnimationFrame(fit);

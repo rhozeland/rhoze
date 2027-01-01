@@ -120,7 +120,7 @@ html.dark .rz-flow.rz-session-shell header.site-nav.rz-hd.is-stuck {
   box-shadow: 0 10px 24px rgba(35, 31, 32, 0.18);
   font: 500 13px/1 Inter, sans-serif;
 }
-.rz-map-pin img, .rz-map-pin i {
+.rz-map-pin img, .rz-map-pin i, .rz-map-thumb {
   width: 44px;
   height: 44px;
   border-radius: 50%;
@@ -129,7 +129,24 @@ html.dark .rz-flow.rz-session-shell header.site-nav.rz-hd.is-stuck {
   place-items: center;
   background: #F4F6F7;
   font-style: normal;
+  flex: none;
 }
+.rz-map-thumb {
+  overflow: hidden;
+  background: linear-gradient(90deg, #e7eaec 0%, #f7f8f9 45%, #e7eaec 90%);
+  background-size: 200% 100%;
+  animation: rz-skel 1.2s linear infinite;
+}
+.rz-map-thumb img {
+  width: 44px;
+  height: 44px;
+  opacity: 0;
+}
+.rz-map-thumb.is-loaded {
+  animation: none;
+  background: #F4F6F7;
+}
+.rz-map-thumb.is-loaded img { opacity: 1; }
 .rz-map-pin.is-on { background: #FAE704; box-shadow: 0 12px 28px rgba(35, 31, 32, 0.22); }
 .rz-map-pin.is-home {
   background: rgba(255, 255, 255, 0.92);

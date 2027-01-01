@@ -77,6 +77,10 @@ export default function BookPage() {
   }, []);
 
   useEffect(() => {
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+  }, [step, reduce]);
+
+  useEffect(() => {
     const draft: Draft = { spotId, onLocation, roomHours, packageId, creatorId, reelQty, audioHours, rush, day, slot, name, email, notes, step };
     localStorage.setItem(DRAFT, JSON.stringify(draft));
   }, [spotId, onLocation, roomHours, packageId, creatorId, reelQty, audioHours, rush, day, slot, name, email, notes, step]);

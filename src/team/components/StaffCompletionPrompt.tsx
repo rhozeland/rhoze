@@ -100,7 +100,7 @@ export default function StaffCompletionPrompt({ preview }: { preview?: boolean }
           </DialogDescription>
         </DialogHeader>
         <ul className="space-y-2 text-sm leading-relaxed">
-          <li>Timesheets now ask for the project, what you finished, proof when you have it, and a short wrap-up.</li>
+          <li>Timesheets need a short description of the work; project links, proof, and the wrap-up are optional.</li>
           <li>Payroll and paystubs now live in this portal, including older statements carried over from QuickBooks.</li>
           <li>Vacation pay accrues at 4%. The stub shows the balance, including any opening amount carried in.</li>
           <li>Give your full SIN privately to the owner. Do not type it into this portal. Finance marks it received.</li>

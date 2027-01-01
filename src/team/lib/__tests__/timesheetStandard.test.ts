@@ -33,14 +33,15 @@ describe("timesheet standard", () => {
     expect(entryWageCents({ work_type: "project", hours: 3, rate_amount_cents: 4000 })).toBe(4000);
   });
 
-  it("asks for a sentence, a home, and a wrap-up on new submits", () => {
+  it("asks for a sentence but leaves project links and wrap-up optional", () => {
     expect(sentenceOk("Worked")).toBe(false);
     expect(sentenceOk("Exported the review cut.")).toBe(true);
     const problems = submitBlockers(
       [{ deliverable: "Admin", hours: 1, work_type: "standard" }],
       { work_summary: "", huddle_progress: "", kpi_progress: "", next_period_goals: "" },
     );
-    expect(problems.length).toBeGreaterThan(0);
+    expect(problems).toEqual(["Block 1 needs a sentence of what you finished."]);
+    expect(submitBlockers([{ deliverable: "Reviewed the app and recorded notes.", hours: 1 }], {})).toEqual([]);
     expect(submitBlockers(previewEntries, previewTimesheet)).toEqual([]);
     expect(wrapUpReady(previewTimesheet)).toBe(true);
   });

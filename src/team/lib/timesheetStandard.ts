@@ -1,6 +1,6 @@
-// Timesheet standard helpers. Think of this as the checklist a teammate uses
-// before they hand in a pay period: a sentence of work, a home for that work,
-// and a short wrap-up. Payroll math stays in the existing Time & Pay totals.
+// Timesheet standard helpers. A submitted period needs work and a usable
+// description; project links, proof, and the wrap-up stay optional.
+// Payroll math stays in the existing Time & Pay totals.
 
 export const SPECIALIST_RATE_CENTS = 3000;
 
@@ -217,9 +217,9 @@ export function wrapUpReady(wrap: TimesheetWrapUp, needsHuddle = true): boolean 
 /** Hard checks for a newly submitted sheet. Approved history is not re-judged. */
 export function submitBlockers(
   entries: TimesheetEntryLike[],
-  wrap: TimesheetWrapUp,
+  _wrap: TimesheetWrapUp,
   alreadyApproved = false,
-  needsHuddle = true,
+  _needsHuddle = true,
 ): string[] {
   if (alreadyApproved) return [];
   const problems: string[] = [];
@@ -229,13 +229,7 @@ export function submitBlockers(
     if (!sentenceOk(entry.deliverable)) {
       problems.push(`Block ${index + 1} needs a sentence of what you finished.`);
     }
-    if (!hasHome(entry)) {
-      problems.push(`Block ${index + 1} needs a project or an internal area.`);
-    }
   });
-  if (!wrapUpReady(wrap, needsHuddle)) {
-    problems.push(needsHuddle ? "Fill the wrap-up: highlights, huddle progress, 2–3 KPIs, and next goals." : "Fill the wrap-up: highlights, 2–3 KPIs, and next goals.");
-  }
   return problems;
 }
 

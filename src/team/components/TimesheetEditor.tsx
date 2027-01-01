@@ -643,7 +643,7 @@ export default function TimesheetEditor({
       {wrapOpen && (
         <div id="timesheet-wrap" className="rounded-lg border border-border bg-card p-4 space-y-3">
           <h2 className="text-sm font-semibold">Period wrap-up</h2>
-          <p className="text-xs text-muted-foreground">A short recap of the whole period. Proof on every short admin block is not required.</p>
+          <p className="text-xs text-muted-foreground">Optional: add a short recap of the period. Proof on every short admin block is not required.</p>
           <Field label="Highlights / accomplishments" value={wrap.work_summary || ""} locked={!!isLocked} registerFlusher={registerFlusher} onLocalPatch={(v) => noteWrapDraft("work_summary", v)} onChange={(v, seq) => saveSheet({ work_summary: v }, seq)} />
           <Field label="Progress on huddle goals" value={wrap.huddle_progress || ""} locked={!!isLocked} registerFlusher={registerFlusher} onLocalPatch={(v) => noteWrapDraft("huddle_progress", v)} onChange={(v, seq) => saveSheet({ huddle_progress: v }, seq)} />
           <Field label="2–3 KPIs" value={wrap.kpi_progress || ""} locked={!!isLocked} registerFlusher={registerFlusher} onLocalPatch={(v) => noteWrapDraft("kpi_progress", v)} onChange={(v, seq) => saveSheet({ kpi_progress: v }, seq)} />
@@ -804,7 +804,7 @@ function EntryCard({
         </ul>
       )}
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="grid gap-1 text-xs text-muted-foreground">Project
+        <label className="grid gap-1 text-xs text-muted-foreground">Project / area (optional)
         <select disabled={locked} value={homeValue} onChange={(e) => setHome(e.target.value)} className="h-11 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground">
           <option value="">Project or area</option>
           {projects.map((p: Option) => <option key={p.id} value={`release:${p.id}`}>{p.title || "Untitled project"}</option>)}

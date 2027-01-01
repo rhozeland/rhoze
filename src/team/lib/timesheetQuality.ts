@@ -89,8 +89,8 @@ export function qualityIssues(
         code: "unlinked",
         entryId: entry.id,
         target,
-        message: "Tie this block to a project or an internal area.",
-        blocks: true,
+        message: "Link this block to a project or internal area if it helps the reviewer.",
+        blocks: false,
       });
     } else if (!entry.huddle_objective_id && !entry.task_id) {
       issues.push({
@@ -168,8 +168,8 @@ export function qualityIssues(
         code: "duplicate",
         entryId: entry.id,
         target: `entry-${entry.id}`,
-        message: "This line repeats another block. Keep one copy, or say what was different.",
-        blocks: true,
+        message: "These blocks use the same wording. Check that each one was separate work.",
+        blocks: false,
       });
     } else {
       seen.set(key, entry.id || key);
@@ -199,9 +199,9 @@ export function qualityIssues(
       code: "wrap",
       target: "timesheet-wrap",
       message: needsHuddle
-        ? "Fill the wrap-up: highlights, huddle progress, 2–3 KPIs, and next goals."
-        : "Fill the wrap-up: highlights, 2–3 KPIs, and next goals.",
-      blocks: true,
+        ? "Add highlights, huddle progress, KPIs, or next goals if you have context to share."
+        : "Add highlights, KPIs, or next goals if you have context to share.",
+      blocks: false,
     });
   }
 

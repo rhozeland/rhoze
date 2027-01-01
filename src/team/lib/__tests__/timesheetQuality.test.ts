@@ -17,14 +17,30 @@ describe("timesheet quality", () => {
   it("blocks real gaps and still lists friendly notes", () => {
     const issues = qualityIssues(previewQualityEntries, previewQualityTimesheet);
     expect(issues.some((issue) => issue.blocks && issue.code === "short")).toBe(true);
-    expect(issues.some((issue) => issue.blocks && issue.code === "unlinked")).toBe(true);
-    expect(issues.some((issue) => issue.blocks && issue.code === "duplicate")).toBe(true);
+    expect(issues.find((issue) => issue.code === "unlinked")?.blocks).toBe(false);
+    expect(issues.find((issue) => issue.code === "duplicate")?.blocks).toBe(false);
     expect(issues.some((issue) => issue.blocks && issue.code === "overlap")).toBe(true);
     expect(issues.some((issue) => issue.blocks && issue.code === "hours_mismatch")).toBe(true);
-    expect(issues.some((issue) => issue.blocks && issue.code === "wrap")).toBe(true);
+    expect(issues.find((issue) => issue.code === "wrap")?.blocks).toBe(false);
     expect(issues.some((issue) => !issue.blocks && issue.code === "hours_vs_work")).toBe(true);
     expect(qualitySubmitProblems(previewQualityEntries, previewQualityTimesheet).length).toBeGreaterThan(0);
     expect(readinessLabel(issues).state).toBe("blocked");
+  });
+
+
+  it("does not require project links, outcomes, distinct wording, or a wrap-up", () => {
+    const entries = [
+      { id: "optional-1", deliverable: "Worked on app adjustments and documentation.", hours: 1, work_type: "standard" },
+      { id: "optional-2", deliverable: "Worked on app adjustments and documentation.", hours: 1, work_type: "standard" },
+    ];
+    const issues = qualityIssues(entries, {});
+    expect(issues.some((issue) => issue.code === "missing_outcome")).toBe(true);
+    expect(issues.some((issue) => issue.code === "unlinked")).toBe(true);
+    expect(issues.some((issue) => issue.code === "duplicate")).toBe(true);
+    expect(issues.some((issue) => issue.code === "wrap")).toBe(true);
+    expect(issues.some((issue) => issue.blocks)).toBe(false);
+    expect(qualitySubmitProblems(entries, {})).toEqual([]);
+    expect(readinessLabel(issues).state).toBe("notes");
   });
 
   it("tidies only the words the person wrote", () => {

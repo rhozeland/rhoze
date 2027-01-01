@@ -51,7 +51,7 @@ export default function WhatsNew({ preview }: { preview?: boolean }) {
           </DialogDescription>
         </DialogHeader>
         <ul className="space-y-2 text-sm leading-relaxed">
-          <li>Timesheets now ask for the project, what you finished, proof when you have it, and a short wrap-up.</li>
+          <li>Timesheets need a short description of the work; project links, proof, and the wrap-up are optional.</li>
           <li>Your paystubs are in Time and Pay.</li>
           <li>You can add a profile photo on your team profile.</li>
         </ul>

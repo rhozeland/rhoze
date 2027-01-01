@@ -575,6 +575,13 @@
       "when": 1798845310614,
       "tag": "0081_fix_content_day_submit",
       "breakpoints": true
+    },
+    {
+      "idx": 82,
+      "version": "7",
+      "when": 1798846899183,
+      "tag": "0082_content_day_media_owner_team_read",
+      "breakpoints": true
     }
   ]
 }

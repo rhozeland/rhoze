@@ -124,3 +124,6 @@ verify_jwt = true
 
 [functions.content-day-approve]
 verify_jwt = true
+
+[functions.content-day-media]
+verify_jwt = false

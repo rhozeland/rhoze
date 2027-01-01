@@ -308,6 +308,26 @@ html.dark .rz-flow.rz-session-shell header.site-nav.rz-hd.is-stuck {
 .rz-session-slots { flex-wrap: wrap; overflow: visible; }
 .rz-session-go { width: 100%; margin-top: 10px; flex: none; }
 .rz-session-go:disabled { opacity: 1; background: #d9dcdd; color: #5c5657; }
+.rz-session-foot {
+  flex: none;
+  display: grid;
+  gap: 8px;
+  padding-top: 10px;
+  background: inherit;
+}
+.rz-session-foot .rz-session-go { margin-top: 0; }
+.rz-session-auth { display: grid; gap: 8px; }
+.rz-session-auth p { margin: 0; font-size: 13px; }
+.rz-session-auth label { display: grid; gap: 4px; font-size: 13px; }
+.rz-session-auth input {
+  width: 100%;
+  border: 1px solid rgba(35, 31, 32, 0.14);
+  border-radius: 14px;
+  min-height: 46px;
+  padding: 10px 12px;
+  background: #fff;
+  color: #231F20;
+}
 .rz-creator { display: grid; gap: 8px; }
 .rz-creator .rz-session-kicker { margin-bottom: 0; }
 .rz-creator-id { display: flex; gap: 10px; align-items: center; }
@@ -490,3 +510,4 @@ html.dark .rz-session-demo, html.dark .rz-ig { background: rgba(244, 246, 247, 0
 html.dark .rz-map-pin.is-home { background: #221E1F; color: #F4F6F7; outline-color: rgba(244, 246, 247, 0.45); }
 html.dark .rz-map-pin.is-home i { background: #161314; color: #F4F6F7; }
 html.dark .rz-session-quiet, html.dark .rz-creator-id small, html.dark .rz-work-card small { color: #C8C2C3; }
+html.dark .rz-session-auth input { background: #221E1F; color: #F4F6F7; border-color: rgba(244, 246, 247, 0.16); }

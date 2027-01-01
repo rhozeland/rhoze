@@ -25,4 +25,14 @@ describe("content day media paths", () => {
     }
     expect(readFileSync("src/team/pages/SpotEditor.tsx", "utf8")).not.toContain("getPublicUrl");
   });
+
+  it("keeps the follow-up submit function free of the missing FROM-clause bug", () => {
+    const followup = readFileSync("supabase/migrations/20270104000000_content_day_followup.sql", "utf8");
+    expect(followup).toContain("<<booking>>");
+    expect(followup).toContain("booking.release_id");
+    expect(followup).not.toContain("content_day_submit.release_id");
+    expect(followup).toContain("for select to authenticated");
+    expect(followup).toContain("public.content_day_is_team()");
+    expect(followup).not.toContain("for select using (bucket_id = 'content-day-media')");
+  });
 });

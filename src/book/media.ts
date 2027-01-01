@@ -17,13 +17,30 @@ export function mediaObjectPath(src: string): string | null {
   return value.replace(new RegExp(`^${CONTENT_DAY_BUCKET}/`), "");
 }
 
+async function signedFromBucket(paths: string[]): Promise<Map<string, string> | null> {
+  const { data, error } = await supabase.storage.from(CONTENT_DAY_BUCKET).createSignedUrls(paths, SIGNED_TTL);
+  if (error || !data?.length) return null;
+  const signed = new Map(data.filter((row) => row.signedUrl).map((row) => [row.path || "", row.signedUrl || ""]));
+  return signed.size ? signed : null;
+}
+
+async function signedFromCatalog(paths: string[]): Promise<Map<string, string> | null> {
+  const { data, error } = await supabase.functions.invoke("content-day-media", { body: { paths } });
+  if (error || !Array.isArray(data?.urls)) return null;
+  const signed = new Map<string, string>(
+    data.urls
+      .filter((row: { path?: string; signedUrl?: string }) => row.path && row.signedUrl)
+      .map((row: { path: string; signedUrl: string }) => [row.path, row.signedUrl]),
+  );
+  return signed.size ? signed : null;
+}
+
 export async function signMediaUrls(sources: string[]): Promise<string[]> {
   const paths = sources.map((src) => mediaObjectPath(src));
   const unique = [...new Set(paths.filter((path): path is string => Boolean(path)))];
   if (!unique.length) return sources;
-  const { data, error } = await supabase.storage.from(CONTENT_DAY_BUCKET).createSignedUrls(unique, SIGNED_TTL);
-  if (error || !data) return sources.map((src, index) => (paths[index] ? "" : src));
-  const signed = new Map(data.map((row) => [row.path, row.signedUrl || ""]));
+  const signed = (await signedFromBucket(unique)) || (await signedFromCatalog(unique));
+  if (!signed) return sources.map((src, index) => (paths[index] ? "" : src));
   return sources.map((src, index) => {
     const path = paths[index];
     if (!path) return src;

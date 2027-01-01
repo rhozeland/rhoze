@@ -365,17 +365,6 @@ export default function BookPage() {
                       <label>Your name<input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" /></label>
                       <label>Email<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></label>
                       <label>Notes for the session<textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} /></label>
-                      {!uid && !demo && (
-                        <div className="rz-session-auth">
-                          <p>Sign in to send this. Your choices stay here.</p>
-                          <label>Password<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={signUp ? "new-password" : "current-password"} /></label>
-                          <button type="button" className="rz-session-go" disabled={busy} onClick={() => void signIn()}>{signUp ? "Create account" : "Sign in"}</button>
-                          <button type="button" className="rz-session-text" onClick={() => setSignUp((v) => !v)}>{signUp ? "Already have an account? Sign in" : "New here? Create an account"}</button>
-                          <button type="button" className="rz-session-text" onClick={() => void google()}>Continue with Google</button>
-                        </div>
-                      )}
-                      {error && <p className="rz-session-error" role="alert">{error}</p>}
-                      <button type="button" className="rz-session-go" disabled={busy || !slot || (!demo && !uid)} onClick={() => void submit()}>{busy ? "Sending" : "Send request"}</button>
                       <p className="rz-session-quiet">Rhozeland reviews the request. After approval you pay the deposit in the project workspace.</p>
                     </div>
                   )}
@@ -383,10 +372,24 @@ export default function BookPage() {
               </AnimatePresence>
               </div>
 
-              {stage !== "request" && (
+              {stage !== "request" ? (
                 <button type="button" className="rz-session-go" disabled={!canAdvance} onClick={nextStage}>
                   {stage === "spot" ? "Choose a time" : stage === "time" ? "Meet the creator" : stage === "creator" ? "Add-ons" : "Review request"}
                 </button>
+              ) : (
+                <div className="rz-session-foot">
+                  {!uid && !demo && (
+                    <div className="rz-session-auth">
+                      <p>Sign in to send this. Your choices stay here.</p>
+                      <label>Password<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={signUp ? "new-password" : "current-password"} /></label>
+                      <button type="button" className="rz-session-go" disabled={busy} onClick={() => void signIn()}>{signUp ? "Create account" : "Sign in"}</button>
+                      <button type="button" className="rz-session-text" onClick={() => setSignUp((v) => !v)}>{signUp ? "Already have an account? Sign in" : "New here? Create an account"}</button>
+                      <button type="button" className="rz-session-text" onClick={() => void google()}>Continue with Google</button>
+                    </div>
+                  )}
+                  {error && <p className="rz-session-error" role="alert">{error}</p>}
+                  <button type="button" className="rz-session-go" disabled={busy || !slot || (!demo && !uid)} onClick={() => void submit()}>{busy ? "Sending" : "Send request"}</button>
+                </div>
               )}
             </motion.aside>
           )}

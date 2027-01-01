@@ -51,7 +51,7 @@ export default function WhatsNew({ preview }: { preview?: boolean }) {
           </DialogDescription>
         </DialogHeader>
         <ul className="space-y-2 text-sm leading-relaxed">
-          <li>Timesheets need a short description of the work; project links, proof, and the wrap-up are optional.</li>
+          <li>Timesheets need a title, date, and hours for each work block; everything else is optional.</li>
           <li>Your paystubs are in Time and Pay.</li>
           <li>You can add a profile photo on your team profile.</li>
         </ul>

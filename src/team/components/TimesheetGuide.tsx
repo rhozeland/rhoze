@@ -14,9 +14,9 @@ export default function TimesheetGuide() {
         <Link to={typeof window !== "undefined" && window.location.hash.includes("preview=1") ? "/time?preview=1" : "/time"} className="text-xs font-medium underline underline-offset-2">Open Time &amp; Pay</Link>
       </div>
       <ol className="list-decimal pl-5 space-y-1.5 text-sm">
-        <li>Write one sentence of what you finished. “Worked on site” is too thin; “Exported the review cut” is enough.</li>
-        <li>A project or internal area, huddle goal, or task on a work block is optional.</li>
-        <li>Add proof for deliverables: a link, a Drive file, or an upload. Routine admin can skip proof.</li>
+        <li>Each work block needs a title, a date and hours. Add the task and start and end times when you have them.</li>
+        <li>Everything under “More details”, including project, huddle goal and pay type, is optional.</li>
+        <li>Proof is optional. A link, Drive file, or upload helps the reviewer with deliverables.</li>
         <li>The wrap-up (highlights, huddle progress, KPIs, blockers, next goals) is optional.</li>
         <li>AI can draft or flag a sheet. You edit it. An admin still approves the hours.</li>
       </ol>

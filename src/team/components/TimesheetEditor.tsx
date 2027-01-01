@@ -20,6 +20,7 @@ import {
   INTERNAL_AREAS,
   SPECIALIST_RATE_CENTS,
   SUBMIT_STANDARD_VERSION,
+  blockTimes,
   dayInsidePeriod,
   hoursBetweenDT,
   localAssistDraft,
@@ -51,6 +52,9 @@ import {
 } from "../lib/timesheetPreview";
 
 type Option = { id: string; title: string };
+
+// Notes about optional details stay with the reviewer, so the person filling the sheet is not nagged.
+const OPTIONAL_NOTES = new Set(["missing_outcome", "unlinked", "no_goal", "duplicate", "wrap", "missing_proof"]);
 
 const WORK_TYPES = [
   { value: "project", label: "Project" },
@@ -406,7 +410,10 @@ export default function TimesheetEditor({
     qc.invalidateQueries({ queryKey: ["timesheet_files", timesheet?.id] });
   };
 
-  const issues = useMemo(() => qualityIssues(effectiveEntries, wrap, filesByEntry), [effectiveEntries, wrap, filesByEntry]);
+  const issues = useMemo(
+    () => qualityIssues(effectiveEntries, wrap, filesByEntry).filter((issue) => !OPTIONAL_NOTES.has(issue.code)),
+    [effectiveEntries, wrap, filesByEntry],
+  );
   const ready = readinessLabel(issues);
 
   const jumpTo = (target: string) => {
@@ -767,14 +774,27 @@ function EntryCard({
     else patchDraft({ release_id: null, project_id: null, internal_area: null });
   };
 
-  const recalc = (nextStart: string, nextEnd: string) => {
+  const [moreOpen, setMoreOpen] = useState(() => !!entry.expense_cents || (!!entry.work_type && entry.work_type !== "standard"));
+  const date = draft.day || start.slice(0, 10);
+  const startTime = start.slice(11, 16);
+  const endTime = end.slice(11, 16);
+  const endsNextDay = !!start && !!end && end.slice(0, 10) > start.slice(0, 10);
+
+  const setWhen = (nextDate: string, from: string, to: string) => {
+    // A half-typed year would move the saved times to the wrong century.
+    if (!/^20\d\d-/.test(nextDate)) { if (nextDate) patchDraft({ day: nextDate }); return; }
+    const times = blockTimes(nextDate, from, to);
+    recalc(nextDate, times.start, times.end);
+  };
+
+  const recalc = (nextDay: string, nextStart: string, nextEnd: string) => {
     const h = hoursBetweenDT(nextStart, nextEnd);
     // Keep the typed Hours input in sync right away when Start/End computes a duration.
     if (h > 0) setHoursText(String(h));
     patchDraft({
       start_time: nextStart ? new Date(nextStart).toISOString() : null,
       end_time: nextEnd ? new Date(nextEnd).toISOString() : null,
-      day: nextStart ? nextStart.slice(0, 10) : null,
+      day: nextDay,
       ...(h > 0 ? { hours: h } : {}),
     });
   };
@@ -782,14 +802,17 @@ function EntryCard({
   return (
     <article id={`entry-${entry.id}`} className="rounded-lg border border-border bg-card p-3 space-y-3">
       <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-start">
-        <Textarea
-          disabled={locked}
-          value={draft.deliverable || ""}
-          placeholder="What did you finish? One sentence is enough."
-          onChange={(e) => patchDraft({ deliverable: e.target.value })}
-          onBlur={flush}
-          rows={2}
-        />
+        <label className="grid flex-1 gap-1 text-xs text-muted-foreground">Title
+          <Textarea
+            disabled={locked}
+            value={draft.deliverable || ""}
+            placeholder="What did you work on?"
+            onChange={(e) => patchDraft({ deliverable: e.target.value })}
+            onBlur={flush}
+            rows={2}
+            className="text-sm text-foreground"
+          />
+        </label>
         {!locked && (
           <div className="flex gap-1">
             <button type="button" onClick={onImprove} className="text-xs text-muted-foreground hover:text-foreground px-2 py-1">Improve</button>
@@ -804,8 +827,40 @@ function EntryCard({
           {issues.map((issue: any) => <li key={issue.id}>{issue.message}</li>)}
         </ul>
       )}
-      <div className="grid gap-3 sm:grid-cols-2">
-        <label className="grid gap-1 text-xs text-muted-foreground">Project / area (optional)
+      <div className="grid">
+        <label className="grid gap-1 text-xs text-muted-foreground">Task
+        <select disabled={locked} value={draft.task_id || ""} onChange={(e) => patchDraft({ task_id: e.target.value || null })} className="h-11 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground">
+          <option value="">Choose a task</option>
+          {tasks.map((t: Option) => <option key={t.id} value={t.id}>{t.title}</option>)}
+        </select>
+        </label>
+      </div>
+      <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
+        <label className="grid gap-1 text-xs text-muted-foreground">Date
+          <Input disabled={locked} type="date" className="min-w-0" value={date} onChange={(e) => setWhen(e.target.value, startTime, endTime)} onBlur={flush} />
+        </label>
+        <label className="grid gap-1 text-xs text-muted-foreground">Start time
+          <Input disabled={locked} type="time" className="min-w-0" value={startTime} onChange={(e) => setWhen(date || torontoToday(), e.target.value, endTime)} onBlur={flush} />
+        </label>
+        <label className="grid gap-1 text-xs text-muted-foreground">End time{endsNextDay ? " (next day)" : ""}
+          <Input disabled={locked} type="time" className="min-w-0" value={endTime} onChange={(e) => setWhen(date || torontoToday(), startTime, e.target.value)} onBlur={flush} />
+        </label>
+        <label className="grid gap-1 text-xs text-muted-foreground">Hours
+          <Input disabled={locked} type="text" inputMode="decimal" value={hoursText} onChange={(e) => {
+            const next = typedDecimal(e.target.value);
+            if (next == null) return;
+            setHoursText(next);
+            patchDraft({ hours: next === "" || next === "." ? 0 : parseFloat(next) || 0 });
+          }} onBlur={() => { setHoursText(String(parseFloat(hoursText) || 0)); flush(); }} />
+        </label>
+      </div>
+      <button type="button" aria-expanded={moreOpen} onClick={() => setMoreOpen((v) => !v)} className="print:hidden min-h-11 text-left text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground">
+        {moreOpen ? "Hide details" : "More details (optional)"}
+      </button>
+      {/* Closed details still print, so a printed sheet keeps project, pay and proof. */}
+      <div className={cn("space-y-3", !moreOpen && "hidden print:block")}>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <label className="grid gap-1 text-xs text-muted-foreground">Project / area
         <select disabled={locked} value={homeValue} onChange={(e) => setHome(e.target.value)} className="h-11 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground">
           <option value="">Project or area</option>
           {projects.map((p: Option) => <option key={p.id} value={`release:${p.id}`}>{p.title || "Untitled project"}</option>)}
@@ -813,27 +868,21 @@ function EntryCard({
           {INTERNAL_AREAS.map((a) => <option key={a.value} value={`area:${a.value}`}>{a.label}</option>)}
         </select>
         </label>
-        <label className="grid gap-1 text-xs text-muted-foreground">Huddle goal
+          <label className="grid gap-1 text-xs text-muted-foreground">Huddle goal
         <select disabled={locked} value={draft.huddle_objective_id || ""} onChange={(e) => patchDraft({ huddle_objective_id: e.target.value || null })} className="h-11 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground">
           <option value="">Optional</option>
           {objectives.map((o: Option) => <option key={o.id} value={o.id}>{o.title}</option>)}
         </select>
         </label>
-        <label className="grid gap-1 text-xs text-muted-foreground">Task
-        <select disabled={locked} value={draft.task_id || ""} onChange={(e) => patchDraft({ task_id: e.target.value || null })} className="h-11 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground">
-          <option value="">Optional</option>
-          {tasks.map((t: Option) => <option key={t.id} value={t.id}>{t.title}</option>)}
-        </select>
-        </label>
-        <label className="grid gap-1 text-xs text-muted-foreground">Type
+          <label className="grid gap-1 text-xs text-muted-foreground">Type
         <select disabled={locked} value={draft.entry_kind || "routine"} onChange={(e) => patchDraft({ entry_kind: e.target.value })} className="h-11 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground">
           <option value="routine">Routine / admin</option>
           <option value="deliverable">Deliverable</option>
         </select>
         </label>
-      </div>
-      <div className="grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-        <label className="grid gap-1 text-xs text-muted-foreground">Pay type
+        </div>
+        <div className="grid gap-3 grid-cols-1 sm:grid-cols-3">
+          <label className="grid gap-1 text-xs text-muted-foreground">Pay type
         <select disabled={locked} value={draft.work_type || "standard"} onChange={(e) => {
           const next = e.target.value;
           const patch: any = { work_type: next };
@@ -845,26 +894,12 @@ function EntryCard({
           {WORK_TYPES.map((w) => <option key={w.value} value={w.value}>{w.label}</option>)}
         </select>
         </label>
-        <label className="grid gap-1 text-xs text-muted-foreground">Start
-          <Input disabled={locked} type="datetime-local" className="min-w-0" value={start} onChange={(e) => recalc(e.target.value, end)} />
-        </label>
-        <label className="grid gap-1 text-xs text-muted-foreground">End
-          <Input disabled={locked} type="datetime-local" className="min-w-0" value={end} onChange={(e) => recalc(start, e.target.value)} />
-        </label>
-        <label className="grid gap-1 text-xs text-muted-foreground">Hours
-          <Input disabled={locked} type="text" inputMode="decimal" value={hoursText} onChange={(e) => {
-            const next = typedDecimal(e.target.value);
-            if (next == null) return;
-            setHoursText(next);
-            patchDraft({ hours: next === "" || next === "." ? 0 : parseFloat(next) || 0 });
-          }} onBlur={() => { setHoursText(String(parseFloat(hoursText) || 0)); flush(); }} />
-        </label>
-        {showRate && (
+          {showRate && (
           <label className="grid gap-1 text-xs text-muted-foreground">Rate
             <Input disabled={locked || !showRate || draft.work_type === "standard" || draft.work_type === "specialist" || draft.work_type === "reimbursement"} type="number" step="0.01" min="0" value={draft.work_type === "specialist" ? "30.00" : rate} onChange={(e) => patchDraft({ rate_amount_cents: toCents(e.target.value || "0") })} onBlur={flush} />
           </label>
         )}
-        <label className="grid gap-1 text-xs text-muted-foreground">Expense
+          <label className="grid gap-1 text-xs text-muted-foreground">Expense
           <Input disabled={locked} type="text" inputMode="decimal" value={expenseText} onChange={(e) => {
             const next = typedDecimal(e.target.value);
             if (next == null) return;
@@ -872,8 +907,8 @@ function EntryCard({
             patchDraft({ expense_cents: toCents(next || "0") });
           }} onBlur={() => { setExpenseText(((toCents(expenseText || "0")) / 100).toString()); flush(); }} />
         </label>
-      </div>
-      <TimesheetProof
+        </div>
+        <TimesheetProof
         proofUrl={draft.proof_url || ""}
         driveUrl={draft.drive_url || ""}
         files={files}
@@ -884,6 +919,7 @@ function EntryCard({
         onUpload={onUpload}
         onRemoveFile={onRemoveFile}
       />
+      </div>
     </article>
   );
 }

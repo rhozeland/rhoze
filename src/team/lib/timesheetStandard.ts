@@ -1,5 +1,5 @@
-// Timesheet standard helpers. A submitted period needs work and a usable
-// description; project links, proof, and the wrap-up stay optional.
+// Timesheet standard helpers. Each work block needs a title, a date and hours.
+// Everything else (project, proof, wrap-up and so on) stays optional.
 // Payroll math stays in the existing Time & Pay totals.
 
 export const SPECIALIST_RATE_CENTS = 3000;
@@ -7,7 +7,7 @@ export const SPECIALIST_RATE_CENTS = 3000;
 /**
  * Version sent when a sheet is submitted. The database guard makes the wrap-up
  * and a project on every block mandatory for version 1 and up; both are now
- * optional, so submits go in as 0. The screen still checks each block's sentence.
+ * optional, so submits go in as 0. The screen still checks title, date and hours.
  */
 export const SUBMIT_STANDARD_VERSION = 0;
 
@@ -221,6 +221,36 @@ export function wrapUpReady(wrap: TimesheetWrapUp, needsHuddle = true): boolean 
   );
 }
 
+export type RequiredField = "title" | "date" | "hours";
+
+/** What a block still needs before it can be submitted. Untouched blank blocks need nothing. */
+export function requiredGaps(entry: TimesheetEntryLike): RequiredField[] {
+  const titled = Boolean((entry.deliverable || "").trim());
+  const worked = isWorked(entry);
+  if (!titled && !worked) return [];
+  const gaps: RequiredField[] = [];
+  if (!titled) gaps.push("title");
+  if (!entry.day && !entry.start_time) gaps.push("date");
+  // Flat-fee and reimbursement blocks are not paid by the hour.
+  if (!worked && entry.work_type !== "project" && entry.work_type !== "reimbursement") gaps.push("hours");
+  return gaps;
+}
+
+export function requiredMessage(index: number, gap: RequiredField): string {
+  return `Block ${index + 1} needs ${gap === "hours" ? "its hours" : `a ${gap}`}.`;
+}
+
+/** Turns one date and two clock times into local start/end values. An earlier end time means the next day. */
+export function blockTimes(date: string, from: string, to: string): { start: string; end: string } {
+  let endDate = date;
+  if (from && to && to < from) {
+    const next = new Date(`${date}T12:00:00`);
+    next.setDate(next.getDate() + 1);
+    endDate = toLocalDT(next.toISOString()).slice(0, 10);
+  }
+  return { start: from ? `${date}T${from}` : "", end: to ? `${endDate}T${to}` : "" };
+}
+
 /** Hard checks for a newly submitted sheet. Approved history is not re-judged. */
 export function submitBlockers(
   entries: TimesheetEntryLike[],
@@ -230,12 +260,9 @@ export function submitBlockers(
 ): string[] {
   if (alreadyApproved) return [];
   const problems: string[] = [];
-  const worked = entries.filter(isWorked);
-  if (worked.length === 0) problems.push("Add at least one work block before submitting.");
-  worked.forEach((entry, index) => {
-    if (!sentenceOk(entry.deliverable)) {
-      problems.push(`Block ${index + 1} needs a sentence of what you finished.`);
-    }
+  if (!entries.some(isWorked)) problems.push("Add at least one work block before submitting.");
+  entries.forEach((entry, index) => {
+    requiredGaps(entry).forEach((gap) => problems.push(requiredMessage(index, gap)));
   });
   return problems;
 }

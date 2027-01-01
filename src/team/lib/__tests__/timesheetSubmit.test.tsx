@@ -6,8 +6,8 @@ import TimesheetEditor from "../../components/TimesheetEditor";
 const db = vi.hoisted(() => {
   const updates: Record<string, unknown>[] = [];
   const sheet = { id: "sheet-1", status: "draft", standard_version: 0 };
-  // One worked block with a sentence, no project and no area.
-  const entry = { id: "entry-1", deliverable: "Reviewed the app and recorded notes.", hours: 2, work_type: "standard" };
+  // Only a title, date and hours: no task, times, project or area.
+  const entry = { id: "entry-1", deliverable: "Editing", day: "2026-12-16", hours: 2, work_type: "standard" };
   const query = (table: string) => {
     let patch: Record<string, unknown> | null = null;
     const result = () => {
@@ -42,14 +42,14 @@ vi.mock("../financeAccess", () => ({ useFinanceAccess: () => ({ hasFinance: fals
 afterEach(() => cleanup());
 
 describe("submitting a timesheet", () => {
-  it("goes through with no wrap-up and no project on the block", async () => {
+  it("goes through with only a title, date and hours", async () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(
       <QueryClientProvider client={client}>
         <TimesheetEditor periodId="period-1" userId="user-1" />
       </QueryClientProvider>,
     );
-    await screen.findByDisplayValue("Reviewed the app and recorded notes.");
+    await screen.findByDisplayValue("Editing");
     fireEvent.click(screen.getByRole("button", { name: "Submit for approval" }));
     await waitFor(() => expect(db.updates).toHaveLength(1));
     expect(db.updates[0].status).toBe("submitted");

@@ -8,6 +8,7 @@ import {
   entryWageCents,
   payrollTotals,
   sentenceOk,
+  blockTimes,
   submitBlockers,
   wrapUpReady,
 } from "../timesheetStandard";
@@ -33,17 +34,24 @@ describe("timesheet standard", () => {
     expect(entryWageCents({ work_type: "project", hours: 3, rate_amount_cents: 4000 })).toBe(4000);
   });
 
-  it("asks for a sentence but leaves project links and wrap-up optional", () => {
+  it("needs only a title, date and hours on each block", () => {
     expect(sentenceOk("Worked")).toBe(false);
     expect(sentenceOk("Exported the review cut.")).toBe(true);
-    const problems = submitBlockers(
-      [{ deliverable: "Admin", hours: 1, work_type: "standard" }],
-      { work_summary: "", huddle_progress: "", kpi_progress: "", next_period_goals: "" },
-    );
-    expect(problems).toEqual(["Block 1 needs a sentence of what you finished."]);
-    expect(submitBlockers([{ deliverable: "Reviewed the app and recorded notes.", hours: 1 }], {})).toEqual([]);
+    // One word is a fine title; no task, times, project or wrap-up.
+    expect(submitBlockers([{ deliverable: "Editing", day: "2026-12-16", hours: 1 }], {})).toEqual([]);
+    expect(submitBlockers([{ deliverable: "", day: "2026-12-16", hours: 1 }], {})).toEqual(["Block 1 needs a title."]);
+    expect(submitBlockers([{ deliverable: "Editing", hours: 1 }], {})).toEqual(["Block 1 needs a date."]);
+    expect(submitBlockers([
+      { deliverable: "Editing", day: "2026-12-16", hours: 1 },
+      { deliverable: "Emails", day: "2026-12-17", hours: 0 },
+    ], {})).toEqual(["Block 2 needs its hours."]);
     expect(submitBlockers(previewEntries, previewTimesheet)).toEqual([]);
     expect(wrapUpReady(previewTimesheet)).toBe(true);
+  });
+
+  it("treats an earlier end time as the next day", () => {
+    expect(blockTimes("2026-12-31", "22:00", "01:00")).toEqual({ start: "2026-12-31T22:00", end: "2027-01-01T01:00" });
+    expect(blockTimes("2026-12-16", "09:00", "11:30")).toEqual({ start: "2026-12-16T09:00", end: "2026-12-16T11:30" });
   });
 
   it("does not re-judge an already approved sheet", () => {

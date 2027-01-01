@@ -16,7 +16,7 @@ describe("timesheet quality", () => {
 
   it("blocks real gaps and still lists friendly notes", () => {
     const issues = qualityIssues(previewQualityEntries, previewQualityTimesheet);
-    expect(issues.some((issue) => issue.blocks && issue.code === "short")).toBe(true);
+    expect(issues.some((issue) => issue.code === "short" || issue.code === "vague")).toBe(false);
     expect(issues.find((issue) => issue.code === "unlinked")?.blocks).toBe(false);
     expect(issues.find((issue) => issue.code === "duplicate")?.blocks).toBe(false);
     expect(issues.some((issue) => issue.blocks && issue.code === "overlap")).toBe(true);
@@ -30,8 +30,8 @@ describe("timesheet quality", () => {
 
   it("does not require project links, outcomes, distinct wording, or a wrap-up", () => {
     const entries = [
-      { id: "optional-1", deliverable: "Worked on app adjustments and documentation.", hours: 1, work_type: "standard" },
-      { id: "optional-2", deliverable: "Worked on app adjustments and documentation.", hours: 1, work_type: "standard" },
+      { id: "optional-1", deliverable: "Worked on app adjustments and documentation.", day: "2026-12-16", hours: 1, work_type: "standard" },
+      { id: "optional-2", deliverable: "Worked on app adjustments and documentation.", day: "2026-12-16", hours: 1, work_type: "standard" },
     ];
     const issues = qualityIssues(entries, {});
     expect(issues.some((issue) => issue.code === "missing_outcome")).toBe(true);

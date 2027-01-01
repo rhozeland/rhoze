@@ -8,7 +8,8 @@ import {
   hasProof,
   hoursBetweenDT,
   isWorked,
-  sentenceOk,
+  requiredGaps,
+  requiredMessage,
   submitBlockers,
   wrapUpReady,
   type TimesheetEntryLike,
@@ -21,6 +22,9 @@ export type QualityIssue = {
   code:
     | TimesheetFlag["code"]
     | "missing_outcome"
+    | "missing_title"
+    | "missing_date"
+    | "missing_hours"
     | "no_goal"
     | "duplicate"
     | "hours_mismatch"
@@ -60,20 +64,25 @@ export function qualityIssues(
   const issues: QualityIssue[] = [];
   const worked = entries.filter(isWorked);
 
+  entries.forEach((entry, index) => {
+    const id = entry.id || `block-${index + 1}`;
+    requiredGaps(entry).forEach((gap) => {
+      issues.push({
+        id: `${id}-${gap}`,
+        code: `missing_${gap}`,
+        entryId: entry.id,
+        target: `entry-${id}`,
+        message: requiredMessage(index, gap),
+        blocks: true,
+      });
+    });
+  });
+
   worked.forEach((entry, index) => {
     const id = entry.id || `block-${index + 1}`;
     const text = (entry.deliverable || "").trim();
     const target = `entry-${id}`;
-    if (!sentenceOk(text)) {
-      issues.push({
-        id: `${id}-sentence`,
-        code: text.length < 12 ? "short" : "vague",
-        entryId: entry.id,
-        target,
-        message: "Say what you finished in a short sentence, not just a label.",
-        blocks: true,
-      });
-    } else if (!OUTCOME.test(text)) {
+    if (text && !OUTCOME.test(text)) {
       issues.push({
         id: `${id}-outcome`,
         code: "missing_outcome",

@@ -193,8 +193,8 @@ export default function StartIntake() {
       await supabase.functions.invoke("google-calendar-book", { body: { release_id: id, booking_id: booked.data } }).catch(() => null);
     }
     localStorage.removeItem(KEY);
-    setDone("pending");
-    if (!location.pathname.includes("brief-sent")) history.pushState({}, "", "/start/brief-sent");
+    // The brief is saved. Open the workspace so the client can keep shaping it while Rhozeland reviews.
+    location.assign(`/workspace/${id}`);
   };
 
   // Show every open business-hour slot. A phone must not hide later times.
@@ -265,6 +265,7 @@ function StepBody(props: {
   if (step === "idea" && ideaPart === "title") return (
     <>
       <h1 className="rz-start-title">Start a project.<em>Tell us the name.</em></h1>
+      <a className="rz-start-skip" href="/session">Book a content session</a>
       <label className={`rz-start-ask${d.title.trim() ? " is-filled" : ""}`}>
         <input aria-label="Project name" autoFocus value={d.title} placeholder="your project" maxLength={120} onChange={(e) => patch({ title: e.target.value })} onKeyDown={(e) => { if (e.key === "Enter") onAdvance(); }} />
       </label>

@@ -121,3 +121,6 @@ verify_jwt = false
 
 [functions.timesheet-assist]
 verify_jwt = true
+
+[functions.content-day-approve]
+verify_jwt = true

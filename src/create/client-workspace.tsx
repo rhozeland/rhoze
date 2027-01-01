@@ -17,6 +17,7 @@ import WorkspaceBell from "./WorkspaceBell";
 import WorkspaceFiles, { type BrowseRow } from "./WorkspaceFiles";
 import WorkspaceChat from "./WorkspaceChat";
 import ProjectDashboard from "./ProjectDashboard";
+import ContentDayPanel from "@/book/ContentDayPanel";
 import { formatDay } from "./workspace-metrics";
 import "./liquid-board.css";
 import "./portal.css";
@@ -102,7 +103,9 @@ export default function ClientWorkspace({ project, preview = false }: { project:
   });
   const [depositOpen, setDepositOpen] = useState(() => typeof location !== "undefined" && new URLSearchParams(location.search).get("sheet") === "deposit");
   // Preview empty=1 paints the finished empty cards, so a blank tab can be reviewed with no database.
-  const blank = preview && typeof location !== "undefined" && new URLSearchParams(location.search).get("empty") === "1";
+  const contentDayPreview = preview && project?.answers?.flow === "content-day";
+  // Content-session preview should show the booking panel, not the sample Night Drive production room.
+  const blank = (preview && typeof location !== "undefined" && new URLSearchParams(location.search).get("empty") === "1") || contentDayPreview;
   const [phases, setPhases] = useState<Phase[]>(preview && !blank ? previewModel().phases : []);
   const [miles, setMiles] = useState<Mile[]>(preview && !blank ? previewModel().miles : []);
   const previewPaid = ["accepted", "deposit_paid", "paid", "in_production", "delivered", "complete", "active", "completed"].includes(project.client_status || "");
@@ -134,7 +137,9 @@ export default function ClientWorkspace({ project, preview = false }: { project:
   const [versions, setVersions] = useState<{ version: number }[]>(preview && !blank ? [{ version: 2 }] : []);
   const [calls, setCalls] = useState<{ slot_start: string }[]>(preview && !blank ? [{ slot_start: "2027-01-08T20:00:00.000Z" }] : []);
   const status = liveStatus || project.client_status || "in_production";
-  const pending = isPendingApproval(status);
+  const contentDay = project?.answers?.flow === "content-day";
+  // Content days open the workspace while the request waits. Custom briefs still wait for approval.
+  const pending = isPendingApproval(status) && !contentDay;
   const distribute = canDistribute(status);
   const paid = ["deposit_paid", "paid", "in_production", "delivered", "complete", "active", "paused", "completed"].includes(status);
   // Accept stays on Proposal sent. After payment the client is not asked again.
@@ -217,7 +222,7 @@ export default function ClientWorkspace({ project, preview = false }: { project:
     if (error && !data) return { ok: false, uncertain: true };
     if (error || data?.error) return { ok: false, error: data?.error || "The payment did not go through." };
     setInvoices((rows) => rows.map((row) => row.id === invoice.id ? { ...row, status: "paid" } : row));
-    setLiveStatus("in_production");
+    setLiveStatus(contentDay ? "deposit_paid" : "in_production");
     if (data?.receipt_url) setReceipt(String(data.receipt_url));
     return { ok: true };
   };
@@ -368,7 +373,10 @@ export default function ClientWorkspace({ project, preview = false }: { project:
             </div>
           </article>
         )}
-        {tab === "overview" && (
+        {tab === "overview" && contentDay && (
+          <ContentDayPanel releaseId={project.id} preview={preview} onPay={() => setTab("payments")} />
+        )}
+        {tab === "overview" && !(contentDay && !paid) && (
           <ProjectDashboard
             title={project.title || "Project"}
             cover={blank ? null : (project.cover_url || files.find((file) => file.thumbnail_url)?.thumbnail_url || null)}
@@ -444,7 +452,7 @@ export default function ClientWorkspace({ project, preview = false }: { project:
             {ready && invoices.length === 0 && proposal?.status !== "sent" && proposal?.status !== "accepted" && !canAccept && (
               <div className="rz-empty">
                 <h2>No invoices yet</h2>
-                <p>When you approve the estimate, the full CAD amount and the pay form show here.</p>
+                <p>{contentDay ? "The deposit opens here after Rhozeland approves the content session." : "When you approve the estimate, the full CAD amount and the pay form show here."}</p>
               </div>
             )}
             {ready && invoices.filter((inv) => inv.amount_cents > 0).map((inv) => (
@@ -459,7 +467,7 @@ export default function ClientWorkspace({ project, preview = false }: { project:
                     ))}
                     <div className="rz-line-item is-total"><span>Total</span><span>{formatCad(inv.amount_cents)}</span></div>
                   </div>
-                  <p className="rz-next-copy">{inv.status === "paid" ? "This payment is complete." : "Full payment, due up front in CAD."}</p>
+                  <p className="rz-next-copy">{inv.status === "paid" ? "This payment is complete." : contentDay ? "Deposit due in CAD. The booking confirms when it is paid." : "Full payment, due up front in CAD."}</p>
                 </aside>
                 <article className="rz-checkout-panel">
                   {inv.status === "paid" ? (

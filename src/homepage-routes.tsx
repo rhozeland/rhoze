@@ -96,7 +96,10 @@ if (teamJump) {
   // Bare /workspace is the client home, not the public homepage.
   location.replace("/dashboard" + location.search);
 } else if (/^\/book\/?$/.test(location.pathname)) {
-  location.replace("/start" + location.search);
+  // /book stays the discovery-call start flow. Content sessions live at /session.
+  location.replace("/start" + location.search + location.hash);
+} else if (/^\/(session|content-day)\/?$/.test(location.pathname)) {
+  location.replace("/session.html" + location.search + location.hash);
 } else if (workspaceMatch) {
   document.documentElement.classList.add("release-mode");
   const el = document.createElement("div");

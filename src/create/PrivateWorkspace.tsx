@@ -30,9 +30,24 @@ export default function PrivateWorkspace({ id }: { id: string }) {
   // ?demo=pending|approved|complete paints a local room so the three states can be reviewed with no database.
   const previewWanted = id === "preview" || !!demoStatus;
   const preview = previewWanted && clientPreviewAllowed();
+  const contentDayDemo = search.get("demo") === "content-day";
   useEffect(() => {
     // Production never opens the fake Night Drive room.
     if (previewWanted && !preview) { location.replace("/dashboard"); return; }
+    if (preview && contentDayDemo) {
+      const demo = (() => { try { return JSON.parse(localStorage.getItem("rz-content-day-demo") || "null"); } catch { return null; } })();
+      setProject({
+        id: "preview",
+        title: demo ? `${demo.package_name} at ${demo.spot_name}` : "Content session",
+        client_status: demo?.status === "confirmed" ? "deposit_paid" : demo?.status === "deposit_due" ? "deposit_pending" : "pending_approval",
+        kind: "client",
+        answers: { flow: "content-day", making: "Content session" },
+        creator_name: demo?.client_name || "Demo client",
+        cover_url: "/covers/cafe-drambuie-16x9.webp",
+        slug: null,
+      });
+      return;
+    }
     if (preview) { setProject(previewProject(demoStatus || legacyStatus || "in_production")); return; }
     // The client and a teammate both open this id. Owners still fall back to their own list if the new read is missing.
     supabase.rpc("rz_open_workspace" as never, { p_id: id } as never).then(async ({ data, error }) => {
@@ -45,7 +60,7 @@ export default function PrivateWorkspace({ id }: { id: string }) {
         setProject(null);
       }
     });
-  }, [id, preview, previewWanted, demoStatus, legacyStatus]);
+  }, [id, preview, previewWanted, demoStatus, legacyStatus, contentDayDemo]);
   if (previewWanted && !preview) return null;
   const makePrivate = async () => {
     if (!window.confirm("Remove this project from Discover and make it private?")) return;
@@ -64,7 +79,8 @@ export default function PrivateWorkspace({ id }: { id: string }) {
     location.href = `/release/${data}`;
   };
   // Hold the shared-room decision until the record arrives, so a client project does not flash the creator editor.
-  if (!preview && project === undefined) return <Shell><div className="rz-lab"><div className="rz-lab-page"><div className="rz-skel-card" aria-busy="true" aria-label="Loading workspace"><h2>Opening the workspace</h2><p>Your project, files, and payments load here.</p></div></div></div></Shell>;
+  // Preview rooms also wait, otherwise the sample Night Drive status sticks after a content-session demo loads.
+  if (project === undefined) return <Shell><div className="rz-lab"><div className="rz-lab-page"><div className="rz-skel-card" aria-busy="true" aria-label="Loading workspace"><h2>Opening the workspace</h2><p>Your project, files, and payments load here.</p></div></div></div></Shell>;
   // Client briefs use the shared room. Preview and demo queries never touch the database.
   if (preview || project?.kind === "client" || project?.answers?.flow === "designlab" || project?.client_status === "pending_approval") {
     const model = preview ? (project || previewProject(demoStatus || legacyStatus || "in_production")) : project;

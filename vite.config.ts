@@ -28,7 +28,7 @@ export default defineConfig(({ mode }) => ({
     transform(code: string, id: string) {
       if (!id.includes(".css")) return;
       if (!code.includes("fonts.googleapis.com")) return;
-      const next = code.replace(/@import\s+(?:url\()?['"]https:\/\/fonts\.googleapis\.com[^'"\)]+['"]\)?\s*;?/g, "");
+      const next = code.replace(/@import\s+(?:url\()?['"]https:\/\/fonts\.googleapis\.com[^'")]+['"]\)?\s*;?/g, "");
       if (next === code) return;
       return { code: next, map: null };
     },
@@ -53,11 +53,20 @@ export default defineConfig(({ mode }) => ({
           const query = req.url.includes("?") ? req.url.slice(req.url.indexOf("?")) : "";
           req.url = "/play.html" + query;
         }
+        if (req.url && /^\/session\/?(?:\?|$)/.test(req.url)) {
+          const query = req.url.includes("?") ? req.url.slice(req.url.indexOf("?")) : "";
+          req.url = "/session.html" + query;
+        }
+        // /book stays the existing discovery-call start flow.
         if (req.url && /^\/book(?:\.html)?\/?(?:\?|$)/.test(req.url)) {
           res.statusCode = 302;
           res.setHeader("Location", "/start");
           res.end();
           return;
+        }
+        if (req.url && /^\/content-day\/?(?:\?|$)/.test(req.url)) {
+          const query = req.url.includes("?") ? req.url.slice(req.url.indexOf("?")) : "";
+          req.url = "/session.html" + query;
         }
         if (req.url && /^\/auth\/?(?:\?|$)/.test(req.url)) {
           const query = req.url.includes("?") ? req.url.slice(req.url.indexOf("?")) : "";
@@ -116,6 +125,8 @@ export default defineConfig(({ mode }) => ({
         main: path.resolve(__dirname, "index.html"),
         team: path.resolve(__dirname, "team.html"),
         start: path.resolve(__dirname, "start.html"),
+        book: path.resolve(__dirname, "book.html"),
+        session: path.resolve(__dirname, "session.html"),
         shop: path.resolve(__dirname, "shop.html"),
         auth: path.resolve(__dirname, "auth.html"),
         podcast: path.resolve(__dirname, "podcast.html"),

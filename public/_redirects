@@ -10,6 +10,10 @@
 /play/ /play.html 200
 /auth /auth.html 200
 /auth/ /auth.html 200
+/session /session.html 200
+/session/ /session.html 200
+/content-day /session 302
+/content-day/ /session 302
 /book /start 302
 /book/ /start 302
 /book.html /start 302

@@ -231,8 +231,8 @@ export function requiredGaps(entry: TimesheetEntryLike): RequiredField[] {
   const gaps: RequiredField[] = [];
   if (!titled) gaps.push("title");
   if (!entry.day && !entry.start_time) gaps.push("date");
-  // Flat-fee and reimbursement blocks are not paid by the hour.
-  if (!worked && entry.work_type !== "project" && entry.work_type !== "reimbursement") gaps.push("hours");
+  // A reimbursement is an expense, so it has no hours. Every other block needs them.
+  if (entryHours(entry) <= 0 && entry.work_type !== "reimbursement" && !(entry.expense_cents || 0)) gaps.push("hours");
   return gaps;
 }
 

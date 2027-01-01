@@ -45,6 +45,10 @@ describe("timesheet standard", () => {
       { deliverable: "Editing", day: "2026-12-16", hours: 1 },
       { deliverable: "Emails", day: "2026-12-17", hours: 0 },
     ], {})).toEqual(["Block 2 needs its hours."]);
+    // A flat fee still needs hours; an expense on its own does not.
+    expect(submitBlockers([{ deliverable: "Title card", day: "2026-12-16", work_type: "project", hours: 0 }], {}))
+      .toContain("Block 1 needs its hours.");
+    expect(submitBlockers([{ deliverable: "Vendor receipt", day: "2026-12-16", work_type: "reimbursement", hours: 0, expense_cents: 900 }], {})).toEqual([]);
     expect(submitBlockers(previewEntries, previewTimesheet)).toEqual([]);
     expect(wrapUpReady(previewTimesheet)).toBe(true);
   });

@@ -4,12 +4,15 @@
 alter table public.content_day_bookings
   add column if not exists location_address text not null default '';
 
+-- Same corrected function as drizzle 0081. A local variable cannot be qualified
+-- with the function name, so the milestone insert reads booking.release_id.
 create or replace function public.content_day_submit(p_data jsonb)
 returns jsonb
 language plpgsql
 security definer
 set search_path = public
 as $$
+<<booking>>
 declare
   uid uuid := (select auth.uid());
   spot public.content_day_spots%rowtype;
@@ -90,7 +93,7 @@ begin
     (release_id, 4, 'Delivery', 'upcoming');
   insert into public.rz_milestones (release_id, phase_id, position, title, deliverable, status)
   select p.release_id, p.id, p.position, p.title, '', 'planned'
-  from public.rz_phases p where p.release_id = content_day_submit.release_id;
+  from public.rz_phases p where p.release_id = booking.release_id;
 
   insert into public.content_day_bookings (
     user_id, release_id, spot_id, on_location, room_hours, room_amount_cents, creator_id, package_id, extra_ids, extra_choices,
@@ -123,7 +126,7 @@ begin
   );
 
   return jsonb_build_object('booking_id', booking_id, 'release_id', release_id, 'status', 'requested');
-end $$;
+end booking $$;
 
 revoke all on function public.content_day_submit(jsonb) from public;
 grant execute on function public.content_day_submit(jsonb) to authenticated;
@@ -212,7 +215,14 @@ on conflict (id) do update set public = false;
 
 drop policy if exists content_day_media_read on storage.objects;
 create policy content_day_media_read on storage.objects
-  for select using (bucket_id = 'content-day-media');
+  for select to authenticated
+  using (
+    bucket_id = 'content-day-media'
+    and (
+      public.content_day_is_team()
+      or owner = (select auth.uid())
+    )
+  );
 drop policy if exists content_day_media_write on storage.objects;
 create policy content_day_media_write on storage.objects
   for insert to authenticated

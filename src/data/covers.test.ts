@@ -149,9 +149,10 @@ describe("cover manifest", () => {
     expect(home).not.toContain("home-stage");
     expect(home).not.toContain("home-thumbs");
     expect(home).not.toContain("home-cats");
-    // Phone homepage bar is a solid strip, with content starting under it.
-    expect(heroCss).toContain("Phone homepage bar");
-    expect(heroCss).toContain("padding-top: calc(52px + env(safe-area-inset-top))");
+    // Phone homepage keeps the floating pill, and the studio still fills the screen.
+    expect(heroCss).toContain("Phone homepage keeps the floating pill");
+    expect(heroCss).not.toContain("Phone homepage bar");
+    expect(heroCss).not.toContain("width: 100% !important");
     expect(home).not.toContain('id="index"');
     expect(home).not.toContain("Work by name.");
     expect(home).not.toContain("What we make");

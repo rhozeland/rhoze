@@ -26,6 +26,10 @@ describe("content day showcase", () => {
     expect(page).toContain("From ${cad(fromCents)}");
     expect(page).toContain("Pick a package to see open times.");
     expect(page).toContain("Shoot at your own address. No studio room, and no room charge.");
+    expect(page).toContain("Create account & send request");
+    expect(page).toContain("Already have an account? Sign in");
+    expect(page).toContain("awaitingConfirm");
+    expect(page).not.toContain("Sign in to send this. Your choices stay here.");
     expect(page).toContain("location_address");
     expect(page).not.toContain("More creators can be added here later");
     expect(page).not.toContain("Shoots the content session");

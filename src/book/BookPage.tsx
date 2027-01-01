@@ -24,6 +24,7 @@ type Draft = {
   spotId: string; onLocation?: boolean; locationAddress?: string; roomHours?: number; packageId: string; creatorId: string;
   reelQty?: number; audioHours?: number; rush?: boolean;
   day: string; slot: string; name: string; email: string; notes: string; stage?: Stage; picked?: boolean; packageChosen?: boolean;
+  awaitingConfirm?: boolean;
 };
 
 export default function BookPage() {
@@ -54,8 +55,11 @@ export default function BookPage() {
   const [email, setEmail] = useState(saved?.email || "");
   const [notes, setNotes] = useState(saved?.notes || "");
   const [password, setPassword] = useState("");
-  const [signUp, setSignUp] = useState(false);
+  const [signUp, setSignUp] = useState(true);
   const [uid, setUid] = useState("");
+  const [awaitingConfirm, setAwaitingConfirm] = useState(Boolean(saved?.awaitingConfirm));
+  const footRef = useRef<HTMLDivElement>(null);
+  const sendingPending = useRef(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [listSpace, setListSpace] = useState(false);
@@ -74,21 +78,22 @@ export default function BookPage() {
       setPackageId((cur) => next.packages.some((row) => row.id === cur) ? cur : next.packages[0]?.id || "");
       setCreatorId((cur) => next.creators.some((row) => row.id === cur) ? cur : next.creators[0]?.id || "");
     }).catch(() => undefined).finally(() => setLoading(false));
-    supabase.auth.getSession().then(({ data }) => {
-      setUid(data.session?.user.id || "");
-      if (data.session?.user.email) setEmail((cur) => cur || data.session?.user.email || "");
-    });
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
+    const takeSession = (session: { user: { id: string; email?: string | null; user_metadata?: Record<string, unknown> } } | null) => {
       setUid(session?.user.id || "");
       if (session?.user.email) setEmail((cur) => cur || session.user.email || "");
-    });
+      const meta = session?.user.user_metadata || {};
+      const full = String(meta.full_name || meta.display_name || meta.name || "").trim();
+      if (full) setName((cur) => cur || full);
+    };
+    supabase.auth.getSession().then(({ data }) => takeSession(data.session));
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => takeSession(session));
     return () => sub.subscription.unsubscribe();
   }, []);
 
   useEffect(() => {
-    const draft: Draft = { spotId, onLocation, locationAddress, roomHours, packageId, creatorId, reelQty, audioHours, rush, day, slot, name, email, notes, stage, picked, packageChosen };
+    const draft: Draft = { spotId, onLocation, locationAddress, roomHours, packageId, creatorId, reelQty, audioHours, rush, day, slot, name, email, notes, stage, picked, packageChosen, awaitingConfirm };
     localStorage.setItem(DRAFT, JSON.stringify(draft));
-  }, [spotId, onLocation, locationAddress, roomHours, packageId, creatorId, reelQty, audioHours, rush, day, slot, name, email, notes, stage, picked, packageChosen]);
+  }, [spotId, onLocation, locationAddress, roomHours, packageId, creatorId, reelQty, audioHours, rush, day, slot, name, email, notes, stage, picked, packageChosen, awaitingConfirm]);
 
   const spot = onLocation ? null : (catalog.spots.find((row) => row.id === spotId) || catalog.spots[0] || null);
   const pack = catalog.packages.find((row) => row.id === packageId) || catalog.packages[0];
@@ -138,7 +143,7 @@ export default function BookPage() {
     });
   };
 
-  const submit = async () => {
+  const submit = async (userId = uid) => {
     if (!quote || !pack || !creator || !slot) return;
     setError("");
     if (demo) {
@@ -155,7 +160,7 @@ export default function BookPage() {
       location.assign("/workspace/preview?demo=content-day");
       return;
     }
-    if (!uid) { setError("Sign in to send the request. Your choices stay on this page."); return; }
+    if (!userId) { setError("Sign in to send the request. Your choices stay on this page."); return; }
     if (catalog.source !== "live") {
       setError("The booking desk is not connected yet. The team still needs to apply the content session migration.");
       return;
@@ -179,6 +184,7 @@ export default function BookPage() {
     setBusy(false);
     const savedRow = data as { release_id?: string } | null;
     if (submitError || !savedRow?.release_id) {
+      sendingPending.current = false;
       setError(submitError?.message || "The request did not send. Try another time.");
       return;
     }
@@ -186,17 +192,50 @@ export default function BookPage() {
     location.assign(`/workspace/${savedRow.release_id}`);
   };
 
-  const signIn = async () => {
+  const holdForConfirm = () => {
+    setAwaitingConfirm(true);
+    setError("");
+    localStorage.setItem(DRAFT, JSON.stringify({
+      spotId, onLocation, locationAddress, roomHours, packageId, creatorId, reelQty, audioHours, rush, day, slot, name, email, notes,
+      stage: "request", picked: true, packageChosen: true, awaitingConfirm: true,
+    }));
+  };
+
+  const sendRequest = async () => {
+    if (demo || uid) { await submit(uid); return; }
+    const em = email.trim().toLowerCase();
+    if (!name.trim()) { setError("Add your name."); return; }
+    if (!/^\S+@\S+\.\S+$/.test(em)) { setError("Enter a valid email."); return; }
+    if (password.length < (signUp ? 8 : 6)) { setError(signUp ? "Use at least 8 characters for your password." : "Enter your password."); return; }
     setError("");
     setBusy(true);
-    const em = email.trim().toLowerCase();
-    const result = signUp
-      ? await supabase.auth.signUp({ email: em, password, options: { data: { full_name: name.trim() } } })
+    const signed = signUp
+      ? await supabase.auth.signUp({ email: em, password, options: { data: { full_name: name.trim() }, emailRedirectTo: `${location.origin}/session` } })
       : await supabase.auth.signInWithPassword({ email: em, password });
+    const alreadyRegistered = Boolean(signed.error && /registered|exists|already/i.test(signed.error.message))
+      || (!signed.error && !signed.data.session && (signed.data.user?.identities?.length ?? 0) === 0);
+    if (signUp && alreadyRegistered) {
+      const existing = await supabase.auth.signInWithPassword({ email: em, password });
+      setBusy(false);
+      if (existing.error) {
+        setSignUp(false);
+        setError(/confirm/i.test(existing.error.message) ? "Confirm your email, then come back. Your request is saved." : "That email already has an account. Sign in to send the request.");
+        if (/confirm/i.test(existing.error.message)) holdForConfirm();
+        return;
+      }
+      setUid(existing.data.session?.user.id || "");
+      await submit(existing.data.session?.user.id || "");
+      return;
+    }
     setBusy(false);
-    if (result.error) { setError(result.error.message); return; }
-    if (signUp && !result.data.session) { setError("Check your email to finish signing up. Your choices are saved."); return; }
-    setUid(result.data.session?.user.id || result.data.user?.id || "");
+    if (signed.error) {
+      if (/confirm/i.test(signed.error.message)) { holdForConfirm(); return; }
+      setError(signed.error.message);
+      return;
+    }
+    if (!signed.data.session) { holdForConfirm(); return; }
+    setUid(signed.data.session.user.id);
+    await submit(signed.data.session.user.id);
   };
 
   const google = async () => {
@@ -204,6 +243,24 @@ export default function BookPage() {
     const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: location.origin + "/session" });
     if (result.error) setError("Google sign-in didn't work. Try email.");
   };
+
+  useEffect(() => {
+    if (!awaitingConfirm || !uid || loading || sendingPending.current || stage !== "request") return;
+    sendingPending.current = true;
+    setAwaitingConfirm(false);
+    void submit(uid);
+  }, [awaitingConfirm, uid, stage, loading]);
+
+  useEffect(() => {
+    const foot = footRef.current;
+    const panel = foot?.parentElement;
+    if (!foot || !panel) return;
+    const sync = () => panel.style.setProperty("--rz-session-foot", `${Math.ceil(foot.getBoundingClientRect().height)}px`);
+    sync();
+    const watch = new ResizeObserver(sync);
+    watch.observe(foot);
+    return () => watch.disconnect();
+  }, [stage, picked, uid, signUp, awaitingConfirm, busy, error]);
 
   const canAdvance = stage === "spot" ? picked && (!onLocation || locationAddress.trim().length >= 4) : stage === "time" ? !!slot && !!pack && packageChosen : true;
   const nextStage = () => {
@@ -362,32 +419,45 @@ export default function BookPage() {
                       <p className="rz-session-kicker">Request</p>
                       <h2>Send the request</h2>
                       <p className="rz-session-quiet">{placeName} · {formatDayLabel(day)} · {slot ? formatTime(new Date(slot)) : ""} · {creator.name}</p>
-                      <label>Your name<input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" /></label>
-                      <label>Email<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></label>
-                      <label>Notes for the session<textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} /></label>
-                      {!uid && !demo && (
-                        <div className="rz-session-auth">
-                          <p>Sign in to send this. Your choices stay here.</p>
-                          <label>Password<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={signUp ? "new-password" : "current-password"} /></label>
-                          <button type="button" className="rz-session-go" disabled={busy} onClick={() => void signIn()}>{signUp ? "Create account" : "Sign in"}</button>
-                          <button type="button" className="rz-session-text" onClick={() => setSignUp((v) => !v)}>{signUp ? "Already have an account? Sign in" : "New here? Create an account"}</button>
-                          <button type="button" className="rz-session-text" onClick={() => void google()}>Continue with Google</button>
-                        </div>
+                      {awaitingConfirm ? (
+                        <p className="rz-session-quiet" role="status">Check your email to confirm the account. Your request is saved and will send after you confirm. You can leave this page.</p>
+                      ) : (
+                        <>
+                          <label>Your name<input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" /></label>
+                          <label>Email<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></label>
+                          {!uid && !demo && (
+                            <label>Password<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={signUp ? "new-password" : "current-password"} /></label>
+                          )}
+                          <label>Notes for the session <span className="rz-session-quiet">Optional</span><textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} /></label>
+                          {!uid && !demo && (
+                            <>
+                              <button type="button" className="rz-session-text" onClick={() => { setSignUp((v) => !v); setError(""); }}>{signUp ? "Already have an account? Sign in" : "New here? Create an account"}</button>
+                              <button type="button" className="rz-session-text" onClick={() => void google()}>Continue with Google</button>
+                            </>
+                          )}
+                          {error && <p className="rz-session-error" role="alert">{error}</p>}
+                          <p className="rz-session-quiet">Rhozeland reviews the request. After approval you pay the deposit in the project workspace.</p>
+                        </>
                       )}
-                      {error && <p className="rz-session-error" role="alert">{error}</p>}
-                      <button type="button" className="rz-session-go" disabled={busy || !slot || (!demo && !uid)} onClick={() => void submit()}>{busy ? "Sending" : "Send request"}</button>
-                      <p className="rz-session-quiet">Rhozeland reviews the request. After approval you pay the deposit in the project workspace.</p>
                     </div>
                   )}
                 </motion.div>
               </AnimatePresence>
               </div>
 
-              {stage !== "request" && (
-                <button type="button" className="rz-session-go" disabled={!canAdvance} onClick={nextStage}>
-                  {stage === "spot" ? "Choose a time" : stage === "time" ? "Meet the creator" : stage === "creator" ? "Add-ons" : "Review request"}
-                </button>
-              )}
+              <div className="rz-session-foot" ref={footRef}>
+                {stage !== "request" ? (
+                  <button type="button" className="rz-session-go" disabled={!canAdvance} onClick={nextStage}>
+                    {stage === "spot" ? "Choose a time" : stage === "time" ? "Meet the creator" : stage === "creator" ? "Add-ons" : "Review request"}
+                  </button>
+                ) : awaitingConfirm ? (
+                  <p className="rz-session-quiet">Waiting for email confirmation.</p>
+                ) : (
+                  <button type="button" className="rz-session-go" disabled={busy || !slot} onClick={() => void sendRequest()}>
+                    {busy ? "Sending" : uid || demo ? "Send request" : signUp ? "Create account & send request" : "Sign in & send request"}
+                  </button>
+                )}
+              </div>
             </motion.aside>
           )}
         </AnimatePresence>

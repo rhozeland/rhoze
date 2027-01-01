@@ -7,7 +7,7 @@ describe("content day showcase", () => {
     const titles = SHOWCASE.map((item) => item.title);
     expect(titles).toEqual(expect.arrayContaining(["Collectors Vault", "Café Drambuie", "eBay Live", "Next Stop Japan", "Rising Phoenix", "Lucky Charm", "FATE"]));
     for (const item of SHOWCASE) {
-      expect(item.cover.startsWith("/covers/") || item.cover.startsWith("/projects/")).toBe(true);
+      expect(item.cover.startsWith("/covers/") || item.cover.startsWith("/projects/") || item.cover.startsWith("/media/")).toBe(true);
       expect(item.line.toLowerCase()).not.toContain("music video");
     }
   });
@@ -22,6 +22,11 @@ describe("content day showcase", () => {
     const page = readFileSync("src/book/BookPage.tsx", "utf8");
     expect(page).toContain("Book a content session");
     expect(page).toContain("One sitting. Photos, video and audio, shot by people who know the angles and the trends.");
+    expect(page).toContain("Founder · Director & content shooter");
+    expect(page).toContain("From ${cad(fromCents)}");
+    expect(page).toContain("Pick a package to see open times.");
+    expect(page).not.toContain("More creators can be added here later");
+    expect(page).not.toContain("Shoots the content session");
     expect(page.toLowerCase()).not.toContain("music video");
   });
 });

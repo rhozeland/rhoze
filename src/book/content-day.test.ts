@@ -30,6 +30,10 @@ describe("content day pricing and slots", () => {
     expect(STARTER_CATALOG.spots.map((spot) => spot.name)).toEqual(["3XSR", "NETWRTH"]);
     expect(STARTER_CATALOG.spots[0].address).toContain("10330 Yonge");
     expect(STARTER_CATALOG.spots[1].address).toContain("300 New Toronto");
+    expect(STARTER_CATALOG.spots[1].source_note).toContain("@netwrth.wrld");
+    expect(STARTER_CATALOG.spots[1].hours_note).toBe("Sessions by appointment. Times are confirmed when you book.");
+    expect(STARTER_CATALOG.spots.every((spot) => !/example weekday|source:/i.test(spot.hours_note || ""))).toBe(true);
+    expect(STARTER_CATALOG.spots.every((spot) => spot.room_rate_cents === 4000)).toBe(true);
     for (const spot of STARTER_CATALOG.spots) {
       expect(spot.room_rate_cents).toBe(4000);
       expect(spot.photos.length).toBeGreaterThan(0);
@@ -40,6 +44,8 @@ describe("content day pricing and slots", () => {
     expect(STARTER_CATALOG.packages.map((row) => row.price_cents)).toEqual([15000, 35000, 65000]);
     expect(STARTER_CATALOG.creators).toHaveLength(1);
     expect(STARTER_CATALOG.creators[0].name).toBe("Michael Lé");
+    expect(STARTER_CATALOG.creators[0].bio).toContain("Vibrant");
+    expect(STARTER_CATALOG.creators[0].bio).not.toContain("More creators");
   });
 
   it("offers weekday slots that fit the package hours", () => {

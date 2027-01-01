@@ -65,6 +65,7 @@ export default function ClientDashboard({ demo = false }: { demo?: boolean }) {
                 <div>
                   <h1>Hello{name ? `, ${name}` : ""}</h1>
                   <p>Everything Rhozeland is making with you.</p>
+                  <p><a href="/session">Book a content session</a> · <a href="/start">Start a project</a></p>
                 </div>
               {signedIn !== false && <div className="rz-bell">
                 <button type="button" aria-label="Alerts" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
@@ -103,6 +104,7 @@ export default function ClientDashboard({ demo = false }: { demo?: boolean }) {
                   <h2>No projects yet</h2>
                   <p>Send a brief and Rhozeland will open a shared workspace after approval.</p>
                   <a className="rz-pill" href="/start">Start a project</a>
+                  <a className="rz-pill" href="/session">Book a content session</a>
                 </div>
               )}
               {projects.map((p) => {

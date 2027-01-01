@@ -14,6 +14,7 @@ import Leaderboard from "./pages/Leaderboard";
 import LiveEditor from "./pages/LiveEditor";
 import InvestAdmin from "./pages/InvestAdmin";
 import Projects from "./pages/Projects";
+import ContentDays from "./pages/ContentDays";
 import ProjectDetail from "./pages/ProjectDetail";
 import AdminProject from "./admin-project/AdminProject";
 import Catalog from "./pages/Catalog";
@@ -114,6 +115,7 @@ export default function TeamApp() {
         <Route path="priorities" element={<Navigate to="/" replace />} />
         <Route path="crm" element={<RequireSection path="/crm"><CRM /></RequireSection>} />
         <Route path="projects" element={<Projects />} />
+        <Route path="content-days" element={<ContentDays />} />
         {/* Client workspace admin sits beside the older ledger route. */}
         <Route path="projects/client/:id" element={<AdminProject />} />
         <Route path="projects/:id" element={<ProjectDetail />} />

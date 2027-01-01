@@ -95,8 +95,8 @@ if (teamJump) {
 } else if (/^\/workspace\/?$/.test(location.pathname)) {
   // Bare /workspace is the client home, not the public homepage.
   location.replace("/dashboard" + location.search);
-} else if (/^\/book\/?$/.test(location.pathname)) {
-  location.replace("/start" + location.search);
+} else if (/^\/(session|book|content-day)\/?$/.test(location.pathname)) {
+  location.replace("/session.html" + location.search + location.hash);
 } else if (workspaceMatch) {
   document.documentElement.classList.add("release-mode");
   const el = document.createElement("div");

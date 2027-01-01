@@ -23,7 +23,7 @@ export const DEPT_LABELS: Record<Dept, string> = {
  * `/time` is open because every employee needs to log their own hours —
  * payroll/admin views inside the page are still gated by `isAdmin`.
  */
-export const OPEN_SECTIONS = ["/", "/settings", "/directory", "/docs", "/projects", "/time"];
+export const OPEN_SECTIONS = ["/", "/settings", "/directory", "/docs", "/projects", "/content-days", "/time"];
 
 /** Section path → departments allowed. Missing key ⇒ admin only. */
 export const DEFAULT_SECTION_ACCESS: Record<string, Dept[]> = {

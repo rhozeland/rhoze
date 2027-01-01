@@ -25,6 +25,7 @@ const nav = [
   { to: "/", label: "Today", icon: LayoutDashboard, end: true },
   { to: "/huddle", label: "Huddle", icon: Users },
   { to: "/projects", label: "Projects", icon: FolderKanban },
+  { to: "/content-days", label: "Content sessions", icon: Calendar },
   { to: "/time", label: "Time", icon: Clock },
   { to: "/finance", label: "Finance", icon: Wallet },
   { to: "/crm", label: "CRM", icon: Users },

@@ -1,0 +1,27 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { SHOWCASE, showcaseFor } from "./showcase";
+
+describe("content day showcase", () => {
+  it("features the named content pulls with site covers", () => {
+    const titles = SHOWCASE.map((item) => item.title);
+    expect(titles).toEqual(expect.arrayContaining(["Collectors Vault", "Café Drambuie", "eBay Live", "Next Stop Japan", "Rising Phoenix", "Lucky Charm", "FATE"]));
+    for (const item of SHOWCASE) {
+      expect(item.cover.startsWith("/covers/") || item.cover.startsWith("/projects/")).toBe(true);
+      expect(item.line.toLowerCase()).not.toContain("music video");
+    }
+  });
+
+  it("changes the set when the client asks for events or audio", () => {
+    expect(showcaseFor({ event: true }).every((item) => item.tags.includes("event"))).toBe(true);
+    expect(showcaseFor({ audio: true }).some((item) => item.slug === "holy-water-cozal")).toBe(true);
+    expect(showcaseFor({}).length).toBeGreaterThan(3);
+  });
+
+  it("keeps the booking copy free of the banned phrase", () => {
+    const page = readFileSync("src/book/BookPage.tsx", "utf8");
+    expect(page).toContain("Book a content session");
+    expect(page).toContain("One sitting. Photos, video and audio, shot by people who know the angles and the trends.");
+    expect(page.toLowerCase()).not.toContain("music video");
+  });
+});

@@ -37,6 +37,8 @@ export default function SpotMap({
       scrollWheelZoom: true,
       zoomControl: false,
       attributionControl: true,
+      zoomAnimation: false,
+      fadeAnimation: false,
     }).setView([43.72, -79.42], 10);
     addSessionTiles(map);
     L.control.zoom({ position: "bottomleft" }).addTo(map);
@@ -73,9 +75,9 @@ export default function SpotMap({
     }
     const home = L.divIcon({
       className: "rz-map-pin-wrap",
-      html: `<button type="button" class="rz-map-pin is-home${onLocation ? " is-on" : ""}"><i>⌂</i><span>Your space</span></button>`,
-      iconSize: [118, 58],
-      iconAnchor: [59, 58],
+      html: `<button type="button" class="rz-map-pin is-home${onLocation ? " is-on" : ""}"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i><span>Your space</span></button>`,
+      iconSize: [132, 58],
+      iconAnchor: [66, 58],
     });
     const homeMarker = L.marker([TORONTO_PIN.lat, TORONTO_PIN.lng], { icon: home, title: "On location / your space", keyboard: true }).addTo(map);
     homeMarker.on("click", () => locationRef.current());
@@ -86,7 +88,12 @@ export default function SpotMap({
     if (chosen && "lat" in chosen && chosen.lat != null && chosen.lng != null && (selectedId || onLocation)) {
       map.flyTo([chosen.lat, chosen.lng], 13, { duration: reduce ? 0 : 0.85 });
     } else if (bounds.length) {
-      map.fitBounds(L.latLngBounds(bounds).pad(0.28), { animate: !reduce });
+      const mobile = window.matchMedia("(max-width: 820px)").matches;
+      map.fitBounds(L.latLngBounds(bounds), {
+        animate: !reduce,
+        paddingTopLeft: mobile ? [28, 330] : [360, 110],
+        paddingBottomRight: mobile ? [28, 150] : [80, 120],
+      });
     }
   }, [spots, selectedId, onLocation, reduce]);
 

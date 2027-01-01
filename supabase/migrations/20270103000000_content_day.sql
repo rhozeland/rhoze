@@ -199,7 +199,7 @@ values
    'Recording studio on Yonge Street. Savage Sound Studio Recordz.',
    43.8791813, -79.4393057, false, 4000, false,
    array['/book/3xsr-control.webp','/book/3xsr-booth.webp','/book/3xsr-lounge.webp'], false,
-   'Monday to Friday 10 AM to 8 PM. Saturday 11 AM to 6 PM. Sunday closed. Source: 3xsr.ca.',
+   'Monday to Friday 10 AM to 8 PM. Saturday 11 AM to 6 PM. Sunday closed.',
    'Address, hours, and Instagram @3xsr_studio from https://www.3xsr.ca/. Photos from that site gallery. Coordinates from OpenStreetMap for 10330 Yonge Street. Studio room is a Rhozeland add-on at $40/hr by default, editable per partner.',
    true, 1),
   ('22222222-2222-4222-8222-222222222222', 'networth', 'NETWRTH', 'New Toronto, Etobicoke',
@@ -207,7 +207,7 @@ values
    'Creative studio with recording rooms, a live room, and a lounge.',
    43.6046900, -79.5173100, false, 4000, false,
    array['/book/netwrth-studio-a.webp','/book/netwrth-live.webp','/book/netwrth-lounge.webp'], false,
-   'Hours are not posted on the site or @netwrth.wrld. Example weekday hours stay editable.',
+   'Sessions by appointment. Times are confirmed when you book.',
    'Address and room photos from https://www.netwrthstudio.com/. That site links Instagram @netwrth.wrld, confirmed on the public profile embed. Coordinates from OpenStreetMap for 300 New Toronto Street. Studio room is a Rhozeland add-on at $40/hr by default, editable per partner.',
    true, 2)
 on conflict (id) do nothing;
@@ -215,7 +215,7 @@ on conflict (id) do nothing;
 insert into public.content_day_creators (id, slug, name, role, bio, rate_cents, rate_placeholder, photo_url, instagram, active, sort_order)
 values
   ('33333333-3333-4333-8333-333333333333', 'michael-le', 'Michael Lé', 'video',
-   'Founder of Rhozeland. Shoots the content session. More creators can be added here later.',
+   'Shoots content for brands like Vibrant, EB Games and Drambuie.',
    0, false, '/images/team-michael.webp', '@indolestic', true, 1)
 on conflict (id) do nothing;
 
@@ -783,3 +783,19 @@ drop policy if exists content_day_media_delete on storage.objects;
 create policy content_day_media_delete on storage.objects
   for delete to authenticated
   using (bucket_id = 'content-day-media' and public.content_day_is_team());
+
+-- Replace the internal seed note if an earlier run of this file already inserted it.
+update public.content_day_creators
+set bio = 'Shoots content for brands like Vibrant, EB Games and Drambuie.'
+where id = '33333333-3333-4333-8333-333333333333'
+  and bio = 'Founder of Rhozeland. Shoots the content session. More creators can be added here later.';
+
+update public.content_day_spots
+set hours_note = 'Monday to Friday 10 AM to 8 PM. Saturday 11 AM to 6 PM. Sunday closed.'
+where id = '11111111-1111-4111-8111-111111111111'
+  and hours_note = 'Monday to Friday 10 AM to 8 PM. Saturday 11 AM to 6 PM. Sunday closed. Source: 3xsr.ca.';
+
+update public.content_day_spots
+set hours_note = 'Sessions by appointment. Times are confirmed when you book.'
+where id = '22222222-2222-4222-8222-222222222222'
+  and hours_note = 'Hours are not posted on the site or @netwrth.wrld. Example weekday hours stay editable.';

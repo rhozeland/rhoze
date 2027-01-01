@@ -23,7 +23,7 @@ const spring = { type: "spring" as const, stiffness: 380, damping: 34 };
 type Draft = {
   spotId: string; onLocation?: boolean; roomHours?: number; packageId: string; creatorId: string;
   reelQty?: number; audioHours?: number; rush?: boolean;
-  day: string; slot: string; name: string; email: string; notes: string; stage?: Stage; picked?: boolean;
+  day: string; slot: string; name: string; email: string; notes: string; stage?: Stage; picked?: boolean; packageChosen?: boolean;
 };
 
 export default function BookPage() {
@@ -59,9 +59,11 @@ export default function BookPage() {
   const [error, setError] = useState("");
   const [listSpace, setListSpace] = useState(false);
   const [priceOpen, setPriceOpen] = useState(false);
+  const [packageChosen, setPackageChosen] = useState(Boolean(saved?.packageChosen) || Boolean(saved?.slot) || Boolean(saved?.stage && saved.stage !== "spot" && saved.stage !== "time"));
   const [profileOpen, setProfileOpen] = useState(false);
   const [lightbox, setLightbox] = useState<{ items: LightboxItem[]; index: number } | null>(null);
   const panelBody = useRef<HTMLDivElement>(null);
+  const chipsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     document.title = "Book a content session: Rhozeland";
@@ -83,9 +85,9 @@ export default function BookPage() {
   }, []);
 
   useEffect(() => {
-    const draft: Draft = { spotId, onLocation, roomHours, packageId, creatorId, reelQty, audioHours, rush, day, slot, name, email, notes, stage, picked };
+    const draft: Draft = { spotId, onLocation, roomHours, packageId, creatorId, reelQty, audioHours, rush, day, slot, name, email, notes, stage, picked, packageChosen };
     localStorage.setItem(DRAFT, JSON.stringify(draft));
-  }, [spotId, onLocation, roomHours, packageId, creatorId, reelQty, audioHours, rush, day, slot, name, email, notes, stage, picked]);
+  }, [spotId, onLocation, roomHours, packageId, creatorId, reelQty, audioHours, rush, day, slot, name, email, notes, stage, picked, packageChosen]);
 
   const spot = onLocation ? null : (catalog.spots.find((row) => row.id === spotId) || catalog.spots[0] || null);
   const pack = catalog.packages.find((row) => row.id === packageId) || catalog.packages[0];
@@ -105,6 +107,9 @@ export default function BookPage() {
     if (next && next !== day) { setDay(next); setSlot(""); }
   }, [catalog, spot?.id, creator, pack, day, days, onLocation]);
   useEffect(() => { panelBody.current?.scrollTo({ top: 0 }); }, [stage, picked]);
+  useEffect(() => {
+    chipsRef.current?.scrollTo({ left: 0 });
+  }, [stage, picked, slot, reelQty, audioHours, rush]);
   const audioDay = audioHours > 0;
   const work = showcaseFor({ event: stage === "spot", audio: audioDay, full: pack?.slug === "full-day" });
   const placeName = !picked ? "Pick a spot" : onLocation ? "your space" : spot?.name || "a partner space";
@@ -193,16 +198,21 @@ export default function BookPage() {
   };
 
   const google = async () => {
-    localStorage.setItem(DRAFT, JSON.stringify({ spotId, onLocation, roomHours, packageId, creatorId, reelQty, audioHours, rush, day, slot, name, email, notes, stage: "request", picked: true }));
+    localStorage.setItem(DRAFT, JSON.stringify({ spotId, onLocation, roomHours, packageId, creatorId, reelQty, audioHours, rush, day, slot, name, email, notes, stage: "request", picked: true, packageChosen: true }));
     const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: location.origin + "/session" });
     if (result.error) setError("Google sign-in didn't work. Try email.");
   };
 
-  const canAdvance = stage === "spot" ? picked : stage === "time" ? !!slot && !!pack : true;
+  const canAdvance = stage === "spot" ? picked : stage === "time" ? !!slot && !!pack && packageChosen : true;
   const nextStage = () => {
+    if (stage === "time") setPackageChosen(true);
     const index = STAGES.indexOf(stage);
     if (index < STAGES.length - 1) setStage(STAGES[index + 1]);
   };
+  const priced = packageChosen && quote;
+  const starter = catalog.packages.find((row) => row.slug === "starter") || catalog.packages[0];
+  const fromCents = starter?.price_cents ?? 15000;
+  const fromHst = Math.round(fromCents * 0.13);
 
   return (
     <Shell className="rz-session-shell">
@@ -220,9 +230,10 @@ export default function BookPage() {
           <p className="rz-session-kicker">Toronto content house</p>
           <h1>Book a content session.</h1>
           <p>One sitting. Photos, video and audio, shot by people who know the angles and the trends.</p>
-          {demo && <p className="rz-session-demo">Local demo. No real booking or charge is made.</p>}
+          {demo && <p className="rz-session-demo">Demo · no charge</p>}
           <button type="button" className="rz-session-text" onClick={() => setListSpace(true)}>List your space</button>
         </div>
+        {demo && picked && <p className="rz-session-demo is-float">Demo · no charge</p>}
 
         {loading && <div className="rz-session-skel" role="status" aria-label="Loading partner spaces"><span /><span /><span /></div>}
         {!loading && catalog.spots.length === 0 && (
@@ -239,7 +250,7 @@ export default function BookPage() {
               transition={motionProps}
               layout={!reduce}
             >
-              <div className="rz-session-chips" aria-label="Your choices">
+              <div className="rz-session-chips" aria-label="Your choices" ref={chipsRef}>
                 <button type="button" onClick={() => setStage("spot")}>{onLocation ? "Your space" : spot?.name || "Spot"}</button>
                 {slot && <button type="button" onClick={() => setStage("time")}>{formatDayLabel(day)} · {formatTime(new Date(slot))}</button>}
                 {STAGES.indexOf(stage) > 1 && creator && <button type="button" onClick={() => setStage("creator")}>{creator.name}</button>}
@@ -268,16 +279,17 @@ export default function BookPage() {
                   )}
                   {stage === "time" && pack && (
                     <div className="rz-session-stack">
+                      <p className="rz-session-kicker">Time</p>
                       <h2>When should we shoot?</h2>
                       <div className="rz-session-packs">
                         {catalog.packages.map((row) => (
-                          <button key={row.id} type="button" className="rz-session-choice" aria-pressed={row.id === pack.id} onClick={() => { setPackageId(row.id); setRoomHours(row.hours); setSlot(""); }}>
+                          <button key={row.id} type="button" className="rz-session-choice" aria-pressed={packageChosen && row.id === pack.id} onClick={() => { setPackageId(row.id); setPackageChosen(true); setRoomHours(row.hours); setSlot(""); }}>
                             <b>{row.name}</b>
                             <span>{row.slug === "starter" ? "About 2 hours" : `${row.hours} hours`} · {cad(row.price_cents)}</span>
                           </button>
                         ))}
                       </div>
-                      {!onLocation && spot && (
+                      {packageChosen && !onLocation && spot && (
                         <div className="rz-session-room">
                           <b>Studio room at {spot.name}</b>
                           <span>{cad(spot.room_rate_cents ?? 4000)}/hr · {roomHours} hrs · {cad(roomHours * (spot.room_rate_cents ?? 4000))}</span>
@@ -287,17 +299,22 @@ export default function BookPage() {
                           </div>
                         </div>
                       )}
-                      <div className="rz-session-scroll">
-                        {days.map((key) => (
-                          <button key={key} type="button" aria-pressed={day === key} onClick={() => { setDay(key); setSlot(""); }}>{formatDayLabel(key)}</button>
-                        ))}
-                      </div>
-                      <div className="rz-session-slots">
-                        {slots.map((item) => (
-                          <button key={item.toISOString()} type="button" aria-pressed={slot === item.toISOString()} onClick={() => setSlot(item.toISOString())}>{formatTime(item)}</button>
-                        ))}
-                      </div>
-                      {slots.length === 0 && <p className="rz-session-quiet">No open times this day. Pick another date.</p>}
+                      {packageChosen && (
+                        <>
+                          <div className="rz-session-scroll">
+                            {days.map((key) => (
+                              <button key={key} type="button" aria-pressed={day === key} onClick={() => { setDay(key); setSlot(""); }}>{formatDayLabel(key)}</button>
+                            ))}
+                          </div>
+                          <div className="rz-session-slots">
+                            {slots.map((item) => (
+                              <button key={item.toISOString()} type="button" aria-pressed={slot === item.toISOString()} onClick={() => setSlot(item.toISOString())}>{formatTime(item)}</button>
+                            ))}
+                          </div>
+                          {slots.length === 0 && <p className="rz-session-quiet">No open times this day. Pick another date.</p>}
+                        </>
+                      )}
+                      {!packageChosen && <p className="rz-session-quiet">Pick a package to see open times.</p>}
                     </div>
                   )}
                   {stage === "creator" && creator && (
@@ -311,6 +328,7 @@ export default function BookPage() {
                   )}
                   {stage === "extras" && (
                     <div className="rz-session-stack">
+                      <p className="rz-session-kicker">Add-ons</p>
                       <h2>Add what the session needs</h2>
                       <p className="rz-session-quiet">Raw footage is included. Prices are CAD before HST.</p>
                       <div className="rz-session-toggle" data-on={reelQty > 0}>
@@ -337,6 +355,7 @@ export default function BookPage() {
                   )}
                   {stage === "request" && quote && pack && creator && (
                     <div className="rz-session-stack">
+                      <p className="rz-session-kicker">Request</p>
                       <h2>Send the request</h2>
                       <p className="rz-session-quiet">{placeName} · {formatDayLabel(day)} · {slot ? formatTime(new Date(slot)) : ""} · {creator.name}</p>
                       <label>Your name<input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" /></label>
@@ -371,21 +390,31 @@ export default function BookPage() {
 
         <motion.div className={`rz-price-pill${priceOpen ? " is-open" : ""}`} layout={!reduce}>
           <button type="button" className="rz-price-pill-main" aria-expanded={priceOpen} onClick={() => setPriceOpen((v) => !v)}>
-            <span>Live price</span>
-            <motion.b key={quote?.total_cents || 0} initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduce ? 0 : 0.22 }}>
-              {quote ? cad(quote.total_cents) : cad(16950)}
+            <span>{priced ? "Live price" : "Sessions"}</span>
+            <motion.b key={priced ? quote.total_cents : "from"} initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduce ? 0 : 0.22 }}>
+              {priced ? cad(quote.total_cents) : `From ${cad(fromCents)}`}
             </motion.b>
-            <small>{placeName}</small>
+            <small>{priced ? placeName : "CAD before HST. Pick a package to see the total."}</small>
           </button>
           <AnimatePresence>
-            {priceOpen && quote && (
+            {priceOpen && (
               <motion.div className="rz-price-break" initial={reduce ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={reduce ? undefined : { opacity: 0, y: 6 }}>
-                <ul>
-                  {quote.lines.map((line) => <li key={line.label}><span>{line.label}</span><span>{cad(line.cents)}</span></li>)}
-                  <li><span>HST {quote.hst_percent}%</span><span>{cad(quote.hst_cents)}</span></li>
-                  <li><b>Total</b><b>{cad(quote.total_cents)}</b></li>
-                  <li><span>Deposit to hold the date (50%)</span><span>{cad(quote.deposit_cents)}</span></li>
-                </ul>
+                {priced ? (
+                  <ul>
+                    {quote.lines.map((line) => <li key={line.label}><span>{line.label}</span><span>{line.included || line.cents === 0 ? "Included" : cad(line.cents)}</span></li>)}
+                    <li><span>Subtotal</span><span>{cad(quote.subtotal_cents)}</span></li>
+                    <li><span>HST {quote.hst_percent}%</span><span>{cad(quote.hst_cents)}</span></li>
+                    <li><b>Total</b><b>{cad(quote.total_cents)}</b></li>
+                    <li><span>Deposit to hold the date (50%)</span><span>{cad(quote.deposit_cents)}</span></li>
+                  </ul>
+                ) : (
+                  <ul>
+                    <li><span>{starter?.name || "Entry"} · about 2 hours</span><span>{cad(fromCents)}</span></li>
+                    <li><span>HST 13%</span><span>{cad(fromHst)}</span></li>
+                    <li><b>From</b><b>{cad(fromCents + fromHst)}</b></li>
+                    <li><span>Studio room and add-ons</span><span>After you pick a package</span></li>
+                  </ul>
+                )}
                 <p>{PRICE_NOTE}</p>
               </motion.div>
             )}
@@ -398,8 +427,8 @@ export default function BookPage() {
         <div className="rz-profile-drawer" role="dialog" aria-modal="true" aria-label={`${creator.name} profile`}>
           <button type="button" className="rz-profile-scrim" aria-label="Close profile" onClick={() => setProfileOpen(false)} />
           <motion.div className="rz-profile-sheet" initial={reduce ? false : { y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={motionProps}>
+            <button type="button" className="rz-session-text rz-profile-close" onClick={() => setProfileOpen(false)}>Close profile</button>
             <CreatorStage creator={creator} work={SHOWCASE} reduce={reduce} expanded onOpen={(item) => openWork(item, SHOWCASE)} onProfile={() => setProfileOpen(false)} />
-            <button type="button" className="rz-session-text" onClick={() => setProfileOpen(false)}>Close profile</button>
           </motion.div>
         </div>
       )}
@@ -420,7 +449,8 @@ function SpotStage({
   if (onLocation || !spot) {
     return (
       <div className="rz-session-stack">
-        <h2>On location / your space</h2>
+        <p className="rz-session-kicker">On location</p>
+        <h2>Your space</h2>
         <p>Shoot where you already are. No studio room fee.</p>
       </div>
     );
@@ -435,10 +465,11 @@ function SpotStage({
           </button>
         ))}
       </div>
+      <p className="rz-session-kicker">Partner space</p>
       <h2>{spot.name}</h2>
       <p className="rz-session-quiet">{spot.neighbourhood} · {spot.address}</p>
       <p>{spot.vibe}</p>
-      {spot.hours_note && <p className="rz-session-quiet">{spot.hours_note}</p>}
+      {spot.hours_note && <p className="rz-session-quiet">{publicHours(spot.hours_note)}</p>}
       <p className="rz-session-rate">Studio room {cad(spot.room_rate_cents ?? 4000)}/hr, matched to the session</p>
       {social && (
         <p className="rz-session-quiet">
@@ -462,14 +493,16 @@ function CreatorStage({
   onProfile: () => void;
 }) {
   const handle = (creator.instagram || "@indolestic").replace("@", "");
+  const bio = publicBio(creator.bio);
   return (
     <div className="rz-creator">
+      <p className="rz-session-kicker">Creator</p>
       <div className="rz-creator-id">
         {creator.photo_url ? <img src={creator.photo_url} alt="" /> : <span>{creator.name.slice(0, 1)}</span>}
         <div>
           <b>{creator.name}</b>
           <a href={`https://www.instagram.com/${handle}/`} target="_blank" rel="noreferrer">@{handle}</a>
-          <small>Shoots the content session</small>
+          <small>Founder · Director & content shooter</small>
         </div>
       </div>
       <div className="rz-creator-tags">
@@ -482,11 +515,45 @@ function CreatorStage({
           <WorkCard key={item.slug} item={item} reduce={reduce} onOpen={() => onOpen(item)} />
         ))}
       </div>
-      <p className="rz-creator-bio">{creator.bio}</p>
-      <div className="rz-ig">
-        <iframe title={`${handle} on Instagram`} src={`https://www.instagram.com/${handle}/embed/`} loading="lazy" />
-      </div>
+      <p className="rz-creator-bio">{bio}</p>
+      <InstagramPreview handle={handle} covers={SHOWCASE.slice(0, 6)} />
       <button type="button" className="rz-session-text" onClick={onProfile}>{expanded ? "Hide full profile" : "See full profile"}</button>
+    </div>
+  );
+}
+
+function publicBio(bio: string) {
+  if (!bio || /more creators can be added/i.test(bio) || /shoots the content session/i.test(bio)) {
+    return "Shoots content for brands like Vibrant, EB Games and Drambuie.";
+  }
+  return bio;
+}
+
+function publicHours(note: string) {
+  if (/hours are not posted/i.test(note) || /example weekday hours/i.test(note)) {
+    return "Sessions by appointment. Times are confirmed when you book.";
+  }
+  return note.replace(/\s*Source:\s*\S+\.?$/i, "").trim();
+}
+
+function InstagramPreview({ handle, covers }: { handle: string; covers: ShowcaseItem[] }) {
+  // The public embed often paints as an empty frame, so the panel keeps a local grid that always renders.
+  return (
+    <div className="rz-ig">
+      <div className="rz-ig-head">
+        <span>
+          <b>@{handle}</b>
+          <small>Recent frames. Opens Instagram.</small>
+        </span>
+        <a href={`https://www.instagram.com/${handle}/`} target="_blank" rel="noreferrer">Instagram</a>
+      </div>
+      <div className="rz-ig-grid">
+        {covers.map((item) => (
+          <a key={item.slug} href={`https://www.instagram.com/${handle}/`} target="_blank" rel="noreferrer" aria-label={`${item.title} on Instagram`}>
+            <img src={item.cover} alt="" />
+          </a>
+        ))}
+      </div>
     </div>
   );
 }

@@ -6,6 +6,7 @@ import { sessionDb } from "@/book/session-db";
 import { geocodeAddress } from "@/book/geocode";
 import { Button } from "@/components/ui/button";
 import type { Hours, Spot } from "@/book/content-day";
+import { CONTENT_DAY_BUCKET, mediaObjectPath, signMediaUrls } from "@/book/media";
 import { addSessionTiles } from "@/book/map-tiles";
 import "@/book/book.css";
 
@@ -26,6 +27,7 @@ export default function SpotEditor({
   const [hoursNote, setHoursNote] = useState(spot?.hours_note || "");
   const [rate, setRate] = useState(String((spot?.room_rate_cents ?? 4000) / 100));
   const [photos, setPhotos] = useState((spot?.photos || []).join("\n"));
+  const [previews, setPreviews] = useState<string[]>([]);
   const [lat, setLat] = useState<number | null>(spot?.lat ?? null);
   const [lng, setLng] = useState<number | null>(spot?.lng ?? null);
   const [active, setActive] = useState(spot?.active ?? true);
@@ -49,23 +51,28 @@ export default function SpotEditor({
     }
   };
 
+  useEffect(() => {
+    const lines = photos.split("\n").map((line) => line.trim()).filter(Boolean);
+    void signMediaUrls(lines).then((urls) => setPreviews(urls.filter(Boolean)));
+  }, [photos]);
+
   const upload = async (files: FileList | null) => {
     if (!files?.length || preview) return;
-    const urls: string[] = [];
+    const paths: string[] = [];
     for (const file of Array.from(files)) {
       const path = `${spot?.id || "new"}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "")}`;
-      const { error } = await supabase.storage.from("content-day-media").upload(path, file, { upsert: true });
+      const { error } = await supabase.storage.from(CONTENT_DAY_BUCKET).upload(path, file, { upsert: true });
       if (error) { setNote(error.message); return; }
-      urls.push(supabase.storage.from("content-day-media").getPublicUrl(path).data.publicUrl);
+      paths.push(path);
     }
-    setPhotos((cur) => [cur, ...urls].filter(Boolean).join("\n"));
+    setPhotos((cur) => [cur, ...paths].filter(Boolean).join("\n"));
   };
 
   const save = async () => {
     if (preview) { onSaved("Catalog edits save after the migration is applied."); return; }
     if (!name.trim()) { setNote("Add a partner name."); return; }
     setBusy(true);
-    const photoList = photos.split("\n").map((line) => line.trim()).filter(Boolean);
+    const photoList = photos.split("\n").map((line) => line.trim()).filter(Boolean).map((line) => mediaObjectPath(line) || line);
     const patch = {
       name: name.trim(),
       neighbourhood: neighbourhood.trim() || "Toronto",
@@ -126,7 +133,12 @@ export default function SpotEditor({
       <label className="block text-sm">Room rate, CAD per hour
         <input value={rate} onChange={(e) => setRate(e.target.value)} className="mt-1 w-32 rounded border px-2 py-2" />
       </label>
-      <textarea value={photos} onChange={(e) => setPhotos(e.target.value)} placeholder="Photo URLs, one per line" className="w-full rounded border px-2 py-2" rows={3} />
+      <textarea value={photos} onChange={(e) => setPhotos(e.target.value)} placeholder="Photo paths or URLs, one per line" className="w-full rounded border px-2 py-2" rows={3} />
+      {previews.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {previews.map((src) => <img key={src} src={src} alt="" className="h-16 w-16 rounded object-cover" />)}
+        </div>
+      )}
       <input type="file" accept="image/*" multiple onChange={(e) => void upload(e.target.files)} />
       <label><input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} /> Active on the booking map</label>
       {note && <p role="status">{note}</p>}

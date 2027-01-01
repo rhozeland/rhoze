@@ -119,6 +119,7 @@ create table if not exists public.content_day_bookings (
   client_name text not null default '',
   client_email text not null default '',
   notes text not null default '',
+  location_address text not null default '',
   decline_note text not null default '',
   prep jsonb not null default '[]'::jsonb,
   reference_links text[] not null default '{}',
@@ -415,6 +416,9 @@ begin
   if spot.id is null and not coalesce((p_data->>'on_location')::boolean, false) then
     raise exception 'Pick a studio, or choose on location';
   end if;
+  if spot.id is null and length(trim(coalesce(p_data->>'location_address', ''))) < 4 then
+    raise exception 'Add the address for your space';
+  end if;
   priced := public.content_day_price(pkg.id, spot.id, creator.id, coalesce(p_data->'extras', '[]'::jsonb), coalesce((p_data->>'room_hours')::numeric, pkg.hours));
   extras := coalesce(array(select (choice->>'id')::uuid from jsonb_array_elements(coalesce(p_data->'extras', '[]'::jsonb)) as choice), '{}');
   end_at := start_at + make_interval(mins => round(pkg.hours * 60)::int);
@@ -464,7 +468,7 @@ begin
   insert into public.content_day_bookings (
     user_id, release_id, spot_id, on_location, room_hours, room_amount_cents, creator_id, package_id, extra_ids, extra_choices,
     slot_start, slot_end, hours, price_cents, deposit_cents, subtotal_cents, hst_cents, breakdown, price_note,
-    status, client_name, client_email, notes, prep
+    status, client_name, client_email, notes, location_address, prep
   ) values (
     uid, release_id, spot.id, spot.id is null, case when spot.id is null then 0 else coalesce((p_data->>'room_hours')::numeric, pkg.hours) end,
     case when spot.id is null then 0 else round(coalesce((p_data->>'room_hours')::numeric, pkg.hours))::int * coalesce(spot.room_rate_cents, 4000) end,
@@ -473,6 +477,7 @@ begin
     (priced->>'subtotal_cents')::int, (priced->>'hst_cents')::int,
     priced->'lines', coalesce(priced->>'note', ''),
     'requested', display, email, left(coalesce(p_data->>'notes', ''), 2000),
+    case when spot.id is null then left(trim(coalesce(p_data->>'location_address', '')), 240) else '' end,
     jsonb_build_array(
       jsonb_build_object('id', 'time', 'label', 'Confirm the shoot time still works', 'done', false),
       jsonb_build_object('id', 'refs', 'label', 'Upload references and moodboard links', 'done', false),
@@ -589,7 +594,7 @@ begin
     raise exception 'not allowed';
   end if;
   if row.on_location or row.spot_id is null then
-    spot_name := 'On location';
+    spot_name := coalesce(nullif(trim(row.location_address), ''), 'Your space');
   else
     select name into spot_name from public.content_day_spots where id = row.spot_id;
   end if;
@@ -741,22 +746,37 @@ as $$
 begin
   if not public.content_day_is_team() then raise exception 'team only'; end if;
   return coalesce((
+    with totals as (
+      select
+        s.id,
+        s.name,
+        s.sort_order,
+        coalesce(sum(b.room_hours) filter (where b.slot_start >= date_trunc('week', now()) and b.slot_start < date_trunc('week', now()) + interval '7 days'), 0) as week_hours,
+        coalesce(sum(b.room_amount_cents) filter (where b.slot_start >= date_trunc('week', now()) and b.slot_start < date_trunc('week', now()) + interval '7 days'), 0) as week_cents,
+        coalesce(sum(b.room_hours) filter (where b.slot_start >= date_trunc('month', now()) and b.slot_start < date_trunc('month', now()) + interval '1 month'), 0) as month_hours,
+        coalesce(sum(b.room_amount_cents) filter (where b.slot_start >= date_trunc('month', now()) and b.slot_start < date_trunc('month', now()) + interval '1 month'), 0) as month_cents,
+        coalesce(sum(b.room_hours), 0) as total_hours,
+        coalesce(sum(b.room_amount_cents), 0) as total_cents,
+        coalesce(sum(b.room_hours) filter (where b.slot_start >= now()), 0) as upcoming_hours,
+        coalesce(sum(b.room_amount_cents) filter (where b.slot_start >= now()), 0) as upcoming_cents
+      from public.content_day_spots s
+      left join public.content_day_bookings b
+        on b.spot_id = s.id and b.status not in ('declined', 'cancelled')
+      group by s.id, s.name, s.sort_order
+    )
     select jsonb_agg(jsonb_build_object(
-      'spot_id', s.id,
-      'name', s.name,
-      'week_hours', coalesce(sum(b.room_hours) filter (where b.slot_start >= date_trunc('week', now()) and b.slot_start < date_trunc('week', now()) + interval '7 days'), 0),
-      'week_cents', coalesce(sum(b.room_amount_cents) filter (where b.slot_start >= date_trunc('week', now()) and b.slot_start < date_trunc('week', now()) + interval '7 days'), 0),
-      'month_hours', coalesce(sum(b.room_hours) filter (where b.slot_start >= date_trunc('month', now()) and b.slot_start < date_trunc('month', now()) + interval '1 month'), 0),
-      'month_cents', coalesce(sum(b.room_amount_cents) filter (where b.slot_start >= date_trunc('month', now()) and b.slot_start < date_trunc('month', now()) + interval '1 month'), 0),
-      'total_hours', coalesce(sum(b.room_hours), 0),
-      'total_cents', coalesce(sum(b.room_amount_cents), 0),
-      'upcoming_hours', coalesce(sum(b.room_hours) filter (where b.slot_start >= now()), 0),
-      'upcoming_cents', coalesce(sum(b.room_amount_cents) filter (where b.slot_start >= now()), 0)
-    ) order by s.sort_order, s.name)
-    from public.content_day_spots s
-    left join public.content_day_bookings b
-      on b.spot_id = s.id and b.status not in ('declined', 'cancelled')
-    group by s.id
+      'spot_id', id,
+      'name', name,
+      'week_hours', week_hours,
+      'week_cents', week_cents,
+      'month_hours', month_hours,
+      'month_cents', month_cents,
+      'total_hours', total_hours,
+      'total_cents', total_cents,
+      'upcoming_hours', upcoming_hours,
+      'upcoming_cents', upcoming_cents
+    ) order by sort_order, name)
+    from totals
   ), '[]'::jsonb);
 end $$;
 
@@ -764,8 +784,8 @@ revoke all on function public.content_day_partner_revenue() from public;
 grant execute on function public.content_day_partner_revenue() to authenticated;
 
 insert into storage.buckets (id, name, public)
-values ('content-day-media', 'content-day-media', true)
-on conflict (id) do nothing;
+values ('content-day-media', 'content-day-media', false)
+on conflict (id) do update set public = false;
 
 drop policy if exists content_day_media_read on storage.objects;
 create policy content_day_media_read on storage.objects

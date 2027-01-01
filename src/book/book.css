@@ -90,7 +90,7 @@ html.dark .rz-flow.rz-session-shell header.site-nav.rz-hd.is-stuck {
   color: #231F20;
   background: #F4F6F7;
 }
-.rz-session-map { position: absolute; inset: 0; z-index: 0; background: #F4F6F7; }
+.rz-session-map { position: absolute; inset: 0; z-index: 0; isolation: isolate; background: #F4F6F7; }
 .rz-session-map .leaflet-tile-pane { filter: saturate(0.28) contrast(0.94) brightness(1.05); }
 .rz-session-map .leaflet-overlay-pane { filter: saturate(0.2) opacity(0.86); }
 .rz-session-map .leaflet-control-attribution { font-size: 10px; background: rgba(244, 246, 247, 0.88); color: #4A4546; }
@@ -215,7 +215,7 @@ html.dark .rz-flow.rz-session-shell header.site-nav.rz-hd.is-stuck {
 @keyframes rz-skel { to { background-position: -200% 0; } }
 .rz-session-panel {
   position: absolute;
-  z-index: 4;
+  z-index: 20;
   top: 84px;
   right: 16px;
   display: flex;
@@ -348,7 +348,7 @@ html.dark .rz-flow.rz-session-shell header.site-nav.rz-hd.is-stuck {
 .rz-ig-grid img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .rz-price-pill {
   position: absolute;
-  z-index: 6;
+  z-index: 21;
   left: 16px;
   bottom: max(16px, env(safe-area-inset-bottom, 0px));
   width: min(360px, calc(100% - 32px));
@@ -358,6 +358,10 @@ html.dark .rz-flow.rz-session-shell header.site-nav.rz-hd.is-stuck {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.86), 0 14px 36px rgba(35, 31, 32, 0.14);
   -webkit-backdrop-filter: blur(22px) saturate(140%);
   backdrop-filter: blur(22px) saturate(140%);
+}
+.rz-price-pill.is-open {
+  max-height: min(62dvh, 480px);
+  overflow: auto;
 }
 .rz-price-pill-main {
   width: 100%;
@@ -447,6 +451,7 @@ html.dark .rz-flow.rz-session-shell header.site-nav.rz-hd.is-stuck {
     width: auto;
     max-height: min(74dvh, 680px);
     border-radius: 24px 24px 18px 18px;
+    background: rgba(255, 255, 255, 0.94);
   }
   .rz-session-chips {
     flex-wrap: wrap;
@@ -456,7 +461,7 @@ html.dark .rz-flow.rz-session-shell header.site-nav.rz-hd.is-stuck {
     mask-image: none;
   }
   .rz-price-pill { left: 8px; right: 8px; width: auto; bottom: max(8px, env(safe-area-inset-bottom, 0px)); }
-  .rz-session.is-price .rz-price-pill { max-height: min(58dvh, 480px); overflow: auto; }
+  .rz-price-pill.is-open { max-height: min(58dvh, 440px); }
   .rz-session.is-price .rz-session-panel { bottom: 86px; max-height: min(74dvh, 680px); }
   .rz-spot-gallery img { height: 132px; }
   .rz-session-choice { min-height: 44px; }

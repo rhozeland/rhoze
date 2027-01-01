@@ -15,6 +15,8 @@ type Booking = {
   price_cents: number;
   deposit_cents: number;
   notes: string;
+  location_address?: string;
+  on_location?: boolean;
   extra_ids: string[];
   release_id: string | null;
   spot_id: string | null;
@@ -177,6 +179,7 @@ export default function ContentDays() {
           <h2 className="text-xl font-semibold">Request preview</h2>
           <p>{open.client_name} · {open.client_email}</p>
           <p>{new Date(open.slot_start).toLocaleString("en-CA", { timeZone: "America/Toronto" })} Toronto</p>
+          <p>{open.on_location ? `Your space · ${open.location_address || "Address to confirm"}` : "Partner space"}</p>
           <p>{open.notes || "No notes."}</p>
           <ul>{(open.breakdown || []).map((line) => <li key={line.label}>{line.label}: {cad(line.cents)}</li>)}</ul>
           <label className="block text-sm">Price, CAD<input className="mt-1 w-full rounded border px-2 py-2" value={price} onChange={(e) => setPrice(e.target.value)} /></label>

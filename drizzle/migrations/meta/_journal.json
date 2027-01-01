@@ -418,6 +418,41 @@
     {
       "idx": 59,
       "version": "7",
+      "when": 1798520000000,
+      "tag": "0059_priority_matrix_huddle",
+      "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1798520001000,
+      "tag": "0060_huddle_detail_decisions",
+      "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1798520002000,
+      "tag": "0061_huddle_summary_groups",
+      "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1798520003000,
+      "tag": "0062_huddle_objectives_meetings",
+      "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1798520004000,
+      "tag": "0063_huddle_rqa_standard",
+      "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
       "when": 1798533000000,
       "tag": "0064_finance_dashboard",
       "breakpoints": true
@@ -481,7 +516,7 @@
     {
       "idx": 73,
       "version": "7",
-      "when": 1798632000000,
+      "when": 1798720000000,
       "tag": "0074_staff_completion_paystubs",
       "breakpoints": true
     },
@@ -495,21 +530,28 @@
     {
       "idx": 75,
       "version": "7",
-      "when": 1798886400000,
+      "when": 1798800001000,
       "tag": "0078_workspace_cron_vault_check",
       "breakpoints": true
     },
     {
       "idx": 76,
       "version": "7",
-      "when": 1798761600000,
-      "tag": "0075_rhoze_points",
+      "when": 1798800002000,
+      "tag": "0079_hide_test_profiles_from_standings",
       "breakpoints": true
     },
     {
       "idx": 77,
       "version": "7",
-      "when": 1798848000000,
+      "when": 1798800003000,
+      "tag": "0075_rhoze_points",
+      "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "7",
+      "when": 1798800004000,
       "tag": "0076_handoff_complete",
       "breakpoints": true
     }

@@ -15,7 +15,8 @@
     return;
   }
   if (path === "/shop") location.replace("/shop.html" + location.search + location.hash);
-  if (path === "/session" || path === "/book" || path === "/content-day") location.replace("/session.html" + location.search + location.hash);
+  if (path === "/book") location.replace("/start" + location.search + location.hash);
+  if (path === "/session" || path === "/content-day") location.replace("/session.html" + location.search + location.hash);
   if (path === "/auth") location.replace("/auth.html" + location.search + location.hash);
   // /play is its own entry. Opening it from the homepage shell would paint the magazine first.
   if (path === "/play") location.replace("/play.html" + location.search + location.hash);
@@ -26,7 +27,7 @@
   }
 })();
 </script>
-<script>if(/^\/release\/[^/]+/.test(location.pathname)||/^\/discover\/?$/.test(location.pathname)||/^\/project\/[^/]+/.test(location.pathname)||/^\/workspace(\/[^/]+)?\/?$/.test(location.pathname)||/^\/product\/[^/]+/.test(location.pathname)||/^\/(creator|brand)\/[^/]+/.test(location.pathname)||/^\/(saved|messages|rewards|waitlist|me|dashboard|start|shop|book|content-day|session)\/?$/.test(location.pathname)||/^\/start\//.test(location.pathname)||/^\/podcast(\/[^/]+)?\/?$/.test(location.pathname)){document.documentElement.classList.add("release-mode");}</script><style>html.release-mode{background:#0d0d10}html.release-mode body>*:not(#release-root):not(#discover-root):not(#profile-root):not(.wallet-adapter-modal):not(.rz-os-back):not(script){display:none!important}</style>
+<script>if(/^\/release\/[^/]+/.test(location.pathname)||/^\/discover\/?$/.test(location.pathname)||/^\/project\/[^/]+/.test(location.pathname)||/^\/workspace(\/[^/]+)?\/?$/.test(location.pathname)||/^\/product\/[^/]+/.test(location.pathname)||/^\/(creator|brand)\/[^/]+/.test(location.pathname)||/^\/(saved|messages|rewards|waitlist|me|dashboard|start|shop|content-day|session)\/?$/.test(location.pathname)||/^\/start\//.test(location.pathname)||/^\/podcast(\/[^/]+)?\/?$/.test(location.pathname)){document.documentElement.classList.add("release-mode");}</script><style>html.release-mode{background:#0d0d10}html.release-mode body>*:not(#release-root):not(#discover-root):not(#profile-root):not(.wallet-adapter-modal):not(.rz-os-back):not(script){display:none!important}</style>
 
   <script src="/rz-theme.js"></script>
   <script>
@@ -37,7 +38,10 @@
   </script>
   <script>
     (function(){
-      if(location.pathname.replace(/\/$/,'')==='/session' || location.pathname.replace(/\/$/,'')==='/book' || location.pathname.replace(/\/$/,'')==='/content-day'){
+      if(location.pathname.replace(/\/$/,'')==='/book'){
+        location.replace('/start'+location.search+location.hash);
+      }
+      if(location.pathname.replace(/\/$/,'')==='/session' || location.pathname.replace(/\/$/,'')==='/content-day'){
         location.replace('/session.html'+location.search+location.hash);
       }
     })();

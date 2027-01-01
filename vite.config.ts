@@ -57,8 +57,14 @@ export default defineConfig(({ mode }) => ({
           const query = req.url.includes("?") ? req.url.slice(req.url.indexOf("?")) : "";
           req.url = "/session.html" + query;
         }
-        // Older book addresses open the content session page.
-        if (req.url && /^\/(book|content-day)\/?(?:\?|$)/.test(req.url)) {
+        // /book stays the existing discovery-call start flow.
+        if (req.url && /^\/book(?:\.html)?\/?(?:\?|$)/.test(req.url)) {
+          res.statusCode = 302;
+          res.setHeader("Location", "/start");
+          res.end();
+          return;
+        }
+        if (req.url && /^\/content-day\/?(?:\?|$)/.test(req.url)) {
           const query = req.url.includes("?") ? req.url.slice(req.url.indexOf("?")) : "";
           req.url = "/session.html" + query;
         }

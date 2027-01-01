@@ -21,8 +21,10 @@ describe("client dashboard and routes", () => {
     const routes = readFileSync("src/homepage-routes.tsx", "utf8");
     expect(routes).toContain('location.replace("/dashboard"');
     expect(routes).toContain('location.replace("/session.html"');
-    expect(readFileSync("public/book.html", "utf8")).toContain('location.replace("/session"');
+    expect(routes).toContain('location.replace("/start"');
+    expect(readFileSync("public/book.html", "utf8")).toContain('location.replace("/start"');
     expect(readFileSync("index.html", "utf8")).toContain("location.replace('/session.html'");
+    expect(readFileSync("public/_redirects", "utf8")).toContain("/book /start 302");
     expect(routes).toContain("import.meta.env.DEV");
     expect(readFileSync("src/create/PrivateWorkspace.tsx", "utf8")).toContain("clientPreviewAllowed");
   });

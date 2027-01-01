@@ -601,7 +601,8 @@ end $$;
 revoke all on function public.content_day_for_release(uuid) from public;
 grant execute on function public.content_day_for_release(uuid) to authenticated;
 
--- A paid content-day deposit confirms the booking. Other projects still move to in production.
+-- A paid content-day deposit confirms the booking.
+-- Other projects keep the current path: payment moves them to in production and does not award points.
 create or replace function public.rz_on_deposit_paid(p_release uuid)
 returns void language plpgsql security definer set search_path = public as $$
 declare v_owner uuid; v_flow text;
@@ -764,7 +765,7 @@ grant execute on function public.content_day_partner_revenue() to authenticated;
 
 insert into storage.buckets (id, name, public)
 values ('content-day-media', 'content-day-media', true)
-on conflict (id) do update set public = true;
+on conflict (id) do nothing;
 
 drop policy if exists content_day_media_read on storage.objects;
 create policy content_day_media_read on storage.objects

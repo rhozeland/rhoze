@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
@@ -56,6 +56,7 @@ export default function BookPage() {
   const [error, setError] = useState("");
   const [photo, setPhoto] = useState(0);
   const [listSpace, setListSpace] = useState(false);
+  const stepsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     document.title = "Book a content session: Rhozeland";
@@ -78,6 +79,8 @@ export default function BookPage() {
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    const active = stepsRef.current?.querySelector<HTMLElement>("[aria-current='step']");
+    active?.scrollIntoView({ inline: "center", block: "nearest", behavior: reduce ? "auto" : "smooth" });
   }, [step, reduce]);
 
   useEffect(() => {
@@ -182,13 +185,15 @@ export default function BookPage() {
   return (
     <Shell>
       <div className="rz-book">
-        <div className="rz-book-wrap">
+        <div className={`rz-book-wrap${step > 0 ? " is-later" : ""}`}>
           <p className="rz-book-kicker">Toronto content house</p>
           <h1>Book a content session.<em>One sitting. Photos, video and audio, shot by people who know the angles and the trends.</em></h1>
           <p className="rz-book-lead">One session gives you several pieces: photos plus short-form video, and audio if you add it. Sessions start at $150 CAD for about 2 hours. Half day is $350 and Full day is $650, before HST. A partner room is optional, at that partner’s hourly rate. {PRICE_NOTE}</p>
           {demo && <p className="rz-book-note">Local demo. No real booking or charge is made.</p>}
           {loading && <p className="rz-book-meta" role="status">Loading partner spaces…</p>}
-          <div className="rz-book-steps" role="tablist" aria-label="Booking steps">
+          <p className="rz-book-step-now">Step {step + 1} of {STEPS.length} · {STEPS[step]}</p>
+          <div className="rz-book-progress" aria-hidden="true"><span style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} /></div>
+          <div className="rz-book-steps" role="tablist" aria-label="Booking steps" ref={stepsRef}>
             {STEPS.map((label, index) => (
               <button key={label} type="button" aria-current={step === index ? "step" : undefined} onClick={() => setStep(index)}>{index + 1}. {label}</button>
             ))}

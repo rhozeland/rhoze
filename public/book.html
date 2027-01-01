@@ -1,12 +1,553 @@
 <!DOCTYPE html>
 <html lang="en">
+<script src="/rz-theme.js"></script>
+<script>!function(){try{var p=location.pathname;if(/\.html$/i.test(p)){var clean=p.replace(/\.html$/i,"")||"/";history.replaceState(null,"",clean+location.search+location.hash);}}catch(e){}}();</script>
 <head>
+  <script>location.replace("/start"+(location.search||"")+(location.hash||""));</script>
   <meta charset="UTF-8" />
-  <script>location.replace("/session" + (location.search || "") + (location.hash || ""));</script>
-  <title>Book a content session: Rhozeland</title>
-  <link rel="canonical" href="https://www.rhozeland.com/session" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Start a project: Rhozeland</title>
+  <meta name="description" content="Tell Rhozeland about your project and schedule a discovery call with our creative team." />
+  <meta property="og:title" content="Start a project: Rhozeland" />
+  <meta property="og:description" content="Tell Rhozeland about your project and schedule a discovery call with our creative team." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary" />
+  <link rel="canonical" href="https://www.rhozeland.com/book" />
+  <link rel="icon" href="/favicon.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/shared.css" />
+  <style>
+    .page-book{--book-green:159 58% 49%;--book-aqua:181 70% 72%;--book-coral:13 92% 74%;--book-yellow:43 96% 76%;--surface:0 0% 97%;--surface-card:0 0% 100%;--surface-alt:0 0% 95%;--ink:0 0% 10%;--muted:0 0% 43%;--line:0 0% 86%;--line-strong:0 0% 32%;--shadow:0 0% 0%;padding:0;background:hsl(var(--surface));color:hsl(var(--ink));}
+    .page-book .page-shell{max-width:none;border:0;border-radius:0;box-shadow:none;background:hsl(var(--surface));overflow:visible;}
+    .page-book .gradient-canvas{display:none;}
+    .page-book .navbar{position:relative;z-index:3;min-height:4.25rem;padding:.75rem 1.25rem;background:hsl(var(--surface-card));border-bottom:1px solid hsl(var(--line));}
+    .page-book .brand{gap:.5rem}.page-book .brand img{width:1.6rem;height:1.6rem}.page-book .brand-text{font-size:.92rem}.page-book .logo-dark{display:block!important}.page-book .logo-light{display:none!important}
+    .page-book .nav-links{position:absolute;left:50%;transform:translateX(-50%);gap:2.2rem;margin:0}.page-book .nav-links a{padding:.25rem;font-size:.7rem;font-weight:500;color:hsl(var(--ink));white-space:nowrap}.page-book .nav-links a:first-child{font-weight:500}
+    .page-book .nav-cta{min-height:1.95rem;padding:.38rem .9rem;font-size:.7rem;border:1px solid hsl(var(--ink));background:hsl(var(--surface-card));color:hsl(var(--ink));}
+    .booking-stage{position:relative;z-index:1;padding:3.1rem 5rem;min-height:calc(100vh - 4.25rem);background:#F4F6F7;}
+    .booking-card{width:min(760px,100%);min-height:650px;margin:0 auto;background:hsl(var(--surface-card));border:1px solid hsl(var(--line));border-radius:21px;box-shadow:0 12px 28px hsl(var(--shadow)/.13);padding:1.95rem 3.75rem 2.25rem;}
+    .progress-track{display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:2.5rem;}
+    .progress-item{position:relative;text-align:center;color:hsl(var(--muted));font-size:.67rem;font-weight:500;padding-top:1.65rem;}
+    .progress-item:not(:last-child)::after{content:"";position:absolute;left:50%;right:-50%;top:.48rem;height:1px;background:hsl(var(--line-strong));}
+    .progress-dot{position:absolute;z-index:1;top:0;left:50%;transform:translateX(-50%);width:1rem;height:1rem;border-radius:50%;border:1px solid hsl(var(--line-strong));background:hsl(var(--surface-card));display:grid;place-items:center;font-size:.62rem;color:transparent;}
+    .progress-item.complete .progress-dot,.progress-item.active .progress-dot{background:hsl(var(--book-green));border-color:hsl(var(--line-strong));color:hsl(var(--ink));}.progress-item.complete .progress-dot::before{content:"✓"}.progress-item.active .progress-dot::before{content:""}.progress-item.active{color:hsl(var(--ink));}
+    .flow-step{display:none;animation:step-in .24s ease}.flow-step.active{display:block}@keyframes step-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+    .step-heading{text-align:center;margin-bottom:2.25rem}.step-heading h1{font-size:1.4rem;line-height:1.2;color:hsl(var(--ink));font-weight:500}.step-heading p{max-width:330px;margin:.48rem auto 0;color:hsl(var(--ink));font-size:.78rem;line-height:1.4}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem 1.25rem}.field.full{grid-column:1/-1}.field label,.choice-label,.panel-title{display:block;color:hsl(var(--ink));font-size:.72rem;font-weight:500;margin-bottom:.32rem}.required{color:hsl(346 72% 48%)}.optional{color:hsl(var(--muted));font-weight:400}
+    .field input,.field textarea,.field select{width:100%;border:1px solid hsl(var(--line-strong));border-radius:9px;background:hsl(var(--surface-card));color:hsl(var(--ink));padding:.65rem .75rem;font-size:.76rem;outline:none;transition:border-color .18s,box-shadow .18s}.field textarea{min-height:96px;resize:vertical}.field input:focus,.field textarea:focus,.field select:focus{border-color:hsl(var(--ink));box-shadow:0 0 0 3px hsl(var(--ink)/.07)}.field.invalid input,.field.invalid textarea,.field.invalid select{border-color:hsl(346 72% 48%)}.field-error,.choice-error{display:block;min-height:.8rem;margin-top:.18rem;color:hsl(346 72% 42%);font-size:.63rem}
+    .choice-section{margin-top:.9rem}.choice-list{display:flex;flex-wrap:wrap;gap:.4rem}.choice-chip{border:1px solid hsl(var(--line-strong));border-radius:999px;padding:.34rem .62rem;background:hsl(var(--surface-card));color:hsl(var(--ink));font-size:.66rem;line-height:1.1;transition:.16s}.choice-chip:hover,.choice-chip.selected{border-color:hsl(var(--ink));color:hsl(var(--surface-card));background:hsl(var(--ink))}
+    .flow-actions{display:flex;justify-content:center;align-items:center;gap:.48rem;margin-top:2.15rem}.flow-button{display:inline-flex;align-items:center;justify-content:center;min-height:2rem;padding:.38rem .85rem;border:1px solid hsl(var(--ink));border-radius:999px;background:hsl(var(--surface-card));color:hsl(var(--ink));font-size:.67rem;font-weight:500}.flow-button.primary{background:hsl(var(--ink));color:hsl(var(--surface-card))}.flow-button:disabled{border-color:hsl(var(--line));background:hsl(var(--line));color:hsl(var(--muted));opacity:1;cursor:not-allowed}.flow-note{text-align:center;color:hsl(var(--ink));font-size:.57rem;line-height:1.45;margin:.7rem auto 0;max-width:260px}.flow-note a{color:hsl(188 52% 38%);text-decoration:underline}
+    .schedule-grid{display:grid;grid-template-columns:1.55fr .98fr;gap:.8rem}.schedule-panel,.summary-panel{border:1px solid hsl(var(--line-strong));border-radius:16px;padding:1rem}.schedule-panel .panel-title,.summary-panel .panel-title{text-transform:uppercase;letter-spacing:.07em}.timezone-label{font-size:.66rem;color:hsl(var(--muted));margin-bottom:.18rem}.timezone-pill{display:inline-flex;border:1px solid hsl(var(--line-strong));border-radius:999px;padding:.25rem .58rem;font-size:.63rem;margin-bottom:.9rem}.calendar-head{display:flex;align-items:center;justify-content:center;gap:.65rem;margin-bottom:.55rem}.calendar-head strong{font-size:.66rem;text-transform:uppercase}.calendar-nav{width:1.45rem;height:1.45rem;border-radius:50%;color:hsl(var(--ink));font-size:.92rem}.calendar-nav:disabled{opacity:.2}.day-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:.05rem}.calendar-dow{text-align:center;color:hsl(var(--muted));font-size:.6rem;padding:.25rem}.calendar-blank{min-height:1.62rem}.day-btn{min-height:1.62rem;border-radius:50%;font-size:.65rem;color:hsl(var(--ink))}.day-btn:hover:not(:disabled){background:hsl(var(--surface-alt))}.day-btn.active{background:hsl(var(--ink));color:hsl(var(--surface-card))}.day-btn.disabled{color:hsl(var(--muted));opacity:.24;cursor:not-allowed}
+    .slot-date{font-size:.68rem;color:hsl(var(--muted));margin:.12rem 0 .85rem}.slot-grid{display:grid;gap:.38rem;max-height:248px;overflow:auto}.slot-btn{width:100%;border:1px solid hsl(var(--line-strong));border-radius:999px;padding:.39rem;color:hsl(var(--ink));font-size:.66rem;font-weight:500}.slot-btn:hover:not(:disabled),.slot-btn.active{background:hsl(var(--ink));color:hsl(var(--surface-card))}.slot-btn.taken{text-decoration:line-through;opacity:.3}.slot-empty{text-align:center;color:hsl(var(--muted));font-size:.66rem;padding:1.7rem .5rem}
+    .summary-panel{grid-column:1/-1}.summary-head{display:flex;justify-content:space-between;align-items:center}.summary-edit{font-size:.65rem;color:hsl(var(--ink));text-decoration:underline}.summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem;margin-top:.85rem}.summary-item strong{display:block;font-size:.67rem;color:hsl(var(--ink));margin-bottom:.1rem}.summary-item span{display:block;color:hsl(var(--muted));font-size:.63rem;line-height:1.3;word-break:break-word}.summary-item.wide{grid-column:span 2}
+    .err{font-size:.66rem;color:hsl(346 72% 42%);display:none}.err.show{display:block}.success-state{display:none;text-align:center}.success-state.show{display:block}.success-state .booking-card{padding:5rem 2rem}.success-icon{width:3rem;height:3rem;border-radius:50%;display:grid;place-items:center;margin:0 auto 1rem;background:hsl(var(--book-green));color:hsl(var(--ink))}.success-icon svg{width:1.4rem}.success-state h2{font-size:1.4rem}.success-state p{font-size:.76rem;color:hsl(var(--muted));max-width:350px;margin:.6rem auto 1.2rem}.success-detail{font-size:.72rem;font-weight:500;margin-bottom:1.2rem}.loading{pointer-events:none;opacity:.55}
+    .page-book .footer{position:relative;z-index:2;background:hsl(var(--ink));color:hsl(var(--surface-card));padding:1.9rem 1.25rem}.page-book .footer-panel{border:0;padding:0;display:grid;grid-template-columns:1fr auto;max-width:1160px;margin:0 auto}.page-book .footer-brand-header img{width:1.35rem;height:1.35rem}.page-book .footer-brand-header{font-size:.88rem}.page-book .footer-copy{max-width:400px;font-size:.66rem;color:hsl(var(--surface-card)/.75)}.page-book .footer-links{display:none}.page-book .footer-heading,.page-book .footer-contact a{color:hsl(var(--surface-card));font-size:.66rem}.page-book .footer-bottom{display:none}
+    @media(min-width:761px){.flow-step[data-step="3"] .step-heading{margin-bottom:2rem}.flow-step[data-step="3"] .flow-actions{margin-top:1.95rem}}
+    @media(max-width:760px){.page-book .nav-links{display:none}.page-book .menu-toggle{display:flex}.page-book .nav-cta{display:none}.booking-stage{padding:1.5rem .75rem 2.5rem;min-height:calc(100vh - 4.25rem)}.booking-card{min-height:0;padding:1.4rem 1rem 1.8rem;border-radius:18px}.progress-track{margin-bottom:2rem}.progress-item{font-size:.58rem;padding-top:1.5rem}.step-heading{margin-bottom:1.7rem}.step-heading h1{font-size:1.25rem}.form-grid,.schedule-grid,.summary-grid{grid-template-columns:1fr}.field.full,.summary-item.wide{grid-column:auto}.schedule-panel,.summary-panel{padding:.85rem}.slot-grid{max-height:220px}.page-book .footer-panel{grid-template-columns:1fr;gap:1.15rem}}
+    @media(max-width:420px){.page-book .navbar{padding:.7rem .9rem}.booking-stage{padding:1rem .5rem 2rem}.booking-card{padding:1.2rem .75rem 1.55rem}.progress-item{font-size:.53rem}.progress-item:not(:last-child)::after{left:54%;right:-46%}.step-heading p{font-size:.72rem}.choice-chip{font-size:.62rem}.page-book .footer{padding:1.6rem 1rem}}
+    @media(prefers-reduced-motion:reduce){.flow-step{animation:none}.booking-card{scroll-behavior:auto}}
+  </style>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-JTWKCV7WWC"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-JTWKCV7WWC');</script>
+  <link rel="stylesheet" href="/site-nav.css" />
 </head>
-<body>
-  <p><a href="/session">Book a content session</a></p>
+<body class="page-book">
+  <div class="gradient-canvas" aria-hidden="true"></div>
+  <div class="page-shell">
+    <nav class="navbar site-nav" aria-label="Primary">
+      <a class="brand" href="/" aria-label="Rhozeland home"><img src="/images/logo-white.webp" width="1099" height="1049" alt="" /><span class="brand-text">Rhozeland</span></a>
+      <div class="sn-links">
+        <a href="/projects.html">Featured Projects</a>
+        <a href="/book.html" aria-current="page">Start a project</a>
+        <a href="/discover">Discover</a>
+        <a href="/community.html">Creators</a>
+        <a href="/community.html?view=open-calls">Find Work</a>
+      </div>
+      <a class="nav-cta" href="/me" aria-label="Sign in to Rhozeland">Sign in</a>
+      <button class="menu-toggle" type="button" aria-label="Open menu" aria-controls="mobileMenu" aria-expanded="false" onclick="toggleMenu()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </nav>
+    <div id="mobileMenu" class="mobile-menu">
+      <a href="/projects.html" onclick="closeMenu()">Featured Projects</a>
+      <a href="/book.html" onclick="closeMenu()">Start a project</a>
+      <a href="/discover" onclick="closeMenu()">Discover</a>
+      <a href="/community.html" onclick="closeMenu()">Creators</a>
+      <a href="/community.html?view=open-calls" onclick="closeMenu()">Find Work</a>
+      <a href="/me" onclick="closeMenu()">Sign in</a>
+    </div>
+
+    <main class="booking-stage">
+      <section class="booking-card" id="bookingCard" aria-label="Start a project">
+        <div class="progress-track" aria-label="Booking progress">
+          <div class="progress-item active" data-step="1"><span class="progress-dot"></span>Personal Information</div>
+          <div class="progress-item" data-step="2"><span class="progress-dot"></span>Project Details</div>
+          <div class="progress-item" data-step="3"><span class="progress-dot"></span>Schedule a Call</div>
+        </div>
+
+        <section class="flow-step active" data-step="1">
+          <div class="step-heading"><h1>Let's get to know you</h1><p>Share a few details so we know who we're creating with.</p></div>
+          <div class="form-grid">
+            <div class="field"><label for="bk_name">Your Name <span class="required">*</span></label><input id="bk_name" autocomplete="name" maxlength="100" placeholder="Ella Cole"/><span class="field-error"></span></div>
+            <div class="field"><label for="bk_email">Email <span class="required">*</span></label><input id="bk_email" type="email" autocomplete="email" maxlength="200" placeholder="you@email.com"/><span class="field-error"></span></div>
+            <div class="field"><label for="bk_project">Project Name <span class="required">*</span></label><input id="bk_project" maxlength="120" placeholder="Super Cool Project"/><span class="field-error"></span></div>
+            <div class="field"><label for="bk_phone">Phone <span class="optional">(optional)</span></label><input id="bk_phone" type="tel" autocomplete="tel" maxlength="40" placeholder="647-555-0123"/><span class="field-error"></span></div>
+            <div class="field full"><label for="bk_location">Location <span class="required">*</span></label><input id="bk_location" maxlength="120" placeholder="Toronto"/><span class="field-error"></span></div>
+          </div>
+          <div class="flow-actions"><button class="flow-button primary" type="button" onclick="nextFromPersonal()">Next ›</button></div>
+        </section>
+
+        <section class="flow-step" data-step="2">
+          <div class="step-heading"><h1>How Can We Help?</h1><p>Tell us a bit about your project, we will discuss the details when we chat!</p></div>
+          <div class="form-grid">
+            <div class="field full"><label for="bk_notes">What do you want to create?</label><textarea id="bk_notes" maxlength="300" placeholder="Tell us about your idea, goals and what the final result should look like."></textarea><span class="field-error"></span></div>
+            <div class="field"><label for="bk_timeline">Timeline <span class="required">*</span></label><select id="bk_timeline"><option value="">Select</option><option>ASAP</option><option>2–4 weeks</option><option>1–3 months</option><option>Flexible</option></select><span class="field-error"></span></div>
+            <div class="field"><label for="bk_budget">Budget <span class="required">*</span></label><select id="bk_budget"><option value="">Select</option><option>Under $3,000</option><option>$3,000–$10,000</option><option>$10,000–$25,000</option><option>$25,000+</option><option>Flexible</option></select><span class="field-error"></span></div>
+          </div>
+          <div class="choice-section"><span class="choice-label">What services are you interested in? <span class="required">*</span></span><div class="choice-list"><button class="choice-chip" type="button" data-value="Branding" onclick="toggleChoice(this,'services')">Branding</button><button class="choice-chip" type="button" data-value="Editing & Post-Production" onclick="toggleChoice(this,'services')">Editing & Post-Production</button><button class="choice-chip" type="button" data-value="Marketing" onclick="toggleChoice(this,'services')">Marketing</button><button class="choice-chip" type="button" data-value="Music Production" onclick="toggleChoice(this,'services')">Music Production</button><button class="choice-chip" type="button" data-value="Photography" onclick="toggleChoice(this,'services')">Photography</button><button class="choice-chip" type="button" data-value="Video Production" onclick="toggleChoice(this,'services')">Video Production</button><button class="choice-chip" type="button" data-value="Web Development" onclick="toggleChoice(this,'services')">Web Development</button><button class="choice-chip" type="button" data-value="Other" onclick="toggleChoice(this,'services')">Other</button></div><span class="choice-error" id="serviceError"></span></div>
+          <div class="choice-section"><span class="choice-label">Do you need any of the following? <span class="optional">(optional)</span></span><div class="choice-list"><button class="choice-chip" type="button" data-value="Space Rental (Toronto)" onclick="toggleChoice(this,'addons')">Space Rental (Toronto)</button><button class="choice-chip" type="button" data-value="Full Production Manager" onclick="toggleChoice(this,'addons')">Full Production Manager</button><button class="choice-chip" type="button" data-value="Casting Support" onclick="toggleChoice(this,'addons')">Casting Support</button><button class="choice-chip" type="button" data-value="Model" onclick="toggleChoice(this,'addons')">Model</button><button class="choice-chip" type="button" data-value="Influencer" onclick="toggleChoice(this,'addons')">Influencer</button><button class="choice-chip" type="button" data-value="Makeup Artist" onclick="toggleChoice(this,'addons')">Makeup Artist</button><button class="choice-chip" type="button" data-value="Hair Stylist" onclick="toggleChoice(this,'addons')">Hair Stylist</button><button class="choice-chip" type="button" data-value="Wardrobe Stylist" onclick="toggleChoice(this,'addons')">Wardrobe Stylist</button></div></div>
+          <div class="flow-actions"><button class="flow-button" type="button" onclick="setStep(1)">‹ Back</button><button class="flow-button primary" type="button" onclick="nextFromDetails()">Next ›</button></div>
+        </section>
+
+        <section class="flow-step" data-step="3">
+          <div class="step-heading"><h1>Schedule a Call</h1><p>We're excited to learn about your ideas and see how we can work together!</p></div>
+          <div class="schedule-grid" id="bookingFlow">
+            <div class="schedule-panel"><span class="panel-title">Select a date</span><div class="timezone-label">Time zone</div><span class="timezone-pill">Eastern Time (ET)⌄</span><div class="calendar-head"><button id="prevMonth" class="calendar-nav" type="button" onclick="shiftMonth(-1)" aria-label="Previous month">‹</button><strong id="monthLabel"></strong><button id="nextMonth" class="calendar-nav" type="button" onclick="shiftMonth(1)" aria-label="Next month">›</button></div><div id="dayGrid" class="day-grid"></div></div>
+            <div class="schedule-panel"><span class="panel-title">Select a time</span><div class="slot-date" id="slotSub">Select a date to see available times.</div><div id="slotGrid" class="slot-grid"><div class="slot-empty">Select a date first</div></div></div>
+            <div class="summary-panel"><div class="summary-head"><span class="panel-title">Project details</span><button class="summary-edit" type="button" onclick="setStep(1)">Edit details ↗</button></div><div class="summary-grid"><div class="summary-item"><strong>Your Name</strong><span id="summaryName"></span></div><div class="summary-item wide"><strong>Project Description</strong><span id="summaryDescription"></span></div><div class="summary-item"><strong>Project Name</strong><span id="summaryProject"></span></div><div class="summary-item"><strong>Timeline</strong><span id="summaryTimeline"></span></div><div class="summary-item"><strong>Budget</strong><span id="summaryBudget"></span></div><div class="summary-item"><strong>Email</strong><span id="summaryEmail"></span></div><div class="summary-item wide"><strong>Requested Service(s)</strong><span id="summaryServices"></span></div><div class="summary-item"><strong>Add-ons</strong><span id="summaryAddons"></span></div><div class="summary-item"><strong>Location</strong><span id="summaryLocation"></span></div></div></div>
+          </div>
+          <form onsubmit="return submitBooking(event)" novalidate><div id="selectedSlot" hidden></div><div class="flow-actions"><button class="flow-button" type="button" onclick="setStep(2)">‹ Back</button><button id="submitBtn" class="flow-button primary" type="submit" disabled>Confirm Booking ›</button></div><span class="err" data-for="form" style="text-align:center"></span><p class="flow-note">Once confirmed, a meeting invitation will be sent to your email. We look forward to speaking with you.<br><br>By confirming your appointment, you agree to our <a href="/contact">Booking & Cancellation Policy</a>.</p></form>
+        </section>
+      </section>
+      <section class="success-state" id="successState"><div class="booking-card"><div class="success-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m5 12 4 4L19 6"/></svg></div><h2>You're booked.</h2><div class="success-detail" id="successSlot"></div><p>We sent a confirmation to your email. The Rhozeland team will follow up with the call details.</p><div class="flow-actions" style="margin-top:1.2rem"><a href="/" class="flow-button">Back to home</a><a href="/start" class="flow-button primary">Start a project ›</a></div></div></section>
+    </main>
+
+    <footer class="footer"><div class="footer-panel"><div class="footer-brand"><div class="footer-brand-header"><div class="brand-logo-wrap"><img src="/images/logo-white.webp" width="1099" height="1049" alt=""/></div><span>Rhozeland</span></div><p class="footer-copy">Rhozeland is the creator ecosystem for people building culture through audio, visuals, web, events, and community.</p></div><div class="footer-contact"><h3 class="footer-heading">Contact</h3><a href="tel:6478746743">647-874-6743</a><a href="mailto:collab@rhozeland.com">collab@rhozeland.com</a></div></div></footer>
+  </div>
+  <script src="/rz-liquid.js" defer></script>
+  <script src="/shared.js"></script>
+  <script>
+    // ========= Supabase config =========
+    var SUPABASE_URL = 'https://hdlpvcsxyxirywjkhsui.supabase.co';
+    var SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhkbHB2Y3N4eXhpcnl3amtoc3VpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc0MTAwMzQsImV4cCI6MjA5Mjk4NjAzNH0.mfI7RcFIMUEH3QzxhtYI7Z2gkm-V2VdKAcGaF6p523w';
+    var NOTIFY_TO = ['collab@rhozeland.com', 'support@rhozeland.com'];
+
+    // ========= Availability config (Eastern Time) =========
+    // Slots are 20 minutes. End boundary is exclusive.
+    var AVAILABILITY = {
+      // 0=Sun 1=Mon ... 6=Sat
+      0: [['09:00','18:00']],                    // Sun 9–6
+      1: [['09:30','11:00'],['16:00','19:30']],  // Mon
+      2: [['09:30','11:00'],['16:00','19:30']],  // Tue
+      3: [['09:30','11:00'],['16:00','19:30']],  // Wed
+      4: [['09:30','11:00'],['16:00','19:30']],  // Thu
+      5: [['09:30','11:00'],['16:00','19:30']],  // Fri
+      6: [['09:00','18:00']],                    // Sat 9–6
+    };
+    var SLOT_MINUTES = 20;
+    var MIN_NOTICE_HOURS = 24;
+    var MAX_DAYS_OUT = 30;
+    var TZ = 'America/New_York';
+
+    // ========= Time helpers (ET) =========
+    // Get current ET wall time as parts
+    function nowParts() {
+      var f = new Intl.DateTimeFormat('en-US',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+      var p = {};
+      f.formatToParts(new Date()).forEach(function(x){ if(x.type!=='literal') p[x.type]=x.value; });
+      return p;
+    }
+
+    // Determine ET offset (in minutes from UTC) for a given UTC date.
+    function tzOffsetMinutesAt(utcDate) {
+      var f = new Intl.DateTimeFormat('en-US',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+      var parts = {}; f.formatToParts(utcDate).forEach(function(x){if(x.type!=='literal')parts[x.type]=x.value;});
+      var asUTC = Date.UTC(+parts.year, +parts.month-1, +parts.day, +parts.hour, +parts.minute, +parts.second);
+      return (asUTC - utcDate.getTime()) / 60000; // ET wall - UTC, in minutes
+    }
+
+    // Construct a UTC Date from ET wall-clock components (handles DST)
+    function etToUtc(year, month, day, hour, minute) {
+      // First guess assuming UTC
+      var guess = new Date(Date.UTC(year, month-1, day, hour, minute, 0));
+      var off = tzOffsetMinutesAt(guess);
+      // Adjust: actual UTC = guess - offset
+      var utc = new Date(guess.getTime() - off*60000);
+      // Re-check for DST boundary edge cases
+      var off2 = tzOffsetMinutesAt(utc);
+      if (off2 !== off) {
+        utc = new Date(guess.getTime() - off2*60000);
+      }
+      return utc;
+    }
+
+    // Get ET date parts for a UTC Date
+    function etPartsOf(utcDate) {
+      var f = new Intl.DateTimeFormat('en-US',{timeZone:TZ,weekday:'short',year:'numeric',month:'short',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:true});
+      var parts = {}; f.formatToParts(utcDate).forEach(function(x){if(x.type!=='literal')parts[x.type]=x.value;});
+      return parts;
+    }
+
+    function fmtSlotLabel(utcDate) {
+      var f = new Intl.DateTimeFormat('en-US',{timeZone:TZ,weekday:'short',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true,timeZoneName:'short'});
+      return f.format(utcDate);
+    }
+    function fmtTime(utcDate) {
+      return new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric',minute:'2-digit',hour12:true}).format(utcDate);
+    }
+    function fmtDayKey(utcDate) {
+      // YYYY-MM-DD in ET
+      var f = new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'});
+      return f.format(utcDate);
+    }
+    function dayOfWeekET(utcDate) {
+      // Returns 0..6
+      var s = new Intl.DateTimeFormat('en-US',{timeZone:TZ,weekday:'short'}).format(utcDate);
+      return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(s);
+    }
+
+    // ========= Build days =========
+    function buildDays() {
+      var days = [];
+      var todayP = nowParts();
+      // base = today at midnight ET
+      var baseUTC = etToUtc(+todayP.year, +todayP.month, +todayP.day, 0, 0);
+      for (var i=0; i<=MAX_DAYS_OUT; i++) {
+        var dUTC = new Date(baseUTC.getTime() + i*86400000);
+        var dow = dayOfWeekET(dUTC);
+        var windows = AVAILABILITY[dow] || [];
+        if (!windows.length) continue;
+        days.push({ utc: dUTC, dow: dow, key: fmtDayKey(dUTC) });
+      }
+      return days;
+    }
+
+    // For a given day (date in ET), produce UTC start times for each 20-min slot
+    function slotsForDay(day) {
+      var p = day.key.split('-'); // YYYY-MM-DD
+      var y = +p[0], m = +p[1], d = +p[2];
+      var windows = AVAILABILITY[day.dow] || [];
+      var slots = [];
+      var minStart = new Date(Date.now() + MIN_NOTICE_HOURS*3600000);
+      windows.forEach(function(w){
+        var s = w[0].split(':'), e = w[1].split(':');
+        var startMin = +s[0]*60 + +s[1];
+        var endMin = +e[0]*60 + +e[1];
+        for (var t = startMin; t + SLOT_MINUTES <= endMin; t += SLOT_MINUTES) {
+          var hh = Math.floor(t/60), mm = t%60;
+          var slotUTC = etToUtc(y, m, d, hh, mm);
+          if (slotUTC.getTime() < minStart.getTime()) continue;
+          slots.push(slotUTC);
+        }
+      });
+      return slots;
+    }
+
+    // ========= Wizard =========
+    var CURRENT_STEP = 1;
+    var SERVICES = [];
+    var ADDONS = [];
+
+    function setStep(step) {
+      CURRENT_STEP = step;
+      document.querySelectorAll('.flow-step').forEach(function(panel){
+        panel.classList.toggle('active', Number(panel.dataset.step) === step);
+      });
+      document.querySelectorAll('.progress-item').forEach(function(item){
+        var n = Number(item.dataset.step);
+        item.classList.toggle('active', n === step);
+        item.classList.toggle('complete', n < step);
+      });
+      if (step === 3) updateSummary();
+      document.getElementById('bookingCard').scrollIntoView({behavior:'smooth', block:'start'});
+    }
+
+    function valueOf(id) { return document.getElementById(id).value.trim(); }
+    function setFieldError(id, message) {
+      var field = document.getElementById(id);
+      var group = field && field.closest('.field');
+      if (!group) return;
+      group.classList.toggle('invalid', Boolean(message));
+      var err = group.querySelector('.field-error');
+      if (err) err.textContent = message || '';
+    }
+    function nextFromPersonal() {
+      var ok = true;
+      [['bk_name','Please enter your name.'],['bk_email','Please enter a valid email.'],['bk_project','Please name your project.'],['bk_location','Please add your location.']].forEach(function(entry){
+        var v=valueOf(entry[0]); var valid=v.length>0;
+        if(entry[0]==='bk_email') valid=isEmail(v);
+        setFieldError(entry[0], valid?'':entry[1]); if(!valid) ok=false;
+      });
+      if(ok) setStep(2);
+    }
+    function nextFromDetails() {
+      var desc=valueOf('bk_notes');
+      var timeline=valueOf('bk_timeline');
+      var budget=valueOf('bk_budget');
+      setFieldError('bk_notes',desc?'':'Tell us a little about your project.');
+      setFieldError('bk_timeline',timeline?'':'Select a timeline.');
+      setFieldError('bk_budget',budget?'':'Select a budget.');
+      var serviceErr=document.getElementById('serviceError');
+      serviceErr.textContent=SERVICES.length?'':'Choose at least one service.';
+      if(desc && timeline && budget && SERVICES.length) setStep(3);
+    }
+    function toggleChoice(button, collection) {
+      var value=button.dataset.value;
+      var list=collection==='services'?SERVICES:ADDONS;
+      var index=list.indexOf(value);
+      if(index>=0) list.splice(index,1); else list.push(value);
+      button.classList.toggle('selected',index<0);
+      button.setAttribute('aria-pressed',index<0?'true':'false');
+      if(collection==='services') document.getElementById('serviceError').textContent='';
+    }
+    function updateSummary() {
+      var pairs={
+        summaryName:valueOf('bk_name'),summaryEmail:valueOf('bk_email'),summaryLocation:valueOf('bk_location'),
+        summaryProject:valueOf('bk_project'),summaryDescription:valueOf('bk_notes'),summaryTimeline:valueOf('bk_timeline'),
+        summaryBudget:valueOf('bk_budget'),summaryServices:SERVICES.join(', '),summaryAddons:ADDONS.length?ADDONS.join(', '):'None'
+      };
+      Object.keys(pairs).forEach(function(id){document.getElementById(id).textContent=pairs[id]||'-';});
+    }
+
+    // ========= Render =========
+    var DAYS = [];
+    var SELECTED_DAY = null;
+    var SELECTED_SLOT = null;
+    var TAKEN = {}; // ISO string -> true
+    var CURRENT_MONTH = '';
+
+    function monthKey(date) {
+      return new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit'}).format(date);
+    }
+    function shiftMonth(delta) {
+      var parts=CURRENT_MONTH.split('-');
+      var d=new Date(Date.UTC(Number(parts[0]),Number(parts[1])-1+delta,1,12));
+      var key=d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0');
+      var allowed=DAYS.some(function(day){return monthKey(day.utc)===key;});
+      if(allowed){CURRENT_MONTH=key;renderDays();}
+    }
+    function renderDays() {
+      var grid = document.getElementById('dayGrid');
+      grid.innerHTML = '';
+      ['S','M','T','W','T','F','S'].forEach(function(label){
+        var head=document.createElement('span');head.className='calendar-dow';head.textContent=label;grid.appendChild(head);
+      });
+      var visible=DAYS.filter(function(day){return monthKey(day.utc)===CURRENT_MONTH;});
+      if(!visible.length) return;
+      var first=visible[0].utc;
+      var firstDate=Number(new Intl.DateTimeFormat('en-US',{timeZone:TZ,day:'numeric'}).format(first));
+      var firstDow=dayOfWeekET(etToUtc(Number(CURRENT_MONTH.slice(0,4)),Number(CURRENT_MONTH.slice(5)),1,12,0));
+      for(var blank=0;blank<firstDow;blank++){var b=document.createElement('span');b.className='calendar-blank';grid.appendChild(b);}
+      var daysInMonth=new Date(Number(CURRENT_MONTH.slice(0,4)),Number(CURRENT_MONTH.slice(5)),0).getDate();
+      for(var num=1;num<=daysInMonth;num++){
+        var found=DAYS.find(function(day){return monthKey(day.utc)===CURRENT_MONTH && Number(new Intl.DateTimeFormat('en-US',{timeZone:TZ,day:'numeric'}).format(day.utc))===num;});
+        var btn=document.createElement('button');btn.type='button';btn.className='day-btn';btn.textContent=num;
+        if(!found){btn.disabled=true;btn.classList.add('disabled');}
+        else {
+          var idx=DAYS.indexOf(found);
+          if(SELECTED_DAY && SELECTED_DAY.key===found.key) btn.classList.add('active');
+          btn.onclick=(function(i){return function(){selectDay(i);};})(idx);
+        }
+        grid.appendChild(btn);
+      }
+      var labelDate=new Date(Date.UTC(Number(CURRENT_MONTH.slice(0,4)),Number(CURRENT_MONTH.slice(5))-1,1,12));
+      document.getElementById('monthLabel').textContent=new Intl.DateTimeFormat('en-US',{month:'long',year:'numeric'}).format(labelDate);
+      var firstKey=monthKey(DAYS[0].utc),lastKey=monthKey(DAYS[DAYS.length-1].utc);
+      document.getElementById('prevMonth').disabled=CURRENT_MONTH===firstKey;
+      document.getElementById('nextMonth').disabled=CURRENT_MONTH===lastKey;
+    }
+
+    function selectDay(idx) {
+      SELECTED_DAY = DAYS[idx];
+      SELECTED_SLOT = null;
+      renderDays();
+      renderSlots();
+    }
+
+    function renderSlots() {
+      var sub = document.getElementById('slotSub');
+      var grid = document.getElementById('slotGrid');
+      grid.innerHTML = '';
+      if (!SELECTED_DAY) {
+        sub.textContent = 'Select a day to see available slots.';
+        grid.innerHTML = '<div class="slot-empty">← Pick a day first</div>';
+        return;
+      }
+      var label = new Intl.DateTimeFormat('en-US',{timeZone:TZ,weekday:'long',month:'long',day:'numeric'}).format(SELECTED_DAY.utc);
+      sub.textContent = label + ': all times in ET. 20-minute slots.';
+      var slots = slotsForDay(SELECTED_DAY);
+      if (!slots.length) {
+        grid.innerHTML = '<div class="slot-empty">No remaining slots for this day.</div>';
+        return;
+      }
+      slots.forEach(function(slotUTC){
+        var iso = slotUTC.toISOString();
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'slot-btn' + (TAKEN[iso] ? ' taken' : '');
+        btn.textContent = fmtTime(slotUTC);
+        if (TAKEN[iso]) {
+          btn.disabled = true;
+          btn.title = 'Already booked';
+        } else {
+          btn.onclick = function(){ selectSlot(slotUTC, btn); };
+        }
+        grid.appendChild(btn);
+      });
+    }
+
+    function selectSlot(slotUTC, btn) {
+      SELECTED_SLOT = slotUTC;
+      Array.prototype.forEach.call(document.querySelectorAll('.slot-btn'), function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      var sel = document.getElementById('selectedSlot');
+      sel.innerHTML = '<strong>'+fmtSlotLabel(slotUTC)+'</strong>20-minute discovery call';
+      document.getElementById('submitBtn').disabled=false;
+    }
+
+    // ========= Fetch existing bookings =========
+    function loadTakenSlots() {
+      var startISO = new Date().toISOString();
+      var url = SUPABASE_URL + '/rest/v1/rpc/list_busy_slots';
+      return fetch(url, {
+        method: 'POST',
+        headers: {
+          apikey: SUPABASE_ANON,
+          Authorization: 'Bearer '+SUPABASE_ANON,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ _from: startISO })
+      }).then(function(r){ return r.ok ? r.json() : []; }).then(function(rows){
+        TAKEN = {};
+        (rows||[]).forEach(function(row){
+          // Normalize to ISO
+          TAKEN[new Date(row.slot_start).toISOString()] = true;
+        });
+      }).catch(function(){ /* silent */ });
+    }
+
+    // ========= Submit =========
+    function showErr(name, msg) {
+      var el = document.querySelector('.err[data-for="'+name+'"]');
+      if (el) { el.textContent = msg; el.classList.add('show'); }
+    }
+    function clearErr(name) {
+      var el = document.querySelector('.err[data-for="'+name+'"]');
+      if (el) el.classList.remove('show');
+    }
+    function isEmail(s){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s); }
+
+    function submitBooking(e) {
+      e.preventDefault();
+      ['name','email','form'].forEach(clearErr);
+      if (!SELECTED_SLOT) { showErr('form','Pick a time first.'); return false; }
+
+      var name = document.getElementById('bk_name').value.trim();
+      var email = document.getElementById('bk_email').value.trim();
+      var phone = document.getElementById('bk_phone').value.trim();
+      var project = valueOf('bk_project');
+      var locationValue = valueOf('bk_location');
+      var projectDescription = valueOf('bk_notes');
+      var timeline = valueOf('bk_timeline');
+      var budget = valueOf('bk_budget');
+      var notes = ['Project: '+project,'Location: '+locationValue,'Description: '+projectDescription,'Timeline: '+timeline,'Budget: '+budget,'Services: '+SERVICES.join(', '),'Add-ons: '+(ADDONS.join(', ')||'None')].join('\n');
+
+      if (!name || name.length > 100) { showErr('name','Please enter your name (max 100 chars).'); return false; }
+      if (!isEmail(email) || email.length > 200) { showErr('email','Please enter a valid email.'); return false; }
+
+      var btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.classList.add('loading');
+      btn.innerHTML = 'Booking…';
+
+      var slotStart = SELECTED_SLOT.toISOString();
+      var slotEnd = new Date(SELECTED_SLOT.getTime() + SLOT_MINUTES*60000).toISOString();
+      var slotLabel = fmtSlotLabel(SELECTED_SLOT);
+      var bookingId = (crypto && crypto.randomUUID) ? crypto.randomUUID() : (Date.now()+'-'+Math.random().toString(36).slice(2));
+      try { var bk = JSON.stringify({id:bookingId,name:name,email:email,project:project,description:projectDescription}); sessionStorage.setItem('rz_booking', bk); localStorage.setItem('rz_booking', bk); } catch(_){}
+
+      var payload = {
+        id: bookingId,
+        name: name, email: email,
+        phone: phone || null,
+        slot_start: slotStart,
+        slot_end: slotEnd,
+        timezone: TZ,
+        notes: notes || null,
+        status: 'confirmed'
+      };
+
+      // Insert booking
+      fetch(SUPABASE_URL + '/rest/v1/bookings', {
+        method: 'POST',
+        headers: {
+          apikey: SUPABASE_ANON,
+          Authorization: 'Bearer '+SUPABASE_ANON,
+          'Content-Type': 'application/json',
+          Prefer: 'return=minimal'
+        },
+        body: JSON.stringify(payload)
+      }).then(function(r){
+        if (r.status === 409 || r.status === 23505) {
+          throw new Error('TAKEN');
+        }
+        if (!r.ok) {
+          return r.text().then(function(t){
+            if (t && t.indexOf('bookings_slot_start_unique') !== -1) throw new Error('TAKEN');
+            throw new Error('Booking failed.');
+          });
+        }
+        return null;
+      }).then(function(){
+        // Send notification emails to both inboxes
+        var sendOne = function(to) {
+          return fetch(SUPABASE_URL + '/functions/v1/send-transactional-email', {
+            method: 'POST',
+            headers: {
+              apikey: SUPABASE_ANON,
+              Authorization: 'Bearer '+SUPABASE_ANON,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              templateName: 'discovery-call-notification',
+              recipientEmail: to,
+              idempotencyKey: 'booking-'+bookingId+'-'+to,
+              templateData: {
+                name: name, email: email, phone: phone || null,
+                slotLabel: slotLabel, notes: notes || null
+              }
+            })
+          });
+        };
+        return Promise.all(NOTIFY_TO.map(sendOne)).catch(function(){ /* non-fatal */ });
+      }).then(function(){
+        // Success
+        document.getElementById('bookingCard').style.display = 'none';
+        document.getElementById('successSlot').textContent = slotLabel;
+        var s = document.getElementById('successState');
+        s.classList.add('show');
+        s.scrollIntoView({behavior:'smooth', block:'start'});
+      }).catch(function(err){
+        btn.disabled = false;
+        btn.classList.remove('loading');
+        btn.innerHTML = 'Confirm booking';
+        if (err && err.message === 'TAKEN') {
+          showErr('form','That slot was just booked. Please pick another time.');
+          loadTakenSlots().then(renderSlots);
+        } else {
+          showErr('form','Something went wrong. Please try again or email collab@rhozeland.com.');
+        }
+      });
+
+      return false;
+    }
+
+    // ========= Init =========
+    DAYS = buildDays();
+    CURRENT_MONTH = monthKey(DAYS[0].utc);
+    renderDays();
+    loadTakenSlots();
+
+  </script>
 </body>
 </html>

@@ -207,8 +207,8 @@ values
    'Creative studio with recording rooms, a live room, and a lounge.',
    43.6046900, -79.5173100, false, 4000, false,
    array['/book/netwrth-studio-a.webp','/book/netwrth-live.webp','/book/netwrth-lounge.webp'], false,
-   'Public hours are not listed on netwrthstudio.com. Example booking hours stay editable.',
-   'Address and photos from https://www.netwrthstudio.com/. Coordinates from OpenStreetMap for 300 New Toronto Street. Instagram handle is not confirmed. Studio room is a Rhozeland add-on at $40/hr by default, editable per partner.',
+   'Hours are not posted on the site or @netwrth.wrld. Example weekday hours stay editable.',
+   'Address and room photos from https://www.netwrthstudio.com/. That site links Instagram @netwrth.wrld, confirmed on the public profile embed. Coordinates from OpenStreetMap for 300 New Toronto Street. Studio room is a Rhozeland add-on at $40/hr by default, editable per partner.',
    true, 2)
 on conflict (id) do nothing;
 
@@ -264,7 +264,7 @@ where not exists (
   where h.owner_kind = 'spot' and h.owner_id = '11111111-1111-4111-8111-111111111111' and h.weekday = 6
 );
 
--- NETWRTH hours are not published on its site. These weekday windows are examples.
+-- NETWRTH hours are not published on its site or public Instagram profile. These weekday windows are examples.
 insert into public.content_day_hours (owner_kind, owner_id, weekday, start_time, end_time, example)
 select 'spot', '22222222-2222-4222-8222-222222222222', d, time '10:00', time '18:00', true
 from generate_series(1, 5) as d

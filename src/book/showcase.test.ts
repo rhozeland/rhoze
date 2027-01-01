@@ -7,7 +7,7 @@ describe("content day showcase", () => {
     const titles = SHOWCASE.map((item) => item.title);
     expect(titles).toEqual(expect.arrayContaining(["Collectors Vault", "Café Drambuie", "eBay Live", "Next Stop Japan", "Rising Phoenix", "Lucky Charm", "FATE"]));
     for (const item of SHOWCASE) {
-      expect(item.cover.startsWith("/covers/") || item.cover.startsWith("/projects/")).toBe(true);
+      expect(item.cover.startsWith("/covers/") || item.cover.startsWith("/projects/") || item.cover.startsWith("/media/")).toBe(true);
       expect(item.line.toLowerCase()).not.toContain("music video");
     }
   });

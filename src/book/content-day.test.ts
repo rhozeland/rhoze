@@ -30,6 +30,8 @@ describe("content day pricing and slots", () => {
     expect(STARTER_CATALOG.spots.map((spot) => spot.name)).toEqual(["3XSR", "NETWRTH"]);
     expect(STARTER_CATALOG.spots[0].address).toContain("10330 Yonge");
     expect(STARTER_CATALOG.spots[1].address).toContain("300 New Toronto");
+    expect(STARTER_CATALOG.spots[1].source_note).toContain("@netwrth.wrld");
+    expect(STARTER_CATALOG.spots.every((spot) => spot.room_rate_cents === 4000)).toBe(true);
     for (const spot of STARTER_CATALOG.spots) {
       expect(spot.room_rate_cents).toBe(4000);
       expect(spot.photos.length).toBeGreaterThan(0);

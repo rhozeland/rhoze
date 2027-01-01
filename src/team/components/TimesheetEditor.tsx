@@ -19,6 +19,7 @@ import { downloadTimesheet } from "../lib/timesheetPdf";
 import {
   INTERNAL_AREAS,
   SPECIALIST_RATE_CENTS,
+  SUBMIT_STANDARD_VERSION,
   dayInsidePeriod,
   hoursBetweenDT,
   localAssistDraft,
@@ -451,7 +452,7 @@ export default function TimesheetEditor({
     const ok = await saveSheet({
       status: "submitted",
       submitted_at: new Date().toISOString(),
-      standard_version: 1,
+      standard_version: SUBMIT_STANDARD_VERSION,
       work_summary: latestWrap.work_summary,
       huddle_progress: latestWrap.huddle_progress,
       kpi_progress: latestWrap.kpi_progress,

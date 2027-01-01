@@ -4,6 +4,13 @@
 
 export const SPECIALIST_RATE_CENTS = 3000;
 
+/**
+ * Version sent when a sheet is submitted. The database guard makes the wrap-up
+ * and a project on every block mandatory for version 1 and up; both are now
+ * optional, so submits go in as 0. The screen still checks each block's sentence.
+ */
+export const SUBMIT_STANDARD_VERSION = 0;
+
 export const INTERNAL_AREAS = [
   { value: "operations", label: "Operations" },
   { value: "marketing", label: "Marketing" },

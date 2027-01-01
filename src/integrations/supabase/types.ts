@@ -480,6 +480,477 @@ export type Database = {
         }
         Relationships: []
       }
+      content_day_bookings: {
+        Row: {
+          breakdown: NonNullable<Json>
+          client_email: string
+          client_name: string
+          created_at: string
+          creator_id: string
+          decline_note: string
+          deposit_cents: number
+          extra_choices: NonNullable<Json>
+          extra_ids: string[]
+          hours: number
+          hst_cents: number
+          id: string
+          invoice_id: string | null
+          location_address: string
+          notes: string
+          on_location: boolean
+          package_id: string
+          prep: NonNullable<Json>
+          price_cents: number
+          price_note: string
+          reference_links: string[]
+          release_id: string | null
+          room_amount_cents: number
+          room_hours: number
+          slot_end: string
+          slot_start: string
+          spot_id: string | null
+          status: string
+          subtotal_cents: number
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          breakdown?: NonNullable<Json>
+          client_email?: string
+          client_name?: string
+          created_at?: string
+          creator_id: string
+          decline_note?: string
+          deposit_cents: number
+          extra_choices?: NonNullable<Json>
+          extra_ids?: string[]
+          hours: number
+          hst_cents?: number
+          id?: string
+          invoice_id?: string | null
+          location_address?: string
+          notes?: string
+          on_location?: boolean
+          package_id: string
+          prep?: NonNullable<Json>
+          price_cents: number
+          price_note?: string
+          reference_links?: string[]
+          release_id?: string | null
+          room_amount_cents?: number
+          room_hours?: number
+          slot_end: string
+          slot_start: string
+          spot_id?: string | null
+          status?: string
+          subtotal_cents?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          breakdown?: NonNullable<Json>
+          client_email?: string
+          client_name?: string
+          created_at?: string
+          creator_id?: string
+          decline_note?: string
+          deposit_cents?: number
+          extra_choices?: NonNullable<Json>
+          extra_ids?: string[]
+          hours?: number
+          hst_cents?: number
+          id?: string
+          invoice_id?: string | null
+          location_address?: string
+          notes?: string
+          on_location?: boolean
+          package_id?: string
+          prep?: NonNullable<Json>
+          price_cents?: number
+          price_note?: string
+          reference_links?: string[]
+          release_id?: string | null
+          room_amount_cents?: number
+          room_hours?: number
+          slot_end?: string
+          slot_start?: string
+          spot_id?: string | null
+          status?: string
+          subtotal_cents?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "content_day_bookings_creator_id_fkey"
+            columns: ["creator_id"]
+            isOneToOne: false
+            referencedRelation: "content_day_creators"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_day_bookings_package_id_fkey"
+            columns: ["package_id"]
+            isOneToOne: false
+            referencedRelation: "content_day_packages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_day_bookings_release_id_fkey"
+            columns: ["release_id"]
+            isOneToOne: false
+            referencedRelation: "releases"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_day_bookings_spot_id_fkey"
+            columns: ["spot_id"]
+            isOneToOne: false
+            referencedRelation: "content_day_spots"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      content_day_creators: {
+        Row: {
+          active: boolean
+          bio: string
+          created_at: string
+          id: string
+          instagram: string
+          name: string
+          photo_url: string | null
+          rate_cents: number
+          rate_placeholder: boolean
+          role: string
+          slug: string
+          sort_order: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          bio?: string
+          created_at?: string
+          id?: string
+          instagram?: string
+          name: string
+          photo_url?: string | null
+          rate_cents?: number
+          rate_placeholder?: boolean
+          role?: string
+          slug: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          bio?: string
+          created_at?: string
+          id?: string
+          instagram?: string
+          name?: string
+          photo_url?: string | null
+          rate_cents?: number
+          rate_placeholder?: boolean
+          role?: string
+          slug?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      content_day_extras: {
+        Row: {
+          active: boolean
+          adds_audio: boolean
+          blurb: string
+          created_at: string
+          id: string
+          later_price_cents: number | null
+          min_qty: number
+          name: string
+          percent: number | null
+          price_cents: number
+          price_placeholder: boolean
+          pricing: string
+          slug: string
+          sort_order: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          adds_audio?: boolean
+          blurb?: string
+          created_at?: string
+          id?: string
+          later_price_cents?: number | null
+          min_qty?: number
+          name: string
+          percent?: number | null
+          price_cents: number
+          price_placeholder?: boolean
+          pricing?: string
+          slug: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          adds_audio?: boolean
+          blurb?: string
+          created_at?: string
+          id?: string
+          later_price_cents?: number | null
+          min_qty?: number
+          name?: string
+          percent?: number | null
+          price_cents?: number
+          price_placeholder?: boolean
+          pricing?: string
+          slug?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      content_day_hours: {
+        Row: {
+          end_time: string
+          example: boolean
+          id: string
+          owner_id: string
+          owner_kind: string
+          start_time: string
+          weekday: number
+        }
+        ComputedFields: never
+        Insert: {
+          end_time: string
+          example?: boolean
+          id?: string
+          owner_id: string
+          owner_kind: string
+          start_time: string
+          weekday: number
+        }
+        Update: {
+          end_time?: string
+          example?: boolean
+          id?: string
+          owner_id?: string
+          owner_kind?: string
+          start_time?: string
+          weekday?: number
+        }
+        Relationships: []
+      }
+      content_day_packages: {
+        Row: {
+          active: boolean
+          blurb: string
+          created_at: string
+          deliverables: string[]
+          hours: number
+          id: string
+          name: string
+          price_cents: number
+          price_placeholder: boolean
+          room_included: boolean
+          slug: string
+          sort_order: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          blurb?: string
+          created_at?: string
+          deliverables?: string[]
+          hours: number
+          id?: string
+          name: string
+          price_cents: number
+          price_placeholder?: boolean
+          room_included?: boolean
+          slug: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          blurb?: string
+          created_at?: string
+          deliverables?: string[]
+          hours?: number
+          id?: string
+          name?: string
+          price_cents?: number
+          price_placeholder?: boolean
+          room_included?: boolean
+          slug?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      content_day_settings: {
+        Row: {
+          deposit_note: string
+          deposit_percent: number
+          hst_percent: number
+          id: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          deposit_note?: string
+          deposit_percent?: number
+          hst_percent?: number
+          id?: number
+          updated_at?: string
+        }
+        Update: {
+          deposit_note?: string
+          deposit_percent?: number
+          hst_percent?: number
+          id?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      content_day_space_requests: {
+        Row: {
+          address: string
+          contact_email: string
+          contact_name: string
+          created_at: string
+          description: string
+          hours_note: string
+          id: string
+          neighbourhood: string
+          photo_urls: string[]
+          review_note: string
+          space_name: string
+          spot_id: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          address?: string
+          contact_email: string
+          contact_name: string
+          created_at?: string
+          description?: string
+          hours_note?: string
+          id?: string
+          neighbourhood?: string
+          photo_urls?: string[]
+          review_note?: string
+          space_name: string
+          spot_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          address?: string
+          contact_email?: string
+          contact_name?: string
+          created_at?: string
+          description?: string
+          hours_note?: string
+          id?: string
+          neighbourhood?: string
+          photo_urls?: string[]
+          review_note?: string
+          space_name?: string
+          spot_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "content_day_space_requests_spot_id_fkey"
+            columns: ["spot_id"]
+            isOneToOne: false
+            referencedRelation: "content_day_spots"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      content_day_spots: {
+        Row: {
+          active: boolean
+          address: string
+          address_placeholder: boolean
+          created_at: string
+          hours_note: string
+          id: string
+          lat: number | null
+          lng: number | null
+          name: string
+          neighbourhood: string
+          photos: string[]
+          photos_placeholder: boolean
+          pin_approximate: boolean
+          rate_placeholder: boolean
+          room_rate_cents: number
+          slug: string
+          sort_order: number
+          source_note: string
+          updated_at: string
+          vibe: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          address?: string
+          address_placeholder?: boolean
+          created_at?: string
+          hours_note?: string
+          id?: string
+          lat?: number | null
+          lng?: number | null
+          name: string
+          neighbourhood?: string
+          photos?: string[]
+          photos_placeholder?: boolean
+          pin_approximate?: boolean
+          rate_placeholder?: boolean
+          room_rate_cents?: number
+          slug: string
+          sort_order?: number
+          source_note?: string
+          updated_at?: string
+          vibe?: string
+        }
+        Update: {
+          active?: boolean
+          address?: string
+          address_placeholder?: boolean
+          created_at?: string
+          hours_note?: string
+          id?: string
+          lat?: number | null
+          lng?: number | null
+          name?: string
+          neighbourhood?: string
+          photos?: string[]
+          photos_placeholder?: boolean
+          pin_approximate?: boolean
+          rate_placeholder?: boolean
+          room_rate_cents?: number
+          slug?: string
+          sort_order?: number
+          source_note?: string
+          updated_at?: string
+          vibe?: string
+        }
+        Relationships: []
+      }
       copilot_conversations: {
         Row: {
           brief_json: NonNullable<Json>
@@ -6408,6 +6879,49 @@ export type Database = {
         Args: { _code: string }
         Returns: Database["public"]["Enums"]["app_role"]
       }
+      content_day_adjust: {
+        Args: {
+          p_booking: string
+          p_deposit_cents: number
+          p_extra_ids: string[]
+          p_note?: string
+          p_price_cents: number
+        }
+        Returns: undefined
+      }
+      content_day_decide: {
+        Args: { p_approve: boolean; p_booking: string; p_note?: string }
+        Returns: Json
+      }
+      content_day_for_release: { Args: { p_release: string }; Returns: Json }
+      content_day_is_team: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      content_day_partner_revenue: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      content_day_price: {
+        Args: {
+          p_creator: string
+          p_extras: Json
+          p_package: string
+          p_room_hours?: number
+          p_spot: string
+        }
+        Returns: Json
+      }
+      content_day_request_space: { Args: { p_data: Json }; Returns: Json }
+      content_day_review_space: {
+        Args: { p_approve: boolean; p_id: string; p_note?: string }
+        Returns: Json
+      }
+      content_day_save_prep: {
+        Args: { p_booking: string; p_links: string[]; p_prep: Json }
+        Returns: undefined
+      }
+      content_day_submit: { Args: { p_data: Json }; Returns: Json }
       copilot_attachment_allowed: { Args: { p_name: string }; Returns: boolean }
       copilot_capture_email: {
         Args: {

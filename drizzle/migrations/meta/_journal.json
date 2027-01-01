@@ -554,6 +554,27 @@
       "when": 1798800004000,
       "tag": "0076_handoff_complete",
       "breakpoints": true
+    },
+    {
+      "idx": 79,
+      "version": "7",
+      "when": 1798845281196,
+      "tag": "0079_content_day",
+      "breakpoints": true
+    },
+    {
+      "idx": 80,
+      "version": "7",
+      "when": 1798845297864,
+      "tag": "0080_content_day_followup",
+      "breakpoints": true
+    },
+    {
+      "idx": 81,
+      "version": "7",
+      "when": 1798845310614,
+      "tag": "0081_fix_content_day_submit",
+      "breakpoints": true
     }
   ]
 }

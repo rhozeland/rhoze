@@ -132,14 +132,25 @@ html.dark .rz-flow.rz-session-shell header.site-nav.rz-hd.is-stuck {
   flex: none;
 }
 .rz-map-thumb {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
   overflow: hidden;
+  border-radius: 50%;
   background: linear-gradient(90deg, #e7eaec 0%, #f7f8f9 45%, #e7eaec 90%);
   background-size: 200% 100%;
   animation: rz-skel 1.2s linear infinite;
 }
-.rz-map-thumb img {
-  width: 44px;
-  height: 44px;
+.leaflet-container .rz-map-thumb img {
+  display: block;
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px;
+  min-height: 44px;
+  max-width: none;
+  object-fit: cover;
+  border-radius: 50%;
   opacity: 0;
 }
 .rz-map-thumb.is-loaded {
